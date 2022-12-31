@@ -1,0 +1,446 @@
+<div class="header-nav-shadow"></div>
+
+<header class="navbar navbar-expand-md navbar-light d-print-none">
+  <div class="container-xl">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar-menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <h1 class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
+      <a href=".">
+        <img src="{{ asset('static/logo.svg') }}" width="110" height="32" alt="Tabler" class="navbar-brand-image">
+      </a>
+    </h1>
+    
+    <div class="navbar-nav flex-row order-md-last">
+      <div class="nav-item d-none d-md-flex me-3">
+        <div class="btn-list">
+          <a href="https://github.com/tabler/tabler" class="btn" target="_blank" rel="noreferrer">
+            <!-- Download SVG icon from http://tabler-icons.io/i/brand-github -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></svg>
+            Source code
+          </a>
+          <a href="https://github.com/sponsors/codecalm" class="btn" target="_blank" rel="noreferrer">
+            <!-- Download SVG icon from http://tabler-icons.io/i/heart -->
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon text-pink" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M19.5 13.572l-7.5 7.428l-7.5 -7.428m0 0a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572" /></svg>
+            Sponsor
+          </a>
+          <div class="nav-item dropdown"> 
+            <a href="#"  class="btn btn-pill" data-bs-toggle="dropdown" tabindex="-1" aria-label="Show notifications">
+              <i class="ti ti-activity-heartbeat icon text-center m-0"></i>
+            </a>
+            <div class="dropdown-menu dropdown-menu-arrow">
+              <span class="dropdown-header">Set Status</span>
+              <a class="dropdown-item" href="#">
+                <span class="status-dot status-dot-animated status-green ms-1 me-3"></span>
+                Active
+                <span class="ms-auto">
+                  <i class="ti ti-check icon text-primary"></i>
+                </span>
+              </a>
+              <a class="dropdown-item" href="#">
+                <i class="ti ti-circle-minus icon dropdown-item-icon text-red"></i>
+                Do not disturb
+                <span class="ms-auto d-none">
+                  <i class="ti ti-check text-primary icon"></i>
+                </span>
+              </a>
+              <div class="dropdown-divider"></div>
+              <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#modal-setStatus">
+                <i class="ti ti-icons icon dropdown-item-icon"></i>
+                Custom Status
+                <span class="ms-auto d-none">
+                  <i class="ti ti-check text-primary icon"></i>
+                </span>
+              </a>
+              </a>
+            </div>
+          </div>
+          
+          <div class="modal modal-blur fade" id="modal-setStatus" tabindex="-1" role="dialog" aria-hidden="true">
+            <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+              <div class="modal-content">
+                <div class="modal-body">
+                  <div class="modal-title">Your Status</div>
+                  <div>
+                    <div class="input-group">
+                      <button type="button" class="btn dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        <i class="ti ti-mood-happy icon"></i>
+                      </button>
+                      <div class="dropdown-menu dropdown-menu-arrow p-3">
+                        <div class="input-icon mb-3">
+                          <span class="input-icon-addon">
+                            <i class="ti ti-search icon"></i>
+                          </span>
+                          <input type="text" class="form-control" placeholder="Search">
+                        </div>
+                        <div class="card">
+                          <ul class="nav nav-tabs" data-bs-toggle="tabs">
+                            <li class="nav-item">
+                              <a href="#tabs-moods" class="nav-link active" data-bs-toggle="tab">
+                                <i class="ti ti-mood-happy icon"></i>
+                              </a>
+                            </li>
+                            <li class="nav-item">
+                              <a href="#tabs-doing" class="nav-link" data-bs-toggle="tab">
+                                <i class="ti ti-briefcase icon"></i>
+                              </a>
+                            </li>
+                            <li class="nav-item">
+                              <a href="#tabs-shapes" class="nav-link" data-bs-toggle="tab">
+                                <i class="ti ti-star icon"></i>
+                              </a>
+                            </li>
+                          </ul>
+                          <div class="card-body">
+                            <div class="tab-content">
+                              <div class="tab-pane fade active show" id="tabs-moods">
+                                <a href="#" class="text-decoration-none text-reset" title="Boy" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <i class="ti ti-mood-boy icon"></i>
+                                </a>
+                                <a href="#" class="text-decoration-none text-reset" title="Confused" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                  <i class="ti ti-mood-confused icon"></i>
+                                </a>
+                                <a href="#" class="text-decoration-none text-reset" title="Crazy Happy" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                  <i class="ti ti-mood-crazy-happy icon"></i>
+                                </a>
+                                <a href="#" class="text-decoration-none text-reset" title="Crying" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                  <i class="ti ti-mood-cry icon"></i>
+                                </a>
+                                <a href="#" class="text-decoration-none text-reset" title="Empty" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                  <i class="ti ti-mood-empty icon"></i>
+                                </a>
+                                <a href="#" class="text-decoration-none text-reset" title="Happy" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                  <i class="ti ti-mood-happy icon"></i>
+                                </a>
+                                <a href="#" class="text-decoration-none text-reset" title="Kid" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                  <i class="ti ti-mood-kid icon"></i>
+                                </a>
+                                <a href="#" class="text-decoration-none text-reset" title="Nervous" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                  <i class="ti ti-mood-nervous icon"></i>
+                                </a>
+                                <a href="#" class="text-decoration-none text-reset" title="Neutral" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                  <i class="ti ti-mood-neutral icon"></i>
+                                </a>
+                                <a href="#" class="text-decoration-none text-reset" title="Off" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                  <i class="ti ti-mood-off icon"></i>
+                                </a>
+                                <a href="#" class="text-decoration-none text-reset" title="Sad" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                  <i class="ti ti-mood-sad icon"></i>
+                                </a>
+                                <a href="#" class="text-decoration-none text-reset" title="Smile" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                  <i class="ti ti-mood-smile icon"></i>
+                                </a>
+                                <a href="#" class="text-decoration-none text-reset" title="Surpised" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                  <i class="ti ti-mood-surpised icon"></i>
+                                </a>
+                                <a href="#" class="text-decoration-none text-reset" title="Tongue" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                  <i class="ti ti-mood-tongue icon"></i>
+                                </a>
+                                
+                              </div>
+                              <div class="tab-pane fade" id="tabs-doing">
+                                <div>
+                                  <a href="#" class="text-decoration-none text-reset" title="Boy" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-briefcase icon"></i>
+                                  </a>
+                                  
+                                </div>
+                              </div>
+                              <div class="tab-pane fade" id="tabs-shapes">
+                                <div>
+                                  <a href="#" class="text-decoration-none text-reset" title="3d-cube-sphere" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-3d-cube-sphere icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="circle-dashed" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-circle-dashed icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="circle-dotted" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-circle-dotted icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="circle-half-vertical" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-circle-half-vertical icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="circle-half" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-circle-half icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="circle-off" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-circle-off icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="circle-square" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-circle-square icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="circle" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-circle icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="circles" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-circles icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="clubs" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-clubs icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="details" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-details icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="diamonds" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-diamonds icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="heart" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-heart icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="hexagon-off" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-hexagon-off icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="hexagon" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-hexagon icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="hexagons" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-hexagons icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="octagon-off" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-octagon-off icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="octagon" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-octagon icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="oval-vertical" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-oval-vertical icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="oval" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-oval icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="pentagon" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-pentagon icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="perspective" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-perspective icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="pyramid" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-pyramid icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="rectangle-vertical" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-rectangle-vertical icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="rectangle" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-rectangle icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="spade" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-spade icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="square-dot" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-square-dot icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="square-off" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-square-off icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="square-rotated-off" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-square-rotated-off icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="square-rotated" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-square-rotated icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="square" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-square icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="triangle-off" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-triangle-off icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="triangle-square-circle" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-triangle-square-circle icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="triangle" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-triangle icon"></i>
+                                  </a>
+                                  <a href="#" class="text-decoration-none text-reset" title="triangles" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                    <i class="ti ti-triangles icon"></i>
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <input type="text" class="form-control" aria-label="status" placeholder="Write your own">
+                    </div>
+                    <div class="link-group">
+                      <a class="dropdown-item" href="#">
+                        <i class="ti ti-shoe icon text-primary dropdown-item-icon"></i>
+                        Be right back
+                        <span class="ms-auto">
+                          30 minutes
+                        </span>
+                      </a>
+                      <a class="dropdown-item" href="#">
+                        <i class="ti ti-car icon text-primary dropdown-item-icon"></i>
+                        Commuting
+                        <span class="ms-auto">
+                          30 minutes
+                        </span>
+                      </a>
+                      <a class="dropdown-item" href="#">
+                        <i class="ti ti-mood-off icon text-primary dropdown-item-icon"></i>
+                        Off Sick
+                        <span class="ms-auto">
+                          30 minutes
+                        </span>
+                      </a>
+                      <a class="dropdown-item" href="#">
+                        <i class="ti ti-tree icon text-primary dropdown-item-icon"></i>
+                        On Holidays
+                        <span class="ms-auto">
+                          30 minutes
+                        </span>
+                      </a>
+                    </div>
+
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-link link-secondary me-auto" data-bs-dismiss="modal">Cancel</button>
+                  <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Done</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="nav-item d-none d-md-flex">
+        <a class="nav-link nav-link-expand px-0" title="Maximize">
+          <i class="ti ti-maximize icon"></i>
+        </a>
+      </div>
+      <div class="nav-item d-none d-md-flex">
+        <a href="#" id="search-open" class="nav-link px-0">
+          <i class="ti ti-search icon"></i>
+        </a>
+      </div>
+      <a href="?theme=dark" class="nav-link px-0 hide-theme-dark" title="Enable dark mode" data-bs-toggle="tooltip" data-bs-placement="bottom">
+        <i class="ti ti-moon icon"></i>
+      </a>
+      <a href="?theme=light" class="nav-link px-0 hide-theme-light" title="Enable light mode" data-bs-toggle="tooltip" data-bs-placement="bottom">
+        <i class="ti ti-sun icon"></i>
+      </a>  
+      <div class="nav-item dropdown d-md-flex me-3"> 
+        <a href="#" class="nav-link px-0" data-bs-toggle="dropdown" tabindex="-1" aria-label="Show notifications">
+          <i class="ti ti-bell icon"></i>
+          <span class="badge bg-red"></span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-arrow dropdown-menu-end dropdown-menu-card">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Last updates</h3>
+            </div>
+            <div class="list-group list-group-flush list-group-hoverable">
+              <div class="list-group-item">
+                <div class="row align-items-center">
+                  <div class="col-auto"><span class="status-dot status-dot-animated bg-red d-block"></span></div>
+                  <div class="col text-truncate">
+                    <a href="#" class="text-body d-block">Example 1</a>
+                    <div class="d-block text-muted text-truncate mt-n1">
+                      Change deprecated html tags to text decoration classes (#29604)
+                    </div>
+                  </div>
+                  <div class="col-auto">
+                    <a href="#" class="list-group-item-actions">
+                      <!-- Download SVG icon from http://tabler-icons.io/i/star -->
+                      <svg xmlns="http://www.w3.org/2000/svg" class="icon text-muted" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" /></svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="list-group-item">
+                <div class="row align-items-center">
+                  <div class="col-auto"><span class="status-dot d-block"></span></div>
+                  <div class="col text-truncate">
+                    <a href="#" class="text-body d-block">Example 2</a>
+                    <div class="d-block text-muted text-truncate mt-n1">
+                      justify-content-tblr:between ⇒ justify-content-tblr:space-between (#29734)
+                    </div>
+                  </div>
+                  <div class="col-auto">
+                    <a href="#" class="list-group-item-actions show">
+                      <!-- Download SVG icon from http://tabler-icons.io/i/star -->
+                      <svg xmlns="http://www.w3.org/2000/svg" class="icon text-yellow" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" /></svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="list-group-item">
+                <div class="row align-items-center">
+                  <div class="col-auto"><span class="status-dot d-block"></span></div>
+                  <div class="col text-truncate">
+                    <a href="#" class="text-body d-block">Example 3</a>
+                    <div class="d-block text-muted text-truncate mt-n1">
+                      Update change-version.js (#29736)
+                    </div>
+                  </div>
+                  <div class="col-auto">
+                    <a href="#" class="list-group-item-actions">
+                      <!-- Download SVG icon from http://tabler-icons.io/i/star -->
+                      <svg xmlns="http://www.w3.org/2000/svg" class="icon text-muted" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" /></svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="list-group-item">
+                <div class="row align-items-center">
+                  <div class="col-auto"><span class="status-dot status-dot-animated bg-green d-block"></span></div>
+                  <div class="col text-truncate">
+                    <a href="#" class="text-body d-block">Example 4</a>
+                    <div class="d-block text-muted text-truncate mt-n1">
+                      Regenerate package-lock.json (#29730)
+                    </div>
+                  </div>
+                  <div class="col-auto">
+                    <a href="#" class="list-group-item-actions">
+                      <!-- Download SVG icon from http://tabler-icons.io/i/star -->
+                      <svg xmlns="http://www.w3.org/2000/svg" class="icon text-muted" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" /></svg>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card-footer d-flex justify-content-tblr-center">
+              <a href="{{ route('notification') }}">View All Received Notification</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav-item dropdown">
+        <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
+          <span class="avatar avatar-sm" style="background-image: url({{ asset('static/avatars/000m.jpg') }}"></span>
+          <div class="d-none d-xl-block ps-2">
+            <div>Paweł Kuna</div>
+            <div class="mt-1 small text-muted">UI Designer</div>
+          </div>
+        </a>
+        <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+          <a href="#" class="dropdown-item">Set status</a>
+          <a href="#" class="dropdown-item">Profile & account</a>
+          <a href="#" class="dropdown-item">Feedback</a>
+          <div class="dropdown-divider"></div>
+          <a href="#" class="dropdown-item">Settings</a>
+          <a href="#" class="dropdown-item">Logout</a>
+        </div>
+      </div>
+      <div class="nav-search-container d-flex justify-content-tblr-center d-none" id="search-con">
+        <div class="input-group input-group-lg search-input">
+          <span class="input-group-text border-0" id="input-group-lg-example" style="background-color: white"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+            <circle cx="10" cy="10" r="7"></circle>
+            <line x1="21" y1="21" x2="15" y2="15"></line>
+         </svg></span>
+          <input type="text" class="form-control border-0 search" placeholder="Explore Tablerplus..." tabindex="-1" data-search="template-search" >
+          <span class="input-group-text border-0" id="search-close" style="background-color: white"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-x" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+         </svg></span>
+         <ul class="search-list dropdown-menu dropdown-menu-demo d-none list-group list-group-flush list-group-hoverable">
+           
+        </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>

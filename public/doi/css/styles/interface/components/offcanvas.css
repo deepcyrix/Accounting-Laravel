@@ -1,0 +1,30 @@
+.offcanvas-start-sm, .offcanvas-end-sm{
+  width: 200px !important;
+}
+.offcanvas-top-sm, .offcanvas-bottom-sm{
+  height: 20vh !important;
+}
+.offcanvas-start-md, .offcanvas-end-md{
+  width: 300px !important;
+}
+.offcanvas-top-md, .offcanvas-bottom-md{
+  height: 25vh !important;
+}
+.offcanvas-start-half, .offcanvas-end-half{
+  width: 50% !important;
+}
+.offcanvas-top-half, .offcanvas-bottom-half{
+  height: 50% !important;
+}
+.offcanvas-start-full, .offcanvas-end-full{
+  width: 100% !important;
+}
+.offcanvas-top-full, .offcanvas-bottom-full{
+  height: 100% !important;
+}
+.offcanvas-borderless .offcanvas-header{
+  border: 0;
+}
+.offcanvas-borderless .offcanvas-body{
+  padding:.3rem 1.5rem
+}

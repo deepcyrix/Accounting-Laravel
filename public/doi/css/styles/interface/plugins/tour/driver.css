@@ -1,0 +1,56 @@
+div#driver-popover-item{
+  min-width: 100px;
+  max-width: 500px;
+  padding: 20px !important;
+}
+div#driver-popover-item .driver-popover-title,
+div#driver-popover-item .driver-popover-description,
+.driver-popover-footer .driver-disabled,
+.driver-popover-footer button{
+  font-family: -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif !important;
+}
+
+.driver-popover-footer .driver-disabled{
+  background-color: inherit !important;
+  border-radius: 10rem !important;
+  text-shadow: 0px 0px !important;
+  color: #1ea1f1 !important;
+  padding: .5rem 1.5rem !important;
+  display: none !important;
+  border: 1px solid #1ea1f1 !important;
+  font-size: 0.875rem;
+  opacity: 0.65;
+}
+.driver-popover-footer button{
+  background-color: inherit !important;
+  border-radius: 10rem !important;
+  text-shadow: 0px 0px !important;
+  color: #1ea1f1 !important;
+  padding: .5rem 1.5rem !important;
+  margin-right: 10px !important;
+  font-size: 0.875rem !important;
+  border: 1px solid #1ea1f1 !important;
+}
+
+.theme-dark div#driver-highlighted-element-stage {
+  background-color: #1e2c42 !important;
+}
+.theme-dark div#driver-popover-item{
+  background-color: #1e2c42 !important;
+  color: white !important;
+}
+.theme-dark div#driver-popover-item .driver-popover-tip.bottom{
+  border-color: #1e2c42 transparent transparent !important;
+}
+.theme-dark div#driver-popover-item .driver-popover-tip.top{
+  border-color: transparent transparent #1e2c42!important;
+}
+.theme-dark div#driver-popover-item .driver-popover-tip.right{
+  border-color:  transparent transparent transparent #1e2c42!important;
+}
+.theme-dark div#driver-popover-item .driver-popover-tip.left{
+  border-color:  transparent #1e2c42 transparent transparent!important;
+}
+.theme-dark .driver-popover-description{
+  color: white !important;
+}

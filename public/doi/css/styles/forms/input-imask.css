@@ -1,0 +1,4 @@
+.top-label .form-control, .top-label .bootstrap-tagsinput {
+    height: auto;
+    min-height: 52px;
+   }

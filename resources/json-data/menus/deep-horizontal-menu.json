@@ -1,0 +1,20 @@
+{
+  "menu": [
+    {
+      "type": "",
+      "url": "/deep",
+      "name": "Home",
+      "slug": "deep.home",
+      "icon": "home",
+      "role": ""
+    },
+    {
+      "type": "",
+      "url": "/deep/access-apps",
+      "name": "Access",
+      "slug": "deep.access-apps",
+      "icon": "layout-grid",
+      "role": ""
+    }
+  ]
+}

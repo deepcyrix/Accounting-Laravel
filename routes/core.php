@@ -1,0 +1,48 @@
+<?php
+
+use App\Http\Controllers\Core\ModuleController;
+use App\Http\Controllers\Core\PermissionController;
+use App\Http\Controllers\Core\RoleController;
+use App\Http\Controllers\Core\TimezoneController;
+use App\Http\Controllers\Core\UserController;
+use App\Http\Controllers\Core\VerbController;
+use App\Http\Controllers\HomeController;
+use Illuminate\Support\Facades\Route;
+
+//ADMIN GROUP
+Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {
+    // Route::get('/', [HomeController::class, 'index'])->name('home');
+
+    Route::post('/modules/batch-delete', [ModuleController::class, 'batchDelete'])->name('modules.batchDelete');
+    Route::resource('modules', ModuleController::class)->except(['create'])->middleware(['auth', 'verified']);
+    Route::post('/verbs/batch-delete', [VerbController::class, 'batchDelete'])->name('verbs.batchDelete');
+    Route::resource('verbs', VerbController::class)->except(['create'])->middleware(['auth', 'verified']);
+
+    //USERS
+    Route::get('/users/{uuid}/avatar', [UserController::class, 'retrieve'])->name('users.retrieve');
+    Route::get('/users/archives', [UserController::class, 'archives'])->name('users.archives');
+    Route::resource('/users', UserController::class);
+    Route::post('/{id}/activate', [UserController::class, 'activate'])->name('users.activate');
+    Route::post('/{id}/deactivate', [UserController::class, 'deactivate'])->name('users.deactivate');
+    Route::post('/users/fetch', [UserController::class, 'fetch'])->name('users.fetch');
+    Route::post('/user/filter', [UserController::class, 'filter'])->name('user.filter');
+    Route::post('/users/bulk-delete', [UserController::class, 'bulkDelete'])->name('users.bulkDelete');
+    Route::post('/users/restore', [UserController::class, 'bulkRestore'])->name('users.bulkRestore');
+    Route::post('/users/force-delete', [UserController::class, 'bulkForceDelete'])->name('users.bulkForceDelete');
+    Route::post('/users/export', [UserController::class, 'bulkExport'])->name('users.bulkExport');
+    Route::post('/users/export-pdf', [UserController::class, 'bulkExportToPdf'])->name('users.bulkExportToPdf');
+    Route::delete('/users/force-delete/{id}', [UserController::class, 'forceDelete'])->name('users.forceDelete');
+    Route::get('/users/restore/{id}', [UserController::class, 'restore'])->name('users.restore');
+    Route::post('/users/recovery-code', [UserController::class, 'sendRecover'])->name('users.sendRecover');
+
+    //Permissions and Roles
+    Route::resource('/roles', RoleController::class);
+    Route::post('/roles/batch-delete', [RoleController::class, 'batchDelete'])->name('roles.batchDelete');
+    Route::resource('/permissions', PermissionController::class);
+    Route::post('/permissions/batch-delete', [PermissionController::class, 'batchDelete'])->name('permissions.batchDelete');
+    Route::post('/permissions/fetch', [PermissionController::class, 'fetch'])->name('permissions.fetch');
+
+    //Timezone
+    Route::resource('/timezones', TimezoneController::class);
+    Route::post('/timezones/batch-delete', [TimezoneController::class, 'batchDelete'])->name('timezones.batchDelete');
+});

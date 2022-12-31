@@ -1,0 +1,29 @@
+/* ---------------------------------------------------
+    DASHBOARD
+----------------------------------------------------- */ 
+.dashboard-heading h1.greeting {
+  color: #0098f7;
+}
+.dashboard-heading span.date, 
+.dashboard-heading span.day {
+  font-size: 1rem;
+  font-weight: 500;
+  color:#004ba5;
+}
+.dashboard-heading span.day,
+.dashboard-heading .time>h1, 
+.dashboard-heading .country {
+  color:#004ba5;
+}
+
+/* ---------------------------------------------------
+    CREATE QUERY
+----------------------------------------------------- */
+ 
+a#btn-back,
+#btn-back > i {
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none !important;
+  color: var(--tblr-primary);
+}

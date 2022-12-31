@@ -1,0 +1,28 @@
+.repeater-btn-round-left{
+    border-top-left-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-top-right-radius: 0px;
+    border-bottom-right-radius: 0px;
+  }
+
+  .repeater-btn-round-right{
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
+  }
+  .non-focus:focus{
+      box-shadow: none;
+  }
+
+  .note{
+    border-color: #ffffff;
+    border: 1px solid #d9dbde;
+    color: inherit;
+  }
+
+  .note:focus{
+    border-color: #ffffff;
+    border: 1px solid #d9dbde;
+    color: inherit;
+  }

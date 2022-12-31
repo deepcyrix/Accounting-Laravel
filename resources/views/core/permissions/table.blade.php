@@ -1,0 +1,51 @@
+<div class="card">
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter text-nowrap datatable">
+      <thead>
+        <tr>
+          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
+          <th class="dtheader">Id</th>
+          <th class="dtheader">Name</th>
+          <th class="dtheader">Created</th>
+          <th class="dtheader">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="entitybody">
+        @forelse($permissions as $permission)
+          <tr>
+            <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $permission->id }}">
+            </td>
+            <td>{{ $permission->id }}</td>
+            <td>{{ $permission->name }}</td>
+            <td>{{ $permission->created_at->diffForHumans() }}</td>
+            <td>
+              <span class="text-nowrap">
+                <a class="me-1 update-record" data-id="{{ $permission->id }}" data-bs-toggle="offcanvas" href="#add-record" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+                </a>
+                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('core.permissions.destroy', $permission->id) }}"><i class="ti ti-trash"></i>
+                </a>
+              </span>
+            </td>
+          </tr>
+        @empty
+        <tr>
+          <td colspan="10" class="text-center">
+            <div class="empty">
+              <div class="mb-3">
+                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
+              </div>
+              <p class="empty-title">No results found</p>
+              <p class="empty-subtitle text-muted">
+                Try adjusting your search or filter to find what you're looking for.
+              </p>
+            </div>
+          </td>
+        </tr>
+        @endforelse
+      </tbody>
+    </table>
+  </div>
+  <div class="px-3">
+    {!! $permissions->render() !!}
+  </div>
+</div>

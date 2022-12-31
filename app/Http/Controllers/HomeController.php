@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Platform;
+
+class HomeController extends Controller
+{
+    /**
+     * Show the application dashboard.
+     *
+     * @return \Illuminate\Contracts\Support\Renderable
+     */
+    public function index()
+    {
+        $user = auth()->user();
+
+        return view('deep.home');
+    }
+
+    public function access()
+    {
+        $platforms = Platform::all();
+        return view('deep.access-apps', compact('platforms'));
+    }
+}

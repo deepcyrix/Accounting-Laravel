@@ -1,0 +1,218 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Scopes\Searchable;
+use App\Notifications\CustomResetPasswordNotification;
+use App\Notifications\CustomVerifyEmailNotification;
+use Cache;
+use Carbon\Carbon;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Infinitypaul\LaravelPasswordHistoryValidation\Traits\PasswordHistoryTrait;
+use Laravel\Fortify\TwoFactorAuthenticatable;
+use Laravel\Sanctum\HasApiTokens;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Permission\Traits\HasRoles;
+
+class User extends Authenticatable implements MustVerifyEmail
+{
+    use HasApiTokens;
+    use HasFactory;
+    use HasRoles;
+    use LogsActivity;
+    use Notifiable;
+    use PasswordHistoryTrait;
+    use Searchable;
+    use SoftDeletes;
+    use TwoFactorAuthenticatable;
+
+    protected $connection = 'mysql2';
+    protected $fillable = [
+        'active_organization_id',
+        'first_name',
+        'middle_name',
+        'last_name',
+        'suffix',
+        'email',
+        'password',
+        'password_changed_at',
+        'avatar',
+        'uuid',
+        'phone',
+        'birthday',
+        'status',
+        'bio',
+        'last_seen',
+        'type',
+        'is_active',
+    ];
+
+    protected $searchableFields = ['*'];
+
+    protected $hidden = ['password', 'remember_token'];
+
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'password_changed_at' => 'datetime',
+        'birthday' => 'date',
+        'last_seen' => 'datetime',
+        'is_active' => 'boolean',
+    ];
+    protected $dates = ['last_login_at', 'email_verified_at', 'deleted_at'];
+
+    protected $appends = ['full_name', 'role'];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+        ->setDescriptionForEvent(fn (string $eventName) => "This user has been {$eventName} by " . $this->full_name)
+        ->useLogName('users')
+        ->logOnly(['first_name', 'middle_name', 'last_name', 'suffix', 'email', 'phone', 'telephone', 'bio', 'last_login_at', 'email_verified_at', 'password_changed_at'])
+        ->dontLogIfAttributesChangedOnly(['password', 'remember_token'])
+        ->logOnlyDirty();
+    }
+
+    public function setPhoneAttribute($value)
+    {
+        if (empty($value)) { // will check for empty string
+            $this->attributes['phone'] = null;
+        } else {
+            $this->attributes['phone'] = $value;
+        }
+    }
+
+    public function getRoleAttribute()
+    {
+        return $this->getRoleNames()->first();
+    }
+
+    public function getFullNameAttribute()
+    {
+        return $this->isVerifiedClient() ? $this->getFullNameLong() : $this->getFullNameShort();
+    }
+
+    public function isVerifiedClient()
+    {
+        return auth()->user() && auth()->user()->hasRole('Client') && auth()->user()->hasVerifiedEmail();
+    }
+
+    public function getFullNameLong()
+    {
+        //error expected when doing initials() because of null value in middle name it leaves an extra space character
+        return $this->middle_name ? $this->first_name . ' ' . $this->middle_name . ' ' . $this->last_name
+        : $this->getFullNameShort(); //changes
+    }
+
+    public function getFullNameShort()
+    {
+        return $this->first_name . ' ' . $this->last_name;
+    }
+
+    public function getActiveOrgIdAttribute()
+    {
+        return $this->setting()->organization->id;
+    }
+
+    public function getActiveOrganizationNameAttribute()
+    {
+        return $this->organization->name;
+    }
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class, 'active_organization_id', 'id');
+    }
+
+    public function isAdministrator()
+    {
+        return $this->hasRole('Administrator');
+    }
+
+    public function teams()
+    {
+        return $this->belongsToMany(Team::class)->withPivot('role');
+    }
+
+    public function timezones()
+    {
+        return $this->belongsToMany(Timezone::class);
+    }
+
+    public function organizations()
+    {
+        return $this->belongsToMany(Organization::class);
+    }
+
+    public function platforms()
+    {
+        return $this->belongsToMany(Platform::class);
+    }
+
+    public function team()
+    {
+        return $this->hasMany(Team::class);
+    }
+
+    public function tmember()
+    {
+        return $this->hasOne(TeamMember::class);
+    }
+
+    /**
+     * This function overides the default function
+     * Send the password reset notification.
+     *
+     * @param  string  $token
+     * @return void
+     */
+    public function sendPasswordResetNotification($token)
+    {
+        $this->notify(new CustomResetPasswordNotification($token));
+    }
+
+    /**
+     * Send the email verification notification.
+     *
+     * @return void
+     */
+    public function sendEmailVerificationNotification()
+    {
+        $this->notify(new CustomVerifyEmailNotification);
+    }
+
+    public function frole()
+    {
+        return $this->getRoleNames()->first();
+    }
+
+    public function isClient()
+    {
+        return $this->hasRole('Owner') ? true : false;
+    }
+
+    public function userOnlineStatus()
+    {
+        $users = self::all();
+        foreach ($users as $user) {
+            if (Cache::has('user-is-online-' . $user->id)) {
+                echo $user->name . ' is online. Last seen: ' . Carbon::parse($user->last_seen)->diffForHumans() . ' <br>';
+            } else {
+                echo $user->name . ' is offline. Last seen: ' . Carbon::parse($user->last_seen)->diffForHumans() . ' <br>';
+            }
+        }
+    }
+
+    public function isOnline()
+    {
+        if (Cache::has('user-is-online-' . $this->id)) {
+            return 'online';
+        } else {
+            return 'offline';
+        }
+    }
+}

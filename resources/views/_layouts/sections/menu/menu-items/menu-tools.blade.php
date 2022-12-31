@@ -1,0 +1,47 @@
+<div class="navbar-nav flex-row order-md-last">
+  <div class="d-none d-md-flex">
+    <div class="nav-item d-none d-md-flex">
+      <a class="nav-link nav-link-expand px-0" title="Maximize">
+        <i class="ti ti-maximize icon"></i>
+      </a>
+    </div>
+    <div class="nav-item d-md-flex">
+      <a href="#" id="search-open" class="nav-link px-0">
+        <i class="ti ti-search icon"></i>
+      </a>
+    </div>
+    <a href="?theme=dark" class="nav-link px-0 hide-theme-dark" title="Enable dark mode" data-bs-toggle="tooltip" data-bs-placement="bottom">
+      <i class="ti ti-moon icon"></i>
+    </a>
+    <a href="?theme=light" class="nav-link px-0 hide-theme-light" title="Enable light mode" data-bs-toggle="tooltip" data-bs-placement="bottom">
+      <i class="ti ti-sun icon"></i>
+    </a>  
+    <div class="nav-item dropdown d-md-flex me-3">
+      @include('_layouts.sections.menu.menu-items.user-notifications', ['notifications' => auser()->unreadNotifications])
+    </div>
+  </div>
+
+  <div class="nav-item dropdown">
+    <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
+      <img class="avatar avatar-sm rounded-circle" src="{{ route('account.users.retrieve', auser()->uuid) }}" height="40" width="40"/>
+      <div class="d-none d-xl-block ps-2">
+        <div>{{ auser()->full_name }}</div>
+        <div class="mt-1 small text-muted">{{ auser()->bio }}</div>
+      </div>
+    </a>
+    <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+      {{-- <a href="#" class="dropdown-item">Set status</a> --}}
+      <a href="#" class="dropdown-item">Profile & account</a>
+      <div class="dropdown-divider"></div>
+      <a href="{{ route('account.profile') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-settings me-1"></i>My Account</a>
+        @auth
+          <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+            <i class="ti ti-door-exit me-1"></i>Logout
+          </a>
+          <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+              @csrf
+          </form>
+        @endauth
+    </div>
+  </div>
+</div>

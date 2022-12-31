@@ -1,0 +1,124 @@
+.g-0, .gy-0 {
+    --bs-gutter-y: 0;
+}
+.g-0, .gx-0 {
+    --bs-gutter-x: 0;
+}
+.line-w-1 {
+    width: 1px;
+}
+.bg-separator {
+    background-color: rgb(218, 216, 216) !important;
+    color: rgb(218, 216, 216) !important;
+}
+
+.position-absolute {
+    position: absolute !important;
+}
+.rounded-xl {
+    border-radius:50px !important;
+}
+.bg-foreground {
+    background-color: rgb(255, 255, 255) !important;
+    color: rgb(19, 123, 241) !important;
+}
+
+.shadow {
+    box-shadow: 0 4px 10px rgb(0 0 0 / 3%) !important;
+}
+.sw-2 {
+    width: 1rem !important;
+}
+.sh-2 {
+    height: 1rem !important;
+}
+.bg-gradient-primary {
+    background-image: linear-gradient(160deg, rgb(42, 116, 255), rgb(98, 178, 253), rgb(19, 141, 211)) !important;
+}
+.sw-1 {
+    width: 0.5rem !important;
+}
+.sh-1 {
+    height: 0.5rem !important;
+}
+.position-relative {
+    position: relative !important;
+}
+
+.shadow {
+    box-shadow: 0 4px 10px rgb(0 0 0 / 3%) !important;
+}
+.sw-7 {
+    width: 3.5rem !important;
+}
+.sh-7 {
+    height: 3.5rem !important;
+}
+
+.sw-5 {
+    width: 2.5rem !important;
+}
+.sh-5 {
+    height: 2.5rem !important;
+}
+
+/* timeline custom border colors */
+.timeline-border-blue{
+    border: 2px solid #1da1f2  ;  
+    border-radius: 100rem !important;
+    color: #1da1f2;
+}
+.timeline-border-red{
+    border: 2px solid #d63939 ;  
+    border-radius: 100rem !important;
+    color: #d63939;
+}
+.timeline-border-green{
+    border: 2px solid #2fb344 ;  
+    border-radius: 100rem !important;
+    color: #2fb344;
+}
+.timeline-border-facebook{
+    border: 2px solid #3b5998 ;  
+    border-radius: 100rem !important;
+    color: #3b5998 ;
+}
+.timeline-border-teal{
+    border: 2px solid #0ca678  ;  
+    border-radius: 100rem !important;
+    color: #0ca678 ;
+}
+.timeline-border-yellow{
+    border: 2px solid #f59f00 ;  
+    border-radius: 100rem !important;
+    color: #f59f00 ;
+}
+.timeline-border-default{
+    border: 2px solid #626976; 
+    border-radius: 100rem !important;
+    color: #626976;
+}
+.list-custom-icon-size{
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    background: #ffffff !important;
+}
+@media screen and (min-width: 768px) {
+
+    .list-timeline .list-custom-icon-size{
+        top: 0.1rem !important;
+        left: 6.8rem !important;
+    }
+}
+.border-green{
+    border-color: #5de3c8 !important;
+}
+.text-second-green{
+    color: #5de3c8;
+} 

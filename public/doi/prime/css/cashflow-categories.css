@@ -1,0 +1,30 @@
+
+/*.jstree-node {
+    font-size: 0.85rem;
+	/*margin: 5px 0 !important;*
+	padding-bottom: 5px;
+}
+
+.jstree-wholerow {
+	background-color: #fff;
+	border: 1px solid #d8dbde;
+	border-radius: 4px;
+	margin-bottom: 5px;
+}*/
+/*.jstree-leaf {
+ font-size: 37px;
+ height: 50px;
+}
+
+.jstree-leaf a.jstree-hovered {
+ height: 50px;
+}
+
+.jstree-leaf a.jstree-clicked {
+ height: 50px;
+}*/
+
+.jstree-wholerow {
+	background-color: #fff;
+	border-bottom: 1px solid #e9e9e9;
+}

@@ -1,0 +1,285 @@
+:root{
+    --secondary-new-version:#50c6db;
+    --tertiary: #1859bb;
+    --quaternary: #2a2c7c;
+    --body: #4e4e4e;
+    --alternate: #7c7c7c;
+    --muted-new-version: #afafaf;
+    --secondary-darker-new-version: #388fa5;
+    --tertiary-darker: #124188;
+    --quaternary-darker: #1a1a4d;
+    --body-darker: #333333;
+    --alternate-darker: #616161;
+    --muted-darker-new-version: #888888;
+  }
+  .btn-rounded{
+    border-radius: 10px ;
+  }
+ /* buttons with filled background */
+  .btn-secondary-new-version,
+  .btn-outline-secondary-new-version,
+  .btn-ghost-secondary-new-version{
+  --tblr-btn-color: var(--secondary-new-version);
+  --tblr-btn-color-text: #f8fafc;
+  --tblr-btn-color-interactive: var(--secondary-darker-new-version);
+  }
+  
+  .btn-tertiary,
+  .btn-outline-tertiary,
+  .btn-ghost-tertiary{
+  --tblr-btn-color: var(--tertiary);
+  --tblr-btn-color-text: #f8fafc;
+  --tblr-btn-color-interactive: var(--tertiary-darker);
+  }
+  .btn-quarternary,
+  .btn-outline-quarternary,
+  .btn-ghost-quarternary{
+  --tblr-btn-color: var(--quaternary);
+  --tblr-btn-color-text: #f8fafc;
+  --tblr-btn-color-interactive: var(--quaternary-darker);
+  }
+  
+  .btn-alternate,
+  .btn-outline-alternate,
+  .btn-ghost-alternate{
+    --tblr-btn-color: var(--alternate);
+    --tblr-btn-color-text: #f8fafc;
+    --tblr-btn-color-interactive: var(--alternate-darker);
+  }
+  
+  .btn-muted-new-version,
+  .btn-outline-muted-new-version,
+  .btn-ghost-muted-new-version{
+    --tblr-btn-color: var(--muted-new-version);
+    --tblr-btn-color-text: #f8fafc;
+    --tblr-btn-color-interactive: var(--muted-darker-new-version);
+  }
+  
+  .btn-body,
+  .btn-outline-body,
+  .btn-ghost-body{
+    --tblr-btn-color: var(--body);
+    --tblr-btn-color-text: #f8fafc;
+    --tblr-btn-color-interactive: var(--body-darker);
+  }
+  
+  .btn-secondary-new-version, .btn-tertiary, .btn-quarternary, .btn-alternate, .btn-muted-new-version, .btn-body{
+    background: var(--tblr-btn-color);
+    color: var(--tblr-btn-color-text);
+    
+  }
+  .btn-secondary-new-version:hover, .btn-tertiary:hover, .btn-quarternary:hover,  .btn-alternate:hover, .btn-muted-new-version:hover, .btn-body:hover{
+    background-color: var(--tblr-btn-color-interactive);
+    color: var(--tblr-btn-color-text);
+    border-color: var(--tblr-btn-color-text);
+  }
+    /* buttons with colored border */
+  .btn-outline-secondary-new-version, .btn-outline-tertiary, .btn-outline-quarternary, .btn-outline-alternate, .btn-outline-muted-new-version, .btn-outline-body{
+    background-color: transparent;
+    color: var(--tblr-btn-color);
+    border-color: var(--tblr-btn-color);
+  }
+  .btn-outline-secondary-new-version:hover, .btn-outline-tertiary:hover, .btn-outline-quarternary:hover, .btn-outline-alternate:hover, .btn-outline-muted-new-version:hover, .btn-outline-body:hover{
+    background-color: var(--tblr-btn-color);
+    color: var(--tblr-btn-color-text);
+    border-color: var(--tblr-btn-color);
+  }
+
+  .btn-ghost-secondary-new-version, .btn-ghost-tertiary, .btn-ghost-quarternary, .btn-ghost-alternate, .btn-ghost-muted-new-version, .btn-ghost-body{
+    background-color: transparent;
+    color: var(--tblr-btn-color);
+    border-color: transparent;
+  }
+  .btn-ghost-secondary-new-version:hover, .btn-ghost-tertiary:hover, .btn-ghost-quarternary:hover, .btn-ghost-alternate:hover, .btn-ghost-muted-new-version:hover, .btn-ghost-body:hover{
+    background-color: var(--tblr-btn-color);
+    color: var(--tblr-btn-color-text);
+    border-color: var(--tblr-btn-color);
+  }
+
+  .btn .btn-title{
+    margin: 2px 10px 0 0;
+  }
+
+  /* btn sizes */
+
+  .btn-xl-new-variation {
+    padding: 15px 40px;
+    line-height: 1;
+    font-size: 1em;
+  }
+
+  .btn-lg-new-variation{
+    padding: 11px 35px;
+    line-height: 1;
+    font-size: 1em;
+  }
+  .btn-sm-new-variation{
+    padding: 8px 14px;
+    font-size: 0.9em;
+    line-height: 1;
+    height: 30px;
+  }
+
+  /* Social colors styling new variations */
+  .btn-facebook-new-variation{
+    --tblr-btn-color: #3b5998;
+    --tblr-btn-color-text: #f8fafc;
+    --tblr-social-brand-content: '\ec1a';
+  }
+  .btn-twitter-new-variation{
+    --tblr-btn-color: #1da1f2;
+    --tblr-btn-color-text: #f8fafc;
+  }
+  .btn-google-new-variation{
+    --tblr-btn-color: #dc4e41;
+    --tblr-btn-color-text: #f8fafc;
+  }
+  .btn-youtube-new-variation{
+    --tblr-btn-color: #ff0000;
+    --tblr-btn-color-text: #f8fafc;
+  }
+  .btn-vimeo-new-variation{
+    --tblr-btn-color: #1ab7ea;
+    --tblr-btn-color-text: #f8fafc;
+  }
+  .btn-dribbble-new-variation{
+    --tblr-btn-color: #ea4c89;
+    --tblr-btn-color-text: #f8fafc;
+  }
+  .btn-github-new-variation{
+    --tblr-btn-color: #181717;
+    --tblr-btn-color-text: #f8fafc;
+  }
+  .btn-instagram-new-variation{
+    --tblr-btn-color: #e4405f;
+    --tblr-btn-color-text: #f8fafc;
+  }
+  .btn-pinterest-new-variation{
+    --tblr-btn-color: #bd081c;
+    --tblr-btn-color-text: #f8fafc;
+  }
+  .btn-vk-new-variation{
+    --tblr-btn-color: #6383a8;
+    --tblr-btn-color-text: #f8fafc;
+  }
+  .btn-rss-new-variation{
+    --tblr-btn-color: #ffa500;
+    --tblr-btn-color-text: #f8fafc;
+  }
+  .btn-flickr-new-variation{
+    --tblr-btn-color: #0063dc;
+    --tblr-btn-color-text: #f8fafc;
+  }
+  .btn-bitbucket-new-variation{
+    --tblr-btn-color: #0052cc;
+    --tblr-btn-color-text: #f8fafc;
+  }
+  .btn-tabler-new-variation{
+    --tblr-btn-color: #206bc4;
+    --tblr-btn-color-text: #f8fafc;
+  }
+  .btn-facebook-new-variation, .btn-twitter-new-variation, .btn-google-new-variation, .btn-youtube-new-variation, .btn-vimeo-new-variation, .btn-dribbble-new-variation, .btn-github-new-variation,  .btn-instagram-new-variation, .btn-pinterest-new-variation, .btn-vk-new-variation, .btn-rss-new-variation, .btn-flickr-new-variation, .btn-bitbucket-new-variation, .btn-tabler-new-variation{
+    color: var(--tblr-btn-color-text);
+    background-color: var(--tblr-btn-color);
+    border-color: var(--tblr-btn-color);
+    margin: 0 10px 0 -15px !important;
+  }
+
+  .btn-facebook-new-variation:hover, .btn-twitter-new-variation:hover, .btn-google-new-variation:hover, .btn-youtube-new-variation:hover, .btn-vimeo-new-variation:hover, .btn-dribbble-new-variation:hover, .btn-github-new-variation:hover,  .btn-instagram-new-variation:hover, .btn-pinterest-new-variation:hover, .btn-vk-new-variation:hover, .btn-rss-new-variation:hover, .btn-flickr-new-variation:hover, .btn-bitbucket-new-variation:hover, .btn-tabler-new-variation:hover{
+    color: var(--tblr-btn-color-text);
+    background-color: var(--tblr-btn-color);
+    border-color: var(--tblr-btn-color);
+  }
+
+  .btn-outline-facebook-new-variation, .btn-outline-twitter-new-variation, .btn-outline-google-new-variation, .btn-outline-youtube-new-variation, .btn-outline-vimeo-new-variation, .btn-outline-dribbble-new-variation, .btn-outline-github-new-variation,  .btn-outline-instagram-new-variation, .btn-outline-pinterest-new-variation, .btn-outline-vk-new-variation, .btn-outline-rss-new-variation, .btn-outline-flickr-new-variation, .btn-outline-bitbucket-new-variation, .btn-outline-tabler-new-variation{
+    color: var(--tblr-btn-color);
+    background-color: var(--tblr-btn-color-text);
+    border-color: var(--tblr-btn-color);
+    margin: 0 10px 0 -15px;
+    
+  }
+  .btn-box-social-ml{
+    margin: 0 10px 0 -4px !important;
+  }
+  .btn-outline-facebook-new-variation:hover, .btn-outline-twitter-new-variation:hover, .btn-outline-google-new-variation:hover, .btn-outline-youtube-new-variation:hover, .btn-outline-vimeo-new-variation:hover, .btn-outline-dribbble-new-variation:hover, .btn-outline-github-new-variation:hover,  .btn-outline-instagram-new-variation:hover, .btn-outline-pinterest-new-variation:hover, .btn-outline-vk-new-variation:hover, .btn-outline-rss-new-variation:hover, .btn-outline-flickr-new-variation:hover, .btn-outline-bitbucket-new-variation:hover, .btn-outline-tabler-new-variation:hover{
+    color: var(--tblr-btn-color);
+    background-color: var(--tblr-btn-color-text);
+    border-color: var(--tblr-btn-color-text);
+  }
+
+  /* hover up effects */
+  .btn-up-animation:hover{
+    transform: translateY(-5px);
+    transition: 0.2s;
+  }
+
+  /* Gradient */
+  .btn-gradient-primary{
+    background-color: rgb(30, 161, 241);
+    background-image: linear-gradient(to right, rgb(30, 161, 241), rgb(30, 161, 241), rgba(66, 99, 235, 0.5));
+    color: #f8fafc;
+  }
+  .btn-gradient-secondary{
+    color: #f8fafc;
+    background-color: rgb(66, 99, 235);
+    background-image: linear-gradient(to right, rgb(66, 99, 235), rgb(66, 99, 235), rgba(30, 161, 241, 0.5));
+  }
+  .btn-gradient-primary:hover, .btn-gradient-secondary:hover{
+    border-color: rgb(23, 162, 184);
+    background-color: rgb(23, 162, 184);
+    background-image: linear-gradient(to right, rgb(23, 162, 184), rgb(23, 162, 184), rgba(23, 162, 184));
+    color: #eeeeef;
+  }
+  
+  /* Pseudo effects */
+  .hover-scale-up {
+    backface-visibility: hidden;
+    transition: transform var(--transition-time-short); 
+  }
+  .hover-scale-up:hover {
+    transform: scale(1.02);
+    z-index: 1; 
+  }
+  .hover-scale-down {
+    backface-visibility: hidden;
+    transition: transform var(--transition-time-short); 
+  }
+  .hover-scale-down:hover {
+    transform: scale(0.98); 
+  }
+  .active-scale-up {
+    backface-visibility: hidden;
+    transition: transform var(--transition-time-short); 
+  }
+  .active-scale-up:active {
+    z-index: 1;
+    transform: scale(1.05); 
+  }
+  .active-scale-down {
+    backface-visibility: hidden;
+    transition: transform var(--transition-time-short); 
+  }
+  .active-scale-down:active {
+    transform: scale(0.95); 
+  }
+  .btn-primary-new-variation, 
+  .btn-primary-new-variation:not(:disabled):not(.disabled):focus, 
+  .btn-primary-new-variation:not(:disabled):not(.disabled).focus {
+    background-color: #1ea1f1;
+    color: #f8fafc;
+    border-color:  #1ea1f1;
+  }
+  .btn-primary-new-variation:not(:disabled):not(.disabled):active, 
+  .btn-primary-new-variation:not(:disabled):not(.disabled).active, 
+  .show > .btn-primary-new-variation:not(:disabled):not(.disabled)[data-bs-toggle='dropdown'][aria-expanded='true'], 
+  .show > .btn-primary-new-variation:not(:disabled):not(.disabled).dropdown-toggle[aria-expanded='true'] {
+    background-color: #1d60b0;
+    color: #f8fafc;
+    border-color: #1d60b0;
+  }
+  .btn-primary-new-variation:hover{
+    color: #f8fafc;
+    border-color: #1d60b0;
+    background-color: #1d60b0;
+  }
+  

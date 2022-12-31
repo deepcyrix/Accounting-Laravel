@@ -1,0 +1,98 @@
+/* CHIP STARTS */
+.chip {
+  background-color: #f0f0f0;
+  font-size: 0.8rem;
+  border-radius: 1.428rem;
+  display: inline-flex;
+  padding: 0 10px;
+  margin-bottom: 5px;
+  vertical-align: middle;
+  justify-content: center;
+ }
+.chip .chip-body {
+  color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: space-between;
+  min-height: 1.857rem;
+  min-width: 1.857rem;
+ }
+.chip .chip-body .avatar {
+  background-color: #c3c3c3;
+  display: flex;
+  width: 24px;
+  height: 24px;
+  margin: 2px 0;
+  border-radius: 50%;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  transform: translate(-8px);
+ }
+.chip .chip-body .avatar .avatar-content {
+  top: 0;
+ }
+.chip .chip-body .avatar img {
+  border-radius: 50%;
+  height: 24px;
+  width: 24px;
+ }
+.chip .chip-body .chip-text {
+  vertical-align: middle;
+  align-self: center;
+ }
+.chip .chip-body i {
+  font-size: 1rem;
+ }
+.chip .chip-body .chip-closeable {
+  min-height: 24px;
+  min-width: 24px;
+  margin: 0 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-self: center;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.15);
+  color: #fff;
+  transform: translate(10px);
+  cursor: pointer;
+ }
+/* CHIP ENDS */
+
+/* DRAGGABLE STARTS */
+.draggable {
+  cursor: -webkit-grab;
+  cursor: grab;
+}
+
+.gu-unselectable .draggable {
+  cursor: -webkit-grabbing;
+  cursor: grabbing;
+}
+
+#multiple-list-group-a,
+#multiple-list-group-b {
+  min-height: 5.714rem;
+}
+
+#dd-with-handle .list-group {
+  min-height: 5.714rem;
+}
+
+#dd-with-handle .list-group .handle {
+  /* handle in list-group*/
+  padding: 0 5px;
+  margin-right: 5px;
+  background-color: rgba(0, 0, 0, 0.1);
+  cursor: move;
+  font-size: 1.2rem;
+}
+
+.gu-mirror .handle {
+  padding: 0 5px;
+  margin-right: 5px;
+  background-color: rgba(0, 0, 0, 0.1);
+  cursor: move;
+  font-size: 1.2rem;
+}
+/* DRAGGABLE ENDS */

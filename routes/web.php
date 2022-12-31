@@ -1,0 +1,62 @@
+<?php
+
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Account\DeviceController;
+use App\Http\Controllers\Account\ProfileController;
+use App\Http\Controllers\Deep\InvitationController;
+use App\Http\Controllers\Core\UserController;
+use App\Http\Controllers\NotificationController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register web routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| contains the "web" middleware group. Now create something great!
+|
+*/
+
+Route::redirect('/', 'login')->middleware(['caffeinated']);
+
+Route::get('invitations/accept/{token}', [InvitationController::class, 'accept'])->name('invitations.accept');
+Route::post('invitations/complete', [InvitationController::class, 'complete'])->name('invitations.complete');
+
+//Jobs Monitor
+Route::group(['prefix'=>'jobs', 'middleware'=> ['role:Administrator', 'auth', 'verified']], function () {
+    Route::queueMonitor(); //default route url = /jobs/
+});
+
+//account settings for both deepend and clientend
+Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 'verified']], function () {
+    Route::get('/settings/profile', [ProfileController::class, 'profile'])->name('profile');
+    Route::get('/settings/password-change', [ProfileController::class, 'passwordChange'])->name('password-change');
+    Route::get('/settings/2fa', [ProfileController::class, 'twoFactorAuth'])->name('2fa');
+    Route::get('/settings/smtp', [ProfileController::class, 'smtp'])->name('smtp');
+
+    Route::get('devices/logged-in-devices', [DeviceController::class, 'index'])
+        ->name('devices.index');
+    Route::get('devices/logout/all', [DeviceController::class, 'logoutAllDevices'])
+        ->name('devices.logoutAll');
+    Route::get('devices/logout/{device_id}', [DeviceController::class, 'logoutDevice'])
+        ->name('devices.logoutSpecific');
+
+    //Profile Pic
+    Route::get('/user/{uuid}/avatar', [UserController::class, 'retrieve'])->name('users.retrieve');
+
+    // Notification Mark Read
+    Route::post('/mark-read', [NotificationController::class, 'markRead'])->name('notifications.read');
+
+    // View all Notifications
+    Route::get('notification', [NotificationController::class, 'index'])->name('notification');
+});
+
+Route::get('special/announcement', function () {
+    return view('deep.announcement');
+})->name('special-announcement');
+
+Route::prefix('_testing')
+    ->middleware(['testing'])
+    ->group(__DIR__ . '/_testing.php');

@@ -1,0 +1,48 @@
+:root{
+    --primary-darker:#1d7ab4;
+    
+}
+/* button size styling new variations  */
+.btn-xl, .btn-group-xl > .btn{
+    padding: 0.875rem 2.5rem;
+    font-size: 1.75rem;
+    border-radius: 14px;
+}
+.btn-check:active + .btn-outline-primary, 
+.btn-check:checked+.btn-outline-primary, 
+.btn-outline-primary.active, 
+.btn-outline-primary.dropdown-toggle.show, 
+.btn-outline-primary:active {
+    color: #fff;
+    background-color: #1d60b0;
+    border-color: #1d60b0;
+}
+.btn-check:active + .btn-outline-azure, 
+.btn-check:checked+.btn-outline-azure, 
+.btn-outline-azure.active, 
+.btn-outline-azure.dropdown-toggle.show, 
+.btn-outline-azure:active {
+    color: #fff;
+    background-color: #3681be;
+    border-color: #3681be;
+}
+.btn-primary:not(:disabled):not(.disabled):active, 
+.btn-primary:not(:disabled):not(.disabled).active, 
+.show > .btn-primary:not(:disabled):not(.disabled)[data-bs-toggle='dropdown'][aria-expanded='true'], .show > .btn-primary:not(:disabled):not(.disabled).dropdown-toggle[aria-expanded='true'] {
+    background-color: var(--primary-darker);
+}
+/* dropdown arrow animation */
+.dropdown .dropdown-toggle::after {
+    width: 5px;
+    height: 5px;
+    border: initial;
+    transform: rotate(45deg);
+    border-top: 1px solid;
+    border-right: 1px solid;
+    margin-top: initial;
+    vertical-align: middle;
+    margin-bottom: 2px;
+}
+.dropdown .dropdown-toggle.show::after {
+    transform: rotate(135deg);
+}

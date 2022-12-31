@@ -1,0 +1,48 @@
+/* Negative Bottom Style Starts */
+.bottom-n10 {
+    bottom: -10% !important;
+  }
+  /* Negative Bottom Style Ends */
+
+  /* Avatar Group Style Starts*/
+.avatar-group .avatar {
+    transition: all 0.25s ease;
+  }
+  .avatar-group .avatar, .avatar-group .avatar .avatar-initial {
+    border: 2px solid whitesmoke;
+  }
+  .avatar-group .avatar:hover {
+    z-index: 30;
+    transition: all 0.25s ease;
+  }
+  .avatar-group .avatar {
+    margin-left: -0.8rem;
+  }
+  .avatar-group .avatar:first-child {
+    margin-left: 0;
+  }
+  .avatar-group .avatar-xs {
+    margin-left: -0.65rem;
+  }
+  .avatar-group .avatar-sm {
+    margin-left: -0.75rem;
+  }
+  .avatar-group .avatar-md {
+    margin-left: -0.9rem;
+  }
+  .avatar-group .avatar-lg {
+    margin-left: -1.5rem;
+  }
+  .avatar-group .avatar-xl {
+    margin-left: -1.75rem;
+  }
+  .pull-up {
+    transition: all 0.25s ease;
+  }
+  .pull-up:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, );
+    z-index: 30;
+    border-radius: 50%;
+  }
+  /* Avatar Group Style Ends*/

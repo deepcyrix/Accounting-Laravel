@@ -1,0 +1,10 @@
+:root {
+    --gradient-1: hsl(175, 100%, 47%, 0.75);
+    --gradient-2: hsl(203, 88%, 53%, 0.75);
+    --gradient-3: hsl(230, 97%, 25%, 0.75);
+}
+
+body {
+    background:-webkit-linear-gradient(left, var(--gradient-1), var(--gradient-2), var(--gradient-3)),
+        url("/static/office.jpg") no-repeat center center / cover;
+}

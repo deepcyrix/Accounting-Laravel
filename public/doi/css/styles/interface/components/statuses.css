@@ -1,0 +1,79 @@
+:root{
+    --tblr-blue: #1ea1f1;
+    --tblr-indigo: #4263eb;
+    --tblr-purple: #ae3ec9;
+    --tblr-pink: #d6336c;
+    --tblr-red: #d63939;
+    --tblr-orange: #f76707;
+    --tblr-yellow: #f59f00;
+    --tblr-green: #2fb344;
+    --tblr-teal: #0ca678;
+    --tblr-cyan: #17a2b8;
+    --tblr-muted: #626976;
+  }
+
+  .status-outline-blue{
+    --tblr-status-outline-color: var(--tblr-blue);
+    --tblr-status-bg-color-transparent: rgb(30, 161, 241, 0.4);
+  }
+  .status-outline-azure{
+    --tblr-status-outline-color: #4299e1;
+    --tblr-status-bg-color-transparent: rgba(66, 153, 225, 0.4);
+  }
+  .status-outline-indigo{
+    --tblr-status-outline-color: var(--tblr-indigo);
+    --tblr-status-bg-color-transparent: rgba(66, 99, 235, 0.4);
+  }
+  .status-outline-purple{
+    --tblr-status-outline-color: var(--tblr-purple);
+    --tblr-status-bg-color-transparent: rgba(174, 62, 201, 0.4);
+  }
+  .status-outline-pink{
+    --tblr-status-outline-color: var(--tblr-pink);
+    --tblr-status-bg-color-transparent: rgba(214, 51, 108, 0.4);
+  }
+  .status-outline-red{
+    --tblr-status-outline-color: var(--tblr-red);
+    --tblr-status-bg-color-transparent: rgba(214, 57, 57, 0.4);
+  }
+  .status-outline-orange{
+    --tblr-status-outline-color: var(--tblr-orange);
+    --tblr-status-bg-color-transparent: rgba(247, 103, 7, 0.4);
+  }
+  .status-outline-yellow{
+    --tblr-status-outline-color: var(--tblr-yellow);
+    --tblr-status-bg-color-transparent: rgba(245, 159, 0, 0.4);
+  }
+  .status-outline-lime{
+    --tblr-status-outline-color: #74b816;
+    --tblr-status-bg-color-transparent: rgba(116, 184, 22, 0.4);
+  }
+  .status-outline-green{
+    --tblr-status-outline-color: var(--tblr-green);
+    --tblr-status-bg-color-transparent: rgba(47, 179, 68, 0.4);
+  }
+  .status-outline-teal{
+    --tblr-status-outline-color: var(--tblr-teal);
+    --tblr-status-bg-color-transparent: rgba(12, 166, 120, 0.4);
+  }
+  .status-outline-cyan{
+    --tblr-status-outline-color: var(--tblr-cyan);
+    --tblr-status-bg-color-transparent: rgba(23, 162, 184, 0.4);
+
+  }
+  .status-outline-muted{
+    --tblr-status-outline-color: var(--tblr-muted);
+    --tblr-status-bg-color-transparent: rgba(98, 105, 118, 0.4);
+  }
+  .status-outline-blue, .status-outline-azure, .status-outline-indigo, .status-outline-purple, .status-outline-pink, .status-outline-red, .status-outline-orange, .status-outline-yellow, .status-outline-lime, .status-outline-green, .status-outline-teal, .status-outline-cyan, .status-outline-muted {
+    background-color: transparent;
+    border: 2px solid var(--tblr-status-outline-color);
+  }
+  .status-md{
+    width: 0.65rem;
+    height: 0.65rem;
+  }
+  
+  .status-bg-transparent-blue, .status-bg-transparent-azure, .status-bg-transparent-indigo, .status-bg-transparent-purple, .status-bg-transparent-pink, .status-bg-transparent-red, .status-bg-transparent-orange, .status-bg-transparent-yellow, .status-bg-transparent-lime, .status-bg-transparent-green, .status-bg-transparent-teal, .status-bg-transparent-cyan, .status-bg-transparent-muted {
+    background-color: var(--tblr-status-bg-color-transparent);
+  }

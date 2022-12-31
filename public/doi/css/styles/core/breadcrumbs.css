@@ -1,0 +1,107 @@
+.breadcrumb > li + li::before {
+	padding-right: .867rem;
+}
+/* DEFAULT START */
+.breadcrumb .breadcrumb-item a {
+	color: inherit;
+}
+.breadcrumb .breadcrumb-item a i {
+	color: #206bc4;
+	position: relative;
+	top: 2px;
+}
+.breadcrumb .breadcrumb-item + .breadcrumb-item:before {
+	content: ">";
+	position: relative;
+	color:#206bc4;
+	font-size: 8px;
+	top: 4px;
+}
+.theme-dark .breadcrumb .breadcrumb-item + .breadcrumb-item:before {
+	content: ">";
+	position: relative;
+	color: gray !important;
+	font-size: 8px;
+	top: 4px;
+}
+.breadcrumb-item.active {
+	color:#206bc4;
+	}
+
+/* DEFAULT END */
+
+/* DIVIDER WITH ACTIVE FILL START */
+.breadcrumb.breadcrumb-divider {
+	padding: 0;
+	display: inline-flex;
+}
+.breadcrumb.breadcrumb-divider .breadcrumb-item + .breadcrumb-item:before {
+	content: "|";
+	color: #206bc4;
+	font-size: 0.5rem;
+	position: relative;
+	margin: 10px;
+	top: 1px;
+}
+.breadcrumb.breadcrumb-divider .breadcrumb-item {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 0;
+}
+.breadcrumb.breadcrumb-divider .breadcrumb-item:first-child {
+	padding-left: 1.67rem;
+}
+.breadcrumb.breadcrumb-divider .breadcrumb-item.active {
+	background-color: #206bc4;
+	color: white;
+	border-radius: 5px;
+	padding-right: 1.67rem;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	margin-left: 1.2rem;
+}
+.breadcrumb.breadcrumb-divider .breadcrumb-item.active:before {
+	content: "";
+}
+/* DIVIDER WITH FILL END */
+
+/* DIVIDER W/O FILL START */
+.breadcrumb.breadcrumb-divider-no-fill {
+	padding: 0;
+	display: inline-flex;
+}
+.breadcrumb.breadcrumb-divider-no-fill .breadcrumb-item + .breadcrumb-item:before {
+	content: "|";
+	color: #206bc4;
+	font-size: 0.5rem;
+	position: relative;
+	margin-right: 10px;
+	top: 1px;
+}
+.breadcrumb.breadcrumb-divider-no-fill .breadcrumb-item {
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	padding: 0;
+}
+
+.breadcrumb.breadcrumb-divider-no-fill .breadcrumb-item.active {
+	background-color: inherit;
+	color: #206bc4;
+	border-radius: 5px;
+	padding-right: 1.67rem;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	margin-left: 1.2rem;
+}
+.breadcrumb.breadcrumb-divider-no-fill .breadcrumb-item:first-child {
+	padding-right: 1rem;
+}
+
+
+.rounded-25{
+	border-radius: 25px !important;
+}

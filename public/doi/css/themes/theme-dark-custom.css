@@ -1,0 +1,38 @@
+.theme-dark .nav-tabs .nav-link.active, .nav-tabs .nav-item.show .nav-link{
+  color: inherit;
+  background-color: #1e293b;
+}
+
+.theme-dark .page-item-title {
+  color: #fff !important;
+}
+
+.theme-dark .page-item-title:hover {
+  color: #1ea1f1 !important;
+}
+
+/* Select2 Customs Start */
+.theme-dark .select2-search--dropdown,
+.theme-dark .select2-results__option,
+.theme-dark .select2-search__field,
+.theme-dark .select2-selection--multiple,
+.theme-dark .select2-selection--single{
+  background-color: #1b2434 !important;
+  border-color: #2c3c56 !important;
+  color: inherit !important;
+}
+.theme-dark .select2-selection--single .select2-selection__rendered{
+  color: inherit !important;
+}
+.theme-dark .select2-selection__choice{
+  color: #1b2434 !important;
+}
+
+.theme-dark .select2-results__option--highlighted[aria-selected]{
+  background-color: #5897fb !important;
+  color: #1b2434 !important;
+}
+.theme-dark .select2-dropdown{
+  border-color: #2c3c56 !important;
+}
+/* Select2 Customs End */

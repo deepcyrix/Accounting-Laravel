@@ -1,0 +1,107 @@
+/* Custom Tour css */
+/*----------*/
+ .shepherd-element {
+  border-radius: 0.267rem;
+  width: 350px;
+}
+
+.shepherd-element[data-popper-placement=bottom] {
+  margin-top: 1rem !important;
+}
+
+.shepherd-element[data-popper-placement=bottom] .shepherd-arrow:before {
+  background-color: #FFFFFF !important;
+}
+
+.shepherd-element[data-popper-placement=top] {
+  margin-bottom: 1rem !important;
+}
+
+.shepherd-element[data-popper-placement=left] {
+  margin-right: 1rem !important;
+}
+
+.shepherd-element[data-popper-placement=right] {
+  margin-left: 1rem !important;
+}
+
+.shepherd-element .shepherd-content {
+  border-radius: 0.267rem;
+}
+
+.shepherd-element .shepherd-content .shepherd-header {
+  background-color: #FFFFFF;
+  padding: 1rem 1.2rem 0;
+  border-radius: 0.267rem 0.267rem 0 0;
+}
+
+.shepherd-element .shepherd-content .shepherd-header .shepherd-title {
+  color: inherit;
+  font-weight: 500;
+  font-size: 1.1rem;
+}
+
+.shepherd-element .shepherd-content .shepherd-header .shepherd-cancel-icon {
+  color: inherit;
+  font-size: 1.7rem;
+}
+
+.shepherd-element .shepherd-content .shepherd-header .shepherd-cancel-icon:focus {
+  outline: none;
+}
+
+.shepherd-element .shepherd-content .shepherd-text {
+  color: #727E8C;
+  padding: 0.8rem 1.2rem;
+}
+
+.shepherd-element .shepherd-content .shepherd-footer {
+  padding: 0 1.2rem 1rem;
+  justify-content: space-around;
+}
+.shepherd-element .shepherd-content .shepherd-footer .shepherd-button {
+  border-radius: 10rem;
+}
+.btn-outline-primary{
+  border: 1px solid #1ea1f1;
+  background-color: inherit;
+  color: #1ea1f1;
+}
+
+.btn-primary{
+  background-color: #1ea1f1;
+  color: #FFFFFF;
+}
+
+/* .shepherd-cancel-icon span{
+  display: none;
+}
+.shepherd-cancel-icon:after{
+  content: 'Skip' !important;
+  font-size: 13px !important;
+  margin-bottom: 5px;
+} */
+@media (max-width: 575.98px) {
+  .shepherd-element {
+    width: 300px;
+  }
+} 
+
+/* Darkmode css */
+
+.theme-dark .shepherd-element {
+  background-color: #1e293b;
+}
+
+.theme-dark .shepherd-element .shepherd-arrow:before {
+  background-color: #1e293b !important;
+}
+
+.theme-dark .shepherd-element .shepherd-cancel-icon span {
+  color: #FFFFFF !important;
+}
+
+.theme-dark .shepherd-element .shepherd-content .shepherd-header {
+  background-color: #1e293b;
+}
+

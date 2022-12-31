@@ -1,0 +1,21 @@
+.tutorial-skip{
+  padding: 2px 5px !important;
+  border-radius: 4px;
+  border: 1px solid #1ea1f1 !important;
+  background-color: inherit;
+  color: #FFFFFF;
+  text-transform: uppercase;
+  text-decoration: none !important;
+  font-family:  Helvetica Neue, sans-serif;
+}
+.tutorial-btn{
+  background-color: inherit !important;
+  color:  #FFFFFF !important;
+  border-color: #1ea1f1 !important;
+  border-radius: 4px !important;
+}
+
+.theme-dark .tutorial-prompt, .theme-dark .tutorial-element{
+  background-color: #1e2c42 !important;
+  color: white !important;
+}

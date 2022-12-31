@@ -1,0 +1,89 @@
+{
+  "menu": [
+    {
+      "type": "",
+      "url": "/",
+      "name": "Home",
+      "slug": "deep.home",
+      "icon": "home",
+      "permission": "view dashboard area"
+    },
+    {
+      "type": "",
+      "url": "deep/platforms",
+      "name": "Platforms",
+      "slug": "deep.platforms.index",
+      "icon": "apps",
+      "permission": "list platforms"
+    },
+    {
+      "type": "",
+      "url": "deep/organizations",
+      "name": "Organizations",
+      "slug": "deep.organizations.index",
+      "icon": "building-skyscraper",
+      "permission": "list organizations"
+    },
+    {
+      "type": "",
+      "url": "deep/users",
+      "name": "Users",
+      "slug": "deep.users.index",
+      "icon": "users",
+      "permission": "read users"
+    },
+    {
+      "type": "",
+      "url": "deep/invitations",
+      "name": "Invited Users",
+      "slug": "deep.invitations.index",
+      "icon": "user-check",
+      "permission": "read invitations"
+    },
+    {
+      "type": "navheader",
+      "navheader": "System",
+      "permission": "view system area"
+    },
+    {
+      "type": "",
+      "url": "core/timezones",
+      "name": "Timezones",
+      "slug": "core.timezones.index",
+      "icon": "clock",
+      "permission": "read timezones"
+    },
+    {
+      "type": "",
+      "url": "core/modules",
+      "name": "Modules",
+      "slug": "core.modules.index",
+      "icon": "battery-automotive",
+      "permission": "list modules"
+    },
+    {
+      "type": "",
+      "url": "core/verbs",
+      "name": "Module Verbs",
+      "slug": "core.verbs.index",
+      "icon": "atom",
+      "permission": "list verbs"
+    },
+    {
+      "type": "",
+      "url": "core/roles",
+      "name": "Roles and Permission",
+      "slug": "core.roles.index",
+      "icon": "scale",
+      "permission": "read roles"
+    },
+    {
+      "type": "",
+      "url": "core/permissions",
+      "name": "Module Permissions",
+      "slug": "core.permissions.index",
+      "icon": "lock-open",
+      "permission": "read permissions"
+    }
+  ]
+}

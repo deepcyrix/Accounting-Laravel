@@ -1,0 +1,132 @@
+.modal-close-out .btn-close {
+    position: absolute;
+    right: -50px;
+    top: 0;
+    background: #ffffff;
+    opacity: 1;
+    color: #2499e3;
+    border-radius: 10px;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: 0;
+    padding: 0;
+  }
+  /* right modal style*/
+  .modal-right {
+    padding-right: 0 !important; 
+  }
+  .modal-right .modal-dialog {
+    margin: 0 auto;
+    margin-right: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    height: 100%;
+    max-width: 330px; 
+  }
+  .modal-right .modal-body {
+    height: 100% !important; 
+  }
+  .modal-right .modal-content {
+    min-height: 100%;
+    border: initial;
+    border-radius: initial;
+  }
+  .modal-right .modal-header {
+    flex: 0 0 5rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  .modal-right .modal-footer {
+    justify-content: center;
+    flex-grow: 0;
+    flex-shrink: 0; 
+  }
+  .modal-right.modal.fade .modal-dialog {
+    transform: translate(25%, 0); 
+  }
+  .modal-right.modal.show .modal-dialog {
+    transform: translate(0, 0); 
+  }
+  .modal-right.large .modal-dialog {
+    max-width: 530px; 
+  }
+
+  /* left modal style */
+  .modal-left {
+    padding-left: 0 !important; 
+  }
+  .modal-left .modal-dialog {
+    margin: 0 auto;
+    margin-left: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+    height: 100%;
+    max-width: 330px; 
+  }
+  .modal-left .modal-body {
+    height: 100% !important; 
+  }
+  .modal-left .modal-content {
+    min-height: 100%;
+    border: initial;
+    border-radius: initial;
+  }
+  .modal-left .modal-header {
+    flex: 0 0 5rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+  }
+  .modal-left .modal-footer {
+    justify-content: center;
+    flex-grow: 0;
+    flex-shrink: 0;
+  }
+  .modal-left.modal.fade .modal-dialog {
+    transform: translate(-25%, 0); 
+  }
+  .modal-left.modal.show .modal-dialog {
+    transform: translate(0, 0); 
+  }
+  .modal-left.large .modal-dialog {
+    max-width: 530px; 
+  }
+
+  /* modal sizes */
+
+  .modal-semi-full {
+    max-width: 90%;
+    height: 95%;
+    margin-left: auto;
+    margin-right: auto; 
+  }
+  .modal-semi-full .modal-content {
+    height: 100%; 
+  }
+
+  @media (max-width: 575.98px){
+    .modal-fullscreen-sm-down {
+        width: 100vw;
+        max-width: none;
+        height: 100%;
+        margin: 0;
+    }
+  }
+  @media (min-width: 576px){
+  .modal-fullscreen-md-down {
+        max-width: 500px;
+        margin: 1.75rem auto;
+    }
+  }
+  @media (max-width: 991.98px){
+    .modal-fullscreen-lg-down {
+        width: 100vw;
+        max-width: none;
+        height: 100%;
+        margin: 0;
+    }
+  }
+  @media (max-width: 1199.98px){
+    .modal-fullscreen-xl-down .modal-header {
+        border-radius: 0;
+    }
+  }

@@ -1,0 +1,85 @@
+:root{
+    --separator: #dddddd;;
+  }
+  
+/* dropdown menu styling for demo purposes  */
+.dropdown-menu-demo {
+    display: inline-block;
+    width: 100%;
+    position: relative;
+    top: 0;
+    margin-bottom: 1rem;
+  }
+
+  .btn-xl, .btn-group-xl > .btn {
+    padding: 0.875rem 2.5rem;
+    font-size: 1.75rem;
+    border-radius: 14px;
+  }
+
+  .dropdown-toggle::after, .dropup .dropdown-toggle::after, .dropstart .dropdown-toggle::before, .dropend .dropdown-toggle::after{
+    width: 5px;
+    height: 5px;
+    border: initial;
+    transform: rotate(45deg);
+    border-top: 1px solid;
+    border-right: 1px solid;
+    margin-top: initial;
+    vertical-align: middle;
+    margin-bottom: 2px;
+  }
+
+  .dropdown-toggle.show::after {
+    transform: rotate(135deg);
+  }
+  .dropup .dropdown-toggle.show::after {
+    transform: rotate(-45deg);
+  }
+  .dropstart .dropdown-toggle.show::before {
+    transform: rotate(135deg);
+  }
+  .dropdown-submenu.dropend .dropdown-menu {
+    margin-left: 4px !important; }
+
+  .dropdown-submenu.dropstart .dropdown-menu {
+    margin-right: 4px !important; }
+
+  [x-placement^='bottom-'] .dropdown-submenu .dropdown-menu,
+  .navbar .dropdown-submenu .dropdown-menu {
+    bottom: auto;
+    margin-top: calc(-0.5rem - 1px) !important; }
+
+  [x-placement^='top-'] .dropdown-submenu .dropdown-menu {
+    top: auto;
+    bottom: 0;
+    margin-bottom: calc(-0.5rem - 1px) !important; }
+
+  .dropdown-submenu .dropend > .dropdown-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%; 
+  }
+
+  .dropend .dropdown-submenu .dropdown-menu {
+    bottom: initial; 
+  }
+  .dropdown-menu .dropdown-submenu.show {
+    display: block;
+  }
+
+  .sw-40 {
+  width: 20rem !important; 
+  }
+  .sw-25 {
+  width: 12.5rem !important; 
+  }
+
+  .text-extra-small {
+    font-size: 0.7em !important;
+    line-height: 1em !important; 
+  }
+
+  .separator {
+  border-bottom: 1px solid var(--separator); 
+  }

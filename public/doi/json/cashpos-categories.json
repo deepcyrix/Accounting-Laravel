@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "text": "Sales",
+    "children": [
+      { 
+        "text": "On-site sales",
+        "type": "Sales",
+        "children": [
+          { 
+            "text": "Card",
+            "type": "Sales" 
+          },
+          { 
+            "text": "Cash",
+            "type": "Sales" 
+          },
+          { 
+            "text": "Gift cards",
+            "type": "Sales" 
+          },
+          { 
+            "text": "Online sales",
+            "type": "Sales" 
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "text": "Bank"
+  },
+  {
+    "id": 3,
+    "text": "Loan"
+  },
+  {
+    "id": 4,
+    "text": "Uncategorized"
+  }
+]

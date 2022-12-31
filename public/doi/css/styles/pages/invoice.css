@@ -1,0 +1,416 @@
+#invoice{
+    padding: 10px;
+    margin: 40px 500px 40px 500px;
+}
+
+.invoice {
+    position: relative;
+    background-color: #FFF;
+    min-height: 680px;
+    padding: 45px;
+}
+
+.invoice header {
+    padding: 10px 0;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #3989c6
+}
+
+.invoice .company-details {
+    text-align: right
+}
+
+.logo-title{
+    line-height: 2px;
+}
+
+.logo-title .name1{
+    font-size: 40px;
+}
+
+.invoice .company-details .name {
+    margin-top: -18px;
+    margin-bottom: 0;
+    font-size: 70px;
+    color: #0299d8;
+}
+
+.invoice .company-details-desc{
+    text-align: left;
+    margin-left: 220px;
+}
+
+.logo-title .col-hr-1{
+    width:50%;
+    text-align:left;
+    margin-left:0; 
+    height: 5px; 
+    background-color: black; 
+    margin-top: 40px;
+}
+
+.company-details .col-hr-2{
+    width:100%;
+    text-align:right;
+    margin-left:0; 
+    height: 5px; 
+    background-color: #0299d8; 
+    margin-top: 10px;
+}
+
+
+.invoice .contacts {
+    margin-bottom: 20px
+}
+
+.invoice .invoice-to {
+    text-align: left
+}
+
+
+
+.invoice-to-name{
+    color: #0299d8;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.invoice-msg{
+    margin-top: 40px;
+}
+
+.invoice .invoice-to .to {
+    margin-top: 0;
+    margin-bottom: 0;
+    font-size: 35px;
+}
+
+.invoice .invoice-details {
+    text-align: right
+}
+
+.invoice .invoice-details .invoice-id {
+    margin-top: 0;
+    color: #3989c6
+}
+
+.payment-method{
+margin-top: -120px;
+}
+
+
+.payment-method .payment{
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.payment-method .tb-payment{
+
+}
+
+.tb-total{
+    float: right;
+    margin-right: -80px;
+    padding: 200px;
+}
+
+.signature{
+    text-align: center;
+    margin-top: -90px;
+    margin-left: -800px;
+   
+}
+
+
+.signature .col-hr-sign{
+    width:35%;
+    height: 1px; 
+    background-color: #1b1b1b; 
+    margin-top: 10px;
+    margin-left: 270px;
+}
+
+.signature .name-sign{
+    margin-top: 20px;
+
+
+}
+
+.invoice main {
+    padding-bottom: 50px;
+    margin-top: -20px;
+}
+
+.invoice main .thanks {
+    margin-top: -100px;
+    font-size: 2em;
+    margin-bottom: 50px;
+}
+
+.invoice main .notices {
+    padding-left: 6px;
+    border-left: 6px solid #3989c6;
+}
+
+.invoice main .notices .notice {
+    font-size: 1.2em;
+}
+
+.invoice table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    margin-bottom: 20px;
+}
+
+
+
+.invoice table th {
+    white-space: nowrap;
+    font-weight: 400;
+    font-size: 16px;
+}
+
+.invoice table td h3 {
+    margin: 0;
+    font-weight: 400;
+    color: #3989c6;
+    font-size: 1.2em;
+}
+
+.invoice table .qty,.invoice table .total,.invoice table .unit {
+    text-align: right;
+    font-size: 1.2em;
+}
+
+.invoice table .no {
+    color: #fff;
+    font-size: 1.6em;
+    background: #3989c6;
+}
+
+.invoice table .unit {
+    background: #ddd;
+}
+
+.invoice table .total {
+    background: #3989c6;
+    color: #fff;
+}
+
+.invoice table tbody tr:last-child td {
+    border: none;
+}
+
+.invoice table tfoot td {
+    background: 0 0;
+    border-bottom: none;
+    white-space: nowrap;
+    text-align: right;
+    padding: 10px 20px;
+    font-size: 1.2em;
+    border-top: 1px solid #aaa;
+}
+
+.invoice table tfoot tr:first-child td {
+    border-top: none;
+}
+
+.invoice table tfoot tr:last-child td {
+    color: #3989c6;
+    font-size: 1.4em;
+    border-top: 1px solid #3989c6;
+}
+
+.invoice table tfoot tr td:first-child {
+    border: none;
+}
+
+.invoice footer {
+    width: 100%;
+    text-align: center;
+    color: #777;
+    border-top: 1px solid #aaa;
+    padding: 8px 0
+}
+
+
+
+.table-d1{
+    clip-path: polygon(0 0, 90% 0, 100% 100%, 0% 150%);
+    background-color: #0299d8;
+    color: #f4f7f8;
+    text-align: left;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 20px;
+    width: 900px;
+    
+   }
+  
+   .table-r{
+    background-color: black;
+    color: white;
+    text-align: center;
+    font-weight: bold;
+  
+   }
+  
+   .table-r > th{
+    padding: 15px;
+    border: 0px;
+   }
+  
+   .tr-info > td{
+    padding: 15px;
+   text-align: center;
+   border-bottom: #384047 2px solid;
+   }
+  
+   .td-desc {
+    text-align: left !important;
+   }
+  
+
+   .td-3 >td{
+    text-align: center !important;
+   padding: 5px;
+   }
+
+  .footer-ty-tc{
+    margin-right: 500px;
+    margin-bottom: 50px;
+  }
+
+  .ty-business{
+    color: #3989c6;
+    font-weight: 600;
+    font-size: 20px;
+  }
+
+ .container-1{
+    margin-top:30px
+ }
+
+ .footer-terms{
+    margin-top: -130px;
+    margin-left: 300px;
+ }
+
+ .tc{
+    color: #000000;
+    font-weight: 800;
+    font-size: 20px;
+ }
+
+ .tc-msg{
+    line-height: 25px;
+ }
+  
+@media print {
+
+
+    
+
+    #invoice{
+        margin: -50px 5px 5px 5px;
+    }
+
+    .logo-title .col-hr-1{
+        text-align:left;
+        margin-left:0; 
+        height: 5px; 
+        background-color: black; 
+        margin-top: 40px;
+    }
+
+    .invoice .company-details-desc{
+        text-align: left;
+        margin-left: 150px;
+    }
+    
+
+    .invoice {
+        font-size: 11px!important;
+        overflow: hidden!important
+    }
+
+    .invoice footer {
+        position: absolute;
+        bottom: 10px;
+        page-break-after: always
+    }
+
+    .invoice>div:last-child {
+        page-break-before: always
+    }
+
+    .invoice .company-details .name{
+        margin-top: -18px;
+    }
+
+
+    .invoice main {
+        padding-bottom: 50px;
+        margin-top: -50px;
+    }
+
+    .invoice-to-name{
+        color: #0299d8;
+        font-size: 20px;
+        font-weight: 500;
+    }
+    
+    .invoice-msg{
+        margin-top: 30px;
+        margin-left: 30px;
+    }
+    
+    .invoice .invoice-to .to {
+        margin-top: 0;
+        margin-bottom: 0;
+        font-size: 30px;
+    }
+
+    .signature{
+        text-align: center;
+        margin-top: -90px;
+        margin-left: -500px;
+       
+    }
+    
+    
+    .signature .col-hr-sign{
+        width:35%;
+        height: 2px; 
+        background-color: #1b1b1b; 
+        margin-top: 10px;
+        margin-left: 300px;
+    }
+    
+    .signature .name-sign{
+        margin-top: 20px;
+    
+    
+    }
+
+    .ty-business{
+        font-size: 15px;
+    }
+
+    .container-1{
+        margin-top: 20px;
+    }
+
+    .footer-terms{
+        margin-left: 280px;
+        margin-top: -130px;
+      
+    }
+    
+    .tc-msg{
+        line-height: auto;
+        width: 110%;
+    }
+
+}

@@ -1,0 +1,62 @@
+.ck.ck-toolbar{
+  background: #ffffff !important;
+  border: 1px solid rgba(98, 105, 118, 0.16) !important;
+  border-radius: 4px !important;
+}
+.ck.ck-editor__editable.ck-focused:not(.ck-editor__nested-editable){
+  border: 1px solid #1ea1f1 !important;
+}
+.ck.ck-balloon-panel{
+  border: 1px solid rgba(98, 105, 118, 0.16) !important;
+}
+.ck.ck-editor__editable_inline{
+  border: 1px solid rgba(98, 105, 118, 0.16) !important;
+}
+
+.ck.ck-list__item .ck-button{
+  display: inline-block;
+}
+.ck.ck-list__item .ck-button:hover, .ck.ck-list__item .ck-button.ck-on .custom-item-username{
+  background: #e8f5fe !important;
+  display: inline-block;
+}
+.ck.ck-list__item .ck-button.ck-on, .ck.ck-list__item .ck-button.ck-on .custom-item-username{
+  background: #1ea1f1 !important;
+  display: inline-block;
+}
+.ck.ck-button:not(.ck-disabled):hover, a.ck.ck-button:not(.ck-disabled):hover{
+  background-color: #e8f5fe !important;
+}
+.ck-content .mention{
+  background-color: #1ea1f11A !important;
+  color: #1ea1f1 !important;
+  font-weight: bold;
+}
+.theme-dark .ck.ck-toolbar{
+  background: #1b2434 !important;
+  border: 1px solid rgba(98, 105, 118, 0.16) !important;
+  border-radius: 4px !important;
+}
+.theme-dark .ck-reset_all :not(.ck-reset_all-excluded *), .theme-dark .ck.ck-reset_all{
+  color: #ffffff !important;
+  background-color: #1b2434 !important;
+} 
+.theme-dark .ck.ck-editor__editable_inline{
+  background-color: #1b2434 !important;
+  border: 1px solid rgba(98, 105, 118, 0.16) !important;
+}
+.theme-dark .ck.ck-editor__editable.ck-focused:not(.ck-editor__nested-editable){
+  background-color: #1b2434 !important;
+  border: 1px solid #1ea1f1 !important;
+}
+.theme-dark .ck.ck-list__item .ck-button:hover, .theme-dark .ck.ck-list__item .ck-button:hover .custom-item-username{
+  background: #1b3048 !important;
+  display: inline-block;
+}
+.theme-dark .ck.ck-button:not(.ck-disabled):hover, .theme-dark a.ck.ck-button:not(.ck-disabled):hover, .theme-dark .ck.ck-button:not(.ck-disabled):hover svg{
+  background-color: #1b3048 !important;
+}
+.theme-dark .ck.ck-list__item .ck-button.ck-on, .theme-dark .ck.ck-list__item .ck-button.ck-on .custom-item-username{
+  background: #1ea1f1 !important;
+  display: inline-block;
+}
