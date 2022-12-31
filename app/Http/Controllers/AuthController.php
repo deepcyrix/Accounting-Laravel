@@ -27,7 +27,7 @@ class AuthController extends Controller
   {
       $request->validate([
           'name' => 'required|string',
-          'email' => 'required|string|email|unique:users',
+          'email' => 'required|string|email|unique:mysql2.users',
           'password' => 'required|string|',
           'c_password'=>'required|same:password',
       ]);

@@ -36,7 +36,7 @@ class CreateNewUser implements CreatesNewUsers
                 'email',
                 'max:255',
                 Rule::unique(User::class),
-                Rule::exists('invitations')->where(function ($query) use ($input) {
+                Rule::exists('mysql2.invitations')->where(function ($query) use ($input) {
                     return $query->where('email', $input['email']);
                 }),
             ],

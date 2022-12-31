@@ -32,7 +32,7 @@ class UpdateProfileRequest extends FormRequest
         return [
             'first_name' => 'required|min:3',
             'last_name' => 'required|min:3',
-            'email' => ['required', 'email', Rule::unique('users', 'email')->ignore(\Auth::id())],
+            'email' => ['required', 'email', Rule::unique('mysql2.users', 'email')->ignore(\Auth::id())],
         ];
     }
 

@@ -58,7 +58,7 @@ class InvitationController extends Controller
         $validated = $request->validate([
             'first_name' => 'required|string|max:40',
             'last_name' => 'required|string|max:50',
-            'email' => 'required|email|max:255|unique:users',
+            'email' => 'required|email|max:255|unique:mysql2.users',
             'roles' => 'required|array|min:1',
             'organizations' => 'required|array|min:1',
             'position' => 'nullable|string'

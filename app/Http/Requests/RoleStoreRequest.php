@@ -24,8 +24,8 @@ class RoleStoreRequest extends FormRequest
     public function rules()
     {
         return [
-            'role' => 'required|unique:roles,name',
-            'permissions' => 'required|exists:permissions,name',
+            'role' => 'required|unique:mysql2.roles,name',
+            'permissions' => 'required|exists:mysql2.permissions,name',
         ];
     }
 

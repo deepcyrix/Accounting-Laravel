@@ -27,7 +27,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
                 'string',
                 'email',
                 'max:255',
-                Rule::unique('users')->ignore($user->id),
+                Rule::unique('mysql2.users')->ignore($user->id),
             ],
             'birthday' => ['nullable'],
             'phone' => ['nullable'],
