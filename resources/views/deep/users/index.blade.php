@@ -8,7 +8,7 @@
 @endsection
 
 @section('page-styles')
-  @include('deep._partials.table-header-dark')
+  @include('_partials.table-header-dark')
 @endsection
 
 @section('header-actions')
@@ -325,11 +325,11 @@
 @endsection
 
 @section('page-scripts')
-@include('deep._partials.validation-js')
-@include('deep._partials.checkbox-js')
-@include('deep._partials.ajax-table-js')
-@include('deep._partials.search-js')
-@include('deep._partials.batch-delete-js')
+@include('_partials.validation-js')
+@include('_partials.checkbox-js')
+@include('_partials.ajax-table-js')
+@include('_partials.search-js')
+@include('_partials.batch-delete-js')
 
 <script type="text/javascript">
   $(".orgselect").select2({

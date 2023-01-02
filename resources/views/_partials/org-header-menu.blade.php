@@ -7,7 +7,7 @@
       border: transparent;
     }
   </style>
-  @include('deep._partials.table-header-dark')
+  @include('_partials.table-header-dark')
 @endsection
 
 <div class="mb-3">

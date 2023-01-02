@@ -35,6 +35,33 @@
               </span>
             </a>
           </li>
+          <li class="nav-item dropdown {{ activeOutflowMenu() }}">
+            <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
+              <span class="nav-link-title">
+                <i class="ti ti-transfer-out"></i> Outflows
+              </span>
+            </a>
+            <div class="dropdown-menu" data-bs-popper="static">
+              {{-- <a class="dropdown-item {{ activeMenu('portal.payment-requests.index') }}" href="{{ route('portal.payment-requests.index') }}">
+                Payment Requests
+              </a> --}}
+              <a class="dropdown-item {{ activeMenu('portal.cash-advances.index') }}" href="{{ route('portal.cash-advances.index') }}">
+                Cash Advances
+              </a>
+              {{-- <a class="dropdown-item {{ activeMenu('portal.project-cash-advances.index') }}" href="{{ route('portal.project-cash-advances.index') }}">
+                Project Cash Advances
+              </a>
+              <a class="dropdown-item {{ activeMenu('portal.cash-vouchers.index') }}" href="{{ route('portal.cash-vouchers.index') }}">
+                Cash Vouchers
+              </a>
+              <a class="dropdown-item {{ activeMenu('portal.check-vouchers.index') }}" href="{{ route('portal.check-vouchers.index') }}">
+                Check Vouchers
+              </a>
+              <a class="dropdown-item {{ activeMenu('portal.petty-cash-vouchers.index') }}" href="{{ route('portal.petty-cash-vouchers.index') }}">
+                Petty Cash Vouchers
+              </a> --}}
+            </div>
+          </li>
         </ul>
       </div>
     </div>

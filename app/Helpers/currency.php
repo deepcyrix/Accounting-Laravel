@@ -10,9 +10,14 @@ function format2Dec($val)
     return number_format((float) $val, 2, '.', ',');
 }
 
+function accting_format($amount) {
+    if ($amount < 0) return '( ' . decimy(abs($amount)) . ' )';
+    return decimy($amount);
+}
+
 function decimy($val)
 {
-    return number_format((float) $val, 2, '.');
+    return number_format((float) $val, 2, '.', ',');
 }
 
 function monefy($value, $symbol = '₱')

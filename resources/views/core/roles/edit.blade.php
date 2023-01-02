@@ -121,7 +121,7 @@
 
 {{-- page scripts --}}
 @section('page-scripts')
-@include('deep._partials.checkbox-js')
+@include('_partials.checkbox-js')
 <script type="text/javascript">
   $('.module-chk').on('click', function() {
     $(this).closest('tr').find(':checkbox').prop('checked', this.checked);

@@ -3,7 +3,7 @@
 @section('title', 'Module Permissions')
 
 @section('page-styles')
-@include('deep._partials.table-header-dark')
+@include('_partials.table-header-dark')
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.4/css/dataTables.bootstrap5.min.css">
 @endsection
 
@@ -121,10 +121,10 @@
 @endsection
 
 @section('page-scripts')
-@include('deep._partials.validation-js')
-@include('deep._partials.checkbox-js')
-@include('deep._partials.ajax-table-js')
-@include('deep._partials.batch-delete-js')
+@include('_partials.validation-js')
+@include('_partials.checkbox-js')
+@include('_partials.ajax-table-js')
+@include('_partials.batch-delete-js')
 <script>
   $(document).on('click', '.store-record', function () {
     var url = route('core.permissions.store');

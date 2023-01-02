@@ -3,7 +3,7 @@
 @section('title', 'Roles and Permissions')
 
 @section('page-styles')
-  @include('deep._partials.table-header-dark')
+  @include('_partials.table-header-dark')
 @endsection
 
 @section('header-actions')
@@ -88,7 +88,7 @@
 @endsection
 
 @section('page-scripts')
-@include('deep._partials.checkbox-js')
-@include('deep._partials.batch-delete-js')
-@include('deep._partials.ajax-table-js')
+@include('_partials.checkbox-js')
+@include('_partials.batch-delete-js')
+@include('_partials.ajax-table-js')
 @endsection

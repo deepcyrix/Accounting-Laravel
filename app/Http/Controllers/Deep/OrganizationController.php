@@ -56,6 +56,15 @@ class OrganizationController extends Controller
             request()->logo->storeAs('logos', $path);
             $org->logo = $path;
         }
+        $uuid2 = Str::uuid();
+        $org->icon_uuid = $uuid2;
+        if(request()->hasFile('icon_logo')) {
+            $file = request()->file('icon_logo');
+            $filename = str_replace(' ', '_', $uuid2) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+            $path = $filename;
+            request()->icon_logo->storeAs('logos', $path);
+            $org->icon_logo = $path;
+        }
         $org->save();
 
         foreach($request->platforms as $platform){
@@ -114,6 +123,17 @@ class OrganizationController extends Controller
             request()->logo->storeAs('logos', $path);
             $org->logo = $path;
         }
+
+        if(request()->hasFile('icon_logo')) {
+            $uuid2 = Str::uuid();
+            $org->icon_uuid = $uuid2;
+            $file = request()->file('icon_logo');
+            $filename = str_replace(' ', '_', $uuid2) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+            $path2 = $filename;
+            request()->icon_logo->storeAs('logos', $path2);
+            $org->icon_logo = $path;
+        }
+
         $org->save();
 
         $org->platforms()->detach();
@@ -156,6 +176,18 @@ class OrganizationController extends Controller
         $org = Organization::whereUuid($uuid)->firstOrFail();
         if ($org->logo != null) {
             $pathToFile = storage_path('app/logos/' . $org->logo);
+            return response()->download($pathToFile, null, [], null);
+        } else {
+            $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+            return response()->download($pathToFile, null, [], null);
+        }
+    }
+
+    public function retrieveIcon($uuid)
+    {
+        $org = Organization::whereIconUuid($uuid)->firstOrFail();
+        if ($org->icon_logo != null) {
+            $pathToFile = storage_path('app/logos/' . $org->icon_logo);
             return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';

@@ -8,7 +8,7 @@
 @endsection
 
 @section('page-styles')
-  @include('deep._partials.table-header-dark')
+  @include('_partials.table-header-dark')
 @endsection
 
 @section('header-actions')
@@ -209,8 +209,18 @@
           <div class="d-flex py-1 align-items-center">
             <span id="logo-span" class="avatar avatar-lg me-2" style="background-image: url({{ asset('doi/assets/branding/fw-logo-icon.png')  }})"></span>
               <div class="flex-fill">
-                <div class="form-label">Logo <i>(Optional)</i></div>
+                <div class="form-label">Full Logo <i>(Optional)</i></div>
                 <input type="file" name="logo" class="form-control" />
+                <span>Please upload image less than 5MB.</span>
+              </div>
+          </div>
+        </div>
+        <div class="mb-3">
+          <div class="d-flex py-1 align-items-center">
+            <span id="logo-span2" class="avatar avatar-lg me-2" style="background-image: url({{ asset('doi/assets/branding/fw-logo-icon.png')  }})"></span>
+              <div class="flex-fill">
+                <div class="form-label">Icon Logo <i>(Optional)</i></div>
+                <input type="file" name="icon_logo" class="form-control" />
                 <span>Please upload image less than 5MB.</span>
               </div>
           </div>
@@ -231,11 +241,11 @@
 @endsection
 
 @section('page-scripts')
-@include('deep._partials.validation-js')
-@include('deep._partials.checkbox-js')
-@include('deep._partials.ajax-table-js')
-@include('deep._partials.search-js')
-@include('deep._partials.batch-delete-js')
+@include('_partials.validation-js')
+@include('_partials.checkbox-js')
+@include('_partials.ajax-table-js')
+@include('_partials.search-js')
+@include('_partials.batch-delete-js')
 
 <script type="text/javascript">
   $(".platformselect").select2({
@@ -272,6 +282,7 @@
 
     var logostyle = 'background-image: url(https://primecc.test/doi/assets/branding/fw-logo-icon.png)';
     offcanvas.find('#logo-span').attr('style', logostyle);
+    offcanvas.find('#logo-span2').attr('style', logostyle);
     offcanvas.find('#platform-select').val('').trigger('change');
     offcanvas.find('#form-submit-btn').text('SAVE');
 
@@ -301,6 +312,13 @@
         var logostyle = 'background-image: url(https://primecc.test/doi/assets/branding/fw-logo-icon.png)';
       }
       offcanvas.find('#logo-span').attr('style', logostyle);
+
+      if(data[0].icon_logo && data[0].icon_uuid){
+        var logostyle2 = 'background-image: url(' + route('deep.organizations.retrieveIcon', data[0].icon_uuid) + ')';
+      } else {
+        var logostyle2 = 'background-image: url(https://primecc.test/doi/assets/branding/fw-logo-icon.png)';
+      }
+      offcanvas.find('#logo-span2').attr('style', logostyle2);
       offcanvas.find('input[name="name"]').val(data[0].name);
 
       offcanvas.find('#org-type').val(data[0].type).trigger('change');

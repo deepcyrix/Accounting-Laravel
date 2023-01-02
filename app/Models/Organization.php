@@ -14,7 +14,7 @@ class Organization extends Model
     use SoftDeletes;
 
     protected $connection = 'mysql2';
-    protected $fillable = ['uuid', 'logo', 'code', 'name', 'parent_id'];
+    protected $fillable = ['uuid', 'logo', 'icon_uuid', 'icon_logo', 'code', 'name', 'parent_id'];
     protected $searchableFields = ['code', 'name', 'type', 'status', 'platforms.name', 'parent.name'];
 
     public function platforms()

@@ -1,0 +1,30 @@
+<?php
+
+use App\Http\Controllers\Portal\Outflows\CashAdvanceController;
+use App\Http\Controllers\Portal\Outflows\CashVoucherController;
+use App\Http\Controllers\Portal\Outflows\CheckVoucherController;
+use App\Http\Controllers\Portal\Outflows\PettyCashVoucherController;
+use App\Http\Controllers\Portal\Outflows\ProjectCashAdvanceController;
+use App\Http\Controllers\Portal\Outflows\PaymentRequestController;
+use Illuminate\Support\Facades\Route;
+
+Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
+'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
+    Route::post('/cash-advances/batch-delete', [CashAdvanceController::class, 'batchDelete'])->name('cash-advances.batchDelete');
+    Route::resource('cash-advances', CashAdvanceController::class);
+
+    // Route::post('/project-cash-advances/batch-delete', [ProjectCashAdvanceController::class, 'batchDelete'])->name('project-cash-advances.batchDelete');
+    // Route::resource('project-cash-advances', ProjectCashAdvanceController::class);
+
+    // Route::post('/payment-requests/batch-delete', [PaymentRequestController::class, 'batchDelete'])->name('payment-requests.batchDelete');
+    // Route::resource('payment-requests', PaymentRequestController::class);
+
+    // Route::post('/cash-vouchers/batch-delete', [CashVoucherController::class, 'batchDelete'])->name('cash-vouchers.batchDelete');
+    // Route::resource('cash-vouchers', CashVoucherController::class);
+
+    // Route::post('/check-vouchers/batch-delete', [CheckVoucherController::class, 'batchDelete'])->name('check-vouchers.batchDelete');
+    // Route::resource('check-vouchers', CheckVoucherController::class);
+
+    // Route::post('/petty-cash-vouchers/batch-delete', [PettyCashVoucherController::class, 'batchDelete'])->name('petty-cash-vouchers.batchDelete');
+    // Route::resource('petty-cash-vouchers', PettyCashVoucherController::class);
+});
