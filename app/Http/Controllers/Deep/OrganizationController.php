@@ -53,16 +53,15 @@ class OrganizationController extends Controller
             $file = request()->file('logo');
             $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
             $path = $filename;
-            request()->logo->storeAs('logos', $path);
+            $path = $file->storeAs('logos', $path, 's3');
             $org->logo = $path;
         }
-        $uuid2 = Str::uuid();
-        $org->icon_uuid = $uuid2;
+
         if(request()->hasFile('icon_logo')) {
             $file = request()->file('icon_logo');
-            $filename = str_replace(' ', '_', $uuid2) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+            $filename = str_replace(' ', '_', $uuid) . '_icon_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
             $path = $filename;
-            request()->icon_logo->storeAs('logos', $path);
+            $path = $file->storeAs('logos', $path, 's3');
             $org->icon_logo = $path;
         }
         $org->save();
@@ -114,26 +113,29 @@ class OrganizationController extends Controller
         $org->type = $request->type;
         $org->status = $request->status;
 
-        if(request()->hasFile('logo')) {
             $uuid = Str::uuid();
             $org->uuid = $uuid;
+        if(request()->hasFile('logo')) {
+            if($org->logo){
+                deleteAwsFile($org->logo);
+            }
             $file = request()->file('logo');
             $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
             $path = $filename;
-            request()->logo->storeAs('logos', $path);
+            $path = $file->storeAs('logos', $path, 's3');
             $org->logo = $path;
         }
 
         if(request()->hasFile('icon_logo')) {
-            $uuid2 = Str::uuid();
-            $org->icon_uuid = $uuid2;
+            if($org->icon_logo){
+                deleteAwsFile($org->icon_logo);
+            }
             $file = request()->file('icon_logo');
-            $filename = str_replace(' ', '_', $uuid2) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-            $path2 = $filename;
-            request()->icon_logo->storeAs('logos', $path2);
+            $filename = str_replace(' ', '_', $uuid) . '_icon_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+            $path = $filename;
+            $path = $file->storeAs('logos', $path, 's3');
             $org->icon_logo = $path;
         }
-
         $org->save();
 
         $org->platforms()->detach();
@@ -174,9 +176,8 @@ class OrganizationController extends Controller
     public function retrieve($uuid)
     {
         $org = Organization::whereUuid($uuid)->firstOrFail();
-        if ($org->logo != null) {
-            $pathToFile = storage_path('app/logos/' . $org->logo);
-            return response()->download($pathToFile, null, [], null);
+        if ($org->logo) {
+            return directAwsFile($org->logo);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
             return response()->download($pathToFile, null, [], null);
@@ -185,10 +186,9 @@ class OrganizationController extends Controller
 
     public function retrieveIcon($uuid)
     {
-        $org = Organization::whereIconUuid($uuid)->firstOrFail();
-        if ($org->icon_logo != null) {
-            $pathToFile = storage_path('app/logos/' . $org->icon_logo);
-            return response()->download($pathToFile, null, [], null);
+        $org = Organization::whereUuid($uuid)->firstOrFail();
+        if ($org->icon_logo) {
+            return directAwsFile($org->icon_logo);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
             return response()->download($pathToFile, null, [], null);

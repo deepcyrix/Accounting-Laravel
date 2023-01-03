@@ -306,6 +306,7 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('deep.organizations.edit', org_id), function (data) {
+      
       if(data[0].logo && data[0].uuid){
         var logostyle = 'background-image: url(' + route('deep.organizations.retrieve', data[0].uuid) + ')';
       } else {

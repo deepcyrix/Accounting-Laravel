@@ -8,7 +8,7 @@
           <th class="dtheader">Name</th>
           <th class="dtheader">Type</th>
           <th class="dtheader">Status</th>
-          <th class="dtheader">Logo</th>
+          <th class="dtheader text-center">Icon Logo</th>
           <th class="dtheader">Platforms</th>
           <th class="dtheader text-center">Users</th>
           <th class="dtheader text-center">Created At</th>
@@ -30,10 +30,10 @@
           <td>
             {{ ucfirst($org->status) }}
           </td>
-          <td>
+          <td class="text-center">
             @if($org->uuid)
-            <span class="avatar avatar" style="background-image: url({{ route('deep.organizations.retrieve', $org->uuid) }})"></span>
-            @else
+              <span class="avatar avatar" style="background-image: url({{ getAwsFile($org->icon_logo) }})">
+              </span>
             @endif
           </td>
           <td>

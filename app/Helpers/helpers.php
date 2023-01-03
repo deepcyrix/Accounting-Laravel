@@ -3,10 +3,26 @@
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Models\Permission;
+use Illuminate\Support\Facades\Storage;
 
 function auser()
 {
     return auth()->user();
+}
+
+function getAwsFile($url)
+{
+    return Storage::disk('s3')->temporaryUrl($url, '+2 minutes');
+}
+
+function directAwsFile($url)
+{
+    return Storage::disk('s3')->get($url);
+}
+
+function deleteAwsFile($url)
+{
+    return Storage::disk('s3')->delete($url);
 }
 
 function prTypeStr($val)
