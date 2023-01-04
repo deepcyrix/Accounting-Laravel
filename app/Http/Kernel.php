@@ -38,7 +38,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             \App\Http\Middleware\ActivityByUser::class,
-            \App\Http\Middleware\SetActiveOrganization::class, 
+            \App\Http\Middleware\SetActiveOrganization::class,
             \App\Http\Middleware\SetActiveOrganizationPermission::class,
         ],
 
@@ -46,7 +46,7 @@ class Kernel extends HttpKernel
             // \Laravel\Sanctum\Http\Middleware\EnsureFrontendRequestsAreStateful::class,
             'throttle:api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
-            \App\Http\Middleware\SetActiveOrganization::class, 
+            \App\Http\Middleware\SetActiveOrganization::class,
             \App\Http\Middleware\SetActiveOrganizationPermission::class,
         ],
     ];
@@ -68,7 +68,7 @@ class Kernel extends HttpKernel
         \Illuminate\Session\Middleware\AuthenticateSession::class,
         \Illuminate\Routing\Middleware\SubstituteBindings::class,
 
-        \App\Http\Middleware\SetActiveOrganization::class, 
+        \App\Http\Middleware\SetActiveOrganization::class,
         \App\Http\Middleware\SetActiveOrganizationPermission::class,
         \Illuminate\Auth\Middleware\Authorize::class,
 

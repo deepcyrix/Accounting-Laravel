@@ -8,15 +8,14 @@ use App\Jobs\SendWelcomeEmail;
 use App\Mail\InvitationCreated;
 use App\Models\Invitation;
 use App\Models\Organization;
+use App\Models\Role;
 use App\Models\User;
-use App\Models\UserSetting;
 use App\Notifications\WelcomeNotification;
+use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
-use App\Models\Role;
-use DB;
 use Str;
 
 class InvitationController extends Controller
@@ -61,7 +60,7 @@ class InvitationController extends Controller
             'email' => 'required|email|max:255|unique:mysql2.users',
             'roles' => 'required|array|min:1',
             'organizations' => 'required|array|min:1',
-            'position' => 'nullable|string'
+            'position' => 'nullable|string',
         ]);
 
         do {
@@ -73,15 +72,16 @@ class InvitationController extends Controller
             'last_name' => $request->last_name,
             'email' => $request->email,
             'position' => $request->position,
-            'roles' => implode(", ", $request->roles),
-            'organizations' => implode(", ", $request->organizations),
+            'roles' => implode(', ', $request->roles),
+            'organizations' => implode(', ', $request->organizations),
             'token' => $token,
         ]);
 
         dispatch(new SendInvitationEmail($details->email, $details));
 
-        if(request()->has('cipher')){
+        if (request()->has('cipher')) {
             $org = Organization::find($request->organizations[0]);
+
             return redirect()->route('deep.organizations.users', vaultin($org->code))->withSuccess('User has been invited to organization!');
         } else {
             return redirect()->route('deep.users.index')
@@ -152,7 +152,7 @@ class InvitationController extends Controller
         $invitation = Invitation::whereEmail($request->email)->first();
         if ($invitation) {
             DB::beginTransaction();
-            try{
+            try {
                 $user = User::create([
                     'first_name' => $invitation->first_name,
                     'last_name' => $invitation->last_name,
@@ -167,7 +167,7 @@ class InvitationController extends Controller
                 ]);
                 $organizations = explode(', ', $invitation->organizations);
 
-                if(count($organizations) > 1){
+                if (count($organizations) > 1) {
                     foreach ($organizations as $org) {
                         $user->organizations()->attach([intval($org)]);
                     }
@@ -196,11 +196,11 @@ class InvitationController extends Controller
 
                 return redirect()->route('login')
                     ->with('success', 'Profile Completed successfully! You can now login.');
-
-            } catch (\Throwable $e){
+            } catch (\Throwable $e) {
                 DB::rollback();
+
                 return redirect()->route('login')
-                    ->with('success', $e.'Something went wrong. Please try again.');
+                    ->with('success', $e . 'Something went wrong. Please try again.');
             }
         }
     }

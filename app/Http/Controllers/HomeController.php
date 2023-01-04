@@ -21,6 +21,7 @@ class HomeController extends Controller
     public function access()
     {
         $platforms = Platform::all();
+
         return view('deep.access-apps', compact('platforms'));
     }
 }

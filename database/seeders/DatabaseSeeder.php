@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Role;
+use App\Models\Permission;
 use Asseco\CustomFields\Database\Seeders\CustomFieldPackageSeeder;
 use Asseco\CustomFields\Database\Seeders\PlainTypeSeeder;
 use Illuminate\Database\Seeder;
@@ -17,6 +19,18 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
+        setPermissionsTeamId(1);
+        $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
+        $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
+        $perm = Permission::whereName('list paymentrequests')->first();
+        if(!$perm){
+            Permission::create(['name' => 'list paymentrequests']);
+        }
+        $mgr->givePermissionTo(['list paymentrequests']);
+        $user->givePermissionTo(['list cashadvances']);
+        $user->givePermissionTo(['list paymentrequests']);
+        $this->command->info('done seeding..');
+
         // Add the master administrator, user id of 1
         // User::create([
         //     'active_organization_id' => 1,

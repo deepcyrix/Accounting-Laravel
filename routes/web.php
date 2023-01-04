@@ -1,10 +1,9 @@
 <?php
 
-use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Account\DeviceController;
 use App\Http\Controllers\Account\ProfileController;
-use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\Core\UserController;
+use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 

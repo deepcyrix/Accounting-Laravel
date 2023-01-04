@@ -5,7 +5,6 @@ namespace App\Mail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Facades\Lang;
 use romanzipp\QueueMonitor\Traits\IsMonitored;
 
 class InvitationCreated extends Mailable

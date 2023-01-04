@@ -7,8 +7,6 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
@@ -92,7 +90,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="org_logo" src="{{ route('portal.logo.retrieve', $org->uuid) }}">
+                <img id="org_logo" src="{{ getAwsFile($org->logo) }}">
               </div>
             </div>
             <div class="row mb-3">
@@ -124,7 +122,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ date('Y-m-d\TH:i') }}">
+                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ date('Y-m-d') }}">
                           @error('request_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -213,7 +211,6 @@
                       </tr>
                       <input type="hidden" name="liquidation_flag" value="1" id="liquidation_flag">
                       <input type="hidden" name="status" value="draft" id="ca_status">
-                      <input type="hidden" name="approver_id" id="approver_inp">
                     </tbody>
                   </table>
                 </div>
@@ -229,20 +226,10 @@
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">
-              <div class="col-12 mb-2">
-                <label class="form-label">Select Approver</label>
-                <select id="approver-select" class="approverselect">
-                  <option value="" disabled selected>--Select--</option>
-                  @foreach($org->users as $user)
-                    <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
-                  @endforeach
-                </select>
+              <div class="d-grid gap-2">
+                <button id="caf-submit" class="btn btn-success mb-1"><i class="ti ti-printer icon"></i> Submit For Printing</button>
               </div>
               <div class="d-grid gap-2">
-                <button id="caf-submit" class="btn btn-outline-yellow mb-1"><i class="ti ti-send icon"></i> Submit For Approval</button>
-              </div>
-              <div class="d-grid gap-2">
-                {{-- <button id="caf-submit" class="btn btn-primary"><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Submit form and notify approvers.." data-bs-placement="top">Submit CALF </span></button> --}}
                 <hr class="m-0">
                 <button id="caf-draft" class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="top">Save As Draft</span></button>
                 <button id="caf-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
@@ -330,32 +317,6 @@
     totalText.html('<span class="text-success me-1">' + formatter.format(total) + '</span><i class="ti ti-checks text-success"></i>');
   });
 </script>
-<script type="text/javascript">
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var orglogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +orglogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var orglogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +orglogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-</script>
 <script type="text/javascript" defer>
   $('#caf-reset').click(function(event) {
     event.preventDefault();
@@ -398,8 +359,6 @@
         }).then(function(result) {
         if (result.value) {
           $('#ca_status').val('submitted');
-          var selva = $('#approver-select').val();
-          $('#approver_inp').val(selva);
           $("#ca-form")[0].submit();
         } else if (result.dismiss === "cancel") {
         }

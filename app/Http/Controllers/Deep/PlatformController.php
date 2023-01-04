@@ -46,7 +46,7 @@ class PlatformController extends Controller
         $platform = Platform::create($validated);
         $uuid = Str::uuid();
         $platform->uuid = $uuid;
-        if(request()->hasFile('logo')) {
+        if (request()->hasFile('logo')) {
             $file = request()->file('logo');
             $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
             $path = $filename;
@@ -74,6 +74,7 @@ class PlatformController extends Controller
     public function edit($id)
     {
         $platform = Platform::find($id);
+
         return response()->json($platform);
     }
 
@@ -92,7 +93,7 @@ class PlatformController extends Controller
         $platform->description = $request->description;
         $platform->url = $request->url;
 
-        if(request()->hasFile('logo')) {
+        if (request()->hasFile('logo')) {
             $uuid = Str::uuid();
             $platform->uuid = $uuid;
             $file = request()->file('logo');
@@ -128,9 +129,11 @@ class PlatformController extends Controller
         $platform = Platform::whereUuid($uuid)->firstOrFail();
         if ($platform->logo != null) {
             $pathToFile = storage_path('app/logos/' . $platform->logo);
+
             return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+
             return response()->download($pathToFile, null, [], null);
         }
     }

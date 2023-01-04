@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Core;
 
-use App\Models\Timezone;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\TimezoneStoreRequest;
 use App\Http\Requests\TimezoneUpdateRequest;
-use App\Http\Controllers\Controller;
+use App\Models\Timezone;
 use Camroncade\Timezone\Facades\Timezone as Time;
 use Countries;
 use Illuminate\Http\Request;
@@ -56,6 +56,7 @@ class TimezoneController extends Controller
     public function edit($id)
     {
         $module = Timezone::find($id);
+
         return response()->json($module);
     }
 
@@ -79,6 +80,7 @@ class TimezoneController extends Controller
         $this->authorize('delete', $module);
 
         $module->delete();
+
         return redirect()
             ->route('core.timezones.index')
             ->withSuccess('Timezone deleted successfully!');
@@ -94,6 +96,7 @@ class TimezoneController extends Controller
 
         $bulkids = explode(',', $request->bulkids);
         Timezone::whereIn('id', $bulkids)->delete();
+
         return redirect()->route('core.timezones.index')
             ->with('success', 'Selected entries have been deleted!');
     }

@@ -2,17 +2,12 @@
 
 namespace App\Http\Controllers\Deep;
 
+use App\Http\Controllers\Controller;
 use App\Models\Organization;
 use App\Models\Platform;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\FilterUserRequest;
-use App\Http\Requests\UserStoreRequest;
-use App\Http\Requests\UserUpdateRequest;
-use App\Jobs\SendRecoveryEmail;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
-use PDF;
-use App\Models\Role;
 
 class UserController extends Controller
 {
@@ -53,7 +48,7 @@ class UserController extends Controller
 
         $uuid = Str::uuid();
         $user->uuid = $uuid;
-        if(request()->hasFile('logo')) {
+        if (request()->hasFile('logo')) {
             $file = request()->file('logo');
             $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
             $path = $filename;
@@ -62,9 +57,10 @@ class UserController extends Controller
         }
         $user->save();
 
-        foreach($request->platforms as $platform){
+        foreach ($request->platforms as $platform) {
             $user->platforms()->attach([$platform]);
         }
+
         return redirect()
             ->route('deep.organizations.index')
             ->withSuccess('Organization added successfully!');
@@ -73,6 +69,7 @@ class UserController extends Controller
     public function edit($id)
     {
         $user = User::find($id);
+
         return response()->json($user);
     }
 
@@ -86,6 +83,7 @@ class UserController extends Controller
 
         $bulkids = explode(',', $request->bulkids);
         User::whereIn('id', $bulkids)->delete();
+
         return redirect()->route('deep.users.index')
             ->with('success', 'Selected entries have been deleted!');
     }

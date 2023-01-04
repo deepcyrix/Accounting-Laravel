@@ -1,7 +1,7 @@
 <?php
 
-use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\CompanyController;
+use App\Http\Controllers\Portal\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',

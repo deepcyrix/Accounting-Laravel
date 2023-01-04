@@ -10,7 +10,7 @@ use App\Http\Resources\VerbResource;
 use App\Models\Verb;
 use Illuminate\Http\Request;
 
-class VerbController extends Controller
+class ModuleVerbController extends Controller
 {
     /**
      * @param \Illuminate\Http\Request $request

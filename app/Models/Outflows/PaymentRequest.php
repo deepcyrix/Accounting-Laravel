@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Models\Outflows;
+
+use App\Models\Scopes\Searchable;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class PaymentRequest extends Model
+{
+    use HasFactory;
+    use Searchable;
+    use SoftDeletes;
+
+    protected $fillable = [
+        'organization_id',
+        'code',
+        'requestor',
+        'type',
+        'mop',
+        'purpose',
+        'needed_date',
+        'payee',
+        'total_amt',
+        'project_id',
+        'instructions',
+        'status',
+        'creator_id',
+        'request_date',
+        'drafted_date',
+        'submitted_date',
+    ];
+
+    protected $searchableFields = ['*'];
+    protected $table = 'payment_requests';
+
+    protected $casts = [
+        // 'needed_date' => 'date',
+        'request_date' => 'datetime',
+        'drafted_date' => 'datetime',
+        'submitted_date' => 'datetime',
+    ];
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    public function paymentRequestItems()
+    {
+        return $this->hasMany(PaymentRequestItem::class);
+    }
+
+    // public function project()
+    // {
+    //     return $this->belongsTo(Project::class);
+    // }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        });
+    }
+}

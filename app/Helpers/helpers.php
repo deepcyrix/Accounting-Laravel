@@ -2,8 +2,8 @@
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
-use Spatie\Permission\Models\Permission;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Models\Permission;
 
 function auser()
 {

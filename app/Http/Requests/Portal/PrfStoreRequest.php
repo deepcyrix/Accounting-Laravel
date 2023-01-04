@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Requests\Portal;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class PrfStoreRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     *
+     * @return bool
+     */
+    public function authorize()
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, mixed>
+     */
+    public function rules()
+    {
+        return [
+            'tax_code_id' => 'nullable|exists:tax_codes,id',
+            'cash_advance_id' => 'required_if:request_type,ca|exists:cash_advances,id',
+            'project_cash_advance_id' => 'required_if:request_type,pca|exists:project_cash_advances,id',
+
+            'request_type' => 'required|in:ca,re,pca,ip',
+            'mop' => 'required|in:chv,wt,cav,pcv',
+            'status' => 'required|in:draft,submitted',
+
+            'purpose' => 'required_if:request_type,re,ip',
+            'requestor' => 'required_if:request_type,re,ip',
+            'project' => 'required_if:request_type,re,ip,ca',
+            'total_amt_breakdown_inp' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/',
+
+            'request_date' => 'required|date',
+            'needed_date' => 'required|date',
+            'payee' => 'required|string',
+            'pr_item_group' => 'required_if:request_type,re,ip|array|min:1',
+            'pr_item_group.*.expense_item' => 'required_if:request_type,re,ip|string',
+            'pr_item_group.*.expense_item_amt' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/',
+            'pr_item_group.*.expense_item_file' => 'required_if:request_type,re,ip|file',
+
+            'instructions' => 'nullable|string',
+            'reviewer_id' => 'nullable|required_if:status,==,submitted|exists:users,id',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'project.required' => 'Project Name is required.',
+            'mop.required' => 'Mode of Payment is required.',
+            'mop.in' => 'Selected Mode of Payment is invalid.',
+            'request_type.in' => 'Selected Request Type is invalid.',
+            'cash_advance_id.required_if' => 'Cash Advance Entry is required when payment request type is cash advance.',
+            'project_cash_advance_id.required_if' => 'Project Cash Advance Entry is required when payment request type is project cash advance.',
+            'requestor.required' => 'Requested By is required.',
+            'pr_item_group.*.expense_item.required' => 'Expense Item is required.',
+            'pr_item_group.*.expense_item_amt.required' => 'Expense Amount is required.',
+            'pr_item_group.*.expense_item_file.required' => 'Expense file is required.',
+        ];
+    }
+}

@@ -20,7 +20,7 @@ return new class extends Migration
             $table
                 ->enum('status', [
                     'draft',
-                    'filled',
+                    'submitted',
                     'uploaded',
                     'approved'
                 ]);

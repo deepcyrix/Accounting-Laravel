@@ -27,7 +27,7 @@ class RoleController extends Controller
         ];
 
         $search = $request->get('search', '');
-        $roles = Role::where('name','LIKE','%'.$search.'%')
+        $roles = Role::where('name', 'LIKE', '%' . $search . '%')
             ->orderBy('id', 'ASC')
             ->paginate(10)
             ->withQueryString();
@@ -36,7 +36,7 @@ class RoleController extends Controller
             return view('core.roles.table', compact('roles'));
         }
 
-        return view('core.roles.index', compact('roles', 'permissions','breadcrumbs', 'search'));
+        return view('core.roles.index', compact('roles', 'permissions', 'breadcrumbs', 'search'));
     }
 
     /**
@@ -197,6 +197,7 @@ class RoleController extends Controller
 
         $bulkids = explode(',', $request->bulkids);
         DB::table('roles')->whereIn('id', $bulkids)->delete();
+
         return redirect()->route('core.roles.index')
             ->with('success', 'Selected entries have been deleted!');
     }

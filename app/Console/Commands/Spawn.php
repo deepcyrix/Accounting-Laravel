@@ -58,18 +58,19 @@ class Spawn extends Command
             [
                 '{{modelName}}',
                 '{{modelNamePluralLowerCase}}',
-                '{{modelNameSingularLowerCase}}'
+                '{{modelNameSingularLowerCase}}',
             ],
             [
                 $name,
                 strtolower(str_plural($name)),
-                strtolower($name)
+                strtolower($name),
             ],
             $this->getStub('Controller')
         );
 
         file_put_contents(app_path("/Http/Controllers/{$name}Controller.php"), $controllerTemplate);
     }
+
     protected function request($name)
     {
         $requestTemplate = str_replace(
@@ -78,8 +79,9 @@ class Spawn extends Command
             $this->getStub('Request')
         );
 
-        if(!file_exists($path = app_path('/Http/Requests')))
+        if (!file_exists($path = app_path('/Http/Requests'))) {
             mkdir($path, 0777, true);
+        }
 
         file_put_contents(app_path("/Http/Requests/{$name}Request.php"), $requestTemplate);
     }

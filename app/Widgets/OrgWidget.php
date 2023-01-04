@@ -36,7 +36,7 @@ class OrgWidget extends AbstractWidget
             'onboarding' => $onboarding,
             'active' => $active,
             'inactive' => $inactive,
-            'archived' => $archived
+            'archived' => $archived,
         ]);
     }
 }

@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Core;
 
-use App\Models\Module;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\ModuleStoreRequest;
 use App\Http\Requests\ModuleUpdateRequest;
-use App\Http\Controllers\Controller;
+use App\Models\Module;
 use Illuminate\Http\Request;
 
 class ModuleController extends Controller
@@ -48,6 +48,7 @@ class ModuleController extends Controller
     public function edit($id)
     {
         $module = Module::find($id);
+
         return response()->json($module);
     }
 
@@ -71,6 +72,7 @@ class ModuleController extends Controller
         $this->authorize('delete', $module);
 
         $module->delete();
+
         return redirect()
             ->route('core.modules.index')
             ->withSuccess('Module deleted successfully!');
@@ -86,6 +88,7 @@ class ModuleController extends Controller
 
         $bulkids = explode(',', $request->bulkids);
         Module::whereIn('id', $bulkids)->delete();
+
         return redirect()->route('core.modules.index')
             ->with('success', 'Selected entries have been deleted!');
     }

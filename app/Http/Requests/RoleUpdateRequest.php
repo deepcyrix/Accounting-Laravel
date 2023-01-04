@@ -25,16 +25,17 @@ class RoleUpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'name' =>['required',Rule::unique('mysql2.roles')->ignore($this->role)],
+            'name' =>['required', Rule::unique('mysql2.roles')->ignore($this->role)],
             'permissions' => 'required|exists:mysql2.permissions,name',
         ];
     }
+
     public function messages()
     {
         return [
             'role.required' => 'Role field is required!',
             'permissions.required' => 'Permission field is required!',
-            'permissions.exists' => 'Permission Module Does not Exist!'
+            'permissions.exists' => 'Permission Module Does not Exist!',
         ];
     }
 }

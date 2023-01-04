@@ -2,8 +2,8 @@
 
 namespace App\Policies;
 
-use App\Models\Verb;
 use App\Models\User;
+use App\Models\Verb;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
 class VerbPolicy

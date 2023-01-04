@@ -42,9 +42,9 @@
               </span>
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
-              {{-- <a class="dropdown-item {{ activeMenu('portal.payment-requests.index') }}" href="{{ route('portal.payment-requests.index') }}">
+              <a class="dropdown-item {{ activeMenu('portal.payment-requests.index') }}" href="{{ route('portal.payment-requests.index') }}">
                 Payment Requests
-              </a> --}}
+              </a>
               <a class="dropdown-item {{ activeMenu('portal.cash-advances.index') }}" href="{{ route('portal.cash-advances.index') }}">
                 Cash Advances
               </a>

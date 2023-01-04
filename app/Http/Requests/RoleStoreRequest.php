@@ -32,7 +32,7 @@ class RoleStoreRequest extends FormRequest
     public function messages()
     {
         return [
-            'permissions.exists' => 'Permission Module Does not Exist!'
+            'permissions.exists' => 'Permission Module Does not Exist!',
         ];
     }
 }

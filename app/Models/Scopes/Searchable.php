@@ -34,9 +34,9 @@ trait Searchable
     {
         $query->where(function ($query) use ($search) {
             foreach ($this->getSearchableFields() as $field) {
-                if(str_contains($field, '.')) {
-                    $relationArray = explode(".", $field);
-                    $query->orwhereHas($relationArray[0], function($q) use ($relationArray, $search) {
+                if (str_contains($field, '.')) {
+                    $relationArray = explode('.', $field);
+                    $query->orwhereHas($relationArray[0], function ($q) use ($relationArray, $search) {
                         $q->where($relationArray[1], 'like', "%{$search}%");
                     })->get();
                 } else {

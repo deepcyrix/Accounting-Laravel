@@ -2,7 +2,6 @@
 
 namespace App\Widgets;
 
-use App\Models\User;
 use Arrilot\Widgets\AbstractWidget;
 
 class UserWidget extends AbstractWidget
@@ -36,7 +35,7 @@ class UserWidget extends AbstractWidget
             'onboarding' => $onboarding,
             'active' => $active,
             'inactive' => $inactive,
-            'archived' => $archived
+            'archived' => $archived,
         ]);
     }
 }

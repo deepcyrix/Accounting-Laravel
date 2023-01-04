@@ -1,0 +1,47 @@
+<?php
+
+namespace App\Models\Outflows;
+
+use App\Models\Scopes\Searchable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class PaymentRequestItem extends Model
+{
+    use HasFactory;
+    use Searchable;
+
+    protected $fillable = [
+        'payment_request_id',
+        'uuid',
+        'name',
+        'amt',
+        'attachment',
+        'purpose',
+        'organization_id',
+    ];
+
+    protected $searchableFields = ['*'];
+
+    protected $table = 'payment_request_items';
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function paymentRequest()
+    {
+        return $this->belongsTo(PaymentRequest::class);
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $num = self::where('payment_request_id', $model->payment_request_id)->whereDate('created_at', '=', date('Y-m-d'))->count() + 1;
+            $model->code = $model->payment_request_id . str_pad($num, 3, '0', STR_PAD_LEFT);
+        });
+    }
+}

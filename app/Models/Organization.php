@@ -29,12 +29,12 @@ class Organization extends Model
 
     public function parent()
     {
-        return $this->belongsTo(Organization::class, 'parent_id');
+        return $this->belongsTo(self::class, 'parent_id');
     }
 
     public function children()
     {
-        return $this->hasMany(Organization::class, 'parent_id');
+        return $this->hasMany(self::class, 'parent_id');
     }
 
     public static function boot()
@@ -48,14 +48,14 @@ class Organization extends Model
 
         // here assign this organization to a global user with global default role
         self::created(function ($model) {
-           // get session organization_id for restore it later
-           $session_organization_id = getPermissionsTeamId();
-           // set actual new organization_id to package instance
-           setPermissionsTeamId($model->id);
-           // get the admin user and assign roles/permissions on new organization model
-           $user = User::find(1)->assignRole('Administrator');
-           // restore session organization_id to package instance
-           setPermissionsTeamId($session_organization_id);
+            // get session organization_id for restore it later
+            $session_organization_id = getPermissionsTeamId();
+            // set actual new organization_id to package instance
+            setPermissionsTeamId($model->id);
+            // get the admin user and assign roles/permissions on new organization model
+            $user = User::find(1)->assignRole('Administrator');
+            // restore session organization_id to package instance
+            setPermissionsTeamId($session_organization_id);
         });
     }
 }

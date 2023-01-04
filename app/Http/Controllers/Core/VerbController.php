@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Core;
 
-use App\Models\Verb;
+use App\Http\Controllers\Controller;
 use App\Http\Requests\VerbStoreRequest;
 use App\Http\Requests\VerbUpdateRequest;
-use App\Http\Controllers\Controller;
+use App\Models\Verb;
 use Illuminate\Http\Request;
 
 class VerbController extends Controller
@@ -48,6 +48,7 @@ class VerbController extends Controller
     public function edit($id)
     {
         $verb = Verb::find($id);
+
         return response()->json($verb);
     }
 
@@ -71,6 +72,7 @@ class VerbController extends Controller
         $this->authorize('delete', $verb);
 
         $verb->delete();
+
         return redirect()
             ->route('core.verbs.index')
             ->withSuccess('Verb deleted successfully!');
@@ -86,6 +88,7 @@ class VerbController extends Controller
 
         $bulkids = explode(',', $request->bulkids);
         Verb::whereIn('id', $bulkids)->delete();
+
         return redirect()->route('core.verbs.index')
             ->with('success', 'Selected entries have been deleted!');
     }

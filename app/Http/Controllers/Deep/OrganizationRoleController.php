@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers\Deep;
 
-use App\Models\Organization;
-use App\Models\Module;
-use App\Models\Verb;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Organization;
 use App\Models\Role;
+use Illuminate\Http\Request;
 
 class OrganizationRoleController extends Controller
 {
@@ -17,7 +15,7 @@ class OrganizationRoleController extends Controller
         $this->authorize('view', $org);
 
         $search = $request->get('search', '');
-        $roles = Role::withCount('users')->where('name','LIKE','%'.$search.'%')->where('active_organization_id', $org->id)
+        $roles = Role::withCount('users')->where('name', 'LIKE', '%' . $search . '%')->where('active_organization_id', $org->id)
             ->orderBy('id', 'ASC')
             ->paginate(10)
             ->withQueryString();
@@ -35,7 +33,7 @@ class OrganizationRoleController extends Controller
         $this->authorize('view', $org);
 
         $search = $request->get('search', '');
-        $roles = Role::withCount('users')->where('name','LIKE','%'.$search.'%')->where('active_organization_id', $org->id)
+        $roles = Role::withCount('users')->where('name', 'LIKE', '%' . $search . '%')->where('active_organization_id', $org->id)
             ->orderBy('id', 'ASC')
             ->paginate(10)
             ->withQueryString();

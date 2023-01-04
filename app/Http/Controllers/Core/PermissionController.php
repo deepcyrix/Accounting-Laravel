@@ -22,7 +22,7 @@ class PermissionController extends Controller
             ['name' => 'Module Permissions'],
         ];
         $search = $request->get('search', '');
-        $permissions = Permission::where('name','LIKE','%'.$search.'%')
+        $permissions = Permission::where('name', 'LIKE', '%' . $search . '%')
             ->orderBy('id', 'ASC')
             ->paginate(10)
             ->withQueryString();
@@ -31,7 +31,7 @@ class PermissionController extends Controller
             return view('core.permissions.table', compact('permissions'));
         }
 
-        return view('core.permissions.index', compact('permissions','breadcrumbs', 'search'));
+        return view('core.permissions.index', compact('permissions', 'breadcrumbs', 'search'));
     }
 
     /**
@@ -87,6 +87,7 @@ class PermissionController extends Controller
     public function edit($id)
     {
         $permission = Permission::find($id);
+
         return response()->json($permission);
     }
 
@@ -136,6 +137,7 @@ class PermissionController extends Controller
 
         $bulkids = explode(',', $request->bulkids);
         Permission::whereIn('id', $bulkids)->delete();
+
         return redirect()->route('core.permissions.index')
             ->with('success', 'Selected entries have been deleted!');
     }

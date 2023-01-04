@@ -16,7 +16,7 @@ class SetActiveOrganizationPermission
      */
     public function handle(Request $request, Closure $next)
     {
-        if(!empty(auser())){
+        if (!empty(auser())) {
             // session value set on login
             app(\Spatie\Permission\PermissionRegistrar::class)->setPermissionsTeamId(session('active_organization_id'));
         }

@@ -29,7 +29,7 @@ class OrganizationUpdateRequest extends FormRequest
             'logo' => ['nullable', 'file'],
             'icon_logo' => ['nullable', 'file'],
             'type' => ['required', 'string', 'in:deep,local,foreign'],
-            'status' => ['required', 'string', 'in:onboarding,active,inactive,archived']
+            'status' => ['required', 'string', 'in:onboarding,active,inactive,archived'],
         ];
     }
 }

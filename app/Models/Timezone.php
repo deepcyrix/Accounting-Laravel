@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
 use App\Models\Scopes\Searchable;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -25,6 +25,7 @@ class Timezone extends Model
     public function getClientTimeAttribute()
     {
         $now = Carbon::now('UTC')->timezone($this->timezone);
+
         return $now->format('g:i A');
     }
 }

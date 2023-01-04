@@ -16,7 +16,7 @@ class SetActiveOrganization
      */
     public function handle(Request $request, Closure $next)
     {
-        if(!empty(auser())) {
+        if (!empty(auser())) {
             session()->put(['active_organization_id' => auser()->active_organization_id]);
         }
 

@@ -10,8 +10,12 @@ function format2Dec($val)
     return number_format((float) $val, 2, '.', ',');
 }
 
-function accting_format($amount) {
-    if ($amount < 0) return '( ' . decimy(abs($amount)) . ' )';
+function accting_format($amount)
+{
+    if ($amount < 0) {
+        return '( ' . decimy(abs($amount)) . ' )';
+    }
+
     return decimy($amount);
 }
 

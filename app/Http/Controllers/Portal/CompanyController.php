@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Portal;
 
-use App\Models\Organization;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Organization;
 
 class CompanyController extends Controller
 {

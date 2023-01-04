@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Deep;
 
-use App\Models\Organization;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Organization;
 use App\Models\Role;
+use Illuminate\Http\Request;
 
 class OrganizationUserController extends Controller
 {

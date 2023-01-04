@@ -2,9 +2,9 @@
 
 function logofy($image)
 {
-	if($image){
-		return $image;
+    if ($image) {
+        return $image;
     } else {
-    	return asset('/doi/assets/branding/fw-logo-icon.png');
+        return asset('/doi/assets/branding/fw-logo-icon.png');
     }
 }
