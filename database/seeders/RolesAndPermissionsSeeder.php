@@ -26,7 +26,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         foreach ($entities as $entity) {
             foreach ($verbs as $verb){
-                Permission::create(['name' => $verb . ' ' . Str::studly(strtolower($entity))]);
+                Permission::create(['name' => $verb . ' ' . strtolower(Str::studly($entity)) ]);
             }
         }
 
@@ -42,6 +42,8 @@ class RolesAndPermissionsSeeder extends Seeder
         $admin->givePermissionTo(Permission::all());
 
         $mgr = Role::create(['name' => 'Manager', 'active_organization_id' => 1]);
+        Permission::create(['name' => 'list cashadvances']);
+        $mgr->givePermissionTo(['list cashadvances']);
         $user = Role::create(['name' => 'User', 'active_organization_id' => 1]);
     }
 }

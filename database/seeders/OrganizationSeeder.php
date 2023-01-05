@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Organization;
 use Illuminate\Database\Seeder;
+use Str;
 
 class OrganizationSeeder extends Seeder
 {
@@ -20,7 +21,10 @@ class OrganizationSeeder extends Seeder
         $org = Organization::create([
             'name' => 'DeepOffice Inc.',
             'type' => 'deep',
-            'status' => 'active'
+            'status' => 'active',
+            'uuid' => Str::uuid(),
+            'logo' => 'logos/9a441423-6b9d-4e01-a09e-100c0f3925aa_330.png',
+            'logo' => 'logos/9a441423-6b9d-4e01-a09e-100c0f3925aa_icon_650.png',
         ]);
     }
 }
