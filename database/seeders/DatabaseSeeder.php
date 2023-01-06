@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
         $mgr->givePermissionTo(['list paymentrequests']);
         $user->givePermissionTo(['list cashadvances']);
         $user->givePermissionTo(['list paymentrequests']);
+        
         $this->command->info('done seeding..');
 
         // Add the master administrator, user id of 1

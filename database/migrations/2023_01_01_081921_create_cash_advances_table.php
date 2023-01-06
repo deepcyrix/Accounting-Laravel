@@ -34,6 +34,8 @@ return new class extends Migration
             $table->date('request_date')->nullable();
             $table->dateTime('drafted_date')->nullable();
             $table->dateTime('submitted_date')->nullable();
+            $table->dateTime('uploaded_date')->nullable();
+            $table->dateTime('approved_date')->nullable();
             $table->enum('variance', ['over', 'under'])->nullable();
             $table->double('variance_value')->nullable();
 

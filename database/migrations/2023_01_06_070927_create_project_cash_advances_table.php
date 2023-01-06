@@ -1,0 +1,60 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('project_cash_advances', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('organization_id');
+            $table->unsignedBigInteger('payment_request_id')->nullable();
+            $table
+                ->enum('status', [
+                    'draft',
+                    'submitted',
+                    'approved',
+                    'released',
+                    'validated',
+                    'liquidated'
+                ]);
+            $table->string('project');
+            $table->double('budget_amt');
+            $table->double('actual_amt')->nullable();
+            $table->string('purpose')->nullable();
+            $table->string('code')->unique();
+            $table->unsignedBigInteger('creator_id');
+            $table->string('requestor');
+            $table->date('request_date')->nullable();
+            $table->dateTime('drafted_date')->nullable();
+            $table->dateTime('submitted_date')->nullable();
+            $table->dateTime('uploaded_date')->nullable();
+            $table->dateTime('approved_date')->nullable();
+            $table->enum('variance', ['over', 'under'])->nullable();
+            $table->double('variance_value')->nullable();
+
+            $table->index('code');
+
+            $table->timestamps();
+            $table->softDeletes();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('project_cash_advances');
+    }
+};

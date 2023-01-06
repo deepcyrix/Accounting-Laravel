@@ -1,0 +1,87 @@
+<?php
+
+namespace App\Models\Outflows;
+
+use App\Models\Scopes\Searchable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class ProjectCashAdvance extends Model
+{
+    use HasFactory;
+    use Searchable;
+    use SoftDeletes;
+
+    protected $fillable = [
+        'organization_id',
+        'payment_request_id',
+        'status',
+        'budget_amt',
+        'actual_amt',
+        'purpose',
+        'code',
+        'project',
+        'creator_id',
+        'requestor',
+        'request_date',
+        'drafted_date',
+        'submitted_date',
+        'variance',
+        'variance_value',
+        'uploaded_date',
+        'approved_date',
+    ];
+
+    protected $searchableFields = ['*'];
+
+    protected $table = 'project_cash_advances';
+
+    protected $casts = [
+        // 'request_date' => 'date',
+        'drafted_date' => 'datetime',
+        'submitted_date' => 'datetime',
+        'uploaded_date' => 'datetime',
+        'approved_date' => 'datetime',
+    ];
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function liquidations()
+    {
+        return $this->hasMany(Liquidation::class);
+    }
+
+    // public function reimbursement()
+    // {
+    //     return $this->hasOne(ProjectReimbursement::class);
+    // }
+
+    // public function cashReturn()
+    // {
+    //     return $this->hasOne(ProjectCashReturn::class);
+    // }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        });
+    }
+}

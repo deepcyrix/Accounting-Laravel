@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Models\Outflows;
+
+use App\Models\Scopes\Searchable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class CheckVoucher extends Model
+{
+    use HasFactory;
+    use Searchable;
+    use SoftDeletes;
+
+    protected $fillable = [
+        'payment_request_id',
+        'organization_id',
+        'code',
+        'date',
+        'payee',
+        'bank_id',
+        'check_num',
+        'check_date',
+        'receiver',
+        'total_amt',
+        'total_debit',
+        'total_credit',
+        'prep',
+        'certifier',
+        'tax_code_id',
+        'status',
+        'creator_id',
+        'drafted_date',
+        'submitted_date',
+        'uploaded_date',
+        'approved_date',
+    ];
+
+    protected $searchableFields = ['*'];
+
+    protected $table = 'check_vouchers';
+
+    protected $casts = [
+        'date' => 'date',
+        'check_date' => 'date',
+        'drafted_date' => 'datetime',
+        'submitted_date' => 'datetime',
+        'uploaded_date' => 'datetime',
+        'approved_date' => 'datetime',
+    ];
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function paymentRequest()
+    {
+        return $this->belongsTo(PaymentRequest::class);
+    }
+
+    public function checkItems()
+    {
+        return $this->hasMany(CheckItem::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    // public function bank()
+    // {
+    //     return $this->belongsTo(Bank::class);
+    // }
+
+    // public function checkDistributions()
+    // {
+    //     return $this->hasMany(CheckDistribution::class);
+    // }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        });
+    }
+}

@@ -29,6 +29,8 @@ class CashAdvance extends Model
         'submitted_date',
         'variance',
         'variance_value',
+        'uploaded_date',
+        'approved_date',
     ];
 
     protected $searchableFields = ['*'];
@@ -39,6 +41,8 @@ class CashAdvance extends Model
         // 'request_date' => 'date',
         'drafted_date' => 'datetime',
         'submitted_date' => 'datetime',
+        'uploaded_date' => 'datetime',
+        'approved_date' => 'datetime',
     ];
 
     public function scopeOrganizationWide($query)
@@ -60,6 +64,16 @@ class CashAdvance extends Model
     {
         return $this->hasMany(Liquidation::class);
     }
+
+    // public function reimbursement()
+    // {
+    //     return $this->hasOne(Reimbursement::class);
+    // }
+
+    // public function cashReturn()
+    // {
+    //     return $this->hasOne(CashReturn::class);
+    // }
 
     public static function boot()
     {
