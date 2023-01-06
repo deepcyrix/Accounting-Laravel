@@ -19,15 +19,24 @@ class CompanyController extends Controller
         return view('portal.company.index', compact('breadcrumbs', 'organization'));
     }
 
+    public function activate($cipher)
+    {
+        $organization = Organization::whereCode(vaultout($cipher))->first();
+        setPermissionsTeamId($organization->id);
+        $user = auser();
+        $user->active_organization_id = $organization->id;
+        $user->save();
+        return redirect()->route('portal.company')
+            ->withSuccess('Successfully switch active organization to '.$organization->name);
+    }
+
     public function retrieve($uuid)
     {
         $org = Organization::whereUuid($uuid)->firstOrFail();
-        if ($org->logo != null) {
-            $pathToFile = storage_path('app/logos/' . $org->logo);
-
-            return response()->download($pathToFile, null, [], null);
+        if ($org->logo) {
+            return directAwsFile($org->logo);
         } else {
-            $pathToFile = public_path() . '/doi/images/branding/fw-logo-rsz.png';
+            $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
 
             return response()->download($pathToFile, null, [], null);
         }
@@ -36,12 +45,10 @@ class CompanyController extends Controller
     public function retrieveIcon($uuid)
     {
         $org = Organization::whereUuid($uuid)->firstOrFail();
-        if ($org->icon != null) {
-            $pathToFile = storage_path('app/logos/' . $org->icon);
-
-            return response()->download($pathToFile, null, [], null);
+        if ($org->icon_logo) {
+            return directAwsFile($org->icon_logo);
         } else {
-            $pathToFile = public_path() . '/doi/images/branding/fw-logo-icon-resize.png';
+            $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
 
             return response()->download($pathToFile, null, [], null);
         }

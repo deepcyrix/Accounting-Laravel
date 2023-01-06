@@ -21,6 +21,11 @@
       <div class="nav-item dropdown d-md-flex me-3">
         @include('_layouts.sections.menu.menu-items.user-notifications', ['notifications' => auser()->unreadNotifications])
       </div>
+      {{-- @if(auser()->active_organization_id)
+      <div class="nav-item dropdown">
+        @include('_layouts.sections.menu.menu-items.user-organizations')
+      </div>
+      @endif --}}
       <div class="nav-item dropdown">
         @include('_layouts.sections.menu.menu-items.user-dropdown')
       </div>

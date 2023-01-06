@@ -6,11 +6,25 @@
   </div>
 </a>
 <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-  @if(auser()->hasRole(['Manager']))
-    @if(auser()->active_organization_id)
-    <a href="{{ route('portal.company') }}" class="dropdown-item text-primary {{ activeMenu('portal.company') }}"><i class="ti ti-building-skyscraper me-1"></i><strong>{{ auser()->organization->name }}</strong></a>
-    @endif
-  <div class="dropdown-divider"></div>
+  @if(auser()->active_organization_id)
+    @foreach(auser()->organizations as $userOrg)
+      @if($userOrg->id == auser()->active_organization_id)
+      <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Active Organization">
+        <a href="{{ route('portal.company') }}" class="dropdown-item active" style="color: #2fb344 !important;">
+          <i class="ti ti-building-skyscraper me-1"></i>
+          <strong>{{ $userOrg->name }}</strong>
+        </a>
+      </span>
+      @else
+        <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Set As Active">
+          <a href="{{ route('portal.company.activate', vaultin($userOrg->code)) }}" class="dropdown-item">
+            <i class="ti ti-building-skyscraper me-1"></i>
+            <strong>{{ $userOrg->name }}</strong>
+          </a>
+        </span>
+      @endif
+    @endforeach
+    <div class="dropdown-divider"></div>
   @endif
   <a href="{{ route('account.profile') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-settings me-1"></i>My Account</a>
     @auth

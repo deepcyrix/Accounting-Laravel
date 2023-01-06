@@ -8,6 +8,7 @@ class HomeController extends Controller
 {
     public function index()
     {
+        // dd(auser()->organizations);
         return view('portal.home');
     }
 }
