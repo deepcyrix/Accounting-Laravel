@@ -35,8 +35,12 @@ return new class extends Migration
             $table->dateTime('submitted_date')->nullable();
             $table->text('review_notes')->nullable();
 
+            $table->string('approved_by')->nullable();
+            $table->string('uploaded_by')->nullable();
+
             $table->uuid('uuid')->nullable();
-            $table->string('attachment')->nullable(); //for wt only
+            $table->string('wt_attachment')->nullable(); //for wt only
+            $table->string('attachment')->nullable(); //uploaded file
             $table->unsignedBigInteger('tax_code_id')->nullable();
 
             $table->index('code');

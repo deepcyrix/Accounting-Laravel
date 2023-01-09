@@ -32,8 +32,7 @@
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
               @case('submitted')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">For Printing</span>
-                </span>
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">For Printing</span>
                 @break
               @case('uploaded')
                 <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Uploaded</span>
@@ -95,14 +94,6 @@
           </td>
           <td>
             {{ $pr->project }}
-          </td>
-          <td>
-            <strong>
-              {{-- <a target="_blank" href="{{ route('portal.payment-requests.show', $pr->prid) }}">{{ $pr->prid }}</a> --}}
-            </strong>
-          </td>
-          <td>
-            {{ $pr->needed_date }}
           </td>
           <td class="text-center">{{ $pr->created_at->diffForHumans() }}</td>
           <td class="text-center">{{ $pr->creator->full_name }}</td>

@@ -3,7 +3,9 @@
 namespace App\Models\Outflows;
 
 use App\Models\Scopes\Searchable;
+use App\Models\Organization;
 use App\Models\User;
+use App\Models\TaxCode;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -53,9 +55,19 @@ class PaymentRequest extends Model
         return $this->belongsTo(User::class, 'creator_id');
     }
 
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
     public function paymentRequestItems()
     {
         return $this->hasMany(PaymentRequestItem::class);
+    }
+
+    public function taxCode()
+    {
+        return $this->belongsTo(TaxCode::class);
     }
 
     // public function project()

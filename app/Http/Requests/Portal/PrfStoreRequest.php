@@ -24,7 +24,7 @@ class PrfStoreRequest extends FormRequest
     public function rules()
     {
         return [
-            'tax_code_id' => 'nullable|exists:tax_codes,id',
+            'tax_code_id' => 'nullable|exists:mysql2.tax_codes,id',
             'cash_advance_id' => 'required_if:request_type,ca|exists:cash_advances,id',
             'project_cash_advance_id' => 'required_if:request_type,pca|exists:project_cash_advances,id',
 
