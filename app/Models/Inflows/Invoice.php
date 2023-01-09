@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Models\Inflows;
+
+use App\Models\Customer;
+use App\Models\Project;
+use App\Models\Scopes\Searchable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Invoice extends Model
+{
+    use HasFactory;
+    use Searchable;
+    use SoftDeletes;
+
+    protected $fillable = [
+        'organization_id',
+        'customer_id',
+        'code',
+        'inv_date',
+        'due_date',
+        'vatable',
+        'exvat',
+        'vat',
+        'vatz',
+        'vatx',
+        'wth',
+        'subtotal',
+        'total',
+        'partial_payment',
+        'ptd',
+        'balance',
+        'status',
+        'public_notes',
+        'private_notes',
+        'project_id',
+        'drafted_date',
+        'submitted_date',
+        'approver_id',
+        'approved_date',
+    ];
+
+    protected $searchableFields = ['*'];
+
+    protected $casts = [
+        'inv_date' => 'date',
+        'due_date' => 'date',
+        'drafted_date' => 'datetime',
+        'submitted_date' => 'datetime',
+        'approved_date' => 'datetime',
+    ];
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function invoiceItems()
+    {
+        return $this->hasMany(InvoiceItem::class);
+    }
+
+    public function invoiceDocs()
+    {
+        return $this->hasMany(InvoiceDoc::class);
+    }
+
+    public function downpayments()
+    {
+        return $this->hasMany(Downpayment::class);
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        });
+    }
+}

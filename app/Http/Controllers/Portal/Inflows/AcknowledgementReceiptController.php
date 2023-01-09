@@ -1,0 +1,121 @@
+<?php
+
+namespace App\Http\Controllers\Portal\Inflows;
+
+use App\Http\Controllers\Controller;
+use App\Models\Inflows\AcknowledgementReceipt;
+use App\Models\Bank;
+use Illuminate\Http\Request;
+
+class AcknowledgementReceiptController extends Controller
+{
+    public function index(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['name'=>'Acknowledgment Receipts for ' . $org->name],
+        ];
+
+        $search = $request->get('search', '');
+        $banks = Bank::all();
+        $receipts = AcknowledgementReceipt::organizationWide()
+            ->search($search)
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('portal.inflows.ack-receipts.index', compact('breadcrumbs', 'org', 'receipts','banks'));
+    }
+
+    public function create()
+    {
+        //$this->authorize('create', SalesOrder::class);
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('portal.sales-orders.index'), 'name'=>'Acknowledgment Receipts'],
+            ['name'=> 'Create Sales Order Entry for ' . $org->name],
+        ];
+
+        $banks = Bank::all();
+
+        // return view('portal.inflows.sales-orders.create', compact('breadcrumbs', 'client', 'customers', 'statuses'));
+        return view('portal.inflows.ack-receipts.create', compact('breadcrumbs', 'org','banks'));
+    }
+
+    public function store(Request $request)
+    {
+        $org = auser()->organization;
+        $ack = AcknowledgementReceipt::create([
+            'organization_id' => $org->id,
+            'received_from' => $request->received_from,
+            'amount' => $request->amount,
+            'bank_id' => $request->bank_id,
+            'branch' => $request->branch,
+            'reference' => $request->reference,
+            'terms' => $request->terms,
+            'purpose' => $request->purpose,
+            'receiver' => $request->receiver,
+            'receiver_position' => $request->receiver_position,
+            'received_date' => $request->received_date ?? date('Y-m-d'),
+        ]);
+
+        return redirect()->route('portal.acknowledgement-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgment Receipt saved!');
+    }
+
+    public function show(Request $request, $cipher)
+    {
+        $org = auser()->organization;
+        $decipher = vaultout($cipher);
+        $receipt = AcknowledgementReceipt::where('code', $decipher)->first();
+
+        if ($receipt && $receipt->organization_id == auser()->active_organization_id) {
+            $breadcrumbs = [
+                ['link'=> '/', 'name'=>'Home'],
+                ['name'=> 'Documents'],
+                ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgment Receipts'],
+                ['name'=>   'Acknowledgment Receipt Entry details'],
+            ];
+
+            return view('portal.inflows.ack-receipts.show', compact('breadcrumbs', 'org', 'receipt'));
+        } else {
+            return redirect()->route('portal.acknowledgement-receipts.index')
+                ->with('danger', 'Invalid Acknowledgment Receipt entry..');
+        }
+    }
+
+    public function destroy($id)
+    {
+        $receipt = AcknowledgementReceipt::organizationWide()
+            ->where('id', $id)->first();
+
+        // foreach($salesOrder->salesOrderItems() as $so){
+        //     $so->delete();
+        // }
+        $receipt->delete();
+
+        return redirect()->route('portal.acknowledgement-receipts.index')
+                ->with('success', 'Receipt entry deleted!');
+    }
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to approve.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $receipts = AcknowledgementReceipt::find($bulkids);
+        foreach ($receipts as $ack) {
+            //$so->salesOrderItems()->delete();
+            $ack->delete();
+        }
+
+        return redirect()->route('portal.acknowledgement-receipts.index')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+}

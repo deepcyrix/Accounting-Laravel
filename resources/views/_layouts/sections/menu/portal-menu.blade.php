@@ -40,6 +40,24 @@
               </span>
             </a>
           </li>
+          <li class="nav-item dropdown {{ activeInflowMenu() }}">
+            <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
+              <span class="nav-link-title">
+                <i class="ti ti-transfer-in"></i> Inflows
+              </span>
+            </a>
+            <div class="dropdown-menu" data-bs-popper="static">
+              <a class="dropdown-item {{ activeMenu('portal.sales-orders.index') }}" href="{{ route('portal.sales-orders.index') }}">
+                Sales Order
+              </a>
+              <a class="dropdown-item {{ activeMenu('portal.invoices.index') }}" href="{{ route('portal.invoices.index') }}">
+                Invoices
+              </a>
+              <a class="dropdown-item {{ activeMenu('portal.acknowledgement-receipts.index') }}" href="{{ route('portal.acknowledgement-receipts.index') }}">
+                Acknowledgement Receipts
+              </a>
+            </div>
+          </li>
           <li class="nav-item dropdown {{ activeOutflowMenu() }}">
             <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
               <span class="nav-link-title">

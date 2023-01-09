@@ -1,0 +1,180 @@
+<?php
+
+namespace App\Http\Controllers\Portal\Inflows;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\SalesOrderStoreRequest;
+use App\Models\Customer;
+use App\Models\Inflows\InflowStatus;
+use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\SalesOrderItem;
+use DB;
+use Illuminate\Http\Request;
+use Str;
+
+class SalesOrderController extends Controller
+{
+    public function index(Request $request)
+    {
+        // $this->authorize('view-any', SalesOrder::class);
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['name'=>'Sales Orders for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+        // $customers = Customer::clientWide()->get();
+        $salesOrders = SalesOrder::organizationWide()
+            ->search($search)
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $statuses = InflowStatus::salesOrderStatus()->get();
+
+        if ($request->ajax()) {
+            return view('portal.inflows.sales-orders.table', compact('salesOrders'));
+        }
+
+        return view('portal.inflows.sales-orders.index', compact('breadcrumbs', 'salesOrders', 'statuses'));
+    }
+
+    public function create()
+    {
+        //$this->authorize('create', SalesOrder::class);
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('portal.sales-orders.index'), 'name'=>'Sales Orders'],
+            ['name'=> 'Create Sales Order Entry for ' . $org->name],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $statuses = InflowStatus::salesOrderStatus()->get();
+
+        // return view('portal.inflows.sales-orders.create', compact('breadcrumbs', 'client', 'customers', 'statuses'));
+        return view('portal.inflows.sales-orders.create', compact('breadcrumbs', 'org','statuses','customers'));
+    }
+
+    public function store(SalesOrderStoreRequest $request)
+    {
+        $isValidJson = Str::isJson($request->so_lines);
+
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Sales order items contain invalid format.');
+        }
+
+        DB::beginTransaction();
+        try {
+            $org = auser()->organization;
+            $so = new SalesOrder();
+            $so->organization_id = $org->id;
+            $so->date = $request->date;
+            $so->amount = $request->total_amount;
+            $so->inflow_status_id = $request->inflow_status_id;
+            $so->customer_id = $request->customer_id;
+            $so->save();
+
+            $orderItems = json_decode($request->so_lines);
+            $count = count($orderItems);
+            if ($count > 0) {
+                foreach ($orderItems as $si) {
+                    $soi = new SalesOrderItem();
+                    $soi->sales_order_id = $so->id;
+                    $soi->item = $si->item;
+                    $soi->description = $si->description;
+                    $soi->qty = $si->quantity;
+                    // $soi->unit_type = $si->unit_type;
+                    $soi->unit_cost = $si->unit_cost;
+                    $soi->amount = $si->subtotal;
+                    $soi->save();
+                }
+            }
+            DB::commit();
+
+            // return redirect()->route('portal.sales-orders.show', vaultin($so->code))
+            //     ->with('success', 'Sales Order entry saved!');
+            return redirect()->route('portal.sales-orders.index')
+                ->with('success', 'Sales Order entry saved!');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.sales-orders.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function destroy($id)
+    {
+        $salesOrder = SalesOrder::organizationWide()
+            ->where('id', $id)->first();
+
+        foreach($salesOrder->salesOrderItems() as $so){
+            $so->delete();
+        }
+        $salesOrder->delete();
+
+        return redirect()->route('portal.sales-orders.index')
+                ->with('success', 'Sales Order entry deleted!');
+    }
+
+    public function edit($cipher)
+    {
+        $org = auser()->organization;
+        $so = SalesOrder::whereCode(vaultout($cipher))->first();
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('portal.sales-orders.index'), 'name'=>'Sales Orders'],
+            ['name'=> 'Edit Sales Order Entry for ' . $org->name. " #". $so->code],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $statuses = InflowStatus::salesOrderStatus()->get();
+
+        return view('portal.inflows.sales-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers', 'statuses'));
+    }
+
+    public function show(Request $request, $cipher)
+    {
+        $org = auser()->organization;
+        $decipher = vaultout($cipher);
+        $so = SalesOrder::where('code', $decipher)->first();
+
+        if ($so && $so->organization_id == auser()->active_organization_id) {
+            $breadcrumbs = [
+                ['link'=> '/', 'name'=>'Home'],
+                ['name'=> 'Documents'],
+                ['link'=> route('portal.sales-orders.index'), 'name'=>'Sales Orders'],
+                ['name'=>   'Sales Order Entry details'],
+            ];
+
+            return view('portal.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so'));
+        } else {
+            return redirect()->route('portal.invoices.index')
+                ->with('danger', 'Invalid Sales Order entry..');
+        }
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to approve.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $salesOrders = SalesOrder::find($bulkids);
+        foreach ($salesOrders as $so) {
+            $so->salesOrderItems()->delete();
+            $so->delete();
+        }
+
+        return redirect()->route('portal.sales-orders.index')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+}
