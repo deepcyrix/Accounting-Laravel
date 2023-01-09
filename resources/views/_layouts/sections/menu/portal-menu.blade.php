@@ -50,12 +50,12 @@
               <a class="dropdown-item {{ activeMenu('portal.sales-orders.index') }}" href="{{ route('portal.sales-orders.index') }}">
                 Sales Order
               </a>
-              {{-- <a class="dropdown-item {{ activeMenu('portal.invoices.index') }}" href="{{ route('portal.invoices.index') }}">
+              <a class="dropdown-item {{ activeMenu('portal.invoices.index') }}" href="{{ route('portal.invoices.index') }}">
                 Invoices
               </a>
               <a class="dropdown-item {{ activeMenu('portal.acknowledgement-receipts.index') }}" href="{{ route('portal.acknowledgement-receipts.index') }}">
                 Acknowledgement Receipts
-              </a> --}}
+              </a>
             </div>
           </li>
           <li class="nav-item dropdown {{ activeOutflowMenu() }}">

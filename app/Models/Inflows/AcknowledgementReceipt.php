@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Models\Inflows;
+
+use App\Models\Scopes\Searchable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class AcknowledgementReceipt extends Model
+{
+    use HasFactory;
+    use Searchable;
+    use SoftDeletes;
+
+    protected $fillable = [
+        'code',
+        'organization_id',
+        'received_from',
+        'amount',
+        'bank_id',
+        'branch',
+        'reference',
+        'terms',
+        'purpose',
+        'receiver',
+        'receiver_position',
+        'received_date',
+    ];
+
+    protected $searchableFields = ['*'];
+
+    protected $table = 'acknowledgement_receipts';
+
+    protected $casts = [
+        'received_date' => 'date',
+    ];
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function bank()
+    {
+        return $this->belongsTo(Bank::class);
+    }
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        });
+    }
+}

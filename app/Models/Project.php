@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Scopes\Searchable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Project extends Model
+{
+    use HasFactory;
+    use Searchable;
+    use SoftDeletes;
+
+    protected $fillable = [
+        'code',
+        'name',
+        'start',
+        'due',
+        'client_id',
+        'remarks',
+    ];
+
+    protected $searchableFields = ['*'];
+
+    protected $casts = [
+        'start' => 'date',
+        'due' => 'date',
+    ];
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function invoices()
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    public function paymentRequests()
+    {
+        return $this->hasMany(PaymentRequest::class);
+    }
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+        static::creating(function ($model) {
+            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        });
+    }
+}

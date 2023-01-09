@@ -159,22 +159,22 @@ class SalesOrderController extends Controller
         }
     }
 
-    // public function batchDelete(Request $request)
-    // {
-    //     $request->validate([
-    //         'bulkids' => 'required',
-    //     ], [
-    //         'bulkids.required' => 'No selected entries to approve.',
-    //     ]);
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to approve.',
+        ]);
 
-    //     $bulkids = explode(',', $request->bulkids);
-    //     $salesOrders = SalesOrder::find($bulkids);
-    //     foreach ($salesOrders as $so) {
-    //         $so->salesOrderItems()->delete();
-    //         $so->delete();
-    //     }
+        $bulkids = explode(',', $request->bulkids);
+        $salesOrders = SalesOrder::find($bulkids);
+        foreach ($salesOrders as $so) {
+            $so->salesOrderItems()->delete();
+            $so->delete();
+        }
 
-    //     return redirect()->route('portal.sales-orders.index')
-    //         ->with('success', 'Selected entries have been deleted!');
-    // }
+        return redirect()->route('portal.sales-orders.index')
+            ->with('success', 'Selected entries have been deleted!');
+    }
 }
