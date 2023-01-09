@@ -38,6 +38,9 @@ return new class extends Migration
             $table->dateTime('approved_date')->nullable();
             $table->text('review_notes')->nullable();
 
+            $table->uuid('uuid')->nullable();
+            $table->string('attachment')->nullable();
+
             $table->index('code');
 
             $table->timestamps();

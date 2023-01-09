@@ -2,6 +2,8 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\Bank;
+use App\Models\User;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -24,8 +26,8 @@ class CheckVoucher extends Model
         'check_date',
         'receiver',
         'total_amt',
-        'total_debit',
-        'total_credit',
+        // 'total_debit',
+        // 'total_credit',
         'prep',
         'certifier',
         'tax_code_id',
@@ -63,6 +65,11 @@ class CheckVoucher extends Model
     public function paymentRequest()
     {
         return $this->belongsTo(PaymentRequest::class);
+    }
+
+    public function bank()
+    {
+        return $this->belongsTo(Bank::class);
     }
 
     public function checkItems()
