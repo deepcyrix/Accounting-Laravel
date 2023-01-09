@@ -26,7 +26,7 @@ class CashAdvanceStoreRequest extends FormRequest
         return [
             'requestor' => 'required|max:255|string',
             'payment_request_id' => 'nullable|exists:payment_requests,id',
-            'status' => 'required|in:draft,submitted,approved,released,validated,liquidated',
+            'status' => 'required|in:draft,submitted',
             'budget_amt' => 'required|numeric',
             // 'actual_amt' => 'nullable|numeric',
             'purpose' => 'required|max:255|string',

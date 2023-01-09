@@ -14,36 +14,44 @@ class ProjectLiquidation extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'organization_id',
-        'payment_request_id',
-        'status',
+        'project_cash_advance_id',
+        'supplier',
+        'date',
         'budget_amt',
         'actual_amt',
-        'purpose',
-        'code',
-        'project',
-        'creator_id',
-        'requestor',
-        'request_date',
-        'drafted_date',
-        'submitted_date',
-        'uploaded_date',
-        'approved_date',
+        'uuid',
+        'attachment',
+        'ref_no',
+        'budget_item',
         'variance',
         'variance_value',
+        'purpose',
+        'organization_id',
     ];
 
     protected $searchableFields = ['*'];
 
-    protected $table = 'project_cash_advances';
-
     protected $casts = [
-        // 'request_date' => 'date',
-        'drafted_date' => 'datetime',
-        'submitted_date' => 'datetime',
-        'uploaded_date' => 'datetime',
-        'approved_date' => 'datetime',
+        // 'date' => 'date',
     ];
 
-    
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function projectCashAdvance()
+    {
+        return $this->belongsTo(ProjectCashAdvance::class);
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $num = self::withTrashed()->where('project_cash_advance_id', $model->project_cash_advance_id)->whereDate('created_at', '=', date('Y-m-d'))->count() + 1;
+            $model->code = $model->project_cash_advance_id . str_pad($num, 3, '0', STR_PAD_LEFT);
+        });
+    }
 }
