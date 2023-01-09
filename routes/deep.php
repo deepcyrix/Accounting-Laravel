@@ -14,6 +14,8 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/access-apps', [HomeController::class, 'access'])->name('access-apps');
 
+    Route::get('/refresh-permissions-cache', [HomeController::class, 'refreshPermissions'])->name('refresh-permissions');
+
     Route::resource('platforms', PlatformController::class)->except(['create'])->middleware(['auth', 'verified']);
     Route::get('/platform/{uuid}/logo', [PlatformController::class, 'retrieve'])->name('platforms.retrieve');
 

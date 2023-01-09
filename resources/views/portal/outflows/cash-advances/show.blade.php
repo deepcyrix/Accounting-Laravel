@@ -362,12 +362,12 @@
               <div class="row mb-3 no-print">
                 <div class="col-1"></div>
                 <div class="col-10">
-                  No Official Liquidation Form associated with this cash advance entry..
+                  {{-- No Official Liquidation Form associated with this cash advance entry.. --}}
                 </div>
                 <div class="col-1"></div>
               </div>
             @endif
-            <div class="row mb-3">
+            <div class="row mb-3 mt-4">
               <div class="col-1"></div>
               <div class="col-10">
                 <table class="table table-borderless">
@@ -376,7 +376,7 @@
                       <table>
                         <tr>
                           <td>
-                            <label class="form-label">Prepared By:</label>
+                            <label class="form-label mb-4">Prepared By:</label>
                             <strong>{{ $ca->creator->full_name }}</strong>
                           </td>
                         </tr>
@@ -386,10 +386,10 @@
                       <table>
                         <tr>
                           <td>
-                            <label class="form-label">Approved By: </label>
-                            @if($ca->approved_date)
-                            <strong>{{ $ca->approver->full_name }}</strong>
-                            @endif
+                            <label class="form-label mb-4">Approved By: </label>
+                            {{-- @if($ca->approved_date) --}}
+                            <strong>{{ $ca->approved_by ?? '' }}</strong>
+                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -398,10 +398,10 @@
                       <table>
                         <tr>
                           <td>
-                            <label class="form-label">Released By: </label>
-                            @if($ca->released_date)
-                            <strong>{{ $ca->releaser->full_name }}</strong>
-                            @endif
+                            <label class="form-label mb-4">Released By: </label>
+                            {{-- @if($ca->released_date) --}}
+                            <strong>{{ $ca->released_by ?? '' }}</strong>
+                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -410,10 +410,10 @@
                       <table>
                         <tr>
                           <td>
-                            <label class="form-label">Validated By: </label>
-                            @if($ca->validated_date)
-                            <strong>{{ $ca->validator->full_name }}</strong>
-                            @endif
+                            <label class="form-label mb-4">Validated By: </label>
+                            {{-- @if($ca->validated_date) --}}
+                            <strong>{{ $ca->validated_by ?? '' }}</strong>
+                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -422,10 +422,10 @@
                       <table>
                         <tr>
                           <td>
-                            <label class="form-label">Liquidated By: </label>
-                            @if($ca->liquidated_date)
-                            <strong>{{ $ca->liquidator->full_name }}</strong>
-                            @endif
+                            <label class="form-label mb-4">Liquidated By: </label>
+                            {{-- @if($ca->liquidated_date) --}}
+                            <strong>{{ $ca->liquidated_by ?? '' }}</strong>
+                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -446,6 +446,18 @@
             @include('_particles.outflows.ca-'.$ca->status, ['ca' => $ca])
             @break
         @endswitch --}}
+
+        @if($ca->status == 'draft')
+          @include('_particles.outflows.ca-draft-cta')
+        @endif
+
+        @if($ca->status == 'submitted')
+          @include('_particles.outflows.ca-submitted-cta')
+        @endif
+
+        @if($ca->status == 'uploaded')
+          @include('_particles.outflows.ca-uploaded-cta')
+        @endif
 
         @if($ca->payment_request_id)
           @include('_particles.related-prf', ['pr' => $ca->paymentRequest])

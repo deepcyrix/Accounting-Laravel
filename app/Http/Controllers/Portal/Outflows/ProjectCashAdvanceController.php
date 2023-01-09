@@ -34,4 +34,17 @@ class ProjectCashAdvanceController extends Controller
 
         return view('portal.outflows.project-cash-advances.index', compact('breadcrumbs', 'projectCashAdvances', 'search'));
     }
+
+    public function create()
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('portal.project-cash-advances.index'), 'name'=>'Project Project Cash Advances'],
+            ['name'=> 'Create Project Cash Advance Entry for ' . $org->name],
+        ];
+
+        return view('portal.outflows.project-cash-advances.create', compact('breadcrumbs', 'org'));
+    }
 }

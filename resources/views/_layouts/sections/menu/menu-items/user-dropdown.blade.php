@@ -24,7 +24,7 @@
         </span>
       @endif
     @endforeach
-    <div class="dropdown-divider"></div>
+    <div class="dropdown-divider mt-0"></div>
   @endif
   <a href="{{ route('account.profile') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-settings me-1"></i>My Account</a>
     @auth

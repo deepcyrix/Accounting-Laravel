@@ -9,6 +9,7 @@ use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentRequest;
 use DB;
 use Illuminate\Http\Request;
+use Str;
 
 class CashAdvanceController extends Controller
 {
@@ -63,6 +64,10 @@ class CashAdvanceController extends Controller
             $ca->status = $request->status;
             $ca->budget_amt = $request->budget_amt;
             $ca->purpose = $request->purpose;
+            $ca->approved_by = $request->approved_by;
+            $ca->released_by = $request->released_by;
+            $ca->validated_by = $request->validated_by;
+            $ca->liquidated_by = $request->liquidated_by;
             $ca->save();
 
             $count = count($request->lq_item_group);
@@ -131,6 +136,76 @@ class CashAdvanceController extends Controller
             return redirect()->route('portal.cash-advances.index')
                 ->with('danger', 'Invalid cash advance entry..');
         }
+    }
+
+    public function submit($cipher)
+    {
+        $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+        if ($ca && $ca->creator_id == auser()->id) {
+            $ca->status = 'submitted';
+            $ca->submitted_date = date('Y-m-d H:i:s');
+            $ca->save();
+
+            activity()
+                ->performedOn($ca)
+                ->useLog('ca')
+                ->causedBy(auser()->id)
+                ->log('for printing');
+
+            // notify approver here
+            // $recipient = User::find($request->approver);
+            // $details = [
+            //     'full_name' => $recipient->full_name,
+            //     'code' => $ca->code,
+            // ];
+            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
+            // Notification::send(auser(), new CashAdvanceSubmittedNotification($ca));
+            // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
+        }
+
+        return redirect()->route('portal.cash-advances.show', vaultin($ca->code))->withSuccess('Cash Advance Entry has been submitted for printing.');
+    }
+
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'ca_upload_file' => 'required|file'
+        ]);
+
+        $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+        if ($ca && $ca->creator_id == auser()->id) {
+            $ca->status = 'uploaded';
+            $ca->uploaded_date = date('Y-m-d H:i:s');
+
+            $uuid = Str::uuid();
+            $ca->uuid = $uuid;
+            if (request()->hasFile('ca_upload_file')) {
+                $file = request()->file('ca_upload_file');
+                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('cash-advances/'.$ca->organization->code, $path, 's3');
+                $ca->attachment = $path;
+            }
+            $ca->save();
+
+            activity()
+                ->performedOn($ca)
+                ->useLog('ca')
+                ->causedBy(auser()->id)
+                ->log('uploaded');
+
+            // notify approver here
+            // $recipient = User::find($request->approver);
+            // $details = [
+            //     'full_name' => $recipient->full_name,
+            //     'code' => $ca->code,
+            // ];
+            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
+            // Notification::send(auser(), new CashAdvanceSubmittedNotification($ca));
+            // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
+        }
+
+        return redirect()->route('portal.cash-advances.show', vaultin($ca->code))->withSuccess('Cash Advance offline file has been uploaded.');
     }
 
     public function destroy($id)

@@ -3,6 +3,7 @@
 namespace App\Models\Outflows;
 
 use App\Models\Scopes\Searchable;
+use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -31,6 +32,12 @@ class CashAdvance extends Model
         'variance_value',
         'uploaded_date',
         'approved_date',
+        'approved_by',
+        'released_by',
+        'validated_by',
+        'liquidated_by',
+        'uuid',
+        'attachment'
     ];
 
     protected $searchableFields = ['*'];

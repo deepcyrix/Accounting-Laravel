@@ -8,7 +8,7 @@ use App\Http\Resources\VerbResource;
 use App\Models\Module;
 use Illuminate\Http\Request;
 
-class ModuleModuleVerbsController extends Controller
+class ModuleVerbsController extends Controller
 {
     /**
      * @param \Illuminate\Http\Request $request

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\PaymentRequest;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -29,5 +30,25 @@ class CashVoucherController extends Controller
         }
 
         return view('portal.outflows.cash-vouchers.index', compact('breadcrumbs', 'cashVouchers', 'search'));
+    }
+
+    public function create(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('portal.cash-vouchers.index'), 'name'=>'Cash Vouchers'],
+            ['name'=> 'Create Cash Voucher Entry for ' . $org->name],
+        ];
+
+        $pr = null;
+        $prid = null;
+        if ($request->prid) {
+            $pr = PaymentRequest::whereCode($request->prid)->first();
+            $prid = $pr->id;
+        }
+
+        return view('portal.outflows.cash-vouchers.create', compact('breadcrumbs', 'org', 'prid', 'pr'));
     }
 }

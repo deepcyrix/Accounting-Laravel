@@ -48,7 +48,8 @@
             {{ ucwords($ca->requestor) }}
           </td>
           <td style="max-width: 300px;">
-            {{ substr($ca->purpose, 0, 20).'...' }}
+            {{-- {{ substr($ca->purpose, 0, 20).'...' }} --}}
+            {{$ca->purpose}}
           </td>
           <td class="text-end">
             {{ accting_format($ca->budget_amt) }}
