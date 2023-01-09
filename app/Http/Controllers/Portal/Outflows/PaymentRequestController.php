@@ -46,9 +46,9 @@ class PaymentRequestController extends Controller
         ];
 
         if ($request->has('caid')) {
-            $ca = CashAdvance::whereCode($request->caid)->first();
+            $ca = CashAdvance::whereCode(vaultout($request->caid))->first();
             if ($ca && $ca->payment_request_id == null) {
-                if ($ca->status == 'approved' || $ca->status == 'released') {
+                if ($ca->status == 'submitted') {
                     $caid = $request->caid;
                 }
 

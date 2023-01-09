@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Requests\Portal;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class LiquidationStoreRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     *
+     * @return bool
+     */
+    public function authorize()
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array
+     */
+    public function rules()
+    {
+        return [
+            'ca_code' => 'required|numeric',
+            'ca_actual_amt' => 'required|numeric',
+            'lq_item_group' => 'required|array|min:1',
+            'lq_item_group.*.lq_id' => 'nullable|numeric',
+            'lq_item_group.*.lq_budget_item' => 'nullable|string',
+            'lq_item_group.*.lq_supplier' => 'nullable|string',
+            'lq_item_group.*.lq_date' => 'nullable|date',
+            'lq_item_group.*.lq_budget_amt' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
+            'lq_item_group.*.lq_actual_amt' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
+            'lq_item_group.*.lq_attachment' => 'nullable|file',
+            'lq_item_group.*.lq_purpose' => 'nullable|string',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'ca_actual_amt.required' => 'Total Actual Amount is required.',
+            // 'lq_item_group.*.lq_budget_item.required' => 'Budget Item is required.',
+            // 'lq_item_group.*.lq_supplier.required' => 'Supplier is required.',
+            // 'lq_item_group.*.lq_budget_amt.required' => 'Budget Amount is required.',
+            // 'lq_item_group.*.lq_actual_amt.required' => 'Actual Amount is required.',
+            // 'lq_item_group.*.lq_date.required' => 'Item Date is required.',
+            // 'lq_item_group.*.lq_attachment.required' => 'Item attachment is required.',
+            // 'lq_item_group.*.lq_purpose.required' => 'Budget Purpose is required.'
+        ];
+    }
+}

@@ -452,6 +452,9 @@
         @endif
 
         @if($ca->status == 'submitted')
+          @include('_particles.create-prf', [
+            'ca' => $ca
+          ])
           @include('_particles.outflows.ca-submitted-cta')
         @endif
 

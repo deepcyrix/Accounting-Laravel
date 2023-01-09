@@ -121,10 +121,10 @@ class ProjectCashAdvanceController extends Controller
 
     public function show(Request $request, $cipher)
     {
-        $organization = auser()->organization;
-        $ca = ProjectCashAdvance::organizationWide()->where('code', vaultout($cipher))->first();
+        $org = auser()->organization;
+        $pca = ProjectCashAdvance::organizationWide()->where('code', vaultout($cipher))->first();
 
-        if ($ca && $ca->organization_id == auser()->active_organization_id){
+        if ($pca && $pca->organization_id == auser()->active_organization_id){
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
@@ -136,8 +136,8 @@ class ProjectCashAdvanceController extends Controller
 
             return view('portal.outflows.project-cash-advances.show', compact(
                 'breadcrumbs',
-                'organization',
-                'ca', 'paymentRequests'
+                'org',
+                'pca', 'paymentRequests'
             ));
         } else {
             return redirect()->route('portal.project-cash-advances.index')

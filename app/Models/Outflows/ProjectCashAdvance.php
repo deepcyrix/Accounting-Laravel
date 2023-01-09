@@ -64,7 +64,7 @@ class ProjectCashAdvance extends Model
 
     public function liquidations()
     {
-        return $this->hasMany(Liquidation::class);
+        return $this->hasMany(ProjectLiquidation::class);
     }
 
     // public function reimbursement()
