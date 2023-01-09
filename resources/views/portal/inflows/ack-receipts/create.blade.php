@@ -43,9 +43,9 @@
               <p align="center" style="margin:0 50px; ">&nbsp;</p>
               <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" placeholder="received from" class="form-control form-control-sm d-inline" style="width: 40%" required> the amount of <input type="number" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control form-control-sm d-inline" style="width: 35%" required> ( <select class="form-control form-control-sm d-inline" name="bank_id" style="width: 40%">
                 <option selected disabled>Select..</option>
-                {{-- @foreach($banks as $bank)
+                @foreach($banks as $bank)
                   <option value="{{ $bank->id }}">{{ $bank->name }}</option>
-                @endforeach --}}
+                @endforeach
               </select> <input type="text" name="branch" placeholder="bank branch" class="form-control form-control-sm d-inline" style="width: 35%"> # <input type="text" name="reference" placeholder="reference number" class="form-control form-control-sm d-inline" style="width: 25%">) representing the payment of: </p>
               <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
               <p align="left" style="margin-top: 0; margin-bottom: 0; margin-left:75px"> <input type="text" name="terms" placeholder="Write terms.." class="form-control form-control-sm d-inline" style="width: 80%"> </p>

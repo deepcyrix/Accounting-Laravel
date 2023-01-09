@@ -22,13 +22,14 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.sales-orders.show', vaultin($item->code)) }}">{{ $item->code }}</a>
+            <a href="{{ route('portal.acknowledgement-receipts.show', vaultin($item->code)) }}">{{ $item->code }}</a>
           </td>
           <td>
             {{ $item->received_from }}
           </td>
           <td>
             <!--Bank Column here -->
+            {{ isset($item->bank) ? $item->bank->name : '' }}
           </td>
           <td style="max-width: 300px;">
             {{ $item->receiver }}
