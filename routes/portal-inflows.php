@@ -1,0 +1,31 @@
+<?php
+
+// use App\Http\Controllers\Portal\Inflows\AckReceiptController;
+// use App\Http\Controllers\Portal\Inflows\InvoiceController;
+// use App\Http\Controllers\Portal\Inflows\InvoiceExController;
+// use App\Http\Controllers\Portal\Inflows\InvoiceIncController;
+use App\Http\Controllers\Portal\Inflows\SalesOrderController;
+use Illuminate\Support\Facades\Route;
+
+Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
+'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
+    Route::post('/sales-orders/batch-delete', [SalesOrderController::class, 'batchDelete'])->name('sales-orders.batchDelete');
+    Route::get('/sales-orders/fetch', [SalesOrderController::class, 'fetch'])->name('sales-orders.fetch');
+    Route::resource('sales-orders', SalesOrderController::class);
+
+    // Route::post('/invoices/batch-delete', [InvoiceController::class, 'batchDelete'])->name('invoices.batchDelete');
+    // Route::get('/invoices/fetch', [InvoiceController::class, 'fetch'])->name('invoices.fetch');
+    // Route::get('/invoices/create/vat-exclusive', [InvoiceExController::class, 'create'])->name('invoices.createEx');
+    // Route::get('/invoices/create/vat-inclusive', [InvoiceIncController::class, 'create'])->name('invoices.createInc');
+    // Route::post('/invoices/store/vat-exclusive', [InvoiceExController::class, 'store'])->name('invoices.storeEx');
+    // Route::post('/invoices/store/vat-inclusive', [InvoiceIncController::class, 'store'])->name('invoices.storeInc');
+    // Route::get('/invoices/{codex}/vat-exclusive', [InvoiceExController::class, 'show'])->name('invoices.showEx');
+    // Route::get('/invoices/{codex}/vat-inclusive', [InvoiceIncController::class, 'show'])->name('invoices.showInc');
+    // Route::get('/invoices/vat-exclusive/{codex}/edit', [InvoiceExController::class, 'edit'])->name('invoices.editEx');
+    // Route::get('/invoices/vat-inclusive/{codex}/edit', [InvoiceIncController::class, 'edit'])->name('invoices.editInc');
+    // Route::resource('invoices', InvoiceController::class)->only(['index', 'destroy']);
+
+    // Route::get('/acknowledgement-receipts/fetch', [AckReceiptController::class, 'fetch'])->name('acknowledgement-receipts.fetch');
+    // Route::post('/acknowledgement-receipts/batch-delete', [AckReceiptController::class, 'batchDelete'])->name('acknowledgement-receipts.batchDelete');
+    // Route::resource('acknowledgement-receipts', AckReceiptController::class);
+});
