@@ -52,6 +52,11 @@ class CashAdvance extends Model
         'approved_date' => 'datetime',
     ];
 
+    public function getCashAdvanceEntryAttribute()
+    {
+        return $this->code . '<' . $this->requestor . '>: ' . $this->purpose;
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);

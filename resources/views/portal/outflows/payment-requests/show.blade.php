@@ -228,6 +228,7 @@
                                 <div class="col-2 fw-bold text-end">Amount</div>
                               </div>
                               <hr class="m-0 mt-0">
+                              @if($pr->cashAdvance)
                               @foreach($pr->cashAdvance->liquidations as $lq)
                               <div class="row">
                                 <div class="col-5">{{ $lq->budget_item }}</div>
@@ -235,6 +236,7 @@
                                 <div class="col-2 text-end">{{ monefy($lq->budget_amt) }}</div>
                               </div>
                               @endforeach
+                              @endif
                               <hr class="m-0 mt-0">
                               <div class="row">
                                 {{-- <div class="col-6"></div> --}}
@@ -256,6 +258,7 @@
                                 <div class="col-2 fw-bold text-end">Amount</div>
                               </div>
                               <hr class="m-0 mt-0">
+                              @if($pr->projectCashAdvance)
                               @foreach($pr->projectCashAdvance->liquidations as $lq)
                               <div class="row">
                                 <div class="col-5">{{ $lq->budget_item }}</div>
@@ -263,13 +266,16 @@
                                 <div class="col-2 text-end">{{ monefy($lq->budget_amt) }}</div>
                               </div>
                               @endforeach
+                              @endif
                               <hr class="m-0 mt-0">
                               <div class="row">
                                 {{-- <div class="col-6"></div> --}}
                                 <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
+                                @if($pr->projectCashAdvance)
                                 <div class="col-3 text-end" style="border-bottom-style: double;">
                                   {{ monefy($pr->projectCashAdvance->budget_amt) }}
                                 </div>
+                                @endif
                               </div>
                             </td>
                           </tr>

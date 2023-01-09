@@ -47,6 +47,11 @@ class ProjectCashAdvance extends Model
         'approved_date' => 'datetime',
     ];
 
+    public function getProjectCashAdvanceEntryAttribute()
+    {
+        return $this->code . '<' . $this->requestor . '>: ' . $this->purpose;
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);

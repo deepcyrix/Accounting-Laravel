@@ -61,26 +61,26 @@ class PaymentRequestController extends Controller
 
                 return view('portal.outflows.payment-requests.wca', compact('breadcrumbs', 'caid', 'ca', 'org'));
             } else {
-                return redirect()->route('portal.cash-advances.show', $request->caid)->with('danger', 'Cannot create payment request for this cash advance entry.');
+                return redirect()->route('portal.cash-advances.show', vaultin($request->caid))->with('danger', 'Cannot create payment request for this cash advance entry.');
             }
         }
 
         if ($request->has('pcaid')) {
             $pca = ProjectCashAdvance::whereCode($request->pcaid)->first();
             if ($pca && $pca->payment_request_id == null) {
-                if ($pca->status == 'approved' || $pca->status == 'released') {
+                if ($pca->status == 'submitted') {
                     $pcaid = $request->pcaid;
                 }
 
                 return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'pca', 'org'));
             } else {
-                return redirect()->route('portal.project-cash-advances.show', $request->pcaid)->with('danger', 'Cannot create payment request for this project cash advance entry.');
+                return redirect()->route('portal.project-cash-advances.show', vaultin($request->pcaid))->with('danger', 'Cannot create payment request for this project cash advance entry.');
             }
         }
 
         $taxCodes = TaxCode::all();
-        $cashAdvances = CashAdvance::organizationWide()->whereStatus('approved')->get();
-        $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('approved')->get();
+        $cashAdvances = CashAdvance::organizationWide()->whereStatus('submitted')->get();
+        $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('submitted')->get();
 
         return view('portal.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
     }
@@ -195,7 +195,7 @@ class PaymentRequestController extends Controller
                 'submitted' => 'Payment Request form saved and is set for review!',
             ];
 
-            return redirect()->route('portal.payment-requests.show', $pr->code)->withSuccess($status_msg[$request->status]);
+            return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->route('portal.payment-requests.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());

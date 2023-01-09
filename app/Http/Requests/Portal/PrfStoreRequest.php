@@ -46,6 +46,7 @@ class PrfStoreRequest extends FormRequest
             'pr_item_group.*.expense_item_file' => 'required_if:request_type,re,ip|file',
 
             'instructions' => 'nullable|string',
+            'approved_by' => 'nullable|string',
             // 'reviewer_id' => 'nullable|required_if:status,==,submitted|exists:users,id',
         ];
     }
