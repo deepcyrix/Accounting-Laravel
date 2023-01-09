@@ -205,7 +205,7 @@ class CashAdvanceController extends Controller
             // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
         }
 
-        return redirect()->route('portal.cash-advances.show', vaultin($ca->code))->withSuccess('Cash Advance offline file has been uploaded.');
+        return redirect()->route('portal.cash-advances.show', $cipher)->withSuccess('Cash Advance offline file has been uploaded.');
     }
 
     public function destroy($id)

@@ -4,15 +4,12 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
-          <th class="dtheader">PRID</th>
+          <th class="dtheader">DVCASH ID</th>
           <th class="dtheader">Status</th>
-          <th class="dtheader">Requested By</th>
-          <th class="dtheader">Type</th>
-          <th class="dtheader">MOP</th>
-          <th class="dtheader">Purpose</th>
-          <th class="dtheader">Needed Date</th>
-          <th class="dtheader">Total Breakdown</th>
-          <th class="dtheader">Project</th>
+          <th class="dtheader">Payee</th>
+          <th class="dtheader text-end">Total Amt (PHP)</th>
+          <th class="dtheader">Receiver</th>
+          <th class="dtheader">PRFID</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
@@ -24,7 +21,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $cv->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.payment-requests.show', vaultin($cv->code)) }}">{{ $cv->code }}</a>
+            <a href="{{ route('portal.cash-vouchers.show', vaultin($cv->code)) }}">{{ $cv->code }}</a>
           </td>
           <td>
             @switch($cv->status)
@@ -45,63 +42,22 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($cv->requestor) }}
-          </td>
-          <td>
-            @switch($cv->type)
-              @case('ca')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Cash Advance</span>
-                @break
-              @case('pca')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Project Cash Advance</span>
-                @break
-              @case('re')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Reimbursement</span>
-                @break
-              @case('ip')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved</span>
-                @break
-              @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
-            @endswitch
-          </td>
-          <td>
-            @switch($cv->mop)
-              @case('chv')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Check Voucher</span>
-                @break
-              @case('cav')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Cash Voucher</span>
-                @break
-              @case('pcv')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Petty Cash Voucher</span>
-                @break
-              @case('wt')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Wire Transfer</span>
-                @break
-              @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
-            @endswitch
-          </td>
-          <td>
-            {{ substr($cv->purpose, 0, 20).'...' }}
-          </td>
-          <td>
-            {{ $cv->needed_date }}
+            {{ ucwords($cv->payee) }}
           </td>
           <td class="text-end">
             {{ accting_format($cv->total_amt) }}
           </td>
           <td>
-            {{ $cv->cvoject }}
+            {{ ucwords($cv->receiver) }}
           </td>
           <td>
+            @if($cv->payment_request_id)
             <strong>
-              {{-- <a target="_blank" href="{{ route('portal.payment-requests.show', $cv->cvid) }}">{{ $cv->cvid }}</a> --}}
+              <a target="_blank" href="{{ route('portal.payment-requests.show', vaultin($cv->paymentRequest->code)) }}">{{ $cv->payment_request_id }}</a>
             </strong>
-          </td>
-          <td>
-            {{ $cv->needed_date }}
+            @else
+            -
+            @endif
           </td>
           <td class="text-center">{{ $cv->created_at->diffForHumans() }}</td>
           <td class="text-center">{{ $cv->creator->full_name }}</td>
@@ -126,7 +82,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="13" class="text-center">
+          <td colspan="10" class="text-center">
             <div class="empty">
               <div class="mb-3">
                 <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>

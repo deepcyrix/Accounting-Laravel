@@ -22,6 +22,8 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
     Route::resource('payment-requests', PaymentRequestController::class);
 
     Route::post('/cash-vouchers/batch-delete', [CashVoucherController::class, 'batchDelete'])->name('cash-vouchers.batchDelete');
+    Route::post('/cash-vouchers/{cipher}/upload', [CashVoucherController::class, 'upload'])->name('cash-vouchers.upload');
+    Route::post('/cash-vouchers/{cipher}/approve', [CashVoucherController::class, 'approve'])->name('cash-vouchers.approve');
     Route::resource('cash-vouchers', CashVoucherController::class);
 
     Route::post('/check-vouchers/batch-delete', [CheckVoucherController::class, 'batchDelete'])->name('check-vouchers.batchDelete');

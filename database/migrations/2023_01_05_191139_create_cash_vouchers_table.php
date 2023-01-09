@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('code', 15)->unique();
             $table->date('date');
             $table
-                ->enum('status', ['draft', 'submitted', 'reviewed', 'approved'])
+                ->enum('status', ['draft', 'submitted', 'uploaded', 'approved'])
                 ->default('draft');
             $table->text('address')->nullable();
             $table->unsignedBigInteger('payment_request_id')->nullable();
@@ -33,6 +33,9 @@ return new class extends Migration
             $table->dateTime('uploaded_date')->nullable();
             $table->dateTime('approved_date')->nullable();
             $table->text('review_notes')->nullable();
+
+            $table->uuid('uuid')->nullable();
+            $table->string('attachment')->nullable();
 
             $table->index('code');
 

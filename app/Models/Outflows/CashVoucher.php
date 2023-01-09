@@ -2,7 +2,10 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\Organization;
 use App\Models\User;
+use App\Models\Outflows\CashItem;
+use App\Models\Outflows\PaymentRequest;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -62,6 +65,11 @@ class CashVoucher extends Model
     public function cashItems()
     {
         return $this->hasMany(CashItem::class);
+    }
+
+    public function paymentRequest()
+    {
+        return $this->belongsTo(PaymentRequest::class);
     }
 
     public static function boot()

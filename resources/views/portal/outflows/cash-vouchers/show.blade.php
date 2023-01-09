@@ -41,7 +41,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            @include('portal.outflows._partials.cv-steps', ['cv' => $cv])
+            {{-- @include('portal.outflows._partials.cv-steps', ['cv' => $cv]) --}}
           </div>
         </div>
         <!-- /statuses -->
@@ -146,28 +146,41 @@
       
       <div class="col-lg-3">
         <!-- status CTA switcher -->
-        @switch($cv->status)
+        {{-- @switch($cv->status)
           @case($cv->status)
             @include('portal.outflows._particles.cv-'.$cv->status, ['cv' => $cv])
             @break
-        @endswitch
+        @endswitch --}}
+
+        @if($cv->status == 'submitted')
+          @include('_particles.upload-file', [
+            'entity' => 'Cash Voucher',
+            'url' => route('portal.cash-vouchers.upload', vaultin($cv->code))
+          ])
+        @endif
+
+        @if($cv->status == 'uploaded')
+          @if($cv->creator_id == auser()->id)
+            @include('_particles.approve-entry', ['url' => route('portal.cash-vouchers.approve', vaultin($cv->code))])
+          @endif
+        @endif
 
         @if($cv->payment_request_id)
-          @include('portal.outflows._particles.related-prf', ['pr' => $cv->paymentRequest])
+          {{-- @include('portal.outflows._particles.related-prf', ['pr' => $cv->paymentRequest]) --}}
         @else
-          @if(in_array($cv->status, $appStatuses))
+          {{-- @if(in_array($cv->status, $appStatuses))
             @include('portal.outflows._particles.selector-prf', ['vtype' => 'cv'])
-          @endif
+          @endif --}}
         @endif
         
         @if($cv->status != 'draft')
-          @include('portal.outflows._particles.print-doc')
+          @include('_particles.print-doc')
         @endif
 
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
-            @include('portal.outflows._partials.cv-activity', ['cv' => $cv])
+            {{-- @include('portal.outflows._partials.cv-activity', ['cv' => $cv]) --}}
           </div>
         </div>
       </div>

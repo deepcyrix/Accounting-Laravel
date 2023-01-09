@@ -9,6 +9,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CashVoucherStoreRequest;
 use Illuminate\Http\Request;
 use DB;
+use Str;
 
 class CashVoucherController extends Controller
 {
@@ -108,7 +109,7 @@ class CashVoucherController extends Controller
                 'draft' => 'Cash Voucher entry saved as draft!',
                 'submitted' => 'Cash Voucher entry saved and is saved for printing!',
             ];
-            return redirect()->route('portal.cash-vouchers.show', $cv->code)->withSuccess($status_msg[$request->status]);
+            return redirect()->route('portal.cash-vouchers.show', vaultin($cv->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->route('portal.cash-vouchers.index')
@@ -116,10 +117,59 @@ class CashVoucherController extends Controller
         }
     }
 
-    public function show(Request $request, $code)
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file'
+        ]);
+
+        $cv = CashVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        if ($cv && $cv->creator_id == auser()->id) {
+            $cv->status = 'uploaded';
+            $cv->uploaded_date = date('Y-m-d H:i:s');
+
+            $uuid = Str::uuid();
+            $cv->uuid = $uuid;
+            if (request()->hasFile('entity_upload_file')) {
+                $file = request()->file('entity_upload_file');
+                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('cash-vouchers/'.$cv->organization->code, $path, 's3');
+                $cv->attachment = $path;
+            }
+            $cv->save();
+
+            activity()
+                ->performedOn($cv)
+                ->useLog('cv')
+                ->causedBy(auser()->id)
+                ->log('uploaded');
+        }
+
+        return redirect()->route('portal.cash-vouchers.show', $cipher)->withSuccess('Cash Advance offline file has been uploaded.');
+    }
+
+    public function approve($cipher)
+    {
+        $cv = CashVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        if ($cv && $cv->creator_id == auser()->id) {
+            $cv->status = 'approved';
+            $cv->approved_date = date('Y-m-d H:i:s');
+            $cv->save();
+            activity()
+                ->performedOn($cv)
+                ->useLog('cv')
+                ->causedBy(auser()->id)
+                ->log('approved');
+        }
+
+        return redirect()->route('portal.cash-vouchers.show', $cipher)->withSuccess('Cash Advance entry has been approved.');
+    }
+
+    public function show(Request $request, $cipher)
     {
         $org = auser()->organization;
-        $cv = CashVoucher::organizationWide()->whereCode($code)->first();
+        $cv = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
 
         if ($cv && $cv->client_id == auser()->client_id) {
             $appStatuses = ['submitted', 'reviewed', 'approved'];
