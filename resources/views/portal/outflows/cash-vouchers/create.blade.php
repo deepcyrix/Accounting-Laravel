@@ -158,7 +158,7 @@
                         <input type="hidden" name="total_amt" id="total_amt" value="0.00">
                         <span id="total_amt_breakdown">&#x20B1; 0.00</span>
                         <input type="hidden" name="status" value="draft" id="cv_status">
-                        <input type="hidden" name="reviewer_id" id="reviewer_inp">
+                        {{-- <input type="hidden" name="reviewer_id" id="reviewer_inp"> --}}
                       </td>
                       <th class="col"></th>
                     </tr>
@@ -201,7 +201,7 @@
                 </select>
               </div>
               <hr class="mb-1 mt-1"> --}}
-              <div class="col-12 mb-2">
+              {{-- <div class="col-12 mb-2">
                 <label class="form-label">Select Reviewer</label>
                 <select id="approver-select" class="approverselect">
                   <option value="" disabled selected>--Select--</option>
@@ -209,9 +209,9 @@
                     <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
                   @endforeach
                 </select>
-              </div>
+              </div> --}}
               <div class="d-grid gap-2">
-                <button id="cv-submit" class="btn btn-outline-yellow mb-1"><i class="ti ti-send icon"></i> Submit For Review</button>
+                <button id="cv-submit" class="btn btn-success mb-1"><i class="ti ti-printer icon"></i> Save For Printing</button>
               </div>
               <div class="d-grid gap-2">
                 <hr class="m-0">
@@ -351,8 +351,8 @@
           }).then(function(result) {
           if (result.value) {
             $('#cv_status').val('submitted');
-            var selva = $('#approver-select').val();
-            $('#reviewer_inp').val(selva);
+            // var selva = $('#approver-select').val();
+            // $('#reviewer_inp').val(selva);
             $("#cv-form")[0].submit();
           } else if (result.dismiss === "cancel") {
           }
