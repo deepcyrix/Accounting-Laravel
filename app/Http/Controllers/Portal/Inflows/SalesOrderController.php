@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal\Inflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\SalesOrderStoreRequest;
+use App\Http\Requests\Portal\SalesOrderUpdateRequest;
 use App\Models\Customer;
 use App\Models\Inflows\InflowStatus;
 use App\Models\Inflows\SalesOrder;
@@ -136,6 +137,54 @@ class SalesOrderController extends Controller
         $statuses = InflowStatus::salesOrderStatus()->get();
 
         return view('portal.inflows.sales-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers', 'statuses'));
+    }
+
+    public function update(SalesOrderUpdateRequest $request, $cipher)
+    {
+        $isValidJson = Str::isJson($request->so_lines);
+
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Sales order items contain invalid format.');
+        }
+
+        DB::beginTransaction();
+
+        try {
+            $org = auser()->organization;
+            $decipher = vaultout($cipher);
+            $so = SalesOrder::organizationWide()->where('code',$decipher)->first();
+            $so->date = $request->date;
+            $so->amount = $request->total_amount;
+            $so->inflow_status_id = $request->inflow_status_id;
+            $so->customer_id = $request->customer_id;
+            $so->save();
+
+            $orderItems = json_decode($request->so_lines);
+            $count = count($orderItems);
+            if ($count > 0) {
+                foreach ($orderItems as $si) {
+                    $soi = SalesOrderItem::find($si->id);
+                    $soi->sales_order_id = $so->id;
+                    $soi->item = $si->item;
+                    $soi->description = $si->description;
+                    $soi->qty = $si->quantity;
+                    // $soi->unit_type = $si->unit_type;
+                    $soi->unit_cost = $si->unit_cost;
+                    $soi->amount = $si->subtotal;
+                    $soi->save();
+                }
+            }
+            DB::commit();
+
+            return redirect()->route('portal.sales-orders.show', vaultin($so->code))
+                ->with('success', 'Sales Order entry saved!');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.sales-orders.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
     }
 
     public function show(Request $request, $cipher)

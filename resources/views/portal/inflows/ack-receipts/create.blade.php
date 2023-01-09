@@ -86,7 +86,7 @@
           <div class="card-body row m-1">
             <div class="col-12">
               <div class="d-grid gap-2">
-                <button class="btn btn-outline-primary"><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Save Acknowledgement Receipt" data-bs-placement="top" data-bind='click: submitForm'>Save</span></button>
+                <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Save Acknowledgement Receipt" data-bs-placement="top">Save</span></button>
                 <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
               </div>
             </div>
