@@ -66,6 +66,9 @@ class RouteServiceProvider extends ServiceProvider
 
             Route::middleware('web')
                 ->group(base_path('routes/portal-inflows.php'));
+
+            Route::middleware('web')
+                ->group(base_path('routes/portal-reports.php'));
         });
     }
 

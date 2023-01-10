@@ -108,8 +108,7 @@
               </span>
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
-              <a class="dropdown-item ">
-                {{-- {{ activeMenu('portal.reports.cash-pos') }}" href="{{ route('portal.reports.cash-pos') }} --}}
+              <a class="dropdown-item {{ activeMenu('portal.cash-positions.index') }}" href="{{ route('portal.cash-positions.index') }}">
                 Cash Position
               </a>
               <a class="dropdown-item " href="">
