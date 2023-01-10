@@ -347,6 +347,8 @@ function formatCurrency(value) {
 
 var ItemLine = function(soItem) {
   var self = this;
+
+  // self.url = route('portal.sales-orders.removeItem',soItem.id);
   self.id = ko.observable(soItem? soItem.id : '');
   self.item = ko.observable(soItem? soItem.item:'');
   self.description = ko.observable(soItem? soItem.description:'');
@@ -384,7 +386,34 @@ var ItemTotal = function() {
     });
 
     self.addLine = function() { self.lines.push(new ItemLine(this)) };
-    self.removeLine = function(line) { self.lines.remove(line) };
+    self.removeLine = function(line) {
+      if(line.id()){
+        Swal.fire({
+        title: "Are you sure to delete this item?",
+        text: "This can never be undone..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+        }).then(function(result) {
+          if (result.value) {
+            $.ajax({
+              url: route('portal.sales-orders.removeItem',line.id()),
+              type: 'DELETE',
+              success: function(result){
+                self.lines.remove(line) 
+              }
+            });
+          } else if (result.dismiss === "cancel") {
+          }
+        }); 
+      }
+      else{
+        self.lines.remove(line);
+      }
+      
+    };
 };
 ko.applyBindings(new ItemTotal());
 // $("form").validate({ submitHandler: viewModel.save });

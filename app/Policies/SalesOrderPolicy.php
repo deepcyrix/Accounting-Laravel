@@ -18,7 +18,7 @@ class SalesOrderPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list salesorder');
+        return $user->hasPermissionTo('list salesorders');
     }
 
     /**
@@ -30,7 +30,7 @@ class SalesOrderPolicy
      */
     public function view(User $user, SalesOrder $salesOrder)
     {
-        return $user->hasPermissionTo('view salesorder');
+        return $user->hasPermissionTo('view salesorders');
     }
 
     /**
@@ -41,7 +41,7 @@ class SalesOrderPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create salesorder');
+        return $user->hasPermissionTo('create salesorders');
     }
 
     /**
@@ -53,7 +53,7 @@ class SalesOrderPolicy
      */
     public function update(User $user, SalesOrder $salesOrder)
     {
-        return $user->hasPermissionTo('update salesorder');
+        return $user->hasPermissionTo('update salesorders');
     }
 
     /**
@@ -65,7 +65,7 @@ class SalesOrderPolicy
      */
     public function delete(User $user, SalesOrder $salesOrder)
     {
-        return $user->hasPermissionTo('delete salesorder');
+        return $user->hasPermissionTo('delete salesorders');
     }
 
     /**
@@ -77,7 +77,7 @@ class SalesOrderPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('delete salesorder');
+        return $user->hasPermissionTo('delete salesorders');
     }
 
     /**
