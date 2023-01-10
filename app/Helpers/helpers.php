@@ -235,11 +235,22 @@ function activeDocMenu()
     }
 }
 
+function activeBankingMenu()
+{
+    $currentUrl = url()->current();
+    $arr = explode("/", $currentUrl);        
+    if(isset($arr[4]) && $arr[4] == 'banking') {
+        return 'active';
+    } else {
+        return '';
+    }
+}
+
 function activeReportsMenu()
 {
     $currentUrl = url()->current();
-    $arr = explode('/', $currentUrl);
-    if (isset($arr[4]) && $arr[4] == 'reports') {
+    $arr = explode("/", $currentUrl);        
+    if(isset($arr[4]) && $arr[4] == 'reports') {
         return 'active';
     } else {
         return '';

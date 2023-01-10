@@ -85,6 +85,41 @@
               </a>
             </div>
           </li>
+          <li class="nav-item dropdown {{ activeBankingMenu() }}">
+            <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
+              <span class="nav-link-title">
+                <i class="ti ti-building-bank"></i> Banking
+              </span>
+            </a>
+            <div class="dropdown-menu" data-bs-popper="static">
+              <a class="dropdown-item " href="">
+                Banks
+              </a>
+              <a class="dropdown-item {{ activeMenu('portal.bank-transactions.index') }}" href="{{ route('portal.bank-transactions.index') }}">
+                Bank Transactions
+              </a>
+            </div>
+          </li>
+          {{-- deposits/withdrawals --}}
+          <li class="nav-item dropdown {{ activeReportsMenu() }}">
+            <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
+              <span class="nav-link-title">
+                <i class="ti ti-report"></i> Reports
+              </span>
+            </a>
+            <div class="dropdown-menu" data-bs-popper="static">
+              <a class="dropdown-item ">
+                {{-- {{ activeMenu('portal.reports.cash-pos') }}" href="{{ route('portal.reports.cash-pos') }} --}}
+                Cash Position
+              </a>
+              <a class="dropdown-item " href="">
+                Rolling Forecast
+              </a>
+              <a class="dropdown-item" href="">
+                Scenario Analysis
+              </a>
+            </div>
+          </li>
         </ul>
       </div>
     </div>
