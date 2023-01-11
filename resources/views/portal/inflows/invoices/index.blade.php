@@ -14,6 +14,7 @@
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
+      @include('_partials.search-form')
       <div class="dropdown">
         <button class="btn btn-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
           <i class="ti ti-plus me-1"></i> New Invoice
@@ -38,7 +39,6 @@
 
 @section('content')
 <div class="container-fluid">
-  @include('_partials.search-form')
   <div id="tag_container">
     @include('portal.inflows.invoices.table')
   </div>
