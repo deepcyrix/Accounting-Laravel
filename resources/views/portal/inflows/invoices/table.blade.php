@@ -69,7 +69,9 @@
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $item->id }}" 
-                href="{{route('portal.invoices.editEx',vaultin($item->code))}}" 
+                href="
+                {{ $item->type == 'ExVAT' ? route('portal.invoices.editEx',vaultin($item->code)) : route('portal.invoices.editInc',vaultin($item->code))}}
+                " 
                 role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>

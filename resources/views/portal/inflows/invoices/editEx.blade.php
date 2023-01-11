@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'New VAT Exclusive Invoice')
+@section('title', 'Edit VAT Exclusive Invoice')
 
 @section('vendor-styles')
 @endsection
@@ -504,7 +504,33 @@ var ItemTotal = function() {
   };
 
   self.removeDownline = function(downline) {
-    $.each(self.downlines(), function() { self.downlines.remove(downline) })
+    $.each(self.downlines(), function() {
+      if(downline.id()){
+        Swal.fire({
+          title: "Are you sure to delete this item?",
+          text: "This can never be undone..",
+          icon: "question",
+          showCancelButton: true,
+          confirmButtonText: "Yes!",
+          cancelButtonText: "No, cancel!",
+          reverseButtons: true,
+          }).then(function(result) {
+            if (result.value) {
+              $.ajax({
+                url: route('portal.invoices.removeDown',downline.id()),
+                type: 'DELETE',
+                success: function(result){
+                  self.downlines.remove(downline) 
+                }
+              });
+            } else if (result.dismiss === "cancel") {
+            }
+        });
+      }
+      else{ 
+        self.downlines.remove(downline) 
+      }
+    })
   };
 
   self.addBreakline = function(line) {

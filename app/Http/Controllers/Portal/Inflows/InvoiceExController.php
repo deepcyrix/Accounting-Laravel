@@ -315,4 +315,12 @@ class InvoiceExController extends Controller
 
         return response()->json('success');
     }
+
+    public function removeDown($id)
+    {
+        $item = Downpayment::find($id);
+        $item->delete();
+
+        return response()->json('success');
+    }
 }
