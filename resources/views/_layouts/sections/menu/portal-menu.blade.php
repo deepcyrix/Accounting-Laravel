@@ -119,6 +119,21 @@
               </a>
             </div>
           </li>
+          <li class="nav-item dropdown {{ activeSettingsMenu() }}">
+            <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
+              <span class="nav-link-title">
+                <i class="ti ti-settings"></i> Settings
+              </span>
+            </a>
+            <div class="dropdown-menu" data-bs-popper="static">
+              <a class="dropdown-item {{ activeMenu('portal.settings.dip-list') }}" href="{{ route('portal.settings.dip-list') }}">
+                DIP
+              </a>
+              {{-- <a class="dropdown-item {{ activeMenu('portal.reports.calf') }}" href="{{ route('portal.reports.calf') }}">
+                Rolling Forecast
+              </a> --}}
+            </div>
+          </li>
         </ul>
       </div>
     </div>

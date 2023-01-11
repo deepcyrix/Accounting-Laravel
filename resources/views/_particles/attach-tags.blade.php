@@ -1,0 +1,12 @@
+<div class="card border-0 mb-3">
+  <div class="card-body row m-1">
+    {{-- <form action="{{ $url }}" method="POST"> --}}
+      @csrf
+      <div class="d-grid gap-2">
+        <input type="text" id="justAnInputBox1" placeholder="Select" autocomplete="off"/>
+
+        <button type="submit" class="btn btn-outline-success mb-1"><i class="ti ti-tag icon"></i> <span>Tag categories</span></button>
+      </div>
+    {{-- </form> --}}
+  </div>
+</div>
