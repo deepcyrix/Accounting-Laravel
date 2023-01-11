@@ -21,7 +21,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.sales-orders.show', vaultin($item->code)) }}">{{ $item->code }}</a>
+            <a href="{{ $item->type == 'ExVAT' ? route('portal.invoices.showEx',vaultin($item->code)) : route('portal.invoices.showInc',vaultin($item->code))}}">{{ $item->code }}</a>
           </td>
           <td>
             @switch($item->status)
