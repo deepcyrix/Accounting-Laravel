@@ -30,8 +30,9 @@
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
-          <form class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.invoices.storeInc') }}" method="POST" enctype="multipart/form-data">
+          <form class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.invoices.updateInc',vaultin($inv->code)) }}" method="POST" enctype="multipart/form-data">
             @csrf
+            @method('PATCH')
             <div class="card-body">
               <div class="row p-sm-3 p-0">
                 <div class="col-md-6 mb-md-0 mb-4">
@@ -116,27 +117,29 @@
                         <select class="form-control mb-2" 
                         data-bind='options: serviceItemsx, 
                         optionsText: "name", 
+                        optionsValue: "id",
                         optionsCaption: "Select..", 
                         value: item'></select>
-                        <!-- ko with: item -->
-                        <textarea data-bind='value: description' class="form-control mt-1" rows="2" placeholder="Item description"></textarea>
-                        <!-- /ko -->
+                        <textarea data-bind='value: description()' class="form-control mt-1" rows="2" placeholder="Item description"></textarea>
+                        
                       </div>
                       <div class="col-md-3 col-12 mb-md-0 mb-2">
                         <p class="mb-2 repeater-title">VAT Inclusive Amount</p>
-                        <!-- ko with: item -->
                         <div class="input-icon">
                           <span class="input-icon-addon" style="width:10px">
                             ₱
                           </span>
-                            <input type="number" data-bind='value: decimaly(amount)' class="form-control" placeholder="0.0" step="0.1" readonly>
+                            <input type="number" data-bind='value: decimaly(amount())' class="form-control" placeholder="0.0" step="0.1" readonly>
                         </div>
-                        <!-- /ko -->
-                        <select class="form-control mt-2" data-bind='value: invPeriod' required>
-                          <option selected disabled>Select Period..</option>
+                        <select class="form-control mt-2" 
+                        data-bind='options: periods,
+                        optionsText: "name",
+                        optionsValue: "id",
+                        value: invPeriod' required>
+                          {{-- <option selected disabled>Select Period..</option>
                           @foreach($invoicePeriods as $ip)
                           <option value="{{ $ip->id }}">{{ $ip->name }}</option>
-                          @endforeach
+                          @endforeach --}}
                         </select>
                       </div>
                       <div class="col-md-2 col-12 mb-md-0 mb-2">
@@ -258,7 +261,7 @@
               </select>
             </div> --}}
             <div class="d-grid gap-2">
-              <button data-bind='click: submitForm' class="btn btn-outline-yellow mb-1"><i class="ti ti-send icon"></i> Submit For Approval</button>
+              <button data-bind='click: submitForm' class="btn btn-outline-yellow mb-1"><i class="ti ti-send icon"></i> Update Invoice</button>
             </div>
             <div class="d-grid gap-2">
               <hr class="m-0">
@@ -349,33 +352,48 @@ var ItemLine = function(invItem) {
     var self = this;
 
     var serviceItems = @json($serviceItems);
+    var invoicePeriods = @json($invoicePeriods);
     self.serviceItemsx = ko.observableArray(serviceItems);
-    //console.log(invItem.service_item);
 
-    // self.item = ko.computed(function(){
-    //   $.each(serviceItems, function() {
-    //     if(invItem.service_item_id == this.id){
-    //       console.log(this);
-    //       return this;
-    //     }
-    //   });
-    //   //return invItem.service_item;
-    // });
-
+    self.id = ko.observable(invItem ? invItem.id : '');
     self.item = ko.observable();
+    self.item(invItem ? invItem.service_item.id : '');
     self.quantity = ko.observable(invItem ? invItem.qty : 1);
     self.unit_cost = ko.observable(invItem ? invItem.unit_cost : 1);
-    self.description = ko.observable(invItem ? invItem.description : '');
-    self.invPeriod = ko.observable();
+    //self.description = ko.observable(invItem ? invItem.service_item.description : '');
+    self.description = ko.computed(function(){
+      var description = '';
+      $.each(self.serviceItemsx(),function(){
+        if(self.item() == this.id){
+          description = this.description;
+        }
+      });
+      return description
+    });
+
+    //self.amount = ko.observable(invItem ? invItem.service_item.amount : '');
+    self.amount = ko.computed(function(){
+      var amount = 0;
+      $.each(self.serviceItemsx(),function(){
+        if(self.item() == this.id){
+          amount = this.amount;
+        }
+      });
+      return amount
+    });
+
+    self.periods = ko.observableArray(invoicePeriods);
+    self.invPeriod = ko.observable(invItem ? invItem.invoice_period_id : '');
+
     self.subtotal = ko.computed(function() {
-        return self.item() ? (self.item().amount * self.quantity()) : 0;
+        return self.item() ? (self.amount() * self.quantity()) : 0;
     });
 
     self.vatableTotal = ko.computed(function() {
       var rtn = 0;
       if(self.item()){
-        if(self.item().vat_type == 'VATable'){
-          rtn = self.item().amount * self.quantity() * (100/112);
+        if(invItem.service_item.vat_type == 'VATable'){
+          rtn = self.amount() * self.quantity() * (100/112);
         }
       }
       return rtn;
@@ -384,8 +402,8 @@ var ItemLine = function(invItem) {
     self.vatTotal = ko.computed(function() {
       var rtn = 0;
       if(self.item()){
-        if(self.item().vat_type == 'VATable'){
-          rtn = self.item().amount * self.quantity() * (12/112);
+        if(invItem.service_item.vat_type == 'VATable'){
+          rtn = self.amount() * self.quantity() * (12/112);
         }
       }
       return rtn;
@@ -394,8 +412,8 @@ var ItemLine = function(invItem) {
     self.vatxTotal = ko.computed(function() {
       var rtn = 0;
       if(self.item()){
-        if(self.item().vat_type == 'VAT Exempt'){
-          rtn = self.item().amount * self.quantity();
+        if(invItem.service_item.vat_type == 'VAT Exempt'){
+          rtn = self.amount() * self.quantity();
         }
       }
       return rtn;
@@ -404,8 +422,8 @@ var ItemLine = function(invItem) {
     self.vatzTotal = ko.computed(function() {
       var rtn = 0;
       if(self.item()){
-        if(self.item().vat_type == 'VAT Zero_Rated'){
-          rtn = self.item().amount * self.quantity();
+        if(invItem.service_item.vat_type == 'VAT Zero_Rated'){
+          rtn = self.amount() * self.quantity();
         }
       }
       return rtn;
@@ -423,9 +441,7 @@ var ItemTotal = function() {
     self.invStatus = ko.observable();
     self.approver = ko.observable();
     self.lines = ko.observableArray(mappedLine);
-    // $.each(self.lines(), function(){
-    //   this.item() = this.service();
-    // });
+    
     self.grandSubtotal = ko.pureComputed(function() {
         var total = 0;
         $.each(self.lines(), function() {
@@ -433,6 +449,7 @@ var ItemTotal = function() {
         });
         var dataToSave = $.map(self.lines(), function(line) {
           return {
+            id: line.id(),
             item: line.item(),
             invoice_period_id: line.invPeriod(),
             quantity: line.quantity(),
@@ -468,7 +485,33 @@ var ItemTotal = function() {
     });
 
     self.addLine = function() { self.lines.push(new ItemLine()) };
-    self.removeLine = function(line) { self.lines.remove(line) };
+    self.removeLine = function(line) { 
+      if(line.id()){
+        Swal.fire({
+        title: "Are you sure to delete this item?",
+        text: "This can never be undone..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+        }).then(function(result) {
+          if (result.value) {
+            $.ajax({
+              url: route('portal.invoices.removeItem',line.id()),
+              type: 'DELETE',
+              success: function(result){
+                self.lines.remove(line) 
+              }
+            });
+          } else if (result.dismiss === "cancel") {
+          }
+        }); 
+      }
+      else{
+        self.lines.remove(line);
+      }
+    };
     
     self.draftForm = function() {
       if(self.grandSubtotal() > 0){

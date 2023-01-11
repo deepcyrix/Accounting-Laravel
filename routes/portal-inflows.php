@@ -23,6 +23,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
     Route::get('/invoices/vat-exclusive/{codex}/edit', [InvoiceExController::class, 'edit'])->name('invoices.editEx');
     Route::get('/invoices/vat-inclusive/{codex}/edit', [InvoiceIncController::class, 'edit'])->name('invoices.editInc');
     Route::patch('/invoices/vat-exclusive/{codex}/update', [InvoiceExController::class, 'update'])->name('invoices.updateEx');
+    Route::patch('/invoices/vat-inclusive/{codex}/update', [InvoiceIncController::class, 'update'])->name('invoices.updateInc');
     Route::resource('invoices', InvoiceController::class)->only(['index', 'destroy']);
     //AJAX Invoice
     Route::delete('/invoices/vat-exclusive/removeItem/{id}', [InvoiceExController::class, 'removeItem'])->name('invoices.removeItem');

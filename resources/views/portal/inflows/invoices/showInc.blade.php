@@ -168,6 +168,16 @@
       </div>
     </div>
     <div class="col-3">
+      <div class="card border-0 mb-3 ms-2">
+        <div class="card-body row m-1">
+          <div class="col-12">
+            <div class="d-grid gap-2">
+              <a href="{{route('portal.invoices.editInc',vaultin($invoice->code))}}" class="btn btn-outline-primary mb-1">
+                <i class="ti ti-send icon"></i> Edit Invoice</a>
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="card border-0 mb-3">
         <div class="card-body row m-1">
           <div class="col-12">

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal\Inflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\InvoiceIncStoreRequest;
+use App\Http\Requests\Portal\InvoiceIncUpdateRequest;
 //use App\Models\Address;
 use App\Models\Customer;
 use App\Models\Inflows\Invoice;
@@ -143,7 +144,10 @@ class InvoiceIncController extends Controller
     public function edit($cipher)
     {
         $org = auser()->organization;
-        $inv = Invoice::with('invoiceItems.serviceItem')->whereCode(vaultout($cipher))->first();
+        $inv = Invoice::with('invoiceItems.serviceItem')
+            ->with('invoiceItems.invoicePeriod')
+            ->whereCode(vaultout($cipher))
+            ->first();
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
@@ -161,5 +165,87 @@ class InvoiceIncController extends Controller
         return view('portal.inflows.invoices.editInc', 
         compact('breadcrumbs', 'org', 'inv', 'customers', 'serviceItems', 'invoicePeriods', 
         'invoiceNum', 'projects'));
+    }
+
+    public function update(InvoiceIncUpdateRequest $request,$cipher)
+    {
+        $isValidJson = Str::isJson($request->invLines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Invoice items contain invalid format.');
+        }
+
+        DB::beginTransaction();
+        try {
+            $org = auser()->organization;
+            $decipher = vaultout($cipher);
+            $inv = Invoice::organizationWide()->where('code',$decipher)->first();
+            $inv->organization_id = $org->id;
+            $inv->inv_date = $request->inv_date;
+            $inv->due_date = $request->due_date;
+            $inv->customer_id = $request->customer_id;
+            $inv->ptd = $request->ptd;
+            $inv->type = 'IncVAT';
+            $inv->status = $request->invStatus;
+            // $inv->approver_id = $request->approver_id;
+            $inv->project_id = $request->project_id;
+            $inv->subtotal = $request->subtotal;
+            $inv->vatable = $request->vatable;
+            $inv->vatx = $request->vatx;
+            $inv->vatz = $request->vatz;
+            $inv->vat = $request->vat;
+            $inv->total = $request->total;
+            $inv->balance = $request->ptd > 0 ? floatval($request->total) - floatval($request->ptd) : 0;
+            $inv->private_notes = $request->private_notes;
+            $inv->public_notes = $request->public_notes;
+            $inv->save();
+
+            $invItems = json_decode($request->invLines);
+            $count = count($invItems);
+            if ($count > 0) {
+                foreach ($invItems as $invs) {
+                    $invi = InvoiceItem::updateOrCreate(
+                        ['id' => $invs->id ?? ''],
+                        [
+                            'invoice_id' => $inv->id,
+                            'invoice_period_id' => $invs->invoice_period_id,
+                            'service_item_id' => $invs->item,
+                            'qty' => $invs->quantity,
+                            'subtotal' => $invs->subtotal
+                        ]
+                    );
+                }
+            }
+
+            if ($inv->status == 'draft') {
+                $inv->drafted_date = date('Y-m-d H:i:s');
+                $inv->save();
+            } else {
+                // $recipient = User::find($request->approver_id);
+                $inv->submitted_date = date('Y-m-d H:i:s');
+                // $inv->approver_id = $recipient->id;
+                $inv->save();
+                activity()
+                    ->performedOn($inv)
+                    ->useLog('invoice')
+                    ->causedBy(auser()->id)
+                    ->log('submitted');
+                // $details = [
+                //     'full_name' => $recipient->full_name,
+                //     'code' => $ca->code
+                // ];
+                // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
+                // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
+            }
+            DB::commit();
+
+            return redirect()->route('portal.invoices.showInc', vaultin($inv->code))
+                ->with('success', 'VAT Inclusive invoice saved!');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.invoices.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
     }
 }
