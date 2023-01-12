@@ -2,8 +2,8 @@
 
 use App\Http\Controllers\Portal\Inflows\AcknowledgementReceiptController;
 use App\Http\Controllers\Portal\Inflows\InvoiceController;
-// use App\Http\Controllers\Portal\Inflows\InvoiceExController;
-// use App\Http\Controllers\Portal\Inflows\InvoiceIncController;
+use App\Http\Controllers\Portal\Inflows\InvoiceExController;
+use App\Http\Controllers\Portal\Inflows\InvoiceIncController;
 use App\Http\Controllers\Portal\Inflows\SalesOrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,15 +15,21 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
 
     Route::post('/invoices/batch-delete', [InvoiceController::class, 'batchDelete'])->name('invoices.batchDelete');
     // Route::get('/invoices/fetch', [InvoiceController::class, 'fetch'])->name('invoices.fetch');
-    // Route::get('/invoices/create/vat-exclusive', [InvoiceExController::class, 'create'])->name('invoices.createEx');
-    // Route::get('/invoices/create/vat-inclusive', [InvoiceIncController::class, 'create'])->name('invoices.createInc');
-    // Route::post('/invoices/store/vat-exclusive', [InvoiceExController::class, 'store'])->name('invoices.storeEx');
-    // Route::post('/invoices/store/vat-inclusive', [InvoiceIncController::class, 'store'])->name('invoices.storeInc');
-    // Route::get('/invoices/{codex}/vat-exclusive', [InvoiceExController::class, 'show'])->name('invoices.showEx');
-    // Route::get('/invoices/{codex}/vat-inclusive', [InvoiceIncController::class, 'show'])->name('invoices.showInc');
-    // Route::get('/invoices/vat-exclusive/{codex}/edit', [InvoiceExController::class, 'edit'])->name('invoices.editEx');
-    // Route::get('/invoices/vat-inclusive/{codex}/edit', [InvoiceIncController::class, 'edit'])->name('invoices.editInc');
+    Route::get('/invoices/create/vat-exclusive', [InvoiceExController::class, 'create'])->name('invoices.createEx');
+    Route::get('/invoices/create/vat-inclusive', [InvoiceIncController::class, 'create'])->name('invoices.createInc');
+    Route::post('/invoices/store/vat-exclusive', [InvoiceExController::class, 'store'])->name('invoices.storeEx');
+    Route::post('/invoices/store/vat-inclusive', [InvoiceIncController::class, 'store'])->name('invoices.storeInc');
+    Route::get('/invoices/{codex}/vat-exclusive', [InvoiceExController::class, 'show'])->name('invoices.showEx');
+    Route::get('/invoices/{codex}/vat-inclusive', [InvoiceIncController::class, 'show'])->name('invoices.showInc');
+    Route::get('/invoices/vat-exclusive/{codex}/edit', [InvoiceExController::class, 'edit'])->name('invoices.editEx');
+    Route::get('/invoices/vat-inclusive/{codex}/edit', [InvoiceIncController::class, 'edit'])->name('invoices.editInc');
+    Route::patch('/invoices/vat-exclusive/{codex}/update', [InvoiceExController::class, 'update'])->name('invoices.updateEx');
+    Route::patch('/invoices/vat-inclusive/{codex}/update', [InvoiceIncController::class, 'update'])->name('invoices.updateInc');
     Route::resource('invoices', InvoiceController::class)->only(['index', 'destroy']);
+    //AJAX Invoice
+    Route::delete('/invoices/vat-exclusive/removeItem/{id}', [InvoiceExController::class, 'removeItem'])->name('invoices.removeItem');
+    Route::delete('/invoices/vat-exclusive/removeBreak/{id}', [InvoiceExController::class, 'removeBreak'])->name('invoices.removeBreak');
+    Route::delete('/invoices/vat-exclusive/removeDown/{id}', [InvoiceExController::class, 'removeDown'])->name('invoices.removeDown');
 
     // Route::get('/acknowledgement-receipts/fetch', [AckReceiptController::class, 'fetch'])->name('acknowledgement-receipts.fetch');
     Route::post('/acknowledgement-receipts/batch-delete', [AcknowledgementReceiptController::class, 'batchDelete'])->name('acknowledgement-receipts.batchDelete');

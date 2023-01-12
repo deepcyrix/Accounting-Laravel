@@ -21,7 +21,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.sales-orders.show', vaultin($item->code)) }}">{{ $item->code }}</a>
+            <a href="{{ $item->type == 'ExVAT' ? route('portal.invoices.showEx',vaultin($item->code)) : route('portal.invoices.showInc',vaultin($item->code))}}">{{ $item->code }}</a>
           </td>
           <td>
             @switch($item->status)
@@ -68,7 +68,11 @@
           <td class="text-center">{{ $item->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $item->id }}" href="{{route('portal.sales-orders.edit',vaultin($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" data-id="{{ $item->id }}" 
+                href="
+                {{ $item->type == 'ExVAT' ? route('portal.invoices.editEx',vaultin($item->code)) : route('portal.invoices.editInc',vaultin($item->code))}}
+                " 
+                role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>

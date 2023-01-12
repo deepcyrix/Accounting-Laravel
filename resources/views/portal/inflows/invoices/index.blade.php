@@ -14,10 +14,24 @@
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      <a href="{{ route('portal.sales-orders.create') }}" class="btn btn-primary store-record">
+      @include('_partials.search-form')
+      <div class="dropdown">
+        <button class="btn btn-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+          <i class="ti ti-plus me-1"></i> New Invoice
+        </button>
+        <div class="dropdown-menu dropdown-menu-end">
+          <a class="dropdown-item" href="{{ route('portal.invoices.createEx') }}">
+            <i class="ti ti-receipt-off me-2"></i> New VAT Exclusive Invoice
+          </a>
+          <a class="dropdown-item" href="{{ route('portal.invoices.createInc') }}">
+            <i class="ti ti-receipt-tax me-2"></i> New VAT Inclusive Invoice
+          </a>
+        </div>
+      </div>
+      {{-- <a href="{{ route('portal.invoices.createEx') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Invoice
-      </a>
+        New VAT Exclusive Invoice
+      </a> --}}
       @include('_partials.drop-actions')
     </div>
   </div>     
@@ -25,7 +39,6 @@
 
 @section('content')
 <div class="container-fluid">
-  @include('_partials.search-form')
   <div id="tag_container">
     @include('portal.inflows.invoices.table')
   </div>
