@@ -92,8 +92,8 @@
               </span>
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
-              <a class="dropdown-item " href="">
-                Banks
+              <a class="dropdown-item {{ activeMenu('portal.bank-accounts.index') }}" href="{{ route('portal.bank-accounts.index') }}">
+                Bank Accounts
               </a>
               <a class="dropdown-item {{ activeMenu('portal.bank-transactions.index') }}" href="{{ route('portal.bank-transactions.index') }}">
                 Bank Transactions

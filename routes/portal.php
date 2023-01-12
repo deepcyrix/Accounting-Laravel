@@ -18,4 +18,9 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::get('/settings/dip-create', [PerspectiveController::class, 'dip_create'])->name('settings.dip-create');
     Route::get('/settings/dip-edit', [PerspectiveController::class, 'dip_edit'])->name('settings.dip-edit');
     Route::view('settings/cashflow/categories', 'portal.settings.cashflow.categories')->name('cashflow-categories');
+
+    Route::group(['prefix'=>'company', 'middleware'=> ['type:clientend',
+'auth', 'verified', 'caffeinated', ], 'as'=>'.'], function () {
+        
+    });
 });

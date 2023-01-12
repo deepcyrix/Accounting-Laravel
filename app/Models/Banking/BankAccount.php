@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\Banking;
 
+use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,7 @@ class BankAccount extends Model
     use Searchable;
 
     protected $fillable = [
-        'client_id',
+        'organization_id',
         'bank_id',
         'account_num',
         'label',
@@ -24,9 +25,9 @@ class BankAccount extends Model
 
     protected $table = 'bank_accounts';
 
-    public function client()
+    public function organization()
     {
-        return $this->belongsTo(Client::class);
+        return $this->belongsTo(Organization::class);
     }
 
     public function bank()
@@ -39,8 +40,8 @@ class BankAccount extends Model
         return $this->hasMany(BankStatement::class);
     }
 
-    public function scopeClientWide($query)
+    public function scopeOrganizationWide($query)
     {
-        return $query->where('client_id', auser()->client_id);
+        return $query->where('organization_id', auser()->active_organization_id);
     }
 }
