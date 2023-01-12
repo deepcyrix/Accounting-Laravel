@@ -19,6 +19,13 @@ class CompanyController extends Controller
         return view('portal.company.index', compact('breadcrumbs', 'organization'));
     }
 
+    public function refresh()
+    {
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        return redirect()->route('portal.company')
+            ->withSuccess('Permissions successfully refreshed!');
+    }
+
     public function activate($cipher)
     {
         $organization = Organization::whereCode(vaultout($cipher))->first();

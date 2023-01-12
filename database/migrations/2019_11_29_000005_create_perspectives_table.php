@@ -12,14 +12,14 @@ return new class extends Migration {
      */
     public function up()
     {
-        if (!Schema::connection('mysql2')->hasTable('perspectives')) {
-            Schema::connection('mysql2')->create('perspectives', function (Blueprint $table) {
+        // if (!Schema::connection('mysql2')->hasTable('perspectives')) {
+            Schema::create('perspectives', function (Blueprint $table) {
                 $table->bigIncrements('id');
                 $table->string('name');
 
                 $table->timestamps();
             });
-        }
+        // }
     }
 
     /**
