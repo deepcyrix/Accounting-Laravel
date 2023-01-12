@@ -14,6 +14,7 @@
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
+      @include('_partials.search-form')
       <a href="{{ route('portal.sales-orders.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New Sales Order
@@ -25,7 +26,6 @@
 
 @section('content')
 <div class="container-fluid">
-  @include('_partials.search-form')
   <div id="tag_container">
     @include('portal.inflows.sales-orders.table')
   </div>

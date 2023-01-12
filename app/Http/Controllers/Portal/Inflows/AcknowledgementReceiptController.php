@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Inflows;
 
 use App\Http\Controllers\Controller;
+use  App\Http\Requests\Portal\AckReceiptStoreRequest;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Bank;
 use Illuminate\Http\Request;
@@ -46,7 +47,7 @@ class AcknowledgementReceiptController extends Controller
         return view('portal.inflows.ack-receipts.create', compact('breadcrumbs', 'org','banks'));
     }
 
-    public function store(Request $request)
+    public function store(AckReceiptStoreRequest $request)
     {
         $org = auser()->organization;
         $ack = AcknowledgementReceipt::create([
@@ -85,6 +86,49 @@ class AcknowledgementReceiptController extends Controller
             return redirect()->route('portal.acknowledgement-receipts.index')
                 ->with('danger', 'Invalid Acknowledgment Receipt entry..');
         }
+    }
+
+    public function edit($cipher)
+    {
+        $org = auser()->organization;
+        $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->first();
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgment Receipts'],
+            ['name'=> 'Edit Receipt Entry for ' . $org->name. " #". $receipt->code],
+        ];
+
+        $banks = Bank::all();
+
+        return view('portal.inflows.ack-receipts.edit', 
+        compact('breadcrumbs', 'org','receipt','banks'));
+    }
+
+    public function update(AckReceiptStoreRequest $request, $cipher)
+    {
+        $org = auser()->organization;
+        $decipher = vaultout($cipher);
+
+        $ack = AcknowledgementReceipt::organizationWide()
+            ->where('code',$decipher)
+            ->update([
+                'organization_id' => $org->id,
+                'received_from' => $request->received_from,
+                'amount' => $request->amount,
+                'bank_id' => $request->bank_id,
+                'branch' => $request->branch,
+                'reference' => $request->reference,
+                'terms' => $request->terms,
+                'purpose' => $request->purpose,
+                'receiver' => $request->receiver,
+                'receiver_position' => $request->receiver_position,
+                'received_date' => $request->received_date ?? date('Y-m-d'),
+            ]);
+        $receipt = AcknowledgementReceipt::organizationWide()
+            ->where('code',$decipher)->first();
+
+        return redirect()->route('portal.acknowledgement-receipts.show', vaultin($receipt->code))->with('success', 'Acknowledgment Receipt saved!');
     }
 
     public function destroy($id)
