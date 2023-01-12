@@ -85,6 +85,7 @@
       <div class="col-lg-9 mb-3">
         <form id="so-form" class="needs-validation" novalidate action="{{ route('portal.sales-orders.update', vaultin($so->code)) }}" method="POST" enctype="multipart/form-data">
           @csrf
+          @method('PATCH')
         <div class="card card-lg">
           <div class="card-body p-3">
             <div class="row">
@@ -336,135 +337,6 @@
 </script>
 
 <script type="text/javascript">
-  var application;
-  function init() {
-      application = App();
-      ko.applyBindings(application);
-      application.boot();
-  }
-
-  function formatCurrency(value) {
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
-    return formatter.format(value);
-  }
-    self.soItems = ko.observable();
-    self.lines = ko.observableArray();
-    self.grandTotal = ko.pureComputed(function() {
-        var total = 0;
-        $.each(self.lines(), function() { total += this.subtotal() });
-        var dataToSave = $.map(self.lines(), function(line) {
-          return {
-            item: line.item(),
-            description: line.description(),
-            quantity: line.quantity(),
-            unit_cost: line.unit_cost(),
-            subtotal: line.subtotal()
-          }
-        });
-        self.soItems(JSON.stringify(dataToSave));
-        return total;
-    });
-
-    self.addLine = function() { self.lines.push(new ItemLine(this)) };
-    self.removeLine = function(line) { self.lines.remove(line) };
-
-  var App = function() {
-    var application = {
-        sales_orders : ko.observableArray(),
-        currencies : [
-            SekCurrency(),
-            EuroCurrency(),
-            DollarCurrency(),
-            YenCurrency()
-        ],
-        currency : ko.observable()
-    };
-
-    var salesorders = @json($so->salesOrderItems);
-    
-    // Set default currency
-    application.currency(application.currencies[0]);
-    
-    // Get cart total
-    application.total = ko.computed(_getTotal, application);
-    
-    // Cart total beautified
-    application.totalString = ko.computed(function() {
-        return _nicePrice(this.total());
-    }, application);
-    
-    // Public methods
-     application.boot = function() {
-        // application.products.push(_createRandomProduct())
-        // application.products.push(_createRandomProduct())
-        application.products.push(_createRandomProduct())
-        application.products.push(_createRandomProduct())
-    }
-    
-    application.addProduct = function() {
-        
-        var product = _createRandomProduct();
-        application.products.push(product);
-    }
-    
-    application.removeProduct = function(index, item) {
-        application.products.splice(index, 1);
-    }
-    
-    application.hasProducts = ko.computed(function() {
-        return (this.products().length > 0);
-    }, application);
-    
-    application.setCurrency = function(item) {
-        console.log('asadsasd')
-        application.currency(item)
-    }
-    
-    application.nicePrice = function(value) {
-       return _nicePrice(value);
-    }
-    
-    // Private methods
-    function _nicePrice(value){
-         if(application.currency().symbolPlace == 'before'){
-            return application.currency().symbol + value.toFixed(2);
-        } else {
-            return value.toFixed(2) + application.currency().symbol;
-        }
-    }
-    
-    // Sum all products total
-    function _getTotal() {
-
-        var total = 0;
-
-        for(var i in application.products()) {
-            total += application.products()[i].total();
-        }
-
-        return total;
-    }
-    
-    function _createRandomProduct() {
-        
-        var id      = Math.round(Math.random()*1000000);
-        var name    = "Product-"+id;
-        var price   = Math.round(Math.random()*100);
-        
-        // Create product
-        var product = Product(id, name, price);
-        
-        return product;
-    }
-    
-    return application;
-}
-</script>
-
-<script type="text/javascript">
 function formatCurrency(value) {
     var formatter = new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -475,9 +347,12 @@ function formatCurrency(value) {
 
 var ItemLine = function(soItem) {
   var self = this;
+
+  // self.url = route('portal.sales-orders.removeItem',soItem.id);
+  self.id = ko.observable(soItem? soItem.id : '');
   self.item = ko.observable(soItem? soItem.item:'');
   self.description = ko.observable(soItem? soItem.description:'');
-  self.quantity = ko.observable(soItem? soItem.quantity:1 );
+  self.quantity = ko.observable(soItem? soItem.qty:1 );
   self.unit_cost = ko.observable(soItem? soItem.unit_cost:1);
   self.subtotal = ko.pureComputed( function () {
     return self.quantity() * self.unit_cost();
@@ -486,23 +361,19 @@ var ItemLine = function(soItem) {
 
 var ItemTotal = function() {
     var self = this;
-
-    // Public methods
-     application.boot = function() {
-        application.lines.push(_createRandomProduct())
-        application.lines.push(_createRandomProduct())
-    }
-
     var salesorders = @json($so->salesOrderItems);
+    //will return constructor of Item Line
+    var mappedOrders = $.map(salesorders, function(item) { return new ItemLine(item) });
 
     self.soItems = ko.observable();
     self.initialize = ko.observable(true);
-    self.lines = ko.observableArray(data);
+    self.lines = ko.observableArray(mappedOrders);
     self.grandTotal = ko.pureComputed(function() {
         var total = 0;
         $.each(self.lines(), function() { total += this.subtotal() });
         var dataToSave = $.map(self.lines(), function(line) {
           return {
+            id: line.id(),
             item: line.item(),
             description: line.description(),
             quantity: line.quantity(),
@@ -515,14 +386,36 @@ var ItemTotal = function() {
     });
 
     self.addLine = function() { self.lines.push(new ItemLine(this)) };
-    self.removeLine = function(line) { self.lines.remove(line) };
+    self.removeLine = function(line) {
+      if(line.id()){
+        Swal.fire({
+        title: "Are you sure to delete this item?",
+        text: "This can never be undone..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+        }).then(function(result) {
+          if (result.value) {
+            $.ajax({
+              url: route('portal.sales-orders.removeItem',line.id()),
+              type: 'DELETE',
+              success: function(result){
+                self.lines.remove(line) 
+              }
+            });
+          } else if (result.dismiss === "cancel") {
+          }
+        }); 
+      }
+      else{
+        self.lines.remove(line);
+      }
+      
+    };
 };
-
-application = ItemTotal();    
-ko.applyBindings(application);
-application.boot();
-
-// ko.applyBindings(new ItemTotal());
+ko.applyBindings(new ItemTotal());
 // $("form").validate({ submitHandler: viewModel.save });
 </script>
 @endsection
