@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
         $this->call(ProjectSeeder::class);
         $this->call(InvoicePeriodsTableSeeder::class);
         $this->call(ServiceItemsTableSeeder::class);
-
+        $this->call(AccountTypeSeeder::class);
         $this->command->info('done seeding..');
 
         // Add the master administrator, user id of 1

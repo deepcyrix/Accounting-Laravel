@@ -49,8 +49,8 @@
             {{ ucwords($pca->requestor) }}
           </td>
           <td style="max-width: 300px;">
-            {{-- {{ substr($pca->purpose, 0, 20).'...' }} --}}
-            {{$pca->purpose}}
+            {{ substr($pca->purpose, 0, 20).'...' }}
+            {{-- {{$pca->purpose}} --}}
           </td>
           <td class="text-end">
             {{ accting_format($pca->budget_amt) }}

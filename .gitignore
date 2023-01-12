@@ -18,3 +18,4 @@ _ide_helper.php
 /.blueprint
 /cypress/videos
 /cypress/screenshots
+composer.lock
