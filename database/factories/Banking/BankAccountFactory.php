@@ -23,8 +23,8 @@ class BankAccountFactory extends Factory
     public function definition()
     {
         return [
-            'account_num' => $this->faker->text(255),
-            'label' => $this->faker->text(255),
+            'account_num' => $this->faker->creditCardNumber(),
+            'label' => $this->faker->text(20),
             'organization_id' => 1,
             'bank_id' => $this->faker->numberBetween(1,20),
             'account_type_id' => $this->faker->numberBetween(1,5),

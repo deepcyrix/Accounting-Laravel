@@ -34,6 +34,14 @@ class BankTransaction extends Model
         'date' => 'date',
     ];
 
+    protected $appends = ['formattedDate'];
+
+    public function getFormattedDateAttribute()
+    {
+        return date('Y-m-d', strtotime($this->date));
+        
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);
@@ -53,14 +61,18 @@ class BankTransaction extends Model
     {
         return $this->belongsTo(TransactionStatus::class);
     }
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
 
-    // public static function boot()
-    // {
-    //     parent::boot();
+    public static function boot()
+    {
+        parent::boot();
 
-    //     static::creating(function ($model) {
-    //         $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-    //         $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
-    //     });
-    // }
+        static::creating(function ($model) {
+            $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $model->code = $model->bankAccount->bank->alias . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        });
+    }
 }

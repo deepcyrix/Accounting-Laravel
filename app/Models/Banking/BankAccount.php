@@ -2,6 +2,7 @@
 
 namespace App\Models\Banking;
 
+use App\Models\Bank;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
