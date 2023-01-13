@@ -63,20 +63,21 @@
     },
     {
       "type": "",
-      "url": "core/perspectives",
-      "name": "Perspectives",
-      "slug": "core.perspectives.index",
-      "icon": "triangle-square-circle",
-      "permission": "list perspectives"
-    },
-    {
-      "type": "",
       "url": "core/categories",
       "name": "Categories",
       "slug": "core.categories.index",
       "icon": "tag",
       "permission": "list categories"
     },
+    {
+      "type": "",
+      "url": "core/perspectives",
+      "name": "Perspectives",
+      "slug": "core.perspectives.index",
+      "icon": "triangle-square-circle",
+      "permission": "list perspectives"
+    },
+    
     {
       "type": "",
       "url": "core/currencies",
