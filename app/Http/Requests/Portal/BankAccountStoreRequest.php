@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -19,42 +19,18 @@ class BankAccountStoreRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, mixed>
+     * @return array
      */
     public function rules()
     {
         return [
-            'requestor' => 'required|max:255|string',
-            'payment_request_id' => 'nullable|exists:payment_requests,id',
-            'status' => 'required|in:draft,submitted',
-            'budget_amt' => 'required|numeric',
-            // 'actual_amt' => 'nullable|numeric',
-            'purpose' => 'required|max:255|string',
-            'request_date' => 'required|date',
-            // 'approved_date' => 'nullable|date',
-            // 'approver_id' => 'nullable|required_if:status,==,submitted|exists:users,id',
-            'liquidation_flag' => 'boolean',
-            'lq_item_group' => 'nullable|required_if:liquidation_flag,==,1|array|min:1',
-            'lq_item_group.*.lq_budget_amt' => 'nullable|required_if:liquidation_flag,==,1|regex:/^\d+(\.\d{1,2})?$/',
-            'lq_item_group.*.lq_budget_item' => 'nullable|required_if:liquidation_flag,==,1|string',
-            'lq_item_group.*.lq_purpose' => 'nullable|required_if:liquidation_flag,==,1|string',
-            'approved_by' => 'nullable|string',
-            'released_by' => 'nullable|string',
-            'validated_by' => 'nullable|string',
-            'liquidated_by' => 'nullable|string',
-        ];
-    }
-
-    public function messages()
-    {
-        return [
-            'purpose.required' => 'Purpose field is required.',
-            'budget_amt.required' => 'Budget Amount field is required.',
-            'approver_id.required_if' => 'Approver field is required when submitting for approval.',
-            'requestor.required' => 'Requestor is required.',
-            'lq_item_group.*.lq_budget_amt.required_if' => 'Atleast 1 Budget Amount is required if liquidation form added.',
-            'lq_item_group.*.lq_budget_item.required_if' => 'Atleast 1 Budget Item is required.',
-            'lq_item_group.*.lq_purpose.required_if' => 'Atleast 1 Budget Item Purpose is required.',
+            'organization_id' => 'required|exists:mysql2.organizations,id',
+            'bank_id' => 'required|exists:mysql2.banks,id',
+            'account_type_id' => 'required|exists:account_types,id',
+            'currency_id' => 'required|exists:mysql2.currencies,id',
+            'account_num' => 'required|max:255',
+            'label' => 'nullable|max:255|string',
+            'beginning_balance' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
         ];
     }
 }

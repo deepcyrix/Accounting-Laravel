@@ -26,7 +26,7 @@
 @section('content')
 <div class="container-fluid">
   <div id="tag_container">
-    @include('portal.company.bank-accounts.table')
+    @include('portal.banking.bank-accounts.table')
   </div>
 </div>
 @endsection
@@ -43,6 +43,16 @@
       @method('PATCH')
       <div class="row">
         <div class="mb-3">
+          <label class="form-label required">Bank</label>
+          <select class="basic form-select" name="bank_id" id="banks" required>
+            @foreach ($banks as $bank)
+              <option value="{{$bank->id}}">
+                {{$bank->name}}
+              </option>
+            @endforeach
+          </select>
+        </div>
+        <div class="mb-3">
           <label class="form-label required">Account Number</label>
           <input type="number" min="10" maxlength="12" class="form-control" name="account_num" placeholder="Enter account number" id="validationAcctNum" required>
           <div class="valid-feedback">
@@ -54,12 +64,45 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Label</label>
-          <input type="text" class="form-control" min="3" max="10" maxlength="10" name="alias" placeholder="Enter account label" id="validationAlias" required>
+          <input type="text" class="form-control" min="3" max="10" maxlength="10" name="label" placeholder="Enter account label" id="validationLabel" required>
           <div class="valid-feedback">
             Looks good!
           </div>
           <div class="invalid-feedback">
             Please enter account label
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="mb-3">
+            <label class="form-label required">Account Type</label>
+            <select class="basic form-select" name="account_type_id" id="account_type_id" required>
+              @foreach ($accountTypes as $type)
+                <option value="{{$type->id}}">
+                  {{$type->name}}
+                </option>
+              @endforeach
+            </select>
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="mb-3">
+            <label class="form-label required">Currency</label>
+            <select class="basic form-select" name="currency_id" id="currency_id" required>
+              @foreach ($currencies as $currency)
+                <option value="{{$currency->id}}"
+                  {{$currency->name == 'Philippine Peso' ? 'selected' : ''}}>
+                  {{$currency->name}}
+                </option>
+              @endforeach
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-12">
+            <div class="mb-3">
+              <label class="form-label">Beginning Balance</label>
+              <input type="number" class="form-control" name="beginning_balance" placeholder="Enter Beginning Balance">
+            </div>
           </div>
         </div>
       </div>

@@ -3,6 +3,7 @@
 namespace App\Models\Banking;
 
 use App\Models\Bank;
+use App\Models\Currency;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,9 +18,10 @@ class BankAccount extends Model
         'organization_id',
         'bank_id',
         'account_num',
+        'account_type_id',
+        'currency_id',
         'label',
-        'begin',
-        'end',
+        'beginning_balance'
     ];
 
     protected $searchableFields = ['*'];
@@ -31,9 +33,19 @@ class BankAccount extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    public function accountType()
+    {
+        return $this->belongsTo(AccountType::class);
+    }
+
     public function bank()
     {
         return $this->belongsTo(Bank::class);
+    }
+
+    public function currency()
+    {
+        return $this->belongsTo(Currency::class);
     }
 
     public function bankStatements()

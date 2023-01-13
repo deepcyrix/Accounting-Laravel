@@ -4,8 +4,11 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+          <th class="dtheader">Bank</th>
           <th class="dtheader">Account Number</th>
+          <th class="dtheader">Account Type</th>
           <th class="dtheader">Label</th>
+          <th class="dtheader text-end">Beginning Balance</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -15,8 +18,11 @@
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $bankAccount->id }}">
           </td>
+          <td>{{ $bankAccount->bank->name }}</td>
           <td>{{ $bankAccount->account_num }}</td>
+          <td>{{ $bankAccount->accountType->name }}</td>
           <td>{{ $bankAccount->label }}</td>
+          <td class="text-end">{{ accting_format($bankAccount->beginning_balance) }}</td>
           <td class="text-center">{{ $bankAccount->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
@@ -40,7 +46,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="5" class="text-center">
+          <td colspan="8" class="text-center">
             <div class="empty">
               <div class="mb-3">
                 <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>

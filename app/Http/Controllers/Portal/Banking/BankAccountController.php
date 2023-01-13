@@ -7,8 +7,8 @@ use App\Models\Currency;
 use App\Models\Banking\AccountType;
 use App\Models\Banking\BankAccount;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Portal\BankAccountStoreRequest;
-use App\Http\Requests\Portal\BankAccountUpdateRequest;
+// use App\Http\Requests\Portal\BankAccountStoreRequest;
+// use App\Http\Requests\Portal\BankAccountUpdateRequest;
 use Illuminate\Http\Request;
 
 class BankAccountController extends Controller
@@ -34,14 +34,14 @@ class BankAccountController extends Controller
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view('portal.company.bank-accounts.table', compact('bankAccounts'));
+            return view('portal.banking.bank-accounts.table', compact('bankAccounts'));
         }
 
-        return view('portal.company.bank-accounts.index', 
+        return view('portal.banking.bank-accounts.index', 
         compact('breadcrumbs', 'banks', 'bankAccounts','accountTypes','currencies'));
     }
 
-    public function store(BankAccountStoreRequest $request)
+    public function store(Request $request)
     {
         $org = auser()->organization;
         $ba = new BankAccount();
@@ -59,7 +59,7 @@ class BankAccountController extends Controller
             ->withSuccess('Successfully Created Bank Account');
     }
 
-    public function update(BankAccountUpdateRequest $request, $id)
+    public function update(Request $request, $id)
     {
         $org = auser()->organization;
         $ba = BankAccount::find($id);
