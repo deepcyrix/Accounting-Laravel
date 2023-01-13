@@ -49,7 +49,7 @@
           <td class="text-center">{{ $item->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $item->id }}" href="{{route('portal.sales-orders.edit',vaultin($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" data-id="{{ $item->id }}" href="{{route('portal.acknowledgement-receipts.edit',vaultin($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.acknowledgement-receipts.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
@@ -59,7 +59,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('portal.sales-orders.show', $item->code) }}">
+                <a class="dropdown-item" href=" {{ route('portal.acknowledgement-receipts.show', vaultin($item->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
