@@ -3,8 +3,11 @@
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
+          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+          <th class="dtheader">ISO Code</th>
           <th class="dtheader">Name</th>
+          <th class="dtheader">Symbol</th>
+          <th class="dtheader">Subunit</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -14,7 +17,10 @@
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $currency->id }}">
           </td>
+          <td>{{ $currency->iso_code }}</td>
           <td>{{ $currency->name }}</td>
+          <td>{{ $currency->symbol }}</td>
+          <td>{{ $currency->subunit }}</td>
           <td class="text-center">{{ $currency->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
@@ -38,7 +44,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="3" class="text-center">
+          <td colspan="7" class="text-center">
             <div class="empty">
               <div class="mb-3">
                 <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>

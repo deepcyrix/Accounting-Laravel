@@ -3,14 +3,21 @@
 namespace App\Models;
 
 use App\Models\Scopes\Searchable;
+use Rinvex\Categories\Traits\Categorizable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Perspective extends Model
 {
+    use Categorizable;
     use HasFactory;
     use Searchable;
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'description'];
     protected $searchableFields = ['*'];
+
+    public function categories()
+    {
+        return $this->morphToMany(Category::class, 'categorizable');
+    }
 }

@@ -18,7 +18,7 @@ class CurrencyPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list modules');
+        return $user->hasPermissionTo('list currencies');
     }
 
     /**
@@ -30,7 +30,7 @@ class CurrencyPolicy
      */
     public function view(User $user, Currency $model)
     {
-        return $user->hasPermissionTo('view modules');
+        return $user->hasPermissionTo('view currencies');
     }
 
     /**
@@ -41,7 +41,7 @@ class CurrencyPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create modules');
+        return $user->hasPermissionTo('create currencies');
     }
 
     /**
@@ -53,7 +53,7 @@ class CurrencyPolicy
      */
     public function update(User $user, Currency $model)
     {
-        return $user->hasPermissionTo('update modules');
+        return $user->hasPermissionTo('update currencies');
     }
 
     /**
@@ -65,7 +65,7 @@ class CurrencyPolicy
      */
     public function delete(User $user, Currency $model)
     {
-        return $user->hasPermissionTo('delete modules');
+        return $user->hasPermissionTo('delete currencies');
     }
 
     /**
@@ -77,7 +77,7 @@ class CurrencyPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('delete modules');
+        return $user->hasPermissionTo('delete currencies');
     }
 
     /**

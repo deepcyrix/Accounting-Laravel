@@ -10,7 +10,7 @@ class Currency extends Model
 {
     use HasFactory;
     use Searchable;
-
+    
     protected $connection = 'mysql2';
     protected $fillable = [
         'priority',

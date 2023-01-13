@@ -3,6 +3,7 @@
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 
 function auser()
@@ -13,6 +14,11 @@ function auser()
 function getAwsFile($url)
 {
     return Storage::disk('s3')->temporaryUrl($url, '+2 minutes');
+}
+
+function pluralize($entity)
+{
+    return strtolower(Str::studly(Str::plural($entity)));
 }
 
 function directAwsFile($url)

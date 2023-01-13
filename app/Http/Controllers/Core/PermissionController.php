@@ -142,6 +142,13 @@ class PermissionController extends Controller
             ->with('success', 'Selected entries have been deleted!');
     }
 
+    public function refresh()
+    {
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        return redirect()->route('core.permissions.index')
+            ->withSuccess('Permissions successfully refreshed!');
+    }
+
     public function fetch(Request $request)
     {
         $limit = $request->input('length');

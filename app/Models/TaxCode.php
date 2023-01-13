@@ -13,13 +13,11 @@ class TaxCode extends Model
 
     protected $connection = 'mysql2';
     protected $fillable = ['rate', 'code', 'description'];
-
     protected $searchableFields = ['*'];
-
     protected $table = 'tax_codes';
 
-    public function getCodeEntryAttribute()
+    public function getAtcEntryAttribute()
     {
-        return $this->code . '(' . $this->rate . '%): '. substr($this->description, 0, 30);
+        return $this->code . ': ' . $this->rate;
     }
 }

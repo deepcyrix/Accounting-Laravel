@@ -1,8 +1,14 @@
 <?php
 
+use App\Http\Controllers\Core\AddressController;
+use App\Http\Controllers\Core\BankController;
+use App\Http\Controllers\Core\CategoryController;
+use App\Http\Controllers\Core\CurrencyController;
 use App\Http\Controllers\Core\ModuleController;
 use App\Http\Controllers\Core\PermissionController;
+use App\Http\Controllers\Core\PerspectiveController;
 use App\Http\Controllers\Core\RoleController;
+use App\Http\Controllers\Core\TaxCodeController;
 use App\Http\Controllers\Core\TimezoneController;
 use App\Http\Controllers\Core\UserController;
 use App\Http\Controllers\Core\VerbController;
@@ -36,6 +42,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::post('/users/recovery-code', [UserController::class, 'sendRecover'])->name('users.sendRecover');
 
     //Permissions and Roles
+    Route::post('/permissions/refresh', [PermissionController::class, 'refresh'])->name('permissions.refresh');
     Route::resource('/roles', RoleController::class);
     Route::post('/roles/batch-delete', [RoleController::class, 'batchDelete'])->name('roles.batchDelete');
     Route::resource('/permissions', PermissionController::class);
@@ -45,4 +52,22 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     //Timezone
     Route::resource('/timezones', TimezoneController::class);
     Route::post('/timezones/batch-delete', [TimezoneController::class, 'batchDelete'])->name('timezones.batchDelete');
+
+    Route::resource('/addresses', AddressController::class);
+    Route::post('/addresses/batch-delete', [AddressController::class, 'batchDelete'])->name('addresses.batchDelete');
+
+    Route::resource('/banks', BankController::class);
+    Route::post('/banks/batch-delete', [BankController::class, 'batchDelete'])->name('banks.batchDelete');
+
+    Route::resource('/currencies', CurrencyController::class);
+    Route::post('/currencies/batch-delete', [CurrencyController::class, 'batchDelete'])->name('currencies.batchDelete');
+
+    Route::resource('/tax-codes', TaxCodeController::class);
+    Route::post('/tax-codes/batch-delete', [TaxCodeController::class, 'batchDelete'])->name('tax-codes.batchDelete');
+
+    Route::resource('/categories', CategoryController::class);
+    Route::post('/categories/batch-delete', [CategoryController::class, 'batchDelete'])->name('categories.batchDelete');
+
+    Route::resource('/perspectives', PerspectiveController::class);
+    Route::post('/perspectives/batch-delete', [PerspectiveController::class, 'batchDelete'])->name('perspectives.batchDelete');
 });

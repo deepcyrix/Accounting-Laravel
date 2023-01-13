@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Http\Controllers\Core;
+
+use App\Models\Perspective;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\PerspectiveStoreRequest;
+use App\Http\Requests\PerspectiveUpdateRequest;
+use Illuminate\Http\Request;
+
+class PerspectiveController extends Controller
+{
+    public function index(Request $request)
+    {
+        $this->authorize('view-any', Perspective::class);
+
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Perspectives'],
+        ];
+
+        $search = $request->get('search', '');
+        $perspectives = Perspective::search($search)
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('core.perspectives.table', compact('perspectives'));
+        }
+
+        return view('core.perspectives.index', compact('breadcrumbs', 'perspectives', 'search'));
+    }
+
+    public function store(PerspectiveStoreRequest $request)
+    {
+        $this->authorize('create', Perspective::class);
+
+        $perspective = new Perspective();
+        $perspective->name = $request->name;
+        $perspective->description = $request->description;
+        $perspective->save();
+
+        return redirect()
+            ->route('core.perspectives.index')
+            ->withSuccess('Perspective added successfully!');
+    }
+
+    public function edit($id)
+    {
+        $perspective = Perspective::find($id);
+
+        return response()->json($perspective);
+    }
+
+    public function update(PerspectiveUpdateRequest $request, $id)
+    {
+        $perspective = Perspective::find($id);
+        $this->authorize('update', $perspective);
+
+        $validated = $request->validated();
+        $perspective->name = $request->name;
+        $perspective->description = $request->description;
+        $perspective->save();
+
+        return redirect()
+            ->route('core.perspectives.index')
+            ->withSuccess('Perspective updated successfully!');
+    }
+
+    public function destroy(Request $request, $id)
+    {
+        $perspective = Perspective::find($id);
+        $this->authorize('delete', $perspective);
+
+        $perspective->delete();
+
+        return redirect()
+            ->route('core.perspectives.index')
+            ->withSuccess('Perspective deleted successfully!');
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        Perspective::whereIn('id', $bulkids)->delete();
+
+        return redirect()->route('core.perspectives.index')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+}

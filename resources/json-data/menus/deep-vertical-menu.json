@@ -30,7 +30,7 @@
       "name": "Users",
       "slug": "deep.users.index",
       "icon": "users",
-      "permission": "read users"
+      "permission": "list users"
     },
     {
       "type": "",
@@ -38,7 +38,60 @@
       "name": "Invited Users",
       "slug": "deep.invitations.index",
       "icon": "user-check",
-      "permission": "read invitations"
+      "permission": "list invitations"
+    },
+    {
+      "type": "navheader",
+      "navheader": "Data Settings",
+      "permission": "view data settings area"
+    },
+    {
+      "type": "",
+      "url": "core/addresses",
+      "name": "Addresses",
+      "slug": "core.addresses.index",
+      "icon": "map",
+      "permission": "list addresses"
+    },
+    {
+      "type": "",
+      "url": "core/banks",
+      "name": "Banks",
+      "slug": "core.banks.index",
+      "icon": "building-bank",
+      "permission": "list banks"
+    },
+    {
+      "type": "",
+      "url": "core/perspectives",
+      "name": "Perspectives",
+      "slug": "core.perspectives.index",
+      "icon": "triangle-square-circle",
+      "permission": "list perspectives"
+    },
+    {
+      "type": "",
+      "url": "core/categories",
+      "name": "Categories",
+      "slug": "core.categories.index",
+      "icon": "tag",
+      "permission": "list categories"
+    },
+    {
+      "type": "",
+      "url": "core/currencies",
+      "name": "Currencies",
+      "slug": "core.currencies.index",
+      "icon": "battery-automotive",
+      "permission": "list currencies"
+    },
+    {
+      "type": "",
+      "url": "core/tax-codes",
+      "name": "Tax Codes",
+      "slug": "core.tax-codes.index",
+      "icon": "scale",
+      "permission": "list taxcodes"
     },
     {
       "type": "navheader",
@@ -51,7 +104,7 @@
       "name": "Timezones",
       "slug": "core.timezones.index",
       "icon": "clock",
-      "permission": "read timezones"
+      "permission": "list timezones"
     },
     {
       "type": "",
@@ -75,7 +128,7 @@
       "name": "Roles and Permission",
       "slug": "core.roles.index",
       "icon": "scale",
-      "permission": "read roles"
+      "permission": "list roles"
     },
     {
       "type": "",
@@ -83,7 +136,7 @@
       "name": "Module Permissions",
       "slug": "core.permissions.index",
       "icon": "lock-open",
-      "permission": "read permissions"
+      "permission": "list permissions"
     }
   ]
 }

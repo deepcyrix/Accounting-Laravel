@@ -40,6 +40,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\ActivityByUser::class,
             \App\Http\Middleware\SetActiveOrganization::class,
             \App\Http\Middleware\SetActiveOrganizationPermission::class,
+            // \App\Http\Middleware\CheckSolarflowPlatform::class,
         ],
 
         'api' => [
