@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Portal\CompanyController;
+use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\PerspectiveController;
 use Illuminate\Support\Facades\Route;
@@ -20,6 +21,9 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::get('/settings/dip-edit', [PerspectiveController::class, 'dip_edit'])->name('settings.dip-edit');
     Route::view('settings/cashflow/categories', 'portal.settings.cashflow.categories')->name('cashflow-categories');
 
+    //Excel Report
+    Route::get('/reports/sales-xlsx', [ExcelController::class, 'generateSalesOrders'])->name('reports.sales-xlsx');
+    
     Route::group(['prefix'=>'company', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'.'], function () {
         

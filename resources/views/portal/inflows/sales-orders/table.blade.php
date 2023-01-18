@@ -45,8 +45,8 @@
           <td style="max-width: 300px;">
             {{ monefy($so->amount) }}
           </td>
-          <td class="text-end">
-            {{ $so->date }}
+          <td>
+            {{  date('Y-m-d', strtotime($so->date))  }}
           </td>
           <td class="text-center">{{ $so->created_at->diffForHumans() }}</td>
           <td class="text-center">
