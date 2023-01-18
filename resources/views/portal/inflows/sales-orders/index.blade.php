@@ -35,26 +35,6 @@
         <div class="card-body px-3">
           <div class="row">
             <div class="col-4">
-              <div class="form-floating">
-                <select class="form-select filter-select" name="filter_bank_account" id="floatingSelect" aria-label="Select Bank Account">
-                  <option>--</option>
-                  <option>BDO - ending with 4404 (Savings Account)</option>
-                  <option>BPI - ending with 8193 (Checking Account)</option>
-                </select>
-                <label for="floating-input">Bank Account</label>
-              </div>
-            </div>
-            <div class="col-4">
-              <div class="form-floating mb-3">
-                <select class="form-select select2" name="filter_year" id="floatingSelect" aria-label="Select Year">
-                  <option>--</option>
-                  <option>2022</option>
-                  <option>2021</option>
-                </select>
-                <label for="floating-input">Year</label>
-              </div>
-            </div>
-            <div class="col-4">
               <div class="form-floating mb-3">
                 <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
                 <label for="floating-input">Date</label>
