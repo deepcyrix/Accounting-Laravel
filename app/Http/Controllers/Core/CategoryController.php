@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CategoryStoreRequest;
 use App\Http\Requests\CategoryUpdateRequest;
 use Illuminate\Http\Request;
+use Str;
 
 class CategoryController extends Controller
 {
@@ -20,17 +21,18 @@ class CategoryController extends Controller
         ];
 
         $search = $request->get('search', '');
-        $categories = Category::with('descendants')
-            ->search($search)
+        // $categories = Category::all();
+        // dd($categories);//with('descendants')
+        $allCategories = Category::all();
+        $categories = Category::search($search)
             ->latest()
             ->paginate(10)
             ->withQueryString();
-
         if ($request->ajax()) {
             return view('core.categories.table', compact('categories'));
         }
 
-        return view('core.categories.index', compact('breadcrumbs', 'categories', 'search'));
+        return view('core.categories.index', compact('breadcrumbs', 'categories', 'allCategories', 'search'));
     }
 
     public function store(CategoryStoreRequest $request)
@@ -39,7 +41,7 @@ class CategoryController extends Controller
 
         $category = new Category();
         $category->name = $request->name;
-        $category->slug = $request->slug;
+        $category->slug = Str::kebab($request->name);
         if($request->parent_id){
             $parent = Category::find($request->parent_id);
             $category->appendToNode($parent)->save();
@@ -65,7 +67,7 @@ class CategoryController extends Controller
 
         $validated = $request->validated();
         $category->name = $request->name;
-        $category->slug = $request->slug;
+        $category->slug = Str::kebab($request->name);
         if($request->parent_id){
             $parent = Category::find($request->parent_id);
             $category->appendToNode($parent)->save();

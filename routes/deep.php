@@ -4,6 +4,7 @@ use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\Deep\OrganizationController;
 use App\Http\Controllers\Deep\OrganizationRoleController;
 use App\Http\Controllers\Deep\OrganizationUserController;
+use App\Http\Controllers\Deep\PerspectiveController;
 use App\Http\Controllers\Deep\PlatformController;
 use App\Http\Controllers\Deep\UserController;
 use App\Http\Controllers\HomeController;
@@ -50,4 +51,8 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::post('process-invitation', [InvitationController::class, 'process'])->name('invitations.process');
     Route::post('/invitations-resends', [InvitationController::class, 'resendAll'])->name('invitations.resendAll');
     Route::post('/invitations-bulk-resend', [InvitationController::class, 'bulkResend'])->name('invitations.bulkResend');
+
+    Route::group(['prefix'=>'settings', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'settings.'], function (){
+        Route::resource('perspectives', PerspectiveController::class);
+    });
 });

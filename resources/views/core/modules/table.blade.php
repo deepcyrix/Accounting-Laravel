@@ -3,8 +3,9 @@
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
+          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">Name</th>
+          <th class="dtheader">Type</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -15,6 +16,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $module->id }}">
           </td>
           <td>{{ $module->name }}</td>
+          <td>{{ ucfirst($module->type) }}</td>
           <td class="text-center">{{ $module->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
@@ -38,7 +40,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="3" class="text-center">
+          <td colspan="5" class="text-center">
             <div class="empty">
               <div class="mb-3">
                 <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>

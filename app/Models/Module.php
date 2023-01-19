@@ -12,11 +12,16 @@ class Module extends Model
     use Searchable;
 
     protected $connection = 'mysql2';
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'type'];
     protected $searchableFields = ['*'];
 
     public function verbs()
     {
         return $this->belongsToMany(Verb::class);
+    }
+
+    public function perspectives()
+    {
+        return $this->belongsToMany(Perspective::class, 'mysql.perspectives');
     }
 }

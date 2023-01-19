@@ -16,7 +16,7 @@ return new class extends Migration {
             Schema::connection('mysql2')->create('modules', function (Blueprint $table) {
                 $table->bigIncrements('id');
                 $table->string('name');
-
+            $table->enum('type', ['inflows', 'outflows'])->nullable();
                 $table->timestamps();
             });
         }

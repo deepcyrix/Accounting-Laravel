@@ -6,6 +6,7 @@
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">Name</th>
           <th class="dtheader">Description</th>
+          <th class="dtheader">Main Categories</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -17,6 +18,13 @@
           </td>
           <td>{{ $perspective->name }}</td>
           <td>{{ $perspective->description }}</td>
+          <td>
+            @foreach($perspective->categories as $category)
+              <span class="badge bg-primary text-capitalize fw-normal fs-6 mb-2">
+                {{ $category->name }}
+              </span>
+            @endforeach
+          </td>
           <td class="text-center">{{ $perspective->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
@@ -40,7 +48,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="4" class="text-center">
+          <td colspan="6" class="text-center">
             <div class="empty">
               <div class="mb-3">
                 <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>

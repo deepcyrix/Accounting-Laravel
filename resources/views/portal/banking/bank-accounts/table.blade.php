@@ -8,7 +8,7 @@
           <th class="dtheader">Account Number</th>
           <th class="dtheader">Account Type</th>
           <th class="dtheader">Label</th>
-          <th class="dtheader text-end">Beginning Balance</th>
+          <th class="dtheader text-end">Beginning Balance (PHP)</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>

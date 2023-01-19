@@ -26,6 +26,7 @@ class PerspectiveUpdateRequest extends FormRequest
         return [
             'name' => ['required', 'max:255', 'string'],
             'description' => ['nullable', 'max:1000'],
+            'categories' => ['required', 'min:1', 'array'],
         ];
     }
 }

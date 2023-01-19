@@ -89,6 +89,8 @@ class RoleController extends Controller
         $role = Role::create(['name' => $request->role]);
         $role->syncPermissions($request->permissions);
 
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+
         session()->flash('success', 'Role created successfully!');
 
         return redirect()->route('core.roles.index');
@@ -166,6 +168,8 @@ class RoleController extends Controller
         $role->save();
 
         $role->syncPermissions($request->permissions);
+
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         session()->flash('success', 'Role updated successfully!');
 

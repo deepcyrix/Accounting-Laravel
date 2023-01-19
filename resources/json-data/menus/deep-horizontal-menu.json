@@ -15,6 +15,14 @@
       "slug": "deep.access-apps",
       "icon": "layout-grid",
       "role": ""
+    },
+    {
+      "type": "",
+      "url": "/deep/settings/perspectives",
+      "name": "DIP Settings",
+      "slug": "deep.perspectives.index",
+      "icon": "settings",
+      "role": ""
     }
   ]
 }

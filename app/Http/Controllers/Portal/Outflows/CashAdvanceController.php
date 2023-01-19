@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal\Outflows;
 
+use App\Models\Perspective;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CashAdvanceStoreRequest;
 use App\Models\Outflows\CashAdvance;
@@ -115,7 +116,6 @@ class CashAdvanceController extends Controller
         $ca = CashAdvance::organizationWide()->where('code', vaultout($cipher))->first();
 
         if ($ca && $ca->organization_id == auser()->active_organization_id) {
-            $appStatuses = ['approved', 'released', 'validated', 'liquidated'];
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
@@ -126,7 +126,6 @@ class CashAdvanceController extends Controller
             $paymentRequests = PaymentRequest::organizationWide()->get();
 
             return view('portal.outflows.cash-advances.show', compact(
-                'appStatuses',
                 'breadcrumbs',
                 'organization',
                 'ca',

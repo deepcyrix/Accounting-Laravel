@@ -25,7 +25,6 @@ class CategoryUpdateRequest extends FormRequest
     {
         return [
             'name' => ['required', 'max:255', 'string'],
-            'slug' => ['required', 'max:255', 'string'],
             'parent_id' => ['nullable', 'max:255', 'numeric'],
         ];
     }

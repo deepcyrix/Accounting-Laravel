@@ -37,6 +37,7 @@ class DatabaseSeeder extends Seeder
         $this->call(InvoicePeriodsTableSeeder::class);
         $this->call(ServiceItemsTableSeeder::class);
         $this->call(AccountTypeSeeder::class);
+        $this->call(CategorySeeder::class);
 
         $this->command->info('done seeding..');
     }

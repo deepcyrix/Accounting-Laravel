@@ -55,20 +55,10 @@
           </div>
         </div>
         <div class="mb-3">
-          <label class="form-label required">Category Slug</label>
-          <input type="text" class="form-control" min="3" name="slug" placeholder="Enter category slug" id="validationSlug" required>
-          <div class="valid-feedback">
-            Looks good!
-          </div>
-          <div class="invalid-feedback">
-            Please enter category slug
-          </div>
-        </div>
-        <div class="mb-3">
           <label class="form-label">Parent (Optional)</label>
-          <select id="parent-select" class="platformselect" name="parent_id">
+          <select id="parent-select" class="catselect" name="parent_id">
             <option value="">None</option>
-            @foreach($categories as $category)
+            @foreach($allCategories as $category)
               <option value="{{ $category->id }}">{{ $category->name }}</option>
             @endforeach
           </select>
@@ -108,7 +98,7 @@
 @include('_partials.delete-js')
 
 <script type="text/javascript">
-  $(".platformselect").select2({
+  $(".catselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select Parent Category..",
@@ -147,7 +137,6 @@
 
     $.get(route('core.categories.edit', mod_id), function (data) {
       offcanvas.find('input[name="name"]').val(data.name);
-      offcanvas.find('input[name="slug"]').val(data.slug);
       offcanvas.find('#parent-select').val(data.parent_id).trigger('change');
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });

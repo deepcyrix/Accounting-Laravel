@@ -16,6 +16,13 @@ class Perspective extends Model
     protected $fillable = ['name', 'description'];
     protected $searchableFields = ['*'];
 
+    public function modules()
+    {
+        $database = $this->getConnection()->getDatabaseName();
+        return $this->belongsToMany(Module::class, "$database.module_perspective");
+        // return $this->belongsToMany(Module::class, 'mysql2.modules');
+    }
+
     public function categories()
     {
         return $this->morphToMany(Category::class, 'categorizable');

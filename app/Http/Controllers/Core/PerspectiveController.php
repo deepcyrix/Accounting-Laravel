@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Core;
 
+use App\Models\Category;
 use App\Models\Perspective;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PerspectiveStoreRequest;
@@ -24,12 +25,13 @@ class PerspectiveController extends Controller
             ->latest()
             ->paginate(10)
             ->withQueryString();
+        $categories = Category::whereNull('parent_id')->get();
 
         if ($request->ajax()) {
             return view('core.perspectives.table', compact('perspectives'));
         }
 
-        return view('core.perspectives.index', compact('breadcrumbs', 'perspectives', 'search'));
+        return view('core.perspectives.index', compact('breadcrumbs', 'perspectives', 'categories', 'search'));
     }
 
     public function store(PerspectiveStoreRequest $request)
@@ -39,7 +41,10 @@ class PerspectiveController extends Controller
         $perspective = new Perspective();
         $perspective->name = $request->name;
         $perspective->description = $request->description;
+        // $perspective->attachCategories($request->categories);
         $perspective->save();
+        $perspective->attachCategories($request->categories);
+        // $perspective->attachCategories(collect([1, 2, 5]));
 
         return redirect()
             ->route('core.perspectives.index')
@@ -62,6 +67,8 @@ class PerspectiveController extends Controller
         $perspective->name = $request->name;
         $perspective->description = $request->description;
         $perspective->save();
+        $perspective->detachCategories();
+        $perspective->attachCategories($request->categories);
 
         return redirect()
             ->route('core.perspectives.index')
