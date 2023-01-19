@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use  App\Http\Requests\Portal\AckReceiptStoreRequest;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Bank;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class AcknowledgementReceiptController extends Controller
@@ -26,6 +27,25 @@ class AcknowledgementReceiptController extends Controller
             ->latest()
             ->paginate(10)
             ->withQueryString();
+
+        $request->session()->forget('startdate');
+        $request->session()->forget('enddate');
+
+        if($request->has('daterange')){
+            $ranges = explode(' - ', $request->daterange);
+            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+            $request->session()->put('startdate', $startdate->startOfDay());
+            $request->session()->put('enddate', $enddate->endOfDay());
+            $receipts = AcknowledgementReceipt::organizationWide()
+                ->search($search)
+                ->whereBetween('received_date',[$startdate, $enddate])
+                ->latest()
+                ->paginate(10)
+                ->withQueryString();
+        }
+        
+        $request->session()->put('receipts', $receipts);
 
         return view('portal.inflows.ack-receipts.index', compact('breadcrumbs', 'org', 'receipts','banks'));
     }
@@ -149,7 +169,7 @@ class AcknowledgementReceiptController extends Controller
         $request->validate([
             'bulkids' => 'required',
         ], [
-            'bulkids.required' => 'No selected entries to approve.',
+            'bulkids.required' => 'No selected entries to delete.',
         ]);
 
         $bulkids = explode(',', $request->bulkids);

@@ -49,7 +49,7 @@
           <div class="row">
             <div class="col-4">
               <div class="form-floating mb-3">
-                <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
+                <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off" required>
                 <label for="floating-input">Date</label>
               </div>
             </div>
@@ -72,7 +72,7 @@
     </div>
   </div>
   <!--End of Filter Forms -->
-  <div class="col-12">
+  <div class="col-12 mb-3">
     <a class="btn btn-primary" href="{{ route('portal.reports.invoices-xlsx') }}">Export</a>
   </div>
   <div id="tag_container">

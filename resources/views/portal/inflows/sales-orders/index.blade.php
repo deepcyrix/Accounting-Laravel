@@ -59,7 +59,7 @@
     </div>
   </div>
   <!--End of Filter Forms -->
-  <div class="col-12">
+  <div class="col-12 mb-3">
     <a class="btn btn-primary" href="{{ route('portal.reports.sales-xlsx') }}">Export</a>
   </div>
   <div id="tag_container">

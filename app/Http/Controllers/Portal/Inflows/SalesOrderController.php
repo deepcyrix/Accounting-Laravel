@@ -242,7 +242,7 @@ class SalesOrderController extends Controller
         $request->validate([
             'bulkids' => 'required',
         ], [
-            'bulkids.required' => 'No selected entries to approve.',
+            'bulkids.required' => 'No selected entries to delete.',
         ]);
 
         $bulkids = explode(',', $request->bulkids);

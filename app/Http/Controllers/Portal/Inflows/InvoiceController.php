@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal\Inflows;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Inflows\Invoice;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class InvoiceController extends Controller
@@ -68,7 +69,7 @@ class InvoiceController extends Controller
         $request->validate([
             'bulkids' => 'required',
         ], [
-            'bulkids.required' => 'No selected entries to approve.',
+            'bulkids.required' => 'No selected entries to delete.',
         ]);
 
         $bulkids = explode(',', $request->bulkids);
