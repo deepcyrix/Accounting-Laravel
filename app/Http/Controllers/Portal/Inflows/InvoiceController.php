@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal\Inflows;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Inflows\Invoice;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class InvoiceController extends Controller
@@ -26,6 +27,25 @@ class InvoiceController extends Controller
             ->latest()
             ->paginate(10)
             ->withQueryString();
+
+        $request->session()->forget('startdate');
+        $request->session()->forget('enddate');
+
+        if($request->has('daterange')){
+            $ranges = explode(' - ', $request->daterange);
+            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+            $request->session()->put('startdate', $startdate->startOfDay());
+            $request->session()->put('enddate', $enddate->endOfDay());
+            $invoices = Invoice::organizationWide()
+                ->search($search)
+                ->whereBetween('inv_date',[$startdate, $enddate])
+                ->latest()
+                ->paginate(10)
+                ->withQueryString();
+        }
+        
+        $request->session()->put('invoices', $invoices);
 
         return view('portal.inflows.invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers'));
     }
@@ -49,7 +69,7 @@ class InvoiceController extends Controller
         $request->validate([
             'bulkids' => 'required',
         ], [
-            'bulkids.required' => 'No selected entries to approve.',
+            'bulkids.required' => 'No selected entries to delete.',
         ]);
 
         $bulkids = explode(',', $request->bulkids);

@@ -9,6 +9,7 @@ use App\Models\Customer;
 use App\Models\Inflows\InflowStatus;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
+use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 use Str;
@@ -31,6 +32,24 @@ class SalesOrderController extends Controller
             ->latest()
             ->paginate(10)
             ->withQueryString();
+        $request->session()->forget('startdate');
+        $request->session()->forget('enddate');
+
+        if($request->has('daterange')){
+            $ranges = explode(' - ', $request->daterange);
+            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+            $request->session()->put('startdate', $startdate->startOfDay());
+            $request->session()->put('enddate', $enddate->endOfDay());
+            $salesOrders = SalesOrder::organizationWide()
+                ->search($search)
+                ->whereBetween('date',[$startdate, $enddate])
+                ->latest()
+                ->paginate(10)
+                ->withQueryString();
+        }
+        
+        $request->session()->put('salesOrders', $salesOrders);
 
         $statuses = InflowStatus::salesOrderStatus()->get();
 
@@ -223,7 +242,7 @@ class SalesOrderController extends Controller
         $request->validate([
             'bulkids' => 'required',
         ], [
-            'bulkids.required' => 'No selected entries to approve.',
+            'bulkids.required' => 'No selected entries to delete.',
         ]);
 
         $bulkids = explode(',', $request->bulkids);

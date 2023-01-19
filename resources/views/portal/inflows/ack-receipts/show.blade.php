@@ -44,7 +44,7 @@
             <p align="left" style="margin:0 50px; ">&nbsp;</p>
             <p align="left" style="margin:0 50px; ">Date Received:</p>
             {{-- <p align="left" style="margin:0 50px; ">&nbsp;</p> --}}
-            <p align="left" style="margin:0 50px;"><span class="text-center ms-2" style="border-bottom: 1px solid black;">{{ date('Y-m-d', strtotime($receipt->date_received)) }}</span></p>
+            <p align="left" style="margin:0 50px;"><span class="text-center ms-2" style="border-bottom: 1px solid black;">{{ date('Y-m-d', strtotime($receipt->received_date)) }}</span></p>
             {{-- <p align="left" style="margin:0 50px; "><span style="border-top: 1px solid black;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></p> --}}
             <font face="Bookman Old Style" size="2">
               <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
