@@ -245,6 +245,21 @@
         </div>
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
+            <form action="{{ route('portal.sales-orders.upload', vaultin($so->code)) }}" method="POST" enctype="multipart/form-data" id="caUploadForm">
+              @csrf
+              <div class="d-flex py-1 align-items-center">
+                <div class="flex-fill">
+                  <div class="form-label required">Sales Order Approved File</div>
+                  <input type="file" name="attachment" class="form-control" required />
+                  <span>Please upload image less than 5MB.</span>
+                </div>
+              </div>
+              <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">UPLOAD</button>
+            </form>
+          </div>
+        </div>
+        <div class="card border-0 mb-3">
+          <div class="card-body row m-1">
             <div class="col-12">
               <div class="d-grid gap-2">
                 <div class="mt-1">

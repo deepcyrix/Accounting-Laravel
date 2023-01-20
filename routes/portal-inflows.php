@@ -11,6 +11,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
     Route::post('/sales-orders/batch-delete', [SalesOrderController::class, 'batchDelete'])->name('sales-orders.batchDelete');
     Route::delete('/sales-orders/remove-item/{item}', [SalesOrderController::class, 'removeItem'])->name('sales-orders.removeItem');
+    Route::post('/sales-orders/{cipher}/upload', [SalesOrderController::class, 'upload'])->name('sales-orders.upload');
     Route::resource('sales-orders', SalesOrderController::class);
 
     Route::post('/invoices/batch-delete', [InvoiceController::class, 'batchDelete'])->name('invoices.batchDelete');

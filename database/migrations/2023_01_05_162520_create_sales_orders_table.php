@@ -21,7 +21,9 @@ return new class extends Migration
             $table->double('amount');
             $table->unsignedBigInteger('inflow_status_id');
             $table->unsignedBigInteger('customer_id');
-
+            $table->dateTime('uploaded_date')->nullable();
+            $table->uuid('uuid')->nullable();
+            $table->string('attachment')->nullable();
             $table->index('code');
 
             $table->timestamps();

@@ -255,4 +255,46 @@ class SalesOrderController extends Controller
         return redirect()->route('portal.sales-orders.index')
             ->with('success', 'Selected entries have been deleted!');
     }
+
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'attachment' => 'required|file'
+        ]);
+
+        $so = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
+        if ($so) {
+            $so->inflow_status_id = 2;
+            $so->uploaded_date = date('Y-m-d H:i:s');
+
+            $uuid = Str::uuid();
+            $so->uuid = $uuid;
+            if (request()->hasFile('attachment')) {
+                $file = request()->file('attachment');
+                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('sales-orders/'.$so->organization->code, $path, 's3');
+                $so->attachment = $path;
+            }
+            $so->save();
+
+            activity()
+                ->performedOn($so)
+                ->useLog('so')
+                ->causedBy(auser()->id)
+                ->log('uploaded');
+
+            // notify approver here
+            // $recipient = User::find($request->approver);
+            // $details = [
+            //     'full_name' => $recipient->full_name,
+            //     'code' => $so->code,
+            // ];
+            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
+            // Notification::send(auser(), new CashAdvanceSubmittedNotification($so));
+            // Notification::send($recipient, new CashAdvanceForApprovalNotification($so));
+        }
+
+        return redirect()->route('portal.sales-orders.show', $cipher)->withSuccess('Sales Order offline file has been uploaded.');
+    }
 }

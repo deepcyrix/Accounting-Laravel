@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Customer;
+use App\Models\Organization;
 
 class SalesOrder extends Model
 {
@@ -21,6 +22,9 @@ class SalesOrder extends Model
         'amount',
         'inflow_status_id',
         'customer_id',
+        'attachment',
+        'uploaded_date',
+        'uuid'
     ];
 
     protected $searchableFields = ['*'];
@@ -29,6 +33,7 @@ class SalesOrder extends Model
 
     protected $casts = [
         'date' => 'date',
+        'uploaded_date' => 'datetime',
     ];
 
     public function scopeOrganizationWide($query)
