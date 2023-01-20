@@ -38,7 +38,7 @@
                 <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Cancelled</span>
                 @break
               @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
+                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">Draft</span>
             @endswitch
           </td>
           <td>

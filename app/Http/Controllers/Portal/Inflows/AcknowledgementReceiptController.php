@@ -8,6 +8,7 @@ use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Bank;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Str;
 
 class AcknowledgementReceiptController extends Controller
 {
@@ -181,5 +182,46 @@ class AcknowledgementReceiptController extends Controller
 
         return redirect()->route('portal.acknowledgement-receipts.index')
             ->with('success', 'Selected entries have been deleted!');
+    }
+    
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'attachment' => 'required|file'
+        ]);
+
+        $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->firstOrFail();
+        if ($receipt) {
+            $receipt->uploaded_date = date('Y-m-d H:i:s');
+
+            $uuid = Str::uuid();
+            $receipt->uuid = $uuid;
+            if (request()->hasFile('attachment')) {
+                $file = request()->file('attachment');
+                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('receipts/'.$receipt->organization->code, $path, 's3');
+                $receipt->attachment = $path;
+            }
+            $receipt->save();
+
+            activity()
+                ->performedOn($receipt)
+                ->useLog('receipt')
+                ->causedBy(auser()->id)
+                ->log('uploaded');
+
+            // notify approver here
+            // $recipient = User::find($request->approver);
+            // $details = [
+            //     'full_name' => $recipient->full_name,
+            //     'code' => $inv->code,
+            // ];
+            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
+            // Notification::send(auser(), new CashAdvanceSubmittedNotification($inv));
+            // Notification::send($recipient, new CashAdvanceForApprovalNotification($inv));
+        }
+        return redirect()->route('portal.acknowledgement-receipts.show', $cipher)->withSuccess('Receipt offline file has been uploaded.');
+        
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Models\Bank;
+use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,6 +28,9 @@ class AcknowledgementReceipt extends Model
         'receiver',
         'receiver_position',
         'received_date',
+        'attachment',
+        'uploaded_date',
+        'uuid'
     ];
 
     protected $searchableFields = ['*'];
@@ -35,6 +39,7 @@ class AcknowledgementReceipt extends Model
 
     protected $casts = [
         'received_date' => 'date',
+        'uploaded_date' => 'datetime',
     ];
 
     public function organization()

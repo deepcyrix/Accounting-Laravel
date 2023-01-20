@@ -232,8 +232,13 @@
           </div>
         </div>
       </div>
-      
       <div class="col-lg-3">
+        @if($so->inflowStatus->name == 'drafting')
+          <x-cardBorder.draft url="{{ route('portal.sales-orders.edit', vaultin($so->code)) }}"
+            submit="{{ route('portal.sales-orders.submit', vaultin($so->code)) }}">
+          </x-cardBorder.draft>
+        @endif
+      {{-- <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">
@@ -242,22 +247,17 @@
               </div>
             </div>
           </div>
-        </div>
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <form action="{{ route('portal.sales-orders.upload', vaultin($so->code)) }}" method="POST" enctype="multipart/form-data" id="caUploadForm">
-              @csrf
-              <div class="d-flex py-1 align-items-center">
-                <div class="flex-fill">
-                  <div class="form-label required">Sales Order Approved File</div>
-                  <input type="file" name="attachment" class="form-control" required />
-                  <span>Please upload image less than 5MB.</span>
-                </div>
-              </div>
-              <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">UPLOAD</button>
-            </form>
-          </div>
-        </div>
+        </div> --}}
+        @if($so->inflowStatus->name == 'sent')
+          <x-cardBorder.sent url="{{ route('portal.sales-orders.upload', vaultin($so->code)) }}"
+            message="Sales Order">
+          </x-cardBorder.sent>
+        @endif
+        @if($so->inflowStatus->name == 'done')
+          <x-cardBorder.done url="{{ route('portal.sales-orders.submit', vaultin($so->code)) }}"
+            message="Attach File">
+          </x-cardBorder.done>
+        @endif
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">

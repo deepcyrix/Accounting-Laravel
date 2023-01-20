@@ -28,6 +28,10 @@ return new class extends Migration
             $table->string('receiver_position')->nullable();
             $table->date('received_date');
 
+            $table->dateTime('uploaded_date')->nullable();
+            $table->uuid('uuid')->nullable();
+            $table->string('attachment')->nullable();
+
             $table->timestamps();
             $table->softDeletes();
         });

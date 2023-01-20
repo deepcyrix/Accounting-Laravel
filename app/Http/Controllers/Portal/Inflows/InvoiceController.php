@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Inflows\Invoice;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Str;
 
 class InvoiceController extends Controller
 {
@@ -55,8 +56,8 @@ class InvoiceController extends Controller
         $invoice = Invoice::organizationWide()
             ->where('id', $id)->first();
 
-        // foreach($salesOrder->salesOrderItems() as $so){
-        //     $so->delete();
+        // foreach($saleinvrder->saleinvrderItems() as $inv){
+        //     $inv->delete();
         // }
         $invoice->delete();
 
@@ -75,11 +76,87 @@ class InvoiceController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $invoices = Invoice::find($bulkids);
         foreach ($invoices as $inv) {
-            //$so->salesOrderItems()->delete();
+            //$inv->saleinvrderItems()->delete();
             $inv->delete();
         }
 
         return redirect()->route('portal.invoices.index')
             ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function submit($cipher)
+    {
+        $inv = Invoice::whereCode(vaultout($cipher))->firstOrFail();
+        if ($inv) {
+            $inv->status = 'submitted';
+            $inv->save();
+
+            activity()
+                ->performedOn($inv)
+                ->useLog('inv')
+                ->causedBy(auser()->id)
+                ->log('for printing');
+
+            // notify approver here
+            // $recipient = User::find($request->approver);
+            // $details = [
+            //     'full_name' => $recipient->full_name,
+            //     'code' => $ca->code,
+            // ];
+            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
+            // Notification::send(auser(), new CashAdvanceSubmittedNotification($ca));
+            // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
+        }
+        if($inv->type == 'ExVAT'){
+            return redirect()->route('portal.invoices.showEx', vaultin($inv->code))->withSuccess('Invoice Entry has been submitted for printing.');
+        }
+        if($inv->type == 'IncVAT'){
+            return redirect()->route('portal.invoices.showInc', vaultin($inv->code))->withSuccess('Invoice Entry has been submitted for printing.');
+        }
+    }
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'attachment' => 'required|file'
+        ]);
+
+        $inv = Invoice::whereCode(vaultout($cipher))->firstOrFail();
+        if ($inv) {
+            $inv->status = 'approved';
+            $inv->uploaded_date = date('Y-m-d H:i:s');
+
+            $uuid = Str::uuid();
+            $inv->uuid = $uuid;
+            if (request()->hasFile('attachment')) {
+                $file = request()->file('attachment');
+                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('invoices/'.$inv->organization->code, $path, 's3');
+                $inv->attachment = $path;
+            }
+            $inv->save();
+
+            activity()
+                ->performedOn($inv)
+                ->useLog('inv')
+                ->causedBy(auser()->id)
+                ->log('uploaded');
+
+            // notify approver here
+            // $recipient = User::find($request->approver);
+            // $details = [
+            //     'full_name' => $recipient->full_name,
+            //     'code' => $inv->code,
+            // ];
+            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
+            // Notification::send(auser(), new CashAdvanceSubmittedNotification($inv));
+            // Notification::send($recipient, new CashAdvanceForApprovalNotification($inv));
+        }
+        if($inv->type == 'ExVAT'){
+            return redirect()->route('portal.invoices.showEx', $cipher)->withSuccess('Invoice offline file has been uploaded.');
+        }
+        if($inv->type == 'IncVAT'){
+            return redirect()->route('portal.invoices.showInc', $cipher)->withSuccess('Invoice offline file has been uploaded.');
+        }
     }
 }

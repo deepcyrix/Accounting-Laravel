@@ -11,6 +11,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
     Route::post('/sales-orders/batch-delete', [SalesOrderController::class, 'batchDelete'])->name('sales-orders.batchDelete');
     Route::delete('/sales-orders/remove-item/{item}', [SalesOrderController::class, 'removeItem'])->name('sales-orders.removeItem');
+    Route::post('/sales-orders/{cipher}/submit', [SalesOrderController::class, 'submit'])->name('sales-orders.submit');
     Route::post('/sales-orders/{cipher}/upload', [SalesOrderController::class, 'upload'])->name('sales-orders.upload');
     Route::resource('sales-orders', SalesOrderController::class);
 
@@ -26,6 +27,8 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
     Route::get('/invoices/vat-inclusive/{codex}/edit', [InvoiceIncController::class, 'edit'])->name('invoices.editInc');
     Route::patch('/invoices/vat-exclusive/{codex}/update', [InvoiceExController::class, 'update'])->name('invoices.updateEx');
     Route::patch('/invoices/vat-inclusive/{codex}/update', [InvoiceIncController::class, 'update'])->name('invoices.updateInc');
+    Route::post('/invoices/{cipher}/submit', [InvoiceController::class, 'submit'])->name('invoices.submit');
+    Route::post('/invoices/{cipher}/upload', [InvoiceController::class, 'upload'])->name('invoices.upload');
     Route::resource('invoices', InvoiceController::class)->only(['index', 'destroy']);
     //AJAX Invoice
     Route::delete('/invoices/vat-exclusive/removeItem/{id}', [InvoiceExController::class, 'removeItem'])->name('invoices.removeItem');
@@ -34,5 +37,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
 
     // Route::get('/acknowledgement-receipts/fetch', [AckReceiptController::class, 'fetch'])->name('acknowledgement-receipts.fetch');
     Route::post('/acknowledgement-receipts/batch-delete', [AcknowledgementReceiptController::class, 'batchDelete'])->name('acknowledgement-receipts.batchDelete');
+    Route::post('/acknowledgement-receipts/{cipher}/submit', [AcknowledgementReceiptController::class, 'submit'])->name('acknowledgement-receipts.submit');
+    Route::post('/acknowledgement-receipts/{cipher}/upload', [AcknowledgementReceiptController::class, 'upload'])->name('acknowledgement-receipts.upload');
     Route::resource('acknowledgement-receipts', AcknowledgementReceiptController::class);
 });

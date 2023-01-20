@@ -256,6 +256,33 @@ class SalesOrderController extends Controller
             ->with('success', 'Selected entries have been deleted!');
     }
 
+    public function submit($cipher)
+    {
+        $so = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
+        if ($so) {
+            $so->inflow_status_id = 3;
+            $so->save();
+
+            activity()
+                ->performedOn($so)
+                ->useLog('so')
+                ->causedBy(auser()->id)
+                ->log('for printing');
+
+            // notify approver here
+            // $recipient = User::find($request->approver);
+            // $details = [
+            //     'full_name' => $recipient->full_name,
+            //     'code' => $ca->code,
+            // ];
+            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
+            // Notification::send(auser(), new CashAdvanceSubmittedNotification($ca));
+            // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
+        }
+
+        return redirect()->route('portal.sales-orders.show', vaultin($so->code))->withSuccess('Invoice Entry has been submitted for printing.');
+    }
+
     public function upload(Request $request, $cipher)
     {
         $request->validate([
