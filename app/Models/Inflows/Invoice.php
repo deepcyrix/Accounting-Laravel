@@ -4,6 +4,7 @@ namespace App\Models\Inflows;
 
 use App\Models\Customer;
 use App\Models\Project;
+use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -40,6 +41,9 @@ class Invoice extends Model
         'submitted_date',
         'approver_id',
         'approved_date',
+        'attachment',
+        'uploaded_date',
+        'uuid'
     ];
 
     protected $searchableFields = ['*'];
@@ -50,6 +54,7 @@ class Invoice extends Model
         'drafted_date' => 'datetime',
         'submitted_date' => 'datetime',
         'approved_date' => 'datetime',
+        'uploaded_date' => 'datetime',
     ];
 
     public function organization()

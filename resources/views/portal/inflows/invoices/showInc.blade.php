@@ -168,7 +168,7 @@
       </div>
     </div>
     <div class="col-3">
-      <div class="card border-0 mb-3 ms-2">
+      {{-- <div class="card border-0 mb-3 ms-2">
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
@@ -177,7 +177,22 @@
             </div>
           </div>
         </div>
-      </div>
+      </div> --}}
+      @if($invoice->status == 'draft')
+        <x-cardBorder.draft url="{{ route('portal.invoices.editInc', vaultin($invoice->code)) }}"
+          submit="{{ route('portal.invoices.submit', vaultin($invoice->code)) }}">
+        </x-cardBorder.draft>
+      @endif
+      @if($invoice->status == 'submitted')
+        <x-cardBorder.sent url="{{ route('portal.invoices.upload', vaultin($invoice->code)) }}"
+          message="Invoice">
+        </x-cardBorder.sent>
+      @endif
+      @if($invoice->status == 'approved')
+        <x-cardBorder.done url="{{ route('portal.invoices.submit', vaultin($invoice->code)) }}"
+          message="Attach File">
+        </x-cardBorder.done>
+      @endif
       <div class="card border-0 mb-3">
         <div class="card-body row m-1">
           <div class="col-12">

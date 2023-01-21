@@ -66,6 +66,9 @@
           </div>
         </div>
       </div>
+      <x-cardBorder.sent url="{{ route('portal.acknowledgement-receipts.upload', vaultin($receipt->code)) }}"
+        message="Acknowledge Receipt">
+      </x-cardBorder.sent>
       <div class="card border-0 mb-3">
         <div class="card-body row m-1">
           <div class="col-12">

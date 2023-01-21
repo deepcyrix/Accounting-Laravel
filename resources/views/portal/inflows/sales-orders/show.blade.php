@@ -232,8 +232,13 @@
           </div>
         </div>
       </div>
-      
       <div class="col-lg-3">
+        @if($so->inflowStatus->name == 'drafting')
+          <x-cardBorder.draft url="{{ route('portal.sales-orders.edit', vaultin($so->code)) }}"
+            submit="{{ route('portal.sales-orders.submit', vaultin($so->code)) }}">
+          </x-cardBorder.draft>
+        @endif
+      {{-- <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">
@@ -242,7 +247,17 @@
               </div>
             </div>
           </div>
-        </div>
+        </div> --}}
+        @if($so->inflowStatus->name == 'sent')
+          <x-cardBorder.sent url="{{ route('portal.sales-orders.upload', vaultin($so->code)) }}"
+            message="Sales Order">
+          </x-cardBorder.sent>
+        @endif
+        @if($so->inflowStatus->name == 'done')
+          <x-cardBorder.done url="{{ route('portal.sales-orders.submit', vaultin($so->code)) }}"
+            message="Attach File">
+          </x-cardBorder.done>
+        @endif
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">

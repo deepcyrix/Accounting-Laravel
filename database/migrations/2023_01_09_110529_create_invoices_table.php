@@ -52,6 +52,10 @@ return new class extends Migration
             $table->unsignedBigInteger('approver_id')->nullable();;
             $table->dateTime('approved_date')->nullable();
 
+            $table->dateTime('uploaded_date')->nullable();
+            $table->uuid('uuid')->nullable();
+            $table->string('attachment')->nullable();
+
             $table->index('code');
             $table->timestamps();
             $table->softDeletes();
