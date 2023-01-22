@@ -8,12 +8,15 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Kyslik\ColumnSortable\Sortable;
+
 
 class CashAdvance extends Model
 {
     use HasFactory;
     use Searchable;
     use SoftDeletes;
+    use Sortable;
 
     protected $fillable = [
         'organization_id',
@@ -41,6 +44,32 @@ class CashAdvance extends Model
     ];
 
     protected $searchableFields = ['*'];
+    public $sortable = [
+        'organization_id',
+        'payment_request_id',
+        'status',
+        'budget_amt',
+        'actual_amt',
+        'purpose',
+        'code',
+        'creator_id',
+        'requestor',
+        'request_date',
+        'drafted_date',
+        'submitted_date',
+        'variance',
+        'variance_value',
+        'uploaded_date',
+        'approved_date',
+        'approved_by',
+        'released_by',
+        'validated_by',
+        'liquidated_by',
+        'uuid',
+        'attachment',
+        'created_at',
+        'updated_at'
+    ];
 
     protected $table = 'cash_advances';
 

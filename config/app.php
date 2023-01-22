@@ -187,6 +187,7 @@ return [
         Camroncade\Timezone\TimezoneServiceProvider::class,
         Monarobase\CountryList\CountryListServiceProvider::class,
         App\Providers\MenuServiceProvider::class,
+        // Kyslik\ColumnSortable\ColumnSortableServiceProvider::class,
         /*
          * Application Service Providers...
          */

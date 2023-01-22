@@ -25,6 +25,7 @@ class CashAdvanceController extends Controller
 
         $search = $request->get('search', '');
         $cashAdvances = CashAdvance::organizationWide()
+            ->sortable()
             ->search($search)
             ->latest()
             ->paginate(10)

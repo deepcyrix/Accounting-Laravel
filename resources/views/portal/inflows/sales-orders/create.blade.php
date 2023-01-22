@@ -11,72 +11,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-<style type="text/css">
-  /* Chrome, Safari, Edge, Opera */
-  input::-webkit-outer-spin-button,
-  input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  /* Firefox */
-  input[type=number] {
-    -moz-appearance: textfield;
-  }
-  /*input{}*/
-  input {
-    height:40px;
-    /*padding: 0;*/
-    margin-bottom: 2px;
-    /*outline: 0;*/
-    border-width: 1px;
-    border-color: gray;
-  }
-  input:focus {
-    border-color: #1ea1f1;
-    border-width: 1px;
-  }
-  /*input {height:30px;border:0;outline:0;}
-  input:focus {outline:none!important;}*/
-  textarea {
-    width: 314px;
-    height: 100px;
-  }
-  .trlabel {
-    text-align: left;
-    font-weight: 800;
-    font-size: 16px;
-  }
-  .trstrong {
-    text-align: left;
-    font-weight: 500;
-    font-size: 15px;
-  }
-  .trline {
-    text-align: left;
-    font-weight: 500;
-    font-size: 16px;
-  }
-  .trnorm {
-    line-height: -10px;
-    font-weight: 400;
-  }
-  .trhead {
-    text-align: center;
-    font-weight: 600;
-    font-size: 16px;
-  }
-  .cb-custom{
-    width: 18px !important;
-    height: 18px !important;
-    background-size: 18px !important;
-    border-width: 4px !important;
-    border-radius: 0px !important;
-  }
-  .no-bb{
-    border-bottom-width:0px !important;;
-  }
-</style>
+@include('_partials.solarform-style')
 @endsection
 
 @section('content')
@@ -248,8 +183,8 @@
           <div class="card-body row m-1">
             <div class="col-12">
               <div class="d-grid gap-2">
-                <button id="sof-submit" class="btn btn-outline-primary"><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Save Sales Order" data-bs-placement="top">Save</span></button>
-                <button id="sof-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
+                <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Save Sales Order" data-bs-placement="top">Save</span></button>
+                <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
               </div>
             </div>
           </div>
@@ -267,34 +202,71 @@
 @endsection
 
 @section('page-scripts')
-<script>
-  // Example starter JavaScript for disabling form submissions if there are invalid fields
- (function () {
-   'use strict'
-   // Fetch all the forms we want to apply custom Bootstrap validation styles to
-   var forms = document.querySelectorAll('.needs-validation');
-   // Loop over them and prevent submission
-   Array.prototype.slice.call(forms)
-     .forEach(function (form) {
-       form.addEventListener('submit', function (event) {
-         if (!form.checkValidity()) {
-           event.preventDefault();
-           event.stopPropagation();
-         }
- 
-         form.classList.add('was-validated')
-       }, false);
-     });
- })()
- </script>
+@include('_partials.validation-js')
+@include('_partials.format-currency-js')
 <script type="text/javascript">
   $(".customerselect").select2({
     dropdownAutoWidth: true,
     width: '100%'
   });
 </script>
-<script type="text/javascript" defer>
-  $('#sof-reset').click(function(event) {
+<script type="text/javascript">
+var ItemLine = function() {
+  var self = this;
+  self.item = ko.observable();
+  self.description = ko.observable();
+  self.quantity = ko.observable(1);
+  self.unit_cost = ko.observable(1);
+  self.subtotal = ko.pureComputed(function() {
+    return self.quantity() * self.unit_cost();
+  });
+};
+ 
+var ItemTotal = function() {
+  var self = this;
+  self.soItems = ko.observable();
+  self.lines = ko.observableArray([new ItemLine()]);
+  self.grandTotal = ko.pureComputed(function() {
+      var total = 0;
+      $.each(self.lines(), function() { total += this.subtotal() });
+      var dataToSave = $.map(self.lines(), function(line) {
+        return {
+          item: line.item(),
+          description: line.description(),
+          quantity: line.quantity(),
+          unit_cost: line.unit_cost(),
+          subtotal: line.subtotal()
+        }
+      });
+      self.soItems(JSON.stringify(dataToSave));
+      return total;
+  });
+
+  self.addLine = function() { self.lines.push(new ItemLine()) };
+  self.removeLine = function(line) { self.lines.remove(line) };
+
+  self.submitForm = function() {
+    if(self.grandTotal() > 0){
+      Swal.fire({
+        title: "Are you sure to submit form?",
+        text: "Selected approver shall be notified..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes, submit!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+        }).then(function(result) {
+        if (result.value) {
+          $("#so-form")[0].submit();
+        } else if (result.dismiss === "cancel") {
+        }
+      });
+    } else {
+      toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+    }
+  }
+
+  self.resetForm = function(event){
     event.preventDefault();
     Swal.fire({
       title: "Are you sure to reset form?",
@@ -311,70 +283,7 @@
       } else if (result.dismiss === "cancel") {
       }
     });
-  });
-  $('#sof-submit').click(function() {
-    var total_amt = parseFloat($('#total_amount').val());
-    if(total_amt > 0){
-      Swal.fire({
-        title: "Are you sure to submit form?",
-        text: "Selected approver shall be notified..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, submit!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          $("#so-form")[0].submit();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
-    } else {
-      toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
-    }
-  });
-</script>
-<script type="text/javascript">
-function formatCurrency(value) {
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
-    return formatter.format(value);
-}
-var ItemLine = function() {
-    var self = this;
-    self.item = ko.observable();
-    self.description = ko.observable();
-    self.quantity = ko.observable(1);
-    self.unit_cost = ko.observable(1);
-    self.subtotal = ko.pureComputed(function() {
-        return self.quantity() * self.unit_cost();
-    });
-};
- 
-var ItemTotal = function() {
-    var self = this;
-    self.soItems = ko.observable();
-    self.lines = ko.observableArray([new ItemLine()]);
-    self.grandTotal = ko.pureComputed(function() {
-        var total = 0;
-        $.each(self.lines(), function() { total += this.subtotal() });
-        var dataToSave = $.map(self.lines(), function(line) {
-          return {
-            item: line.item(),
-            description: line.description(),
-            quantity: line.quantity(),
-            unit_cost: line.unit_cost(),
-            subtotal: line.subtotal()
-          }
-        });
-        self.soItems(JSON.stringify(dataToSave));
-        return total;
-    });
-
-    self.addLine = function() { self.lines.push(new ItemLine()) };
-    self.removeLine = function(line) { self.lines.remove(line) };
+  }
 };
  
 ko.applyBindings(new ItemTotal());

@@ -104,33 +104,9 @@
 @endsection
 
 @section('page-scripts')
-<script>
- (function () {
-   'use strict'
-   // Fetch all the forms we want to apply custom Bootstrap validation styles to
-   var forms = document.querySelectorAll('.needs-validation');
-   // Loop over them and prevent submission
-   Array.prototype.slice.call(forms)
-     .forEach(function (form) {
-       form.addEventListener('submit', function (event) {
-         if (!form.checkValidity()) {
-           event.preventDefault();
-           event.stopPropagation();
-         }
- 
-         form.classList.add('was-validated')
-       }, false);
-     });
- })()
- </script>
+@include('_partials.validation-js')
+@include('_partials.format-currency-js')
 <script type="text/javascript">
-function formatCurrency(value) {
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
-    return formatter.format(value);
-}
 var AckModel = function() {
     var self = this;
     self.amount = ko.observable();

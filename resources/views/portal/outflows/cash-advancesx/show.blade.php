@@ -459,7 +459,7 @@
           @include('_particles.outflows.ca-submitted-cta')
         @endif
 
-        @include('_particles.attach-tags')
+        {{-- @include('_particles.attach-tags') --}}
 
         @if($ca->status == 'uploaded')
           @include('_particles.outflows.ca-uploaded-cta')
@@ -485,7 +485,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{ asset('doi/js/scripts/forms/dropdown-tree.js') }}"></script>
 <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -536,63 +535,5 @@
       title: '{{ 'CA'.$organization->code .' '.$organization->name }}',
     });
   }
-</script>
-<script type="text/javascript">
-  var SampleJSONData2 = [
-      {
-        id: 1,
-        title: 'Four Wheels',
-      subs: [
-        {
-          id: 10,
-          title: 'Car'
-        }, {
-          id: 11,
-          title: 'Truck'
-        }, {
-          id: 12,
-          title: 'Transporter'
-        }, {
-          id: 13,
-          title: 'Dozer'
-        }
-      ]
-      }, {
-        id: 2,
-        title: 'Two Wheels',
-        subs: [
-          {
-            id: 20,
-            title: 'Cycle'
-          }, {
-            id: 21,
-            title: 'Motorbike'
-          }, {
-            id: 22,
-            title: 'Scooter'
-          }
-        ]
-      }, {
-        id: 2,
-        title: 'Van'
-      }, {
-        id: 3,
-        title: 'Bus'
-      }
-  ];
-  jQuery(document).ready(function($) {
-      comboTree3 = $('#justAnInputBox1').comboTree({
-        source : SampleJSONData2,
-        isMultiple: true,
-        cascadeSelect: true,
-        collapse: false
-      });
-      // comboTree3.setSource(SampleJSONData2);
-
-      comboTree3.onChange(function() {
-        let selectedIds = this.getSelectedIds();
-        console.log(selectedIds);
-      });
-  });
 </script>
 @endsection
