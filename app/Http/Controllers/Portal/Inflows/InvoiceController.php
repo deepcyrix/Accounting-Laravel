@@ -25,6 +25,7 @@ class InvoiceController extends Controller
         $search = $request->get('search', '');
         $invoices = Invoice::organizationWide()
             ->search($search)
+            ->sortable()
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -40,6 +41,7 @@ class InvoiceController extends Controller
             $request->session()->put('enddate', $enddate->endOfDay());
             $invoices = Invoice::organizationWide()
                 ->search($search)
+                ->sortable()
                 ->whereBetween('inv_date',[$startdate, $enddate])
                 ->latest()
                 ->paginate(10)
@@ -47,6 +49,10 @@ class InvoiceController extends Controller
         }
         
         $request->session()->put('invoices', $invoices);
+
+        if ($request->ajax()) {
+            return view('portal.inflows.invoices.table', compact('invoices'));
+        }
 
         return view('portal.inflows.invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers'));
     }

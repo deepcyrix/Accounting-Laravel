@@ -9,12 +9,14 @@ use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Kyslik\ColumnSortable\Sortable;
 
 class Invoice extends Model
 {
     use HasFactory;
     use Searchable;
     use SoftDeletes;
+    use Sortable;
 
     protected $fillable = [
         'organization_id',
@@ -47,6 +49,35 @@ class Invoice extends Model
     ];
 
     protected $searchableFields = ['*'];
+    protected $sortable = [
+        'organization_id',
+        'customer_id',
+        'code',
+        'inv_date',
+        'due_date',
+        'vatable',
+        'exvat',
+        'vat',
+        'vatz',
+        'vatx',
+        'wth',
+        'subtotal',
+        'total',
+        'partial_payment',
+        'ptd',
+        'balance',
+        'status',
+        'public_notes',
+        'private_notes',
+        'project_id',
+        'drafted_date',
+        'submitted_date',
+        'approver_id',
+        'approved_date',
+        'attachment',
+        'uploaded_date',
+        'uuid'
+    ];
 
     protected $casts = [
         'inv_date' => 'date',

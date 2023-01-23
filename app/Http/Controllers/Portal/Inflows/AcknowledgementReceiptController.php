@@ -25,6 +25,7 @@ class AcknowledgementReceiptController extends Controller
         $banks = Bank::all();
         $receipts = AcknowledgementReceipt::organizationWide()
             ->search($search)
+            ->sortable()
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -40,6 +41,7 @@ class AcknowledgementReceiptController extends Controller
             $request->session()->put('enddate', $enddate->endOfDay());
             $receipts = AcknowledgementReceipt::organizationWide()
                 ->search($search)
+                ->sortable()
                 ->whereBetween('received_date',[$startdate, $enddate])
                 ->latest()
                 ->paginate(10)
@@ -47,6 +49,10 @@ class AcknowledgementReceiptController extends Controller
         }
         
         $request->session()->put('receipts', $receipts);
+
+        if ($request->ajax()) {
+            return view('portal.inflows.ack-receipts.table', compact('receipts'));
+        }
 
         return view('portal.inflows.ack-receipts.index', compact('breadcrumbs', 'org', 'receipts','banks'));
     }

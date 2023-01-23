@@ -4,7 +4,8 @@
           var pageNum = window.location.hash.replace('#', '');
           var page = 'page=' + pageNum;
           
-          if(window.location.href.includes('?search=')){
+          // if(window.location.href.includes('?search=')){
+          if(window.location.href.includes('?')){
             var search = window.location.href.split('?')[1]; //search=sample#2
             search = search.split('#')[0];// search=sample
             page = search + '&page=' + pageNum; //search=sample&page=2
@@ -34,7 +35,6 @@
 
   function getData(page,pageNum){
     url = '?' + page; //ex. organizations?page=1 or ?search=sample&page=2
-
     $.ajax(
     {
       url: url,

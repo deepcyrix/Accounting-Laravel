@@ -36,10 +36,10 @@ class InvoiceFactory extends Factory
             'public_notes' => $this->faker->text,
             'private_notes' => $this->faker->text,
             'organization_id' => 1,
-            'customer_id' => \App\Models\Customer::factory(),
+            'customer_id' => $this->faker->numberBetween(1,5),
             'status' => $this->faker->randomElement(['draft', 'submitted', 'approved', 'sent', 'cancelled']),
             'type' => $this->faker->randomElement(['exVAT', 'incVAT']),
-            'project_id' => \App\Models\Project::factory(),
+            'project_id' => $this->faker->numberBetween(1,5),
         ];
     }
 }
