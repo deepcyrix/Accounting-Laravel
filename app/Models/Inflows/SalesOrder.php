@@ -6,6 +6,7 @@ use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Kyslik\ColumnSortable\Sortable;
 use App\Models\Customer;
 use App\Models\Organization;
 
@@ -14,9 +15,10 @@ class SalesOrder extends Model
     use HasFactory;
     use Searchable;
     use SoftDeletes;
+    use Sortable;
 
     protected $fillable = [
-        'client_id',
+        'organization_id',
         'code',
         'date',
         'amount',
@@ -28,6 +30,17 @@ class SalesOrder extends Model
     ];
 
     protected $searchableFields = ['*'];
+    protected $sortable = [
+        'organization_id',
+        'code',
+        'date',
+        'amount',
+        'inflow_status_id',
+        'customer_id',
+        'attachment',
+        'uploaded_date',
+        'uuid'
+    ];
 
     protected $table = 'sales_orders';
 

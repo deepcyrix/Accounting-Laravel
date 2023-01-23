@@ -4,13 +4,13 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
-          <th class="dtheader">INVID</th>
-          <th class="dtheader">Status</th>
-          <th class="dtheader">Customer</th>
-          <th class="dtheader">Amount</th>
+          <th class="dtheader">@sortablelink('code','INVID')</th>
+          <th class="dtheader">@sortablelink('status')</th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
+          <th class="dtheader">@sortablelink('total','Amount')</th>
           <th class="dtheader">Invoice Date</th>
-          <th class="dtheader">Due Date</th>
-          <th class="dtheader">Type</th>
+          <th class="dtheader">@sortablelink('due_date','Due Date')</th>
+          <th class="dtheader">@sortablelink('type')</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>

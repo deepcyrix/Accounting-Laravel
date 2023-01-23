@@ -29,6 +29,7 @@ class SalesOrderController extends Controller
         // $customers = Customer::clientWide()->get();
         $salesOrders = SalesOrder::organizationWide()
             ->search($search)
+            ->sortable()
             ->latest()
             ->paginate(10)
             ->withQueryString();
@@ -43,6 +44,7 @@ class SalesOrderController extends Controller
             $request->session()->put('enddate', $enddate->endOfDay());
             $salesOrders = SalesOrder::organizationWide()
                 ->search($search)
+                ->sortable()
                 ->whereBetween('date',[$startdate, $enddate])
                 ->latest()
                 ->paginate(10)

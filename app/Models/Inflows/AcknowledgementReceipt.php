@@ -8,12 +8,14 @@ use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Kyslik\ColumnSortable\Sortable;
 
 class AcknowledgementReceipt extends Model
 {
     use HasFactory;
     use Searchable;
     use SoftDeletes;
+    use Sortable;
 
     protected $fillable = [
         'code',
@@ -34,6 +36,23 @@ class AcknowledgementReceipt extends Model
     ];
 
     protected $searchableFields = ['*'];
+    protected $sortable = [
+        'code',
+        'organization_id',
+        'received_from',
+        'amount',
+        'bank_id',
+        'branch',
+        'reference',
+        'terms',
+        'purpose',
+        'receiver',
+        'receiver_position',
+        'received_date',
+        'attachment',
+        'uploaded_date',
+        'uuid'
+    ];
 
     protected $table = 'acknowledgement_receipts';
 
