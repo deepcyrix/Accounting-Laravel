@@ -4,9 +4,9 @@
       <thead>
         <tr>
           <th class="w-1 dtheader dtfc-fixed-left"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
-          <th class="dtheader dtfc-fixed-left">Bank Code</th>
-          <th class="dtheader dtfc-fixed-left">Trans Date</th>
-          <th class="dtheader dtfc-fixed-left">Desctription</th>
+          <th class="dtheader dtfc-fixed-left">@sortablelink('code','Bank Code')</th>
+          <th class="dtheader dtfc-fixed-left">@sortablelink('date','Trans Date')</th>
+          <th class="dtheader dtfc-fixed-left">@sortablelink('desc','Desctription')</th>
           <th class="dtheader">Withdrawal</th>
           <th class="dtheader">Deposit</th>
           <th class="dtheader">Balance</th>

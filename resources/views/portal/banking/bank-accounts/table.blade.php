@@ -4,11 +4,11 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">Bank</th>
-          <th class="dtheader">Account Number</th>
-          <th class="dtheader">Account Type</th>
-          <th class="dtheader">Label</th>
-          <th class="dtheader text-end">Beginning Balance (PHP)</th>
+          <th class="dtheader">@sortablelink('bank_id','Bank')</th>
+          <th class="dtheader">@sortablelink('account_num','Account Number')</th>
+          <th class="dtheader">@sortablelink('account_type_id','Account Type')</th>
+          <th class="dtheader">@sortablelink('label')</th>
+          <th class="dtheader text-end">@sortablelink('beginning_balance','Beginning Balance (PHP)')</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>

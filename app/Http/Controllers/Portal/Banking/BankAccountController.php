@@ -29,6 +29,7 @@ class BankAccountController extends Controller
         $search = $request->get('search', '');
         $bankAccounts = BankAccount::organizationWide()
             ->search($search)
+            ->sortable()
             ->latest()
             ->paginate(10)
             ->withQueryString();

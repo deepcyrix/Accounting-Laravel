@@ -25,6 +25,7 @@ class BankTransactionController extends Controller
 
         $search = $request->get('search', '');
         $transactions = BankTransaction::organizationWide()->search($search)
+            ->sortable()
             ->latest()
             ->paginate(10)
             ->withQueryString();

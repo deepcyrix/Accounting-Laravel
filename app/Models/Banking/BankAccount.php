@@ -8,11 +8,13 @@ use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Kyslik\ColumnSortable\Sortable;
 
 class BankAccount extends Model
 {
     use HasFactory;
     use Searchable;
+    use Sortable;
 
     protected $fillable = [
         'organization_id',
@@ -25,6 +27,15 @@ class BankAccount extends Model
     ];
 
     protected $searchableFields = ['*'];
+    protected $sortable = [
+        'organization_id',
+        'bank_id',
+        'account_num',
+        'account_type_id',
+        'currency_id',
+        'label',
+        'beginning_balance'
+    ];
 
     protected $table = 'bank_accounts';
 

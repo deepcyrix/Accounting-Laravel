@@ -6,11 +6,13 @@ use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Kyslik\ColumnSortable\Sortable;
 
 class BankTransaction extends Model
 {
     use HasFactory;
     use Searchable;
+    use Sortable;
 
     protected $fillable = [
         'organization_id',
@@ -29,6 +31,21 @@ class BankTransaction extends Model
     ];
 
     protected $searchableFields = ['*'];
+    protected $sortable = [
+        'organization_id',
+        'code',
+        'date',
+        'desc',
+        'withdrawal',
+        'deposit',
+        'vat_input',
+        'vat_output',
+        'remarks',
+        'balance',
+        'bank_account_id',
+        'source_doc',
+        'transaction_status_id',
+    ];
     protected $table = 'bank_transactions';
     protected $casts = [
         'date' => 'date',

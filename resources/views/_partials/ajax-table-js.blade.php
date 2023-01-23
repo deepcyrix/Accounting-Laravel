@@ -35,7 +35,6 @@
 
   function getData(page,pageNum){
     url = '?' + page; //ex. organizations?page=1 or ?search=sample&page=2
-    console.log(url);
     $.ajax(
     {
       url: url,
