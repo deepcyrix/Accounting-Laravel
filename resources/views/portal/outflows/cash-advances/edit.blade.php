@@ -1,12 +1,15 @@
 @extends('_layouts.portal')
 
-@section('title', 'New Cash Advance')
+@section('title', 'Edit Cash Advance')
 
 @section('vendor-styles')
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @endsection
 
 @section('page-styles')
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 @include('_partials.solarform-style')
 @endsection
@@ -16,8 +19,9 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="ca-form" class="needs-validation" novalidate action="{{ route('portal.cash-advances.store') }}" method="POST" enctype="multipart/form-data">
+        <form id="ca-form" action="{{ route('portal.cash-advances.update', $cipher) }}" method="POST" enctype="multipart/form-data">
           @csrf
+          @method('PATCH')
         <div class="card card-lg">
           <div class="card-body p-3">
             <div class="row">
@@ -25,7 +29,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="org_logo" src="{{ getAwsFile($org->logo) }}">
+                <img id="org_logo" src="{{ getAwsFile($organization->logo) }}">
               </div>
             </div>
             <div class="row mb-3">
@@ -46,7 +50,7 @@
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" size="40" placeholder="Enter requestor name.." required>
+                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ $cashAdvance->requestor ?? old('requestor') }}" size="40" placeholder="Enter requestor name.." required>
                           @error('requestor')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -57,8 +61,8 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ date('Y-m-d') }}">
-                          @error('request_date')
+                          <input type="datetime" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ $cashAdvance->request_date ?? date('Y-m-d') }}">
+                          @error('applied_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
                             </span>
@@ -68,7 +72,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Purpose:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}" size="40" placeholder="Enter purpose.." required>
+                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ $cashAdvance->purpose ?? old('purpose') }}" size="40" placeholder="Enter purpose..">
                           @error('purpose')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -89,12 +93,13 @@
                                 <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Budget Item</button>
                               </div>
                             </div>
+                            @foreach($cashAdvance->liquidations as $lq)
                             <div class="row mb-1" data-repeater-item>
                               <div class="col-md-11 col-11">
                                 <div class="row">
                                   <div class="col-4">
                                     <div class="form-floating mb-3">
-                                      <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item" autocomplete="off">
+                                      <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item" autocomplete="off" value="{{ $lq->budget_item }}">
                                       <label for="lq_budget_item">Budget Item <x-req /></label>
                                       @error('lq_budget_item')
                                           <span class="invalid-feedback" role="alert">
@@ -108,7 +113,7 @@
                                       <span class="input-icon-addon mt-3" style="width:10px;">
                                         ₱
                                         </span>
-                                      <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00" autocomplete="off">
+                                      <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" autocomplete="off" value="{{ $lq->budget_amt }}">
                                       <label for="lq_budget_amt">Budget Amount <x-req /></label>
                                       @error('lq_budget_amt')
                                           <span class="invalid-feedback" role="alert">
@@ -119,7 +124,7 @@
                                   </div>
                                   <div class="col-4">
                                     <div class="form-floating mb-3">
-                                      <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" autocomplete="off">
+                                      <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" autocomplete="off" value="{{ $lq->purpose }}">
                                       <label for="lq_purpose">Purpose <x-req /></label>
                                       @error('lq_purpose')
                                           <span class="invalid-feedback" role="alert">
@@ -136,11 +141,12 @@
                                 </button>
                               </div>
                             </div>
+                            @endforeach
                           </div>
                           <div class="mt-2">
-                            <input type="hidden" name="budget_amt" id="budget_amt" value="0.00">
+                            <input type="hidden" name="budget_amt" id="budget_amt" value="{{ $cashAdvance->budget_amt }}">
                               <strong>Total Budget Amount:</strong>
-                              <strong id="total_amt_breakdown">0.00</strong>
+                              <strong id="total_amt_breakdown"><span class="text-success me-1">{{ monefy($cashAdvance->budget_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
                             </div>
                         </td>
                       </tr>
@@ -163,19 +169,19 @@
             {{-- <div class="col-12"> --}}
               <div class="mb-2">
                 <label class="form-label">Approved By</label>
-                <input form="ca-form" type="text" class="form-control" name="approved_by" placeholder="Enter approved by..">
+                <input form="ca-form" type="text" class="form-control" name="approved_by" value="{{ $cashAdvance->approved_by }}" placeholder="Enter approved by..">
               </div>
               <div class="mb-2">
                 <label class="form-label">Released By</label>
-                <input form="ca-form" type="text" class="form-control" name="released_by" placeholder="Enter released by..">
+                <input form="ca-form" type="text" class="form-control" name="released_by" value="{{ $cashAdvance->released_by }}" placeholder="Enter released by..">
               </div>
               <div class="mb-2">
                 <label class="form-label">Validated By</label>
-                <input form="ca-form" type="text" class="form-control" name="validated_by" placeholder="Enter validated by..">
+                <input form="ca-form" type="text" class="form-control" name="validated_by" value="{{ $cashAdvance->validated_by }}" placeholder="Enter validated by..">
               </div>
               <div class="mb-3">
                 <label class="form-label">Liquidated By</label>
-                <input form="ca-form" type="text" class="form-control" name="liquidated_by" placeholder="Enter liquidated by..">
+                <input form="ca-form" type="text" class="form-control" name="liquidated_by" value="{{ $cashAdvance->liquidated_by }}" placeholder="Enter liquidated by..">
               </div>
               <div class="d-flex bd-highlight mb-2">
                 <div class="bd-highlight">
@@ -205,30 +211,11 @@
 @endsection
 
 @section('page-scripts')
-<script>
-  // Example starter JavaScript for disabling form submissions if there are invalid fields
- (function () {
-   'use strict'
-   // Fetch all the forms we want to apply custom Bootstrap validation styles to
-   var forms = document.querySelectorAll('.needs-validation');
-   // Loop over them and prevent submission
-   Array.prototype.slice.call(forms)
-     .forEach(function (form) {
-       form.addEventListener('submit', function (event) {
-         if (!form.checkValidity()) {
-           event.preventDefault();
-           event.stopPropagation();
-         }
- 
-         form.classList.add('was-validated')
-       }, false);
-     });
- })()
- </script>
-<script type="text/javascript">
+@include('_partials.validation-js')
+ <script type="text/javascript">
   if ($(".lqitem-repeater").length) {
     $(".lqitem-repeater").repeater({
-      isFirstItemUndeletable: true,
+      isFirstItemUndeletable: false,
       show: function () {
         $(this).slideDown();
       },
@@ -272,6 +259,32 @@
     totalText.html('<span class="text-success me-1">' + formatter.format(total) + '</span><i class="ti ti-checks text-success"></i>');
   });
 </script>
+<script type="text/javascript">
+  // Select2 Client with Logo
+  $(".approverselect").select2({
+    templateResult: formatResult,
+    templateSelection: formatSelect,
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
+  function formatSelect (avatar) {
+    if (!avatar.id) {
+      return avatar.text;
+    }
+
+    var clientlogo = avatar.element.dataset.logo;
+    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
+    return $avatar;
+  };
+  function formatResult (avatar) {
+    if (!avatar.id) {
+      return avatar.text;
+    }
+    var clientlogo = avatar.element.dataset.logo;
+    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
+    return $avatar;
+  };
+</script>
 <script type="text/javascript" defer>
   $('#caf-reset').click(function(event) {
     event.preventDefault();
@@ -314,6 +327,8 @@
         }).then(function(result) {
         if (result.value) {
           $('#ca_status').val('submitted');
+          var selva = $('#approver-select').val();
+          $('#approver_inp').val(selva);
           $("#ca-form")[0].submit();
         } else if (result.dismiss === "cancel") {
         }

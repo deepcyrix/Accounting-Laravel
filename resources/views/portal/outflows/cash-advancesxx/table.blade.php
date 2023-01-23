@@ -4,9 +4,9 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
-          <th class="dtheader">CAID</th>
-          <th class="dtheader">Status</th>
-          <th class="dtheader">Requested By</th>
+          <th class="dtheader">@sortablelink('code', 'CAID')</th>
+          <th class="dtheader">@sortablelink('status')</th>
+          <th class="dtheader">@sortablelink('requestor', 'Requested By')</th>
           <th class="dtheader">Purpose</th>
           <th class="dtheader">Budget Amount (PHP)</th>
           <th class="dtheader">Actual Amount (PHP)</th>

@@ -3,76 +3,12 @@
 @section('title', 'New Cash Advance')
 
 @section('vendor-styles')
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @endsection
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-<style type="text/css">
-  /* Chrome, Safari, Edge, Opera */
-  input::-webkit-outer-spin-button,
-  input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  /* Firefox */
-  input[type=number] {
-    -moz-appearance: textfield;
-  }
-  /*input{}*/
-  input {
-    height:40px;
-    /*padding: 0;*/
-    margin-bottom: 2px;
-    /*outline: 0;*/
-    border-width: 1px;
-    border-color: gray;
-  }
-  input:focus {
-    border-color: #1ea1f1;
-    border-width: 1px;
-  }
-  /*input {height:30px;border:0;outline:0;}
-  input:focus {outline:none!important;}*/
-  textarea {
-    width: 314px;
-    height: 100px;
-  }
-  .trlabel {
-    text-align: left;
-    font-weight: 800;
-    font-size: 16px;
-  }
-  .trstrong {
-    text-align: left;
-    font-weight: 500;
-    font-size: 15px;
-  }
-  .trline {
-    text-align: left;
-    font-weight: 500;
-    font-size: 16px;
-  }
-  .trnorm {
-    line-height: -10px;
-    font-weight: 400;
-  }
-  .trhead {
-    text-align: center;
-    font-weight: 600;
-    font-size: 16px;
-  }
-  .cb-custom{
-    width: 18px !important;
-    height: 18px !important;
-    background-size: 18px !important;
-    border-width: 4px !important;
-    border-radius: 0px !important;
-  }
-  .no-bb{
-    border-bottom-width:0px !important;;
-  }
-</style>
+@include('_partials.solarform-style')
 @endsection
 
 @section('content')
@@ -269,10 +205,26 @@
 @endsection
 
 @section('page-scripts')
-@include('_partials.validation-js')
-
-
-
+<script>
+  // Example starter JavaScript for disabling form submissions if there are invalid fields
+ (function () {
+   'use strict'
+   // Fetch all the forms we want to apply custom Bootstrap validation styles to
+   var forms = document.querySelectorAll('.needs-validation');
+   // Loop over them and prevent submission
+   Array.prototype.slice.call(forms)
+     .forEach(function (form) {
+       form.addEventListener('submit', function (event) {
+         if (!form.checkValidity()) {
+           event.preventDefault();
+           event.stopPropagation();
+         }
+ 
+         form.classList.add('was-validated')
+       }, false);
+     });
+ })()
+ </script>
 <script type="text/javascript">
   if ($(".lqitem-repeater").length) {
     $(".lqitem-repeater").repeater({

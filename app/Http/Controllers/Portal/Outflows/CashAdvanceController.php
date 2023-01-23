@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal\Outflows;
 use App\Models\Perspective;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CashAdvanceStoreRequest;
+use App\Http\Requests\Portal\CashAdvanceUpdateRequest;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentRequest;
@@ -138,6 +139,74 @@ class CashAdvanceController extends Controller
         }
     }
 
+    public function edit($cipher)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
+            ['name'=> 'Edit Cash Advance Entry for ' . $organization->name],
+        ];
+
+        $cashAdvance = CashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
+        if ($cashAdvance && $cashAdvance->status == 'draft' && $cashAdvance->organization_id == auser()->active_organization_id) {
+            return view('portal.outflows.cash-advances.edit', compact('breadcrumbs', 'organization', 'cashAdvance', 'cipher'));
+        } else {
+            return redirect()->back()
+                ->with('danger', 'Invalid action..');
+        }
+    }
+
+    public function update(CashAdvanceUpdateRequest $request, $cipher)
+    {
+        DB::beginTransaction();
+        try {
+            $organization = auser()->organization;
+            $ca = CashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
+            $ca->request_date = $request->request_date;
+            $ca->requestor = $request->requestor;
+            $ca->status = $request->status;
+            $ca->budget_amt = $request->budget_amt;
+            $ca->purpose = $request->purpose;
+            $ca->save();
+
+            Liquidation::where('cash_advance_id', $ca->id)->delete();
+            $count = count($request->lq_item_group);
+            for ($i = 0; $i < $count; $i++) {
+                $lq = new Liquidation();
+                $lq->organization_id = $organization->id;
+                $lq->cash_advance_id = $ca->id;
+                $lq->budget_item = $request->lq_item_group[$i]['lq_budget_item'];
+                $lq->budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
+                $lq->purpose = $request->lq_item_group[$i]['lq_purpose'];
+                $lq->save();
+            }
+
+            if ($ca->status == 'draft') {
+                $ca->drafted_date = date('Y-m-d H:i:s');
+                $ca->save();
+            } else {
+                $ca->submitted_date = date('Y-m-d H:i:s');
+                $ca->save();
+            }
+            DB::commit();
+
+            $status_msg = [
+                'draft' => 'Cash Advance entry saved as draft!',
+                'submitted' => 'Cash Advance entry submitted for approval!',
+            ];
+
+            return redirect()->route('portal.cash-advances.show', $cipher)
+                ->with('success', $status_msg[$request->status]);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.cash-advances.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
     public function submit($cipher)
     {
         $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
@@ -211,6 +280,14 @@ class CashAdvanceController extends Controller
     public function destroy($id)
     {
         $cashAdvance = CashAdvance::organizationWide()
-            ->where('id', $id)->delete();
+            ->where('id', $id)->first();
+
+        foreach($cashAdvance->liquidations() as $lq){
+            $lq->delete();
+        }
+        $cashAdvance->delete();
+
+        return redirect()->route('portal.cash-advances.index')
+                ->with('success', 'Cash Advance entry deleted!');
     }
 }

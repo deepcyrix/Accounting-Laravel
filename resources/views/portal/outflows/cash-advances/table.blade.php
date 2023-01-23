@@ -4,17 +4,17 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
-          <th class="dtheader">@sortablelink('code', 'CAID')</th>
-          <th class="dtheader">@sortablelink('status')</th>
-          <th class="dtheader">@sortablelink('requestor', 'Requested By')</th>
+          <th class="dtheader">@sortablelink('code', 'CAID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('status')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('requestor', 'Requested By')<x-sorter/></th>
           <th class="dtheader">Purpose</th>
           <th class="dtheader">Budget Amount (PHP)</th>
           <th class="dtheader">Actual Amount (PHP)</th>
           <th class="dtheader">(over)/under budget</th>
-          <th class="dtheader">PRFID</th>
-          <th class="dtheader">Request Date</th>
-          <th class="dtheader text-center">Created At</th>
-          <th class="dtheader text-center">Created By</th>
+          <th class="dtheader">@sortablelink('payment_request_id', 'PRFID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('request_date', 'Request Date')<x-sorter/></th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
+          <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')<x-sorter/></th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
@@ -75,7 +75,7 @@
             {{ $ca->request_date }}
           </td>
           <td class="text-center">{{ $ca->created_at->diffForHumans() }}</td>
-          <td class="text-center">{{ $ca->creator->full_name }}</td>
+          <td class="text-center">{{ $ca->creator_id == auser()->id? 'You': $ca->creator->full_name }}</td>
           <td class="text-center">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $ca->id }}" data-bs-toggle="offcanvas" href="#add-ca" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
@@ -88,7 +88,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('portal.cash-advances.show', $ca->code) }}">
+                <a class="dropdown-item" href=" {{ route('portal.cash-advances.show', vaultin($ca->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
