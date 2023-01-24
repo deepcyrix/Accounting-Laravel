@@ -31,8 +31,11 @@
             {{ ucfirst($org->status) }}
           </td>
           <td class="text-center">
-            @if($org->uuid)
-              <span class="avatar avatar" style="background-image: url({{ getAwsFile($org->icon_logo) }})">
+            @if($org->uuid && $org->icon_logo)
+              <span class="avatar avatar" style="background-image: url({{ 'https://www.deepofficehub.com/storage/'.$org->icon_logo }})">
+              </span>
+            @else
+              <span class="avatar avatar" style="background-image: url({{ asset('/doi/assets/branding/fw-logo-icon.png') }})">
               </span>
             @endif
           </td>

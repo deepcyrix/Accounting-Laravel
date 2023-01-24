@@ -308,14 +308,16 @@
     $.get(route('deep.organizations.edit', org_id), function (data) {
       
       if(data[0].logo && data[0].uuid){
-        var logostyle = 'background-image: url(' + route('deep.organizations.retrieve', data[0].uuid) + ')';
+        // var logostyle = 'background-image: url(' + route('deep.organizations.retrieve', data[0].uuid) + ')';
+        var logostyle = 'background-image: url(https://www.deepofficehub.com/storage/' + data[0].logo + ')';
       } else {
         var logostyle = 'background-image: url(https://primecc.test/doi/assets/branding/fw-logo-icon.png)';
       }
       offcanvas.find('#logo-span').attr('style', logostyle);
 
       if(data[0].icon_logo && data[0].icon_uuid){
-        var logostyle2 = 'background-image: url(' + route('deep.organizations.retrieveIcon', data[0].icon_uuid) + ')';
+        // var logostyle2 = 'background-image: url(' + route('deep.organizations.retrieveIcon', data[0].icon_uuid) + ')';
+        var logostyle2 = 'background-image: url(https://www.deepofficehub.com/storage/' + data[0].icon_logo + ')';
       } else {
         var logostyle2 = 'background-image: url(https://primecc.test/doi/assets/branding/fw-logo-icon.png)';
       }

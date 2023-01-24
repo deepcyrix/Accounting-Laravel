@@ -92,7 +92,14 @@
             <div class="card-body d-flex flex-column pt-0">
               <div class="row g-2 align-items-center">
                 <div class="col-auto">
-                  <span class="avatar avatar-lg" style="background-image: url({{ route('deep.platforms.retrieve', $platform->uuid) }})"></span>
+                  {{-- <span class="avatar avatar-lg" style="background-image: url({{ route('deep.platforms.retrieve', $platform->uuid) }})"></span> --}}
+                  @if($platform->uuid && $platform->logo)
+                    <span class="avatar avatar-lg" style="background-image: url({{ 'https://www.deepofficehub.com/storage/'.$platform->logo }})">
+                    </span>
+                  @else
+                    <span class="avatar avatar-lg" style="background-image: url({{ asset('/doi/assets/branding/fw-logo-icon.png') }})">
+                    </span>
+                  @endif
                 </div>
                 <div class="col">
                   {{-- <h4 class="card-title m-0">
@@ -288,7 +295,8 @@
 
     $.get(route('deep.platforms.edit', platform_id), function (data) {
       if(data.logo && data.uuid){
-        var logostyle = 'background-image: url(' + route('deep.platforms.retrieve', data.uuid) + ')';
+        // var logostyle = 'background-image: url(' + route('deep.platforms.retrieve', data.uuid) + ')';
+        var logostyle = 'background-image: url(https://www.deepofficehub.com/storage/' + data.logo + ')';
       } else {
         var logostyle = 'background-image: url(https://primecc.test/doi/assets/branding/fw-logo-icon.png)';
       }

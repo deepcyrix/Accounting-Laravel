@@ -45,7 +45,7 @@
             <div id="hide-for-print" class="show-print col-md-10 col-print-12 mb-2">
               <div class="row">
                 <div class="col-md-12 col-lg-5 col-print-4 my-2">
-                  <img class="print-logo" id="client_logo" src="{{ route('portal.logo.retrieve', $org->uuid) }}">
+                  <img class="print-logo" id="client_logo" src="https://www.deepofficehub.com/storage/{{ $org->icon_logo }}">
                 </div>
                 <div class="col col-print-4 my-2">
                     <div>TIN 010-088-875</div>
@@ -74,7 +74,7 @@
               <p class="mb-0">peakyFBlinders@gmail.com</p>
             </div>
             <div class="invoice-info px-4" style="float:right">
-              <span class="fw-bold" style="font-size: 2.2rem">INVOICE</span>
+              <span class="fw-bold" style="font-size: 2.2rem">BILLING INVOICE</span>
               <h4>Invoice# {{ $invoice->code }}</h4>
               <div class="mb-2">
                 <span class="me-1">Date Issued:</span>

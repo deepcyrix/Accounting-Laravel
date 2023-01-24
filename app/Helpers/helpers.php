@@ -11,14 +11,21 @@ function auser()
     return auth()->user();
 }
 
+function getLocalFile($url)
+{
+    $pathToFile = url('/') . '/storage/'.$url;
+    return $pathToFile;
+    // return Storage::disk('public')->get($url);
+}
+
+function deleteLocalFile($url)
+{
+    return Storage::disk('public')->delete($url);
+}
+
 function getAwsFile($url)
 {
     return Storage::disk('s3')->temporaryUrl($url, '+2 minutes');
-}
-
-function pluralize($entity)
-{
-    return strtolower(Str::studly(Str::plural($entity)));
 }
 
 function directAwsFile($url)
@@ -29,6 +36,11 @@ function directAwsFile($url)
 function deleteAwsFile($url)
 {
     return Storage::disk('s3')->delete($url);
+}
+
+function pluralize($entity)
+{
+    return strtolower(Str::studly(Str::plural($entity)));
 }
 
 function prTypeStr($val)

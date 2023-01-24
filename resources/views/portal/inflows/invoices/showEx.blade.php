@@ -76,7 +76,7 @@
               <p class="mb-0">peakyFBlinders@gmail.com</p>
             </div>
             <div class="invoice-info px-4" style="float:right">
-              <span class="fw-bold" style="font-size: 2.2rem">INVOICE</span>
+              <span class="fw-bold" style="font-size: 2.2rem">BILLING INVOICE</span>
               <h4>Invoice# {{ $invoice->code }}</h4>
               <div class="mb-2">
                 <span class="me-1">Date Issued:</span>

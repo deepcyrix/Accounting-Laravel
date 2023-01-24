@@ -179,7 +179,9 @@ class OrganizationController extends Controller
     {
         $org = Organization::whereUuid($uuid)->firstOrFail();
         if ($org->logo) {
-            return directAwsFile($org->logo);
+            // return directAwsFile($org->logo);
+            $pathToFile = 'https://www.deepofficehub.com/storage/'.$org->logo;
+            return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
 
@@ -191,7 +193,9 @@ class OrganizationController extends Controller
     {
         $org = Organization::whereUuid($uuid)->firstOrFail();
         if ($org->icon_logo) {
-            return directAwsFile($org->icon_logo);
+            // return directAwsFile($org->icon_logo);
+            $pathToFile = 'https://www.deepofficehub.com/storage/'.$org->icon_logo;
+            return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
 
