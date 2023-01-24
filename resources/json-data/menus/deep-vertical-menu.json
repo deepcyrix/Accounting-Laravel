@@ -67,6 +67,30 @@
       "permission": "list project-cash-advances"
     },
     {
+      "type": "",
+      "url": "deep/outflows/cash-vouchers",
+      "name": "Cash Vouchers",
+      "slug": "deep.cash-vouchers.index",
+      "icon": "grid-dots",
+      "permission": "list cash-vouchers"
+    },
+    {
+      "type": "",
+      "url": "deep/outflows/check-vouchers",
+      "name": "Check Vouchers",
+      "slug": "deep.check-vouchers.index",
+      "icon": "grid-dots",
+      "permission": "list check-vouchers"
+    },
+    {
+      "type": "",
+      "url": "deep/outflows/cash-advances",
+      "name": "Cash Advances",
+      "slug": "deep.cash-advances.index",
+      "icon": "grid-dots",
+      "permission": "list cash-advances"
+    },
+    {
       "type": "navheader",
       "navheader": "Data Settings",
       "permission": "view data settings area"

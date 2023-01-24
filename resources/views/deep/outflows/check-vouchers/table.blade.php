@@ -4,30 +4,27 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
-          <th class="dtheader">@sortablelink('code', 'CAID')</th>
-          <th class="dtheader">@sortablelink('status')</th>
-          <th class="dtheader">@sortablelink('requestor', 'Requested By')</th>
-          <th class="dtheader">Purpose</th>
-          <th class="dtheader">Budget Amount (PHP)</th>
-          <th class="dtheader">Actual Amount (PHP)</th>
-          <th class="dtheader">(over)/under budget</th>
+          <th class="dtheader">DVCHCK ID</th>
+          <th class="dtheader">Status</th>
+          <th class="dtheader">Payee</th>
+          <th class="dtheader text-end">Total Amt (PHP)</th>
+          <th class="dtheader">Receiver</th>
           <th class="dtheader">PRFID</th>
-          <th class="dtheader">Request Date</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($cashAdvances as $ca)
+        @forelse ($checkVouchers as $chv)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $ca->id }}">
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $chv->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.cash-advances.show', vaultin($ca->code)) }}">{{ $ca->code }}</a>
+            <a href="{{ route('deep.check-vouchers.show', vaultin($chv->code)) }}">{{ $chv->code }}</a>
           </td>
           <td>
-            @switch($ca->status)
+            @switch($chv->status)
               @case('draft')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
@@ -45,42 +42,30 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($ca->requestor) }}
-          </td>
-          <td style="max-width: 300px;">
-            {{ substr($ca->purpose, 0, 20).'...' }}
-            {{-- {{$ca->purpose}} --}}
+            {{ ucwords($chv->payee) }}
           </td>
           <td class="text-end">
-            {{ accting_format($ca->budget_amt) }}
-          </td>
-          <td class="text-end">
-            {{ accting_format($ca->actual_amt) }}
+            {{ accting_format($chv->total_amt) }}
           </td>
           <td>
-            @if($ca->variance_value < 0)
-              <span class="text-danger"><i class="ti ti-arrow-narrow-down me-1"></i>{{ $ca->variance_value }}</span>
-            @elseif($ca->variance_value > 0)
-              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>{{ $ca->variance_value }}</span>
+            {{ ucwords($chv->receiver) }}
+          </td>
+          <td>
+            @if($chv->payment_request_id)
+            <strong>
+              <a target="_blank" href="{{ route('deep.payment-requests.show', vaultin($chv->paymentRequest->code)) }}">{{ $chv->payment_request_id }}</a>
+            </strong>
             @else
-              -
+            -
             @endif
           </td>
-          <td>
-            <strong>
-              {{-- <a target="_blank" href="{{ route('portal.payment-requests.show', $ca->prid) }}">{{ $ca->prid }}</a> --}}
-            </strong>
-          </td>
-          <td>
-            {{ $ca->request_date }}
-          </td>
-          <td class="text-center">{{ $ca->created_at->diffForHumans() }}</td>
-          <td class="text-center">{{ $ca->creator->full_name }}</td>
+          <td class="text-center">{{ $chv->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $chv->creator->full_name }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $ca->id }}" data-bs-toggle="offcanvas" href="#add-ca" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" data-id="{{ $chv->id }}" data-bs-toggle="offcanvas" href="#add-ca" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.cash-advances.destroy', $ca->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.check-vouchers.destroy', $chv->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -88,7 +73,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('portal.cash-advances.show', $ca->code) }}">
+                <a class="dropdown-item" href=" {{ route('deep.check-vouchers.show', vaultin($chv->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
@@ -97,7 +82,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="13" class="text-center">
+          <td colspan="10" class="text-center">
             <div class="empty">
               <div class="mb-3">
                 <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
@@ -114,6 +99,6 @@
     </table>
     </div>
     <div class="px-3">
-      {!! $cashAdvances->render() !!}
+      {!! $checkVouchers->render() !!}
     </div>
 </div>

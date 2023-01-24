@@ -138,7 +138,7 @@ class AckReceiptController extends Controller
         $decipher = vaultout($cipher);
 
         $ack = AcknowledgementReceipt::organizationWide()
-            ->where('code',$decipher)
+            ->whereCode($decipher)
             ->update([
                 'organization_id' => $org->id,
                 'received_from' => $request->received_from,
@@ -169,8 +169,9 @@ class AckReceiptController extends Controller
         $receipt->delete();
 
         return redirect()->route('deep.ack-receipts.index')
-                ->with('success', 'Receipt entry deleted!');
+                ->withSuccess('Receipt entry deleted!');
     }
+    
     public function batchDelete(Request $request)
     {
         $request->validate([
@@ -187,7 +188,7 @@ class AckReceiptController extends Controller
         }
 
         return redirect()->route('deep.ack-receipts.index')
-            ->with('success', 'Selected entries have been deleted!');
+            ->withSuccess('Selected entries have been deleted!');
     }
     
     public function upload(Request $request, $cipher)
