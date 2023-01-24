@@ -9,20 +9,67 @@
       "permission": "view dashboard area"
     },
     {
-      "type": "",
-      "url": "deep/platforms",
-      "name": "Platforms",
-      "slug": "deep.platforms.index",
-      "icon": "apps",
-      "permission": "list platforms"
+      "type": "navheader",
+      "navheader": "Inflows",
+      "permission": "view inflows area"
     },
     {
       "type": "",
-      "url": "deep/organizations",
-      "name": "Organizations",
-      "slug": "deep.organizations.index",
-      "icon": "building-skyscraper",
-      "permission": "list organizations"
+      "url": "deep/inflows/sales-orders",
+      "name": "Sales Orders",
+      "slug": "deep.sales-orders.index",
+      "icon": "grid-dots",
+      "permission": "list sales-orders"
+    },
+    {
+      "type": "",
+      "url": "deep/inflows/invoices",
+      "name": "Invoices",
+      "slug": "deep.invoices.index",
+      "icon": "grid-dots",
+      "permission": "list invoices"
+    },
+    {
+      "type": "",
+      "url": "deep/inflows/ack-receipts",
+      "name": "Acknowledgement Receipts",
+      "slug": "deep.ack-receipts.index",
+      "icon": "grid-dots",
+      "permission": "list ack-receipts"
+    },
+    {
+      "type": "navheader",
+      "navheader": "Outflows",
+      "permission": "view outflows area"
+    },
+    {
+      "type": "",
+      "url": "deep/outflows/payment-requests",
+      "name": "Payment Requests",
+      "slug": "deep.payment-requests.index",
+      "icon": "grid-dots",
+      "permission": "list payment-requests"
+    },
+    {
+      "type": "",
+      "url": "deep/outflows/cash-advances",
+      "name": "Cash Advances",
+      "slug": "deep.cash-advances.index",
+      "icon": "grid-dots",
+      "permission": "list cash-advances"
+    },
+    {
+      "type": "",
+      "url": "deep/outflows/project-cash-advances",
+      "name": "Project Cash Advances",
+      "slug": "deep.project-cash-advances.index",
+      "icon": "grid-dots",
+      "permission": "list project-cash-advances"
+    },
+    {
+      "type": "navheader",
+      "navheader": "Data Settings",
+      "permission": "view data settings area"
     },
     {
       "type": "",
@@ -39,11 +86,6 @@
       "slug": "deep.invitations.index",
       "icon": "user-check",
       "permission": "list invitations"
-    },
-    {
-      "type": "navheader",
-      "navheader": "Data Settings",
-      "permission": "view data settings area"
     },
     {
       "type": "",

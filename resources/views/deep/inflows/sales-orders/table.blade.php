@@ -1,0 +1,92 @@
+<div class="card">
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter text-nowrap datatable">
+      <thead>
+        <tr>
+          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
+          <th class="dtheader">@sortablelink('code','SOID')</th>
+          <th class="dtheader">@sortablelink('inflow_status_id','Status')</th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
+          <th class="dtheader">@sortablelink('amount')</th>
+          <th class="dtheader">@sortablelink('date')</th>
+          <th class="dtheader text-center">Created At</th>
+          <th class="dtheader text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="entitybody">
+        @forelse ($salesOrders as $so)
+        <tr>
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $so->id }}">
+          </td>
+          <td class="text-primary">
+            <a href="{{ route('deep.sales-orders.show', vaultin($so->code)) }}">{{ $so->code }}</a>
+          </td>
+          <td>
+            @switch($so->inflowStatus->name)
+              @case('drafting')
+                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
+                @break
+              @case('done')
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Done</span>
+                @break
+              @case('sent')
+                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Sent</span>
+                @break
+              @case('cancelled')
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Cancelled</span>
+                @break
+              @default
+                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
+            @endswitch
+          </td>
+          <td>
+            {{ ucwords($so->customer->name) }}
+          </td>
+          <td style="max-width: 300px;">
+            {{ monefy($so->amount) }}
+          </td>
+          <td>
+            {{  date('Y-m-d', strtotime($so->date))  }}
+          </td>
+          <td class="text-center">{{ $so->created_at->diffForHumans() }}</td>
+          <td class="text-center">
+            <span class="text-nowrap">
+              <a class="me-1 update-record" data-id="{{ $so->id }}" href="{{route('deep.sales-orders.edit',vaultin($so->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              </a>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.sales-orders.destroy', $so->id) }}"><i class="ti ti-trash"></i>
+              </a>
+            </span>
+            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                <a class="dropdown-item" href=" {{ route('deep.sales-orders.show', $so->code) }}">
+                  <i class="ti ti-eye me-1"></i>View Details
+                </a>
+              </li>
+            </ul>
+          </td>
+        </tr>
+        @empty
+        <tr>
+          <td colspan="13" class="text-center">
+            <div class="empty">
+              <div class="mb-3">
+                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
+              </div>
+              <p class="empty-title">No results found</p>
+              <p class="empty-subtitle text-muted">
+                Try adjusting your search or filter to find what you're looking for.
+              </p>
+            </div>
+          </td>
+        </tr>
+        @endforelse
+      </tbody>
+    </table>
+    </div>
+    <div class="px-3">
+      {!! $salesOrders->render() !!}
+    </div>
+</div>

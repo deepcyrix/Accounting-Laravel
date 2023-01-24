@@ -7,6 +7,7 @@ use App\Http\Controllers\Deep\OrganizationUserController;
 use App\Http\Controllers\Deep\PerspectiveController;
 use App\Http\Controllers\Deep\PlatformController;
 use App\Http\Controllers\Deep\UserController;
+use App\Http\Controllers\Deep\CompanyController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,7 +16,11 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/access-apps', [HomeController::class, 'access'])->name('access-apps');
 
-    Route::get('/refresh-permissions-cache', [HomeController::class, 'refreshPermissions'])->name('refresh-permissions');
+    Route::get('/company', [CompanyController::class, 'index'])->name('company');
+    Route::post('/company/refresh-permissions-cache', [CompanyController::class, 'refresh'])->name('company.refresh');
+    Route::get('/company/{cipher}/activate', [CompanyController::class, 'activate'])->name('company.activate');
+    Route::get('/company/{uuid}/logo', [CompanyController::class, 'retrieve'])->name('logo.retrieve');
+    Route::get('/company/{uuid}/icon', [CompanyController::class, 'retrieveIcon'])->name('icon.retrieve');
 
     Route::resource('platforms', PlatformController::class)->except(['create'])->middleware(['auth', 'verified']);
     Route::get('/platform/{uuid}/logo', [PlatformController::class, 'retrieve'])->name('platforms.retrieve');
@@ -51,6 +56,11 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::post('process-invitation', [InvitationController::class, 'process'])->name('invitations.process');
     Route::post('/invitations-resends', [InvitationController::class, 'resendAll'])->name('invitations.resendAll');
     Route::post('/invitations-bulk-resend', [InvitationController::class, 'bulkResend'])->name('invitations.bulkResend');
+
+    //Excel Report
+    Route::get('/reports/sales-xlsx', [ExcelController::class, 'generateSalesOrders'])->name('reports.sales-xlsx');
+    Route::get('/reports/invoices-xlsx', [ExcelController::class, 'generateInvoices'])->name('reports.invoices-xlsx');
+    Route::get('/reports/receipts-xlsx', [ExcelController::class, 'generateReceipts'])->name('reports.receipts-xlsx');
 
     Route::group(['prefix'=>'settings', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'settings.'], function (){
         Route::resource('perspectives', PerspectiveController::class);

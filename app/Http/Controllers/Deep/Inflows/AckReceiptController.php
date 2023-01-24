@@ -3,9 +3,231 @@
 namespace App\Http\Controllers\Deep\Inflows;
 
 use App\Http\Controllers\Controller;
+use  App\Http\Requests\Deep\AckReceiptStoreRequest;
+use App\Models\Inflows\AcknowledgementReceipt;
+use App\Models\Bank;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Str;
 
 class AckReceiptController extends Controller
 {
-    //
+    public function index(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['name'=>'Acknowledgment Receipts for ' . $org->name],
+        ];
+
+        $search = $request->get('search', '');
+        $banks = Bank::all();
+        $receipts = AcknowledgementReceipt::organizationWide()
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $request->session()->forget('startdate');
+        $request->session()->forget('enddate');
+
+        if($request->has('daterange')){
+            $ranges = explode(' - ', $request->daterange);
+            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+            $request->session()->put('startdate', $startdate->startOfDay());
+            $request->session()->put('enddate', $enddate->endOfDay());
+            $receipts = AcknowledgementReceipt::organizationWide()
+                ->search($search)
+                ->sortable()
+                ->whereBetween('received_date',[$startdate, $enddate])
+                ->latest()
+                ->paginate(10)
+                ->withQueryString();
+        }
+        
+        $request->session()->put('receipts', $receipts);
+
+        if ($request->ajax()) {
+            return view('deep.inflows.ack-receipts.table', compact('receipts'));
+        }
+
+        return view('deep.inflows.ack-receipts.index', compact('breadcrumbs', 'org', 'receipts','banks'));
+    }
+
+    public function create()
+    {
+        //$this->authorize('create', SalesOrder::class);
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('deep.sales-orders.index'), 'name'=>'Acknowledgment Receipts'],
+            ['name'=> 'Create Sales Order Entry for ' . $org->name],
+        ];
+
+        $banks = Bank::all();
+
+        // return view('deep.inflows.sales-orders.create', compact('breadcrumbs', 'client', 'customers', 'statuses'));
+        return view('deep.inflows.ack-receipts.create', compact('breadcrumbs', 'org','banks'));
+    }
+
+    public function store(AckReceiptStoreRequest $request)
+    {
+        $org = auser()->organization;
+        $ack = AcknowledgementReceipt::create([
+            'organization_id' => $org->id,
+            'received_from' => $request->received_from,
+            'amount' => $request->amount,
+            'bank_id' => $request->bank_id,
+            'branch' => $request->branch,
+            'reference' => $request->reference,
+            'terms' => $request->terms,
+            'purpose' => $request->purpose,
+            'receiver' => $request->receiver,
+            'receiver_position' => $request->receiver_position,
+            'received_date' => $request->received_date ?? date('Y-m-d'),
+        ]);
+
+        return redirect()->route('deep.ack-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgment Receipt saved!');
+    }
+
+    public function show(Request $request, $cipher)
+    {
+        $org = auser()->organization;
+        $decipher = vaultout($cipher);
+        $receipt = AcknowledgementReceipt::where('code', $decipher)->first();
+
+        if ($receipt && $receipt->organization_id == auser()->active_organization_id) {
+            $breadcrumbs = [
+                ['link'=> '/', 'name'=>'Home'],
+                ['name'=> 'Documents'],
+                ['link'=> route('deep.ack-receipts.index'), 'name'=>'Acknowledgment Receipts'],
+                ['name'=>   'Acknowledgment Receipt Entry details'],
+            ];
+
+            return view('deep.inflows.ack-receipts.show', compact('breadcrumbs', 'org', 'receipt'));
+        } else {
+            return redirect()->route('deep.ack-receipts.index')
+                ->with('danger', 'Invalid Acknowledgment Receipt entry..');
+        }
+    }
+
+    public function edit($cipher)
+    {
+        $org = auser()->organization;
+        $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->first();
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('deep.ack-receipts.index'), 'name'=>'Acknowledgment Receipts'],
+            ['name'=> 'Edit Receipt Entry for ' . $org->name. " #". $receipt->code],
+        ];
+
+        $banks = Bank::all();
+
+        return view('deep.inflows.ack-receipts.edit', 
+        compact('breadcrumbs', 'org','receipt','banks'));
+    }
+
+    public function update(AckReceiptStoreRequest $request, $cipher)
+    {
+        $org = auser()->organization;
+        $decipher = vaultout($cipher);
+
+        $ack = AcknowledgementReceipt::organizationWide()
+            ->where('code',$decipher)
+            ->update([
+                'organization_id' => $org->id,
+                'received_from' => $request->received_from,
+                'amount' => $request->amount,
+                'bank_id' => $request->bank_id,
+                'branch' => $request->branch,
+                'reference' => $request->reference,
+                'terms' => $request->terms,
+                'purpose' => $request->purpose,
+                'receiver' => $request->receiver,
+                'receiver_position' => $request->receiver_position,
+                'received_date' => $request->received_date ?? date('Y-m-d'),
+            ]);
+        $receipt = AcknowledgementReceipt::organizationWide()
+            ->where('code',$decipher)->first();
+
+        return redirect()->route('deep.ack-receipts.show', vaultin($receipt->code))->with('success', 'Acknowledgment Receipt saved!');
+    }
+
+    public function destroy($id)
+    {
+        $receipt = AcknowledgementReceipt::organizationWide()
+            ->where('id', $id)->first();
+
+        // foreach($salesOrder->salesOrderItems() as $so){
+        //     $so->delete();
+        // }
+        $receipt->delete();
+
+        return redirect()->route('deep.ack-receipts.index')
+                ->with('success', 'Receipt entry deleted!');
+    }
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $receipts = AcknowledgementReceipt::find($bulkids);
+        foreach ($receipts as $ack) {
+            //$so->salesOrderItems()->delete();
+            $ack->delete();
+        }
+
+        return redirect()->route('deep.ack-receipts.index')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+    
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'attachment' => 'required|file'
+        ]);
+
+        $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->firstOrFail();
+        if ($receipt) {
+            $receipt->uploaded_date = date('Y-m-d H:i:s');
+
+            $uuid = Str::uuid();
+            $receipt->uuid = $uuid;
+            if (request()->hasFile('attachment')) {
+                $file = request()->file('attachment');
+                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('receipts/'.$receipt->organization->code, $path, 's3');
+                $receipt->attachment = $path;
+            }
+            $receipt->save();
+
+            activity()
+                ->performedOn($receipt)
+                ->useLog('receipt')
+                ->causedBy(auser()->id)
+                ->log('uploaded');
+
+            // notify approver here
+            // $recipient = User::find($request->approver);
+            // $details = [
+            //     'full_name' => $recipient->full_name,
+            //     'code' => $inv->code,
+            // ];
+            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
+            // Notification::send(auser(), new CashAdvanceSubmittedNotification($inv));
+            // Notification::send($recipient, new CashAdvanceForApprovalNotification($inv));
+        }
+        return redirect()->route('deep.ack-receipts.show', $cipher)->withSuccess('Receipt offline file has been uploaded.');
+        
+    }
 }

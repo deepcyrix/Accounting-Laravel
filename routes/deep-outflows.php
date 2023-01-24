@@ -8,7 +8,7 @@ use App\Http\Controllers\Deep\Outflows\PettyCashVoucherController;
 use App\Http\Controllers\Deep\Outflows\ProjectCashAdvanceController;
 use Illuminate\Support\Facades\Route;
 
-Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:clientend',
+Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:deepend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'deep.'], function () {
     Route::post('/cash-advances/batch-delete', [CashAdvanceController::class, 'batchDelete'])->name('cash-advances.batchDelete');
     Route::post('/cash-advances/{cipher}/submit', [CashAdvanceController::class, 'submit'])->name('cash-advances.submit');

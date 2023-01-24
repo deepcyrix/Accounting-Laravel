@@ -7,7 +7,7 @@ use App\Http\Controllers\Deep\Inflows\InvoiceIncController;
 use App\Http\Controllers\Deep\Inflows\SalesOrderController;
 use Illuminate\Support\Facades\Route;
 
-Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:clientend',
+Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'deep.'], function () {
     Route::post('/sales-orders/batch-delete', [SalesOrderController::class, 'batchDelete'])->name('sales-orders.batchDelete');
     Route::delete('/sales-orders/remove-item/{item}', [SalesOrderController::class, 'removeItem'])->name('sales-orders.removeItem');
