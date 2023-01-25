@@ -29,7 +29,11 @@
   .table-hover>tbody>tr:hover>*{
     --tblr-table-accent-bg: none;
   }
-  
+  @media print {    
+    #form-printable {
+      margin: 1.5rem;
+    }
+  }
 </style>
 @endsection
 

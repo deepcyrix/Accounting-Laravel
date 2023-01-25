@@ -29,7 +29,11 @@
   .table-hover>tbody>tr:hover>*{
     --tblr-table-accent-bg: none;
   }
-  
+  @media print {    
+    #form-printable {
+      margin: 1.5rem;
+    }
+  }
 </style>
 @endsection
 
@@ -45,8 +49,8 @@
           </div>
         </div>
         <!-- /statuses -->
-        <div class="card card-lg">
-          <div class="card-body scroll  p-3" id="form-printable">
+        <div class="card card-lg p-3">
+          <div class="card-body scroll p-3" id="form-printable">
             <div class="row ">
               <div class="col-lg-4 col-md-4 col-sm-12 col-4 ">
                 <div class="form-group row">
