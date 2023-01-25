@@ -539,13 +539,13 @@
   });
   function docprint(){
     $("#form-printable").print({
-      // addGlobalStyles : true,
-      // stylesheet : null,
-      // rejectWindow : true,
-      // noPrintSelector : ".no-print",
-      // iframe : true,
-      // append : null,
-      // prepend : null,
+      addGlobalStyles : true,
+      stylesheet : null,
+      rejectWindow : true,
+      noPrintSelector : ".no-print",
+      iframe : true,
+      append : null,
+      prepend : null,
       title: '{{ 'CA'.$org->code .' '.$org->name }}',
     });
   }
