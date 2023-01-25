@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Deep\ExcelController;
 use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\Deep\OrganizationController;
 use App\Http\Controllers\Deep\OrganizationRoleController;
