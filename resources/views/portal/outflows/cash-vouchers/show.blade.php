@@ -81,7 +81,7 @@
                 </div>
               </div>
               <div class="col-lg-4 col-md-4 col-sm-12 col-4 text-center my-auto">
-                <img id="client_logo" src="{{ getAwsFile($org->logo) }}" width="238px" height="48px">
+                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}" width="238px" height="48px">
                 <h1>Cash Voucher</h1>
               </div>
               <div class="col-lg-4 col-md-4 col-sm-12 col-4">

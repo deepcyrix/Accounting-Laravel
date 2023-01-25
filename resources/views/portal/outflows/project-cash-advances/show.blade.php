@@ -11,71 +11,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-<style type="text/css">
-  /* Chrome, Safari, Edge, Opera */
-  input::-webkit-outer-spin-button,
-  input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  /* Firefox */
-  input[type=number] {
-    -moz-appearance: textfield;
-  }
-  
-  input {
-    height:40px;
-    margin-bottom: 2px;
-    border-width: 1px;
-    border-color: gray;
-  }
-  input:focus {
-    border-color: #1ea1f1;
-    border-width: 1px;
-  }
-  textarea {
-    width: 314px;
-    height: 100px;
-  }
-  .trlabel {
-    text-align: left;
-    font-weight: 800;
-    font-size: 16px;
-  }
-  .trstrong {
-    text-align: left;
-    font-weight: 500;
-    font-size: 15px;
-  }
-  .trline {
-    text-align: left;
-    font-weight: 500;
-    font-size: 16px;
-  }
-  .trnorm {
-    line-height: -10px;
-    font-weight: 400;
-  }
-  .trhead {
-    text-align: center;
-    font-weight: 600;
-    font-size: 16px;
-  }
-  .cb-custom{
-    width: 18px !important;
-    height: 18px !important;
-    background-size: 18px !important;
-    border-width: 4px !important;
-    border-radius: 0px !important;
-  }
-  /*@media print {*/
-    /*.pagebreak {*/
-      /*page-break-before: always;*/
-    /*}*/
-    /* page-break-after works, as well */
-  /*}*/
-</style>
+@include('_partials.solarform-style')
 @endsection
 
 @section('content')
@@ -96,7 +32,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="client_logo" src="{{ getAwsFile($org->logo) }}">
+                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
               </div>
             </div>
             <div class="row">

@@ -60,7 +60,7 @@
               </div>
               <div class="col-4">
                 <div class="text-center">
-                  <img id="client_logo" src="{{ getAwsFile($org->logo) }}" height="30px">
+                  <img id="client_logo" src="{{ getPrimeFile($org->logo) }}" height="30px">
                 </div>
                 <h2 class="text-center text-uppercase">Check Voucher</h2>
                 <div class="form-group row">

@@ -29,7 +29,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="org_logo" src="{{ getAwsFile($organization->logo) }}">
+                <img id="org_logo" src="{{ getPrimeFile($organization->logo) }}">
               </div>
             </div>
             <div class="row mb-3">

@@ -10,37 +10,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-<style>
-  /* Chrome, Safari, Edge, Opera */
-  input::-webkit-outer-spin-button,
-  input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  /* Firefox */
-  input[type=number] {
-    -moz-appearance: textfield;
-  }
-  table td {
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  table td textarea {
-    height: 100%;
-    width: 100%;
-    border: none;
-  }
-  table td input {
-    height: 100%;
-    width: 100%;
-    border: none;
-  }
-  .table-hover>tbody>tr:hover>*{
-    --tblr-table-accent-bg: none;
-  }
-  
-</style>
+@include('_partials.voucher-style')
 @endsection
 
 @section('content')
@@ -85,7 +55,7 @@
                   </div>
                 </div>
                 <div class="col-lg-4 col-sm-12 text-center my-auto order-1 order-md-2">
-                  <img id="client_logo" src="{{ getAwsFile($org->logo) }}">
+                  <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
                   <h1>Cash Voucher</h1>
                 </div>
                 <div class="col-lg-4 col-sm-12 order-last">

@@ -11,6 +11,13 @@ function auser()
     return auth()->user();
 }
 
+function getPrimeFile($url)
+{
+    $pathToFile = 'https://www.deepofficehub.com/storage/'.$url;
+    return $pathToFile;
+    // return Storage::disk('public')->get($url);
+}
+
 function getLocalFile($url)
 {
     $pathToFile = url('/') . '/storage/'.$url;

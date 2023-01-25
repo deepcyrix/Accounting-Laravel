@@ -84,11 +84,11 @@
     },
     {
       "type": "",
-      "url": "deep/outflows/cash-advances",
-      "name": "Cash Advances",
-      "slug": "deep.cash-advances.index",
+      "url": "deep/outflows/petty-cash-vouchers",
+      "name": "Petty Cash Vouchers",
+      "slug": "deep.petty-cash-vouchers.index",
       "icon": "grid-dots",
-      "permission": "list cash-advances"
+      "permission": "list petty-cash-vouchers"
     },
     {
       "type": "navheader",

@@ -11,26 +11,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-<style>
-  table td {
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  table td textarea {
-    height: 100%;
-    width: 100%;
-    border: none;
-  }
-  table td input {
-    height: 100%;
-    width: 100%;
-    border: none;
-  }
-  .table-hover>tbody>tr:hover>*{
-    --tblr-table-accent-bg: none;
-  }
-  
-</style>
+@include('_partials.voucher-style')
 @endsection
 
 @section('content')
@@ -60,7 +41,7 @@
               </div>
               <div class="col-4">
                 <div class="text-center">
-                  <img id="client_logo" src="{{ getAwsFile($org->logo) }}" height="30px">
+                  <img id="client_logo" src="{{ getPrimeFile($org->logo) }}" height="30px">
                 </div>
                 <h2 class="text-center text-uppercase">Check Voucher</h2>
                 <div class="form-group row">
