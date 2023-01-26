@@ -9,7 +9,6 @@ use App\Http\Controllers\Deep\PerspectiveController;
 use App\Http\Controllers\Deep\PlatformController;
 use App\Http\Controllers\Deep\UserController;
 use App\Http\Controllers\Deep\CompanyController;
-use App\Http\Controllers\Deep\ExcelController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
