@@ -9,9 +9,9 @@
 		background-color:#34495e;
 	}*/
 
-	.hiddenRow {
+	/*.hiddenRow {
 	  padding: 0 !important;
-	}
+	}*/
 
 	/*tr.hide-table-padding td {
   padding: 0;
