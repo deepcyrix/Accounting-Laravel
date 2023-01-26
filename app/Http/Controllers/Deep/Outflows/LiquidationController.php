@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Deep\Outflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\LiquidationStoreRequest;
-use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use Str;
 
@@ -18,7 +17,7 @@ class LiquidationController extends Controller
     public function store(LiquidationStoreRequest $request)
     {
         $org = auser()->organization;
-        $ca = CashAdvance::clientWide()->whereCode($request->ca_code)->first();
+        $ca = Liquidation::clientWide()->whereCode($request->ca_code)->first();
         $ca->actual_amt = floatval($request->ca_actual_amt);
         if ($ca->budget_amt > $request->ca_actual_amt) {
             $ca->variance = 'under';
@@ -71,7 +70,7 @@ class LiquidationController extends Controller
             $lq->save();
         }
 
-        return redirect()->route('deep.cash-advances.show', $request->ca_code)
+        return redirect()->route('deep.liquidations.show', $request->ca_code)
             ->with('success', 'Liquidation form successfully associated.');
     }
 
@@ -87,5 +86,32 @@ class LiquidationController extends Controller
 
             return response()->download($pathToFile, null, [], null);
         }
+    }
+
+    public function destroy($id)
+    {
+        $lq = Liquidation::find($id);
+        $lq->delete();
+
+        return redirect()->route('deep.liquidations.index')
+                ->with('success', 'Liquidation entry deleted!');
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $liquidations = Liquidation::find($bulkids);
+        foreach ($liquidations as $lq) {
+            $lq->delete();
+        }
+
+        return redirect()->route('deep.liquidations.index')
+            ->with('success', 'Selected entries have been deleted!');
     }
 }

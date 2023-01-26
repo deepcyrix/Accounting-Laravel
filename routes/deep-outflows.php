@@ -3,6 +3,7 @@
 use App\Http\Controllers\Deep\Outflows\CashAdvanceController;
 use App\Http\Controllers\Deep\Outflows\CashVoucherController;
 use App\Http\Controllers\Deep\Outflows\CheckVoucherController;
+use App\Http\Controllers\Deep\Outflows\LiquidationController;
 use App\Http\Controllers\Deep\Outflows\PaymentRequestController;
 use App\Http\Controllers\Deep\Outflows\PettyCashVoucherController;
 use App\Http\Controllers\Deep\Outflows\ProjectCashAdvanceController;
@@ -14,6 +15,9 @@ Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:deepend',
     Route::post('/cash-advances/{cipher}/submit', [CashAdvanceController::class, 'submit'])->name('cash-advances.submit');
     Route::post('/cash-advances/{cipher}/upload', [CashAdvanceController::class, 'upload'])->name('cash-advances.upload');
     Route::resource('cash-advances', CashAdvanceController::class);
+
+    Route::post('/liquidations/batch-delete', [LiquidationController::class, 'batchDelete'])->name('liquidations.batchDelete');
+    Route::resource('liquidations', LiquidationController::class);
 
     Route::post('/project-cash-advances/batch-delete', [ProjectCashAdvanceController::class, 'batchDelete'])->name('project-cash-advances.batchDelete');
     Route::resource('project-cash-advances', ProjectCashAdvanceController::class);

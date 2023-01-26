@@ -34,6 +34,7 @@
               <div class="col">
               </div>
               <div class="col-6 text-center">
+                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
                 <h1 style="font-weight:800">SALES ORDER FORM</h1>
               </div>
               <div class="col">

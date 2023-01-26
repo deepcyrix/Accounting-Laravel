@@ -277,6 +277,55 @@ class CashAdvanceController extends Controller
         return redirect()->route('deep.cash-advances.show', $cipher)->withSuccess('Cash Advance offline file has been uploaded.');
     }
 
+    public function liquidize($cipher)
+    {
+        $org = auser()->organization;
+        $cashAdvance = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+
+        if ($cashAdvance && $cashAdvance->organization_id == auser()->active_organization_id) {
+            if ($cashAdvance->status != 'uploaded') {
+                return redirect()->route('deep.cash-advances.index')
+                    ->with('danger', 'Invalid cash advance access..');
+            }
+            $breadcrumbs = [
+                ['link' => '/', 'name'=>'Home'],
+                ['name' => 'Documents'],
+                ['link' => route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
+                ['link' => route('deep.cash-advances.show', $cipher), 'name' => 'Cash Advance Details'],
+                ['name' => 'Attach Liquidation Form for ' . $cashAdvance->code],
+            ];
+
+            return view('deep.outflows.cash-advances.liquidize', compact(
+                'appStatuses',
+                'breadcrumbs',
+                'org',
+                'cashAdvance'
+            ));
+        } else {
+            return redirect()->route('deep.cash-advances.index')
+                ->with('danger', 'Invalid cash advance entry..');
+        }
+    }
+
+    public function liquidate(Request $request)
+    {
+        $request->validate([
+            'code' => 'required|string',
+        ]);
+
+        $ca = CashAdvance::where('code', $request->code)->firstOrFail();
+        if ($ca){
+            $ca->status = 'liquidated';
+            $ca->save();
+
+            return redirect()->route('deep.cash-advances.show', $ca->code)
+                ->with('success', 'Cash Advance Entry has been liquidated. Form modification closed..');
+        } else {
+            return redirect()->route('deep.cash-advances.show', $ca->code)
+                ->with('danger', 'Cannot approve request..');
+        }
+    }
+
     public function destroy($id)
     {
         $cashAdvance = CashAdvance::organizationWide()
@@ -289,5 +338,24 @@ class CashAdvanceController extends Controller
 
         return redirect()->route('deep.cash-advances.index')
                 ->with('success', 'Cash Advance entry deleted!');
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $cashAdvances = CashAdvance::find($bulkids);
+        foreach ($cashAdvances as $ca) {
+            $ca->liquidations()->delete();
+            $ca->delete();
+        }
+
+        return redirect()->route('deep.cash-advances.index')
+            ->with('success', 'Selected entries have been deleted!');
     }
 }

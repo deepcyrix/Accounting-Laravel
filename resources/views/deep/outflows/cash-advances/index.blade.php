@@ -27,8 +27,10 @@
     <div class="btn-list">
       @include('_partials.search-form')
       <a href="{{ route('deep.cash-advances.create') }}" class="btn btn-primary store-record">
-        <i class="ti ti-plus icon"></i>
-        New Cash Advance
+        <i class="ti ti-plus icon"></i>New
+      </a>
+      <a href="{{ route('deep.liquidations.index') }}" class="btn btn-outline-primary">
+        <i class="ti ti-affiliate icon"></i>Liquidations
       </a>
       @include('_partials.drop-actions')
     </div>
