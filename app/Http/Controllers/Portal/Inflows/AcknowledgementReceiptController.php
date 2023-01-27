@@ -230,4 +230,86 @@ class AcknowledgementReceiptController extends Controller
         return redirect()->route('portal.acknowledgement-receipts.show', $cipher)->withSuccess('Receipt offline file has been uploaded.');
         
     }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
+            ['name'=>'Acknowledgement Receipt Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $receipts = AcknowledgementReceipt::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('portal.inflows.ack-receipts.table', compact('receipts'));
+        }
+
+        return view('portal.inflows.ack-receipts.archives', compact('breadcrumbs', 'receipts'));
+    }
+
+    public function forceDelete($id)
+    {
+        $receipt = AcknowledgementReceipt::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+
+        $receipt->forceDelete();
+
+        return redirect()->route('portal.acknowledgement-receipts.archives')
+                ->with('success', 'Acknowledgement Receipt entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $receipts = AcknowledgementReceipt::withTrashed()->find($bulkids);
+        foreach ($receipts as $re) {
+            $re->forceDelete();
+        }
+
+        return redirect()->route('portal.acknowledgement-receipts.archives')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        AcknowledgementReceipt::organizationWide()->withTrashed()->find($id)->restore();
+        
+        session()->flash('success', 'Acknowledgement Receipt entry has been restored successfully!');
+        return redirect()->route('portal.acknowledgement-receipts.archives');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $receipts = AcknowledgementReceipt::withTrashed()->find($bulkids);
+        foreach ($receipts as $re) {
+            $re->restore();
+        }
+
+        return redirect()->route('portal.acknowledgement-receipts.archives')
+            ->with('success', 'Selected entries have been restored!');
+    }
 }

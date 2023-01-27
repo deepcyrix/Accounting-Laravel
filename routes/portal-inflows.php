@@ -34,6 +34,13 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
     Route::patch('/invoices/vat-inclusive/{codex}/update', [InvoiceIncController::class, 'update'])->name('invoices.updateInc');
     Route::post('/invoices/{cipher}/submit', [InvoiceController::class, 'submit'])->name('invoices.submit');
     Route::post('/invoices/{cipher}/upload', [InvoiceController::class, 'upload'])->name('invoices.upload');
+    //Archive Invoice
+    Route::get('/invoices/archives', [InvoiceController::class, 'archives'])->name('invoices.archives');
+    Route::delete('/invoices/force-delete/{id}', [InvoiceController::class, 'forceDelete'])->name('invoices.forceDelete');
+    Route::get('/invoices/restore/{id}', [InvoiceController::class,'restore'])->name('invoices.restore');
+    Route::post('/invoices/batch-force-delete', [InvoiceController::class, 'batchForceDelete'])->name('invoices.batchForceDelete');
+    Route::post('/invoices/batch-restore', [InvoiceController::class, 'batchRestore'])->name('invoices.batchRestore');
+    
     Route::resource('invoices', InvoiceController::class)->only(['index', 'destroy']);
     //AJAX Invoice
     Route::delete('/invoices/vat-exclusive/removeItem/{id}', [InvoiceExController::class, 'removeItem'])->name('invoices.removeItem');
@@ -44,5 +51,12 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
     Route::post('/acknowledgement-receipts/batch-delete', [AcknowledgementReceiptController::class, 'batchDelete'])->name('acknowledgement-receipts.batchDelete');
     Route::post('/acknowledgement-receipts/{cipher}/submit', [AcknowledgementReceiptController::class, 'submit'])->name('acknowledgement-receipts.submit');
     Route::post('/acknowledgement-receipts/{cipher}/upload', [AcknowledgementReceiptController::class, 'upload'])->name('acknowledgement-receipts.upload');
+     //Archive Receipt
+    Route::get('/acknowledgement-receipts/archives', [AcknowledgementReceiptController::class, 'archives'])->name('acknowledgement-receipts.archives');
+    Route::delete('/acknowledgement-receipts/force-delete/{id}', [AcknowledgementReceiptController::class, 'forceDelete'])->name('acknowledgement-receipts.forceDelete');
+    Route::get('/acknowledgement-receipts/restore/{id}', [AcknowledgementReceiptController::class,'restore'])->name('acknowledgement-receipts.restore');
+    Route::post('/acknowledgement-receipts/batch-force-delete', [AcknowledgementReceiptController::class, 'batchForceDelete'])->name('acknowledgement-receipts.batchForceDelete');
+    Route::post('/acknowledgement-receipts/batch-restore', [AcknowledgementReceiptController::class, 'batchRestore'])->name('acknowledgement-receipts.batchRestore');
+    
     Route::resource('acknowledgement-receipts', AcknowledgementReceiptController::class);
 });
