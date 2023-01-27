@@ -59,9 +59,14 @@
     </div>
   </div>
   <!--End of Filter Forms -->
-  <div class="col-12 mb-3">
-    <a class="btn btn-primary" href="{{ route('portal.reports.sales-xlsx') }}">Export</a>
+  <div class="row align-items-center mb-3">
+    <div class="col-auto">
+      <a class="btn btn-primary" href="{{ route('portal.reports.sales-xlsx') }}">Export</a>
+      <a class="btn btn-outline-primary" href="{{ route('portal.sales-orders.archives') }}">Archive</a>
+    </div>
+    
   </div>
+  
   <div id="tag_container">
     @include('portal.inflows.sales-orders.table')
   </div>

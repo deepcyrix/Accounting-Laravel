@@ -131,5 +131,20 @@ class Invoice extends Model
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
             $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
+
+        //observer for model after soft deleting will also delete the child related data
+        static::deleting(function ($model) {
+            foreach ($model->invoiceItems as $entry)
+            {
+                $entry->delete();
+            }
+        });
+        //observer for model after restoring will also restore the child related data
+        static::restoring(function ($model){
+            foreach ($model->invoiceItems()->withTrashed()->get() as $entry)
+            {
+                $entry->restore();
+            }
+        });
     }
 }

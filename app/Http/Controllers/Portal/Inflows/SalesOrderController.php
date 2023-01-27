@@ -326,4 +326,91 @@ class SalesOrderController extends Controller
 
         return redirect()->route('portal.sales-orders.show', $cipher)->withSuccess('Sales Order offline file has been uploaded.');
     }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('portal.sales-orders.index'), 'name'=>'Sales Orders'],
+            ['name'=>'Sales Orders Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $salesOrders = SalesOrder::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('portal.inflows.sales-orders.table', compact('salesOrders'));
+        }
+
+        return view('portal.inflows.sales-orders.archives', compact('breadcrumbs', 'salesOrders'));
+    }
+
+    public function forceDelete($id)
+    {
+        $salesOrder = SalesOrder::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        foreach($salesOrder->salesOrderItems() as $so){
+            $so->withTrashed()->forceDelete();
+        }
+        $salesOrder->forceDelete();
+
+        return redirect()->route('portal.sales-orders.archives')
+                ->with('success', 'Sales Order entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $salesOrders = SalesOrder::withTrashed()->find($bulkids);
+        foreach ($salesOrders as $so) {
+            $so->salesOrderItems()->forceDelete();
+            $so->forceDelete();
+        }
+
+        return redirect()->route('portal.sales-orders.archives')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        SalesOrder::organizationWide()->withTrashed()->find($id)->restore();
+        
+        session()->flash('success', 'Sales Order entry has been restored successfully!');
+        return redirect()->route('portal.sales-orders.archives');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $salesOrders = SalesOrder::withTrashed()->find($bulkids);
+        foreach ($salesOrders as $so) {
+            $so->salesOrderItems()->restore();
+            $so->restore();
+        }
+
+        return redirect()->route('portal.sales-orders.archives')
+            ->with('success', 'Selected entries have been restored!');
+    }
+    
 }

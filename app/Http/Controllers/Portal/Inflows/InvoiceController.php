@@ -165,4 +165,91 @@ class InvoiceController extends Controller
             return redirect()->route('portal.invoices.showInc', $cipher)->withSuccess('Invoice offline file has been uploaded.');
         }
     }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('portal.invoices.index'), 'name'=>'Invoices'],
+            ['name'=>'Invoices Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $invoices = Invoice::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('portal.inflows.invoices.table', compact('invoices'));
+        }
+
+        return view('portal.inflows.invoices.archives', compact('breadcrumbs', 'invoices'));
+    }
+
+    public function forceDelete($id)
+    {
+        $invoice = Invoice::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        
+        foreach($invoice->downpayments() as $dw){
+            $dw->delete();
+        }
+
+        $invoice->forceDelete();
+
+        return redirect()->route('portal.invoices.archives')
+                ->with('success', 'Invoice entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $invoices = Invoice::withTrashed()->find($bulkids);
+        foreach ($invoices as $inv) {
+            $inv->downpayments()->delete();
+            $inv->forceDelete();
+        }
+
+        return redirect()->route('portal.invoices.archives')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        Invoice::organizationWide()->withTrashed()->find($id)->restore();
+        
+        session()->flash('success', 'Invoice entry has been restored successfully!');
+        return redirect()->route('portal.invoices.archives');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $invoices = Invoice::withTrashed()->find($bulkids);
+        foreach ($invoices as $inv) {
+            $inv->restore();
+        }
+
+        return redirect()->route('portal.invoices.archives')
+            ->with('success', 'Selected entries have been restored!');
+    }
 }
