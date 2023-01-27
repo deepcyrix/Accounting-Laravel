@@ -13,6 +13,11 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
     Route::delete('/sales-orders/remove-item/{item}', [SalesOrderController::class, 'removeItem'])->name('sales-orders.removeItem');
     Route::post('/sales-orders/{cipher}/submit', [SalesOrderController::class, 'submit'])->name('sales-orders.submit');
     Route::post('/sales-orders/{cipher}/upload', [SalesOrderController::class, 'upload'])->name('sales-orders.upload');
+    Route::get('/sales-orders/archives', [SalesOrderController::class, 'archives'])->name('sales-orders.archives');
+    Route::delete('/sales-orders/force-delete/{id}', [SalesOrderController::class, 'forceDelete'])->name('sales-orders.forceDelete');
+    Route::get('/sales-orders/restore/{id}', [SalesOrderController::class,'restore'])->name('sales-orders.restore');
+    Route::post('/sales-orders/batch-force-delete', [SalesOrderController::class, 'batchForceDelete'])->name('sales-orders.batchForceDelete');
+    Route::post('/sales-orders/batch-restore', [SalesOrderController::class, 'batchRestore'])->name('sales-orders.batchRestore');
     Route::resource('sales-orders', SalesOrderController::class);
 
     Route::post('/invoices/batch-delete', [InvoiceController::class, 'batchDelete'])->name('invoices.batchDelete');

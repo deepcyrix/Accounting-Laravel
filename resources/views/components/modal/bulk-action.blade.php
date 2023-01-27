@@ -24,7 +24,7 @@
                 </a></div>
                 <div class="col">
                 <button type="submit" class="btn btn-{{$color}} w-100">
-                    <span>{{$button}}</span>
+                    <span>{{$button}}</span><span class="idLength mx-1"></span> items
                 </button>
                 </div>
             </div>
@@ -44,6 +44,7 @@
         var searchIDs = $("#entitybody input:checkbox:checked").map(function(){
           return $(this).val();
         }).get();
+        modal.find('.idLength').html(searchIDs.length);
         modal.find('#{{$bulkids}}').val(searchIDs);
     });
 </script>

@@ -50,6 +50,8 @@
           </td>
           <td class="text-center">{{ $so->created_at->diffForHumans() }}</td>
           <td class="text-center">
+            @if(!$so->deleted_at)
+            <!-- Start of Index Actions -->
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $so->id }}" href="{{route('portal.sales-orders.edit',vaultin($so->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
@@ -66,6 +68,25 @@
                 </a>
               </li>
             </ul>
+            <!-- End of Index Actions -->
+            @else
+              <!--Start of Archive Actions -->
+              <span class="text-nowrap">
+                <a class="me-1 delete-record" href="javascript:void(0);"
+                  data-url="{{ route('portal.sales-orders.forceDelete', $so->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-delete"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                  <i class="ti ti-trash icon"></i>
+                </a>
+                <a class="me-1 restore-record" href="javascript:void(0);"
+                  data-url="{{ route('portal.sales-orders.restore', $so->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-restore"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                  <i class="ti ti-repeat icon"></i>
+                </a>
+              </span>
+              <!--End of Archive Actions -->
+            @endif
           </td>
         </tr>
         @empty
