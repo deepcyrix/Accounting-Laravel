@@ -13,7 +13,7 @@ function auser()
 
 function getPrimeFile($url)
 {
-    $pathToFile = 'https://www.deepofficehub.com/storage/'.$url;
+    $pathToFile = config('solarflow.primecc_url'). '/storage/'.$url;
     return $pathToFile;
     // return Storage::disk('public')->get($url);
 }

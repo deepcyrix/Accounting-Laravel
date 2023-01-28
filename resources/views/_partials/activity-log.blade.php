@@ -1,94 +1,89 @@
-<div class="col-12 col-lg-6 mb-5">
-  <div class="card h-100">
-    <div class="card-body">
-      @foreach($activities as $activity)
-      @if($loop->first)
-        <div class="row g-0">
-          <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-            <div class="w-100 d-flex sh-1"></div>
-            <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-              <div class="bg-blue sw-1 sh-1 rounded-xl position-relative"></div>
-            </div>
-            <div class="w-100 d-flex h-100 justify-content-center position-relative">
-              <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-            </div>
-          </div>
-          <div class="col mb-4">
-            <div class="h-100">
-              <div class="d-flex flex-column justify-content-start">
-                <div class="d-flex flex-column">
-                  <a href="#" class="heading stretched-link">{{ $entity }} {{ $activity->event }}</a>
-                  <div class="text-alternate">{{ date('Y-m-d h:i A', strtotime($activity->created_at)) }}</div>
-                  <div class="text-muted mt-1">
-                    {{ $activity->created_at->diffForHumans() }}
-                    <p class="text-muted mt-1">
-                      {{ $entity }} has been {{ $activity->description }} by {{ $activity->causer_id? $activity->causer->full_name:'system' }}
-                    </p>
-                  </div>
-                </div>
+@foreach($activities as $activity)
+  @if($loop->first)
+    <div class="row g-0">
+      <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+        <div class="w-100 d-flex sh-1"></div>
+        <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+          <div class="bg-blue sw-1 sh-1 rounded-xl position-relative"></div>
+        </div>
+        <div class="w-100 d-flex h-100 justify-content-center position-relative">
+          <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+        </div>
+      </div>
+      <div class="col mb-1">
+        <div class="h-100">
+          <div class="d-flex flex-column justify-content-start">
+            <div class="d-flex flex-column">
+              <a href="#" class="heading stretched-link">{{ $entity }} {{ $activity->event }}</a>
+              <div class="text-alternate">{{ date('Y-m-d h:i A', strtotime($activity->created_at)) }}</div>
+              <div class="text-muted mt-1">
+                {{ $activity->created_at->diffForHumans() }}
+                <p class="text-muted mt-1">
+                  {{ $entity }} has been {{ $activity->description }} by <strong>{{ $activity->causer_id? $activity->causer->full_name:'system' }}</strong>
+                </p>
               </div>
             </div>
           </div>
         </div>
-      @elseif($loop->last)
-        <div class="row g-0">
-          <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-            <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-              <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-            </div>
-            <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-              <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
-            </div>
-            <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
-          </div>
-          <div class="col">
-            <div class="h-100">
-              <div class="d-flex flex-column justify-content-start">
-                <div class="d-flex flex-column">
-                  <a href="#" class="heading stretched-link pt-0">{{ $entity }} {{ $activity->event }}</a>
-                  <div class="text-alternate">{{ date('Y-m-d h:i A', strtotime($activity->created_at)) }}</div>
-                  <div class="text-muted mt-1">
-                    {{ $activity->created_at->diffForHumans() }}
-                    <p class="text-muted mt-1">
-                      {{ $entity }} has been {{ $activity->description }} by {{ $activity->causer_id? $activity->causer->full_name:'system' }}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      @else
-        <div class="row g-0">
-          <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-            <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-              <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-            </div>
-            <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-              <div class="bg-red sw-1 sh-1 rounded-xl position-relative"></div>
-            </div>
-            <div class="w-100 d-flex h-100 justify-content-center position-relative">
-              <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-            </div>
-          </div>
-          <div class="col mb-4">
-            <div class="h-100">
-              <div class="d-flex flex-column justify-content-start">
-                <div class="d-flex flex-column">
-                  <a href="#" class="heading stretched-link">{{ $entity }} {{ $activity->event }}</a>
-                  <div class="text-alternate">{{ date('Y-m-d h:i A', strtotime($activity->created_at)) }}</div>
-                  <div class="text-muted mt-1">
-                    {{ $activity->created_at->diffForHumans() }}
-                    <p class="text-muted mt-1">
-                      {{ $entity }} has been {{ $activity->description }} by {{ $activity->causer_id? $activity->causer->full_name:'system' }}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      @endif
+      </div>
     </div>
-  </div>
-</div>
+  @elseif($loop->last)
+    <div class="row g-0">
+      <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+        <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+          <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+        </div>
+        <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+          <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
+        </div>
+        <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
+      </div>
+      <div class="col">
+        <div class="h-100">
+          <div class="d-flex flex-column justify-content-start">
+            <div class="d-flex flex-column">
+              <a href="#" class="heading stretched-link pt-0">{{ $entity }} {{ $activity->event }}</a>
+              <div class="text-alternate">{{ date('Y-m-d h:i A', strtotime($activity->created_at)) }}</div>
+              <div class="text-muted mt-1">
+                {{ $activity->created_at->diffForHumans() }}
+                <p class="text-muted mt-1">
+                  {{ $entity }} has been {{ $activity->description }} by {{ $activity->causer_id? $activity->causer->full_name:'system' }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  @else
+    <div class="row g-0">
+      <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
+        <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+          <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+        </div>
+        <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+          <div class="bg-red sw-1 sh-1 rounded-xl position-relative"></div>
+        </div>
+        <div class="w-100 d-flex h-100 justify-content-center position-relative">
+          <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="h-100">
+          <div class="d-flex flex-column justify-content-start">
+            <div class="d-flex flex-column">
+              <a href="#" class="heading stretched-link">{{ $entity }} {{ $activity->event }}</a>
+              <div class="text-alternate">{{ date('Y-m-d h:i A', strtotime($activity->created_at)) }}</div>
+              <div class="text-muted mt-1">
+                {{ $activity->created_at->diffForHumans() }}
+                <p class="text-muted mt-1">
+                  {{ $entity }} has been {{ $activity->description }} by {{ $activity->causer_id? $activity->causer->full_name:'system' }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  @endif
+@endforeach
