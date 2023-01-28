@@ -432,7 +432,8 @@
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
-            {{-- @include('deep.outflows._partials.ca-activity', ['ca' => $ca]) --}}
+            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
+            @endforeach
           </div>
         </div>
       </div>

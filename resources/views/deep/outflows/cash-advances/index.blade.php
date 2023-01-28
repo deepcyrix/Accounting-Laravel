@@ -29,9 +29,19 @@
       <a href="{{ route('deep.cash-advances.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>New
       </a>
-      <a href="{{ route('deep.liquidations.index') }}" class="btn btn-outline-primary">
-        <i class="ti ti-affiliate icon"></i>Liquidations
-      </a>
+      <div class="dropdown">
+        <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+          <i class="ti ti-layout-grid-add icon"></i>More
+        </button>
+        <div class="dropdown-menu dropdown-menu-end">
+          <a class="dropdown-item" href="{{ route('deep.liquidations.index') }}">
+            <i class="ti ti-list-details me-1"></i> Liquidations
+          </a>
+          <a class="dropdown-item" data-bs-target="#batch-approve" data-bs-toggle="modal">
+            <i class="ti ti-fingerprint me-1"></i> Archives
+          </a>
+        </div>
+      </div>
       @include('_partials.drop-actions')
     </div>
   </div>     

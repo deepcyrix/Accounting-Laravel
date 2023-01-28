@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Deep\Outflows;
 
+use App\Models\Activity;
 use App\Models\Perspective;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\CashAdvanceStoreRequest;
@@ -116,7 +117,6 @@ class CashAdvanceController extends Controller
     {
         $organization = auser()->organization;
         $ca = CashAdvance::organizationWide()->where('code', vaultout($cipher))->first();
-
         if ($ca && $ca->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
@@ -127,7 +127,10 @@ class CashAdvanceController extends Controller
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
 
+            $activities = Activity::where('subject_type', CashAdvance::class)->where('subject_id', $ca->id)->get();
+
             return view('deep.outflows.cash-advances.show', compact(
+                'activities',
                 'breadcrumbs',
                 'organization',
                 'ca',
