@@ -399,6 +399,11 @@
 
         @if($ca->status == 'uploaded')
           @include('_particles.outflows.ca-uploaded-cta')
+          <div class="card mb-3">
+            <div class="card-body">
+              <a href="{{ route('portal.cash-advances.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded PDF File</a>
+            </div>
+          </div>
         @endif
 
         @if($ca->payment_request_id)
@@ -412,7 +417,7 @@
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
-            {{-- @include('portal.outflows._partials.ca-activity', ['ca' => $ca]) --}}
+            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
           </div>
         </div>
       </div>

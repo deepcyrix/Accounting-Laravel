@@ -241,7 +241,7 @@ class CashAdvanceController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'ca_upload_file' => 'required|file'
+            'ca_upload_file' => 'required|file|mimes:pdf'
         ]);
 
         $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();

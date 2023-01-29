@@ -13,7 +13,6 @@ class InvoiceItem extends Model
     use Searchable;
     use SoftDeletes;
 
-    protected $connection = 'mysql';
     protected $fillable = [
         'invoice_id',
         'service_item_id',

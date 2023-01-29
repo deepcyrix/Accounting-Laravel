@@ -17,7 +17,6 @@ class AcknowledgementReceipt extends Model
     use SoftDeletes;
     use Sortable;
 
-    protected $connection = 'mysql';
     protected $fillable = [
         'code',
         'organization_id',

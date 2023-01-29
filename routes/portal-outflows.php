@@ -3,9 +3,11 @@
 use App\Http\Controllers\Portal\Outflows\CashAdvanceController;
 use App\Http\Controllers\Portal\Outflows\CashVoucherController;
 use App\Http\Controllers\Portal\Outflows\CheckVoucherController;
+use App\Http\Controllers\Portal\Outflows\LiquidationController;
 use App\Http\Controllers\Portal\Outflows\PaymentRequestController;
 use App\Http\Controllers\Portal\Outflows\PettyCashVoucherController;
 use App\Http\Controllers\Portal\Outflows\ProjectCashAdvanceController;
+use App\Http\Controllers\Portal\Outflows\ProjectLiquidationController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
@@ -13,7 +15,12 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
     Route::post('/cash-advances/batch-delete', [CashAdvanceController::class, 'batchDelete'])->name('cash-advances.batchDelete');
     Route::post('/cash-advances/{cipher}/submit', [CashAdvanceController::class, 'submit'])->name('cash-advances.submit');
     Route::post('/cash-advances/{cipher}/upload', [CashAdvanceController::class, 'upload'])->name('cash-advances.upload');
+    Route::get('/cash-advances/{uuid}/attachment', [CashAdvanceController::class, 'retrieve'])->name('cash-advances.retrieve');
+    Route::get('/cash-advances/{cipher}/attach-liquidation', [CashAdvanceController::class, 'liquidize'])->name('cash-advances.liquidize');
     Route::resource('cash-advances', CashAdvanceController::class);
+
+    Route::get('/liquidations/{uuid}/attachment', [LiquidationController::class, 'retrieve'])->name('liquidations.retrieve');
+    Route::resource('liquidations', LiquidationController::class);
 
     Route::post('/project-cash-advances/batch-delete', [ProjectCashAdvanceController::class, 'batchDelete'])->name('project-cash-advances.batchDelete');
     Route::resource('project-cash-advances', ProjectCashAdvanceController::class);

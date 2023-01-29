@@ -18,7 +18,7 @@ class LiquidationController extends Controller
     public function store(LiquidationStoreRequest $request)
     {
         $org = auser()->organization;
-        $ca = CashAdvance::clientWide()->whereCode($request->ca_code)->first();
+        $ca = CashAdvance::organizationWide()->whereCode($request->ca_code)->first();
         $ca->actual_amt = floatval($request->ca_actual_amt);
         if ($ca->budget_amt > $request->ca_actual_amt) {
             $ca->variance = 'under';
@@ -71,8 +71,14 @@ class LiquidationController extends Controller
             $lq->save();
         }
 
-        return redirect()->route('portal.cash-advances.show', $request->ca_code)
-            ->with('success', 'Liquidation form successfully associated.');
+        activity()
+            ->performedOn($ca)
+            ->useLog('ca')
+            ->causedBy(auser()->id)
+            ->log('attached liquidations');
+
+        return redirect()->route('portal.cash-advances.show', vaultin($request->ca_code))
+            ->withSuccess('Liquidation form successfully associated.');
     }
 
     public function retrieve($uuid)

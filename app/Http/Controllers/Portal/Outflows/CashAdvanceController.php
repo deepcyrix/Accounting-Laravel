@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal\Outflows;
 
+use App\Models\Activity;
 use App\Models\Perspective;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CashAdvanceStoreRequest;
@@ -12,6 +13,7 @@ use App\Models\Outflows\PaymentRequest;
 use DB;
 use Illuminate\Http\Request;
 use Str;
+use Storage;
 
 class CashAdvanceController extends Controller
 {
@@ -87,6 +89,11 @@ class CashAdvanceController extends Controller
             if ($ca->status == 'draft') {
                 $ca->drafted_date = date('Y-m-d H:i:s');
                 $ca->save();
+                activity()
+                    ->performedOn($ca)
+                    ->useLog('ca')
+                    ->causedBy(auser()->id)
+                    ->log('drafted');
             } else {
                 // $recipient = User::find($request->approver_id);
                 $ca->submitted_date = date('Y-m-d H:i:s');
@@ -126,9 +133,11 @@ class CashAdvanceController extends Controller
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
+            $activities = Activity::where('subject_type', CashAdvance::class)->where('subject_id', $ca->id)->get();
 
             return view('portal.outflows.cash-advances.show', compact(
                 'breadcrumbs',
+                'activities',
                 'organization',
                 'ca',
                 'paymentRequests'
@@ -186,9 +195,21 @@ class CashAdvanceController extends Controller
             if ($ca->status == 'draft') {
                 $ca->drafted_date = date('Y-m-d H:i:s');
                 $ca->save();
+
+                activity()
+                    ->performedOn($ca)
+                    ->useLog('ca')
+                    ->causedBy(auser()->id)
+                    ->log('drafted');
             } else {
                 $ca->submitted_date = date('Y-m-d H:i:s');
                 $ca->save();
+
+                activity()
+                    ->performedOn($ca)
+                    ->useLog('ca')
+                    ->causedBy(auser()->id)
+                    ->log('submitted');
             }
             DB::commit();
 
@@ -219,7 +240,7 @@ class CashAdvanceController extends Controller
                 ->performedOn($ca)
                 ->useLog('ca')
                 ->causedBy(auser()->id)
-                ->log('for printing');
+                ->log('submitted');
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -241,40 +262,88 @@ class CashAdvanceController extends Controller
             'ca_upload_file' => 'required|file'
         ]);
 
-        $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
-        if ($ca && $ca->creator_id == auser()->id) {
-            $ca->status = 'uploaded';
-            $ca->uploaded_date = date('Y-m-d H:i:s');
+        DB::beginTransaction();
+        try {
 
-            $uuid = Str::uuid();
-            $ca->uuid = $uuid;
-            if (request()->hasFile('ca_upload_file')) {
-                $file = request()->file('ca_upload_file');
-                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-                $path = $filename;
-                $path = $file->storeAs('cash-advances/'.$ca->organization->code, $path, 's3');
-                $ca->attachment = $path;
+            $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+            if ($ca && $ca->creator_id == auser()->id) {
+                $ca->status = 'uploaded';
+                $ca->uploaded_date = date('Y-m-d H:i:s');
+
+                $uuid = Str::uuid();
+                $ca->uuid = $uuid;
+                if (request()->hasFile('ca_upload_file')) {
+                    if ($ca->attachment && Storage::disk('attachments')->exists($ca->attachment)) {
+                        Storage::disk('attachments')->delete($ca->attachment);
+                    }
+
+                    $file = request()->file('ca_upload_file');
+                    $filename = $ca->organization->code . '/'. str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $path = $filename;
+                    // $file->storeAs('attachments', $path);
+                    $path = $file->storeAs('attachments', $path);
+                    $ca->attachment = $path;
+                }
+                $ca->save();
+                DB::commit();
+
+                activity()
+                    ->performedOn($ca)
+                    ->useLog('ca')
+                    ->causedBy(auser()->id)
+                    ->log('uploaded');
+
+                // notify approver here
+                // $recipient = User::find($request->approver);
+                // $details = [
+                //     'full_name' => $recipient->full_name,
+                //     'code' => $ca->code,
+                // ];
+                // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
+                // Notification::send(auser(), new CashAdvanceSubmittedNotification($ca));
+                // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
             }
-            $ca->save();
 
-            activity()
-                ->performedOn($ca)
-                ->useLog('ca')
-                ->causedBy(auser()->id)
-                ->log('uploaded');
+            return redirect()->route('portal.cash-advances.show', $cipher)->withSuccess('Cash Advance offline file has been uploaded.');
 
-            // notify approver here
-            // $recipient = User::find($request->approver);
-            // $details = [
-            //     'full_name' => $recipient->full_name,
-            //     'code' => $ca->code,
-            // ];
-            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-            // Notification::send(auser(), new CashAdvanceSubmittedNotification($ca));
-            // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.cash-advances.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
+    }
 
-        return redirect()->route('portal.cash-advances.show', $cipher)->withSuccess('Cash Advance offline file has been uploaded.');
+    public function liquidize($cipher)
+    {
+        $organization = auser()->organization;
+        $cashAdvance = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+
+        if ($cashAdvance && $cashAdvance->organization_id == auser()->active_organization_id) {
+            if ($cashAdvance->status != 'uploaded') {
+                return redirect()->route('portal.cash-advances.index')
+                    ->with('danger', 'Invalid cash advance access..');
+            }
+            $breadcrumbs = [
+                ['link' => '/', 'name'=>'Home'],
+                ['name' => 'Documents'],
+                ['link' => route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
+                ['link' => route('portal.cash-advances.show', $cipher), 'name' => 'Cash Advance Details'],
+                ['name' => 'Attach Liquidation Form for ' . $cashAdvance->code],
+            ];
+
+            $activities = Activity::where('subject_type', CashAdvance::class)->where('subject_id', $cashAdvance->id)->get();
+
+            return view('portal.outflows.cash-advances.liquidize', compact(
+                'breadcrumbs',
+                'activities',
+                'organization',
+                'cashAdvance'
+            ));
+        } else {
+            return redirect()->route('portal.cash-advances.index')
+                ->with('danger', 'Invalid cash advance entry..');
+        }
     }
 
     public function destroy($id)
@@ -289,5 +358,21 @@ class CashAdvanceController extends Controller
 
         return redirect()->route('portal.cash-advances.index')
                 ->with('success', 'Cash Advance entry deleted!');
+    }
+
+    public function retrieve($uuid)
+    {
+        $ca = CashAdvance::whereUuid($uuid)->firstOrFail();
+        if ($ca->attachment != null) {
+            $pathToFile = storage_path('app/'.$ca->attachment);
+            // dd($pathToFile);
+            return response()->file($pathToFile, [
+                'Content-Type' => 'application/pdf',
+            ]);
+            // return response()->download($pathToFile, null, [], null);
+        } else {
+            $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+            return response()->download($pathToFile, null, [], null);
+        }
     }
 }
