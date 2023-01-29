@@ -13,6 +13,7 @@ class SalesOrderItem extends Model
     use Searchable;
     use SoftDeletes;
 
+    protected $connection = 'mysql';
     protected $fillable = [
         'sales_order_id',
         'item',

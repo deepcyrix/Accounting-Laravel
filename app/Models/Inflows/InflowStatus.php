@@ -11,6 +11,7 @@ class InflowStatus extends Model
     use HasFactory;
     use Searchable;
 
+    protected $connection = 'mysql';
     protected $fillable = ['type', 'name'];
 
     protected $searchableFields = ['*'];

@@ -18,6 +18,7 @@ class Invoice extends Model
     use SoftDeletes;
     use Sortable;
 
+    protected $connection = 'mysql';
     protected $fillable = [
         'organization_id',
         'customer_id',

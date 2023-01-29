@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration {
     /**
@@ -12,7 +13,8 @@ return new class extends Migration {
      */
     public function up()
     {
-        if (!Schema::connection('mysql2')->hasTable('users')) {
+        $tableExist = Schema::connection('mysql2')->hasTable('users');
+        if (!$tableExist) {
             Schema::connection('mysql2')->create('users', function (Blueprint $table) {
                 $table->bigIncrements('id');
                 $table->unsignedBigInteger('active_organization_id')->nullable();
@@ -48,6 +50,6 @@ return new class extends Migration {
      */
     public function down()
     {
-        Schema::dropIfExists('users');
+        //Schema::dropIfExists('users');
     }
 };

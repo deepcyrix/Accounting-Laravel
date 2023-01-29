@@ -39,7 +39,7 @@
                     <td>
                       <div class="checkbox">
                         <input type="checkbox" id="{{ $entity }}-module" class="form-check-input module-chk">
-                        <label for="{{ $entity }}-module">{{ chunkWord($entity) }}</label>
+                        <label for="{{ $entity }}-module">{{ $entity }}</label>
                       </div>
                     </td>
                     <td>

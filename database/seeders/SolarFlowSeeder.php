@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Models\Module;
 use App\Models\Verb;
+use App\Models\Role;
+use App\Models\Permission;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -19,22 +21,28 @@ class SolarFlowSeeder extends Seeder
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $verbs = Verb::select('id')->get();
-        //inflows
-        Module::create(['name' => 'Sales Order'])->verbs()->attach($verbs);
-        Module::create(['name' => 'Invoice'])->verbs()->attach($verbs);
-        Module::create(['name' => 'Acknowledgment Receipt'])->verbs()->attach($verbs);
-        Module::create(['name' => 'Invoice'])->verbs()->attach($verbs);
-        //outflows
-        Module::create(['name' => 'Payment Request'])->verbs()->attach($verbs);
-        Module::create(['name' => 'Cash Advance'])->verbs()->attach($verbs);
-        Module::create(['name' => 'Project Cash Advance'])->verbs()->attach($verbs);
-        Module::create(['name' => 'Cash Voucher'])->verbs()->attach($verbs);
-        Module::create(['name' => 'Check Voucher'])->verbs()->attach($verbs);
-        Module::create(['name' => 'Petty Cash Voucher'])->verbs()->attach($verbs);
-        //banking
-        Module::create(['name' => 'Bank Account'])->verbs()->attach($verbs);
-        Module::create(['name' => 'Bank Transaction'])->verbs()->attach($verbs);
+        $entities = ['Sales Order', 'Invoice', 'Acknowledgment Receipt',  'Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher'
+        ];
 
-        
+        setPermissionsTeamId(1);
+        $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
+        $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
+
+        foreach($entities as $entity){
+            Module::insertOrIgnore(['name' => $entity]);
+            $mod = Module::whereName($entity)->first();
+            $module = $mod->name;
+            $mod->verbs()->attach($verbs);
+
+            $vers = Verb::all();
+            // $permissions = [];
+            foreach($vers as $vrb) {
+                $pername = $vrb->name . ' ' . pluralize($module);
+                Permission::insertOrIgnore(['guard_name' => 'web', 'name' => $pername]);
+                $perm = Permission::whereName($pername)->first();
+                // array_push($permissions, $perm);
+            }
+            // $mgr->syncPermissions($permissions);
+        }
     }
 }

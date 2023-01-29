@@ -11,6 +11,7 @@ class ServiceItem extends Model
     use HasFactory;
     use Searchable;
 
+    protected $connection = 'mysql';
     protected $fillable = ['client_id', 'name', 'amount', 'vat_type', 'description'];
 
     protected $searchableFields = ['*'];
