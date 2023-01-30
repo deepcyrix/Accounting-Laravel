@@ -23,6 +23,7 @@
         @include('_layouts.structure.styles')
         @yield('page-styles')
         @yield('content')
+        @yield('modals')
         @routes
         @include('_layouts.structure.scripts')
         @yield('page-scripts')

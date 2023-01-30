@@ -1,4 +1,4 @@
-@extends('layouts.app')
+@extends('_layouts.auth')
 
 @section('content')
 <div class="page page-center">
