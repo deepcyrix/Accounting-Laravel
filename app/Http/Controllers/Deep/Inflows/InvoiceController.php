@@ -66,6 +66,11 @@ class InvoiceController extends Controller
         //     $inv->delete();
         // }
         $invoice->delete();
+        activity()
+            ->performedOn($invoice)
+            ->useLog('inv')
+            ->causedBy(auser()->id)
+            ->log('deleted');
 
         return redirect()->route('deep.invoices.index')
                 ->with('success', 'Sales Order entry deleted!');
@@ -84,6 +89,11 @@ class InvoiceController extends Controller
         foreach ($invoices as $inv) {
             //$inv->saleinvrderItems()->delete();
             $inv->delete();
+            activity()
+                ->performedOn($inv)
+                ->useLog('inv')
+                ->causedBy(auser()->id)
+                ->log('deleted');
         }
 
         return redirect()->route('deep.invoices.index')

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CheckVoucherStoreRequest;
+use App\Models\Activity;
 use App\Models\Bank;
 use App\Models\Outflows\CheckItem;
 use App\Models\Outflows\CheckVoucher;
@@ -160,11 +161,16 @@ class CheckVoucherController extends Controller
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
 
+            $activities = Activity::where('subject_type', CheckVoucher::class)
+                ->where('subject_id', $cv->id)
+                ->get();
+
             return view('portal.outflows.check-vouchers.show', compact(
                 'breadcrumbs',
                 'org',
                 'cv',
-                'paymentRequests'
+                'paymentRequests',
+                'activities'
             ));
         } else {
             return redirect()->route('portal.check-vouchers.index')

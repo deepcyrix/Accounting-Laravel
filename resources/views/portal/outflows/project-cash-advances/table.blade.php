@@ -25,7 +25,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $pca->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.cash-advances.show', vaultin($pca->code)) }}">{{ $pca->code }}</a>
+            <a href="{{ route('portal.project-cash-advances.show', vaultin($pca->code)) }}">{{ $pca->code }}</a>
           </td>
           <td>
             @switch($pca->status)

@@ -67,6 +67,12 @@ class InvoiceController extends Controller
         // }
         $invoice->delete();
 
+        activity()
+                    ->performedOn($invoice)
+                    ->useLog('inv')
+                    ->causedBy(auser()->id)
+                    ->log('deleted');
+
         return redirect()->route('portal.invoices.index')
                 ->with('success', 'Sales Order entry deleted!');
     }
@@ -84,6 +90,11 @@ class InvoiceController extends Controller
         foreach ($invoices as $inv) {
             //$inv->saleinvrderItems()->delete();
             $inv->delete();
+            activity()
+                    ->performedOn($inv)
+                    ->useLog('inv')
+                    ->causedBy(auser()->id)
+                    ->log('deleted');
         }
 
         return redirect()->route('portal.invoices.index')
@@ -230,8 +241,14 @@ class InvoiceController extends Controller
 
     public function restore($id)
     {
-        Invoice::organizationWide()->withTrashed()->find($id)->restore();
-
+        $inv = Invoice::organizationWide()->withTrashed()->find($id);
+        $inv->restore();
+        activity()
+            ->performedOn($inv)
+            ->useLog('inv')
+            ->causedBy(auser()->id)
+            ->log('restored');
+        
         session()->flash('success', 'Invoice entry has been restored successfully!');
 
         return redirect()->route('portal.invoices.archives');
@@ -249,6 +266,11 @@ class InvoiceController extends Controller
         $invoices = Invoice::withTrashed()->find($bulkids);
         foreach ($invoices as $inv) {
             $inv->restore();
+            activity()
+                ->performedOn($inv)
+                ->useLog('inv')
+                ->causedBy(auser()->id)
+                ->log('restored');
         }
 
         return redirect()->route('portal.invoices.archives')

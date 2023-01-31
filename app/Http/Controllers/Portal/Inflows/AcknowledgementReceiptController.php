@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal\Inflows;
 
+use App\Models\Activity;
 use App\Http\Controllers\Controller;
 use  App\Http\Requests\Portal\AckReceiptStoreRequest;
 use App\Models\Bank;
@@ -91,6 +92,12 @@ class AcknowledgementReceiptController extends Controller
             'received_date' => $request->received_date ?? date('Y-m-d'),
         ]);
 
+        activity()
+            ->performedOn($ack)
+            ->useLog('receipt')
+            ->causedBy(auser()->id)
+            ->log('submitted');
+
         return redirect()->route('portal.acknowledgement-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgment Receipt saved!');
     }
 
@@ -108,7 +115,11 @@ class AcknowledgementReceiptController extends Controller
                 ['name'=>   'Acknowledgment Receipt Entry details'],
             ];
 
-            return view('portal.inflows.ack-receipts.show', compact('breadcrumbs', 'org', 'receipt'));
+            $activities = Activity::where('subject_type', AcknowledgementReceipt::class)
+                ->where('subject_id', $receipt->id)
+                ->get();
+
+            return view('portal.inflows.ack-receipts.show', compact('breadcrumbs', 'org', 'receipt','activities'));
         } else {
             return redirect()->route('portal.acknowledgement-receipts.index')
                 ->with('danger', 'Invalid Acknowledgment Receipt entry..');
@@ -157,6 +168,12 @@ class AcknowledgementReceiptController extends Controller
         $receipt = AcknowledgementReceipt::organizationWide()
             ->where('code', $decipher)->first();
 
+        activity()
+            ->performedOn($receipt)
+            ->useLog('receipt')
+            ->causedBy(auser()->id)
+            ->log('updated');
+
         return redirect()->route('portal.acknowledgement-receipts.show', vaultin($receipt->code))->with('success', 'Acknowledgment Receipt saved!');
     }
 
@@ -169,6 +186,12 @@ class AcknowledgementReceiptController extends Controller
         //     $so->delete();
         // }
         $receipt->delete();
+
+        activity()
+            ->performedOn($receipt)
+            ->useLog('receipt')
+            ->causedBy(auser()->id)
+            ->log('deleted');
 
         return redirect()->route('portal.acknowledgement-receipts.index')
                 ->with('success', 'Receipt entry deleted!');
@@ -187,6 +210,11 @@ class AcknowledgementReceiptController extends Controller
         foreach ($receipts as $ack) {
             //$so->salesOrderItems()->delete();
             $ack->delete();
+            activity()
+                ->performedOn($ack)
+                ->useLog('receipt')
+                ->causedBy(auser()->id)
+                ->log('deleted');
         }
 
         return redirect()->route('portal.acknowledgement-receipts.index')
@@ -292,8 +320,15 @@ class AcknowledgementReceiptController extends Controller
 
     public function restore($id)
     {
-        AcknowledgementReceipt::organizationWide()->withTrashed()->find($id)->restore();
+        $ack = AcknowledgementReceipt::organizationWide()->withTrashed()->find($id);
+        $ack->restore();
 
+        activity()
+            ->performedOn($ack)
+            ->useLog('receipt')
+            ->causedBy(auser()->id)
+            ->log('restored');
+        
         session()->flash('success', 'Acknowledgement Receipt entry has been restored successfully!');
 
         return redirect()->route('portal.acknowledgement-receipts.archives');
@@ -311,6 +346,11 @@ class AcknowledgementReceiptController extends Controller
         $receipts = AcknowledgementReceipt::withTrashed()->find($bulkids);
         foreach ($receipts as $re) {
             $re->restore();
+            activity()
+                ->performedOn($re)
+                ->useLog('receipt')
+                ->causedBy(auser()->id)
+                ->log('restored');
         }
 
         return redirect()->route('portal.acknowledgement-receipts.archives')

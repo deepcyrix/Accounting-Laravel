@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal\Outflows;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\ProjectAdvanceStoreRequest;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Activity;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
 use DB;
@@ -129,11 +130,16 @@ class ProjectCashAdvanceController extends Controller
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
 
+            $activities = Activity::where('subject_type', ProjectCashAdvance::class)
+                ->where('subject_id', $pca->id)
+                ->get();
+
             return view('portal.outflows.project-cash-advances.show', compact(
                 'breadcrumbs',
                 'org',
-                'pca',
-                'paymentRequests'
+                'pca', 
+                'paymentRequests',
+                'activities'
             ));
         } else {
             return redirect()->route('portal.project-cash-advances.index')

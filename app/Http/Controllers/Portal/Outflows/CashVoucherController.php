@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal\Outflows;
 
+use App\Models\Activity;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CashVoucherStoreRequest;
 use App\Models\Outflows\CashItem;
@@ -184,12 +185,17 @@ class CashVoucherController extends Controller
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
 
+            $activities = Activity::where('subject_type', CashVoucher::class)
+                ->where('subject_id', $cv->id)
+                ->get();
+
             return view('portal.outflows.cash-vouchers.show', compact(
                 'appStatuses',
                 'breadcrumbs',
                 'org',
                 'cv',
-                'paymentRequests'
+                'paymentRequests',
+                'activities'
             ));
         } else {
             return redirect()->route('portal.cash-vouchers.index')

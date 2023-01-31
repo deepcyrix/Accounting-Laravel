@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Deep\Inflows;
 
+use App\Models\Activity;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\SalesOrderStoreRequest;
 use App\Http\Requests\Deep\SalesOrderUpdateRequest;
@@ -247,7 +248,11 @@ class SalesOrderController extends Controller
                 ['name'=>   'Sales Order Entry details'],
             ];
 
-            return view('deep.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so'));
+            $activities = Activity::where('subject_type', SalesOrder::class)
+                ->where('subject_id', $so->id)
+                ->get();
+
+            return view('deep.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so','activities'));
         } else {
             return redirect()->route('deep.invoices.index')
                 ->withdanger('Invalid Sales Order entry..');
