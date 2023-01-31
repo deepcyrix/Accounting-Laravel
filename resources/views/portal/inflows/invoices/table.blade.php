@@ -4,14 +4,14 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
-          <th class="dtheader">@sortablelink('code','INVID')</th>
-          <th class="dtheader">@sortablelink('status')</th>
-          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
-          <th class="dtheader">@sortablelink('total','Amount')</th>
-          <th class="dtheader">Invoice Date</th>
-          <th class="dtheader">@sortablelink('due_date','Due Date')</th>
-          <th class="dtheader">@sortablelink('type')</th>
-          <th class="dtheader text-center">Created At</th>
+          <th class="dtheader">@sortablelink('code','INVID')<x-sorter/></th>
+          <th class="dtheader text-start">@sortablelink('status')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
+          <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')<x-sorter/></th>
+          <th class="dtheader text-center">Invoice Date</th>
+          <th class="dtheader text-center">@sortablelink('due_date','Due Date')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('type')<x-sorter/></th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
@@ -23,7 +23,7 @@
           <td class="text-primary">
             <a href="{{ $item->type == 'ExVAT' ? route('portal.invoices.showEx',vaultin($item->code)) : route('portal.invoices.showInc',vaultin($item->code))}}">{{ $item->code }}</a>
           </td>
-          <td>
+          <td class="text-start">
             @switch($item->status)
               @case('submitted')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Submitted</span>
@@ -44,13 +44,13 @@
           <td>
             {{ ucwords($item->customer->name) }}
           </td>
-          <td style="max-width: 300px;">
-            {{ monefy($item->total) }}
+          <td style="max-width: 300px;" class="text-end">
+            {{ accting_format($item->total) }}
           </td>
-          <td class="text-end">
+          <td class="text-center">
             {{ date('Y-m-d', strtotime($item->inv_date)) }}
           </td>
-          <td class="text-end">
+          <td class="text-center">
             {{ date('Y-m-d', strtotime($item->due_date)) }}
           </td>
           <td>
