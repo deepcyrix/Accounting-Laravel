@@ -23,7 +23,7 @@
             <div class="hide-print d-flex justify-content-between flex-xl-row flex-md-column flex-sm-row flex-column p-sm-3 p-0">
               <div class="col-print-4 mb-xl-0">
                 <div class="d-flex svg-illustration gap-2">
-                  <img class="print-logo" id="client_logo" src="{{ route('portal.logo.retrieve', $org->uuid) }}">
+                  <img class="print-logo" id="client_logo" src="{{ getPrimeFile($org->logo) }}">
                 </div>
               </div>
               <div class="client-info">

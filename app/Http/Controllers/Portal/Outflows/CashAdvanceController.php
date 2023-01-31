@@ -103,12 +103,12 @@ class CashAdvanceController extends Controller
                     ->performedOn($ca)
                     ->useLog('ca')
                     ->causedBy(auser()->id)
-                    ->log('submitted');
+                    ->log('saved for printing');
             }
             DB::commit();
             $status_msg = [
                 'draft' => 'Cash Advance entry saved as draft!',
-                'submitted' => 'Cash Advance entry saved and is set for approval!',
+                'submitted' => 'Cash Advance entry saved for printing!',
             ];
 
             return redirect()->route('portal.cash-advances.show', vaultin($ca->code))->with('success', $status_msg[$request->status]);
@@ -252,16 +252,6 @@ class CashAdvanceController extends Controller
                 ->useLog('ca')
                 ->causedBy(auser()->id)
                 ->log('submitted');
-
-            // notify approver here
-            // $recipient = User::find($request->approver);
-            // $details = [
-            //     'full_name' => $recipient->full_name,
-            //     'code' => $ca->code,
-            // ];
-            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-            // Notification::send(auser(), new CashAdvanceSubmittedNotification($ca));
-            // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
         }
 
         return redirect()->route('portal.cash-advances.show', vaultin($ca->code))->withSuccess('Cash Advance Entry has been submitted for printing.');
@@ -290,7 +280,6 @@ class CashAdvanceController extends Controller
                     $file = request()->file('entity_upload_file');
                     $filename = $ca->organization->code . '/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
-                    // $file->storeAs('attachments', $path);
                     $path = $file->storeAs('attachments', $path);
                     $ca->attachment = $path;
                 }
@@ -302,16 +291,6 @@ class CashAdvanceController extends Controller
                     ->useLog('ca')
                     ->causedBy(auser()->id)
                     ->log('uploaded');
-
-                // notify approver here
-                // $recipient = User::find($request->approver);
-                // $details = [
-                //     'full_name' => $recipient->full_name,
-                //     'code' => $ca->code,
-                // ];
-                // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-                // Notification::send(auser(), new CashAdvanceSubmittedNotification($ca));
-                // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
             }
 
             return redirect()->route('portal.cash-advances.show', $cipher)->withSuccess('Cash Advance offline file has been uploaded.');
@@ -392,14 +371,11 @@ class CashAdvanceController extends Controller
         $ca = CashAdvance::whereUuid($uuid)->firstOrFail();
         if ($ca->attachment != null) {
             $pathToFile = storage_path('app/' . $ca->attachment);
-            // dd($pathToFile);
             return response()->file($pathToFile, [
                 'Content-Type' => 'application/pdf',
             ]);
-        // return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
-
             return response()->download($pathToFile, null, [], null);
         }
     }

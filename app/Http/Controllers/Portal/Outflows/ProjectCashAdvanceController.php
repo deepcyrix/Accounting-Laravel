@@ -84,26 +84,19 @@ class ProjectCashAdvanceController extends Controller
             if ($ca->status == 'draft') {
                 $ca->drafted_date = date('Y-m-d H:i:s');
                 $ca->save();
+                activity()
+                    ->performedOn($ca)
+                    ->useLog('pca')
+                    ->causedBy(auser()->id)
+                    ->log('drafted');
             } else {
-                // $recipient = User::find($request->approver_id);
                 $ca->submitted_date = date('Y-m-d H:i:s');
                 $ca->save();
-                // $ca->projectCashAdvanceTrail()
-                //     ->create([
-                //         'approved_date' => null,
-                //         'approver_id' => $request->approver_id,
-                //     ]);
                 activity()
                     ->performedOn($ca)
                     ->useLog('pca')
                     ->causedBy(auser()->id)
                     ->log('submitted');
-                // $details = [
-                //     'full_name' => $recipient->full_name,
-                //     'code' => $ca->code,
-                // ];
-                // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-                // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
             }
             DB::commit();
 

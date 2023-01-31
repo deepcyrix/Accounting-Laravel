@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Sales Order Details')
+@section('title', 'Job Order Details')
 
 @section('vendor-styles')
 @endsection
@@ -94,7 +94,7 @@
               <div class="col-md-10 col-print-12 mb-2">
                 <div class="row">
                   <div class="col-md-12 col-lg-5 col-print-4 my-2">
-                    <img class="print-logo" id="client_logo" src="{{ route('portal.logo.retrieve', $org->uuid) }}">
+                    <img class="print-logo" id="client_logo" src="{{ getPrimeFile($org->logo) }}">
                   </div>
                   <div class="col col-print-4 my-2">
                       <div>TIN 010-088-875</div>
@@ -120,7 +120,7 @@
                   <p class="mb-1">{{ $so->customer->name }}</p>
                 </div>
                 <div class="invoice-info px-4" style="float:right">
-                  <span class="fw-bold" style="font-size: 2rem">SALES ORDER FORM</span>
+                  <span class="fw-bold" style="font-size: 2rem">JOB ORDER FORM</span>
                   
                   <div class="mb-2">
                     <span class="me-1">Date:</span>
@@ -173,7 +173,7 @@
                 <div class="col-3">
                 </div>
                 <div class="col-6 text-center">
-                  <h2 style="fw-bold">SALES ORDER ITEMS</h2>
+                  <h2 style="fw-bold">JOB ORDER ITEMS</h2>
                 </div>
                 <div class="col-3">
                 </div>
@@ -243,14 +243,14 @@
           <div class="card-body row m-1">
             <div class="col-12">
               <div class="d-grid gap-2">
-                <a href="{{ route('portal.sales-orders.edit', vaultin($so->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Sales Order</span></a>
+                <a href="{{ route('portal.sales-orders.edit', vaultin($so->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Job Order</span></a>
               </div>
             </div>
           </div>
         </div> --}}
         @if($so->inflowStatus->name == 'sent')
           <x-cardBorder.sent url="{{ route('portal.sales-orders.upload', vaultin($so->code)) }}"
-            message="Sales Order">
+            message="Job Order">
           </x-cardBorder.sent>
         @endif
         @if($so->inflowStatus->name == 'done')

@@ -34,6 +34,11 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
     Route::resource('outflows/reimbursements', ReimbursementController::class)->only(['store', 'update']);
 
     Route::post('/project-cash-advances/batch-delete', [ProjectCashAdvanceController::class, 'batchDelete'])->name('project-cash-advances.batchDelete');
+    Route::get('project-cash-advances/archives', [ProjectCashAdvanceController::class, 'archives'])->name('cash-advances.archives');
+    Route::delete('/project-cash-advances/force-delete/{id}', [ProjectCashAdvanceController::class, 'forceDelete'])->name('cash-advances.forceDelete');
+    Route::get('/project-cash-advances/restore/{id}', [ProjectCashAdvanceController::class, 'restore'])->name('cash-advances.restore');
+    Route::post('/project-cash-advances/batch-force-delete', [ProjectCashAdvanceController::class, 'batchForceDelete'])->name('cash-advances.batchForceDelete');
+    Route::post('/project-cash-advances/batch-restore', [ProjectCashAdvanceController::class, 'batchRestore'])->name('cash-advances.batchRestore');
     Route::resource('project-cash-advances', ProjectCashAdvanceController::class);
 
     Route::post('/payment-requests/batch-delete', [PaymentRequestController::class, 'batchDelete'])->name('payment-requests.batchDelete');
