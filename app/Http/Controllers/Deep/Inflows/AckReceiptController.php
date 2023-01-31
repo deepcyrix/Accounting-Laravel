@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Deep\Inflows;
 
+use App\Models\Activity;
 use App\Http\Controllers\Controller;
 use  App\Http\Requests\Deep\AckReceiptStoreRequest;
 use App\Models\Bank;
@@ -91,6 +92,12 @@ class AckReceiptController extends Controller
             'received_date' => $request->received_date ?? date('Y-m-d'),
         ]);
 
+        activity()
+                ->performedOn($ack)
+                ->useLog('receipt')
+                ->causedBy(auser()->id)
+                ->log('created');
+
         return redirect()->route('deep.ack-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgment Receipt saved!');
     }
 
@@ -108,7 +115,11 @@ class AckReceiptController extends Controller
                 ['name'=>   'Acknowledgment Receipt Entry details'],
             ];
 
-            return view('deep.inflows.ack-receipts.show', compact('breadcrumbs', 'org', 'receipt'));
+            $activities = Activity::where('subject_type', AcknowledgementReceipt::class)
+                ->where('subject_id', $receipt->id)
+                ->get();
+
+            return view('deep.inflows.ack-receipts.show', compact('breadcrumbs', 'org', 'receipt','activities'));
         } else {
             return redirect()->route('deep.ack-receipts.index')
                 ->with('danger', 'Invalid Acknowledgment Receipt entry..');
@@ -157,6 +168,12 @@ class AckReceiptController extends Controller
         $receipt = AcknowledgementReceipt::organizationWide()
             ->where('code', $decipher)->first();
 
+        activity()
+            ->performedOn($receipt)
+            ->useLog('receipt')
+            ->causedBy(auser()->id)
+            ->log('created');
+
         return redirect()->route('deep.ack-receipts.show', vaultin($receipt->code))->with('success', 'Acknowledgment Receipt saved!');
     }
 
@@ -169,6 +186,11 @@ class AckReceiptController extends Controller
         //     $so->delete();
         // }
         $receipt->delete();
+        activity()
+            ->performedOn($receipt)
+            ->useLog('receipt')
+            ->causedBy(auser()->id)
+            ->log('deleted');
 
         return redirect()->route('deep.ack-receipts.index')
                 ->withSuccess('Receipt entry deleted!');
@@ -187,6 +209,11 @@ class AckReceiptController extends Controller
         foreach ($receipts as $ack) {
             //$so->salesOrderItems()->delete();
             $ack->delete();
+            activity()
+                ->performedOn($ack)
+                ->useLog('receipt')
+                ->causedBy(auser()->id)
+                ->log('deleted');
         }
 
         return redirect()->route('deep.ack-receipts.index')

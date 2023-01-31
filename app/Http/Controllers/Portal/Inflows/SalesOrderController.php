@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal\Inflows;
 
+use App\Models\Activity;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\SalesOrderStoreRequest;
 use App\Http\Requests\Portal\SalesOrderUpdateRequest;
@@ -117,6 +118,12 @@ class SalesOrderController extends Controller
             }
             DB::commit();
 
+            activity()
+                    ->performedOn($so)
+                    ->useLog('so')
+                    ->causedBy(auser()->id)
+                    ->log('submitted');
+
             // return redirect()->route('portal.sales-orders.show', vaultin($so->code))
             //     ->with('success', 'Sales Order entry saved!');
             return redirect()->route('portal.sales-orders.show', vaultin($so->code))
@@ -138,6 +145,12 @@ class SalesOrderController extends Controller
             $so->delete();
         }
         $salesOrder->delete();
+
+        activity()
+            ->performedOn($salesOrder)
+            ->useLog('so')
+            ->causedBy(auser()->id)
+            ->log('deleted');
 
         return redirect()->route('portal.sales-orders.index')
                 ->with('success', 'Sales Order entry deleted!');
@@ -200,6 +213,12 @@ class SalesOrderController extends Controller
             }
             DB::commit();
 
+            activity()
+                    ->performedOn($so)
+                    ->useLog('so')
+                    ->causedBy(auser()->id)
+                    ->log('updated');
+
             return redirect()->route('portal.sales-orders.show', vaultin($so->code))
                 ->with('success', 'Sales Order entry saved!');
         } catch (\Exception $e) {
@@ -232,7 +251,11 @@ class SalesOrderController extends Controller
                 ['name'=>   'Sales Order Entry details'],
             ];
 
-            return view('portal.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so'));
+            $activities = Activity::where('subject_type', SalesOrder::class)
+                ->where('subject_id', $so->id)
+                ->get();
+
+            return view('portal.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so','activities'));
         } else {
             return redirect()->route('portal.invoices.index')
                 ->with('danger', 'Invalid Sales Order entry..');
@@ -252,6 +275,12 @@ class SalesOrderController extends Controller
         foreach ($salesOrders as $so) {
             $so->salesOrderItems()->delete();
             $so->delete();
+
+            activity()
+                ->performedOn($so)
+                ->useLog('so')
+                ->causedBy(auser()->id)
+                ->log('deleted');
         }
 
         return redirect()->route('portal.sales-orders.index')
@@ -269,7 +298,7 @@ class SalesOrderController extends Controller
                 ->performedOn($so)
                 ->useLog('so')
                 ->causedBy(auser()->id)
-                ->log('for printing');
+                ->log('submitted for printing');
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -388,7 +417,14 @@ class SalesOrderController extends Controller
 
     public function restore($id)
     {
-        SalesOrder::organizationWide()->withTrashed()->find($id)->restore();
+        $so = SalesOrder::organizationWide()->withTrashed()->find($id);
+        $so->restore();
+        
+        activity()
+            ->performedOn($so)
+            ->useLog('so')
+            ->causedBy(auser()->id)
+            ->log('restored');
 
         session()->flash('success', 'Sales Order entry has been restored successfully!');
 
@@ -408,6 +444,12 @@ class SalesOrderController extends Controller
         foreach ($salesOrders as $so) {
             $so->salesOrderItems()->restore();
             $so->restore();
+
+            activity()
+                ->performedOn($so)
+                ->useLog('so')
+                ->causedBy(auser()->id)
+                ->log('restored');
         }
 
         return redirect()->route('portal.sales-orders.archives')

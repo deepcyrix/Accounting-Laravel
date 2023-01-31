@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\InvoiceExStoreRequest;
 use App\Http\Requests\Portal\InvoiceExUpdateRequest;
 //use App\Models\Address;
+use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\Inflows\Downpayment;
 use App\Models\Inflows\Invoice;
@@ -116,6 +117,11 @@ class InvoiceExController extends Controller
             if ($inv->status == 'draft') {
                 $inv->drafted_date = date('Y-m-d H:i:s');
                 $inv->save();
+                activity()
+                    ->performedOn($inv)
+                    ->useLog('inv')
+                    ->causedBy(auser()->id)
+                    ->log('drafted');
             } else {
                 //$recipient = User::find($request->approver_id);
                 $inv->submitted_date = date('Y-m-d H:i:s');
@@ -123,7 +129,7 @@ class InvoiceExController extends Controller
                 $inv->save();
                 activity()
                     ->performedOn($inv)
-                    ->useLog('invoice')
+                    ->useLog('inv')
                     ->causedBy(auser()->id)
                     ->log('submitted');
                 // $details = [
@@ -158,8 +164,11 @@ class InvoiceExController extends Controller
                 ['link'=> route('portal.invoices.index'), 'name'=>'Invoices'],
                 ['name'=>   'Exclusive Invoice Entry details'],
             ];
+            $activities = Activity::where('subject_type', Invoice::class)
+                ->where('subject_id', $invoice->id)
+                ->get();
 
-            return view('portal.inflows.invoices.showEx', compact('breadcrumbs', 'org', 'invoice'));
+            return view('portal.inflows.invoices.showEx', compact('breadcrumbs', 'org', 'invoice','activities'));
         } else {
             return redirect()->route('portal.invoices.index')
                 ->with('danger', 'Invalid invoice entry..');
@@ -275,6 +284,11 @@ class InvoiceExController extends Controller
             if ($inv->status == 'draft') {
                 $inv->drafted_date = date('Y-m-d H:i:s');
                 $inv->save();
+                activity()
+                    ->performedOn($inv)
+                    ->useLog('inv')
+                    ->causedBy(auser()->id)
+                    ->log('drafted');
             } else {
                 //$recipient = User::find($request->approver_id);
                 $inv->submitted_date = date('Y-m-d H:i:s');
@@ -282,7 +296,7 @@ class InvoiceExController extends Controller
                 $inv->save();
                 activity()
                     ->performedOn($inv)
-                    ->useLog('invoice')
+                    ->useLog('inv')
                     ->causedBy(auser()->id)
                     ->log('submitted');
                 // $details = [
