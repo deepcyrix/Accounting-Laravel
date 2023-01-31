@@ -177,6 +177,14 @@
       "permission": "list invoiceperiods"
     },
     {
+      "type": "",
+      "url": "core/projects",
+      "name": "Projects",
+      "slug": "core.projects.index",
+      "icon": "calendar",
+      "permission": "list invoiceperiods"
+    },
+    {
       "type": "navheader",
       "navheader": "System",
       "permission": "view system area"

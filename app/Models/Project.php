@@ -29,6 +29,20 @@ class Project extends Model
         'due' => 'date',
     ];
 
+    protected $appends = ['formattedStart','formattedDue'];
+
+    public function getFormattedStartAttribute()
+    {
+        return date('Y-m-d', strtotime($this->start));
+        
+    }
+
+    public function getFormattedDueAttribute()
+    {
+        return date('Y-m-d', strtotime($this->due));
+        
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);

@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Http\Controllers\Core;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Deep\ProjectStoreRequest;
+use App\Http\Requests\Deep\ProjectUpdateRequest;
+use Illuminate\Http\Request;
+use App\Models\Project;
+use App\Models\Organization;
+
+class ProjectController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index(Request $request)
+    {
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Service Items'],
+        ];
+
+        $search = $request->get('search', '');
+        $projects = Project::search($search)
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        $organizations = Organization::all();
+
+        if ($request->ajax()) {
+            return view('core.projects.table', compact('projects'));
+        }
+
+        return view('core.projects.index', compact('breadcrumbs','organizations', 'projects','search'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(ProjectStoreRequest $request)
+    {
+        $validated = $request->validated();
+
+        $project = new Project();
+        $project->name = $request->name;
+        $project->organization_id = $request->organization_id;
+        $project->start = $request->start;
+        $project->due = $request->due;
+        $project->remarks = $request->remarks;
+        $project->save();
+
+        return redirect()->route('core.projects.index')->with('success', 'Successfully Created Project');
+    }
+    /**
+     * Show the form for editing the specified resource.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function edit($id)
+    {
+        $si = Project::find($id);
+
+        return response()->json($si);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function update(ProjectUpdateRequest $request, $id)
+    {
+        $validated = $request->validated();
+
+        $project = Project::find($id);
+        $project->name = $request->name;
+        $project->organization_id = $request->organization_id;
+        $project->start = $request->start;
+        $project->due = $request->due;
+        $project->remarks = $request->remarks;
+        $project->save();
+
+        return redirect()->route('core.projects.index')->with('success', 'Successfully Updated Project');
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        $si = Project::find($id)->delete();
+
+        return redirect()->route('core.projects.index')->with('success', 'Successfully Deleted Project');
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to approve.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $projects = Project::find($bulkids);
+
+        foreach ($projects as $p) {
+            $p->delete();
+        }
+
+        return redirect()->route('core.projects.index')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+}
