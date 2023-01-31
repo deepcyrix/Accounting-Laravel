@@ -34,6 +34,7 @@ class CashAdvanceController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $request->session()->put('cashAdvances', $cashAdvances);
         if ($request->ajax()) {
             return view('portal.outflows.cash-advances.table', compact('cashAdvances'));
         }
