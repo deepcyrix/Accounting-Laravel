@@ -133,10 +133,11 @@ class CashAdvanceController extends Controller
             ];
 
             $steps = [
-                ['status' => 'draft', 'date' => humanify($ca->drafted_date)],
-                ['status' => 'submitted', 'date' => humanify($ca->submitted_date)],
-                ['status' => 'uploaded', 'date' => humanify($ca->uploaded_date)],
-                ['status' => 'approved', 'date' => humanify($ca->dapproved_date)]
+                ['status' => 'draft', 'date' => humanify($ca->drafted_date), 'display' => 'Draft'],
+                ['status' => 'submitted', 'date' => humanify($ca->submitted_date), 'display' => 'For Printing'],
+                ['status' => 'uploaded', 'date' => humanify($ca->uploaded_date), 'display' => 'Uploaded PDF'],
+                ['status' => 'liquidated', 'date' => humanify($ca->liquidated_date), 'display' => 'With Liquidations'],
+                ['status' => 'approved', 'date' => humanify($ca->dapproved_date), 'display' => 'Approved/Closed']
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();

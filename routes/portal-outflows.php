@@ -2,12 +2,14 @@
 
 use App\Http\Controllers\Portal\Outflows\CashAdvanceController;
 use App\Http\Controllers\Portal\Outflows\CashVoucherController;
+use App\Http\Controllers\Portal\Outflows\CashReturnController;
 use App\Http\Controllers\Portal\Outflows\CheckVoucherController;
 use App\Http\Controllers\Portal\Outflows\LiquidationController;
 use App\Http\Controllers\Portal\Outflows\PaymentRequestController;
 use App\Http\Controllers\Portal\Outflows\PettyCashVoucherController;
 use App\Http\Controllers\Portal\Outflows\ProjectCashAdvanceController;
 use App\Http\Controllers\Portal\Outflows\ProjectLiquidationController;
+use App\Http\Controllers\Portal\Outflows\ReimbursementController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
@@ -22,6 +24,9 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
 
     Route::get('/liquidations/{uuid}/attachment', [LiquidationController::class, 'retrieve'])->name('liquidations.retrieve');
     Route::resource('liquidations', LiquidationController::class);
+
+    Route::resource('outflows/cash-returns', CashReturnController::class)->only(['store', 'update']);
+    Route::resource('outflows/reimbursements', ReimbursementController::class)->only(['store', 'update']);
 
     Route::post('/project-cash-advances/batch-delete', [ProjectCashAdvanceController::class, 'batchDelete'])->name('project-cash-advances.batchDelete');
     Route::resource('project-cash-advances', ProjectCashAdvanceController::class);

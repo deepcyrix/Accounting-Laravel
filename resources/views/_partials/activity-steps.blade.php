@@ -5,15 +5,15 @@
         @foreach($steps as $step)
           @if($loop->first)
             <a href="#" class="step-item {{ $ca->status == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" title="{{$step['date'] }}">
-              {{ $step['status'] }}
+              {{ $step['display'] }}
             </a>
           @elseif($loop->last)
             <span href="#" class="step-item {{ $ca->status == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" title="{{$step['date'] }}">
-              {{ $step['status'] }}
+              {{ $step['display'] }}
             </span>
           @else
             <a href="#" class="step-item {{ $ca->status == $step['status']? 'active':'' }}"data-bs-toggle="tooltip" title="{{$step['date'] }}">
-              {{ $step['status'] }}
+              {{ $step['display'] }}
             </a>
           @endif
         @endforeach

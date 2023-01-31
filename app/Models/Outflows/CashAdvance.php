@@ -113,15 +113,15 @@ class CashAdvance extends Model
         return $this->belongsTo(PaymentRequest::class);
     }
 
-    // public function reimbursement()
-    // {
-    //     return $this->hasOne(Reimbursement::class);
-    // }
+    public function reimbursement()
+    {
+        return $this->hasOne(Reimbursement::class);
+    }
 
-    // public function cashReturn()
-    // {
-    //     return $this->hasOne(CashReturn::class);
-    // }
+    public function cashReturn()
+    {
+        return $this->hasOne(CashReturn::class);
+    }
 
     public static function boot()
     {

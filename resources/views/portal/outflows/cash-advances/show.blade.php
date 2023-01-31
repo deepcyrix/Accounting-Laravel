@@ -232,7 +232,7 @@
                   </div>
                   <div class="col-1"></div>
                 </div>
-                @if($ca->status == 'validated' || $ca->status == 'liquidated')
+                @if($ca->reimbursemnt || $ca->cashReturn)
                 <div class="row mt-3 pagebreak">
                   <div class="col-3">
                   </div>
@@ -336,9 +336,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Released By: </label>
-                            {{-- @if($ca->released_date) --}}
                             <strong>{{ $ca->released_by ?? '' }}</strong>
-                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -348,9 +346,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Validated By: </label>
-                            {{-- @if($ca->validated_date) --}}
                             <strong>{{ $ca->validated_by ?? '' }}</strong>
-                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -360,9 +356,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Liquidated By: </label>
-                            {{-- @if($ca->liquidated_date) --}}
                             <strong>{{ $ca->liquidated_by ?? '' }}</strong>
-                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -417,9 +411,12 @@
         @endif
 
         @if($ca->status == 'liquidated')
-          @include('_particles.approve-entry', [
-            'url' => route('portal.cash-advances.approve', vaultin($ca->code))
-          ])
+          @if($ca->reimbursemnt || $ca->cashReturn)
+            @include('_particles.approve-entry', [
+              'url' => route('portal.cash-advances.approve', vaultin($ca->code))
+            ])
+          @endif
+          @include('_partials.cash-end', ['ca' => $ca])
         @endif
 
         {{-- @include('_particles.attach-tags') --}}

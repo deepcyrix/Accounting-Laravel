@@ -1,0 +1,88 @@
+@if(!$ca->cashReturn && !$ca->reimbursement)
+  @if($ca->liquidations->whereNotNull('actual_amt')->count() > 0)
+  <div class="card border-0 mb-3">
+    <div class="card-body row m-1">
+        @if($ca->variance_value < 0)
+          <!-- reimbursement form here -->
+          <!-- code, caid, type, cash reimbursed, reimbursed by, reimbursed date, variance, variance value -->
+          <form class="mt-1" action="{{ route('portal.reimbursements.store') }}" method="POST">
+            @csrf
+            <input type="hidden" name="caid" value="{{ $ca->code }}">
+            <input type="hidden" name="type" value="ca" readonly>
+            <label class="form-label">Cash Reimbursed <x-req /></label>
+            <div class="input-icon mb-1">
+              <span class="input-icon-addon" style="width:10px">
+                &#x20B1;
+              </span>
+              <input type="number" name="cash_reimbursed" class="form-control @error('cash_reimbursed') is-invalid @enderror" placeholder="Cash Reimbursed" value="{{ decimy(abs($ca->variance_value)) }}" step="0.1" autocomplete="off" required>
+              @error('cash_reimbursed')
+                <span class="invalid-feedback" role="alert">
+                  <strong>{{ $message }}</strong>
+                </span>
+              @enderror
+            </div>
+
+            <label class="form-label">Reimbursed By <x-req /></label>
+            <input type="text" aria-label="Reimbursed By" name="reimburser" class="form-control @error('reimburser') is-invalid @enderror" placeholder="Reimbursed by.." required>
+            @error('reimburser')
+              <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+              </span>
+            @enderror
+
+            <label class="form-label">Cash Reimbursed Date <x-req /></label>
+            <input type="date" class="form-control @error('reimbursed_date') is-invalid @enderror" name="reimbursed_date" required value="{{ date('Y-m-d') }}">
+            @error('reimbursed_date')
+              <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+              </span>
+            @enderror
+
+            <div class="d-grid gap-2 mt-2">
+              <button type="submit" class="btn btn-outline-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Reimbursement</span></button>
+            </div>
+          </form>
+        @elseif($ca->variance_value > 0)
+          <form class="mt-1" action="{{ route('portal.cash-returns.store') }}" method="POST">
+            @csrf
+            <input type="hidden" name="caid" value="{{ $ca->code }}">
+            <input type="hidden" name="type" value="ca" readonly>
+            <label class="form-label">Cash Returned <x-req /></label>
+            <div class="input-icon mb-1">
+              <span class="input-icon-addon" style="width:10px">
+                &#x20B1;
+              </span>
+              <input type="number" name="cash_returned" class="form-control @error('cash_returned') is-invalid @enderror" placeholder="Cash Returned" value="{{ decimy(abs($ca->variance_value)) }}" step="0.1" autocomplete="off" required>
+              @error('cash_returned')
+                <span class="invalid-feedback" role="alert">
+                  <strong>{{ $message }}</strong>
+                </span>
+              @enderror
+            </div>
+
+            <label class="form-label">Received By <x-req /></label>
+            <input type="text" aria-label="Received By" name="receiver" class="form-control @error('receiver') is-invalid @enderror" placeholder="Receiver name.." required>
+            @error('receiver')
+              <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+              </span>
+            @enderror
+
+            <label class="form-label">Cash Return Date <x-req /></label>
+            <input type="date" class="form-control @error('returned_date') is-invalid @enderror" name="returned_date" required value="{{ date('Y-m-d') }}">
+            @error('returned_date')
+              <span class="invalid-feedback" role="alert">
+                <strong>{{ $message }}</strong>
+              </span>
+            @enderror
+
+            <div class="d-grid gap-2 mt-2">
+              <button type="submit" class="btn btn-outline-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Cash Return</span></button>
+            </div>
+          </form>
+        @else
+        @endif
+    </div>
+  </div>
+  @endif
+@endif
