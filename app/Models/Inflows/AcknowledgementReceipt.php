@@ -32,7 +32,7 @@ class AcknowledgementReceipt extends Model
         'received_date',
         'attachment',
         'uploaded_date',
-        'uuid'
+        'uuid',
     ];
 
     protected $searchableFields = ['*'];
@@ -51,7 +51,7 @@ class AcknowledgementReceipt extends Model
         'received_date',
         'attachment',
         'uploaded_date',
-        'uuid'
+        'uuid',
     ];
 
     protected $table = 'acknowledgement_receipts';

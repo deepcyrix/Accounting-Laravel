@@ -10,8 +10,8 @@ use App\Models\Customer;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceItem;
 use App\Models\Inflows\InvoicePeriod;
-use App\Models\Project;
 use App\Models\Inflows\ServiceItem;
+use App\Models\Project;
 use App\Models\User;
 use DB;
 use Illuminate\Http\Request;
@@ -37,9 +37,18 @@ class InvoiceIncController extends Controller
         $customers = Customer::organizationWide()->get();
         //$address = Address::clientAddress()->first();
 
-        return view('portal.inflows.invoices.createInc', 
-        compact('breadcrumbs', 'org', 'customers', 'serviceItems', 'invoicePeriods', 
-        'invoiceNum', 'projects'));
+        return view(
+            'portal.inflows.invoices.createInc',
+            compact(
+                'breadcrumbs',
+                'org',
+                'customers',
+                'serviceItems',
+                'invoicePeriods',
+                'invoiceNum',
+                'projects'
+            )
+        );
     }
 
     public function store(InvoiceIncStoreRequest $request)
@@ -152,7 +161,7 @@ class InvoiceIncController extends Controller
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('portal.invoices.index'), 'name'=>'Invoices'],
-            ['name'=> 'Edit Invoice Entry for ' . $org->name. " #". $inv->code],
+            ['name'=> 'Edit Invoice Entry for ' . $org->name . ' #' . $inv->code],
         ];
 
         $invoicePeriods = InvoicePeriod::all();
@@ -162,12 +171,22 @@ class InvoiceIncController extends Controller
         $serviceItems = ServiceItem::organizationWide()->incVat()->get();
         $customers = Customer::organizationWide()->get();
 
-        return view('portal.inflows.invoices.editInc', 
-        compact('breadcrumbs', 'org', 'inv', 'customers', 'serviceItems', 'invoicePeriods', 
-        'invoiceNum', 'projects'));
+        return view(
+            'portal.inflows.invoices.editInc',
+            compact(
+                'breadcrumbs',
+                'org',
+                'inv',
+                'customers',
+                'serviceItems',
+                'invoicePeriods',
+                'invoiceNum',
+                'projects'
+            )
+        );
     }
 
-    public function update(InvoiceIncUpdateRequest $request,$cipher)
+    public function update(InvoiceIncUpdateRequest $request, $cipher)
     {
         $isValidJson = Str::isJson($request->invLines);
         if (!$isValidJson) {
@@ -179,7 +198,7 @@ class InvoiceIncController extends Controller
         try {
             $org = auser()->organization;
             $decipher = vaultout($cipher);
-            $inv = Invoice::organizationWide()->where('code',$decipher)->first();
+            $inv = Invoice::organizationWide()->where('code', $decipher)->first();
             $inv->organization_id = $org->id;
             $inv->inv_date = $request->inv_date;
             $inv->due_date = $request->due_date;
@@ -211,7 +230,7 @@ class InvoiceIncController extends Controller
                             'invoice_period_id' => $invs->invoice_period_id,
                             'service_item_id' => $invs->item,
                             'qty' => $invs->quantity,
-                            'subtotal' => $invs->subtotal
+                            'subtotal' => $invs->subtotal,
                         ]
                     );
                 }

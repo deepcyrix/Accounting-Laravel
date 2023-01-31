@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Core;
 
-use App\Models\Category;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CategoryStoreRequest;
 use App\Http\Requests\CategoryUpdateRequest;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Str;
 
@@ -42,7 +42,7 @@ class CategoryController extends Controller
         $category = new Category();
         $category->name = $request->name;
         $category->slug = Str::kebab($request->name);
-        if($request->parent_id){
+        if ($request->parent_id) {
             $parent = Category::find($request->parent_id);
             $category->appendToNode($parent)->save();
         }
@@ -68,7 +68,7 @@ class CategoryController extends Controller
         $validated = $request->validated();
         $category->name = $request->name;
         $category->slug = Str::kebab($request->name);
-        if($request->parent_id){
+        if ($request->parent_id) {
             $parent = Category::find($request->parent_id);
             $category->appendToNode($parent)->save();
         }

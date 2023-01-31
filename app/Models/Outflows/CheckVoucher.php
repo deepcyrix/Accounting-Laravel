@@ -3,8 +3,8 @@
 namespace App\Models\Outflows;
 
 use App\Models\Bank;
-use App\Models\User;
 use App\Models\Scopes\Searchable;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;

@@ -58,6 +58,7 @@ class CurrencyController extends Controller
     public function edit($id)
     {
         $currency = Currency::find($id);
+
         return response()->json($currency);
     }
 

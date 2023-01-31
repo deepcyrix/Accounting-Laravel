@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Core;
 
-use App\Models\Category;
-use App\Models\Perspective;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PerspectiveStoreRequest;
 use App\Http\Requests\PerspectiveUpdateRequest;
+use App\Models\Category;
+use App\Models\Perspective;
 use Illuminate\Http\Request;
 
 class PerspectiveController extends Controller

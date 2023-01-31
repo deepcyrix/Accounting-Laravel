@@ -3,9 +3,9 @@
 namespace App\Models;
 
 use App\Models\Scopes\Searchable;
-use Rinvex\Categories\Traits\Categorizable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Rinvex\Categories\Traits\Categorizable;
 
 class Perspective extends Model
 {
@@ -19,6 +19,7 @@ class Perspective extends Model
     public function modules()
     {
         $database = $this->getConnection()->getDatabaseName();
+
         return $this->belongsToMany(Module::class, "$database.module_perspective");
         // return $this->belongsToMany(Module::class, 'mysql2.modules');
     }

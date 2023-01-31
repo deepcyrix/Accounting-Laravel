@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Deep\CompanyController;
 use App\Http\Controllers\Deep\ExcelController;
 use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\Deep\OrganizationController;
@@ -8,7 +9,6 @@ use App\Http\Controllers\Deep\OrganizationUserController;
 use App\Http\Controllers\Deep\PerspectiveController;
 use App\Http\Controllers\Deep\PlatformController;
 use App\Http\Controllers\Deep\UserController;
-use App\Http\Controllers\Deep\CompanyController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -63,7 +63,7 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::get('/reports/invoices-xlsx', [ExcelController::class, 'generateInvoices'])->name('reports.invoices-xlsx');
     Route::get('/reports/receipts-xlsx', [ExcelController::class, 'generateReceipts'])->name('reports.receipts-xlsx');
 
-    Route::group(['prefix'=>'settings', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'settings.'], function (){
+    Route::group(['prefix'=>'settings', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'settings.'], function () {
         Route::resource('perspectives', PerspectiveController::class);
     });
 });

@@ -13,14 +13,16 @@ function auser()
 
 function getPrimeFile($url)
 {
-    $pathToFile = config('solarflow.primecc_url'). '/storage/'.$url;
+    $pathToFile = config('solarflow.primecc_url') . '/storage/' . $url;
+
     return $pathToFile;
     // return Storage::disk('public')->get($url);
 }
 
 function getLocalFile($url)
 {
-    $pathToFile = url('/') . '/storage/'.$url;
+    $pathToFile = url('/') . '/storage/' . $url;
+
     return $pathToFile;
     // return Storage::disk('public')->get($url);
 }
@@ -263,8 +265,8 @@ function activeDocMenu()
 function activeBankingMenu()
 {
     $currentUrl = url()->current();
-    $arr = explode("/", $currentUrl);        
-    if(isset($arr[4]) && $arr[4] == 'banking') {
+    $arr = explode('/', $currentUrl);
+    if (isset($arr[4]) && $arr[4] == 'banking') {
         return 'active';
     } else {
         return '';
@@ -274,8 +276,8 @@ function activeBankingMenu()
 function activeReportsMenu()
 {
     $currentUrl = url()->current();
-    $arr = explode("/", $currentUrl);        
-    if(isset($arr[4]) && $arr[4] == 'reports') {
+    $arr = explode('/', $currentUrl);
+    if (isset($arr[4]) && $arr[4] == 'reports') {
         return 'active';
     } else {
         return '';

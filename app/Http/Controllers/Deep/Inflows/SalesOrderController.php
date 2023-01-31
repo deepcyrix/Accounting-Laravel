@@ -36,7 +36,7 @@ class SalesOrderController extends Controller
         $request->session()->forget('startdate');
         $request->session()->forget('enddate');
 
-        if($request->has('daterange')){
+        if ($request->has('daterange')) {
             $ranges = explode(' - ', $request->daterange);
             $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
             $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
@@ -45,12 +45,12 @@ class SalesOrderController extends Controller
             $salesOrders = SalesOrder::organizationWide()
                 ->search($search)
                 ->sortable()
-                ->whereBetween('date',[$startdate, $enddate])
+                ->whereBetween('date', [$startdate, $enddate])
                 ->latest()
                 ->paginate(10)
                 ->withQueryString();
         }
-        
+
         $request->session()->put('salesOrders', $salesOrders);
 
         $statuses = InflowStatus::salesOrderStatus()->get();
@@ -77,7 +77,7 @@ class SalesOrderController extends Controller
         $statuses = InflowStatus::salesOrderStatus()->get();
 
         // return view('deep.inflows.sales-orders.create', compact('breadcrumbs', 'client', 'customers', 'statuses'));
-        return view('deep.inflows.sales-orders.create', compact('breadcrumbs', 'org','statuses','customers'));
+        return view('deep.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'statuses', 'customers'));
     }
 
     public function store(SalesOrderStoreRequest $request)
@@ -139,7 +139,7 @@ class SalesOrderController extends Controller
         $salesOrder = SalesOrder::organizationWide()
             ->where('id', $id)->first();
 
-        foreach($salesOrder->salesOrderItems() as $so){
+        foreach ($salesOrder->salesOrderItems() as $so) {
             $so->delete();
         }
         $salesOrder->delete();
@@ -162,7 +162,7 @@ class SalesOrderController extends Controller
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('deep.sales-orders.index'), 'name'=>'Sales Orders'],
-            ['name'=> 'Edit Sales Order Entry for ' . $org->name. " #". $so->code],
+            ['name'=> 'Edit Sales Order Entry for ' . $org->name . ' #' . $so->code],
         ];
 
         $customers = Customer::organizationWide()->get();
@@ -203,7 +203,7 @@ class SalesOrderController extends Controller
                             'description'=> $si->description,
                             'qty'=>$si->quantity,
                             'unit_cost'=> $si->unit_cost,
-                            'amount'=> $si->subtotal
+                            'amount'=> $si->subtotal,
                         ] // Columns that will be updated/created here
                     );
                 }
@@ -220,11 +220,12 @@ class SalesOrderController extends Controller
                 ->withSuccess('Sales Order entry saved!');
         } catch (\Exception $e) {
             DB::rollback();
+
             return redirect()->route('deep.sales-orders.index')
                 ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
-    
+
     public function removeItem($id)
     {
         $item = SalesOrderItem::find($id);
@@ -302,7 +303,7 @@ class SalesOrderController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'attachment' => 'required|file'
+            'attachment' => 'required|file',
         ]);
 
         $so = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
@@ -316,7 +317,7 @@ class SalesOrderController extends Controller
                 $file = request()->file('attachment');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs('sales-orders/'.$so->organization->code, $path, 's3');
+                $path = $file->storeAs('sales-orders/' . $so->organization->code, $path, 's3');
                 $so->attachment = $path;
             }
             $so->save();

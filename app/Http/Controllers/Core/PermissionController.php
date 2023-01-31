@@ -145,6 +145,7 @@ class PermissionController extends Controller
     public function refresh()
     {
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+
         return redirect()->route('core.permissions.index')
             ->withSuccess('Permissions successfully refreshed!');
     }

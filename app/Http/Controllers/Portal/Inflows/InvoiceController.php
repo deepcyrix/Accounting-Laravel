@@ -33,7 +33,7 @@ class InvoiceController extends Controller
         $request->session()->forget('startdate');
         $request->session()->forget('enddate');
 
-        if($request->has('daterange')){
+        if ($request->has('daterange')) {
             $ranges = explode(' - ', $request->daterange);
             $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
             $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
@@ -42,12 +42,12 @@ class InvoiceController extends Controller
             $invoices = Invoice::organizationWide()
                 ->search($search)
                 ->sortable()
-                ->whereBetween('inv_date',[$startdate, $enddate])
+                ->whereBetween('inv_date', [$startdate, $enddate])
                 ->latest()
                 ->paginate(10)
                 ->withQueryString();
         }
-        
+
         $request->session()->put('invoices', $invoices);
 
         if ($request->ajax()) {
@@ -113,17 +113,18 @@ class InvoiceController extends Controller
             // Notification::send(auser(), new CashAdvanceSubmittedNotification($ca));
             // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
         }
-        if($inv->type == 'ExVAT'){
+        if ($inv->type == 'ExVAT') {
             return redirect()->route('portal.invoices.showEx', vaultin($inv->code))->withSuccess('Invoice Entry has been submitted for printing.');
         }
-        if($inv->type == 'IncVAT'){
+        if ($inv->type == 'IncVAT') {
             return redirect()->route('portal.invoices.showInc', vaultin($inv->code))->withSuccess('Invoice Entry has been submitted for printing.');
         }
     }
+
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'attachment' => 'required|file'
+            'attachment' => 'required|file',
         ]);
 
         $inv = Invoice::whereCode(vaultout($cipher))->firstOrFail();
@@ -137,7 +138,7 @@ class InvoiceController extends Controller
                 $file = request()->file('attachment');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs('invoices/'.$inv->organization->code, $path, 's3');
+                $path = $file->storeAs('invoices/' . $inv->organization->code, $path, 's3');
                 $inv->attachment = $path;
             }
             $inv->save();
@@ -158,10 +159,10 @@ class InvoiceController extends Controller
             // Notification::send(auser(), new CashAdvanceSubmittedNotification($inv));
             // Notification::send($recipient, new CashAdvanceForApprovalNotification($inv));
         }
-        if($inv->type == 'ExVAT'){
+        if ($inv->type == 'ExVAT') {
             return redirect()->route('portal.invoices.showEx', $cipher)->withSuccess('Invoice offline file has been uploaded.');
         }
-        if($inv->type == 'IncVAT'){
+        if ($inv->type == 'IncVAT') {
             return redirect()->route('portal.invoices.showInc', $cipher)->withSuccess('Invoice offline file has been uploaded.');
         }
     }
@@ -197,8 +198,8 @@ class InvoiceController extends Controller
         $invoice = Invoice::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        
-        foreach($invoice->downpayments() as $dw){
+
+        foreach ($invoice->downpayments() as $dw) {
             $dw->delete();
         }
 
@@ -230,8 +231,9 @@ class InvoiceController extends Controller
     public function restore($id)
     {
         Invoice::organizationWide()->withTrashed()->find($id)->restore();
-        
+
         session()->flash('success', 'Invoice entry has been restored successfully!');
+
         return redirect()->route('portal.invoices.archives');
     }
 

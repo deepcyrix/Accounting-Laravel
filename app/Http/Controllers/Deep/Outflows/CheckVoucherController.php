@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers\Deep\Outflows;
 
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Deep\CheckVoucherStoreRequest;
 use App\Models\Bank;
 use App\Models\Outflows\CheckItem;
 use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Deep\CheckVoucherStoreRequest;
-use Illuminate\Http\Request;
 use DB;
-use Str;
+use Illuminate\Http\Request;
 
 class CheckVoucherController extends Controller
 {
@@ -55,6 +54,7 @@ class CheckVoucherController extends Controller
         }
 
         $banks = Bank::all();
+
         return view('deep.outflows.check-vouchers.create', compact('banks', 'breadcrumbs', 'org', 'prid', 'pr'));
     }
 

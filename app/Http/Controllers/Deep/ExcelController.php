@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Deep;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Rap2hpoutre\FastExcel\SheetCollection;
@@ -55,7 +54,7 @@ class ExcelController extends Controller
         $list->push($date);
 
         return (new FastExcel($list))->download($org->code . '-sales-report.xlsx');
-    }   
+    }
 
     //Variant 2 is exporting of invoices under one sheet
     public function generateInvoicesVariantTwo()
@@ -89,13 +88,13 @@ class ExcelController extends Controller
             //     return Carbon::parse($record->invoice_id)->format('Y-m-d');
             // }));
             //dd($record->invoiceItems->groupBy('invoice_id'));
-            foreach($record->invoiceItems as $row){
+            foreach ($record->invoiceItems as $row) {
                 $records = [
                     'INVID' => $record->code,
                     'Status' => $record->status,
                     'Customer' => ucwords($record->customer->name),
                     'Amount' => monefy($record->total),
-                    'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)) ,
+                    'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)),
                     'Due Date'=> date('Y-m-d', strtotime($record->due_date)) ?? '-',
                     'Item' => $row->item ?? $row->serviceItem->name,
                     'Description'=> $row->description ?? $row->serviceItem->description,
@@ -107,27 +106,27 @@ class ExcelController extends Controller
                     'Breakdown Quantity'=> '',
                     'Downpayment'=> '',
                     'Percentage'=>'',
-                    'Downpayment Amount'=> ''
+                    'Downpayment Amount'=> '',
                 ];
                 $list->push($records);
-                foreach($row->itemBreakdowns as $ib){
+                foreach ($row->itemBreakdowns as $ib) {
                     $record_ib = [
                         'Breakdown' => $ib->description,
-                        'Breakdown Quantity'=> $ib->qty
+                        'Breakdown Quantity'=> $ib->qty,
                     ];
-                    $records = array_merge($records,$record_ib);
+                    $records = array_merge($records, $record_ib);
                     $list->push($records);
                     //$list->put('Breakdown',$dw->description);
                 }
                 //$list->push($records);
             }
-            foreach($record->downpayments as $down){
+            foreach ($record->downpayments as $down) {
                 $record_dw = [
                     'Downpayment'=> $down->description,
                     'Percentage' => $down->amt_percentage,
-                    'Downpayment Amount' => $down->amount
+                    'Downpayment Amount' => $down->amount,
                 ];
-                $records = array_merge($records,$record_dw);
+                $records = array_merge($records, $record_dw);
                 $list->push($records);
             }
         }
@@ -166,13 +165,13 @@ class ExcelController extends Controller
         $list3 = collect([]);
         //dd($invoices);
         foreach ($invoices as $record) {
-            foreach($record->invoiceItems as $row){
+            foreach ($record->invoiceItems as $row) {
                 $records = [
                     'INVID' => $record->code,
                     'Status' => $record->status,
                     'Customer' => ucwords($record->customer->name),
                     'Amount' => monefy($record->total),
-                    'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)) ,
+                    'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)),
                     'Due Date'=> date('Y-m-d', strtotime($record->due_date)) ?? '-',
                     'Item' => $row->item ?? $row->serviceItem->name,
                     'Description'=> $row->description ?? $row->serviceItem->description,
@@ -184,28 +183,28 @@ class ExcelController extends Controller
                     'Breakdown Quantity'=> '',
                 ];
                 $list->push($records);
-                foreach($row->itemBreakdowns as $ib){
+                foreach ($row->itemBreakdowns as $ib) {
                     $record_ib = [
                         'Breakdown' => $ib->description,
-                        'Breakdown Quantity'=> $ib->qty
+                        'Breakdown Quantity'=> $ib->qty,
                     ];
-                    $records = array_merge($records,$record_ib);
+                    $records = array_merge($records, $record_ib);
                     $list2->push($records);
                     //$list->put('Breakdown',$dw->description);
                 }
                 //$list->push($records);
             }
-            foreach($record->downpayments as $down){
+            foreach ($record->downpayments as $down) {
                 $record_dw = [
                     'INVID' => $record->code,
                     'Status' => $record->status,
                     'Customer' => ucwords($record->customer->name),
                     'Amount' => monefy($record->total),
-                    'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)) ,
+                    'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)),
                     'Due Date'=> date('Y-m-d', strtotime($record->due_date)) ?? '-',
                     'Downpayment'=> $down->description,
                     'Percentage' => $down->amt_percentage,
-                    'Downpayment Amount' => $down->amount
+                    'Downpayment Amount' => $down->amount,
                 ];
                 // $records = array_merge($records,$record_dw);
                 $list3->push($record_dw);
@@ -217,13 +216,13 @@ class ExcelController extends Controller
         $sheets = new SheetCollection([
             'Invoice and Items' => $list,
             'Breakdowns' => $list2,
-            'Downpayment'=> $list3
+            'Downpayment'=> $list3,
         ]);
 
         //dd($list);
         return (new FastExcel($sheets))->download($org->code . '-invoices-report.xlsx');
     }
-    
+
     public function generateReceipts()
     {
         $org = auser()->organization;
@@ -247,7 +246,7 @@ class ExcelController extends Controller
         }
 
         $list = collect([]);
-        foreach($receipts as $record){
+        foreach ($receipts as $record) {
             $records = [
                 'ARID' => $record->code ?? '-',
                 'Received From' => $record->received_from ?? '-',
@@ -256,7 +255,7 @@ class ExcelController extends Controller
                 'Amount' => $record->amount ?? '-',
                 'Reference' => $record->reference ?? '-',
                 'Purpose' => $record->purpose ?? '-',
-                'Received Date' => date('Y-m-d', strtotime($record->received_date))
+                'Received Date' => date('Y-m-d', strtotime($record->received_date)),
             ];
             $list->push($records);
         }

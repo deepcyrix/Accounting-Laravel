@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Platform;
-use Illuminate\Support\Facades\Artisan;
 
 class HomeController extends Controller
 {
@@ -31,6 +30,6 @@ class HomeController extends Controller
         // Reset cached roles and permissions
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
-        echo "Refreshed permissions successfully!";
+        echo 'Refreshed permissions successfully!';
     }
 }

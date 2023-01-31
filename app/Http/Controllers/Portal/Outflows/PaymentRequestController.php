@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers\Portal\Outflows;
 
-use App\Models\TaxCode;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\PrfStoreRequest;
 use App\Models\Outflows\CashAdvance;
-use App\Models\Outflows\PaymentRequest;
-use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
+use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PaymentRequestItem;
 use App\Models\Outflows\PettyCashVoucher;
-use Illuminate\Http\Request;
+use App\Models\Outflows\ProjectCashAdvance;
+use App\Models\TaxCode;
 use DB;
+use Illuminate\Http\Request;
 use Str;
 
 class PaymentRequestController extends Controller
@@ -123,7 +123,7 @@ class PaymentRequestController extends Controller
                     ->useLog('pr')
                     ->causedBy(auser()->id)
                     ->withProperties([
-                        'cash_advance_id' => $ca->id
+                        'cash_advance_id' => $ca->id,
                     ])->log('created from cash advance');
 
                     activity()
@@ -131,7 +131,7 @@ class PaymentRequestController extends Controller
                     ->useLog('ca')
                     ->causedBy(auser()->id)
                     ->withProperties([
-                        'payment_request_id' => $pr->id
+                        'payment_request_id' => $pr->id,
                     ])->log('linked with payment request');
 
                     break;
@@ -172,7 +172,7 @@ class PaymentRequestController extends Controller
                             $file = request()->file($strFile);
                             $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                             $path = $filename;
-                            $path = $file->storeAs('payment-requests/'.$pri->organization->code, $path, 's3');
+                            $path = $file->storeAs('payment-requests/' . $pri->organization->code, $path, 's3');
                             $pri->attachment = $path;
                         }
                         // if ($request->hasFile($strFile)) {
@@ -218,6 +218,7 @@ class PaymentRequestController extends Controller
             return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
+
             return redirect()->route('portal.payment-requests.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }

@@ -23,7 +23,7 @@ class BankAccount extends Model
         'account_type_id',
         'currency_id',
         'label',
-        'beginning_balance'
+        'beginning_balance',
     ];
 
     protected $searchableFields = ['*'];
@@ -34,7 +34,7 @@ class BankAccount extends Model
         'account_type_id',
         'currency_id',
         'label',
-        'beginning_balance'
+        'beginning_balance',
     ];
 
     protected $table = 'bank_accounts';

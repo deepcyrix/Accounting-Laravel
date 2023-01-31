@@ -2,12 +2,11 @@
 
 namespace App\Http\Controllers\Deep;
 
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Deep\PerspectiveStoreRequest;
 use App\Models\Category;
 use App\Models\Module;
 use App\Models\Perspective;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Deep\PerspectiveStoreRequest;
-use App\Http\Requests\Deep\PerspectiveUpdateRequest;
 use Illuminate\Http\Request;
 
 class PerspectiveController extends Controller
@@ -18,10 +17,11 @@ class PerspectiveController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Settings'],
-            ['name' => 'DIP List']
+            ['name' => 'DIP List'],
         ];
 
         $perspectives = Perspective::with('categories')->get();
+
         return view('deep.perspectives.index', compact('perspectives', 'org', 'breadcrumbs'));
     }
 
@@ -39,6 +39,7 @@ class PerspectiveController extends Controller
         $outflows = Module::whereType('outflows')->get();
         $others = Module::whereNull('type')->get();
         $categories = Category::whereNull('parent_id')->get();
+
         return view('deep.perspectives.create', compact('categories', 'inflows', 'outflows', 'others', 'org', 'breadcrumbs'));
     }
 

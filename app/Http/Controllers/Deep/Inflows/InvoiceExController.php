@@ -33,9 +33,12 @@ class InvoiceExController extends Controller
         //$address = Address::clientAddress()->first();
         $projects = Project::organizationWide()->get();
 
-        return view('deep.inflows.invoices.createEx', 
-        compact('breadcrumbs', 'org', 'customers', 'projects'));
+        return view(
+            'deep.inflows.invoices.createEx',
+            compact('breadcrumbs', 'org', 'customers', 'projects')
+        );
     }
+
     public function store(InvoiceExStoreRequest $request)
     {
         $isValidJson = Str::isJson($request->invLines);
@@ -171,18 +174,20 @@ class InvoiceExController extends Controller
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('deep.invoices.index'), 'name'=>'Invoices'],
-            ['name'=> 'Edit Invoice Entry for ' . $org->name. " #". $inv->code],
+            ['name'=> 'Edit Invoice Entry for ' . $org->name . ' #' . $inv->code],
         ];
 
         $customers = Customer::organizationWide()->get();
         //$address = Address::clientAddress()->first();
         $projects = Project::organizationWide()->get();
 
-        return view('deep.inflows.invoices.editEx', 
-            compact('breadcrumbs', 'org','inv','customers','projects'));
+        return view(
+            'deep.inflows.invoices.editEx',
+            compact('breadcrumbs', 'org', 'inv', 'customers', 'projects')
+        );
     }
 
-    public function update(InvoiceExUpdateRequest $request,$cipher)
+    public function update(InvoiceExUpdateRequest $request, $cipher)
     {
         $isValidJson = Str::isJson($request->invLines);
         if (!$isValidJson) {
@@ -230,7 +235,7 @@ class InvoiceExController extends Controller
                             'description' => $invs->description,
                             'qty' => $invs->quantity,
                             'unit_cost' => $invs->unit_cost,
-                            'subtotal' => $invs->subtotal
+                            'subtotal' => $invs->subtotal,
                         ]
                     );
                     foreach ($invs->breakdowns as $brk) {
@@ -257,9 +262,9 @@ class InvoiceExController extends Controller
                             'invoice_id'=> $inv->id,
                             'description'=> $di->dwn_desc,
                             'amount'=> $di->dwn_amt,
-                            'amt_percentage'=> $di->dwn_percent
+                            'amt_percentage'=> $di->dwn_percent,
                         ]
-                        );
+                    );
                     $totalDown += $di->dwn_amt;
                 }
                 $inv->ptd = $totalDown;

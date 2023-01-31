@@ -6,9 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ModuleStoreRequest;
 use App\Http\Requests\ModuleUpdateRequest;
 use App\Models\Module;
+use App\Models\Permission;
 use App\Models\Verb;
 use Illuminate\Http\Request;
-use App\Models\Permission;
 
 class ModuleController extends Controller
 {
@@ -49,7 +49,7 @@ class ModuleController extends Controller
             $verb = Verb::find($verb);
             $pername = $verb->name . ' ' . pluralize($module->name);
             $permission = Permission::where('name', $pername)->first();
-            if(!$permission){
+            if (!$permission) {
                 Permission::create(['name' => $pername]);
             }
         }
@@ -88,7 +88,7 @@ class ModuleController extends Controller
             $verb = Verb::find($verb);
             $pername = $verb->name . ' ' . pluralize($request->name);
             $permission = Permission::where('name', $pername)->first();
-            if(!$permission){
+            if (!$permission) {
                 Permission::create(['name' => $pername]);
             }
         }

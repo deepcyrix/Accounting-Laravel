@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\ProjectAdvanceStoreRequest;
+use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
-use App\Models\Outflows\PaymentRequest;
 use DB;
 use Illuminate\Http\Request;
 
@@ -14,15 +14,17 @@ class ProjectCashAdvanceController extends Controller
 {
     public function index(Request $request)
     {
-        // $this->authorize('view-any', CashAdvance::class);
+        $this->authorize('view-any', ProjectCashAdvance::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
             ['name' => 'Project Cash Advances for ' . $org->name],
         ];
 
         $search = $request->get('search', '');
         $projectCashAdvances = ProjectCashAdvance::organizationWide()
+            ->sortable()
             ->search($search)
             ->latest()
             ->paginate(10)
@@ -124,7 +126,7 @@ class ProjectCashAdvanceController extends Controller
         $org = auser()->organization;
         $pca = ProjectCashAdvance::organizationWide()->where('code', vaultout($cipher))->first();
 
-        if ($pca && $pca->organization_id == auser()->active_organization_id){
+        if ($pca && $pca->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
@@ -137,7 +139,8 @@ class ProjectCashAdvanceController extends Controller
             return view('portal.outflows.project-cash-advances.show', compact(
                 'breadcrumbs',
                 'org',
-                'pca', 'paymentRequests'
+                'pca',
+                'paymentRequests'
             ));
         } else {
             return redirect()->route('portal.project-cash-advances.index')

@@ -7,9 +7,8 @@ use App\Http\Requests\Portal\BankTransactionStoreRequest;
 use App\Http\Requests\Portal\BankTransactionUpdateRequest;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
-use App\Models\Organization;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class BankTransactionController extends Controller
 {
@@ -33,14 +32,16 @@ class BankTransactionController extends Controller
         $transactions->setCollection($transactions->groupBy(function ($record) {
             return Carbon::parse($record->date)->format('Y-m-d');
         }));
-        $bank_accounts = BankAccount::select('id','account_num','label')->get();
+        $bank_accounts = BankAccount::select('id', 'account_num', 'label')->get();
 
         if ($request->ajax()) {
             return view('portal.banking.transactions.table', compact('transactions'));
         }
 
-        return view('portal.banking.transactions.index',
-        compact('breadcrumbs', 'org', 'bank_accounts','transactions'));
+        return view(
+            'portal.banking.transactions.index',
+            compact('breadcrumbs', 'org', 'bank_accounts', 'transactions')
+        );
     }
 
     public function store(BankTransactionStoreRequest $request)
@@ -48,7 +49,7 @@ class BankTransactionController extends Controller
         $validated = $request->validated();
 
         $bt = BankTransaction::create($validated);
-        
+
         if (request()->hasFile('source_doc')) {
             $file = request()->file('source_doc');
             $filename = str_replace(' ', '_', $bt->id) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
@@ -73,7 +74,7 @@ class BankTransactionController extends Controller
         $validated = $request->validated();
         $org = auser()->organization;
         $decipher = vaultout($cipher);
-        $bt = BankTransaction::organizationWide()->where('code',$decipher)->first();
+        $bt = BankTransaction::organizationWide()->where('code', $decipher)->first();
 
         $bt->update($validated);
         if (request()->hasFile('source_doc')) {
@@ -116,5 +117,4 @@ class BankTransactionController extends Controller
         return redirect()->route('portal.bank-transactions.index')
             ->with('success', 'Selected entries have been deleted!');
     }
-
 }

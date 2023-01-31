@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers\Deep\Outflows;
 
-use App\Models\Activity;
-use App\Models\Perspective;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\CashAdvanceStoreRequest;
 use App\Http\Requests\Deep\CashAdvanceUpdateRequest;
+use App\Models\Activity;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentRequest;
@@ -241,7 +240,7 @@ class CashAdvanceController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'ca_upload_file' => 'required|file|mimes:pdf'
+            'ca_upload_file' => 'required|file|mimes:pdf',
         ]);
 
         $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
@@ -255,7 +254,7 @@ class CashAdvanceController extends Controller
                 $file = request()->file('ca_upload_file');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs('cash-advances/'.$ca->organization->code, $path, 's3');
+                $path = $file->storeAs('cash-advances/' . $ca->organization->code, $path, 's3');
                 $ca->attachment = $path;
             }
             $ca->save();
@@ -315,7 +314,7 @@ class CashAdvanceController extends Controller
         $cashAdvance = CashAdvance::organizationWide()
             ->where('id', $id)->first();
 
-        foreach($cashAdvance->liquidations() as $lq){
+        foreach ($cashAdvance->liquidations() as $lq) {
             $lq->delete();
         }
         $cashAdvance->delete();

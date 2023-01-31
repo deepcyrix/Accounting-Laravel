@@ -56,7 +56,6 @@ class BankTransaction extends Model
     public function getFormattedDateAttribute()
     {
         return date('Y-m-d', strtotime($this->date));
-        
     }
 
     public function organization()
@@ -78,6 +77,7 @@ class BankTransaction extends Model
     {
         return $this->belongsTo(TransactionStatus::class);
     }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);

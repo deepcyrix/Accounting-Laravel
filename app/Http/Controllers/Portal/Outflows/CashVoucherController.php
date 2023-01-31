@@ -2,13 +2,13 @@
 
 namespace App\Http\Controllers\Portal\Outflows;
 
-use App\Models\Outflows\CashVoucher;
-use App\Models\Outflows\CashItem;
-use App\Models\Outflows\PaymentRequest;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CashVoucherStoreRequest;
-use Illuminate\Http\Request;
+use App\Models\Outflows\CashItem;
+use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\PaymentRequest;
 use DB;
+use Illuminate\Http\Request;
 use Str;
 
 class CashVoucherController extends Controller
@@ -109,9 +109,11 @@ class CashVoucherController extends Controller
                 'draft' => 'Cash Voucher entry saved as draft!',
                 'submitted' => 'Cash Voucher entry saved and is saved for printing!',
             ];
+
             return redirect()->route('portal.cash-vouchers.show', vaultin($cv->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
+
             return redirect()->route('portal.cash-vouchers.index')
                 ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
@@ -120,7 +122,7 @@ class CashVoucherController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file'
+            'entity_upload_file' => 'required|file',
         ]);
 
         $cv = CashVoucher::whereCode(vaultout($cipher))->firstOrFail();
@@ -134,7 +136,7 @@ class CashVoucherController extends Controller
                 $file = request()->file('entity_upload_file');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs('cash-vouchers/'.$cv->organization->code, $path, 's3');
+                $path = $file->storeAs('cash-vouchers/' . $cv->organization->code, $path, 's3');
                 $cv->attachment = $path;
             }
             $cv->save();

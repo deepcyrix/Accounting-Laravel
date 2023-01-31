@@ -30,6 +30,7 @@ class Customer extends Model
     {
         return $query->where('organization_id', auser()->active_organization_id);
     }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);

@@ -14,7 +14,7 @@ class Address extends Model
     protected $connection = 'mysql2';
     protected $searchableFields = ['*'];
     protected $fillable = [
-        'addressable_type', 'addressable_id', 'line', 'line2', 'city', 'region', 'country', 'zip'
+        'addressable_type', 'addressable_id', 'line', 'line2', 'city', 'region', 'country', 'zip',
     ];
 
     public function addressable(): MorphTo

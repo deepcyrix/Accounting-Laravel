@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Deep\Outflows;
 
+use App\Http\Controllers\Controller;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashVoucher;
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use DB;
+use Illuminate\Http\Request;
 use Str;
 
 class PettyCashVoucherController extends Controller
@@ -128,6 +128,7 @@ class PettyCashVoucherController extends Controller
             return redirect()->route('deep.petty-cash-vouchers.show', vaultin($pcv->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
+
             return redirect()->route('deep.petty-cash-vouchers.index')
                 ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }

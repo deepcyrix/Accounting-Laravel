@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Portal\Banking;
 
+use App\Http\Controllers\Controller;
 use App\Models\Bank;
-use App\Models\Currency;
 use App\Models\Banking\AccountType;
 use App\Models\Banking\BankAccount;
-use App\Http\Controllers\Controller;
+use App\Models\Currency;
 // use App\Http\Requests\Portal\BankAccountStoreRequest;
 // use App\Http\Requests\Portal\BankAccountUpdateRequest;
 use Illuminate\Http\Request;
@@ -25,7 +25,7 @@ class BankAccountController extends Controller
 
         $accountTypes = AccountType::all();
         $banks = Bank::all();
-        $currencies = Currency::select('id','name')->get();
+        $currencies = Currency::select('id', 'name')->get();
         $search = $request->get('search', '');
         $bankAccounts = BankAccount::organizationWide()
             ->search($search)
@@ -38,8 +38,10 @@ class BankAccountController extends Controller
             return view('portal.banking.bank-accounts.table', compact('bankAccounts'));
         }
 
-        return view('portal.banking.bank-accounts.index', 
-        compact('breadcrumbs', 'banks', 'bankAccounts','accountTypes','currencies'));
+        return view(
+            'portal.banking.bank-accounts.index',
+            compact('breadcrumbs', 'banks', 'bankAccounts', 'accountTypes', 'currencies')
+        );
     }
 
     public function store(Request $request)
@@ -81,6 +83,7 @@ class BankAccountController extends Controller
     public function destroy($id)
     {
         BankAccount::find($id)->delete();
+
         return redirect()->back()
             ->withSuccess('Successfully Deleted Bank Account');
     }
@@ -88,6 +91,7 @@ class BankAccountController extends Controller
     public function edit($id)
     {
         $ba = BankAccount::whereId('id')->first();
+
         return response()->json($ba);
     }
 

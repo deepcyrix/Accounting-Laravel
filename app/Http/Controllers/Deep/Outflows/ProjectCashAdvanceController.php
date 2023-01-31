@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Deep\Outflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\ProjectAdvanceStoreRequest;
+use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
-use App\Models\Outflows\PaymentRequest;
 use DB;
 use Illuminate\Http\Request;
 
@@ -124,7 +124,7 @@ class ProjectCashAdvanceController extends Controller
         $org = auser()->organization;
         $pca = ProjectCashAdvance::organizationWide()->where('code', vaultout($cipher))->first();
 
-        if ($pca && $pca->organization_id == auser()->active_organization_id){
+        if ($pca && $pca->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
@@ -137,7 +137,8 @@ class ProjectCashAdvanceController extends Controller
             return view('deep.outflows.project-cash-advances.show', compact(
                 'breadcrumbs',
                 'org',
-                'pca', 'paymentRequests'
+                'pca',
+                'paymentRequests'
             ));
         } else {
             return redirect()->route('deep.project-cash-advances.index')

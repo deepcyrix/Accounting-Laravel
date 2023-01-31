@@ -3,10 +3,8 @@
 namespace App\Models\Outflows;
 
 use App\Models\Organization;
-use App\Models\User;
-use App\Models\Outflows\CashItem;
-use App\Models\Outflows\PaymentRequest;
 use App\Models\Scopes\Searchable;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;

@@ -3,8 +3,8 @@
 namespace App\Models\Inflows;
 
 use App\Models\Customer;
-use App\Models\Project;
 use App\Models\Organization;
+use App\Models\Project;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -45,7 +45,7 @@ class Invoice extends Model
         'approved_date',
         'attachment',
         'uploaded_date',
-        'uuid'
+        'uuid',
     ];
 
     protected $searchableFields = ['*'];
@@ -76,7 +76,7 @@ class Invoice extends Model
         'approved_date',
         'attachment',
         'uploaded_date',
-        'uuid'
+        'uuid',
     ];
 
     protected $casts = [
@@ -134,15 +134,13 @@ class Invoice extends Model
 
         //observer for model after soft deleting will also delete the child related data
         static::deleting(function ($model) {
-            foreach ($model->invoiceItems as $entry)
-            {
+            foreach ($model->invoiceItems as $entry) {
                 $entry->delete();
             }
         });
         //observer for model after restoring will also restore the child related data
-        static::restoring(function ($model){
-            foreach ($model->invoiceItems()->withTrashed()->get() as $entry)
-            {
+        static::restoring(function ($model) {
+            foreach ($model->invoiceItems()->withTrashed()->get() as $entry) {
                 $entry->restore();
             }
         });

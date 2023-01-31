@@ -53,6 +53,7 @@ class AddressController extends Controller
     public function edit($id)
     {
         $address = Address::find($id);
+
         return response()->json($address);
     }
 

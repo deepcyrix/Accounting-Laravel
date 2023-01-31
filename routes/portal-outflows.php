@@ -2,14 +2,13 @@
 
 use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Portal\Outflows\CashAdvanceController;
-use App\Http\Controllers\Portal\Outflows\CashVoucherController;
 use App\Http\Controllers\Portal\Outflows\CashReturnController;
+use App\Http\Controllers\Portal\Outflows\CashVoucherController;
 use App\Http\Controllers\Portal\Outflows\CheckVoucherController;
 use App\Http\Controllers\Portal\Outflows\LiquidationController;
 use App\Http\Controllers\Portal\Outflows\PaymentRequestController;
 use App\Http\Controllers\Portal\Outflows\PettyCashVoucherController;
 use App\Http\Controllers\Portal\Outflows\ProjectCashAdvanceController;
-use App\Http\Controllers\Portal\Outflows\ProjectLiquidationController;
 use App\Http\Controllers\Portal\Outflows\ReimbursementController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,7 +22,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
     Route::get('/cash-advances/{cipher}/attach-liquidation', [CashAdvanceController::class, 'liquidize'])->name('cash-advances.liquidize');
     Route::get('/cash-advances/archives', [CashAdvanceController::class, 'archives'])->name('cash-advances.archives');
     Route::delete('/cash-advances/force-delete/{id}', [CashAdvanceController::class, 'forceDelete'])->name('cash-advances.forceDelete');
-    Route::get('/cash-advances/restore/{id}', [CashAdvanceController::class,'restore'])->name('cash-advances.restore');
+    Route::get('/cash-advances/restore/{id}', [CashAdvanceController::class, 'restore'])->name('cash-advances.restore');
     Route::post('/cash-advances/batch-force-delete', [CashAdvanceController::class, 'batchForceDelete'])->name('cash-advances.batchForceDelete');
     Route::post('/cash-advances/batch-restore', [CashAdvanceController::class, 'batchRestore'])->name('cash-advances.batchRestore');
     Route::resource('cash-advances', CashAdvanceController::class);

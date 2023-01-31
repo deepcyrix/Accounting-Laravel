@@ -22,6 +22,7 @@ class CompanyController extends Controller
     public function refresh()
     {
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+
         return redirect()->route('deep.company')
             ->withSuccess('Permissions successfully refreshed!');
     }
@@ -33,8 +34,9 @@ class CompanyController extends Controller
         $user = auser();
         $user->active_organization_id = $organization->id;
         $user->save();
+
         return redirect()->route('deep.company')
-            ->withSuccess('Successfully switch active organization to '.$organization->name);
+            ->withSuccess('Successfully switch active organization to ' . $organization->name);
     }
 
     public function retrieve($uuid)
@@ -42,7 +44,8 @@ class CompanyController extends Controller
         $org = Organization::whereUuid($uuid)->firstOrFail();
         if ($org->logo) {
             // return directAwsFile($org->logo);
-            $pathToFile = 'https://www.deepofficehub.com/storage/'.$org->logo;
+            $pathToFile = 'https://www.deepofficehub.com/storage/' . $org->logo;
+
             return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
@@ -56,7 +59,8 @@ class CompanyController extends Controller
         $org = Organization::whereUuid($uuid)->firstOrFail();
         if ($org->icon_logo) {
             // return directAwsFile($org->icon_logo);
-            $pathToFile = 'https://www.deepofficehub.com/storage/'.$org->icon_logo;
+            $pathToFile = 'https://www.deepofficehub.com/storage/' . $org->icon_logo;
+
             return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';

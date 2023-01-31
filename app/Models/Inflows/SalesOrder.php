@@ -2,13 +2,13 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\Customer;
+use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
-use App\Models\Customer;
-use App\Models\Organization;
 
 class SalesOrder extends Model
 {
@@ -26,7 +26,7 @@ class SalesOrder extends Model
         'customer_id',
         'attachment',
         'uploaded_date',
-        'uuid'
+        'uuid',
     ];
 
     protected $searchableFields = ['*'];
@@ -39,7 +39,7 @@ class SalesOrder extends Model
         'customer_id',
         'attachment',
         'uploaded_date',
-        'uuid'
+        'uuid',
     ];
 
     protected $table = 'sales_orders';
@@ -53,7 +53,6 @@ class SalesOrder extends Model
     {
         return $query->where('organization_id', auser()->active_organization_id);
     }
-
 
     public function inflowStatus()
     {
@@ -86,15 +85,13 @@ class SalesOrder extends Model
 
         //observer for model after soft deleting will also delete the child related data
         static::deleting(function ($model) {
-            foreach ($model->salesOrderItems as $entry)
-            {
+            foreach ($model->salesOrderItems as $entry) {
                 $entry->delete();
             }
         });
         //observer for model after restoring will also restore the child related data
-        static::restoring(function ($model){
-            foreach ($model->salesOrderItems()->withTrashed()->get() as $entry)
-            {
+        static::restoring(function ($model) {
+            foreach ($model->salesOrderItems()->withTrashed()->get() as $entry) {
                 $entry->restore();
             }
         });

@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Deep\Inflows;
 
 use App\Http\Controllers\Controller;
 use  App\Http\Requests\Deep\AckReceiptStoreRequest;
-use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Bank;
+use App\Models\Inflows\AcknowledgementReceipt;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Str;
@@ -33,7 +33,7 @@ class AckReceiptController extends Controller
         $request->session()->forget('startdate');
         $request->session()->forget('enddate');
 
-        if($request->has('daterange')){
+        if ($request->has('daterange')) {
             $ranges = explode(' - ', $request->daterange);
             $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
             $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
@@ -42,19 +42,19 @@ class AckReceiptController extends Controller
             $receipts = AcknowledgementReceipt::organizationWide()
                 ->search($search)
                 ->sortable()
-                ->whereBetween('received_date',[$startdate, $enddate])
+                ->whereBetween('received_date', [$startdate, $enddate])
                 ->latest()
                 ->paginate(10)
                 ->withQueryString();
         }
-        
+
         $request->session()->put('receipts', $receipts);
 
         if ($request->ajax()) {
             return view('deep.inflows.ack-receipts.table', compact('receipts'));
         }
 
-        return view('deep.inflows.ack-receipts.index', compact('breadcrumbs', 'org', 'receipts','banks'));
+        return view('deep.inflows.ack-receipts.index', compact('breadcrumbs', 'org', 'receipts', 'banks'));
     }
 
     public function create()
@@ -71,7 +71,7 @@ class AckReceiptController extends Controller
         $banks = Bank::all();
 
         // return view('deep.inflows.sales-orders.create', compact('breadcrumbs', 'client', 'customers', 'statuses'));
-        return view('deep.inflows.ack-receipts.create', compact('breadcrumbs', 'org','banks'));
+        return view('deep.inflows.ack-receipts.create', compact('breadcrumbs', 'org', 'banks'));
     }
 
     public function store(AckReceiptStoreRequest $request)
@@ -123,13 +123,15 @@ class AckReceiptController extends Controller
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('deep.ack-receipts.index'), 'name'=>'Acknowledgment Receipts'],
-            ['name'=> 'Edit Receipt Entry for ' . $org->name. " #". $receipt->code],
+            ['name'=> 'Edit Receipt Entry for ' . $org->name . ' #' . $receipt->code],
         ];
 
         $banks = Bank::all();
 
-        return view('deep.inflows.ack-receipts.edit', 
-        compact('breadcrumbs', 'org','receipt','banks'));
+        return view(
+            'deep.inflows.ack-receipts.edit',
+            compact('breadcrumbs', 'org', 'receipt', 'banks')
+        );
     }
 
     public function update(AckReceiptStoreRequest $request, $cipher)
@@ -153,7 +155,7 @@ class AckReceiptController extends Controller
                 'received_date' => $request->received_date ?? date('Y-m-d'),
             ]);
         $receipt = AcknowledgementReceipt::organizationWide()
-            ->where('code',$decipher)->first();
+            ->where('code', $decipher)->first();
 
         return redirect()->route('deep.ack-receipts.show', vaultin($receipt->code))->with('success', 'Acknowledgment Receipt saved!');
     }
@@ -171,7 +173,7 @@ class AckReceiptController extends Controller
         return redirect()->route('deep.ack-receipts.index')
                 ->withSuccess('Receipt entry deleted!');
     }
-    
+
     public function batchDelete(Request $request)
     {
         $request->validate([
@@ -190,11 +192,11 @@ class AckReceiptController extends Controller
         return redirect()->route('deep.ack-receipts.index')
             ->withSuccess('Selected entries have been deleted!');
     }
-    
+
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'attachment' => 'required|file'
+            'attachment' => 'required|file',
         ]);
 
         $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->firstOrFail();
@@ -207,7 +209,7 @@ class AckReceiptController extends Controller
                 $file = request()->file('attachment');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs('receipts/'.$receipt->organization->code, $path, 's3');
+                $path = $file->storeAs('receipts/' . $receipt->organization->code, $path, 's3');
                 $receipt->attachment = $path;
             }
             $receipt->save();
@@ -228,7 +230,7 @@ class AckReceiptController extends Controller
             // Notification::send(auser(), new CashAdvanceSubmittedNotification($inv));
             // Notification::send($recipient, new CashAdvanceForApprovalNotification($inv));
         }
+
         return redirect()->route('deep.ack-receipts.show', $cipher)->withSuccess('Receipt offline file has been uploaded.');
-        
     }
 }

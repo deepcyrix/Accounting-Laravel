@@ -2,18 +2,17 @@
 
 namespace App\Http\Controllers\Portal\Outflows;
 
-use App\Models\Activity;
-use App\Models\Perspective;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CashAdvanceStoreRequest;
 use App\Http\Requests\Portal\CashAdvanceUpdateRequest;
+use App\Models\Activity;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentRequest;
 use DB;
 use Illuminate\Http\Request;
-use Str;
 use Storage;
+use Str;
 
 class CashAdvanceController extends Controller
 {
@@ -23,6 +22,7 @@ class CashAdvanceController extends Controller
         $org = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
             ['name' => 'Cash Advances for ' . $org->name],
         ];
 
@@ -138,7 +138,7 @@ class CashAdvanceController extends Controller
                 ['status' => 'submitted', 'date' => humanify($ca->submitted_date), 'display' => 'For Printing'],
                 ['status' => 'uploaded', 'date' => humanify($ca->uploaded_date), 'display' => 'Uploaded PDF'],
                 ['status' => 'liquidated', 'date' => humanify($ca->liquidated_date), 'display' => 'With Liquidations'],
-                ['status' => 'approved', 'date' => humanify($ca->dapproved_date), 'display' => 'Approved/Closed']
+                ['status' => 'approved', 'date' => humanify($ca->dapproved_date), 'display' => 'Approved/Closed'],
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
@@ -270,12 +270,11 @@ class CashAdvanceController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file'
+            'entity_upload_file' => 'required|file',
         ]);
 
         DB::beginTransaction();
         try {
-
             $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
             if ($ca && $ca->creator_id == auser()->id) {
                 $ca->status = 'uploaded';
@@ -289,7 +288,7 @@ class CashAdvanceController extends Controller
                     }
 
                     $file = request()->file('entity_upload_file');
-                    $filename = $ca->organization->code . '/'. str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $filename = $ca->organization->code . '/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
                     // $file->storeAs('attachments', $path);
                     $path = $file->storeAs('attachments', $path);
@@ -316,7 +315,6 @@ class CashAdvanceController extends Controller
             }
 
             return redirect()->route('portal.cash-advances.show', $cipher)->withSuccess('Cash Advance offline file has been uploaded.');
-
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -380,7 +378,7 @@ class CashAdvanceController extends Controller
         $cashAdvance = CashAdvance::organizationWide()
             ->where('id', $id)->first();
 
-        foreach($cashAdvance->liquidations() as $lq){
+        foreach ($cashAdvance->liquidations() as $lq) {
             $lq->delete();
         }
         $cashAdvance->delete();
@@ -393,14 +391,15 @@ class CashAdvanceController extends Controller
     {
         $ca = CashAdvance::whereUuid($uuid)->firstOrFail();
         if ($ca->attachment != null) {
-            $pathToFile = storage_path('app/'.$ca->attachment);
+            $pathToFile = storage_path('app/' . $ca->attachment);
             // dd($pathToFile);
             return response()->file($pathToFile, [
                 'Content-Type' => 'application/pdf',
             ]);
-            // return response()->download($pathToFile, null, [], null);
+        // return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+
             return response()->download($pathToFile, null, [], null);
         }
     }
@@ -436,7 +435,7 @@ class CashAdvanceController extends Controller
         $cashAdvance = CashAdvance::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        foreach($cashAdvance->liquidations() as $lq){
+        foreach ($cashAdvance->liquidations() as $lq) {
             $lq->withTrashed()->forceDelete();
         }
         $cashAdvance->forceDelete();
@@ -467,8 +466,9 @@ class CashAdvanceController extends Controller
     public function restore($id)
     {
         CashAdvance::organizationWide()->withTrashed()->find($id)->restore();
-        
+
         session()->flash('success', 'Sales Order entry has been restored successfully!');
+
         return redirect()->route('portal.cash-advances.archives');
     }
 

@@ -2,16 +2,13 @@
 
 namespace App\Models\Outflows;
 
-use App\Models\Scopes\Searchable;
 use App\Models\Organization;
+use App\Models\Scopes\Searchable;
 use App\Models\User;
-use App\Models\Outflows\Liquidation;
-use App\Models\Outflows\PaymentRequest;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
-
 
 class CashAdvance extends Model
 {
@@ -42,7 +39,7 @@ class CashAdvance extends Model
         'validated_by',
         'liquidated_by',
         'uuid',
-        'attachment'
+        'attachment',
     ];
 
     protected $searchableFields = ['*'];
@@ -70,7 +67,7 @@ class CashAdvance extends Model
         'uuid',
         'attachment',
         'created_at',
-        'updated_at'
+        'updated_at',
     ];
 
     protected $table = 'cash_advances';
