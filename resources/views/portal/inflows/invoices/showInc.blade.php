@@ -6,6 +6,7 @@
 @endsection
 
 @section('page-styles')
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/prime-invoice.css')}}">
 @endsection
 
@@ -205,6 +206,14 @@
           </div>
         </div>
       </div>
+      <!--Start of Activity Log -->
+      <h3>Document Activity</h3>
+      <div class="card">
+        <div class="card-body">
+          @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Invoice'])
+        </div>
+      </div>
+    <!--End of Activity Log -->
     </div>
   </div>
 </div>

@@ -6,6 +6,7 @@
 @endsection
 
 @section('page-styles')
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 @endsection
 
 @section('content')

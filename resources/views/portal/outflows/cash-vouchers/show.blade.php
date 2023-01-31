@@ -176,13 +176,21 @@
         @if($cv->status != 'draft')
           @include('_particles.print-doc')
         @endif
-
+        <!--Start of Activity Log -->
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
-            {{-- @include('portal.outflows._partials.cv-activity', ['cv' => $cv]) --}}
+            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Voucher'])
           </div>
         </div>
+        <!--End of Activity Log -->
+
+        {{-- <h3>Document Activity</h3>
+        <div class="card">
+          <div class="card-body">
+            {{-- @include('portal.outflows._partials.cv-activity', ['cv' => $cv]) --}}
+          {{--</div>
+        </div> --}}
       </div>
     </div>
   </div>
