@@ -4,18 +4,15 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
-          <th class="dtheader">PRID</th>
-          <th class="dtheader">Status</th>
-          <th class="dtheader">Requested By</th>
-          <th class="dtheader">Type</th>
-          <th class="dtheader">MOP</th>
-          <th class="dtheader">Purpose</th>
-          <th class="dtheader">Needed Date</th>
-          <th class="dtheader">Total Breakdown</th>
-          <th class="dtheader">Project</th>
-          <th class="dtheader text-center">Created At</th>
+          <th class="dtheader">@sortablelink('code', 'PCVID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('status')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('total_amt', 'Total Amt (PHP)')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('payor', 'Payor')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('payee', 'Payee')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('payment_request_id', 'PRID')<x-sorter/></th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -24,7 +21,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $pcv->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.payment-requests.show', vaultin($pcv->code)) }}">{{ $pcv->code }}</a>
+            <a href="{{ route('portal.petty-cash-vouchers.show', vaultin($pcv->code)) }}">{{ $pcv->code }}</a>
           </td>
           <td>
             @switch($pcv->status)
@@ -32,85 +29,43 @@
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
               @case('submitted')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">For Printing</span>
-                </span>
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Ready For Printing</span>
                 @break
               @case('uploaded')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Uploaded</span>
+                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">With Uploaded PDF</span>
                 @break
               @case('approved')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved</span>
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved/Closed</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
             @endswitch
           </td>
           <td>
-            {{ ucwords($pcv->requestor) }}
-          </td>
-          <td>
-            @switch($pcv->type)
-              @case('ca')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Cash Advance</span>
-                @break
-              @case('pca')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Project Cash Advance</span>
-                @break
-              @case('re')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Reimbursement</span>
-                @break
-              @case('ip')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved</span>
-                @break
-              @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
-            @endswitch
-          </td>
-          <td>
-            @switch($pcv->mop)
-              @case('chv')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Check Voucher</span>
-                @break
-              @case('cav')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Cash Voucher</span>
-                @break
-              @case('pcv')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Petty Cash Voucher</span>
-                @break
-              @case('wt')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Wire Transfer</span>
-                @break
-              @default
-                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
-            @endswitch
-          </td>
-          <td>
-            {{ substr($pcv->purpose, 0, 20).'...' }}
-          </td>
-          <td>
-            {{ $pcv->needed_date }}
-          </td>
-          <td class="text-end">
             {{ accting_format($pcv->total_amt) }}
           </td>
           <td>
-            {{ $pcv->project }}
+            {{ $pcv->payor }}
           </td>
           <td>
+            {{ $pcv->payee }}
+          </td>
+          <td>
+            @if($pcv->paymentRequest)
             <strong>
-              {{-- <a target="_blank" href="{{ route('portal.payment-requests.show', $pcv->prid) }}">{{ $pcv->prid }}</a> --}}
+              <a target="_blank" href="{{ route('portal.payment-requests.show', vaultin($pcv->paymentRequest->code)) }}">{{ $pcv->prid }}</a>
             </strong>
-          </td>
-          <td>
-            {{ $pcv->needed_date }}
+            @else
+            -
+            @endif
           </td>
           <td class="text-center">{{ $pcv->created_at->diffForHumans() }}</td>
-          <td class="text-center">{{ $pcv->creator->full_name }}</td>
-          <td class="text-center">
+          <td class="text-center">{{ $pcv->creator_id == auser()->id? 'You': $pcv->creator->full_name }}</td>
+          <td class="text-end">
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $pcv->id }}" data-bs-toggle="offcanvas" href="#add-ca" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.payment-requests.destroy', $pcv->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.petty-cash-vouchers.destroy', $pcv->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -118,7 +73,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('portal.payment-requests.show', vaultin($pcv->code)) }}">
+                <a class="dropdown-item" href=" {{ route('portal.petty-cash-vouchers.show', vaultin($pcv->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
@@ -127,7 +82,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="13" class="text-center">
+          <td colspan="10" class="text-center">
             <div class="empty">
               <div class="mb-3">
                 <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>

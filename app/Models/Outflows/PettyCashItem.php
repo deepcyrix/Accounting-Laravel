@@ -2,10 +2,45 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class PettyCashItem extends Model
 {
     use HasFactory;
+    use Searchable;
+
+    protected $fillable = [
+        'petty_cash_voucher_id',
+        'name',
+        'amt',
+        'uuid',
+        'attachment',
+        'organization_id',
+    ];
+
+    protected $searchableFields = ['*'];
+
+    protected $table = 'petty_cash_items';
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function pettyCashVoucher()
+    {
+        return $this->belongsTo(PettyCashVoucher::class);
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $num = self::where('petty_cash_voucher_id', $model->petty_cash_voucher_id)->whereDate('created_at', '=', date('Y-m-d'))->count() + 1;
+            $model->code = $model->petty_cash_voucher_id . str_pad($num, 3, '0', STR_PAD_LEFT);
+        });
+    }
 }

@@ -351,8 +351,8 @@ class ExcelController extends Controller
             foreach ($ca->liquidations as $lq) {
                 $records = [
                     'CAID' => $ca->code,
-                    'Company ID' => $ca->client->code,
-                    'Company Name' => $ca->client->name,
+                    'Company ID' => $ca->organization->code,
+                    'Company Name' => $ca->organization->name,
                     'Status' => $ca->status,
                     'CA Budget Amount' => $ca->budget_amt,
                     'CA Actual Amount' => $ca->actual_amt ? $ca->actual_amt : '-',
@@ -445,8 +445,8 @@ class ExcelController extends Controller
 
         $records = [
             'PRID' => $pr->code,
-            'Company ID' => $pr->client->code,
-            'Company Name' => $pr->client->name,
+            'Company ID' => $pr->organization->code,
+            'Company Name' => $pr->organization->name,
             'Requestor' => $pr->requestor,
             'Status' => $pr->status,
             'Type' => $prTypes[$pr->type],
@@ -504,8 +504,8 @@ class ExcelController extends Controller
         foreach ($pr->paymentRequestItems as $pri) {
             $records = [
                 'PRID' => $pr->code,
-                'Company ID' => $pr->client->code,
-                'Company Name' => $pr->client->name,
+                'Company ID' => $pr->organization->code,
+                'Company Name' => $pr->organization->name,
                 'Requestor' => $pr->requestor,
                 'Status' => $pr->status,
                 'Type' => $prTypes[$pr->type],
@@ -573,8 +573,8 @@ class ExcelController extends Controller
                 $records = [
                     'CAVID' => $cv->code,
                     'Date' => $cv->date ? date('Y-m-d', strtotime($cv->date)) : null,
-                    'Company ID' => $cv->client->code,
-                    'Company Name' => $cv->client->name,
+                    'Company ID' => $cv->organization->code,
+                    'Company Name' => $cv->organization->name,
                     'Status' => $cv->status,
                     'Address' => $cv->address ?? null,
                     'PRID' => $cv->paymentRequest ? $cv->paymentRequest->code : null,
@@ -637,8 +637,8 @@ class ExcelController extends Controller
                 $records = [
                     'CHVID' => $cv->code,
                     'Date' => $cv->date ? date('Y-m-d', strtotime($cv->date)) : null,
-                    'Company ID' => $cv->client->code,
-                    'Company Name' => $cv->client->name,
+                    'Company ID' => $cv->organization->code,
+                    'Company Name' => $cv->organization->name,
                     'Status' => $cv->status,
                     'PRID' => $cv->paymentRequest ? $cv->paymentRequest->code : null,
                     'Payee' => $cv->payee,

@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Portal\Outflows;
 use App\Http\Controllers\Controller;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashVoucher;
-use App\Http\Requests\Portal\PettyCashVoucherStoreRequest;
+use App\Models\Outflows\PettyCashItem;
+use App\Models\Activity;
+use App\Http\Requests\Portal\PcvStoreRequest;
 use DB;
 use Illuminate\Http\Request;
 use Str;
@@ -55,7 +57,7 @@ class PettyCashVoucherController extends Controller
         return view('portal.outflows.petty-cash-vouchers.create', compact('breadcrumbs', 'org', 'prid', 'pr'));
     }
 
-    public function store(PettyCashVoucherStoreRequest $request)
+    public function store(PcvStoreRequest $request)
     {
         DB::beginTransaction();
         try {
@@ -138,7 +140,7 @@ class PettyCashVoucherController extends Controller
     public function show($cipher)
     {
         $org = auser()->organization;
-        $cv = PettyCashVoucher::organizationWide()->whereCode(vaultout($code))->first();
+        $cv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
 
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -149,9 +151,11 @@ class PettyCashVoucherController extends Controller
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
+            $activities = Activity::where('subject_type', PettyCashVoucher::class)->where('subject_id', $cv->id)->get();
 
             return view('portal.outflows.petty-cash-vouchers.show', compact(
                 'breadcrumbs',
+                'activities',
                 'org',
                 'cv',
                 'paymentRequests'

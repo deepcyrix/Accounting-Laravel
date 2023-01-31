@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\User;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -53,6 +54,11 @@ class PettyCashVoucher extends Model
     public function paymentRequest()
     {
         return $this->belongsTo(PaymentRequest::class);
+    }
+
+    public function pettyCashItems()
+    {
+        return $this->hasMany(PettyCashItem::class);
     }
 
     public function creator()

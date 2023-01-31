@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Portal;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class PettyCashVoucherUpdateRequest extends FormRequest
+class PcvUpdateRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -19,12 +19,11 @@ class PettyCashVoucherUpdateRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function rules()
     {
         return [
-            'client_id' => 'required|exists:clients,id',
             'date' => 'nullable|date',
             'total_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'status' => 'required|in:draft,submitted,approved',
