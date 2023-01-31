@@ -4,10 +4,13 @@ use App\Http\Controllers\Core\AddressController;
 use App\Http\Controllers\Core\BankController;
 use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\CurrencyController;
+use App\Http\Controllers\Core\InvoicePeriodController;
 use App\Http\Controllers\Core\ModuleController;
 use App\Http\Controllers\Core\PermissionController;
 use App\Http\Controllers\Core\PerspectiveController;
+use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\RoleController;
+use App\Http\Controllers\Core\ServiceItemController;
 use App\Http\Controllers\Core\TaxCodeController;
 use App\Http\Controllers\Core\TimezoneController;
 use App\Http\Controllers\Core\UserController;
@@ -70,4 +73,13 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
 
     Route::resource('/perspectives', PerspectiveController::class);
     Route::post('/perspectives/batch-delete', [PerspectiveController::class, 'batchDelete'])->name('perspectives.batchDelete');
+
+    Route::resource('/service-items', ServiceItemController::class);
+    Route::post('/service-items/batch-delete', [ServiceItemController::class, 'batchDelete'])->name('service-items.batchDelete');
+
+    Route::resource('/invoice-periods', InvoicePeriodController::class);
+    Route::post('/invoice-periods/batch-delete', [InvoicePeriodController::class, 'batchDelete'])->name('invoice-periods.batchDelete');
+
+    Route::resource('/projects', ProjectController::class);
+    Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
 });
