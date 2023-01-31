@@ -161,6 +161,22 @@
       "permission": "list taxcodes"
     },
     {
+      "type": "",
+      "url": "core/service-items",
+      "name": "Service Items",
+      "slug": "core.service-items.index",
+      "icon": "elevator",
+      "permission": "list serviceitems"
+    },
+    {
+      "type": "",
+      "url": "core/invoice-periods",
+      "name": "Invoice Periods",
+      "slug": "core.invoice-periods.index",
+      "icon": "calendar",
+      "permission": "list invoiceperiods"
+    },
+    {
       "type": "navheader",
       "navheader": "System",
       "permission": "view system area"
