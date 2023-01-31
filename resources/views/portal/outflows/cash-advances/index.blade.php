@@ -28,7 +28,11 @@
       @include('_partials.search-form')
       <a href="{{ route('portal.cash-advances.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Cash Advance
+        New
+      </a>
+      <a href="{{ route('portal.cash-advances.archives') }}" class="btn btn-outline-primary store-record">
+        <i class="ti ti-archive icon"></i>
+        Archive
       </a>
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.calf-xlsx')])
     </div>
