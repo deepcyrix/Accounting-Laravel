@@ -5,6 +5,8 @@ namespace App\Models\Outflows;
 use App\Models\Scopes\Searchable;
 use App\Models\Organization;
 use App\Models\User;
+use App\Models\Outflows\Liquidation;
+use App\Models\Outflows\PaymentRequest;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -104,6 +106,11 @@ class CashAdvance extends Model
     public function liquidations()
     {
         return $this->hasMany(Liquidation::class);
+    }
+
+    public function paymentRequest()
+    {
+        return $this->belongsTo(PaymentRequest::class);
     }
 
     // public function reimbursement()

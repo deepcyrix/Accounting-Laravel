@@ -21,10 +21,9 @@ return new class extends Migration
                 ->enum('status', [
                     'draft',
                     'submitted',
-                    'approved',
-                    'released',
-                    'validated',
-                    'liquidated'
+                    'uploaded',
+                    'liquidated',
+                    'approved'
                 ]);
             $table->string('project');
             $table->double('budget_amt');

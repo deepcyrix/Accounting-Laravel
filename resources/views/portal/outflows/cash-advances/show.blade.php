@@ -22,7 +22,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            {{-- @include('portal.outflows._partials.ca-steps', ['ca' => $ca]) --}}
+            @include('_partials.activity-steps', ['steps' => $steps])
           </div>
         </div>
         <!-- /statuses -->
@@ -140,7 +140,7 @@
                         <tr>
                           {{-- <td>{{ $lq->id }}</td> --}}
                           <td>{{ $lq->budget_item ?? '-' }}</td>
-                          <td>{{ monefy($lq->budget_amt) }}</td>
+                          <td class="text-end">{{ monefy($lq->budget_amt) }}</td>
                           <td>{{ $lq->purpose ?? '-' }}</td>
                         </tr>
                         @endforeach
@@ -377,37 +377,66 @@
       </div>
       
       <div class="col-lg-3">
-        <!-- status CTA switcher -->
-        {{-- @switch($ca->status)
-          @case($ca->status)
-            @include('_particles.outflows.ca-'.$ca->status, ['ca' => $ca])
-            @break
-        @endswitch --}}
-
         @if($ca->status == 'draft')
-          @include('_particles.outflows.ca-draft-cta')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="col-12">
+                <div class="d-grid gap-2">
+                  <a href="{{ route('portal.cash-advances.edit', vaultin($ca->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Cash Advance</span></a>
+                </div>
+              </div>
+            </div>
+          </div>
+          @if($ca->creator_id == auser()->id)
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <form action="{{ route('portal.cash-advances.submit', vaultin($ca->code)) }}" method="POST">
+                @csrf
+                <div class="d-grid gap-2">
+                  <button type="submit" class="btn btn-success mb-1"><i class="ti ti-printer icon"></i> <span>Save For Printing</span></button>
+                </div>
+              </form>
+            </div>
+          </div>
+          @endif
+        @endif
+
+        @if($ca->payment_request_id)
+          @include('_particles.related-prf', ['pr' => $ca->paymentRequest])
+        @else
+          @if($ca->status != 'draft')
+            @include('_particles.create-prf')
+          @endif
         @endif
 
         @if($ca->status == 'submitted')
-          @include('_particles.create-prf', [
-            'ca' => $ca
+          @include('_particles.upload-file', [
+            'url' => route('portal.cash-advances.upload', vaultin($ca->code)),
+            'entity' => 'Cash Advance'
           ])
-          @include('_particles.outflows.ca-submitted-cta')
+        @endif
+
+        @if($ca->status == 'liquidated')
+          @include('_particles.approve-entry', [
+            'url' => route('portal.cash-advances.approve', vaultin($ca->code))
+          ])
         @endif
 
         {{-- @include('_particles.attach-tags') --}}
 
         @if($ca->status == 'uploaded')
-          @include('_particles.outflows.ca-uploaded-cta')
-          <div class="card mb-3">
-            <div class="card-body">
-              <a href="{{ route('portal.cash-advances.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded PDF File</a>
+          @if($ca->creator_id == auser()->id)
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="d-grid gap-2">
+                  <a href="{{ route('portal.cash-advances.liquidize', vaultin($ca->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span></a>
+                  <span class="text-center">
+                    <a href="{{ route('portal.cash-advances.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded PDF File</a>
+                  </span>
+                </div>
+              </div>
             </div>
-          </div>
-        @endif
-
-        @if($ca->payment_request_id)
-          @include('_particles.related-prf', ['pr' => $ca->paymentRequest])
+          @endif
         @endif
 
         @if($ca->status != 'draft')

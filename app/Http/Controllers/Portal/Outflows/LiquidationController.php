@@ -75,7 +75,7 @@ class LiquidationController extends Controller
             ->performedOn($ca)
             ->useLog('ca')
             ->causedBy(auser()->id)
-            ->log('attached liquidations');
+            ->log('attached with liquidations');
 
         return redirect()->route('portal.cash-advances.show', vaultin($request->ca_code))
             ->withSuccess('Liquidation form successfully associated.');

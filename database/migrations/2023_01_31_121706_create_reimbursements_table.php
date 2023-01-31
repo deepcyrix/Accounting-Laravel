@@ -1,0 +1,47 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('reimbursements', function (Blueprint $table) {
+            $table->id();
+            $table->string('code')->unique();
+            $table->unsignedBigInteger('cash_advance_id');
+            $table->double('cash_reimbursed');
+            $table->string('reimbursed_by');
+            $table->dateTime('reimbursed_date');
+            $table->enum('variance', ['over', 'under'])->nullable();
+            $table->double('variance_value')->nullable();
+            $table->index('code');
+
+            $table
+                ->foreign('cash_advance_id')
+                ->references('id')
+                ->on('cash_advances')
+                ->onUpdate('CASCADE')
+                ->onDelete('CASCADE');
+
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('reimbursements');
+    }
+};

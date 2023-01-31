@@ -310,25 +310,6 @@ class CashAdvanceController extends Controller
         }
     }
 
-    public function liquidate(Request $request)
-    {
-        $request->validate([
-            'code' => 'required|string',
-        ]);
-
-        $ca = CashAdvance::where('code', $request->code)->firstOrFail();
-        if ($ca){
-            $ca->status = 'liquidated';
-            $ca->save();
-
-            return redirect()->route('deep.cash-advances.show', $ca->code)
-                ->with('success', 'Cash Advance Entry has been liquidated. Form modification closed..');
-        } else {
-            return redirect()->route('deep.cash-advances.show', $ca->code)
-                ->with('danger', 'Cannot approve request..');
-        }
-    }
-
     public function destroy($id)
     {
         $cashAdvance = CashAdvance::organizationWide()

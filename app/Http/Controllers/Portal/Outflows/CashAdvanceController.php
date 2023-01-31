@@ -132,6 +132,13 @@ class CashAdvanceController extends Controller
                 ['name'=>   'Cash Advance Entry details'],
             ];
 
+            $steps = [
+                ['status' => 'draft', 'date' => humanify($ca->drafted_date)],
+                ['status' => 'submitted', 'date' => humanify($ca->submitted_date)],
+                ['status' => 'uploaded', 'date' => humanify($ca->uploaded_date)],
+                ['status' => 'approved', 'date' => humanify($ca->dapproved_date)]
+            ];
+
             $paymentRequests = PaymentRequest::organizationWide()->get();
             $activities = Activity::where('subject_type', CashAdvance::class)->where('subject_id', $ca->id)->get();
 
@@ -140,7 +147,9 @@ class CashAdvanceController extends Controller
                 'activities',
                 'organization',
                 'ca',
-                'paymentRequests'
+                'paymentRequests',
+                'steps',
+                'cipher'
             ));
         } else {
             return redirect()->route('portal.cash-advances.index')
@@ -259,7 +268,7 @@ class CashAdvanceController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'ca_upload_file' => 'required|file'
+            'entity_upload_file' => 'required|file'
         ]);
 
         DB::beginTransaction();
@@ -272,12 +281,12 @@ class CashAdvanceController extends Controller
 
                 $uuid = Str::uuid();
                 $ca->uuid = $uuid;
-                if (request()->hasFile('ca_upload_file')) {
+                if (request()->hasFile('entity_upload_file')) {
                     if ($ca->attachment && Storage::disk('attachments')->exists($ca->attachment)) {
                         Storage::disk('attachments')->delete($ca->attachment);
                     }
 
-                    $file = request()->file('ca_upload_file');
+                    $file = request()->file('entity_upload_file');
                     $filename = $ca->organization->code . '/'. str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
                     // $file->storeAs('attachments', $path);
@@ -344,6 +353,24 @@ class CashAdvanceController extends Controller
             return redirect()->route('portal.cash-advances.index')
                 ->with('danger', 'Invalid cash advance entry..');
         }
+    }
+
+    public function approve($cipher)
+    {
+        $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+        if ($ca && $ca->creator_id == auser()->id) {
+            $ca->status = 'approved';
+            $ca->approved_date = date('Y-m-d H:i:s');
+            $ca->save();
+
+            activity()
+                ->performedOn($ca)
+                ->useLog('ca')
+                ->causedBy(auser()->id)
+                ->log('approved');
+        }
+
+        return redirect()->route('portal.cash-advances.show', $cipher)->withSuccess('Cash Advance Entry has been approved and closed for modification.');
     }
 
     public function destroy($id)

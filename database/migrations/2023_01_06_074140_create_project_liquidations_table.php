@@ -30,6 +30,13 @@ return new class extends Migration
             $table->double('variance_value')->nullable();
             $table->string('purpose')->nullable();
 
+            $table
+                ->foreign('project_cash_advance_id')
+                ->references('id')
+                ->on('project_cash_advances')
+                ->onUpdate('CASCADE')
+                ->onDelete('CASCADE');
+
             $table->timestamps();
             $table->softDeletes();
         });

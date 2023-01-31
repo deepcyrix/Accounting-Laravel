@@ -22,6 +22,7 @@ return new class extends Migration
                     'draft',
                     'submitted',
                     'uploaded',
+                    'liquidated',
                     'approved'
                 ]);
             $table->string('project')->nullable();

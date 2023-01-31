@@ -55,11 +55,13 @@ class PaymentRequestController extends Controller
         if ($request->has('caid')) {
             $ca = CashAdvance::whereCode(vaultout($request->caid))->first();
             if ($ca && $ca->payment_request_id == null) {
-                if ($ca->status == 'submitted') {
+                if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
-                }
 
-                return view('portal.outflows.payment-requests.wca', compact('breadcrumbs', 'caid', 'ca', 'org'));
+                    return view('portal.outflows.payment-requests.wca', compact('breadcrumbs', 'caid', 'ca', 'org'));
+                } else {
+                    return redirect()->route('portal.cash-advances.show', vaultin($request->caid))->with('danger', 'Cannot create payment request for this cash advance entry.');
+                }
             } else {
                 return redirect()->route('portal.cash-advances.show', vaultin($request->caid))->with('danger', 'Cannot create payment request for this cash advance entry.');
             }
@@ -107,6 +109,7 @@ class PaymentRequestController extends Controller
                 case 'ca':
                     $ca = CashAdvance::find($request->cash_advance_id);
                     $ca->payment_request_id = $pr->id;
+                    $ca->status = 'liquidated';
                     $ca->save();
 
                     $pr->total_amt = $ca->budget_amt;
@@ -114,6 +117,23 @@ class PaymentRequestController extends Controller
                     $pr->requestor = $ca->requestor;
                     $pr->project = $request->project;
                     $pr->save();
+
+                    activity()
+                    ->performedOn($pr)
+                    ->useLog('pr')
+                    ->causedBy(auser()->id)
+                    ->withProperties([
+                        'cash_advance_id' => $ca->id
+                    ])->log('created from cash advance');
+
+                    activity()
+                    ->performedOn($ca)
+                    ->useLog('ca')
+                    ->causedBy(auser()->id)
+                    ->withProperties([
+                        'payment_request_id' => $pr->id
+                    ])->log('linked with payment request');
+
                     break;
                 case 'pca':
                     $pca = ProjectCashAdvance::find($request->project_cash_advance_id);

@@ -64,6 +64,7 @@
             "app/Helpers/dtFormatUsers.php",
             "app/Helpers/dtFormatCustomers.php",
             "app/Helpers/currency.php",
+            "app/Helpers/kairos.php",
             "app/Helpers/CollectionHelper.php"
         ]
     },

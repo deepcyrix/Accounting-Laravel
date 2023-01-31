@@ -9,6 +9,7 @@ use Asseco\CustomFields\Database\Seeders\CustomFieldPackageSeeder;
 use Asseco\CustomFields\Database\Seeders\PlainTypeSeeder;
 use Illuminate\Database\Seeder;
 use Str;
+use Illuminate\Filesystem\Filesystem;
 
 class DatabaseSeeder extends Seeder
 {
@@ -39,6 +40,11 @@ class DatabaseSeeder extends Seeder
         $this->call(AccountTypeSeeder::class);
         $this->call(CategorySeeder::class);
         $this->call(SolarFlowSeeder::class);
+
+        $file = new Filesystem;
+        $file->cleanDirectory('storage/app/attachments');
+        $file->cleanDirectory('storage/app/avatars');
+        $file->cleanDirectory('storage/app/logos');
 
         $this->command->info('done seeding..');
     }

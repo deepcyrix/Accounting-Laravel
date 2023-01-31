@@ -1,0 +1,23 @@
+<div class="card mb-3">
+  <div class="card-body p-0">
+    <div class="text-center">
+      <div class="steps mt-4 mb-3">
+        @foreach($steps as $step)
+          @if($loop->first)
+            <a href="#" class="step-item {{ $ca->status == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" title="{{$step['date'] }}">
+              {{ $step['status'] }}
+            </a>
+          @elseif($loop->last)
+            <span href="#" class="step-item {{ $ca->status == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" title="{{$step['date'] }}">
+              {{ $step['status'] }}
+            </span>
+          @else
+            <a href="#" class="step-item {{ $ca->status == $step['status']? 'active':'' }}"data-bs-toggle="tooltip" title="{{$step['date'] }}">
+              {{ $step['status'] }}
+            </a>
+          @endif
+        @endforeach
+      </div>
+    </div>
+  </div>
+</div>

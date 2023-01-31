@@ -369,7 +369,7 @@
                       <tr>
                         <td class="col-3 trline ps-2">Validated by:</td>
                         <td class="col-3 p-1">
-                          {{ $pr->cashAdvance->validator->full_name }}
+                          {{ $pr->cashAdvance->validated_by }}
                         </td>
                         <td class="col-3 trline m-0 pb-0 pt-1">
                           Variance (Short)/Over:<br>
@@ -382,7 +382,7 @@
                           <td class="col-3 p-1">
                             {{ monefy(abs($pr->cashAdvance->variance_value)) }}
                           </td>
-                          <td class="col-3 trline m-0 pb-0 pt-1">Reimbursed by:<br>{{ $pr->cashAdvance->validator->full_name }}</td>
+                          <td class="col-3 trline m-0 pb-0 pt-1">Reimbursed by:<br>{{ $pr->cashAdvance->validated_by }}</td>
                         </tr>
                         @else
                         <tr>

@@ -4,7 +4,7 @@
       <label class="form-label">Create Payment Request</label>
       <form target="_blank" action="{{ route('portal.payment-requests.create') }}" method="GET">
         @csrf
-        <input type="hidden" name="caid" value="{{ vaultin($ca->code) }}" readonly>
+        <input type="hidden" name="caid" value="{{ $cipher }}" readonly>
         <div class="d-grid gap-2">
           <button type="submit" class="btn btn-outline-primary mb-1"><i class="ti ti-file-plus icon"></i> <span>New Payment Request</span></button>
         </div>

@@ -70,6 +70,9 @@ class LiquidationController extends Controller
             $lq->save();
         }
 
+        $ca->status == 'liquidated';
+        $ca->save();
+
         return redirect()->route('deep.liquidations.show', $request->ca_code)
             ->with('success', 'Liquidation form successfully associated.');
     }

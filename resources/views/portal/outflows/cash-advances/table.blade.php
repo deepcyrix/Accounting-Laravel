@@ -32,13 +32,16 @@
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
               @case('submitted')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">For Printing</span>
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Ready For Printing</span>
                 @break
               @case('uploaded')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Uploaded</span>
+                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">With Uploaded PDF</span>
+                @break
+              @case('liquidated')
+                <span class="mt-2 badge badge-outline text-cyan text-capitalize fw-normal fs-6 mb-2">With Liquidations</span>
                 @break
               @case('approved')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved</span>
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved/Closed</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
@@ -57,11 +60,11 @@
           <td class="text-end">
             {{ accting_format($ca->actual_amt) }}
           </td>
-          <td>
+          <td class="text-end">
             @if($ca->variance_value < 0)
-              <span class="text-danger"><i class="ti ti-arrow-narrow-down me-1"></i>{{ $ca->variance_value }}</span>
+              <span class="text-danger"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($ca->variance_value) }}</span>
             @elseif($ca->variance_value > 0)
-              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>{{ $ca->variance_value }}</span>
+              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($ca->variance_value) }}</span>
             @else
               -
             @endif
@@ -76,10 +79,13 @@
           </td>
           <td class="text-center">{{ $ca->created_at->diffForHumans() }}</td>
           <td class="text-center">{{ $ca->creator_id == auser()->id? 'You': $ca->creator->full_name }}</td>
-          <td class="text-center">
+          <td class="text-end">
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $ca->id }}" data-bs-toggle="offcanvas" href="#add-ca" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
-              </a>
+              @if($ca->status == 'draft')
+                <a href="{{ route('portal.cash-advances.edit', vaultin($ca->code)) }}" class="me-1">
+                  <i class="ti ti-edit"></i>
+                </a>
+              @endif
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.cash-advances.destroy', $ca->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>

@@ -15,6 +15,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
     Route::post('/cash-advances/batch-delete', [CashAdvanceController::class, 'batchDelete'])->name('cash-advances.batchDelete');
     Route::post('/cash-advances/{cipher}/submit', [CashAdvanceController::class, 'submit'])->name('cash-advances.submit');
     Route::post('/cash-advances/{cipher}/upload', [CashAdvanceController::class, 'upload'])->name('cash-advances.upload');
+    Route::post('/cash-advances/{cipher}/approve', [CashAdvanceController::class, 'approve'])->name('cash-advances.approve');
     Route::get('/cash-advances/{uuid}/attachment', [CashAdvanceController::class, 'retrieve'])->name('cash-advances.retrieve');
     Route::get('/cash-advances/{cipher}/attach-liquidation', [CashAdvanceController::class, 'liquidize'])->name('cash-advances.liquidize');
     Route::resource('cash-advances', CashAdvanceController::class);
