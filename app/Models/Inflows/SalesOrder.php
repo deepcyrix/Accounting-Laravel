@@ -29,7 +29,10 @@ class SalesOrder extends Model
         'uuid',
     ];
 
-    protected $searchableFields = ['*'];
+    protected $searchableFields = [
+        'customer.name',
+        'inflowStatus.name'
+    ];
     protected $sortable = [
         'organization_id',
         'code',

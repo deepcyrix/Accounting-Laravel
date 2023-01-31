@@ -48,7 +48,7 @@ class Invoice extends Model
         'uuid',
     ];
 
-    protected $searchableFields = ['*'];
+    protected $searchableFields = ['customer.name'];
     protected $sortable = [
         'organization_id',
         'customer_id',
