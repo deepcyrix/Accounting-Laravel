@@ -404,4 +404,90 @@ class CashAdvanceController extends Controller
             return response()->download($pathToFile, null, [], null);
         }
     }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
+            ['name'=>'Cash Advances Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $cashAdvances = CashAdvance::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('portal.outflows.cash-advances.table', compact('cashAdvances'));
+        }
+
+        return view('portal.outflows.cash-advances.archives', compact('breadcrumbs', 'cashAdvances'));
+    }
+
+    public function forceDelete($id)
+    {
+        $cashAdvance = CashAdvance::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        foreach($cashAdvance->liquidations() as $lq){
+            $lq->withTrashed()->forceDelete();
+        }
+        $cashAdvance->forceDelete();
+
+        return redirect()->route('portal.cash-advances.archives')
+                ->with('success', 'Sales Order entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $cashAdvances = CashAdvance::withTrashed()->find($bulkids);
+        foreach ($cashAdvances as $lq) {
+            $lq->liquidations()->forceDelete();
+            $lq->forceDelete();
+        }
+
+        return redirect()->route('portal.cash-advances.archives')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        CashAdvance::organizationWide()->withTrashed()->find($id)->restore();
+        
+        session()->flash('success', 'Sales Order entry has been restored successfully!');
+        return redirect()->route('portal.cash-advances.archives');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $cashAdvances = CashAdvance::withTrashed()->find($bulkids);
+        foreach ($cashAdvances as $lq) {
+            $lq->liquidations()->restore();
+            $lq->restore();
+        }
+
+        return redirect()->route('portal.cash-advances.archives')
+            ->with('success', 'Selected entries have been restored!');
+    }
 }

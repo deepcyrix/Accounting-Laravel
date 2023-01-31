@@ -30,7 +30,7 @@
         <i class="ti ti-plus icon"></i>
         New Cash Advance
       </a>
-      @include('_partials.drop-actions')
+      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.calf-xlsx')])
     </div>
   </div>     
 @endsection
