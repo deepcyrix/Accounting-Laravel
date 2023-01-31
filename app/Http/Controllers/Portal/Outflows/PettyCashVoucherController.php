@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal\Outflows;
 use App\Http\Controllers\Controller;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashVoucher;
+use App\Http\Requests\Portal\PettyCashVoucherStoreRequest;
 use DB;
 use Illuminate\Http\Request;
 use Str;

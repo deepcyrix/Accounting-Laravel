@@ -132,11 +132,13 @@
               <div class="col-7">
                 <p> 
                     RECEIVED from 
-                    <strong>{{ strtoupper($cv->receiver) }}</strong>
+                    <strong>{{ strtoupper($org->name) }}</strong>
                     the amount of 
                     <strong>{{ strtoupper(wordify($cv->total_amt)) }} ONLY</strong>
                     (<strong>{{ monefy($cv->total_amt) }}</strong>) 
                     in full payment of amount describe above.
+                    <br>
+                    By: <strong>{{ $cv->receiver }}</strong>
                 </p>
               </div>
             </div>

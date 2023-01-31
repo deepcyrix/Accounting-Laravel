@@ -21,15 +21,21 @@ class SolarFlowSeeder extends Seeder
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $verbs = Verb::select('id')->get();
-        $entities = ['Sales Order', 'Invoice', 'Acknowledgment Receipt',  'Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher'
+
+        $inflows = [
+            'Sales Order', 'Invoice', 'Acknowledgment Receipt'
+        ];
+
+        $outflows = [
+            'Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher'
         ];
 
         setPermissionsTeamId(1);
         $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
         $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
 
-        foreach($entities as $entity){
-            Module::insertOrIgnore(['name' => $entity]);
+        foreach($inflows as $mod){
+            Module::insertOrIgnore(['name' => $entity,]);
             $mod = Module::whereName($entity)->first();
             $module = $mod->name;
             $mod->verbs()->attach($verbs);
