@@ -132,6 +132,14 @@ class ProjectCashAdvanceController extends Controller
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
 
+            $steps = [
+                ['status' => 'draft', 'date' => humanify($pca->drafted_date), 'display' => 'Draft'],
+                ['status' => 'submitted', 'date' => humanify($pca->submitted_date), 'display' => 'For Printing'],
+                ['status' => 'uploaded', 'date' => humanify($pca->uploaded_date), 'display' => 'Uploaded PDF'],
+                ['status' => 'liquidated', 'date' => humanify($pca->liquidated_date), 'display' => 'With Liquidations'],
+                ['status' => 'approved', 'date' => humanify($pca->approved_date), 'display' => 'Approved/Closed'],
+            ];
+
             $activities = Activity::where('subject_type', ProjectCashAdvance::class)
                 ->where('subject_id', $pca->id)
                 ->get();
@@ -141,6 +149,7 @@ class ProjectCashAdvanceController extends Controller
                 'org',
                 'pca', 
                 'paymentRequests',
+                'steps',
                 'activities'
             ));
         } else {
@@ -186,7 +195,7 @@ class ProjectCashAdvanceController extends Controller
         $projectCashAdvance->forceDelete();
 
         return redirect()->route('portal.project-cash-advances.archives')
-                ->with('success', 'Sales Order entry deleted!');
+                ->with('success', 'Project Cash Advance entry deleted!');
     }
 
     public function batchForceDelete(Request $request)
@@ -211,10 +220,8 @@ class ProjectCashAdvanceController extends Controller
     public function restore($id)
     {
         ProjectCashAdvance::organizationWide()->withTrashed()->find($id)->restore();
-
-        session()->flash('success', 'Sales Order entry has been restored successfully!');
-
-        return redirect()->route('portal.project-cash-advances.archives');
+        return redirect()->route('portal.project-cash-advances.archives')
+            ->withSuccess('Project Cash Advance entry has been restored successfully!');
     }
 
     public function batchRestore(Request $request)

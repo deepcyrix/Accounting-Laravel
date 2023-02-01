@@ -426,7 +426,12 @@
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
                 <div class="d-grid gap-2">
-                  <a href="{{ route('portal.cash-advances.liquidize', vaultin($ca->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span></a>
+                  @if($ca->paymentRequest && $ca->paymentRequest->status == 'approved')
+                  <a href="{{ route('portal.cash-advances.liquidize', vaultin($ca->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  </a>
+                  @else
+                  @endif
+
                   <span class="text-center">
                     <a href="{{ route('portal.cash-advances.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded PDF File</a>
                   </span>

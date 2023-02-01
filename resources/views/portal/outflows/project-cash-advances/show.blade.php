@@ -20,9 +20,7 @@
       <div class="col-lg-9 mb-3">
         <!-- statuses -->
         <div class="row m-0 p-0">
-          {{-- <div class="col-12 text-center">
-            @include('portal.outflows._partials.pca-steps', ['pca' => $pca])
-          </div> --}}
+          @include('_partials.activity-steps', ['steps' => $steps, 'ca' => $pca])
         </div>
         <!-- /statuses -->
         <div class="card card-lg">

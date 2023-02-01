@@ -23,7 +23,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['name' => 'Cash Advances for ' . $org->name],
+            ['name' => 'Project Cash Advances for ' . $org->name],
         ];
 
         $search = $request->get('search', '');
@@ -49,7 +49,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
+            ['link'=> route('portal.cash-advances.index'), 'name'=>'Project Cash Advances'],
             ['name'=> 'Create Cash Advance Entry for ' . $org->name],
         ];
 
@@ -129,7 +129,7 @@ class CashAdvanceController extends Controller
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
+                ['link'=> route('portal.cash-advances.index'), 'name'=>'Project Cash Advances'],
                 ['name'=>   'Cash Advance Entry details'],
             ];
 
@@ -138,7 +138,7 @@ class CashAdvanceController extends Controller
                 ['status' => 'submitted', 'date' => humanify($ca->submitted_date), 'display' => 'For Printing'],
                 ['status' => 'uploaded', 'date' => humanify($ca->uploaded_date), 'display' => 'Uploaded PDF'],
                 ['status' => 'liquidated', 'date' => humanify($ca->liquidated_date), 'display' => 'With Liquidations'],
-                ['status' => 'approved', 'date' => humanify($ca->dapproved_date), 'display' => 'Approved/Closed'],
+                ['status' => 'approved', 'date' => humanify($ca->approved_date), 'display' => 'Approved/Closed'],
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
@@ -165,7 +165,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
+            ['link'=> route('portal.cash-advances.index'), 'name'=>'Project Cash Advances'],
             ['name'=> 'Edit Cash Advance Entry for ' . $organization->name],
         ];
 
@@ -315,7 +315,7 @@ class CashAdvanceController extends Controller
             $breadcrumbs = [
                 ['link' => '/', 'name'=>'Home'],
                 ['name' => 'Documents'],
-                ['link' => route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
+                ['link' => route('portal.cash-advances.index'), 'name'=>'Project Cash Advances'],
                 ['link' => route('portal.cash-advances.show', $cipher), 'name' => 'Cash Advance Details'],
                 ['name' => 'Attach Liquidation Form for ' . $cashAdvance->code],
             ];
@@ -349,7 +349,8 @@ class CashAdvanceController extends Controller
                 ->log('approved');
         }
 
-        return redirect()->route('portal.cash-advances.show', $cipher)->withSuccess('Cash Advance Entry has been approved and closed for modification.');
+        return redirect()->route('portal.cash-advances.show', $cipher)
+            ->withSuccess('Cash Advance Entry has been approved and closed for modification.');
     }
 
     public function destroy($id)
@@ -363,7 +364,7 @@ class CashAdvanceController extends Controller
         $cashAdvance->delete();
 
         return redirect()->route('portal.cash-advances.index')
-                ->with('success', 'Cash Advance entry deleted!');
+                ->withSuccess('Cash Advance entry deleted!');
     }
 
     public function retrieve($uuid)
@@ -386,8 +387,8 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
-            ['name'=>'Cash Advances Archives for ' . $org->name],
+            ['link'=> route('portal.cash-advances.index'), 'name'=>'Project Cash Advances'],
+            ['name'=>'Project Cash Advances Archives for ' . $org->name],
         ];
         $search = $request->get('search', '');
 
@@ -417,7 +418,7 @@ class CashAdvanceController extends Controller
         $cashAdvance->forceDelete();
 
         return redirect()->route('portal.cash-advances.archives')
-                ->with('success', 'Sales Order entry deleted!');
+                ->with('success', 'Project Cash Advance entry deleted!');
     }
 
     public function batchForceDelete(Request $request)
@@ -436,16 +437,14 @@ class CashAdvanceController extends Controller
         }
 
         return redirect()->route('portal.cash-advances.archives')
-            ->with('success', 'Selected entries have been deleted!');
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function restore($id)
     {
         CashAdvance::organizationWide()->withTrashed()->find($id)->restore();
-
-        session()->flash('success', 'Sales Order entry has been restored successfully!');
-
-        return redirect()->route('portal.cash-advances.archives');
+        return redirect()->route('portal.cash-advances.archives')
+            ->withSuccess('Project Cash Advance entry has been restored successfully!');
     }
 
     public function batchRestore(Request $request)
@@ -464,6 +463,6 @@ class CashAdvanceController extends Controller
         }
 
         return redirect()->route('portal.cash-advances.archives')
-            ->with('success', 'Selected entries have been restored!');
+            ->withSuccess('Selected entries have been restored!');
     }
 }
