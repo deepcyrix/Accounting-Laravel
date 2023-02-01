@@ -40,11 +40,12 @@ class ProjectCashAdvanceController extends Controller
 
     public function create()
     {
+        $this->authorize('create', ProjectCashAdvance::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.project-cash-advances.index'), 'name'=>'Project Project Cash Advances'],
+            ['link'=> route('portal.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
             ['name'=> 'Create Project Cash Advance Entry for ' . $org->name],
         ];
 
@@ -53,6 +54,7 @@ class ProjectCashAdvanceController extends Controller
 
     public function store(ProjectAdvanceStoreRequest $request)
     {
+        $this->authorize('create', ProjectCashAdvance::class);
         DB::beginTransaction();
         try {
             $org = auser()->organization;
@@ -118,14 +120,14 @@ class ProjectCashAdvanceController extends Controller
     public function show(Request $request, $cipher)
     {
         $org = auser()->organization;
-        $pca = ProjectCashAdvance::organizationWide()->where('code', vaultout($cipher))->first();
+        $pca = ProjectCashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
 
         if ($pca && $pca->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
-                ['name'=>   'Cash Advance Entry details'],
+                ['link'=> route('portal.project-cash-advances.index'), 'name'=>'Cash Advances'],
+                ['name'=>   'Project Cash Advance Entry details'],
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
@@ -145,5 +147,92 @@ class ProjectCashAdvanceController extends Controller
             return redirect()->route('portal.project-cash-advances.index')
                 ->with('danger', 'Invalid project cash advance entry..');
         }
+    }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('portal.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
+            ['name'=>'Project Cash Advances Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $projectCashAdvances = ProjectCashAdvance::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('portal.outflows.project-cash-advances.table', compact('projectCashAdvances'));
+        }
+
+        return view('portal.outflows.project-cash-advances.archives', compact('breadcrumbs', 'projectCashAdvances'));
+    }
+
+    public function forceDelete($id)
+    {
+        $projectCashAdvance = ProjectCashAdvance::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        foreach ($projectCashAdvance->liquidations() as $lq) {
+            $lq->withTrashed()->forceDelete();
+        }
+        $projectCashAdvance->forceDelete();
+
+        return redirect()->route('portal.project-cash-advances.archives')
+                ->with('success', 'Sales Order entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $projectCashAdvances = ProjectCashAdvance::withTrashed()->find($bulkids);
+        foreach ($projectCashAdvances as $lq) {
+            $lq->liquidations()->forceDelete();
+            $lq->forceDelete();
+        }
+
+        return redirect()->route('portal.project-cash-advances.archives')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        ProjectCashAdvance::organizationWide()->withTrashed()->find($id)->restore();
+
+        session()->flash('success', 'Sales Order entry has been restored successfully!');
+
+        return redirect()->route('portal.project-cash-advances.archives');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $projectCashAdvances = ProjectCashAdvance::withTrashed()->find($bulkids);
+        foreach ($projectCashAdvances as $lq) {
+            $lq->liquidations()->restore();
+            $lq->restore();
+        }
+
+        return redirect()->route('portal.project-cash-advances.archives')
+            ->with('success', 'Selected entries have been restored!');
     }
 }

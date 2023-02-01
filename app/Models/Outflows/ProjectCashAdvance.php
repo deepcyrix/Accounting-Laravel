@@ -8,12 +8,14 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Kyslik\ColumnSortable\Sortable;
 
 class ProjectCashAdvance extends Model
 {
     use HasFactory;
     use Searchable;
     use SoftDeletes;
+    use Sortable;
 
     protected $fillable = [
         'organization_id',
@@ -72,15 +74,20 @@ class ProjectCashAdvance extends Model
         return $this->hasMany(ProjectLiquidation::class);
     }
 
-    // public function reimbursement()
-    // {
-    //     return $this->hasOne(ProjectReimbursement::class);
-    // }
+    public function paymentRequest()
+    {
+        return $this->belongsTo(PaymentRequest::class);
+    }
 
-    // public function cashReturn()
-    // {
-    //     return $this->hasOne(ProjectCashReturn::class);
-    // }
+    public function reimbursement()
+    {
+        return $this->hasOne(ProjectReimbursement::class);
+    }
+
+    public function cashReturn()
+    {
+        return $this->hasOne(ProjectCashReturn::class);
+    }
 
     public static function boot()
     {

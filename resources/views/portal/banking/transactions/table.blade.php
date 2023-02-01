@@ -3,7 +3,7 @@
     <table class="table card-table table-vcenter text-nowrap datatable" id="dt-bank-trans" style="width:100%">
       <thead>
         <tr>
-          <th class="w-1 dtheader dtfc-fixed-left"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
+          <th class="w-1 dtheader dtfc-fixed-left"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader dtfc-fixed-left">@sortablelink('code','Bank Code')</th>
           <th class="dtheader dtfc-fixed-left">@sortablelink('date','Trans Date')</th>
           <th class="dtheader dtfc-fixed-left">@sortablelink('desc','Desctription')</th>

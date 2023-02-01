@@ -44,7 +44,7 @@ class CashAdvanceController extends Controller
 
     public function create()
     {
-        // $this->authorize('create', CashAdvance::class);
+        $this->authorize('create', CashAdvance::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
@@ -58,7 +58,7 @@ class CashAdvanceController extends Controller
 
     public function store(CashAdvanceStoreRequest $request)
     {
-        // $this->authorize('create', CashAdvance::class);
+        $this->authorize('create', CashAdvance::class);
         DB::beginTransaction();
         try {
             $org = auser()->organization;

@@ -14,8 +14,11 @@
     <div class="btn-list">
       @include('_partials.search-form')
       <a href="{{ route('portal.project-cash-advances.create') }}" class="btn btn-primary store-record">
-        <i class="ti ti-plus icon"></i>
-        New Project Cash Advance
+        <i class="ti ti-plus icon"></i>New
+      </a>
+      <a href="{{ route('portal.project-cash-advances.archives') }}" class="btn btn-outline-primary store-record">
+        <i class="ti ti-archive icon"></i>
+        Archive
       </a>
       @include('_partials.drop-actions')
     </div>
@@ -24,6 +27,7 @@
 
 @section('content')
 <div class="container-fluid">
+  @widget('pca_widget')
   <div id="tag_container">
     @include('portal.outflows.project-cash-advances.table')
   </div>

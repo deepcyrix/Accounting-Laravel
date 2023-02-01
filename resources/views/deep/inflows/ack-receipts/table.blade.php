@@ -3,7 +3,7 @@
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
+          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('code','ARID')</th>
           <th class="dtheader">@sortablelink('received_from','Received From')</th>
           <th class="dtheader">@sortablelink('bank_id','Bank')</th>

@@ -21,7 +21,7 @@
                     <thead class="text-md-center">
                         <tr>
                             <th><input class="form-check-input m-0 align-middle checkAll" 
-                              type="checkbox" aria-label="Select all invoices"></th>
+                              type="checkbox" aria-label="Select all records"></th>
                             <th>Name</th>
                             <th>Email</th>
                             <th>Token</th>

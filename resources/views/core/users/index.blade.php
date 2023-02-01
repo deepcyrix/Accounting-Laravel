@@ -127,7 +127,7 @@
             <div class="row row-deck row-cards">
               <table class="table table-border datatable text-wrap zero-configuration filter_table">
                   <thead class="text-md-center">
-                      <th><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
+                      <th><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
                       <th>ID</th>
                       <th>Name</th>
                       <th>Online status</th>

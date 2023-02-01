@@ -23,7 +23,7 @@
               @endforeach --}}
               <thead>
                 <tr>
-                  <th style="text-align: left;"><input class="form-check-input m-1 align-middle checkAll" type="checkbox" aria-label="Select all invoices">Module Permission</th>
+                  <th style="text-align: left;"><input class="form-check-input m-1 align-middle checkAll" type="checkbox" aria-label="Select all records">Module Permission</th>
                   <th>View</th>
                   <th>Edit</th>
                   <th>Create</th>
