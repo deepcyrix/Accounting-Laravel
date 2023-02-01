@@ -275,6 +275,12 @@
   });
 </script>
 <script type="text/javascript">
+  $(".projselect").select2({
+    templateResult: formatResult,
+    templateSelection: formatSelect,
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
   // Select2 Client with Logo
   $(".approverselect").select2({
     templateResult: formatResult,

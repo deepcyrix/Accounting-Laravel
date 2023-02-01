@@ -463,7 +463,7 @@
       iframe : true,
       append : null,
       prepend : null,
-      title: '{{ 'CA'.$org->code .' '.$org->name }}',
+      title: '{{ 'PCA'.$org->code .' '.$org->name }}',
     });
   }
 </script>

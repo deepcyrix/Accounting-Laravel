@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\ProjectAdvanceStoreRequest;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Activity;
+use App\Models\Project;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
 use DB;
@@ -49,7 +50,8 @@ class ProjectCashAdvanceController extends Controller
             ['name'=> 'Create Project Cash Advance Entry for ' . $org->name],
         ];
 
-        return view('portal.outflows.project-cash-advances.create', compact('breadcrumbs', 'org'));
+        $projects = Project::all();
+        return view('portal.outflows.project-cash-advances.create', compact('breadcrumbs', 'org', 'projects'));
     }
 
     public function store(ProjectAdvanceStoreRequest $request)
@@ -126,7 +128,7 @@ class ProjectCashAdvanceController extends Controller
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('portal.project-cash-advances.index'), 'name'=>'Cash Advances'],
+                ['link'=> route('portal.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
                 ['name'=>   'Project Cash Advance Entry details'],
             ];
 

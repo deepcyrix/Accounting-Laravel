@@ -11,6 +11,7 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PaymentRequestItem;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
+use App\Models\Project;
 use App\Models\TaxCode;
 use DB;
 use Illuminate\Http\Request;
@@ -52,13 +53,14 @@ class PaymentRequestController extends Controller
             ['name'=>'Create PRF for ' . $org->name],
         ];
 
+        $projects = Project::all();
         if ($request->has('caid')) {
             $ca = CashAdvance::whereCode(vaultout($request->caid))->first();
             if ($ca && $ca->payment_request_id == null) {
                 if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
 
-                    return view('portal.outflows.payment-requests.wca', compact('breadcrumbs', 'caid', 'ca', 'org'));
+                    return view('portal.outflows.payment-requests.wca', compact('breadcrumbs', 'caid', 'ca', 'org', 'projects'));
                 } else {
                     return redirect()->route('portal.cash-advances.show', vaultin($request->caid))->with('danger', 'Cannot create payment request for this cash advance entry.');
                 }
@@ -74,7 +76,7 @@ class PaymentRequestController extends Controller
                     $pcaid = $request->pcaid;
                 }
 
-                return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'pca', 'org'));
+                return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'pca', 'org', 'projects'));
             } else {
                 return redirect()->route('portal.project-cash-advances.show', vaultin($request->pcaid))->with('danger', 'Cannot create payment request for this project cash advance entry.');
             }
@@ -84,7 +86,7 @@ class PaymentRequestController extends Controller
         $cashAdvances = CashAdvance::organizationWide()->whereStatus('submitted')->get();
         $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('submitted')->get();
 
-        return view('portal.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
+        return view('portal.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects'));
     }
 
     public function store(PrfStoreRequest $request)
