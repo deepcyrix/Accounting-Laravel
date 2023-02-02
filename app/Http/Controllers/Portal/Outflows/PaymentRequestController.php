@@ -11,6 +11,7 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PaymentRequestItem;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
+use App\Models\Activity;
 use App\Models\Project;
 use App\Models\TaxCode;
 use DB;
@@ -251,6 +252,8 @@ class PaymentRequestController extends Controller
                 ['name'=>   'Payment Request Form details'],
             ];
 
+            $activities = Activity::where('subject_type', PaymentRequest::class)->where('subject_id', $pr->id)->get();
+
             $cashVouchers = CashVoucher::organizationWide()->whereStatus('approved')->get();
             $checkVouchers = CheckVoucher::organizationWide()->whereStatus('approved')->get();
             $pettyCashVouchers = PettyCashVoucher::organizationWide()->whereStatus('approved')->get();
@@ -259,6 +262,7 @@ class PaymentRequestController extends Controller
                 'breadcrumbs',
                 'org',
                 'pr',
+                'activities',
                 'cashVouchers',
                 'checkVouchers',
                 'pettyCashVouchers'

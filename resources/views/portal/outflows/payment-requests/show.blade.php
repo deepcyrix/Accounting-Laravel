@@ -285,7 +285,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Project/Client Name:</td>
                         <td class="col-8 p-1">
-                          {{ $pr->project }} /{{ $org->name }}
+                          {{ $pr->project->name }} /{{ $org->name }}
                         </td>
                       </tr>
                     </tbody>
@@ -475,7 +475,7 @@
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
-            {{-- @include('portal.outflows._partials.pr-activity', ['pr' => $pr]) --}}
+            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
           </div>
         </div>
       </div>

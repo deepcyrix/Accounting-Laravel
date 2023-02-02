@@ -23,7 +23,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['name' => 'Project Cash Advances for ' . $org->name],
+            ['name' => 'Cash Advance for ' . $org->name],
         ];
 
         $search = $request->get('search', '');
@@ -49,7 +49,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name'=>'Project Cash Advances'],
+            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advance'],
             ['name'=> 'Create Cash Advance Entry for ' . $org->name],
         ];
 
@@ -129,7 +129,7 @@ class CashAdvanceController extends Controller
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('portal.cash-advances.index'), 'name'=>'Project Cash Advances'],
+                ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advance'],
                 ['name'=>   'Cash Advance Entry details'],
             ];
 
@@ -165,7 +165,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name'=>'Project Cash Advances'],
+            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advance'],
             ['name'=> 'Edit Cash Advance Entry for ' . $organization->name],
         ];
 
@@ -315,7 +315,7 @@ class CashAdvanceController extends Controller
             $breadcrumbs = [
                 ['link' => '/', 'name'=>'Home'],
                 ['name' => 'Documents'],
-                ['link' => route('portal.cash-advances.index'), 'name'=>'Project Cash Advances'],
+                ['link' => route('portal.cash-advances.index'), 'name'=>'Cash Advance'],
                 ['link' => route('portal.cash-advances.show', $cipher), 'name' => 'Cash Advance Details'],
                 ['name' => 'Attach Liquidation Form for ' . $cashAdvance->code],
             ];
@@ -387,8 +387,8 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name'=>'Project Cash Advances'],
-            ['name'=>'Project Cash Advances Archives for ' . $org->name],
+            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advance'],
+            ['name'=>'Cash Advance Archives for ' . $org->name],
         ];
         $search = $request->get('search', '');
 

@@ -6,6 +6,7 @@ use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use App\Models\TaxCode;
 use App\Models\User;
+use App\Models\Project;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -75,10 +76,10 @@ class PaymentRequest extends Model
         return $this->hasOne(CashAdvance::class);
     }
 
-    // public function project()
-    // {
-    //     return $this->belongsTo(Project::class);
-    // }
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
+    }
 
     public static function boot()
     {
