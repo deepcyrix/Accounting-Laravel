@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Models\Customer;
+use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -72,6 +73,11 @@ class SalesOrder extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function mediaFiles()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);
@@ -91,6 +97,9 @@ class SalesOrder extends Model
             foreach ($model->salesOrderItems as $entry) {
                 $entry->delete();
             }
+        });
+        static::forceDeleted(function ($model){
+            $model->mediaFiles()->delete();
         });
         //observer for model after restoring will also restore the child related data
         static::restoring(function ($model) {

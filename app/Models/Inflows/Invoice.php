@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Models\Customer;
+use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
@@ -118,6 +119,11 @@ class Invoice extends Model
         return $this->belongsTo(Project::class);
     }
 
+    public function mediaFiles()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
@@ -137,6 +143,9 @@ class Invoice extends Model
             foreach ($model->invoiceItems as $entry) {
                 $entry->delete();
             }
+        });
+        static::forceDeleted(function ($model){
+            $model->mediaFiles()->delete();
         });
         //observer for model after restoring will also restore the child related data
         static::restoring(function ($model) {

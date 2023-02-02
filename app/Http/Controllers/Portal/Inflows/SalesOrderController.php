@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal\Inflows;
 
+use App\Models\MediaFile;
 use App\Models\Activity;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\SalesOrderStoreRequest;
@@ -326,13 +327,19 @@ class SalesOrderController extends Controller
             $so->uploaded_date = date('Y-m-d H:i:s');
 
             $uuid = Str::uuid();
-            $so->uuid = $uuid;
+            //$so->uuid = $uuid;
             if (request()->hasFile('attachment')) {
                 $file = request()->file('attachment');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
                 $path = $file->storeAs('sales-orders/' . $so->organization->code, $path, 's3');
-                $so->attachment = $path;
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path
+                ]);
+                $so->mediaFiles()->save($media);
+                //$so->attachment = $path;
             }
             $so->save();
 
