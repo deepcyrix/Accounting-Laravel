@@ -25,7 +25,7 @@ return new class extends Migration
             $table->date('needed_date')->nullable();
             $table->string('payee');
             $table->double('total_amt')->nullable();
-            $table->string('project')->nullable();
+            $table->unsignedBigInteger('project_id')->nullable();
             $table->text('instructions')->nullable();
             $table->enum('status',
                 ['draft', 'submitted', 'uploaded', 'approved']

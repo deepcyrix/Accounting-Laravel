@@ -14,8 +14,14 @@ class ProjectSeeder extends Seeder
      */
     public function run()
     {
-        Project::factory()
-            ->count(5)
-            ->create();
+        Project::create([
+            'name' => 'New Era University',
+            'organization_id' => 1,
+        ]);
+
+        Project::create([
+            'name' => 'New Era Company',
+            'organization_id' => 1,
+        ]);
     }
 }

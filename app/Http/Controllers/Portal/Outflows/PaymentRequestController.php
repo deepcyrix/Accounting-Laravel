@@ -91,6 +91,7 @@ class PaymentRequestController extends Controller
 
     public function store(PrfStoreRequest $request)
     {
+        // dd($request);
         $org = auser()->organization;
         DB::beginTransaction();
         try {
@@ -114,10 +115,22 @@ class PaymentRequestController extends Controller
                     $ca->status = 'liquidated';
                     $ca->save();
 
+                    if(is_numeric($request->project)){
+                        $project = Project::find($request->project);
+                        if(!$project){
+                            return redirect()->route('portal.payment-requests.index')
+                                ->withDanger('Invalid Project ID received');
+                        }
+                    } else {
+                        $project = Project::create([
+                            'name' => $request->project
+                        ]);
+                    }
+
                     $pr->total_amt = $ca->budget_amt;
                     $pr->purpose = $ca->purpose;
                     $pr->requestor = $ca->requestor;
-                    $pr->project = $request->project;
+                    $pr->project_id = $project->id;
                     $pr->save();
 
                     activity()

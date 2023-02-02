@@ -46,7 +46,7 @@ return new class extends Migration
             $table->enum('type', ['ExVAT', 'IncVAT']);
             $table->text('public_notes')->nullable();
             $table->text('private_notes')->nullable();
-            $table->unsignedBigInteger('project_id');
+            $table->unsignedBigInteger('project_id')->nullable();
             $table->dateTime('drafted_date')->nullable();
             $table->dateTime('submitted_date')->nullable();
             $table->unsignedBigInteger('approver_id')->nullable();;

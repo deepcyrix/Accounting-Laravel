@@ -34,9 +34,26 @@ class SolarFlowSeeder extends Seeder
         $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
         $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
 
-        foreach($inflows as $mod){
-            Module::insertOrIgnore(['name' => $entity,]);
-            $mod = Module::whereName($entity)->first();
+        foreach($inflows as $inflow){
+            Module::insertOrIgnore(['name' => $inflow,]);
+            $mod = Module::whereName($inflow)->first();
+            $module = $mod->name;
+            $mod->verbs()->attach($verbs);
+
+            $vers = Verb::all();
+            // $permissions = [];
+            foreach($vers as $vrb) {
+                $pername = $vrb->name . ' ' . pluralize($module);
+                Permission::insertOrIgnore(['guard_name' => 'web', 'name' => $pername]);
+                $perm = Permission::whereName($pername)->first();
+                // array_push($permissions, $perm);
+            }
+            // $mgr->syncPermissions($permissions);
+        }
+
+        foreach($outflows as $outflow){
+            Module::insertOrIgnore(['name' => $outflow,]);
+            $mod = Module::whereName($outflow)->first();
             $module = $mod->name;
             $mod->verbs()->attach($verbs);
 

@@ -25,7 +25,7 @@ return new class extends Migration
                     'liquidated',
                     'approved'
                 ]);
-            $table->string('project')->nullable();
+            $table->unsignedBigInteger('project_id')->nullable();
             $table->double('budget_amt');
             $table->double('actual_amt')->nullable();
             $table->string('purpose')->nullable();
