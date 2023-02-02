@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Portal\Inflows;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Models\MediaFile;
 use App\Models\Inflows\Invoice;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -144,13 +145,19 @@ class InvoiceController extends Controller
             $inv->uploaded_date = date('Y-m-d H:i:s');
 
             $uuid = Str::uuid();
-            $inv->uuid = $uuid;
+            //$inv->uuid = $uuid;
             if (request()->hasFile('attachment')) {
                 $file = request()->file('attachment');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
                 $path = $file->storeAs('invoices/' . $inv->organization->code, $path, 's3');
-                $inv->attachment = $path;
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path
+                ]);
+                $inv->mediaFiles()->save($media);
+                //$inv->attachment = $path;
             }
             $inv->save();
 

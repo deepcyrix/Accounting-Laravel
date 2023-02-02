@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Scopes\Searchable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class MediaFile extends Model
+{
+    use HasFactory;
+    use Searchable;
+
+    protected $searchableFields = ['*'];
+    protected $fillable = [
+        'mediable_type', 
+        'mediable_id',
+        'name', 
+        'uuid', 
+        'attachment'
+    ];
+
+    public function mediable()
+    {
+        return $this->morphTo();
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::deleting(function ($model) {
+            $model->mediable->delete();
+        });
+    }
+}
