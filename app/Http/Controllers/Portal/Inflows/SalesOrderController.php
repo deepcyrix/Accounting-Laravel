@@ -336,7 +336,8 @@ class SalesOrderController extends Controller
                 $media = new MediaFile([
                     'name' => $filename,
                     'uuid' => $uuid,
-                    'attachment' => $path
+                    'attachment' => $path,
+                    'type' => 'ff'
                 ]);
                 $so->mediaFiles()->save($media);
                 //$so->attachment = $path;
