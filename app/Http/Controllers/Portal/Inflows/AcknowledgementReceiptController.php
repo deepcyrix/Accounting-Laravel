@@ -15,6 +15,7 @@ class AcknowledgementReceiptController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('view-any', AcknowledgementReceipt::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -60,7 +61,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function create()
     {
-        //$this->authorize('create', SalesOrder::class);
+        $this->authorize('create', AcknowledgementReceipt::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
@@ -77,6 +78,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function store(AckReceiptStoreRequest $request)
     {
+        $this->authorize('create', AcknowledgementReceipt::class);
         $org = auser()->organization;
         $ack = AcknowledgementReceipt::create([
             'organization_id' => $org->id,
@@ -106,7 +108,7 @@ class AcknowledgementReceiptController extends Controller
         $org = auser()->organization;
         $decipher = vaultout($cipher);
         $receipt = AcknowledgementReceipt::where('code', $decipher)->first();
-
+        $this->authorize('view',$receipt, AcknowledgementReceipt::class);
         if ($receipt && $receipt->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
@@ -130,6 +132,7 @@ class AcknowledgementReceiptController extends Controller
     {
         $org = auser()->organization;
         $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->first();
+        $this->authorize('update',$receipt, AcknowledgementReceipt::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
@@ -181,7 +184,7 @@ class AcknowledgementReceiptController extends Controller
     {
         $receipt = AcknowledgementReceipt::organizationWide()
             ->where('id', $id)->first();
-
+        $this->authorize('delete',$receipt, AcknowledgementReceipt::class);
         // foreach($salesOrder->salesOrderItems() as $so){
         //     $so->delete();
         // }
@@ -199,6 +202,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', AcknowledgementReceipt::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -293,6 +297,7 @@ class AcknowledgementReceiptController extends Controller
         $receipt = AcknowledgementReceipt::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
+        $this->authorize('delete',$receipt, AcknowledgementReceipt::class);
 
         $receipt->forceDelete();
 
@@ -302,6 +307,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function batchForceDelete(Request $request)
     {
+        $this->authorize('delete-any', AcknowledgementReceipt::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -321,6 +327,7 @@ class AcknowledgementReceiptController extends Controller
     public function restore($id)
     {
         $ack = AcknowledgementReceipt::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore',$ack, AcknowledgementReceipt::class);
         $ack->restore();
 
         activity()
@@ -336,6 +343,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function batchRestore(Request $request)
     {
+        $this->authorize('restore-any', AcknowledgementReceipt::class);
         $request->validate([
             'bulkids' => 'required',
         ], [

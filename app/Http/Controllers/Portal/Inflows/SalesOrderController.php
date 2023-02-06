@@ -20,7 +20,7 @@ class SalesOrderController extends Controller
 {
     public function index(Request $request)
     {
-        //$this->authorize('view-any',SalesOrder::class);
+        $this->authorize('view-any',SalesOrder::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -66,7 +66,7 @@ class SalesOrderController extends Controller
 
     public function create()
     {
-        //$this->authorize('create', SalesOrder::class);
+        $this->authorize('create', SalesOrder::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
@@ -84,6 +84,7 @@ class SalesOrderController extends Controller
 
     public function store(SalesOrderStoreRequest $request)
     {
+        $this->authorize('create',SalesOrder::class);
         $isValidJson = Str::isJson($request->so_lines);
 
         if (!$isValidJson) {
@@ -141,7 +142,7 @@ class SalesOrderController extends Controller
     {
         $salesOrder = SalesOrder::organizationWide()
             ->where('id', $id)->first();
-
+        $this->authorize('delete',$salesOrder,SalesOrder::class);
         foreach ($salesOrder->salesOrderItems() as $so) {
             $so->delete();
         }
@@ -161,6 +162,7 @@ class SalesOrderController extends Controller
     {
         $org = auser()->organization;
         $so = SalesOrder::whereCode(vaultout($cipher))->first();
+        $this->authorize('update',$so,SalesOrder::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
@@ -189,6 +191,7 @@ class SalesOrderController extends Controller
             $org = auser()->organization;
             $decipher = vaultout($cipher);
             $so = SalesOrder::organizationWide()->where('code', $decipher)->first();
+            $this->authorize('update',$so,SalesOrder::class);
             $so->date = $request->date;
             $so->amount = $request->total_amount;
             $so->inflow_status_id = $request->inflow_status_id;
@@ -244,6 +247,8 @@ class SalesOrderController extends Controller
         $decipher = vaultout($cipher);
         $so = SalesOrder::where('code', $decipher)->first();
 
+        $this->authorize('view',$so,SalesOrder::class);
+
         if ($so && $so->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
@@ -265,6 +270,7 @@ class SalesOrderController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any',SalesOrder::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -395,6 +401,7 @@ class SalesOrderController extends Controller
         $salesOrder = SalesOrder::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
+        $this->authorize('delete',$salesOrder,SalesOrder::class);
         foreach ($salesOrder->salesOrderItems() as $so) {
             $so->withTrashed()->forceDelete();
         }
@@ -406,6 +413,7 @@ class SalesOrderController extends Controller
 
     public function batchForceDelete(Request $request)
     {
+        $this->authorize('delete-any',SalesOrder::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -425,6 +433,7 @@ class SalesOrderController extends Controller
 
     public function restore($id)
     {
+        $this->authorize('restore',SalesOrder::class);
         $so = SalesOrder::organizationWide()->withTrashed()->find($id);
         $so->restore();
         
@@ -441,6 +450,7 @@ class SalesOrderController extends Controller
 
     public function batchRestore(Request $request)
     {
+        $this->authorize('restore',SalesOrder::class);
         $request->validate([
             'bulkids' => 'required',
         ], [

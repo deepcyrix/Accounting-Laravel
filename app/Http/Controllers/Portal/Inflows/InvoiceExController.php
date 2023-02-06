@@ -22,6 +22,7 @@ class InvoiceExController extends Controller
 {
     public function create()
     {
+        $this->authorize('create', Invoice::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
@@ -42,6 +43,7 @@ class InvoiceExController extends Controller
 
     public function store(InvoiceExStoreRequest $request)
     {
+        $this->authorize('create', Invoice::class);
         $isValidJson = Str::isJson($request->invLines);
         if (!$isValidJson) {
             return redirect()->back()
@@ -156,6 +158,7 @@ class InvoiceExController extends Controller
         $org = auser()->organization;
         $decipher = vaultout($cipher);
         $invoice = Invoice::where('code', $decipher)->first();
+        $this->authorize('view',$invoice, Invoice::class);
 
         if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -179,6 +182,7 @@ class InvoiceExController extends Controller
     {
         $org = auser()->organization;
         $inv = Invoice::with('invoiceItems.itemBreakdowns')->whereCode(vaultout($cipher))->first();
+        $this->authorize('update',$inv, Invoice::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
@@ -216,6 +220,7 @@ class InvoiceExController extends Controller
             $org = auser()->organization;
             $decipher = vaultout($cipher);
             $inv = Invoice::organizationWide()->where('code', $decipher)->first();
+            $this->authorize('update',$inv, Invoice::class);
             $inv->organization_id = $org->id;
             $inv->inv_date = $request->inv_date;
             $inv->due_date = $request->due_date;
