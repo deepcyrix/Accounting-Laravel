@@ -199,9 +199,9 @@ class CashAdvanceController extends Controller
             $steps = [
                 ['status' => 'draft', 'date' => humanify($ca->drafted_date), 'display' => 'Draft'],
                 ['status' => 'submitted', 'date' => humanify($ca->submitted_date), 'display' => 'For Printing'],
-                ['status' => 'uploaded', 'date' => humanify($ca->uploaded_date), 'display' => 'Uploaded PDF'],
+                ['status' => 'uploaded', 'date' => humanify($ca->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
                 ['status' => 'liquidated', 'date' => humanify($ca->liquidated_date), 'display' => 'With Liquidations'],
-                ['status' => 'approved', 'date' => humanify($ca->approved_date), 'display' => 'Approved/Closed'],
+                ['status' => 'approved', 'date' => humanify($ca->approved_date), 'display' => 'Closed'],
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
@@ -428,6 +428,33 @@ class CashAdvanceController extends Controller
 
         return redirect()->route('portal.cash-advances.index')
                 ->withSuccess('Cash Advance entry deleted!');
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $cashAdvances = CashAdvance::find($bulkids);
+        foreach ($cashAdvances as $ca) {
+            if($ca->liquidations){
+                $ca->liquidations()->delete();
+            }
+            $ca->delete();
+
+            activity()
+                ->performedOn($ca)
+                ->useLog('ca')
+                ->causedBy(auser()->id)
+                ->log('deleted');
+        }
+
+        return redirect()->route('portal.cash-advances.index')
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function retrieve($uuid)
