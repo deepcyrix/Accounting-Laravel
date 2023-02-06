@@ -27,6 +27,8 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-force-delete', [CashAdvanceController::class, 'batchForceDelete'])->name('batchForceDelete');
         Route::post('batch-restore', [CashAdvanceController::class, 'batchRestore'])->name('batchRestore');
     });
+    Route::post('cash-advances/quickstore', [CashAdvanceController::class, 'quickStore'])->name('cash-advances.quickstore');
+    Route::get('cash-advances/quick-create', [CashAdvanceController::class, 'quickCreate'])->name('cash-advances.quickcreate');
     Route::resource('cash-advances', CashAdvanceController::class);
 
     Route::get('/liquidations/{uuid}/attachment', [LiquidationController::class, 'retrieve'])->name('liquidations.retrieve');
