@@ -17,7 +17,9 @@ class MediaFile extends Model
         'mediable_id',
         'name', 
         'uuid', 
-        'attachment'
+        'attachment',
+        'type',
+        'remarks'
     ];
 
     public function mediable()

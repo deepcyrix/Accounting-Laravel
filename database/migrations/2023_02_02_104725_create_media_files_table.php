@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('name');
             $table->nullableMorphs('mediable');
             $table->string('attachment')->nullable();
+            $table->string('remarks')->nullable();
+            $table->enum('type',['ff','sf'])->nullable();
             $table->timestamps();
         });
     }

@@ -1,0 +1,120 @@
+@extends('_layouts.portal')
+
+@section('title', class_basename($modelClass))
+
+@section('vendor-styles')
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/vendors/dropzone/dropzone.min.css')}}">
+<link rel="stylesheet" href="{{ asset('doi/css/styles/interface/plugins/sweetalert2.min.css')}}">
+@endsection
+
+@section('page-styles')
+  @include('_partials.table-header-dark')
+@endsection
+
+@section('content')
+<div class="container-fluid">
+  <form action="">
+    <label>Attachment Files </label>
+      <div class="dropzone" id="myDropzone"></div>
+    <div id="added-form">
+    </div>
+    <button type="submit" id="submit-all" class="btn btn-block btn-primary mt-2">
+      <i class="bx bx-check d-block d-sm-none"></i>
+      <span class="d-none d-sm-block"><i class="bx bx-cloud-upload"></i> Upload</span>
+    </button>
+  </form>
+</div>
+@endsection
+
+@section('vendor-scripts')
+<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@endsection
+
+@section('page-scripts')
+<script src="{{asset('doi/js/vendors/dropzone/dropzone.min.js')}}"></script>
+
+<script>
+  var myDropzone = new Dropzone("div#myDropzone", { 
+    url:'{{ route("portal.media-files.multipleStore", ["folder"=> $folder,"model"=> class_basename($modelClass),"id" => $modelClass->id]) }}', // This will be the url where the action attribute
+    autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data 
+    addRemoveLinks: true, // This include the remove button
+    parallelUploads: 10,
+    maxFiles: 10,
+    maxFilesize: 5, // MB
+    paramName: "attachment", // this will be the parameter name of the dropzone
+    headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" }, // generate another csrf_token as this is another url
+    init: function(){
+      var dzClosure = this;
+      //every upload of file will create a form
+      this.on("addedfile", file => {
+        if(file.size > (1024 * 1024 * 5)) // not more than 5mb and will remove the files
+        {
+          Swal.fire({
+            title: "Error Occured",
+            text: "Please upload less than 5MB",
+            icon: "error",
+            confirmButtonText: "Ok, I Understand!",
+            reverseButtons: true,
+          });
+          this.removeAllFiles(true); 
+        }
+        $('#added-form').append(`<div class="row" id="`+file.upload.uuid+`">
+              <div class="col-12">
+                <label for="">`+file.name+`</label>
+              </div>
+              <div class="col-6">
+                <div class="form-group">
+                  <label for="name">File Name
+                    <strong>
+                      <sup class="text-danger">*</sup>
+                    </strong>
+                  </label>
+                  <input type="text" name="name" id="name`+file.upload.uuid+`" class="form-control" required>
+                </div>
+              </div>
+              <div class="col-5">
+                <div class="form-group">
+                  <label for="remarks">Remarks</label>
+                  <textarea type="text" name="remarks" id="remarks`+file.upload.uuid+`" class="form-control"  rows="3" maxchar="250"></textarea>
+                </div>
+              </div>
+            </div>`);
+      });
+      //upon removing the file it will also remove the form
+      this.on('removedfile', file =>{
+        $('#'+file.upload.uuid).removeClass('row').hide();
+      });
+      $("#submit-all").click(function (e) {
+        e.preventDefault();
+        dzClosure.processQueue();
+      });
+      this.on('maxfilesexceeded',file=>{
+        Swal.fire({
+          title: "Error Occured",
+          text: "Max File to upload Exceeded only 10 files only please",
+          icon: "error",
+          confirmButtonText: "Ok, I Understand!",
+          reverseButtons: true,
+        });
+        //resets the dropzone
+        this.removeAllFiles(true);
+      });
+      //Gets triggered when submitted.
+      dzClosure.on('sending', function(file, xhr, formData){
+        //this will be sent in controllers along with the file
+        let name = document.getElementById('name'+file.upload.uuid).value;
+        let remarks = document.getElementById('remarks'+file.upload.uuid).value;
+        formData.append('name', name);
+        formData.append('remarks', remarks);
+      });
+      this.on("complete", function (file, response) {
+        $('#added-form').html('');
+      });
+    }
+  });
+    
+  Dropzone.autoDiscover = false;
+</script>
+@endsection

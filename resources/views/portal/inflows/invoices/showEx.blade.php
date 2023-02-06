@@ -221,6 +221,15 @@
         </x-cardBorder.done>
       @endif
       <div class="card border-0 mb-3">
+        <div class="card-body row">
+          <div class="col">
+            <div class="form-label">Multiple Upload</div>
+            <a href="{{ route('portal.media-files.index', ['folder'=>'Inflows','model'=> class_basename($invoice),'id' => $invoice->id]) }}" 
+              class="btn btn-primary">Upload</a>
+          </div>
+        </div>
+      </div>
+      <div class="card border-0 mb-3">
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
