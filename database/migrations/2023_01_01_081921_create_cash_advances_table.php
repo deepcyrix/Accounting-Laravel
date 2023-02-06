@@ -40,9 +40,6 @@ return new class extends Migration
             $table->enum('variance', ['over', 'under'])->nullable();
             $table->double('variance_value')->nullable();
 
-            $table->uuid('uuid')->nullable();
-            $table->string('attachment')->nullable();
-
             $table->string('approved_by')->nullable();
             $table->string('released_by')->nullable();
             $table->string('validated_by')->nullable();

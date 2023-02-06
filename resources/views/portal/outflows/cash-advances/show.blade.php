@@ -22,7 +22,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            @include('_partials.activity-steps', ['steps' => $steps])
+            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $ca])
           </div>
         </div>
         <!-- /statuses -->

@@ -4,15 +4,15 @@
       <div class="steps mt-4 mb-3">
         @foreach($steps as $step)
           @if($loop->first)
-            <a href="#" class="step-item {{ $ca->status == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" title="{{$step['date'] }}">
+            <a href="#" class="step-item {{ $model->status == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" title="{{$step['date'] }}">
               {{ $step['display'] }}
             </a>
           @elseif($loop->last)
-            <span href="#" class="step-item {{ $ca->status == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" title="{{$step['date'] }}">
+            <span href="#" class="step-item {{ $model->status == $step['status']? 'active':'' }}" data-bs-toggle="tooltip" title="{{$step['date'] }}">
               {{ $step['display'] }}
             </span>
           @else
-            <a href="#" class="step-item {{ $ca->status == $step['status']? 'active':'' }}"data-bs-toggle="tooltip" title="{{$step['date'] }}">
+            <a href="#" class="step-item {{ $model->status == $step['status']? 'active':'' }}"data-bs-toggle="tooltip" title="{{$step['date'] }}">
               {{ $step['display'] }}
             </a>
           @endif

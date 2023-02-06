@@ -13,6 +13,7 @@
           <th class="dtheader">(over)/under budget</th>
           <th class="dtheader">@sortablelink('payment_request_id', 'PRFID')<x-sorter/></th>
           <th class="dtheader">@sortablelink('request_date', 'Request Date')<x-sorter/></th>
+          <th class="dtheader">Project</th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')<x-sorter/></th>
           <th class="dtheader text-center">Actions</th>
@@ -70,12 +71,19 @@
             @endif
           </td>
           <td>
+            @if($ca->paymentRequest)
             <strong>
-              {{-- <a target="_blank" href="{{ route('portal.payment-requests.show', $ca->prid) }}">{{ $ca->prid }}</a> --}}
+              <a target="_blank" href="{{ route('portal.payment-requests.show', vaultin($ca->paymentRequest->code)) }}">{{ $ca->paymentRequest->code }}</a>
             </strong>
+            @else
+            -
+            @endif
           </td>
           <td>
             {{ $ca->request_date }}
+          </td>
+          <td>
+            {{ $ca->paymentRequest? $ca->paymentRequest->project->name:'-' }}
           </td>
           <td class="text-center">{{ $ca->created_at->diffForHumans() }}</td>
           <td class="text-center">{{ $ca->creator_id == auser()->id? 'You': $ca->creator->full_name }}</td>

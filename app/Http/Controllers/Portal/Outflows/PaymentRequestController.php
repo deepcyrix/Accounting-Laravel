@@ -60,13 +60,12 @@ class PaymentRequestController extends Controller
             if ($ca && $ca->payment_request_id == null) {
                 if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
-
                     return view('portal.outflows.payment-requests.wca', compact('breadcrumbs', 'caid', 'ca', 'org', 'projects'));
                 } else {
-                    return redirect()->route('portal.cash-advances.show', vaultin($request->caid))->with('danger', 'Cannot create payment request for this cash advance entry.');
+                    return redirect()->route('portal.cash-advances.show', vaultin($request->caid))->withDanger('Cannot create payment request for this cash advance entry.');
                 }
             } else {
-                return redirect()->route('portal.cash-advances.show', vaultin($request->caid))->with('danger', 'Cannot create payment request for this cash advance entry.');
+                return redirect()->route('portal.cash-advances.show', vaultin($request->caid))->withDanger('Cannot create payment request for this cash advance entry.');
             }
         }
 
@@ -76,10 +75,9 @@ class PaymentRequestController extends Controller
                 if ($pca->status == 'submitted') {
                     $pcaid = $request->pcaid;
                 }
-
                 return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'pca', 'org', 'projects'));
             } else {
-                return redirect()->route('portal.project-cash-advances.show', vaultin($request->pcaid))->with('danger', 'Cannot create payment request for this project cash advance entry.');
+                return redirect()->route('portal.project-cash-advances.show', vaultin($request->pcaid))->withDanger('Cannot create payment request for this project cash advance entry.');
             }
         }
 
@@ -254,6 +252,14 @@ class PaymentRequestController extends Controller
 
             $activities = Activity::where('subject_type', PaymentRequest::class)->where('subject_id', $pr->id)->get();
 
+            $model = $pr;
+            $steps = [
+                ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
+                ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Printing'],
+                ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Uploaded PDF'],
+                ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Approved/Closed'],
+            ];
+
             $cashVouchers = CashVoucher::organizationWide()->whereStatus('approved')->get();
             $checkVouchers = CheckVoucher::organizationWide()->whereStatus('approved')->get();
             $pettyCashVouchers = PettyCashVoucher::organizationWide()->whereStatus('approved')->get();
@@ -262,6 +268,7 @@ class PaymentRequestController extends Controller
                 'breadcrumbs',
                 'org',
                 'pr',
+                'steps',
                 'activities',
                 'cashVouchers',
                 'checkVouchers',

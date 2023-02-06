@@ -22,8 +22,7 @@ return new class extends Migration
             $table->date('date')->nullable();
             $table->double('budget_amt');
             $table->double('actual_amt')->nullable();
-            $table->uuid('uuid')->nullable();
-            $table->string('attachment')->nullable();
+            
             $table->string('ref_no')->nullable();
             $table->string('budget_item');
             $table->enum('variance', ['over', 'under'])->nullable();

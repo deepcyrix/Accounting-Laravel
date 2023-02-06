@@ -24,7 +24,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0 no-print">
           <div class="col-12 text-center">
-            {{-- @include('portal.outflows._partials.pr-steps', ['pr' => $pr]) --}}
+            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $pr])
           </div>
         </div>
         <!-- /statuses -->
