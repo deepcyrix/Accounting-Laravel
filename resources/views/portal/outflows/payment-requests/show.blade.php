@@ -310,7 +310,7 @@
               @foreach($pr->paymentRequestItems as $pri)
                 @if(!is_null($pri->attachment))
                   <h3>PRF No. {{ $pr->code }}.SD{{ $pri->code }}</h3>
-                  <img src="{{ getPrimeFile($pri->attachment) }}">
+                  <img src="{{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}">
                   @if(!$loop->last)
                   <hr class="mb-3 mt-1">
                   @endif

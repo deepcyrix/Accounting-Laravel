@@ -91,7 +91,6 @@ class PaymentRequestController extends Controller
 
     public function store(PrfStoreRequest $request)
     {
-        // dd($request);
         $org = auser()->organization;
         DB::beginTransaction();
         try {
@@ -108,24 +107,24 @@ class PaymentRequestController extends Controller
             $pr->tax_code_id = $request->tax_code_id;
             $pr->save();
 
+            if(is_numeric($request->project)){
+                $project = Project::find($request->project);
+                if(!$project){
+                    return redirect()->route('portal.payment-requests.index')
+                        ->withDanger('Invalid Project ID received');
+                }
+            } else {
+                $project = Project::create([
+                    'name' => $request->project
+                ]);
+            }
+
             switch($request->request_type) {
                 case 'ca':
                     $ca = PaymentRequest::find($request->cash_advance_id);
                     $ca->payment_request_id = $pr->id;
                     $ca->status = 'liquidated';
                     $ca->save();
-
-                    if(is_numeric($request->project)){
-                        $project = Project::find($request->project);
-                        if(!$project){
-                            return redirect()->route('portal.payment-requests.index')
-                                ->withDanger('Invalid Project ID received');
-                        }
-                    } else {
-                        $project = Project::create([
-                            'name' => $request->project
-                        ]);
-                    }
 
                     $pr->total_amt = $ca->budget_amt;
                     $pr->purpose = $ca->purpose;
@@ -158,13 +157,28 @@ class PaymentRequestController extends Controller
                     $pr->total_amt = $pca->budget_amt;
                     $pr->purpose = $pca->purpose;
                     $pr->requestor = $pca->requestor;
-                    $pr->project = $pca->project;
+                    $pr->project_id = $project->id;
                     $pr->save();
+
+                    activity()
+                    ->performedOn($pr)
+                    ->useLog('pr')
+                    ->causedBy(auser()->id)
+                    ->log('created from invoice payment');
+
+                    activity()
+                    ->performedOn($pca)
+                    ->useLog('pca')
+                    ->causedBy(auser()->id)
+                    ->withProperties([
+                        'payment_request_id' => $pr->id,
+                    ])->log('linked with payment request');
+
                     break;
                 default:
                     $pr->requestor = $request->requestor;
                     $pr->purpose = $request->purpose;
-                    $pr->project = $request->project;
+                    $pr->project_id = $project->id;
                     $pr->total_amt = $request->total_amt_breakdown_inp;
                     $pr->save();
 
@@ -182,22 +196,21 @@ class PaymentRequestController extends Controller
                         $strFile = 'pr_item_group.' . $i . '.expense_item_file';
 
                         $uuid = Str::uuid();
-                        $pri->uuid = $uuid;
+                        $pri->save();
+                        // $pri->uuid = $uuid;
                         if (request()->hasFile($strFile)) {
                             $file = request()->file($strFile);
-                            $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                            $filename = $pri->organization->code . '/payment-request-items/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                             $path = $filename;
-                            $path = $file->storeAs('payment-requests/' . $pri->organization->code, $path, 's3');
-                            $pri->attachment = $path;
+                            $path = $file->storeAs('attachments', $path);
+                            $media = new MediaFile([
+                                'name' => $filename,
+                                'uuid' => $uuid,
+                                'attachment' => $path,
+                                'type' => 'ff'
+                            ]);
+                            $pri->attachments()->save($media);
                         }
-                        // if ($request->hasFile($strFile)) {
-                        //     $file = $request->file($strFile);
-                        //     $filename = str_replace(' ', '_', $uuid) . '.' . $file->getClientOriginalExtension();
-                        //     $path = '/' . $org->code . '/' . date('Y') . '/' . date('Y.m') . '/pri/' . $filename;
-                        //     $request->pr_item_group[$i]['expense_item_file']->storeAs('attachments', $path);
-                        //     $pri->attachment = $path;
-                        // }
-                        $pri->save();
                     }
                     break;
             }
@@ -217,17 +230,11 @@ class PaymentRequestController extends Controller
                     ->useLog('pr')
                     ->causedBy(auser()->id)
                     ->log('submitted');
-                // $details = [
-                //     'full_name' => $recipient->full_name,
-                //     'code' => $pr->code,
-                // ];
-                // dispatch(new SendSubmittedPaymentRequestEmail($recipient->email, $details));
-                // Notification::send($recipient, new PaymentRequestForApprovalNotification($pr));
             }
 
             $status_msg = [
                 'draft' => 'Payment Request form saved as draft!',
-                'submitted' => 'Payment Request form saved and is set for review!',
+                'submitted' => 'Payment Request form saved for printing!',
             ];
 
             return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess($status_msg[$request->status]);
