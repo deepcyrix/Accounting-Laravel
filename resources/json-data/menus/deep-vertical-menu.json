@@ -181,8 +181,24 @@
       "url": "core/projects",
       "name": "Projects",
       "slug": "core.projects.index",
-      "icon": "calendar",
-      "permission": "list invoiceperiods"
+      "icon": "subtask",
+      "permission": "list projects"
+    },
+    {
+      "type": "",
+      "url": "core/customers",
+      "name": "Customers",
+      "slug": "core.customers.index",
+      "icon": "friends",
+      "permission": "list customers"
+    },
+    {
+      "type": "",
+      "url": "core/vendors",
+      "name": "Vendors",
+      "slug": "core.vendors.index",
+      "icon": "building-store",
+      "permission": "list vendors"
     },
     {
       "type": "navheader",

@@ -4,6 +4,7 @@ use App\Http\Controllers\Core\AddressController;
 use App\Http\Controllers\Core\BankController;
 use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\CurrencyController;
+use App\Http\Controllers\Core\CustomerController;
 use App\Http\Controllers\Core\InvoicePeriodController;
 use App\Http\Controllers\Core\ModuleController;
 use App\Http\Controllers\Core\PermissionController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Core\TaxCodeController;
 use App\Http\Controllers\Core\TimezoneController;
 use App\Http\Controllers\Core\UserController;
 use App\Http\Controllers\Core\VerbController;
+use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -82,4 +84,10 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
 
     Route::resource('/projects', ProjectController::class);
     Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
+
+    Route::resource('/customers', CustomerController::class);
+    Route::post('/customers/batch-delete', [CustomerController::class, 'batchDelete'])->name('customers.batchDelete');
+
+    Route::resource('/vendors', VendorController::class);
+    Route::post('/vendors/batch-delete', [VendorController::class, 'batchDelete'])->name('vendors.batchDelete');
 });
