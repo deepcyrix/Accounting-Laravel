@@ -6,10 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\PrfStoreRequest;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequestItem;
 use App\Models\Outflows\PettyCashVoucher;
-use App\Models\Outflows\ProjectPaymentRequest;
+use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Activity;
 use App\Models\Project;
 use App\Models\TaxCode;
@@ -70,7 +71,7 @@ class PaymentRequestController extends Controller
         }
 
         if ($request->has('pcaid')) {
-            $pca = ProjectPaymentRequest::whereCode($request->pcaid)->first();
+            $pca = ProjectCashAdvance::whereCode($request->pcaid)->first();
             if ($pca && $pca->payment_request_id == null) {
                 if ($pca->status == 'submitted') {
                     $pcaid = $request->pcaid;
@@ -82,10 +83,10 @@ class PaymentRequestController extends Controller
         }
 
         $taxCodes = TaxCode::all();
-        $cashAdvances = PaymentRequest::organizationWide()->whereStatus('submitted')->get();
-        $projectPaymentRequests = ProjectPaymentRequest::organizationWide()->whereStatus('submitted')->get();
+        $cashAdvances = CashAdvance::organizationWide()->whereStatus('submitted')->get();
+        $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('submitted')->get();
 
-        return view('portal.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'cashAdvances', 'projectPaymentRequests', 'taxCodes', 'projects'));
+        return view('portal.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects'));
     }
 
     public function store(PrfStoreRequest $request)
@@ -150,7 +151,7 @@ class PaymentRequestController extends Controller
 
                     break;
                 case 'pca':
-                    $pca = ProjectPaymentRequest::find($request->project_cash_advance_id);
+                    $pca = ProjectCashAdvance::find($request->project_cash_advance_id);
                     $pca->payment_request_id = $pr->id;
                     $pca->save();
 
