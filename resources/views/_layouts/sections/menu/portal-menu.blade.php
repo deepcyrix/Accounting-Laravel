@@ -48,7 +48,7 @@
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
               <a class="dropdown-item {{ activeMenu('portal.sales-orders.index') }}" href="{{ route('portal.sales-orders.index') }}">
-                Sales Order
+                Job Orders
               </a>
               <a class="dropdown-item {{ activeMenu('portal.invoices.index') }}" href="{{ route('portal.invoices.index') }}">
                 Invoices

@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Sales Orders')
+@section('title', 'Job Orders')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -18,7 +18,7 @@
       @include('_partials.search-form')
       <a href="{{ route('portal.sales-orders.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Sales Order
+        New Job Order
       </a>
       @include('_partials.drop-actions')
     </div>
@@ -43,7 +43,7 @@
           </div>
           <div class="row align-items-center">
             <div class="col">
-              <h3><i class="ti ti-filter"></i> Sales Order Filter</h3>
+              <h3><i class="ti ti-filter"></i> Job Order Filter</h3>
             </div>
             <div class="col-auto">
               <button type="reset" class="btn btn-secondary">
@@ -104,7 +104,7 @@
     </form>
   </div>
 </div>
-@include('_partials.delete-modal', ['entity' => 'Sales Order'])
+@include('_partials.delete-modal', ['entity' => 'Job Order'])
 @endsection
 
 @section('offcanvas')

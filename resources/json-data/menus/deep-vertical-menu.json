@@ -16,7 +16,7 @@
     {
       "type": "",
       "url": "deep/inflows/sales-orders",
-      "name": "Sales Orders",
+      "name": "Job Orders",
       "slug": "deep.sales-orders.index",
       "icon": "grid-dots",
       "permission": "list sales-orders"
