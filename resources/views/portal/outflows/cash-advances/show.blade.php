@@ -398,7 +398,7 @@
         @if($ca->payment_request_id)
           @include('_particles.related-prf', ['pr' => $ca->paymentRequest])
         @else
-          @if($ca->status != 'draft')
+          @if($ca->status == 'uploaded')
             @include('_particles.create-prf')
           @endif
         @endif
@@ -411,7 +411,7 @@
         @endif
 
         @if($ca->status == 'liquidated')
-          @if($ca->reimbursemnt || $ca->cashReturn)
+          @if($ca->reimbursement || $ca->cashReturn)
             @include('_particles.approve-entry', [
               'url' => route('portal.cash-advances.approve', vaultin($ca->code))
             ])
@@ -433,7 +433,7 @@
                   @endif
 
                   <span class="text-center">
-                    <a href="{{ route('portal.cash-advances.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded PDF File</a>
+                    <a href="{{ route('portal.media-files.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded PDF File</a>
                   </span>
                 </div>
               </div>

@@ -28,19 +28,18 @@ return new class extends Migration
             $table->unsignedBigInteger('project_id')->nullable();
             $table->text('instructions')->nullable();
             $table->enum('status',
-                ['draft', 'submitted', 'uploaded', 'approved']
+                ['draft', 'submitted', 'uploaded', 'released', 'approved']
             );
             $table->unsignedBigInteger('creator_id');
             $table->dateTime('drafted_date')->nullable();
             $table->dateTime('submitted_date')->nullable();
+            $table->dateTime('uploaded_date')->nullable();
+            $table->dateTime('released_date')->nullable();
+            $table->dateTime('approved_date')->nullable();
             $table->text('review_notes')->nullable();
 
             $table->string('approved_by')->nullable();
-            $table->string('uploaded_by')->nullable();
-
-            $table->uuid('uuid')->nullable();
-            $table->string('wt_attachment')->nullable(); //for wt only
-            $table->string('attachment')->nullable(); //uploaded file
+            $table->string('validated_by')->nullable();
             $table->unsignedBigInteger('tax_code_id')->nullable();
 
             $table->index('code');

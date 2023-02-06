@@ -7,6 +7,7 @@ use App\Http\Requests\Portal\CashAdvanceStoreRequest;
 use App\Http\Requests\Portal\CashAdvanceUpdateRequest;
 use App\Http\Requests\Portal\CaQuickStoreRequest;
 use App\Models\Activity;
+use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentRequest;
@@ -334,17 +335,24 @@ class CashAdvanceController extends Controller
                 $ca->uploaded_date = date('Y-m-d H:i:s');
 
                 $uuid = Str::uuid();
-                $ca->uuid = $uuid;
+                // $ca->uuid = $uuid;
                 if (request()->hasFile('entity_upload_file')) {
-                    if ($ca->attachment && Storage::disk('attachments')->exists($ca->attachment)) {
-                        Storage::disk('attachments')->delete($ca->attachment);
+                    $caff = $ca->attachments()->whereType('ff')->first();
+                    if($caff && Storage::disk('attachments')->exists($caff->attachment)){
+                        Storage::disk('attachments')->delete($caff->attachment);
                     }
-
                     $file = request()->file('entity_upload_file');
-                    $filename = $ca->organization->code . '/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $filename = $ca->organization->code . '/cash-advances/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
                     $path = $file->storeAs('attachments', $path);
-                    $ca->attachment = $path;
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'ff'
+                    ]);
+                    $ca->attachments()->save($media);
+                    // $ca->attachment = $path;
                 }
                 $ca->save();
                 DB::commit();

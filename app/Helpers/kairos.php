@@ -2,5 +2,5 @@
 
 function humanify($date)
 {
-    return $date ? $date->diffForHumans() : 'no other details..';
+    return $date ? $date->diffForHumans() : 'no time details..';
 }

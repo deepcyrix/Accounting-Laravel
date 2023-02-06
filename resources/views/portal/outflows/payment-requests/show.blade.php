@@ -468,6 +468,13 @@
           @include('portal.outflows._particles.related-pca', ['pca' => $pr->projectCashAdvance])
         @endif --}}
 
+        @if($pr->status == 'submitted')
+          @include('_particles.upload-file', [
+            'url' => route('portal.payment-requests.upload', vaultin($pr->code)),
+            'entity' => 'Payment Request'
+          ])
+        @endif
+
         @if($pr->status != 'draft')
           @include('_particles.print-doc')
         @endif

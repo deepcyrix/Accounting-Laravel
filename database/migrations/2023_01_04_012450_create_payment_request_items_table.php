@@ -24,6 +24,13 @@ return new class extends Migration
             $table->string('attachment')->nullable();
             $table->string('purpose')->nullable();
 
+            $table
+                ->foreign('payment_request_id')
+                ->references('id')
+                ->on('payment_requests')
+                ->onUpdate('CASCADE')
+                ->onDelete('CASCADE');
+
             $table->timestamps();
             $table->softDeletes();
         });

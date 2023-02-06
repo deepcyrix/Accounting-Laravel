@@ -24,16 +24,21 @@ class caWidget extends AbstractWidget
         $drafts = CashAdvance::whereStatus('draft')->count();
         $submitted = CashAdvance::whereStatus('submitted')->count();
         $uploaded = CashAdvance::whereStatus('uploaded')->count();
-        $uploadedx = CashAdvance::whereNotNull('attachment')->count();
+        // $uploadedx = CashAdvance::attachments()->whereType('ff')->count();
         $liquidated = CashAdvance::whereStatus('liquidated')->count();
         $approved = CashAdvance::whereStatus('approved')->count();
+
+        $uploadedx = CashAdvance::with('attachments')->get()
+            ->loadMorphCount('mediable', [
+                CashAdvance::class => ['cash_advances']
+            ])->count();
 
         return view('widgets.ca_widget', [
             'config' => $this->config,
             'total' => $total,
             'drafts' => $drafts,
             'submitted' => $submitted,
-            'uploaded' => $uploaded + $uploadedx,
+            'uploaded' => intval($uploaded) + intval($uploadedx),
             'liquidated' => $liquidated,
             'approved' => $approved,
         ]);
