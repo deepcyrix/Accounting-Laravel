@@ -1,0 +1,52 @@
+ #login-2-bg {
+     /* background: linear-gradient(153deg, rgba(0,192,255,0.6) 0%, rgba(0,152,247,0.75) 55%, rgba(2,22,123,0.75) 100%),
+        url('/doi/images/backgrounds/office.jpg') no-repeat 0 0 / cover;*/
+      height: 100vh;
+     /* background: linear-gradient(153deg, rgba(17,110,168,0.75) 0%, rgba(164,232,255,0.75) 41%, rgba(0,15,91,0.75) 100%),
+        url('/doi/images/backgrounds/office.jpg') no-repeat 0 0 / cover;*/
+
+      background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
+        url('/doi/images/backgrounds/office.jpg') no-repeat 0 0 / cover;
+
+      /*background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
+        url('/doi/images/backgrounds/cashflow-2.jpeg') no-repeat right bottom / cover;*/
+
+      /*background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
+        url('/doi/images/backgrounds/cashflow-3.jpeg') no-repeat 0 0 / cover;*/
+
+
+      /*background: linear-gradient(153deg, rgba(0,191,254,0.75) 40%, rgba(0,15,91,0.76) 100%),
+        url('/doi/images/backgrounds/office.jpg') no-repeat 0 0 / cover;*/
+    }
+    #login-2-form {
+      height: 100vh;
+    }
+    .app-title {
+      padding: 2rem 5rem;
+      color: white;
+    }
+    .app-title > h1 {
+      font-size: 2.9rem;
+      text-shadow: 0px 4px 3px rgba(2,22,123,0.4),
+        0px 8px 13px rgba(2,22,123,0.1),
+        0px 18px 23px rgba(2,22,123,0.1);
+    }
+    /*.app-title > h1 {
+      font-size: 2.9rem;
+      text-shadow: 0px 4px 3px rgba(0,0,0,0.4),
+        0px 8px 13px rgba(0,0,0,0.1),
+        0px 18px 23px rgba(0,0,0,0.1);
+    }*/
+    .app-title > p {
+      font-size: 0.98rem;
+      margin-top: 1rem;
+    }
+    @media (max-width: 1199.98px) { 
+      .app-title > h1 {
+        font-size: 2.2rem;
+      }
+      .app-title > p {
+        font-size: 0.9rem;
+        margin-top: 0.5rem;
+      }
+    }
