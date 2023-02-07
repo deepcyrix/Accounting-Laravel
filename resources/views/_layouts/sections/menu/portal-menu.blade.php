@@ -83,6 +83,9 @@
               <a class="dropdown-item {{ activeMenu('portal.petty-cash-vouchers.index') }}" href="{{ route('portal.petty-cash-vouchers.index') }}">
                 Petty Cash Vouchers
               </a>
+              <a class="dropdown-item {{ activeMenu('portal.budget-allocations.index') }}" href="{{ route('portal.budget-allocations.index') }}">
+                Budget Allocations
+              </a>
             </div>
           </li>
           <li class="nav-item dropdown {{ activeBankingMenu() }}">

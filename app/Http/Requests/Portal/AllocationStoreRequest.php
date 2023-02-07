@@ -13,7 +13,7 @@ class AllocationStoreRequest extends FormRequest
      */
     public function authorize()
     {
-        return false;
+        return true;
     }
 
     /**
@@ -24,7 +24,17 @@ class AllocationStoreRequest extends FormRequest
     public function rules()
     {
         return [
-            //
+            'status' => 'required|in:draft,submitted',
+            'purpose' => 'required_if:request_type,re,ip',
+            'requestor' => 'required_if:request_type,re,ip',
+            'project' => 'required_if:request_type,re,ip,ca',
+            'total_amt_breakdown_inp' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'request_date' => 'required|date',
+            'payee' => 'required|string',
+            'notes' => 'nullable|string',
+
+            'pr_item_group.*.budget_item' => 'required_if:request_type,re,ip|string',
+            'pr_item_group.*.budget_amt' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/',
         ];
     }
 }

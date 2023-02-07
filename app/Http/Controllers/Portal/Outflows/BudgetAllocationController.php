@@ -7,6 +7,8 @@ use App\Http\Requests\Portal\AllocationStoreRequest;
 use App\Http\Requests\Portal\AllocationUpdateRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
+use App\Models\Project;
+use App\Models\Outflows\AllocationItem;
 use App\Models\Outflows\BudgetAllocation;
 use DB;
 use Illuminate\Http\Request;
@@ -39,5 +41,150 @@ class BudgetAllocationController extends Controller
         }
 
         return view('portal.outflows.budget-allocations.index', compact('breadcrumbs', 'allocations', 'search'));
+    }
+
+    public function create()
+    {
+        $this->authorize('create', BudgetAllocation::class);
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('portal.budget-allocations.index'), 'name'=>'Budget Allocation'],
+            ['name'=> 'Create Budget Allocation Entry for ' . $org->name],
+        ];
+
+        $projects = Project::all();
+
+        return view('portal.outflows.budget-allocations.create', compact('breadcrumbs', 'org','projects'));
+    }
+
+    public function store(AllocationStoreRequest $request)
+    {
+        $this->authorize('create', BudgetAllocation::class);
+        $org = auser()->organization;
+        $validated = $request->validated();
+        DB::beginTransaction();
+        try{
+            $ba = new BudgetAllocation();
+            $ba->organization_id = $org->id;
+            $ba->requestor = $request->requestor;
+            $ba->purpose = $request->purpose;
+            $ba->request_date = $request->request_date;
+            $ba->payee = $request->payee;
+            $ba->total_amt = $request->total_amt_breakdown_inp;
+            $ba->project_id = $request->project_id;
+            $ba->creator_id = auser()->id;
+            $ba->notes = $request->notes;
+            $ba->status = $request->status;
+            $ba->save();
+            
+            $items = json_decode($request->so_lines);
+            $count = count($items);
+            if ($count > 0) {
+                foreach ($items as $item) {
+                    $soi = new AllocationItem();
+                    $soi->budget_allocation_id = $ba->id;
+                    $soi->budget_item = $item->budget_item;
+                    $soi->budget_amt = $item->budget_amt;
+                    $soi->organization_id = $org->id;
+                    $soi->save();
+                }
+            }
+            DB::commit();
+
+            if ($ba->status == 'draft') {
+                activity()
+                    ->performedOn($ba)
+                    ->useLog('ba')
+                    ->causedBy(auser()->id)
+                    ->log('drafted');
+            } else {
+
+                activity()
+                    ->performedOn($ba)
+                    ->useLog('ba')
+                    ->causedBy(auser()->id)
+                    ->log('submitted');
+            }
+
+            $status_msg = [
+                'draft' => 'Budget Allocation form saved as draft!',
+                'submitted' => 'Budget Allocation form saved for printing!',
+            ];
+
+            return redirect()->route('portal.budget-allocations.index')->withSuccess($status_msg[$request->status]);
+
+        }catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.budget-allocations.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function destroy($id)
+    {
+        $allocation = BudgetAllocation::organizationWide()
+            ->where('id', $id)->first();
+        $allocation->delete();
+
+        activity()
+            ->performedOn($allocation)
+            ->useLog('ba')
+            ->causedBy(auser()->id)
+            ->log('deleted');
+
+        return redirect()->route('portal.budget-allocations.index')
+                ->with('success', 'Budget Allocation entry deleted!');
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $allocations = BudgetAllocation::find($bulkids);
+        foreach ($allocations as $so) {
+            $so->delete();
+
+            activity()
+                ->performedOn($so)
+                ->useLog('ba')
+                ->causedBy(auser()->id)
+                ->log('deleted');
+        }
+
+        return redirect()->route('portal.budget-allocations.index')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('portal.budget-allocations.index'), 'name'=>'Budget Allocation'],
+            ['name'=>'Budget Allocation Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $allocations = BudgetAllocation::organizationWide()
+            ->onlyTrashed()
+            ->sortable()
+            ->search($search)
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('portal.outflows.budget-allocations.table', compact('allocations'));
+        }
+
+        return view('portal.outflows.budget-allocations.archives', compact('breadcrumbs', 'allocations'));
     }
 }

@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
+use App\Models\Project;
+use App\Models\User;
 
 class BudgetAllocation extends Model
 {
@@ -14,6 +16,36 @@ class BudgetAllocation extends Model
     use Searchable;
     use SoftDeletes;
     use Sortable;
+
+    protected $fillable = [
+        'code',
+        'requestor',
+        'purpose',
+        'request_date',
+        'payee',
+        'total_amt',
+        'project_id',
+        'status',
+        'creator_id',
+        'notes',
+        'organization_id',
+    ];
+
+    protected $searchableFields = ['project.name'];
+    
+    protected $sortable = [
+        'code',
+        'requestor',
+        'purpose',
+        'request_date',
+        'payee',
+        'total_amt',
+        'project_id',
+        'status',
+        'creator_id',
+        'notes',
+        'organization_id',
+    ];
 
     public function creator()
     {
@@ -25,9 +57,24 @@ class BudgetAllocation extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    public function allocationItems()
+    {
+        return $this->hasMany(AllocationItem::class);
+    }
+
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public static function boot()
@@ -37,6 +84,23 @@ class BudgetAllocation extends Model
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
             $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        });
+
+        //observer for model after soft deleting will also delete the child related data
+        static::deleting(function ($model) {
+            foreach ($model->allocationItems as $entry) {
+                $entry->delete();
+            }
+        });
+        //observer for model in force deleting will also delete the child related data
+        // static::forceDeleted(function ($model){
+        //     $model->mediaFiles()->delete();
+        // });
+        //observer for model after restoring will also restore the child related data
+        static::restoring(function ($model) {
+            foreach ($model->allocationItems()->withTrashed()->get() as $entry) {
+                $entry->restore();
+            }
         });
     }
 }

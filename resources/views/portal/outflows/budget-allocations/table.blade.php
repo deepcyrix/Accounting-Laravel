@@ -1,0 +1,102 @@
+<div class="card">
+  <div class="table-responsive">
+    <table class="table card-table table-vcenter text-nowrap datatable">
+      <thead>
+        <tr>
+          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+          <th class="dtheader">@sortablelink('code','BAID')</th>
+          <th class="dtheader">@sortablelink('status','Status')</th>
+          <th class="dtheader">@sortablelink('requestor','Requested By')</th>
+          <th class="dtheader">@sortablelink('purpose','Purpose')</th>
+          <th class="dtheader">@sortablelink('request_date','Requested Date')</th>
+          <th class="dtheader">@sortablelink('total_amt','Total Breakdown')</th>
+          <th class="dtheader">@sortablelink('project_id','Project')</th>
+          <th class="dtheader text-center">Created At</th>
+          <th class="dtheader text-center">Created By</th>
+          <th class="dtheader text-center">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="entitybody">
+        @forelse ($allocations as $pr)
+        <tr>
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $pr->id }}">
+          </td>
+          <td class="text-primary">
+            <a href="{{ route('portal.payment-requests.show', vaultin($pr->code)) }}">{{ $pr->code }}</a>
+          </td>
+          <td>
+            @switch($pr->status)
+              @case('draft')
+                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
+                @break
+              @case('submitted')
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">For Printing</span>
+                @break
+              @case('uploaded')
+                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Uploaded</span>
+                @break
+              @case('approved')
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved</span>
+                @break
+              @default
+                <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
+            @endswitch
+          </td>
+          <td>
+            {{ ucwords($pr->requestor) }}
+          </td>
+          <td>
+            {{ substr($pr->purpose, 0, 20).'...' }}
+          </td>
+          <td>
+            {{ $pr->request_date }}
+          </td>
+          <td class="text-end">
+            {{ accting_format($pr->total_amt) }}
+          </td>
+          <td>
+            {{ $pr->project->name }}
+          </td>
+          <td class="text-center">{{ $pr->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $pr->creator->full_name }}</td>
+          <td class="text-center">
+            <span class="text-nowrap">
+              <a class="me-1 update-record" data-id="{{ $pr->id }}" data-bs-toggle="offcanvas" href="#add-ca" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              </a>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $pr->id) }}"><i class="ti ti-trash"></i>
+              </a>
+            </span>
+            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+              <i class="ti ti-dots-vertical"></i>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                <a class="dropdown-item" href=" {{ route('portal.budget-allocations.show', vaultin($pr->code)) }}">
+                  <i class="ti ti-eye me-1"></i>View Details
+                </a>
+              </li>
+            </ul>
+          </td>
+        </tr>
+        @empty
+        <tr>
+          <td colspan="13" class="text-center">
+            <div class="empty">
+              <div class="mb-3">
+                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
+              </div>
+              <p class="empty-title">No results found</p>
+              <p class="empty-subtitle text-muted">
+                Try adjusting your search or filter to find what you're looking for.
+              </p>
+            </div>
+          </td>
+        </tr>
+        @endforelse
+      </tbody>
+    </table>
+    </div>
+    <div class="px-3">
+      {!! $allocations->render() !!}
+    </div>
+</div>
