@@ -27,7 +27,7 @@ class SolarFlowSeeder extends Seeder
         ];
 
         $outflows = [
-            'Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher'
+            'Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation'
         ];
 
         setPermissionsTeamId(1);
@@ -35,37 +35,47 @@ class SolarFlowSeeder extends Seeder
         $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
 
         foreach($inflows as $inflow){
-            Module::insertOrIgnore(['name' => $inflow,]);
             $mod = Module::whereName($inflow)->first();
+            if(!$mod){
+                $mod = Module::create(['name' => $inflow, 'type' => 'inflows']);
+            }
             $module = $mod->name;
             $mod->verbs()->attach($verbs);
 
             $vers = Verb::all();
-            // $permissions = [];
+            $permissions = [];
             foreach($vers as $vrb) {
                 $pername = $vrb->name . ' ' . pluralize($module);
-                Permission::insertOrIgnore(['guard_name' => 'web', 'name' => $pername]);
                 $perm = Permission::whereName($pername)->first();
-                // array_push($permissions, $perm);
+                if(!$perm){
+                    $perm = Permission::create(['name' => $pername]);
+                }
+                array_push($permissions, $perm);
             }
-            // $mgr->syncPermissions($permissions);
+            $mgr->syncPermissions($permissions);
         }
 
         foreach($outflows as $outflow){
-            Module::insertOrIgnore(['name' => $outflow,]);
             $mod = Module::whereName($outflow)->first();
+            if(!$mod){
+                $mod = Module::create(['name' => $outflow, 'type' => 'outflows']);
+            }
             $module = $mod->name;
             $mod->verbs()->attach($verbs);
 
             $vers = Verb::all();
-            // $permissions = [];
+            $permissions = [];
             foreach($vers as $vrb) {
                 $pername = $vrb->name . ' ' . pluralize($module);
+                $perm = Permission::whereName($pername)->first();
+                if(!$perm){
+                    $perm = Permission::create(['name' => $pername]);
+                }
                 Permission::insertOrIgnore(['guard_name' => 'web', 'name' => $pername]);
                 $perm = Permission::whereName($pername)->first();
-                // array_push($permissions, $perm);
+                array_push($permissions, $perm);
             }
-            // $mgr->syncPermissions($permissions);
+            $mgr->syncPermissions($permissions);
         }
     }
 }
