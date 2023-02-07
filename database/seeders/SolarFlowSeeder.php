@@ -6,6 +6,8 @@ use App\Models\Module;
 use App\Models\Verb;
 use App\Models\Role;
 use App\Models\Permission;
+use App\Models\Organization;
+use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -34,6 +36,7 @@ class SolarFlowSeeder extends Seeder
         $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
         $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
 
+        $permissions = [];
         foreach($inflows as $inflow){
             $mod = Module::whereName($inflow)->first();
             if(!$mod){
@@ -43,7 +46,6 @@ class SolarFlowSeeder extends Seeder
             $mod->verbs()->attach($verbs);
 
             $vers = Verb::all();
-            $permissions = [];
             foreach($vers as $vrb) {
                 $pername = $vrb->name . ' ' . pluralize($module);
                 $perm = Permission::whereName($pername)->first();
@@ -52,9 +54,10 @@ class SolarFlowSeeder extends Seeder
                 }
                 array_push($permissions, $perm);
             }
-            $mgr->syncPermissions($permissions);
         }
+        $mgr->syncPermissions($permissions);
 
+        $permissions = [];
         foreach($outflows as $outflow){
             $mod = Module::whereName($outflow)->first();
             if(!$mod){
@@ -64,7 +67,6 @@ class SolarFlowSeeder extends Seeder
             $mod->verbs()->attach($verbs);
 
             $vers = Verb::all();
-            $permissions = [];
             foreach($vers as $vrb) {
                 $pername = $vrb->name . ' ' . pluralize($module);
                 $perm = Permission::whereName($pername)->first();
@@ -75,7 +77,14 @@ class SolarFlowSeeder extends Seeder
                 $perm = Permission::whereName($pername)->first();
                 array_push($permissions, $perm);
             }
-            $mgr->syncPermissions($permissions);
         }
+        $mgr->syncPermissions($permissions);
+
+        $org = Organization::find(1);
+        $org->platforms()->attach(5);
+
+        $user = User::find(2);
+        $user->organizations()->attach(1);
+
     }
 }

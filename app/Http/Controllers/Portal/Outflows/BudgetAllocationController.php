@@ -66,6 +66,18 @@ class BudgetAllocationController extends Controller
         $validated = $request->validated();
         DB::beginTransaction();
         try{
+            if(is_numeric($request->project)){
+                $project = Project::find($request->project);
+                if(!$project){
+                    return redirect()->route('portal.budget-allocations.index')
+                        ->withDanger('Invalid Project ID received');
+                }
+            } else {
+                $project = Project::create([
+                    'name' => $request->project
+                ]);
+            }
+
             $ba = new BudgetAllocation();
             $ba->organization_id = $org->id;
             $ba->requestor = $request->requestor;
@@ -73,7 +85,7 @@ class BudgetAllocationController extends Controller
             $ba->request_date = $request->request_date;
             $ba->payee = $request->payee;
             $ba->total_amt = $request->total_amt_breakdown_inp;
-            $ba->project_id = $request->project_id;
+            $ba->project_id = $project->id;
             $ba->creator_id = auser()->id;
             $ba->notes = $request->notes;
             $ba->status = $request->status;
