@@ -14,7 +14,7 @@ class InvoiceController extends Controller
 {
     public function index(Request $request)
     {
-        // $this->authorize('view-any', Invoice::class);
+        $this->authorize('view-any', Invoice::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -62,6 +62,7 @@ class InvoiceController extends Controller
     {
         $invoice = Invoice::organizationWide()
             ->where('id', $id)->first();
+        $this->authorize('delete',$invoice, Invoice::class);
 
         // foreach($saleinvrder->saleinvrderItems() as $inv){
         //     $inv->delete();
@@ -80,6 +81,7 @@ class InvoiceController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', Invoice::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -216,7 +218,7 @@ class InvoiceController extends Controller
         $invoice = Invoice::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-
+        $this->authorize('delete',$invoice, Invoice::class);
         foreach ($invoice->downpayments() as $dw) {
             $dw->delete();
         }
@@ -229,6 +231,7 @@ class InvoiceController extends Controller
 
     public function batchForceDelete(Request $request)
     {
+        $this->authorize('delete-any', Invoice::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -249,6 +252,7 @@ class InvoiceController extends Controller
     public function restore($id)
     {
         $inv = Invoice::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore',$inv, Invoice::class);
         $inv->restore();
         activity()
             ->performedOn($inv)
@@ -263,6 +267,7 @@ class InvoiceController extends Controller
 
     public function batchRestore(Request $request)
     {
+        $this->authorize('restore-any', Invoice::class);
         $request->validate([
             'bulkids' => 'required',
         ], [

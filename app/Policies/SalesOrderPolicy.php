@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Models\SalesOrder;
+use App\Models\Inflows\SalesOrder;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
@@ -77,7 +77,7 @@ class SalesOrderPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('delete salesorders');
+        return $user->hasPermissionTo('batch-delete salesorders');
     }
 
     /**
@@ -89,7 +89,19 @@ class SalesOrderPolicy
      */
     public function restore(User $user, SalesOrder $salesOrder)
     {
-        //
+        return $user->hasPermissionTo('restore salesorders');
+    }
+
+     /**
+     * Determine whether the user can restore the model.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\SalesOrder  $salesOrder
+     * @return \Illuminate\Auth\Access\Response|bool
+     */
+    public function restoreAny(User $user)
+    {
+        return $user->hasPermissionTo('batch-restore salesorders');
     }
 
     /**
