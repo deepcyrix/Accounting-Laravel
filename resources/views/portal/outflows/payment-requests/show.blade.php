@@ -475,6 +475,26 @@
           ])
         @endif
 
+        @if($pr->status == 'uploaded')
+          @if($pr->creator_id == auser()->id)
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="d-grid gap-2">
+                  @if($pr->paymentRequest && $ca->paymentRequest->status == 'approved')
+                  <a href="{{ route('portal.cash-advances.liquidize', vaultin($pr->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pr->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  </a>
+                  @else
+                  @endif
+
+                  <span class="text-center">
+                    <a href="{{ route('portal.media-files.retrieve', $pr->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded PDF File</a>
+                  </span>
+                </div>
+              </div>
+            </div>
+          @endif
+        @endif
+
         @if($pr->status != 'draft')
           @include('_particles.print-doc')
         @endif

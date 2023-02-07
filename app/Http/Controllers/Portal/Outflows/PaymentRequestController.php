@@ -57,16 +57,16 @@ class PaymentRequestController extends Controller
 
         $projects = Project::all();
         if ($request->has('caid')) {
-            $ca = PaymentRequest::whereCode(vaultout($request->caid))->first();
+            $ca = CashAdvance::whereCode(vaultout($request->caid))->first();
             if ($ca && $ca->payment_request_id == null) {
                 if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
                     return view('portal.outflows.payment-requests.wca', compact('breadcrumbs', 'caid', 'ca', 'org', 'projects'));
                 } else {
-                    return redirect()->route('portal.payment-requests.show', vaultin($request->caid))->withDanger('Cannot create payment request for this cash advance entry.');
+                    return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this cash advance entry.');
                 }
             } else {
-                return redirect()->route('portal.payment-requests.show', vaultin($request->caid))->withDanger('Cannot create payment request for this cash advance entry.');
+                return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this cash advance entry.');
             }
         }
 
@@ -78,13 +78,13 @@ class PaymentRequestController extends Controller
                 }
                 return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'pca', 'org', 'projects'));
             } else {
-                return redirect()->route('portal.project-payment-requests.show', vaultin($request->pcaid))->withDanger('Cannot create payment request for this project cash advance entry.');
+                return redirect()->route('portal.project-payment-requests.show', $request->pcaid)->withDanger('Cannot create payment request for this project cash advance entry.');
             }
         }
 
         $taxCodes = TaxCode::all();
-        $cashAdvances = CashAdvance::organizationWide()->whereStatus('submitted')->get();
-        $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('submitted')->get();
+        $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
+        $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
 
         return view('portal.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects'));
     }
@@ -121,7 +121,7 @@ class PaymentRequestController extends Controller
 
             switch($request->request_type) {
                 case 'ca':
-                    $ca = PaymentRequest::find($request->cash_advance_id);
+                    $ca = CashAdvance::find($request->cash_advance_id);
                     $ca->payment_request_id = $pr->id;
                     $ca->status = 'liquidated';
                     $ca->save();
@@ -261,11 +261,14 @@ class PaymentRequestController extends Controller
             $activities = Activity::where('subject_type', PaymentRequest::class)->where('subject_id', $pr->id)->get();
 
             $model = $pr;
+            // dd($model);
+            // dd($model->uploaded_date->diffForHumans());
             $steps = [
                 ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
                 ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Printing'],
-                ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Uploaded PDF'],
-                ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Approved/Closed'],
+                ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
+                ['status' => 'released', 'date' => humanify($model->released_date), 'display' => 'EWT Released'],
+                ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
             ];
 
             $cashVouchers = CashVoucher::organizationWide()->whereStatus('approved')->get();

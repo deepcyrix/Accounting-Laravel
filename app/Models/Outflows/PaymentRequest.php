@@ -35,6 +35,9 @@ class PaymentRequest extends Model
         'request_date',
         'drafted_date',
         'submitted_date',
+        'uploaded_date',
+        'released_date',
+        'approved_date',
     ];
 
     protected $searchableFields = ['*'];
@@ -45,7 +48,15 @@ class PaymentRequest extends Model
         'request_date' => 'datetime',
         'drafted_date' => 'datetime',
         'submitted_date' => 'datetime',
+        'uploaded_date' => 'datetime',
+        'released_date' => 'datetime',
+        'approved_date' => 'datetime',
     ];
+
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid;
+    }
 
     public function scopeOrganizationWide($query)
     {
