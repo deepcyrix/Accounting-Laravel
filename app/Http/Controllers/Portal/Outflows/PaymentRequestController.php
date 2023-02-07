@@ -189,10 +189,10 @@ class PaymentRequestController extends Controller
                         $pri->payment_request_id = $pr->id;
                         $pri->name = $request->pr_item_group[$i]['expense_item'];
                         $pri->amt = $request->pr_item_group[$i]['expense_item_amt'];
-                        $pri->attachment = $request->pr_item_group[$i]['expense_item_file'];
+                        //$pri->attachment = $request->pr_item_group[$i]['expense_item_file'];
 
                         $uuid = Str::uuid();
-                        $pri->uuid = $uuid;
+                        //$pri->uuid = $uuid;
                         $strFile = 'pr_item_group.' . $i . '.expense_item_file';
 
                         $uuid = Str::uuid();
