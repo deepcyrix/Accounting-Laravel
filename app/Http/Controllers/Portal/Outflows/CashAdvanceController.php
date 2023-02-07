@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Portal\Outflows;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CashAdvanceStoreRequest;
 use App\Http\Requests\Portal\CashAdvanceUpdateRequest;
+use App\Http\Requests\Portal\CaQuickStoreRequest;
 use App\Models\Activity;
+use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentRequest;
@@ -54,6 +56,68 @@ class CashAdvanceController extends Controller
         ];
 
         return view('portal.outflows.cash-advances.create', compact('breadcrumbs', 'org'));
+    }
+
+    public function quickCreate()
+    {
+        $this->authorize('create', CashAdvance::class);
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advance'],
+            ['name'=> 'Create Cash Advance Entry for ' . $org->name],
+        ];
+
+        return view('portal.outflows.cash-advances.quick-create', compact('breadcrumbs', 'org'));
+    }
+
+    public function quickStore(CaQuickStoreRequest $request)
+    {
+        $this->authorize('create', CashAdvance::class);
+        DB::beginTransaction();
+        try {
+            $org = auser()->organization;
+            $ca = new CashAdvance();
+            $ca->organization_id = $org->id;
+            $ca->creator_id = auser()->id;
+            $ca->request_date = $request->request_date;
+            $ca->requestor = $request->requestor;
+            $ca->status = $request->status;
+            $ca->budget_amt = $request->budget_amt;
+            $ca->purpose = $request->purpose;
+            $ca->save();
+
+            if ($ca->status == 'draft') {
+                $ca->drafted_date = date('Y-m-d H:i:s');
+                $ca->save();
+                activity()
+                    ->performedOn($ca)
+                    ->useLog('ca')
+                    ->causedBy(auser()->id)
+                    ->log('drafted without breakdown');
+            } else {
+                $ca->submitted_date = date('Y-m-d H:i:s');
+                $ca->save();
+                activity()
+                    ->performedOn($ca)
+                    ->useLog('ca')
+                    ->causedBy(auser()->id)
+                    ->log('saved for printing without breakdown');
+            }
+            DB::commit();
+            $status_msg = [
+                'draft' => 'Cash Advance entry saved as draft!',
+                'submitted' => 'Cash Advance entry saved for printing!',
+            ];
+
+            return redirect()->route('portal.cash-advances.show', vaultin($ca->code))->withSuccess($status_msg[$request->status]);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.cash-advances.index')
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+        }
     }
 
     public function store(CashAdvanceStoreRequest $request)
@@ -111,12 +175,12 @@ class CashAdvanceController extends Controller
                 'submitted' => 'Cash Advance entry saved for printing!',
             ];
 
-            return redirect()->route('portal.cash-advances.show', vaultin($ca->code))->with('success', $status_msg[$request->status]);
+            return redirect()->route('portal.cash-advances.show', vaultin($ca->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
             return redirect()->route('portal.cash-advances.index')
-                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -136,9 +200,9 @@ class CashAdvanceController extends Controller
             $steps = [
                 ['status' => 'draft', 'date' => humanify($ca->drafted_date), 'display' => 'Draft'],
                 ['status' => 'submitted', 'date' => humanify($ca->submitted_date), 'display' => 'For Printing'],
-                ['status' => 'uploaded', 'date' => humanify($ca->uploaded_date), 'display' => 'Uploaded PDF'],
+                ['status' => 'uploaded', 'date' => humanify($ca->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
                 ['status' => 'liquidated', 'date' => humanify($ca->liquidated_date), 'display' => 'With Liquidations'],
-                ['status' => 'approved', 'date' => humanify($ca->approved_date), 'display' => 'Approved/Closed'],
+                ['status' => 'approved', 'date' => humanify($ca->approved_date), 'display' => 'Closed'],
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
@@ -155,7 +219,7 @@ class CashAdvanceController extends Controller
             ));
         } else {
             return redirect()->route('portal.cash-advances.index')
-                ->with('danger', 'Invalid cash advance entry..');
+                ->withDanger('Invalid cash advance entry..');
         }
     }
 
@@ -174,7 +238,7 @@ class CashAdvanceController extends Controller
             return view('portal.outflows.cash-advances.edit', compact('breadcrumbs', 'organization', 'cashAdvance', 'cipher'));
         } else {
             return redirect()->back()
-                ->with('danger', 'Invalid action..');
+                ->withDanger('Invalid action..');
         }
     }
 
@@ -271,17 +335,24 @@ class CashAdvanceController extends Controller
                 $ca->uploaded_date = date('Y-m-d H:i:s');
 
                 $uuid = Str::uuid();
-                $ca->uuid = $uuid;
+                // $ca->uuid = $uuid;
                 if (request()->hasFile('entity_upload_file')) {
-                    if ($ca->attachment && Storage::disk('attachments')->exists($ca->attachment)) {
-                        Storage::disk('attachments')->delete($ca->attachment);
+                    $caff = $ca->attachments()->whereType('ff')->first();
+                    if($caff && Storage::disk('attachments')->exists($caff->attachment)){
+                        Storage::disk('attachments')->delete($caff->attachment);
                     }
-
                     $file = request()->file('entity_upload_file');
-                    $filename = $ca->organization->code . '/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $filename = $ca->organization->code . '/cash-advances/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
                     $path = $file->storeAs('attachments', $path);
-                    $ca->attachment = $path;
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'ff'
+                    ]);
+                    $ca->attachments()->save($media);
+                    // $ca->attachment = $path;
                 }
                 $ca->save();
                 DB::commit();
@@ -365,6 +436,33 @@ class CashAdvanceController extends Controller
 
         return redirect()->route('portal.cash-advances.index')
                 ->withSuccess('Cash Advance entry deleted!');
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $cashAdvances = CashAdvance::find($bulkids);
+        foreach ($cashAdvances as $ca) {
+            if($ca->liquidations){
+                $ca->liquidations()->delete();
+            }
+            $ca->delete();
+
+            activity()
+                ->performedOn($ca)
+                ->useLog('ca')
+                ->causedBy(auser()->id)
+                ->log('deleted');
+        }
+
+        return redirect()->route('portal.cash-advances.index')
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function retrieve($uuid)

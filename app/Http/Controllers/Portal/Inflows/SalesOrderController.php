@@ -243,11 +243,10 @@ class SalesOrderController extends Controller
 
     public function show(Request $request, $cipher)
     {
+        $this->authorize('view', $so, SalesOrder::class);
         $org = auser()->organization;
         $decipher = vaultout($cipher);
         $so = SalesOrder::where('code', $decipher)->first();
-
-        $this->authorize('view',$so,SalesOrder::class);
 
         if ($so && $so->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -338,7 +337,7 @@ class SalesOrderController extends Controller
                 $file = request()->file('attachment');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs('sales-orders/' . $so->organization->code, $path, 's3');
+                $path = $file->storeAs('sales-orders/' . $so->organization->code, $path);
                 $media = new MediaFile([
                     'name' => $filename,
                     'uuid' => $uuid,

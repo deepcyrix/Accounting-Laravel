@@ -7,6 +7,7 @@ use App\Models\Scopes\Searchable;
 use App\Models\TaxCode;
 use App\Models\User;
 use App\Models\Project;
+use App\Models\MediaFile;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -34,6 +35,9 @@ class PaymentRequest extends Model
         'request_date',
         'drafted_date',
         'submitted_date',
+        'uploaded_date',
+        'released_date',
+        'approved_date',
     ];
 
     protected $searchableFields = ['*'];
@@ -44,7 +48,15 @@ class PaymentRequest extends Model
         'request_date' => 'datetime',
         'drafted_date' => 'datetime',
         'submitted_date' => 'datetime',
+        'uploaded_date' => 'datetime',
+        'released_date' => 'datetime',
+        'approved_date' => 'datetime',
     ];
+
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid;
+    }
 
     public function scopeOrganizationWide($query)
     {
@@ -79,6 +91,11 @@ class PaymentRequest extends Model
     public function project()
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
     }
 
     public static function boot()

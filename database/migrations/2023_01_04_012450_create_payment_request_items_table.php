@@ -18,11 +18,18 @@ return new class extends Migration
             $table->unsignedBigInteger('organization_id');
             $table->unsignedBigInteger('payment_request_id');
             $table->string('code')->unique()->nullable();
-            $table->uuid('uuid')->nullable();
+            // $table->uuid('uuid')->nullable();
             $table->string('name', 80);
             $table->double('amt');
-            $table->string('attachment')->nullable();
+            // $table->string('attachment')->nullable();
             $table->string('purpose')->nullable();
+
+            $table
+                ->foreign('payment_request_id')
+                ->references('id')
+                ->on('payment_requests')
+                ->onUpdate('CASCADE')
+                ->onDelete('CASCADE');
 
             $table->timestamps();
             $table->softDeletes();

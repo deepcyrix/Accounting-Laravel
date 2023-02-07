@@ -1,0 +1,47 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('budget_allocations', function (Blueprint $table) {
+            $table->id();
+            $table->unsignedBigInteger('organization_id');
+            $table->string('code', 15)->unique();
+            $table->string('requestor')->nullable();
+            $table->string('purpose', 80)->nullable();
+            $table->date('request_date');
+            $table->string('payee');
+            $table->double('total_amt')->nullable();
+            $table->unsignedBigInteger('project_id')->nullable();
+            $table->enum('status',
+                ['draft', 'submitted', 'uploaded', 'requested', 'closed']
+            );
+            $table->unsignedBigInteger('creator_id');
+            $table->text('notes')->nullable();
+
+            $table->index('code');
+            $table->timestamps();
+            $table->softDeletes();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('budget_allocations');
+    }
+};

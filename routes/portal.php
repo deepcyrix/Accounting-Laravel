@@ -30,6 +30,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     //Multiple Upload
     Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
     Route::post('/media-files/multiple/store/{folder}/{model}/{id}',[MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
+    Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
 
     Route::group(['prefix'=>'company', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'.'], function () {

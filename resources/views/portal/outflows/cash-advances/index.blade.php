@@ -7,28 +7,26 @@
 
 @section('page-styles')
   @include('_partials.table-header-dark')
-  {{-- <style>
+  <style>
     .table {
         overflow: auto;
     }
-/*    .table th:first-child,*/
+    .table th:first-child,
     .table th:nth-child(2),
-/*    .table td:first-child,*/
+    .table td:first-child,
     .table td:nth-child(2) {
         position: sticky;
         left: 0;
         background-color: #fff;
     }
-  </style> --}}
+  </style>
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a href="{{ route('portal.cash-advances.create') }}" class="btn btn-primary store-record">
-        <i class="ti ti-plus icon"></i>New
-      </a>
+      @include('_particles.ca-multi-new')
       <a href="{{ route('portal.cash-advances.archives') }}" class="btn btn-outline-primary store-record">
         <i class="ti ti-archive icon"></i>
         Archive

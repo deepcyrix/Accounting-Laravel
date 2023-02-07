@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -39,6 +40,11 @@ class PaymentRequestItem extends Model
     public function paymentRequest()
     {
         return $this->belongsTo(PaymentRequest::class);
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
     }
 
     public static function boot()

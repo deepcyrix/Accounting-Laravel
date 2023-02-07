@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
@@ -85,6 +86,11 @@ class CashAdvance extends Model
         return $this->code . '<' . $this->requestor . '>: ' . $this->purpose;
     }
 
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid;
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
@@ -118,6 +124,11 @@ class CashAdvance extends Model
     public function cashReturn()
     {
         return $this->hasOne(CashReturn::class);
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
     }
 
     public static function boot()
