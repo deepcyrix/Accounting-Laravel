@@ -162,6 +162,27 @@ class BudgetAllocationController extends Controller
             ->with('success', 'Selected entries have been deleted!');
     }
 
+    public function show(Request $request, $cipher)
+    {
+        $org = auser()->organization;
+        $allocation = BudgetAllocation::organizationWide()->whereCode(vaultout($cipher))->first();
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('portal.budget-allocations.index'), 'name'=>'Budget Allocation Forms'],
+            ['name'=>   'Budget Allocation Form details'],
+        ];
+
+        $activities = Activity::where('subject_type', BudgetAllocation::class)->where('subject_id', $allocation->id)->get();
+        
+        return view('portal.outflows.budget-allocations.show', compact(
+            'breadcrumbs',
+            'org',
+            'allocation',
+            'activities',
+        ));
+    }
+
     public function archives(Request $request)
     {
         $org = auser()->organization;
@@ -186,5 +207,73 @@ class BudgetAllocationController extends Controller
         }
 
         return view('portal.outflows.budget-allocations.archives', compact('breadcrumbs', 'allocations'));
+    }
+
+    public function forceDelete($id)
+    {
+        $allocation = BudgetAllocation::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        $allocation->forceDelete();
+
+        return redirect()->route('portal.budget-allocations.archives')
+                ->with('success', 'Budget Allocation entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $allocations = BudgetAllocation::withTrashed()->find($bulkids);
+        foreach ($allocations as $so) {
+            $so->forceDelete();
+        }
+
+        return redirect()->route('portal.budget-allocations.archives')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+    public function restore($id)
+    {
+        $so = BudgetAllocation::organizationWide()->withTrashed()->find($id);
+        $so->restore();
+        
+        activity()
+            ->performedOn($so)
+            ->useLog('ba')
+            ->causedBy(auser()->id)
+            ->log('restored');
+
+        session()->flash('success', 'Budget Allocation entry has been restored successfully!');
+
+        return redirect()->route('portal.budget-allocations.archives');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $allocations = BudgetAllocation::withTrashed()->find($bulkids);
+        foreach ($allocations as $so) {
+            $so->restore();
+
+            activity()
+                ->performedOn($so)
+                ->useLog('ba')
+                ->causedBy(auser()->id)
+                ->log('restored');
+        }
+
+        return redirect()->route('portal.budget-allocations.archives')
+            ->with('success', 'Selected entries have been restored!');
     }
 }

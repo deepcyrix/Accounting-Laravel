@@ -60,6 +60,8 @@
           <td class="text-center">{{ $pr->created_at->diffForHumans() }}</td>
           <td class="text-center">{{ $pr->creator->full_name }}</td>
           <td class="text-center">
+            @if(!$pr->deleted_at)
+            <!-- Start of Index Actions -->
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $pr->id }}" data-bs-toggle="offcanvas" href="#add-ca" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
@@ -76,6 +78,25 @@
                 </a>
               </li>
             </ul>
+            <!-- End of Index Actions -->
+            @else
+            <!--Start of Archive Actions -->
+            <span class="text-nowrap">
+              <a class="me-1 delete-record" href="javascript:void(0);"
+                data-url="{{ route('portal.budget-allocations.forceDelete', $pr->id) }}" 
+                data-bs-toggle="modal" data-bs-target="#entity-delete"
+                data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                <i class="ti ti-trash icon"></i>
+              </a>
+              <a class="me-1 restore-record" href="javascript:void(0);"
+                data-url="{{ route('portal.budget-allocations.restore', $pr->id) }}" 
+                data-bs-toggle="modal" data-bs-target="#entity-restore"
+                data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                <i class="ti ti-repeat icon"></i>
+              </a>
+            </span>
+            <!--End of Archive Actions -->
+            @endif
           </td>
         </tr>
         @empty
