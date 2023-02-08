@@ -31,11 +31,17 @@ class InflowObserver
     public function created(Model $model)
     {
         //dd($model);
+        if($model->status == 'draft'){
+            $log = 'drafted';
+        }
+        else{
+            $log = 'submitted';
+        }
         activity()
             ->performedOn($model)
             ->useLog($model->getTable())
             ->causedBy(auser()->id)
-            ->log('submitted');
+            ->log($log);
     }
 
     

@@ -15,7 +15,7 @@ class AcknowledgementReceiptController extends Controller
 {
     public function index(Request $request)
     {
-        $this->authorize('view-any', AcknowledgementReceipt::class);
+        //$this->authorize('view-any', AcknowledgementReceipt::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -61,7 +61,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function create()
     {
-        $this->authorize('create', AcknowledgementReceipt::class);
+        //$this->authorize('create', AcknowledgementReceipt::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
@@ -78,7 +78,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function store(AckReceiptStoreRequest $request)
     {
-        $this->authorize('create', AcknowledgementReceipt::class);
+        //$this->authorize('create', AcknowledgementReceipt::class);
         $org = auser()->organization;
         $ack = AcknowledgementReceipt::create([
             'organization_id' => $org->id,
@@ -94,11 +94,6 @@ class AcknowledgementReceiptController extends Controller
             'received_date' => $request->received_date ?? date('Y-m-d'),
         ]);
 
-        activity()
-            ->performedOn($ack)
-            ->useLog('receipt')
-            ->causedBy(auser()->id)
-            ->log('submitted');
 
         return redirect()->route('portal.acknowledgement-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgment Receipt saved!');
     }
@@ -108,7 +103,7 @@ class AcknowledgementReceiptController extends Controller
         $org = auser()->organization;
         $decipher = vaultout($cipher);
         $receipt = AcknowledgementReceipt::where('code', $decipher)->first();
-        $this->authorize('view',$receipt, AcknowledgementReceipt::class);
+        //$this->authorize('view',$receipt, AcknowledgementReceipt::class);
         if ($receipt && $receipt->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
@@ -132,7 +127,7 @@ class AcknowledgementReceiptController extends Controller
     {
         $org = auser()->organization;
         $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->first();
-        $this->authorize('update',$receipt, AcknowledgementReceipt::class);
+        //$this->authorize('update',$receipt, AcknowledgementReceipt::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
@@ -184,17 +179,11 @@ class AcknowledgementReceiptController extends Controller
     {
         $receipt = AcknowledgementReceipt::organizationWide()
             ->where('id', $id)->first();
-        $this->authorize('delete',$receipt, AcknowledgementReceipt::class);
+        //$this->authorize('delete',$receipt, AcknowledgementReceipt::class);
         // foreach($salesOrder->salesOrderItems() as $so){
         //     $so->delete();
         // }
         $receipt->delete();
-
-        activity()
-            ->performedOn($receipt)
-            ->useLog('receipt')
-            ->causedBy(auser()->id)
-            ->log('deleted');
 
         return redirect()->route('portal.acknowledgement-receipts.index')
                 ->with('success', 'Receipt entry deleted!');
@@ -202,7 +191,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function batchDelete(Request $request)
     {
-        $this->authorize('delete-any', AcknowledgementReceipt::class);
+        //$this->authorize('delete-any', AcknowledgementReceipt::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -214,11 +203,6 @@ class AcknowledgementReceiptController extends Controller
         foreach ($receipts as $ack) {
             //$so->salesOrderItems()->delete();
             $ack->delete();
-            activity()
-                ->performedOn($ack)
-                ->useLog('receipt')
-                ->causedBy(auser()->id)
-                ->log('deleted');
         }
 
         return redirect()->route('portal.acknowledgement-receipts.index')
@@ -244,13 +228,8 @@ class AcknowledgementReceiptController extends Controller
                 $path = $file->storeAs('receipts/' . $receipt->organization->code, $path, 's3');
                 $receipt->attachment = $path;
             }
-            $receipt->save();
-
-            activity()
-                ->performedOn($receipt)
-                ->useLog('receipt')
-                ->causedBy(auser()->id)
-                ->log('uploaded');
+            $receipt->saveQuietly();
+            $receipt->uploaded();
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -297,7 +276,7 @@ class AcknowledgementReceiptController extends Controller
         $receipt = AcknowledgementReceipt::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('delete',$receipt, AcknowledgementReceipt::class);
+        //$this->authorize('delete',$receipt, AcknowledgementReceipt::class);
 
         $receipt->forceDelete();
 
@@ -307,7 +286,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function batchForceDelete(Request $request)
     {
-        $this->authorize('delete-any', AcknowledgementReceipt::class);
+        //$this->authorize('delete-any', AcknowledgementReceipt::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -327,15 +306,9 @@ class AcknowledgementReceiptController extends Controller
     public function restore($id)
     {
         $ack = AcknowledgementReceipt::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore',$ack, AcknowledgementReceipt::class);
+        //$this->authorize('restore',$ack, AcknowledgementReceipt::class);
         $ack->restore();
 
-        activity()
-            ->performedOn($ack)
-            ->useLog('receipt')
-            ->causedBy(auser()->id)
-            ->log('restored');
-        
         session()->flash('success', 'Acknowledgement Receipt entry has been restored successfully!');
 
         return redirect()->route('portal.acknowledgement-receipts.archives');
@@ -343,7 +316,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function batchRestore(Request $request)
     {
-        $this->authorize('restore-any', AcknowledgementReceipt::class);
+        //$this->authorize('restore-any', AcknowledgementReceipt::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -354,11 +327,6 @@ class AcknowledgementReceiptController extends Controller
         $receipts = AcknowledgementReceipt::withTrashed()->find($bulkids);
         foreach ($receipts as $re) {
             $re->restore();
-            activity()
-                ->performedOn($re)
-                ->useLog('receipt')
-                ->causedBy(auser()->id)
-                ->log('restored');
         }
 
         return redirect()->route('portal.acknowledgement-receipts.archives')

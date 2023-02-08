@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Observers\InflowObserver;
 use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\AcknowledgementReceipt;
 use Illuminate\Support\ServiceProvider;
 
 class ObserverServiceProvider extends ServiceProvider
@@ -33,6 +35,8 @@ class ObserverServiceProvider extends ServiceProvider
         /** @var \Illuminate\Database\Eloquent\Model[] $MODELS */
         $models = [
             SalesOrder::class,
+            Invoice::class,
+            AcknowledgementReceipt::class,
             // ...... more models here
         ];
 

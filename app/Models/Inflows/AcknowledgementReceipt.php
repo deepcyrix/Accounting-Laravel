@@ -61,6 +61,8 @@ class AcknowledgementReceipt extends Model
         'uploaded_date' => 'datetime',
     ];
 
+    protected $observables = ['uploaded'];
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);
@@ -75,6 +77,13 @@ class AcknowledgementReceipt extends Model
     {
         return $query->where('organization_id', auser()->active_organization_id);
     }
+
+    /**Start Custom Events here */
+    public function uploaded()
+    {
+        $this->fireModelEvent('uploaded');
+    }
+    /**End Custom Events here */
 
     public static function boot()
     {

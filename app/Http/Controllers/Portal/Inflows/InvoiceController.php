@@ -69,11 +69,6 @@ class InvoiceController extends Controller
         // }
         $invoice->delete();
 
-        activity()
-                    ->performedOn($invoice)
-                    ->useLog('inv')
-                    ->causedBy(auser()->id)
-                    ->log('deleted');
 
         return redirect()->route('portal.invoices.index')
                 ->with('success', 'Sales Order entry deleted!');
@@ -93,11 +88,6 @@ class InvoiceController extends Controller
         foreach ($invoices as $inv) {
             //$inv->saleinvrderItems()->delete();
             $inv->delete();
-            activity()
-                    ->performedOn($inv)
-                    ->useLog('inv')
-                    ->causedBy(auser()->id)
-                    ->log('deleted');
         }
 
         return redirect()->route('portal.invoices.index')
@@ -109,13 +99,9 @@ class InvoiceController extends Controller
         $inv = Invoice::whereCode(vaultout($cipher))->firstOrFail();
         if ($inv) {
             $inv->status = 'submitted';
-            $inv->save();
+            $inv->saveQuietly();
+            $inv->submitted();
 
-            activity()
-                ->performedOn($inv)
-                ->useLog('inv')
-                ->causedBy(auser()->id)
-                ->log('for printing');
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -161,13 +147,9 @@ class InvoiceController extends Controller
                 $inv->mediaFiles()->save($media);
                 //$inv->attachment = $path;
             }
-            $inv->save();
+            $inv->saveQuietly();
+            $inv->uploaded();
 
-            activity()
-                ->performedOn($inv)
-                ->useLog('inv')
-                ->causedBy(auser()->id)
-                ->log('uploaded');
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -254,11 +236,6 @@ class InvoiceController extends Controller
         $inv = Invoice::organizationWide()->withTrashed()->find($id);
         $this->authorize('restore',$inv, Invoice::class);
         $inv->restore();
-        activity()
-            ->performedOn($inv)
-            ->useLog('inv')
-            ->causedBy(auser()->id)
-            ->log('restored');
         
         session()->flash('success', 'Invoice entry has been restored successfully!');
 
@@ -278,11 +255,6 @@ class InvoiceController extends Controller
         $invoices = Invoice::withTrashed()->find($bulkids);
         foreach ($invoices as $inv) {
             $inv->restore();
-            activity()
-                ->performedOn($inv)
-                ->useLog('inv')
-                ->causedBy(auser()->id)
-                ->log('restored');
         }
 
         return redirect()->route('portal.invoices.archives')

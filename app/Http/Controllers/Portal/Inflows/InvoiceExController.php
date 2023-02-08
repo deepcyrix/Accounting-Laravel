@@ -119,21 +119,21 @@ class InvoiceExController extends Controller
             if ($inv->status == 'draft') {
                 $inv->drafted_date = date('Y-m-d H:i:s');
                 $inv->save();
-                activity()
-                    ->performedOn($inv)
-                    ->useLog('inv')
-                    ->causedBy(auser()->id)
-                    ->log('drafted');
+                // activity()
+                //     ->performedOn($inv)
+                //     ->useLog('inv')
+                //     ->causedBy(auser()->id)
+                //     ->log('drafted');
             } else {
                 //$recipient = User::find($request->approver_id);
                 $inv->submitted_date = date('Y-m-d H:i:s');
                 //$inv->approver_id = $recipient->id;
                 $inv->save();
-                activity()
-                    ->performedOn($inv)
-                    ->useLog('inv')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
+                // activity()
+                //     ->performedOn($inv)
+                //     ->useLog('inv')
+                //     ->causedBy(auser()->id)
+                //     ->log('submitted');
                 // $details = [
                 //     'full_name' => $recipient->full_name,
                 //     'code' => $ca->code

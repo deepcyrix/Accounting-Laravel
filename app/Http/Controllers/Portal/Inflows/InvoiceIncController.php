@@ -103,21 +103,11 @@ class InvoiceIncController extends Controller
             if ($inv->status == 'draft') {
                 $inv->drafted_date = date('Y-m-d H:i:s');
                 $inv->save();
-                activity()
-                    ->performedOn($inv)
-                    ->useLog('inv')
-                    ->causedBy(auser()->id)
-                    ->log('drafted');
             } else {
                 // $recipient = User::find($request->approver_id);
                 $inv->submitted_date = date('Y-m-d H:i:s');
                 // $inv->approver_id = $recipient->id;
                 $inv->save();
-                activity()
-                    ->performedOn($inv)
-                    ->useLog('inv')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
                 // $details = [
                 //     'full_name' => $recipient->full_name,
                 //     'code' => $ca->code
@@ -142,7 +132,7 @@ class InvoiceIncController extends Controller
         $org = auser()->organization;
         $decipher = vaultout($cipher);
         $invoice = Invoice::where('code', $decipher)->first();
-        $this->authorize('edit',$invoice, Invoice::class);
+        $this->authorize('view',$invoice, Invoice::class);
 
         if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
