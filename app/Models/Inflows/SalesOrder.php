@@ -53,6 +53,8 @@ class SalesOrder extends Model
         'uploaded_date' => 'datetime',
     ];
 
+    protected $observables = ['uploaded','submitted'];
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
@@ -82,6 +84,24 @@ class SalesOrder extends Model
     {
         return $this->belongsTo(Organization::class);
     }
+
+    /**Start Custom Events here */
+    public function uploaded()
+    {
+        $this->fill([
+            'inflow_status_id' => 2,
+            'uploaded_date' => date('Y-m-d H:i:s'),
+        ]);
+        $this->saveQuietly(); // Prevents model from events such as udpated or created
+        $this->fireModelEvent('uploaded');
+    }
+
+    public function submitted()
+    {
+        $this->fireModelEvent('submitted');
+    }
+    /**End Custom Events here */
+
 
     public static function boot()
     {
