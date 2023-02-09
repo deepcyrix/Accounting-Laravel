@@ -123,7 +123,7 @@ class PaymentRequestController extends Controller
                 case 'ca':
                     $ca = CashAdvance::find($request->cash_advance_id);
                     $ca->payment_request_id = $pr->id;
-                    $ca->status = 'liquidated';
+                    // $ca->status = 'liquidated';
                     $ca->save();
 
                     $pr->total_amt = $ca->budget_amt;
@@ -261,15 +261,22 @@ class PaymentRequestController extends Controller
             $activities = Activity::where('subject_type', PaymentRequest::class)->where('subject_id', $pr->id)->get();
 
             $model = $pr;
-            // dd($model);
-            // dd($model->uploaded_date->diffForHumans());
-            $steps = [
-                ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
-                ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Printing'],
-                ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
-                ['status' => 'released', 'date' => humanify($model->released_date), 'display' => 'EWT Released'],
-                ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
-            ];
+            if($pr->tax_code_id){
+                $steps = [
+                    ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
+                    ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Printing'],
+                    ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
+                    ['status' => 'released', 'date' => humanify($model->released_date), 'display' => 'EWT Released'],
+                    ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
+                ];
+            } else {
+                $steps = [
+                    ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
+                    ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Printing'],
+                    ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
+                    ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
+                ];
+            }
 
             $cashVouchers = CashVoucher::organizationWide()->whereStatus('approved')->get();
             $checkVouchers = CheckVoucher::organizationWide()->whereStatus('approved')->get();
@@ -280,6 +287,7 @@ class PaymentRequestController extends Controller
                 'org',
                 'pr',
                 'steps',
+                'cipher',
                 'activities',
                 'cashVouchers',
                 'checkVouchers',
@@ -334,6 +342,58 @@ class PaymentRequestController extends Controller
             }
 
             return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Payment Request offline file has been uploaded.');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.payment-requests.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function uploadwt(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+            if ($pr && $pr->creator_id == auser()->id) {
+                $pr->status = 'uploaded';
+                $pr->uploaded_date = date('Y-m-d H:i:s');
+                $pr->save();
+
+                $uuid = Str::uuid();
+                if (request()->hasFile('entity_upload_file')) {
+                    $prff = $pr->getWtFile();
+                    if($prff && Storage::disk('attachments')->exists($prff->attachment)){
+                        Storage::disk('attachments')->delete($prff->attachment);
+                    }
+
+                    $file = request()->file('entity_upload_file');
+                    $filename = $pr->organization->code . '/payment-requests/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $path = $filename;
+                    $path = $file->storeAs('attachments', $path);
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'sf',
+                        'remarks' => 'wt_doc'
+                    ]);
+                    $pr->attachments()->save($media);
+                }
+                DB::commit();
+
+                activity()
+                    ->performedOn($pr)
+                    ->useLog('pr')
+                    ->causedBy(auser()->id)
+                    ->log('uploaded with bank/wire transfer document');
+            }
+
+            return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Bank/Wire Transfer file has been uploaded.');
         } catch (\Exception $e) {
             DB::rollback();
 

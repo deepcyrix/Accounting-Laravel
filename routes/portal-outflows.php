@@ -69,6 +69,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
 
     Route::post('/payment-requests/batch-delete', [PaymentRequestController::class, 'batchDelete'])->name('payment-requests.batchDelete');
     Route::post('/payment-requests/{cipher}/upload', [PaymentRequestController::class, 'upload'])->name('payment-requests.upload');
+    Route::post('/payment-requests/{cipher}/uploadwt', [PaymentRequestController::class, 'uploadwt'])->name('payment-requests.uploadwt');
     Route::resource('payment-requests', PaymentRequestController::class);
 
     Route::post('/cash-vouchers/batch-delete', [CashVoucherController::class, 'batchDelete'])->name('cash-vouchers.batchDelete');

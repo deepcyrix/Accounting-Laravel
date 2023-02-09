@@ -41,6 +41,16 @@ class PettyCashVoucher extends Model
         'approved_date' => 'datetime',
     ];
 
+    public function getVoucherEntryAttribute()
+    {
+        return $this->code . '<' . $this->payer . '>: ' . $this->total_amt;
+    }
+
+    public function getVoucherDetailAttribute()
+    {
+        return '<' . $this->payer . '>: ' . $this->total_amt;
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);

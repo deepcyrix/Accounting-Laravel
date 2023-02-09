@@ -52,6 +52,16 @@ class CheckVoucher extends Model
         'approved_date' => 'datetime',
     ];
 
+    public function getVoucherEntryAttribute()
+    {
+        return $this->code . '<' . $this->payee . '>: ' . $this->total_amt;
+    }
+
+    public function getVoucherDetailAttribute()
+    {
+        return '<' . $this->payee . '>: ' . $this->total_amt;
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
@@ -81,6 +91,8 @@ class CheckVoucher extends Model
     {
         return $this->belongsTo(User::class, 'creator_id');
     }
+
+
 
     // public function bank()
     // {

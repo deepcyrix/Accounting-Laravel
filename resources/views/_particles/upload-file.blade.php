@@ -5,7 +5,7 @@
       @csrf
       <div class="d-flex py-1 align-items-center">
         <div class="flex-fill">
-          <div class="form-label required">{{ $entity }} Offline File</div>
+          <div class="form-label required">{{ $entity }} File</div>
           <input type="file" name="entity_upload_file" class="form-control" required />
           <span>Please upload image less than 5MB.</span>
         </div>

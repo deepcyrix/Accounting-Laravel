@@ -50,7 +50,7 @@ class CashVoucherController extends Controller
         $pr = null;
         $prid = null;
         if ($request->prid) {
-            $pr = PaymentRequest::whereCode($request->prid)->first();
+            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
             $prid = $pr->id;
         }
 
@@ -169,12 +169,12 @@ class CashVoucherController extends Controller
         return redirect()->route('portal.cash-vouchers.show', $cipher)->withSuccess('Cash Advance entry has been approved.');
     }
 
-    public function show(Request $request, $cipher)
+    public function show($cipher)
     {
         $org = auser()->organization;
         $cv = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
 
-        if ($cv && $cv->client_id == auser()->client_id) {
+        if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $appStatuses = ['submitted', 'reviewed', 'approved'];
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
@@ -194,6 +194,7 @@ class CashVoucherController extends Controller
                 'breadcrumbs',
                 'org',
                 'cv',
+                'cipher',
                 'paymentRequests',
                 'activities'
             ));

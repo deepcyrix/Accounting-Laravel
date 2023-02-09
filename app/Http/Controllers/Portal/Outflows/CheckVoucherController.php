@@ -50,7 +50,7 @@ class CheckVoucherController extends Controller
         $pr = null;
         $prid = null;
         if ($request->prid) {
-            $pr = PaymentRequest::whereCode($request->prid)->first();
+            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
             $prid = $pr->id;
         }
 
@@ -92,16 +92,6 @@ class CheckVoucherController extends Controller
                 $ci->save();
             }
 
-            // $count = count($request->ca_item_group);
-            // for($i = 0; $i < $count; $i++){
-            //     $ci = new CheckDistribution();
-            //     $ci->check_voucher_id = $cv->id;
-            //     $ci->acct_title = $request->ca_item_group[$i]['acct_title'];
-            //     $ci->debit = $request->ca_item_group[$i]['debit'];
-            //     $ci->credit = $request->ca_item_group[$i]['credit'];
-            //     $ci->save();
-            // }
-
             if ($cv->status == 'draft') {
                 $cv->drafted_date = date('Y-m-d H:i:s');
                 $cv->save();
@@ -112,7 +102,6 @@ class CheckVoucherController extends Controller
                 ->causedBy(auser()->id)
                 ->log('draft');
             } else {
-                // $recipient = User::find($request->reviewer_id);
                 $cv->submitted_date = date('Y-m-d H:i:s');
                 $cv->save();
 
@@ -121,13 +110,6 @@ class CheckVoucherController extends Controller
                     ->useLog('chv')
                     ->causedBy(auser()->id)
                     ->log('submitted');
-
-                // $details = [
-                //     'full_name' => $recipient->full_name,
-                //     'code' => $cv->code,
-                // ];
-                // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-                // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
             }
 
             DB::commit();
@@ -136,8 +118,7 @@ class CheckVoucherController extends Controller
                 'submitted' => 'Check Voucher entry saved and is submitted for review!',
             ];
 
-            return redirect()->route('portal.check-vouchers.show', $cv->code)
-                ->with('success', $status_msg[$request->status]);
+            return redirect()->route('portal.check-vouchers.show', vaultin($cv->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -146,10 +127,10 @@ class CheckVoucherController extends Controller
         }
     }
 
-    public function show(Request $request, $code)
+    public function show($cipher)
     {
         $org = auser()->organization;
-        $cv = CheckVoucher::organizationWide()->whereCode($code)->first();
+        $cv = CheckVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
 
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -169,18 +150,19 @@ class CheckVoucherController extends Controller
                 'breadcrumbs',
                 'org',
                 'cv',
+                'cipher',
                 'paymentRequests',
                 'activities'
             ));
         } else {
             return redirect()->route('portal.check-vouchers.index')
-                ->with('danger', 'Invalid cash voucher entry..');
+                ->with('danger', 'Invalid check voucher entry..');
         }
     }
 
     public function destroy($id)
     {
-        $CheckVouchers = CheckVoucher::organizationWide()
-            ->where('id', $id)->delete();
+        $CheckVoucher = CheckVoucher::findOrFail($id);
+        $CheckVoucher->delete();
     }
 }

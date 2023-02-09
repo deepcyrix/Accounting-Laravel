@@ -321,7 +321,7 @@
             </div>
             @endif
 
-            @if($pr->mop == 'wt' && $pr->uuid)
+            @if($pr->mop == 'wt' && $pr->hasWtFile())
             <div class="row mt-3">
               <div class="col-3">
               </div>
@@ -334,7 +334,7 @@
             <div class="row mb-3">
               <div class="col-1"></div>
               <div class="col-10">
-                <img src="{{ getPrimeFile($pr->wt_attachment) }}">
+                <img src="{{ route('portal.media-files.retrieve', $pr->wt_uuid) }}">
               </div>
               <div class="col-1"></div>
             </div>
@@ -468,6 +468,139 @@
           @include('portal.outflows._particles.related-pca', ['pca' => $pr->projectCashAdvance])
         @endif --}}
 
+        @if($pr->status == 'uploaded')
+          @if($pr->tax_code_id)
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <label class="form-label">For EWT Release Requirements</label>
+              </div>
+            </div>
+          @else
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <label class="form-label">For PRF Closing Requirements</label>
+                  @switch($pr->mop)
+                    @case('cav')
+                      @if($pr->cashVoucher)
+                        @include('_particles.span-check', ['log' => 'Related Cash Voucher exists'])
+                        @if($pr->cashVoucher->status == 'closed')
+                          @include('_particles.span-x', ['log' => 'Related Cash Voucher is not closed'])
+                        @else
+                          @include('_particles.span-check', ['log' => 'Related Cash Voucher is closed'])
+                        @endif
+                      @else
+                        @include('_particles.span-x', ['log' => 'Related Cash Voucher does not exist'])
+                      @endif
+                      @break
+                    @case('chv')
+                      @if($pr->checkVoucher)
+                        @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
+                        @if($pr->checkVoucher->status == 'closed')
+                          @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
+                        @else
+                          @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
+                        @endif
+                      @else
+                        @include('_particles.span-x', ['log' => 'Related Check Voucher does not exist'])
+                      @endif
+                      @break
+                    @case('pcv')
+                      @if($pr->checkVoucher)
+                        @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
+                        @if($pr->checkVoucher->status == 'closed')
+                          @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
+                        @else
+                          @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
+                        @endif
+                      @endif
+                      @break
+                    @case('wt')
+                      @if($pr->hasWtFile())
+                        @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
+                      @else
+                        @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])
+                      @endif
+                      @break
+                  @endswitch
+              </div>
+            </div>
+          @endif
+        @endif
+
+        @switch($pr->mop)
+          @case('cav')
+            @if($pr->cashVoucher)
+              @include('_particles.related-voucher', [
+                'entity' => 'Cash Voucher',
+                'url' => route('portal.cash-vouchers.show', vaultin($pr->cashVoucher->code)),
+                'voucher' => $pr->cashVoucher
+              ])
+            @else
+              @if($pr->status == 'uploaded')
+                @include('_particles.create-voucher', [
+                  'entity' => 'Cash Voucher',
+                  'url' => route('portal.cash-vouchers.create'),
+                  'cipher' => $cipher
+                ])
+              @endif
+            @endif
+            @break
+          @case('chv')
+            @if($pr->checkVoucher)
+              @include('_particles.related-voucher', [
+                'entity' => 'Check Voucher',
+                'url' => route('portal.check-vouchers.show', vaultin($pr->checkVoucher->code)),
+                'voucher' => $pr->checkVoucher
+              ])
+            @else
+              @if($pr->status == 'uploaded')
+                @include('_particles.create-voucher', [
+                  'entity' => 'Check Voucher',
+                  'url' => route('portal.check-vouchers.create'),
+                  'cipher' => $cipher
+                ])
+              @endif
+            @endif
+            @break
+          @case('pcv')
+            @if($pr->pettyCashVoucher)
+              @include('_particles.related-voucher', [
+                'entity' => 'Petty Cash Voucher',
+                'url' => route('portal.petty-cash-vouchers.show', vaultin($pr->pettyCashVoucher->code)),
+                'voucher' => $pr->pettyCashVoucher
+              ])
+            @else
+              @if($pr->status == 'uploaded')
+                @include('_particles.create-voucher', [
+                  'entity' => 'Petty Cash Voucher',
+                  'url' => route('portal.petty-cash-vouchers.create'),
+                  'cipher' => $cipher
+                ])
+              @endif
+            @endif
+            @break
+          @case('wt')
+            @if($pr->hasWtFile())
+              @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
+            @else
+              @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])
+            @endif
+            @break
+        @endswitch
+
+        @if($pr->status == 'released' && $pr->tax_code_id)
+          <div class="card border-0 mb-3">
+            asdasd
+          </div>
+        @endif
+
+        @if($pr->mop == 'wt' && !$pr->hasWtFile())
+          @include('_particles.upload-file', [
+            'url' => route('portal.payment-requests.uploadwt', vaultin($pr->code)),
+            'entity' => 'Bank/Wire Transfer Document'
+          ])
+        @endif
+
         @if($pr->status == 'submitted')
           @include('_particles.upload-file', [
             'url' => route('portal.payment-requests.upload', vaultin($pr->code)),
@@ -487,7 +620,7 @@
                   @endif
 
                   <span class="text-center">
-                    <a href="{{ route('portal.media-files.retrieve', $pr->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded PDF File</a>
+                    <a href="{{ route('portal.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
                   </span>
                 </div>
               </div>

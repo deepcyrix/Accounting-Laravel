@@ -50,7 +50,7 @@ class PettyCashVoucherController extends Controller
         $pr = null;
         $prid = null;
         if ($request->prid) {
-            $pr = PaymentRequest::whereCode($request->prid)->first();
+            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
             $prid = $pr->id;
         }
 
@@ -158,6 +158,7 @@ class PettyCashVoucherController extends Controller
                 'activities',
                 'org',
                 'cv',
+                'cipher',
                 'paymentRequests'
             ));
         } else {

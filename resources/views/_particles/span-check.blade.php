@@ -1,0 +1,1 @@
+<span class="text-success"><i class="ti ti-check me-1"></i>{{ $log }}</span>

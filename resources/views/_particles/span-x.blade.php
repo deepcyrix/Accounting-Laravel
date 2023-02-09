@@ -1,0 +1,1 @@
+<span class="text-danger"><i class="ti ti-x me-1"></i>{{ $log }}</span>

@@ -53,9 +53,29 @@ class PaymentRequest extends Model
         'approved_date' => 'datetime',
     ];
 
-    public function getUuidAttribute()
+    public function hasFormFile()
+    {
+        return $this->attachments()->whereType('ff')->first()? true:false;
+    }
+
+    public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()->uuid;
+    }
+
+    public function hasWtFile()
+    {
+        return $this->attachments()->whereRemarks('wt_doc')->first()? true:false;
+    }
+
+    public function getWtFile()
+    {
+        return $this->attachments()->whereRemarks('wt_doc')->first();
+    }
+
+    public function getWtUuidAttribute()
+    {
+        return $this->attachments()->whereRemarks('wt_doc')->first()->uuid;
     }
 
     public function scopeOrganizationWide($query)

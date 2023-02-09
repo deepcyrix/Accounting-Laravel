@@ -169,6 +169,9 @@
         </div>
       </div>
       <div class="col-lg-3">
+        @if($pr)
+          @include('_particles.related-prf', ['pr' => $pr])
+        @endif
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">
