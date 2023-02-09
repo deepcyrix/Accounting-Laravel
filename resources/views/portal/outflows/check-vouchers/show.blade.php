@@ -41,7 +41,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            {{-- @include('portal.outflows._partials.chv-steps', ['chv' => $cv]) --}}
+            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $cv])
           </div>
         </div>
         <!-- /statuses -->
@@ -261,20 +261,17 @@
       </div>
       
       <div class="col-lg-3">
-        <!-- status CTA switcher -->
-        {{-- @switch($cv->status)
-          @case($cv->status)
-            @include('portal.outflows._particles.chv-'.$cv->status, ['cv' => $cv])
-            @break
-        @endswitch --}}
-
-        {{-- @if($cv->payment_request_id)
-          @include('_particles.related-prf', ['pr' => $cv->paymentRequest])
-        @else
-          @if(in_array($cv->status, $appStatuses))
-            @include('portal.outflows._particles.selector-prf', ['vtype' => 'chv'])
-          @endif
-        @endif --}}
+        @if($cv->status == 'uploaded')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <span class="text-center">
+                  <a href="{{ route('portal.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded PDF File</a>
+                </span>
+              </div>
+            </div>
+          </div>
+        @endif
         
         @if($cv->status != 'draft')
           @include('_particles.print-doc')

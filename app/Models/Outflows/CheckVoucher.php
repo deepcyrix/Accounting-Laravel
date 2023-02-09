@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Models\Bank;
 use App\Models\Scopes\Searchable;
+use App\Models\MediaFile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -52,6 +53,11 @@ class CheckVoucher extends Model
         'approved_date' => 'datetime',
     ];
 
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid;
+    }
+
     public function getVoucherEntryAttribute()
     {
         return $this->code . '<' . $this->payee . '>: ' . $this->total_amt;
@@ -92,7 +98,10 @@ class CheckVoucher extends Model
         return $this->belongsTo(User::class, 'creator_id');
     }
 
-
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
+    }
 
     // public function bank()
     // {

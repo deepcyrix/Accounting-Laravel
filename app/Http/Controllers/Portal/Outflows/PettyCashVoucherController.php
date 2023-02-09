@@ -115,12 +115,6 @@ class PettyCashVoucherController extends Controller
                     ->useLog('pcv')
                     ->causedBy(auser()->id)
                     ->log('submitted');
-                // $details = [
-                //     'full_name' => $recipient->full_name,
-                //     'code' => $pcv->code,
-                // ];
-                // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-                // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
             }
             DB::commit();
             $status_msg = [
@@ -153,18 +147,70 @@ class PettyCashVoucherController extends Controller
             $paymentRequests = PaymentRequest::organizationWide()->get();
             $activities = Activity::where('subject_type', PettyCashVoucher::class)->where('subject_id', $cv->id)->get();
 
+            $model = $cv;
+            $steps = [
+                ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
+                ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Printing'],
+                ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
+                ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
+            ];
+
             return view('portal.outflows.petty-cash-vouchers.show', compact(
                 'breadcrumbs',
                 'activities',
                 'org',
                 'cv',
                 'cipher',
+                'steps',
                 'paymentRequests'
             ));
         } else {
             return redirect()->route('portal.petty-cash-vouchers.index')
-                ->withDanger('Invalid cash voucher entry..');
+                ->withDanger('Invalid petty cash voucher entry..');
         }
+    }
+
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file',
+        ]);
+
+        $cv = PettyCashVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        if ($cv && $cv->creator_id == auser()->id) {
+            $cv->status = 'uploaded';
+            $cv->uploaded_date = date('Y-m-d H:i:s');
+
+            $uuid = Str::uuid();
+            $cv->uuid = $uuid;
+            if (request()->hasFile('entity_upload_file')) {
+                $cvff = $cv->attachments()->whereType('ff')->first();
+                if($cvff && Storage::disk('attachments')->exists($cvff->attachment)){
+                    Storage::disk('attachments')->delete($cvff->attachment);
+                }
+
+                $file = request()->file('entity_upload_file');
+                $filename = $cv->organization->code . '/petty-cash-vouchers/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('attachments', $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'ff'
+                ]);
+                $cv->attachments()->save($media);
+            }
+            $cv->save();
+
+            activity()
+                ->performedOn($cv)
+                ->useLog('pcv')
+                ->causedBy(auser()->id)
+                ->log('uploaded');
+        }
+
+        return redirect()->route('portal.petty-cash-vouchers.show', $cipher)->withSuccess('Petty Cash Voucher form file has been uploaded.');
     }
 
     public function destroy($id)

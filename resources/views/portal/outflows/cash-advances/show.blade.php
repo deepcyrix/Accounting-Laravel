@@ -459,6 +459,8 @@
                   @else
                     @include('_particles.span-check', ['log' => 'Payment Request is closed'])
                   @endif
+                @else
+                  @include('_particles.span-x', ['log' => 'Payment Request does not exist'])
                 @endif
               </div>
             </div>

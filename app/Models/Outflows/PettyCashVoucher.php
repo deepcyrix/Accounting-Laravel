@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\MediaFile;
 use App\Models\User;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -41,6 +42,11 @@ class PettyCashVoucher extends Model
         'approved_date' => 'datetime',
     ];
 
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid;
+    }
+
     public function getVoucherEntryAttribute()
     {
         return $this->code . '<' . $this->payer . '>: ' . $this->total_amt;
@@ -74,6 +80,11 @@ class PettyCashVoucher extends Model
     public function creator()
     {
         return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
     }
 
     public static function boot()

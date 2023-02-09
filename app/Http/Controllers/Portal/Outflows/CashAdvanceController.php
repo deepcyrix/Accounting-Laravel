@@ -335,7 +335,6 @@ class CashAdvanceController extends Controller
                 $ca->uploaded_date = date('Y-m-d H:i:s');
 
                 $uuid = Str::uuid();
-                // $ca->uuid = $uuid;
                 if (request()->hasFile('entity_upload_file')) {
                     $caff = $ca->attachments()->whereType('ff')->first();
                     if($caff && Storage::disk('attachments')->exists($caff->attachment)){
@@ -352,7 +351,6 @@ class CashAdvanceController extends Controller
                         'type' => 'ff'
                     ]);
                     $ca->attachments()->save($media);
-                    // $ca->attachment = $path;
                 }
                 $ca->save();
                 DB::commit();

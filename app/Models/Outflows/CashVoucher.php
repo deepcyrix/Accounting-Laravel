@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
+use App\Models\MediaFile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +46,11 @@ class CashVoucher extends Model
         'approved_date' => 'datetime',
     ];
 
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid;
+    }
+
     public function getVoucherEntryAttribute()
     {
         return $this->code . '<' . $this->payee . '>: ' . monefy($this->total_amt);
@@ -78,6 +84,11 @@ class CashVoucher extends Model
     public function paymentRequest()
     {
         return $this->belongsTo(PaymentRequest::class);
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
     }
 
     public static function boot()

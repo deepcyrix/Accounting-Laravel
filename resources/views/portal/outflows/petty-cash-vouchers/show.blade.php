@@ -48,7 +48,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            {{-- @include('portal.outflows._partials.pcv-steps', ['pcv' => $cv]) --}}
+            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $cv])
           </div>
         </div>
         <!-- /statuses -->
@@ -174,7 +174,26 @@
       </div>
       
       <div class="col-lg-3">
-        <!-- status CTA switcher -->
+
+        @if($cv->status == 'submitted')
+          @include('_particles.upload-file', [
+            'entity' => 'Petty Cash Voucher',
+            'url' => route('portal.petty-cash-vouchers.upload', vaultin($cv->code))
+          ])
+        @endif
+
+        @if($cv->status == 'uploaded')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <span class="text-center">
+                  <a href="{{ route('portal.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded PDF File</a>
+                </span>
+              </div>
+            </div>
+          </div>
+        @endif
+
         @if($cv->status != 'draft')
           @include('_particles.print-doc')
         @endif

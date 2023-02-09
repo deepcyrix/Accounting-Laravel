@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Models\Activity;
+use App\Models\MediaFile;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CashVoucherStoreRequest;
 use App\Models\Outflows\CashItem;
@@ -10,6 +11,7 @@ use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\PaymentRequest;
 use DB;
 use Illuminate\Http\Request;
+use Storage;
 use Str;
 
 class CashVoucherController extends Controller
@@ -90,20 +92,13 @@ class CashVoucherController extends Controller
                 $cv->drafted_date = date('Y-m-d H:i:s');
                 $cv->save();
             } else {
-                // $recipient = User::find($request->reviewer_id);
                 $cv->submitted_date = date('Y-m-d H:i:s');
                 $cv->save();
                 activity()
                     ->performedOn($cv)
-                    ->useLog('cv')
+                    ->useLog('cav')
                     ->causedBy(auser()->id)
                     ->log('submitted');
-                // $details = [
-                //     'full_name' => $recipient->full_name,
-                //     'code' => $cv->code,
-                // ];
-                // dispatch(new SendSubmittedCashVoucherEmail($recipient->email, $details));
-                // Notification::send($recipient, new CashVoucherForApprovalNotification($cv));
             }
             DB::commit();
             $status_msg = [
@@ -134,22 +129,33 @@ class CashVoucherController extends Controller
             $uuid = Str::uuid();
             $cv->uuid = $uuid;
             if (request()->hasFile('entity_upload_file')) {
+                $cvff = $cv->attachments()->whereType('ff')->first();
+                if($cvff && Storage::disk('attachments')->exists($cvff->attachment)){
+                    Storage::disk('attachments')->delete($cvff->attachment);
+                }
+
                 $file = request()->file('entity_upload_file');
-                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $filename = $cv->organization->code . '/cash-vouchers/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs('cash-vouchers/' . $cv->organization->code, $path, 's3');
-                $cv->attachment = $path;
+                $path = $file->storeAs('attachments', $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'ff'
+                ]);
+                $cv->attachments()->save($media);
             }
             $cv->save();
 
             activity()
                 ->performedOn($cv)
-                ->useLog('cv')
+                ->useLog('cav')
                 ->causedBy(auser()->id)
                 ->log('uploaded');
         }
 
-        return redirect()->route('portal.cash-vouchers.show', $cipher)->withSuccess('Cash Advance offline file has been uploaded.');
+        return redirect()->route('portal.cash-vouchers.show', $cipher)->withSuccess('Cash Voucher form file has been uploaded.');
     }
 
     public function approve($cipher)
@@ -189,12 +195,21 @@ class CashVoucherController extends Controller
                 ->where('subject_id', $cv->id)
                 ->get();
 
+            $model = $cv;
+            $steps = [
+                ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
+                ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Printing'],
+                ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
+                ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
+            ];
+
             return view('portal.outflows.cash-vouchers.show', compact(
                 'appStatuses',
                 'breadcrumbs',
                 'org',
                 'cv',
                 'cipher',
+                'steps',
                 'paymentRequests',
                 'activities'
             ));
