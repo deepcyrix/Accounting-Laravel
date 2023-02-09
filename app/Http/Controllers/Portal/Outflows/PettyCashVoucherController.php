@@ -213,9 +213,53 @@ class PettyCashVoucherController extends Controller
         return redirect()->route('portal.petty-cash-vouchers.show', $cipher)->withSuccess('Petty Cash Voucher form file has been uploaded.');
     }
 
+    public function approve($cipher)
+    {
+        $cv = PettyCashVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        if ($cv && $cv->creator_id == auser()->id) {
+            $cv->status = 'approved';
+            $cv->approved_date = date('Y-m-d H:i:s');
+            $cv->save();
+            activity()
+                ->performedOn($cv)
+                ->useLog('pcv')
+                ->causedBy(auser()->id)
+                ->log('approved');
+        }
+
+        return redirect()->route('portal.petty-cash-vouchers.show', $cipher)->withSuccess('Petty Cash Voucher entry has been approved.');
+    }
+
     public function destroy($id)
     {
         $pettyCashVouchers = PettyCashVoucher::organizationWide()
             ->whereId($id)->delete();
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $entries = PettyCashVoucher::find($bulkids);
+        foreach ($entries as $pcv) {
+            if($pcv->pettyCashItems){
+                $pcv->pettyCashItems()->delete();
+            }
+            $pcv->delete();
+
+            activity()
+                ->performedOn($pcv)
+                ->useLog('pcv')
+                ->causedBy(auser()->id)
+                ->log('batch deleted');
+        }
+
+        return redirect()->route('portal.petty-cash-vouchers.index')
+            ->with('success', 'Selected entries have been deleted!');
     }
 }

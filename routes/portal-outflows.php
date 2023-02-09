@@ -70,6 +70,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
     Route::post('/payment-requests/batch-delete', [PaymentRequestController::class, 'batchDelete'])->name('payment-requests.batchDelete');
     Route::post('/payment-requests/{cipher}/upload', [PaymentRequestController::class, 'upload'])->name('payment-requests.upload');
     Route::post('/payment-requests/{cipher}/uploadwt', [PaymentRequestController::class, 'uploadwt'])->name('payment-requests.uploadwt');
+    Route::post('/payment-requests/{cipher}/approve', [PaymentRequestController::class, 'approve'])->name('payment-requests.approve');
     Route::resource('payment-requests', PaymentRequestController::class);
 
     Route::post('/cash-vouchers/batch-delete', [CashVoucherController::class, 'batchDelete'])->name('cash-vouchers.batchDelete');
@@ -78,9 +79,13 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
     Route::resource('cash-vouchers', CashVoucherController::class);
 
     Route::post('/check-vouchers/batch-delete', [CheckVoucherController::class, 'batchDelete'])->name('check-vouchers.batchDelete');
+    Route::post('/check-vouchers/{cipher}/upload', [CheckVoucherController::class, 'upload'])->name('check-vouchers.upload');
+    Route::post('/check-vouchers/{cipher}/approve', [CheckVoucherController::class, 'approve'])->name('check-vouchers.approve');
     Route::resource('check-vouchers', CheckVoucherController::class);
 
     Route::post('/petty-cash-vouchers/batch-delete', [PettyCashVoucherController::class, 'batchDelete'])->name('petty-cash-vouchers.batchDelete');
+    Route::post('/petty-cash-vouchers/{cipher}/upload', [PettyCashVoucherController::class, 'upload'])->name('petty-cash-vouchers.upload');
+    Route::post('/petty-cash-vouchers/{cipher}/approve', [PettyCashVoucherController::class, 'petty-cash'])->name('petty-cash-vouchers.approve');
     Route::resource('petty-cash-vouchers', PettyCashVoucherController::class);
 
     //Reports Excel Export

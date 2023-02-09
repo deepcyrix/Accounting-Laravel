@@ -2,6 +2,7 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\MediaFile;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -14,19 +15,17 @@ class Liquidation extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'organization_id',
         'cash_advance_id',
         'supplier',
         'date',
         'budget_amt',
         'actual_amt',
-        'uuid',
-        'attachment',
         'ref_no',
         'budget_item',
         'variance',
         'variance_value',
         'purpose',
-        'organization_id',
     ];
 
     protected $searchableFields = ['*'];
@@ -43,6 +42,11 @@ class Liquidation extends Model
     public function cashAdvance()
     {
         return $this->belongsTo(CashAdvance::class);
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
     }
 
     public static function boot()

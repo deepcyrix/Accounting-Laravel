@@ -402,6 +402,23 @@ class PaymentRequestController extends Controller
         }
     }
 
+    public function approve($cipher)
+    {
+        $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+        if ($pr && $pr->creator_id == auser()->id) {
+            $pr->status = 'approved';
+            $pr->approved_date = date('Y-m-d H:i:s');
+            $pr->save();
+            activity()
+                ->performedOn($pr)
+                ->useLog('pr')
+                ->causedBy(auser()->id)
+                ->log('approved');
+        }
+
+        return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Payment Request entry has been approved.');
+    }
+
     public function destroy($id)
     {
         PaymentRequest::findOrFail($id)->delete();

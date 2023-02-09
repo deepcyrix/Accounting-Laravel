@@ -179,12 +179,12 @@
           @endif
         @endif
 
-        @if($cv->payment_request_id)
-          {{-- @include('portal.outflows._particles.related-prf', ['pr' => $cv->paymentRequest]) --}}
+         @if($cv->payment_request_id)
+          @include('_particles.related-prf', ['pr' => $cv->paymentRequest])
         @else
-          {{-- @if(in_array($cv->status, $appStatuses))
-            @include('portal.outflows._particles.selector-prf', ['vtype' => 'cv'])
-          @endif --}}
+          @if($cv->status == 'uploaded')
+            @include('_particles.create-prf')
+          @endif
         @endif
         
         @if($cv->status != 'draft')

@@ -415,7 +415,7 @@
                         </tr>
                       </table>
                     </td>
-                    <td class="block p-2">
+                    {{-- <td class="block p-2">
                       <table>
                         <tr>
                           <td>
@@ -426,18 +426,14 @@
                           </td>
                         </tr>
                       </table>
-                    </td>
+                    </td> --}}
                     <td class="block p-2">
                       <table>
                         <tr>
                           <td>
                             @if($pr->approved_date)
                             <label class="form-label">Approved By: </label>
-                            <strong>{{ $pr->approver->full_name }}</strong>
-                            @endif
-                            @if($pr->rejected_date)
-                            <label class="form-label">Rejected By: </label>
-                            <strong>{{ $pr->approver->full_name }}</strong>
+                            <strong>{{ $pr->approved_by }}</strong>
                             @endif
                           </td>
                         </tr>
@@ -483,10 +479,10 @@
                     @case('cav')
                       @if($pr->cashVoucher)
                         @include('_particles.span-check', ['log' => 'Related Cash Voucher exists'])
-                        @if($pr->cashVoucher->status == 'closed')
-                          @include('_particles.span-x', ['log' => 'Related Cash Voucher is not closed'])
-                        @else
+                        @if($pr->cashVoucher->status == 'approved')
                           @include('_particles.span-check', ['log' => 'Related Cash Voucher is closed'])
+                        @else
+                          @include('_particles.span-x', ['log' => 'Related Cash Voucher is not closed'])
                         @endif
                       @else
                         @include('_particles.span-x', ['log' => 'Related Cash Voucher does not exist'])
@@ -495,7 +491,7 @@
                     @case('chv')
                       @if($pr->checkVoucher)
                         @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
-                        @if($pr->checkVoucher->status == 'closed')
+                        @if($pr->checkVoucher->status == 'approved')
                           @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
                         @else
                           @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
@@ -505,12 +501,12 @@
                       @endif
                       @break
                     @case('pcv')
-                      @if($pr->checkVoucher)
-                        @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
-                        @if($pr->checkVoucher->status == 'closed')
-                          @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
+                      @if($pr->pettyCashVoucher)
+                        @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher exists'])
+                        @if($pr->pettyCashVoucher->status == 'closed')
+                          @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
                         @else
-                          @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
+                          @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
                         @endif
                       @endif
                       @break
@@ -587,6 +583,10 @@
             @endif
             @break
         @endswitch
+
+        @if($pr->status == 'uploaded' && $pr->hasVoucherFile())
+          @include('_particles.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
+        @endif
 
         @if($pr->status == 'released' && $pr->tax_code_id)
           <div class="card border-0 mb-3">

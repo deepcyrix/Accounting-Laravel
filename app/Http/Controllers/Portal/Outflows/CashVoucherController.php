@@ -167,12 +167,12 @@ class CashVoucherController extends Controller
             $cv->save();
             activity()
                 ->performedOn($cv)
-                ->useLog('cv')
+                ->useLog('cav')
                 ->causedBy(auser()->id)
                 ->log('approved');
         }
 
-        return redirect()->route('portal.cash-vouchers.show', $cipher)->withSuccess('Cash Advance entry has been approved.');
+        return redirect()->route('portal.cash-vouchers.show', $cipher)->withSuccess('Cash Voucher entry has been approved.');
     }
 
     public function show($cipher)
@@ -221,7 +221,34 @@ class CashVoucherController extends Controller
 
     public function destroy($id)
     {
-        $cashVouchers = CashVoucher::organizationWide()
-            ->whereId($id)->delete();
+        $cv = CashVoucher::findOrFail($id);
+        $cv->delete();
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $entries = CashVoucher::find($bulkids);
+        foreach ($entries as $cv) {
+            if($cv->cashItems){
+                $cv->cashItems()->delete();
+            }
+            $cv->delete();
+
+            activity()
+                ->performedOn($cv)
+                ->useLog('cav')
+                ->causedBy(auser()->id)
+                ->log('batch deleted');
+        }
+
+        return redirect()->route('portal.cash-vouchers.index')
+            ->with('success', 'Selected entries have been deleted!');
     }
 }

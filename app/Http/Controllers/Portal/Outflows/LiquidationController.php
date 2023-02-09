@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal\Outflows;
 
+use App\Models\MediaFile;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\LiquidationStoreRequest;
 use App\Models\Outflows\CashAdvance;
@@ -57,15 +58,27 @@ class LiquidationController extends Controller
             $lq->variance_value = floatval($budget_amt) - floatval($actual_amt);
 
             $uuid = Str::uuid();
-            $lq->uuid = $uuid;
             $strFile = 'lq_item_group.' . $i . '.lq_attachment';
             if ($request->has($strFile)) {
                 if ($request->hasFile($strFile)) {
+                    foreach($lq->attachments()->whereType('sf') as $lqsf){
+                        if(Storage::disk('attachments')->exists($lqsf->attachment)){
+                        Storage::disk('attachments')->delete($lqsf->attachment);
+                        }
+                    }
+
                     $file = $request->file($strFile);
-                    $filename = str_replace(' ', '_', $uuid) . '.' . $file->getClientOriginalExtension();
-                    $path = '/' . $org->code . '/' . date('Y') . '/' . date('Y.m') . '/liquidations/' . $filename;
+                    $filename = $ca->organization->code . '/liquidations/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $path = $filename;
                     $request->lq_item_group[$i]['lq_attachment']->storeAs('attachments', $path);
-                    $lq->attachment = $path;
+                    // $path = $file->storeAs('attachments', $path);
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'sf'
+                    ]);
+                    $lq->attachments()->save($media);
                 }
             }
             $lq->save();

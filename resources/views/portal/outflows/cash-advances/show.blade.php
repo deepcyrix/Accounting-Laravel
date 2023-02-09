@@ -395,13 +395,13 @@
           @endif
         @endif
 
-        @if($ca->paymentRequest && $ca->paymentRequest->status == 'closed')
+        @if($ca->paymentRequest && $ca->paymentRequest->status == 'approved' && $ca->liquidations->whereNotNull('actual_amt')->count() > 0)
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <form action="{{ route('portal.cash-advances.submit', vaultin($ca->code)) }}" method="POST">
                 @csrf
                 <div class="d-grid gap-2">
-                  <button type="submit" class="btn btn-success mb-1"><i class="ti ti-lock-access icon"></i> <span>Close Status</span></button>
+                  <button type="submit" class="btn btn-outline-success mb-1"><i class="ti ti-lock-access icon"></i> <span>Close Status</span></button>
                 </div>
               </form>
             </div>
@@ -413,13 +413,13 @@
                 <label class="form-label">For Liquidation Requirements</label>
                 @if($ca->paymentRequest)
                   @include('_particles.span-check', ['log' => 'Payment Request exists'])
-                  @if($ca->paymentRequest->status != 'closed')
+                  @if($ca->paymentRequest->status != 'approved')
                     @include('_particles.span-x', ['log' => 'Payment Request is not yet closed'])
                     @switch($ca->paymentRequest->mop)
                       @case('cav')
                         @if($ca->paymentRequest->cashVoucher)
                           @include('_particles.span-check', ['log' => 'Related Cash Voucher exists'])
-                          @if($ca->paymentRequest->cashVoucher->status == 'closed')
+                          @if($ca->paymentRequest->cashVoucher->status == 'approved')
                             @include('_particles.span-x', ['log' => 'Related Cash Voucher is not closed'])
                           @else
                             @include('_particles.span-check', ['log' => 'Related Cash Voucher is closed'])
@@ -431,21 +431,25 @@
                       @case('chv')
                         @if($ca->paymentRequest->checkVoucher)
                           @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
-                          @if($ca->paymentRequest->checkVoucher->status == 'closed')
+                          @if($ca->paymentRequest->checkVoucher->status == 'approved')
                             @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
                           @else
                             @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
                           @endif
+                        @else
+                          @include('_particles.span-x', ['log' => 'Related Check Voucher does not exist'])
                         @endif
                         @break
                       @case('pcv')
-                        @if($ca->paymentRequest->checkVoucher)
-                          @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
-                          @if($ca->paymentRequest->checkVoucher->status == 'closed')
-                            @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
+                        @if($ca->paymentRequest->pettyCashVoucher)
+                          @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher exists'])
+                          @if($ca->paymentRequest->pettyCashVoucher->status == 'closed')
+                            @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
                           @else
-                            @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
+                            @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
                           @endif
+                        @else
+                          @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher does not exist'])
                         @endif
                         @break
                       @case('wt')
@@ -461,6 +465,11 @@
                   @endif
                 @else
                   @include('_particles.span-x', ['log' => 'Payment Request does not exist'])
+                @endif
+                @if($ca->liquidations->whereNotNull('actual_amt')->count() > 0)
+                  @include('_particles.span-check', ['log' => 'Liquidation items exist'])
+                @else
+                  @include('_particles.span-x', ['log' => 'Liquidation items do not exist'])
                 @endif
               </div>
             </div>

@@ -58,6 +58,15 @@ class PaymentRequest extends Model
         return $this->attachments()->whereType('ff')->first()? true:false;
     }
 
+    public function hasVoucherFile()
+    {
+        $voucherFlag = false;
+        if($this->cashVoucher || $this->checkVoucher || $this->pettyCashVoucher || $this->hasWtFile){
+            $voucherFlag = true;
+        }
+        return $voucherFlag;
+    }
+
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()->uuid;
@@ -106,6 +115,21 @@ class PaymentRequest extends Model
     public function cashAdvance()
     {
         return $this->hasOne(CashAdvance::class);
+    }
+
+    public function cashVoucher()
+    {
+        return $this->hasOne(CashVoucher::class);
+    }
+
+    public function checkVoucher()
+    {
+        return $this->hasOne(CheckVoucher::class);
+    }
+
+    public function pettyCashVoucher()
+    {
+        return $this->hasOne(PettyCashVoucher::class);
     }
 
     public function project()

@@ -212,9 +212,53 @@ class CheckVoucherController extends Controller
         return redirect()->route('portal.check-vouchers.show', $cipher)->withSuccess('Check Voucher form file has been uploaded.');
     }
 
+    public function approve($cipher)
+    {
+        $cv = CheckVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        if ($cv && $cv->creator_id == auser()->id) {
+            $cv->status = 'approved';
+            $cv->approved_date = date('Y-m-d H:i:s');
+            $cv->save();
+            activity()
+                ->performedOn($cv)
+                ->useLog('chv')
+                ->causedBy(auser()->id)
+                ->log('approved');
+        }
+
+        return redirect()->route('portal.cash-vouchers.show', $cipher)->withSuccess('Check Voucher entry has been approved.');
+    }
+
     public function destroy($id)
     {
-        $CheckVoucher = CheckVoucher::findOrFail($id);
-        $CheckVoucher->delete();
+        $cv = CheckVoucher::findOrFail($id);
+        $cv->delete();
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $entries = CheckVoucher::find($bulkids);
+        foreach ($entries as $cv) {
+            if($cv->checkItems){
+                $cv->checkItems()->delete();
+            }
+            $cv->delete();
+
+            activity()
+                ->performedOn($cv)
+                ->useLog('chv')
+                ->causedBy(auser()->id)
+                ->log('batch deleted');
+        }
+
+        return redirect()->route('portal.check-vouchers.index')
+            ->with('success', 'Selected entries have been deleted!');
     }
 }
