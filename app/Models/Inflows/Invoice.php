@@ -89,6 +89,8 @@ class Invoice extends Model
         'uploaded_date' => 'datetime',
     ];
 
+    protected $observables = ['uploaded','submitted'];
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);
@@ -128,6 +130,18 @@ class Invoice extends Model
     {
         return $query->where('organization_id', auser()->active_organization_id);
     }
+
+    /**Start Custom Events here */
+    public function uploaded()
+    {
+        $this->fireModelEvent('uploaded');
+    }
+
+    public function submitted()
+    {
+        $this->fireModelEvent('submitted');
+    }
+    /**End Custom Events here */
 
     public static function boot()
     {

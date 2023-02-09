@@ -120,11 +120,6 @@ class SalesOrderController extends Controller
             }
             DB::commit();
 
-            activity()
-                    ->performedOn($so)
-                    ->useLog('so')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
 
             // return redirect()->route('portal.sales-orders.show', vaultin($so->code))
             //     ->with('success', 'Job Order entry saved!');
@@ -148,11 +143,6 @@ class SalesOrderController extends Controller
         }
         $salesOrder->delete();
 
-        activity()
-            ->performedOn($salesOrder)
-            ->useLog('so')
-            ->causedBy(auser()->id)
-            ->log('deleted');
 
         return redirect()->route('portal.sales-orders.index')
                 ->with('success', 'Job Order entry deleted!');
@@ -243,11 +233,11 @@ class SalesOrderController extends Controller
 
     public function show(Request $request, $cipher)
     {
-        $this->authorize('view', $so, SalesOrder::class);
         $org = auser()->organization;
         $decipher = vaultout($cipher);
         $so = SalesOrder::where('code', $decipher)->first();
-
+        $this->authorize('view', $so, SalesOrder::class);
+        
         if ($so && $so->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
@@ -282,11 +272,6 @@ class SalesOrderController extends Controller
             $so->salesOrderItems()->delete();
             $so->delete();
 
-            activity()
-                ->performedOn($so)
-                ->useLog('so')
-                ->causedBy(auser()->id)
-                ->log('deleted');
         }
 
         return redirect()->route('portal.sales-orders.index')
@@ -298,13 +283,8 @@ class SalesOrderController extends Controller
         $so = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
         if ($so) {
             $so->inflow_status_id = 3;
-            $so->save();
-
-            activity()
-                ->performedOn($so)
-                ->useLog('so')
-                ->causedBy(auser()->id)
-                ->log('submitted for printing');
+            $so->saveQuietly();
+            $so->submitted();
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -328,8 +308,8 @@ class SalesOrderController extends Controller
 
         $so = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
         if ($so) {
-            $so->inflow_status_id = 2;
-            $so->uploaded_date = date('Y-m-d H:i:s');
+            // $so->inflow_status_id = 2;
+            // $so->uploaded_date = date('Y-m-d H:i:s');
 
             $uuid = Str::uuid();
             //$so->uuid = $uuid;
@@ -347,13 +327,7 @@ class SalesOrderController extends Controller
                 $so->mediaFiles()->save($media);
                 //$so->attachment = $path;
             }
-            $so->save();
-
-            activity()
-                ->performedOn($so)
-                ->useLog('so')
-                ->causedBy(auser()->id)
-                ->log('uploaded');
+            $so->uploaded();
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -432,15 +406,13 @@ class SalesOrderController extends Controller
 
     public function restore($id)
     {
-        $this->authorize('restore',SalesOrder::class);
         $so = SalesOrder::organizationWide()->withTrashed()->find($id);
-        $so->restore();
+        $this->authorize('restore',$so,SalesOrder::class);
+        $so->withoutEvents(function () use ($so) {
+            $so->restore();
+        });
         
-        activity()
-            ->performedOn($so)
-            ->useLog('so')
-            ->causedBy(auser()->id)
-            ->log('restored');
+        
 
         session()->flash('success', 'Job Order entry has been restored successfully!');
 
@@ -449,7 +421,7 @@ class SalesOrderController extends Controller
 
     public function batchRestore(Request $request)
     {
-        $this->authorize('restore',SalesOrder::class);
+        $this->authorize('restore-any',SalesOrder::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -462,11 +434,6 @@ class SalesOrderController extends Controller
             $so->salesOrderItems()->restore();
             $so->restore();
 
-            activity()
-                ->performedOn($so)
-                ->useLog('so')
-                ->causedBy(auser()->id)
-                ->log('restored');
         }
 
         return redirect()->route('portal.sales-orders.archives')
