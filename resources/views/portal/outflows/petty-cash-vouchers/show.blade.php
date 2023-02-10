@@ -109,7 +109,7 @@
                       <td>
                   <label class="form-label">Approved For Payment:</label>
                   @if($cv->approved_date)
-                    <strong>{{ $cv->approver->full_name }}</strong>
+                    <strong>{{ $cv->approved_by }}</strong>
                   @endif
                       </td>
                     </tr>
@@ -178,11 +178,17 @@
         @if($cv->status == 'submitted')
           @include('_particles.upload-file', [
             'entity' => 'Petty Cash Voucher',
-            'url' => route('portal.petty-cash-vouchers.upload', vaultin($cv->code))
+            'url' => route('portal.petty-cash-vouchers.upload', $cipher)
           ])
         @endif
 
         @if($cv->status == 'uploaded')
+          @if($cv->creator_id == auser()->id)
+            @include('_particles.approve-entry', ['url' => route('portal.petty-cash-vouchers.approve', $cipher)])
+          @endif
+        @endif
+
+        @if($cv->status == 'uploaded' || $cv->status == 'approved')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <div class="d-grid gap-2">

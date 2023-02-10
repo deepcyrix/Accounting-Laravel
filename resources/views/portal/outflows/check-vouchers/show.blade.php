@@ -261,7 +261,21 @@
       </div>
       
       <div class="col-lg-3">
+
+        @if($cv->status == 'submitted')
+          @include('_particles.upload-file', [
+            'entity' => 'Check Voucher',
+            'url' => route('portal.check-vouchers.upload', $cipher)
+          ])
+        @endif
+
         @if($cv->status == 'uploaded')
+          @if($cv->creator_id == auser()->id)
+            @include('_particles.approve-entry', ['url' => route('portal.check-vouchers.approve', $cipher)])
+          @endif
+        @endif
+
+        @if($cv->status == 'uploaded' || $cv->status == 'approved')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <div class="d-grid gap-2">

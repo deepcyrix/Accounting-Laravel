@@ -157,11 +157,19 @@
         @if($cv->status == 'submitted')
           @include('_particles.upload-file', [
             'entity' => 'Cash Voucher',
-            'url' => route('portal.cash-vouchers.upload', vaultin($cv->code))
+            'url' => route('portal.cash-vouchers.upload', $cipher)
           ])
         @endif
 
-        @if($cv->status == 'uploaded')
+        @if($cv->payment_request_id)
+          @include('_particles.related-prf', ['pr' => $cv->paymentRequest])
+        @else
+          @if($cv->status == 'uploaded')
+            @include('_particles.create-prf')
+          @endif
+        @endif
+
+        @if($cv->status == 'uploaded' || $cv->status == 'approved')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <div class="d-grid gap-2">
@@ -175,15 +183,7 @@
 
         @if($cv->status == 'uploaded')
           @if($cv->creator_id == auser()->id)
-            @include('_particles.approve-entry', ['url' => route('portal.cash-vouchers.approve', vaultin($cv->code))])
-          @endif
-        @endif
-
-         @if($cv->payment_request_id)
-          @include('_particles.related-prf', ['pr' => $cv->paymentRequest])
-        @else
-          @if($cv->status == 'uploaded')
-            @include('_particles.create-prf')
+            @include('_particles.approve-entry', ['url' => route('portal.cash-vouchers.approve', $cipher)])
           @endif
         @endif
         

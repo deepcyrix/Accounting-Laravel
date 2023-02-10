@@ -3,7 +3,7 @@
     <form action="{{ $url }}" method="POST">
       @csrf
       <div class="d-grid gap-2">
-        <button type="submit" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i> <span>Set As Approved</span></button>
+        <button type="submit" class="btn btn-outline-success mb-1"><i class="ti ti-lock-access icon"></i> <span>Close Status</span></button>
       </div>
     </form>
   </div>

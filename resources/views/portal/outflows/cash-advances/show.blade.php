@@ -283,12 +283,14 @@
                   <div class="col-1"></div>
                   <div class="col-10">
                   @foreach($ca->liquidations as $lq)
-                    @if(!is_null($lq->attachment))
+                    @if(!is_null($lq->attachments()->count() > 0))
                       <h3>CA{{ $ca->code }}.{{ $ca->liquidations()->count() > 0? 'LQ'.$ca->code:'' }}.SD{{ $lq->code }}</h3>
-                      <img src="{{ route('portal.liquidations.retrieve', $lq->uuid) }}">
                       @if(!$loop->last)
                       <hr class="mb-3 mt-1">
                       @endif
+                      @foreach($lq->attachments as $atmt)
+                      <img src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}">
+                    @endforeach
                     @endif
                   @endforeach
                   </div>
@@ -372,40 +374,33 @@
       
       <div class="col-lg-3">
         @if($ca->status == 'draft')
+          @include('_particles.outflows-cta.ca-draft')
+        @endif
+
+        @if($ca->status == 'liquidated')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
-              <div class="col-12">
-                <div class="d-grid gap-2">
-                  <a href="{{ route('portal.cash-advances.edit', vaultin($ca->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Cash Advance</span></a>
-                </div>
-              </div>
+              <label class="form-label">For CALF Closing Requirements</label>
+              @include('_particles.span-check', ['log' => 'Payment Request exists'])
+              @if($ca->reimbursement || $ca->cashReturn)
+                @include('_particles.span-check', ['log' => 'Cash Return/Reimbursement exists'])
+              @else
+                @include('_particles.span-x', ['log' => 'Cash Return/Reimbursement does not exist'])
+              @endif
             </div>
           </div>
-          @if($ca->creator_id == auser()->id)
+        @endif
+
+        @if($ca->status == 'liquidated' && $ca->paymentRequest && $ca->paymentRequest->status == 'approved' && $ca->liquidations->whereNotNull('actual_amt')->count() > 0)
+          @if($ca->reimbursement || $ca->cashReturn)
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
-              <form action="{{ route('portal.cash-advances.submit', vaultin($ca->code)) }}" method="POST">
-                @csrf
-                <div class="d-grid gap-2">
-                  <button type="submit" class="btn btn-success mb-1"><i class="ti ti-printer icon"></i> <span>Save For Printing</span></button>
-                </div>
-              </form>
+              @include('_particles.approve-entry', [
+                'url' => route('portal.cash-advances.approve', $cipher)
+              ])
             </div>
           </div>
           @endif
-        @endif
-
-        @if($ca->paymentRequest && $ca->paymentRequest->status == 'approved' && $ca->liquidations->whereNotNull('actual_amt')->count() > 0)
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <form action="{{ route('portal.cash-advances.submit', vaultin($ca->code)) }}" method="POST">
-                @csrf
-                <div class="d-grid gap-2">
-                  <button type="submit" class="btn btn-outline-success mb-1"><i class="ti ti-lock-access icon"></i> <span>Close Status</span></button>
-                </div>
-              </form>
-            </div>
-          </div>
         @else
           @if($ca->status == 'uploaded')
             <div class="card border-0 mb-3">
@@ -415,61 +410,13 @@
                   @include('_particles.span-check', ['log' => 'Payment Request exists'])
                   @if($ca->paymentRequest->status != 'approved')
                     @include('_particles.span-x', ['log' => 'Payment Request is not yet closed'])
-                    @switch($ca->paymentRequest->mop)
-                      @case('cav')
-                        @if($ca->paymentRequest->cashVoucher)
-                          @include('_particles.span-check', ['log' => 'Related Cash Voucher exists'])
-                          @if($ca->paymentRequest->cashVoucher->status == 'approved')
-                            @include('_particles.span-x', ['log' => 'Related Cash Voucher is not closed'])
-                          @else
-                            @include('_particles.span-check', ['log' => 'Related Cash Voucher is closed'])
-                          @endif
-                        @else
-                          @include('_particles.span-x', ['log' => 'Related Cash Voucher does not exist'])
-                        @endif
-                        @break
-                      @case('chv')
-                        @if($ca->paymentRequest->checkVoucher)
-                          @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
-                          @if($ca->paymentRequest->checkVoucher->status == 'approved')
-                            @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
-                          @else
-                            @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
-                          @endif
-                        @else
-                          @include('_particles.span-x', ['log' => 'Related Check Voucher does not exist'])
-                        @endif
-                        @break
-                      @case('pcv')
-                        @if($ca->paymentRequest->pettyCashVoucher)
-                          @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher exists'])
-                          @if($ca->paymentRequest->pettyCashVoucher->status == 'closed')
-                            @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
-                          @else
-                            @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
-                          @endif
-                        @else
-                          @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher does not exist'])
-                        @endif
-                        @break
-                      @case('wt')
-                        @if($pr->hasWtFile())
-                          @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
-                        @else
-                          @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])
-                        @endif
-                        @break
-                    @endswitch
+                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $ca])
                   @else
                     @include('_particles.span-check', ['log' => 'Payment Request is closed'])
+                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $ca])
                   @endif
                 @else
                   @include('_particles.span-x', ['log' => 'Payment Request does not exist'])
-                @endif
-                @if($ca->liquidations->whereNotNull('actual_amt')->count() > 0)
-                  @include('_particles.span-check', ['log' => 'Liquidation items exist'])
-                @else
-                  @include('_particles.span-x', ['log' => 'Liquidation items do not exist'])
                 @endif
               </div>
             </div>
@@ -486,17 +433,18 @@
 
         @if($ca->status == 'submitted')
           @include('_particles.upload-file', [
-            'url' => route('portal.cash-advances.upload', vaultin($ca->code)),
+            'url' => route('portal.cash-advances.upload', $cipher),
             'entity' => 'Cash Advance'
           ])
         @endif
 
         @if($ca->status == 'liquidated')
-          @if($ca->reimbursement || $ca->cashReturn)
+          {{-- @if($ca->reimbursement || $ca->cashReturn)
             @include('_particles.approve-entry', [
               'url' => route('portal.cash-advances.approve', vaultin($ca->code))
             ])
-          @endif
+          @else
+          @endif --}}
           @include('_partials.cash-end', ['ca' => $ca])
         @endif
 
@@ -508,7 +456,7 @@
               <div class="card-body row m-1">
                 <div class="d-grid gap-2">
                   @if($ca->paymentRequest && $ca->paymentRequest->status == 'approved')
-                  <a href="{{ route('portal.cash-advances.liquidize', vaultin($ca->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  <a href="{{ route('portal.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else
                   @endif

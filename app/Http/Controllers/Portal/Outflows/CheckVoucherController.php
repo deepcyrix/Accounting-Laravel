@@ -6,11 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CheckVoucherStoreRequest;
 use App\Models\Activity;
 use App\Models\Bank;
+use App\Models\MediaFile;
 use App\Models\Outflows\CheckItem;
 use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
 use DB;
 use Illuminate\Http\Request;
+use Str;
+use Storage;
 
 class CheckVoucherController extends Controller
 {
@@ -214,7 +217,7 @@ class CheckVoucherController extends Controller
 
     public function approve($cipher)
     {
-        $cv = CheckVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        $cv = CheckVoucher::whereCode($cipher)->firstOrFail();
         if ($cv && $cv->creator_id == auser()->id) {
             $cv->status = 'approved';
             $cv->approved_date = date('Y-m-d H:i:s');
@@ -226,7 +229,7 @@ class CheckVoucherController extends Controller
                 ->log('approved');
         }
 
-        return redirect()->route('portal.cash-vouchers.show', $cipher)->withSuccess('Check Voucher entry has been approved.');
+        return redirect()->route('portal.check-vouchers.show', $cipher)->withSuccess('Check Voucher entry has been approved.');
     }
 
     public function destroy($id)

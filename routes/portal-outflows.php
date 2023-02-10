@@ -85,7 +85,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
 
     Route::post('/petty-cash-vouchers/batch-delete', [PettyCashVoucherController::class, 'batchDelete'])->name('petty-cash-vouchers.batchDelete');
     Route::post('/petty-cash-vouchers/{cipher}/upload', [PettyCashVoucherController::class, 'upload'])->name('petty-cash-vouchers.upload');
-    Route::post('/petty-cash-vouchers/{cipher}/approve', [PettyCashVoucherController::class, 'petty-cash'])->name('petty-cash-vouchers.approve');
+    Route::post('/petty-cash-vouchers/{cipher}/approve', [PettyCashVoucherController::class, 'approve'])->name('petty-cash-vouchers.approve');
     Route::resource('petty-cash-vouchers', PettyCashVoucherController::class);
 
     //Reports Excel Export

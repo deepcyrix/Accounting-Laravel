@@ -310,7 +310,7 @@
               @foreach($pr->paymentRequestItems as $pri)
                 @if(!is_null($pri->attachment))
                   <h3>PRF No. {{ $pr->code }}.SD{{ $pri->code }}</h3>
-                  <img src="{{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}">
+                  <img src="{{ route('portal.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
                   @if(!$loop->last)
                   <hr class="mb-3 mt-1">
                   @endif
@@ -491,7 +491,7 @@
                     @case('chv')
                       @if($pr->checkVoucher)
                         @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
-                        @if($pr->checkVoucher->status == 'approved')
+                        @if($pr->checkVoucher->status != 'approved')
                           @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
                         @else
                           @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
@@ -508,6 +508,8 @@
                         @else
                           @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
                         @endif
+                      @else
+                        @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher does not exist'])
                       @endif
                       @break
                     @case('wt')
@@ -521,6 +523,10 @@
               </div>
             </div>
           @endif
+        @endif
+
+        @if($pr->status == 'uploaded' && $pr->hasVoucherFile())
+          @include('_particles.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
         @endif
 
         @switch($pr->mop)
@@ -584,10 +590,6 @@
             @break
         @endswitch
 
-        @if($pr->status == 'uploaded' && $pr->hasVoucherFile())
-          @include('_particles.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
-        @endif
-
         @if($pr->status == 'released' && $pr->tax_code_id)
           <div class="card border-0 mb-3">
             asdasd
@@ -618,10 +620,11 @@
                   </a>
                   @else
                   @endif
-
+                  @if($pr->status == 'approved')
                   <span class="text-center">
                     <a href="{{ route('portal.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
                   </span>
+                  @endif
                 </div>
               </div>
             </div>

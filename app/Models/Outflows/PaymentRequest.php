@@ -61,7 +61,7 @@ class PaymentRequest extends Model
     public function hasVoucherFile()
     {
         $voucherFlag = false;
-        if($this->cashVoucher || $this->checkVoucher || $this->pettyCashVoucher || $this->hasWtFile){
+        if($this->cashVoucher || $this->checkVoucher || $this->pettyCashVoucher || $this->hasWtFile()){
             $voucherFlag = true;
         }
         return $voucherFlag;

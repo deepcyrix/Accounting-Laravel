@@ -78,4 +78,17 @@ class MediaController extends Controller
             return response()->download($pathToFile, null, [], null);
         }
     }
+
+    public function retrieveImg($uuid)
+    {
+        $file = MediaFile::whereUuid($uuid)->firstOrFail();
+        if ($file->attachment != null) {
+            $pathToFile = storage_path('app/' . $file->attachment);
+            // return response()->file($pathToFile);
+            return response()->download($pathToFile, null, [], null);
+        } else {
+            $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+            return response()->download($pathToFile, null, [], null);
+        }
+    }
 }

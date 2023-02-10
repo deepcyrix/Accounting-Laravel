@@ -27,6 +27,8 @@ class LiquidationController extends Controller
             $ca->variance = 'over';
         }
         $ca->variance_value = floatval($ca->budget_amt) - floatval($request->ca_actual_amt);
+        $ca->status = 'liquidated';
+        // $ca->liquidated_date = now();
         $ca->save();
 
         $count = count($request->lq_item_group);
@@ -56,6 +58,7 @@ class LiquidationController extends Controller
                 $lq->variance = 'over';
             }
             $lq->variance_value = floatval($budget_amt) - floatval($actual_amt);
+            $lq->save();
 
             $uuid = Str::uuid();
             $strFile = 'lq_item_group.' . $i . '.lq_attachment';
@@ -66,12 +69,11 @@ class LiquidationController extends Controller
                         Storage::disk('attachments')->delete($lqsf->attachment);
                         }
                     }
-
-                    $file = $request->file($strFile);
+                    $file = request()->file($strFile);
                     $filename = $ca->organization->code . '/liquidations/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
-                    $request->lq_item_group[$i]['lq_attachment']->storeAs('attachments', $path);
-                    // $path = $file->storeAs('attachments', $path);
+                    $path = $file->storeAs('attachments', $path);
+
                     $media = new MediaFile([
                         'name' => $filename,
                         'uuid' => $uuid,
@@ -80,8 +82,7 @@ class LiquidationController extends Controller
                     ]);
                     $lq->attachments()->save($media);
                 }
-            }
-            $lq->save();
+            }            
         }
 
         activity()
