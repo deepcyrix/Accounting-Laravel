@@ -253,6 +253,10 @@ class CashAdvanceController extends Controller
             $ca->status = $request->status;
             $ca->budget_amt = $request->budget_amt;
             $ca->purpose = $request->purpose;
+            $ca->approved_by = $request->approved_by;
+            $ca->released_by = $request->released_by;
+            $ca->validated_by = $request->validated_by;
+            $ca->liquidated_by = $request->liquidated_by;
             $ca->save();
 
             Liquidation::where('cash_advance_id', $ca->id)->delete();
