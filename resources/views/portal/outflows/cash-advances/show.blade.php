@@ -393,13 +393,9 @@
 
         @if($ca->status == 'liquidated' && $ca->paymentRequest && $ca->paymentRequest->status == 'approved' && $ca->liquidations->whereNotNull('actual_amt')->count() > 0)
           @if($ca->reimbursement || $ca->cashReturn)
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              @include('_particles.approve-entry', [
-                'url' => route('portal.cash-advances.approve', $cipher)
-              ])
-            </div>
-          </div>
+            @include('_particles.approve-entry', [
+              'url' => route('portal.cash-advances.approve', $cipher)
+            ])
           @endif
         @else
           @if($ca->status == 'uploaded')
