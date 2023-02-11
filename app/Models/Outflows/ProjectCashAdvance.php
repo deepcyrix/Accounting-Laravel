@@ -35,6 +35,11 @@ class ProjectCashAdvance extends Model
         'variance_value',
         'uploaded_date',
         'approved_date',
+        'approved_date',
+        'approved_by',
+        'released_by',
+        'validated_by',
+        'liquidated_by',
     ];
 
     protected $searchableFields = ['*'];
@@ -49,9 +54,19 @@ class ProjectCashAdvance extends Model
         'approved_date' => 'datetime',
     ];
 
+    public function hasFormFile()
+    {
+        return $this->attachments()->whereType('ff')->first()? true:false;
+    }
+
     public function getProjectCashAdvanceEntryAttribute()
     {
         return $this->code . '<' . $this->requestor . '>: ' . $this->purpose;
+    }
+
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid;
     }
 
     public function scopeOrganizationWide($query)

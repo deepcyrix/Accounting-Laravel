@@ -188,13 +188,13 @@
           @endif
         @endif
 
-        @if($cv->status == 'uploaded' || $cv->status == 'approved')
+        @if($cv->hasFormFile())
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <div class="d-grid gap-2">
                 <span class="text-center">
-                  <a href="{{ route('portal.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded PDF File</a>
-                </span>
+                    <a href="{{ route('portal.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  </span>
               </div>
             </div>
           </div>

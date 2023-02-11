@@ -36,7 +36,7 @@
     @endif
     @break
   @case('wt')
-    @if($pr->hasWtFile())
+    @if($ca->paymentRequest->hasWtFile())
       @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
     @else
       @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])

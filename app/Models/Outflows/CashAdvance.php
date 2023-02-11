@@ -39,8 +39,6 @@ class CashAdvance extends Model
         'released_by',
         'validated_by',
         'liquidated_by',
-        'uuid',
-        'attachment',
     ];
 
     protected $searchableFields = ['*'];
@@ -80,6 +78,11 @@ class CashAdvance extends Model
         'uploaded_date' => 'datetime',
         'approved_date' => 'datetime',
     ];
+
+    public function hasFormFile()
+    {
+        return $this->attachments()->whereType('ff')->first()? true:false;
+    }
 
     public function getCashAdvanceEntryAttribute()
     {

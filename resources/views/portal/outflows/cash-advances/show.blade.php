@@ -456,14 +456,22 @@
                   </a>
                   @else
                   @endif
-
-                  <span class="text-center">
-                    <a href="{{ route('portal.media-files.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded PDF File</a>
-                  </span>
                 </div>
               </div>
             </div>
           @endif
+        @endif
+
+        @if($ca->hasFormFile())
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <span class="text-center">
+                    <a href="{{ route('portal.media-files.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  </span>
+              </div>
+            </div>
+          </div>
         @endif
 
         @if($ca->status != 'draft')

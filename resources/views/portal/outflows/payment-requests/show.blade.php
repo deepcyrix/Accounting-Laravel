@@ -582,11 +582,11 @@
             @endif
             @break
           @case('wt')
-            @if($pr->hasWtFile())
+            {{-- @if($pr->hasWtFile())
               @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
             @else
               @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])
-            @endif
+            @endif --}}
             @break
         @endswitch
 
@@ -620,15 +620,22 @@
                   </a>
                   @else
                   @endif
-                  @if($pr->status == 'approved')
-                  <span class="text-center">
-                    <a href="{{ route('portal.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                  </span>
-                  @endif
                 </div>
               </div>
             </div>
           @endif
+        @endif
+
+        @if($pr->hasFormFile())
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <span class="text-center">
+                    <a href="{{ route('portal.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  </span>
+              </div>
+            </div>
+          </div>
         @endif
 
         @if($pr->status != 'draft')
