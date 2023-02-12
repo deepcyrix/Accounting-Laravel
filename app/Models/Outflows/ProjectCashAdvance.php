@@ -104,6 +104,11 @@ class ProjectCashAdvance extends Model
         return $this->hasOne(ProjectCashReturn::class);
     }
 
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
     public static function boot()
     {
         parent::boot();

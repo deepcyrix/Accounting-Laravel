@@ -13,14 +13,12 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a href="{{ route('portal.project-cash-advances.create') }}" class="btn btn-primary store-record">
-        <i class="ti ti-plus icon"></i>New
-      </a>
-      <a href="{{ route('portal.project-cash-advances.archives') }}" class="btn btn-outline-primary store-record">
+      @include('_particles.pca-multi-new')
+      <a href="{{ route('portal.project-cash-advances.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
-      @include('_partials.drop-actions')
+      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.calf-xlsx')])
     </div>
   </div>     
 @endsection

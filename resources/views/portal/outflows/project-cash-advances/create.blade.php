@@ -53,12 +53,6 @@
                               
                             @endforeach
                           </select>
-                          {{-- <input type="text" class="form-control @error('project') is-invalid @enderror" name="project" value="{{ old('project') }}" size="40" placeholder="Enter project name.." required>
-                          @error('project')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror --}}
                         </td>
                       </tr>
                       <tr>

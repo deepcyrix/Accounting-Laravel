@@ -65,6 +65,8 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-force-delete', [ProjectCashAdvanceController::class, 'batchForceDelete'])->name('batchForceDelete');
         Route::post('batch-restore', [ProjectCashAdvanceController::class, 'batchRestore'])->name('batchRestore');
     });
+    Route::post('project-cash-advances/quickstore', [ProjectCashAdvanceController::class, 'quickStore'])->name('project-cash-advances.quickstore');
+    Route::get('project-cash-advances/quick-create', [ProjectCashAdvanceController::class, 'quickCreate'])->name('project-cash-advances.quickcreate');
     Route::resource('project-cash-advances', ProjectCashAdvanceController::class);
 
     Route::post('/payment-requests/batch-delete', [PaymentRequestController::class, 'batchDelete'])->name('payment-requests.batchDelete');

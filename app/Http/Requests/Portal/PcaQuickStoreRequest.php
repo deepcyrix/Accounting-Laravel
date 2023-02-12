@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Requests\Portal;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class PcaQuickStoreRequest extends FormRequest
+{
+    /**
+     * Determine if the user is authorized to make this request.
+     *
+     * @return bool
+     */
+    public function authorize()
+    {
+        return true;
+    }
+
+    /**
+     * Get the validation rules that apply to the request.
+     *
+     * @return array<string, mixed>
+     */
+    public function rules()
+    {
+        return [
+            'project' => 'required|max:255|string',
+            'requestor' => 'required|max:255|string',
+            'status' => 'required|in:draft,submitted',
+            'budget_amt' => 'required|numeric',
+            'purpose' => 'required|max:255|string',
+            'request_date' => 'required|date',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'purpose.required' => 'Purpose field is required.',
+            'budget_amt.required' => 'Budget Amount field is required.',
+            'requestor.required' => 'Requestor is required.',
+        ];
+    }
+}

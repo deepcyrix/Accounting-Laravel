@@ -51,7 +51,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advance'],
+            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
             ['name'=> 'Create Cash Advance Entry for ' . $org->name],
         ];
 
@@ -65,7 +65,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advance'],
+            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
             ['name'=> 'Create Cash Advance Entry for ' . $org->name],
         ];
 
@@ -388,7 +388,7 @@ class CashAdvanceController extends Controller
             $breadcrumbs = [
                 ['link' => '/', 'name'=>'Home'],
                 ['name' => 'Documents'],
-                ['link' => route('portal.cash-advances.index'), 'name'=>'Cash Advance'],
+                ['link' => route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
                 ['link' => route('portal.cash-advances.show', $cipher), 'name' => 'Cash Advance Details'],
                 ['name' => 'Attach Liquidation Form for ' . $cashAdvance->code],
             ];
@@ -419,11 +419,11 @@ class CashAdvanceController extends Controller
                 ->performedOn($ca)
                 ->useLog('ca')
                 ->causedBy(auser()->id)
-                ->log('approved');
+                ->log('locked and closed for modification');
         }
 
         return redirect()->route('portal.cash-advances.show', $cipher)
-            ->withSuccess('Cash Advance Entry has been approved and closed for modification.');
+            ->withSuccess('Cash Advance Entry has been locked and closed for modification.');
     }
 
     public function destroy($id)
@@ -487,7 +487,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advance'],
+            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
             ['name'=>'Cash Advance Archives for ' . $org->name],
         ];
         $search = $request->get('search', '');
