@@ -20,53 +20,18 @@
         <i class="ti ti-plus icon"></i>
         New Job Order
       </a>
-      @include('_partials.drop-actions')
+      <a href="{{ route('portal.sales-orders.archives') }}" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon"></i>
+        Archive
+      </a>
+      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.sales-xlsx')])
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i></a>
     </div>
   </div>     
 @endsection
 
 @section('content')
 <div class="container-fluid">
-  <!--Start of Filter Forms -->
-  <div class="col-12 mb-3" id="filter-zone">
-    <div class="card">
-      <form action="{{ route('portal.sales-orders.index') }}" method="GET">
-      @csrf
-        <div class="card-body px-3">
-          <div class="row">
-            <div class="col-4">
-              <div class="form-floating mb-3">
-                <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
-                <label for="floating-input">Date</label>
-              </div>
-            </div>
-          </div>
-          <div class="row align-items-center">
-            <div class="col">
-              <h3><i class="ti ti-filter"></i> Job Order Filter</h3>
-            </div>
-            <div class="col-auto">
-              <button type="reset" class="btn btn-secondary">
-                Reset
-              </button>
-              <button type="submit" class="btn btn-primary">
-                Generate
-              </button>
-            </div>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-  <!--End of Filter Forms -->
-  <div class="row align-items-center mb-3">
-    <div class="col-auto">
-      <a class="btn btn-primary" href="{{ route('portal.reports.sales-xlsx') }}">Export</a>
-      <a class="btn btn-outline-primary" href="{{ route('portal.sales-orders.archives') }}">Archive</a>
-    </div>
-    
-  </div>
-  
   <div id="tag_container">
     @include('portal.inflows.sales-orders.table')
   </div>
@@ -108,6 +73,32 @@
 @endsection
 
 @section('offcanvas')
+<div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" aria-labelledby="offcanvasEndLabel">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="offcanvasEndLabel">Filter</h2>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <div class="offcanvas-body">
+        <form action="{{ route('portal.sales-orders.index') }}" method="GET">
+        @csrf
+          <div class="form-floating mb-3">
+            <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
+            <label for="floating-input">Date</label>
+          </div>
+          <div class="mt-3">
+            <button class="btn" type="reset" data-bs-dismiss="offcanvas">
+                Dismiss
+            </button>
+            <button class="btn" type="reset" data-bs-dismiss="offcanvas">
+                Reset
+            </button>
+            <button class="btn btn-primary" type="submit" data-bs-dismiss="offcanvas">
+                Generate
+            </button>
+          </div>
+        </form>
+    </div>
+  </div>
 <div class="offcanvas offcanvas-end" tabindex="-1" id="add-org" aria-labelledby="offcanvasEndLabel">
   <div class="offcanvas-header">
       <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-building-skyscraper me-1"></i><span id="form-title">Add Organization</span></h2>

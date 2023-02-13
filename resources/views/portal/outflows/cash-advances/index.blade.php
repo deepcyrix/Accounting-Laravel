@@ -27,7 +27,7 @@
     <div class="btn-list">
       @include('_partials.search-form')
       @include('_particles.ca-multi-new')
-      <a href="{{ route('portal.cash-advances.archives') }}" class="btn btn-outline-primary store-record">
+      <a href="{{ route('portal.cash-advances.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
