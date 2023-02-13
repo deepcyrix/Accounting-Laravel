@@ -420,4 +420,116 @@ class PaymentRequestController extends Controller
     {
         PaymentRequest::findOrFail($id)->delete();
     }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $paymentRequestss = PaymentRequest::find($bulkids);
+        foreach ($paymentRequestss as $pri) {
+            if($pri->paymentRequestItems){
+                $pri->paymentRequestItems()->delete();
+            }
+            $pri->delete();
+
+            activity()
+                ->performedOn($pri)
+                ->useLog('pri')
+                ->causedBy(auser()->id)
+                ->log('deleted');
+        }
+
+        return redirect()->route('portal.payment-requests.index')
+            ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('portal.payment-requests.index'), 'name'=>'Payment Requests'],
+            ['name'=>'Payment Request Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $paymentRequests = PaymentRequest::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('portal.outflows.payment-requests.table', compact('paymentRequests'));
+        }
+
+        return view('portal.outflows.payment-requests.archives', compact('breadcrumbs', 'paymentRequests'));
+    }
+
+    public function forceDelete($id)
+    {
+        $paymentRequest = PaymentRequest::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        foreach ($paymentRequest->paymentRequestItems() as $pri) {
+            $pri->withTrashed()->forceDelete();
+        }
+        $paymentRequest->forceDelete();
+
+        return redirect()->route('portal.payment-requests.archives')
+                ->withSuccess('Payment Request entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $paymentRequests = PaymentRequest::withTrashed()->find($bulkids);
+        foreach ($paymentRequests as $pri) {
+            $pri->paymentRequestItems()->forceDelete();
+            $pri->forceDelete();
+        }
+
+        return redirect()->route('portal.payment-requests.archives')
+            ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        PaymentRequest::organizationWide()->withTrashed()->find($id)->restore();
+        return redirect()->route('portal.payment-requests.archives')
+            ->withSuccess('Payment Request entry has been restored successfully!');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $paymentRequests = PaymentRequest::withTrashed()->find($bulkids);
+        foreach ($paymentRequests as $pri) {
+            $pri->paymentRequestItems()->restore();
+            $pri->restore();
+        }
+
+        return redirect()->route('portal.payment-requests.archives')
+            ->withSuccess('Selected entries have been restored!');
+    }
 }

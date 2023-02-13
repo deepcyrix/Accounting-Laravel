@@ -298,7 +298,7 @@ class CashAdvanceController extends Controller
             ];
 
             return redirect()->route('portal.cash-advances.show', $cipher)
-                ->with('success', $status_msg[$request->status]);
+                ->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -464,7 +464,7 @@ class CashAdvanceController extends Controller
         }
 
         return redirect()->route('portal.cash-advances.index')
-            ->with('success', 'Selected entries have been deleted!');
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function retrieve($uuid)
@@ -518,7 +518,7 @@ class CashAdvanceController extends Controller
         $cashAdvance->forceDelete();
 
         return redirect()->route('portal.cash-advances.archives')
-                ->with('success', 'Project Cash Advance entry deleted!');
+                ->withSuccess('Project Cash Advance entry deleted!');
     }
 
     public function batchForceDelete(Request $request)

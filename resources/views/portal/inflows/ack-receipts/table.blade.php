@@ -24,15 +24,15 @@
           <td class="text-primary">
             <a href="{{ route('portal.acknowledgement-receipts.show', vaultin($item->code)) }}">{{ $item->code }}</a>
           </td>
-          <td>
-            {{ $item->received_from }}
+          <td style="max-width: 300px;">
+            {{ substr($item->received_from, 0, 20).'...' }}
           </td>
           <td>
             <!--Bank Column here -->
             {{ isset($item->bank) ? $item->bank->name : '' }}
           </td>
           <td style="max-width: 300px;">
-            {{ $item->receiver }}
+            {{ substr($item->receiver, 0, 20).'...' }}
           </td>
           <td class="text-end">
             {{ monefy($item->amount) }}
@@ -40,8 +40,8 @@
           <td class="text-end">
             {{ $item->reference }}
           </td>
-          <td>
-            {{ $item->purpose }}
+          <td style="max-width: 300px;">
+            {{ substr($item->purpose, 0, 20).'...' }}
           </td>
           <td>
             {{ date('Y-m-d', strtotime($item->received_date)) }}

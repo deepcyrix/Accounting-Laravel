@@ -17,6 +17,10 @@
         <i class="ti ti-plus icon"></i>
         New Payment Request
       </a>
+      <a href="{{ route('portal.payment-requests.archives') }}" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon"></i>
+        Archive
+      </a>
       @include('_partials.drop-actions')
     </div>
   </div>     
