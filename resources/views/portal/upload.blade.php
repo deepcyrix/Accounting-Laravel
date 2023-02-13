@@ -37,7 +37,7 @@
 
 <script>
   var myDropzone = new Dropzone("div#myDropzone", { 
-    url:'{{ route("portal.media-files.multipleStore", ["folder"=> $folder,"model"=> class_basename($modelClass),"id" => $modelClass->id]) }}', // This will be the url where the action attribute
+    url:'{{ route("portal.media-files.multipleStore", ["folder"=> $folder,"model"=> class_basename($modelClass),"id" => vaultin($modelClass->code)]) }}', // This will be the url where the action attribute
     autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data 
     addRemoveLinks: true, // This include the remove button
     parallelUploads: 10,

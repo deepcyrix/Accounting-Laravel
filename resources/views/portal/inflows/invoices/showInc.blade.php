@@ -198,7 +198,7 @@
         <div class="card-body row">
           <div class="col">
             <div class="form-label">Multiple Upload</div>
-            <a href="{{ route('portal.media-files.index', ['folder'=>'Inflows','model'=> class_basename($invoice),'id' => $invoice->id]) }}" 
+            <a href="{{ route('portal.media-files.index', ['folder'=>'Inflows','model'=> class_basename($invoice),'id' => vaultin($invoice->code)]) }}" 
               class="btn btn-primary">Upload</a>
           </div>
         </div>
