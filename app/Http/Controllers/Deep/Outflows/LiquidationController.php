@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Deep\Outflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\LiquidationStoreRequest;
+use App\Models\MediaFile;
+use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use Str;
 
@@ -17,7 +19,7 @@ class LiquidationController extends Controller
     public function store(LiquidationStoreRequest $request)
     {
         $org = auser()->organization;
-        $ca = Liquidation::clientWide()->whereCode($request->ca_code)->first();
+        $ca = CashAdvance::organizationWide()->whereCode($request->ca_code)->first();
         $ca->actual_amt = floatval($request->ca_actual_amt);
         if ($ca->budget_amt > $request->ca_actual_amt) {
             $ca->variance = 'under';
@@ -25,6 +27,8 @@ class LiquidationController extends Controller
             $ca->variance = 'over';
         }
         $ca->variance_value = floatval($ca->budget_amt) - floatval($request->ca_actual_amt);
+        $ca->status = 'liquidated';
+        // $ca->liquidated_date = now();
         $ca->save();
 
         $count = count($request->lq_item_group);
@@ -54,27 +58,41 @@ class LiquidationController extends Controller
                 $lq->variance = 'over';
             }
             $lq->variance_value = floatval($budget_amt) - floatval($actual_amt);
+            $lq->save();
 
             $uuid = Str::uuid();
-            $lq->uuid = $uuid;
             $strFile = 'lq_item_group.' . $i . '.lq_attachment';
             if ($request->has($strFile)) {
                 if ($request->hasFile($strFile)) {
-                    $file = $request->file($strFile);
-                    $filename = str_replace(' ', '_', $uuid) . '.' . $file->getClientOriginalExtension();
-                    $path = '/' . $org->code . '/' . date('Y') . '/' . date('Y.m') . '/liquidations/' . $filename;
-                    $request->lq_item_group[$i]['lq_attachment']->storeAs('attachments', $path);
-                    $lq->attachment = $path;
+                    foreach ($lq->attachments()->whereType('sf') as $lqsf) {
+                        if (Storage::disk('attachments')->exists($lqsf->attachment)) {
+                            Storage::disk('attachments')->delete($lqsf->attachment);
+                        }
+                    }
+                    $file = request()->file($strFile);
+                    $filename = $ca->organization->code . '/liquidations/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $path = $filename;
+                    $path = $file->storeAs('attachments', $path);
+
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'sf',
+                    ]);
+                    $lq->attachments()->save($media);
                 }
             }
-            $lq->save();
         }
 
-        $ca->status == 'liquidated';
-        $ca->save();
+        activity()
+            ->performedOn($ca)
+            ->useLog('ca')
+            ->causedBy(auser()->id)
+            ->log('attached with liquidations');
 
-        return redirect()->route('deep.liquidations.show', $request->ca_code)
-            ->with('success', 'Liquidation form successfully associated.');
+        return redirect()->route('deep.cash-advances.show', vaultin($request->ca_code))
+            ->withSuccess('Liquidation form successfully associated.');
     }
 
     public function retrieve($uuid)
@@ -89,32 +107,5 @@ class LiquidationController extends Controller
 
             return response()->download($pathToFile, null, [], null);
         }
-    }
-
-    public function destroy($id)
-    {
-        $lq = Liquidation::find($id);
-        $lq->delete();
-
-        return redirect()->route('deep.liquidations.index')
-                ->with('success', 'Liquidation entry deleted!');
-    }
-
-    public function batchDelete(Request $request)
-    {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
-        $bulkids = explode(',', $request->bulkids);
-        $liquidations = Liquidation::find($bulkids);
-        foreach ($liquidations as $lq) {
-            $lq->delete();
-        }
-
-        return redirect()->route('deep.liquidations.index')
-            ->with('success', 'Selected entries have been deleted!');
     }
 }

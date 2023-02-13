@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\Inflows\InflowStatus;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
+use App\Models\MediaFile;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
@@ -19,12 +20,12 @@ class SalesOrderController extends Controller
 {
     public function index(Request $request)
     {
-        //$this->authorize('view-any',SalesOrder::class);
+        $this->authorize('view-any', SalesOrder::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['name'=>'Sales Orders for ' . $org->name],
+            ['name'=>'Job Orders for ' . $org->name],
         ];
         $search = $request->get('search', '');
         // $customers = Customer::clientWide()->get();
@@ -65,13 +66,13 @@ class SalesOrderController extends Controller
 
     public function create()
     {
-        //$this->authorize('create', SalesOrder::class);
+        $this->authorize('create', SalesOrder::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('deep.sales-orders.index'), 'name'=>'Sales Orders'],
-            ['name'=> 'Create Sales Order Entry for ' . $org->name],
+            ['link'=> route('deep.sales-orders.index'), 'name'=>'Job Orders'],
+            ['name'=> 'Create Job Order Entry for ' . $org->name],
         ];
 
         $customers = Customer::organizationWide()->get();
@@ -83,11 +84,12 @@ class SalesOrderController extends Controller
 
     public function store(SalesOrderStoreRequest $request)
     {
+        $this->authorize('create', SalesOrder::class);
         $isValidJson = Str::isJson($request->so_lines);
 
         if (!$isValidJson) {
             return redirect()->back()
-                ->withDanger('Sales order items contain invalid format.');
+                ->with('danger', 'Sales order items contain invalid format.');
         }
 
         DB::beginTransaction();
@@ -118,20 +120,15 @@ class SalesOrderController extends Controller
             }
             DB::commit();
 
-            activity()
-                ->performedOn($so)
-                ->useLog('so')
-                ->causedBy(auser()->id)
-                ->log('created');
-
             // return redirect()->route('deep.sales-orders.show', vaultin($so->code))
-            //     ->with('success', 'Sales Order entry saved!');
-            return redirect()->route('deep.sales-orders.show', vaultin($so->code))->withSuccess('Sales Order entry saved!');
+            //     ->with('success', 'Job Order entry saved!');
+            return redirect()->route('deep.sales-orders.show', vaultin($so->code))
+                ->with('success', 'Job Order entry saved!');
         } catch (\Exception $e) {
             DB::rollback();
 
             return redirect()->route('deep.sales-orders.index')
-                ->withdanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -139,31 +136,26 @@ class SalesOrderController extends Controller
     {
         $salesOrder = SalesOrder::organizationWide()
             ->where('id', $id)->first();
-
+        $this->authorize('delete', $salesOrder, SalesOrder::class);
         foreach ($salesOrder->salesOrderItems() as $so) {
             $so->delete();
         }
         $salesOrder->delete();
 
-        activity()
-            ->performedOn($salesOrder)
-            ->useLog('so')
-            ->causedBy(auser()->id)
-            ->log('deleted');
-
         return redirect()->route('deep.sales-orders.index')
-                ->withSuccess('Sales Order entry deleted!');
+                ->with('success', 'Job Order entry deleted!');
     }
 
     public function edit($cipher)
     {
         $org = auser()->organization;
         $so = SalesOrder::whereCode(vaultout($cipher))->first();
+        $this->authorize('update', $so, SalesOrder::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('deep.sales-orders.index'), 'name'=>'Sales Orders'],
-            ['name'=> 'Edit Sales Order Entry for ' . $org->name . ' #' . $so->code],
+            ['link'=> route('deep.sales-orders.index'), 'name'=>'Job Orders'],
+            ['name'=> 'Edit Job Order Entry for ' . $org->name . ' #' . $so->code],
         ];
 
         $customers = Customer::organizationWide()->get();
@@ -175,17 +167,19 @@ class SalesOrderController extends Controller
     public function update(SalesOrderUpdateRequest $request, $cipher)
     {
         $isValidJson = Str::isJson($request->so_lines);
+
         if (!$isValidJson) {
             return redirect()->back()
-                ->withDanger('Sales order items contain invalid format.');
+                ->with('danger', 'Sales order items contain invalid format.');
         }
 
         DB::beginTransaction();
+
         try {
             $org = auser()->organization;
             $decipher = vaultout($cipher);
-            $so = SalesOrder::organizationWide()->whereCode($decipher)
-                ->first();
+            $so = SalesOrder::organizationWide()->where('code', $decipher)->first();
+            $this->authorize('update', $so, SalesOrder::class);
             $so->date = $request->date;
             $so->amount = $request->total_amount;
             $so->inflow_status_id = $request->inflow_status_id;
@@ -212,18 +206,18 @@ class SalesOrderController extends Controller
             DB::commit();
 
             activity()
-                ->performedOn($so)
-                ->useLog('so')
-                ->causedBy(auser()->id)
-                ->log('updated');
+                    ->performedOn($so)
+                    ->useLog('so')
+                    ->causedBy(auser()->id)
+                    ->log('updated');
 
-            return redirect()->route('deep.sales-orders.show', $cipher)
-                ->withSuccess('Sales Order entry saved!');
+            return redirect()->route('deep.sales-orders.show', vaultin($so->code))
+                ->with('success', 'Job Order entry saved!');
         } catch (\Exception $e) {
             DB::rollback();
 
             return redirect()->route('deep.sales-orders.index')
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -238,14 +232,16 @@ class SalesOrderController extends Controller
     public function show(Request $request, $cipher)
     {
         $org = auser()->organization;
-        $so = SalesOrder::whereCode(vaultout($cipher))->first();
+        $decipher = vaultout($cipher);
+        $so = SalesOrder::where('code', $decipher)->first();
+        $this->authorize('view', $so, SalesOrder::class);
 
         if ($so && $so->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('deep.sales-orders.index'), 'name'=>'Sales Orders'],
-                ['name'=>   'Sales Order Entry details'],
+                ['link'=> route('deep.sales-orders.index'), 'name'=>'Job Orders'],
+                ['name'=>   'Job Order Entry details'],
             ];
 
             $activities = Activity::where('subject_type', SalesOrder::class)
@@ -255,12 +251,13 @@ class SalesOrderController extends Controller
             return view('deep.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'activities'));
         } else {
             return redirect()->route('deep.invoices.index')
-                ->withdanger('Invalid Sales Order entry..');
+                ->with('danger', 'Invalid Job Order entry..');
         }
     }
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', SalesOrder::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -275,7 +272,7 @@ class SalesOrderController extends Controller
         }
 
         return redirect()->route('deep.sales-orders.index')
-            ->withSuccess('Selected entries have been deleted!');
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function submit($cipher)
@@ -283,13 +280,8 @@ class SalesOrderController extends Controller
         $so = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
         if ($so) {
             $so->inflow_status_id = 3;
-            $so->save();
-
-            activity()
-                ->performedOn($so)
-                ->useLog('so')
-                ->causedBy(auser()->id)
-                ->log('for printing');
+            $so->saveQuietly();
+            $so->submitted();
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -302,7 +294,7 @@ class SalesOrderController extends Controller
             // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
         }
 
-        return redirect()->route('deep.sales-orders.show', $cipher)->withSuccess('Invoice Entry has been submitted for printing.');
+        return redirect()->route('deep.sales-orders.show', vaultin($so->code))->withSuccess('Invoice Entry has been submitted for printing.');
     }
 
     public function upload(Request $request, $cipher)
@@ -313,25 +305,26 @@ class SalesOrderController extends Controller
 
         $so = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
         if ($so) {
-            $so->inflow_status_id = 2;
-            $so->uploaded_date = date('Y-m-d H:i:s');
+            // $so->inflow_status_id = 2;
+            // $so->uploaded_date = date('Y-m-d H:i:s');
 
             $uuid = Str::uuid();
-            $so->uuid = $uuid;
+            //$so->uuid = $uuid;
             if (request()->hasFile('attachment')) {
                 $file = request()->file('attachment');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs('sales-orders/' . $so->organization->code, $path, 's3');
-                $so->attachment = $path;
+                $path = $file->storeAs('sales-orders/' . $so->organization->code, $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'ff',
+                ]);
+                $so->mediaFiles()->save($media);
+                //$so->attachment = $path;
             }
-            $so->save();
-
-            activity()
-                ->performedOn($so)
-                ->useLog('so')
-                ->causedBy(auser()->id)
-                ->log('uploaded');
+            $so->uploaded();
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -344,6 +337,100 @@ class SalesOrderController extends Controller
             // Notification::send($recipient, new CashAdvanceForApprovalNotification($so));
         }
 
-        return redirect()->route('deep.sales-orders.show', $cipher)->withSuccess('Sales Order offline file has been uploaded.');
+        return redirect()->route('deep.sales-orders.show', $cipher)->withSuccess('Job Order offline file has been uploaded.');
+    }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('deep.sales-orders.index'), 'name'=>'Job Orders'],
+            ['name'=>'Job Orders Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $salesOrders = SalesOrder::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('deep.inflows.sales-orders.table', compact('salesOrders'));
+        }
+
+        return view('deep.inflows.sales-orders.archives', compact('breadcrumbs', 'salesOrders'));
+    }
+
+    public function forceDelete($id)
+    {
+        $salesOrder = SalesOrder::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        $this->authorize('delete', $salesOrder, SalesOrder::class);
+        foreach ($salesOrder->salesOrderItems() as $so) {
+            $so->withTrashed()->forceDelete();
+        }
+        $salesOrder->forceDelete();
+
+        return redirect()->route('deep.sales-orders.archives')
+                ->with('success', 'Job Order entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $this->authorize('delete-any', SalesOrder::class);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $salesOrders = SalesOrder::withTrashed()->find($bulkids);
+        foreach ($salesOrders as $so) {
+            $so->salesOrderItems()->forceDelete();
+            $so->forceDelete();
+        }
+
+        return redirect()->route('deep.sales-orders.archives')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        $so = SalesOrder::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore', $so, SalesOrder::class);
+        $so->withoutEvents(function () use ($so) {
+            $so->restore();
+        });
+
+        session()->flash('success', 'Job Order entry has been restored successfully!');
+
+        return redirect()->route('deep.sales-orders.archives');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $this->authorize('restore-any', SalesOrder::class);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $salesOrders = SalesOrder::withTrashed()->find($bulkids);
+        foreach ($salesOrders as $so) {
+            $so->salesOrderItems()->restore();
+            $so->restore();
+        }
+
+        return redirect()->route('deep.sales-orders.archives')
+            ->with('success', 'Selected entries have been restored!');
     }
 }

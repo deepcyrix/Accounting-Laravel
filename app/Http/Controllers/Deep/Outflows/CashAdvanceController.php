@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Deep\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Deep\CaQuickStoreRequest;
 use App\Http\Requests\Deep\CashAdvanceStoreRequest;
 use App\Http\Requests\Deep\CashAdvanceUpdateRequest;
 use App\Models\Activity;
+use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentRequest;
 use DB;
 use Illuminate\Http\Request;
+use Storage;
 use Str;
 
 class CashAdvanceController extends Controller
@@ -21,7 +24,8 @@ class CashAdvanceController extends Controller
         $org = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
-            ['name' => 'Cash Advances for ' . $org->name],
+            ['name'=> 'Documents'],
+            ['name' => 'Cash Advance for ' . $org->name],
         ];
 
         $search = $request->get('search', '');
@@ -32,6 +36,7 @@ class CashAdvanceController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $request->session()->put('cashAdvances', $cashAdvances);
         if ($request->ajax()) {
             return view('deep.outflows.cash-advances.table', compact('cashAdvances'));
         }
@@ -41,7 +46,7 @@ class CashAdvanceController extends Controller
 
     public function create()
     {
-        // $this->authorize('create', CashAdvance::class);
+        $this->authorize('create', CashAdvance::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
@@ -53,9 +58,71 @@ class CashAdvanceController extends Controller
         return view('deep.outflows.cash-advances.create', compact('breadcrumbs', 'org'));
     }
 
+    public function quickCreate()
+    {
+        $this->authorize('create', CashAdvance::class);
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
+            ['name'=> 'Create Cash Advance Entry for ' . $org->name],
+        ];
+
+        return view('deep.outflows.cash-advances.quick-create', compact('breadcrumbs', 'org'));
+    }
+
+    public function quickStore(CaQuickStoreRequest $request)
+    {
+        $this->authorize('create', CashAdvance::class);
+        DB::beginTransaction();
+        try {
+            $org = auser()->organization;
+            $ca = new CashAdvance();
+            $ca->organization_id = $org->id;
+            $ca->creator_id = auser()->id;
+            $ca->request_date = $request->request_date;
+            $ca->requestor = $request->requestor;
+            $ca->status = $request->status;
+            $ca->budget_amt = $request->budget_amt;
+            $ca->purpose = $request->purpose;
+            $ca->save();
+
+            if ($ca->status == 'draft') {
+                $ca->drafted_date = date('Y-m-d H:i:s');
+                $ca->save();
+                activity()
+                    ->performedOn($ca)
+                    ->useLog('ca')
+                    ->causedBy(auser()->id)
+                    ->log('drafted without breakdown');
+            } else {
+                $ca->submitted_date = date('Y-m-d H:i:s');
+                $ca->save();
+                activity()
+                    ->performedOn($ca)
+                    ->useLog('ca')
+                    ->causedBy(auser()->id)
+                    ->log('saved for printing without breakdown');
+            }
+            DB::commit();
+            $status_msg = [
+                'draft' => 'Cash Advance entry saved as draft!',
+                'submitted' => 'Cash Advance entry saved for printing!',
+            ];
+
+            return redirect()->route('deep.cash-advances.show', vaultin($ca->code))->withSuccess($status_msg[$request->status]);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('deep.cash-advances.index')
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
     public function store(CashAdvanceStoreRequest $request)
     {
-        // $this->authorize('create', CashAdvance::class);
+        $this->authorize('create', CashAdvance::class);
         DB::beginTransaction();
         try {
             $org = auser()->organization;
@@ -87,6 +154,11 @@ class CashAdvanceController extends Controller
             if ($ca->status == 'draft') {
                 $ca->drafted_date = date('Y-m-d H:i:s');
                 $ca->save();
+                activity()
+                    ->performedOn($ca)
+                    ->useLog('ca')
+                    ->causedBy(auser()->id)
+                    ->log('drafted');
             } else {
                 // $recipient = User::find($request->approver_id);
                 $ca->submitted_date = date('Y-m-d H:i:s');
@@ -95,20 +167,20 @@ class CashAdvanceController extends Controller
                     ->performedOn($ca)
                     ->useLog('ca')
                     ->causedBy(auser()->id)
-                    ->log('submitted');
+                    ->log('saved for printing');
             }
             DB::commit();
             $status_msg = [
                 'draft' => 'Cash Advance entry saved as draft!',
-                'submitted' => 'Cash Advance entry saved and is set for approval!',
+                'submitted' => 'Cash Advance entry saved for printing!',
             ];
 
-            return redirect()->route('deep.cash-advances.show', vaultin($ca->code))->with('success', $status_msg[$request->status]);
+            return redirect()->route('deep.cash-advances.show', vaultin($ca->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
             return redirect()->route('deep.cash-advances.index')
-                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -116,28 +188,38 @@ class CashAdvanceController extends Controller
     {
         $organization = auser()->organization;
         $ca = CashAdvance::organizationWide()->where('code', vaultout($cipher))->first();
+
         if ($ca && $ca->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
+                ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advance'],
                 ['name'=>   'Cash Advance Entry details'],
             ];
 
-            $paymentRequests = PaymentRequest::organizationWide()->get();
+            $steps = [
+                ['status' => 'draft', 'date' => humanify($ca->drafted_date), 'display' => 'Draft'],
+                ['status' => 'submitted', 'date' => humanify($ca->submitted_date), 'display' => 'For Printing'],
+                ['status' => 'uploaded', 'date' => humanify($ca->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
+                ['status' => 'liquidated', 'date' => humanify($ca->liquidated_date), 'display' => 'With Liquidations'],
+                ['status' => 'approved', 'date' => humanify($ca->approved_date), 'display' => 'Closed'],
+            ];
 
+            $paymentRequests = PaymentRequest::organizationWide()->get();
             $activities = Activity::where('subject_type', CashAdvance::class)->where('subject_id', $ca->id)->get();
 
             return view('deep.outflows.cash-advances.show', compact(
-                'activities',
                 'breadcrumbs',
+                'activities',
                 'organization',
                 'ca',
-                'paymentRequests'
+                'paymentRequests',
+                'steps',
+                'cipher'
             ));
         } else {
             return redirect()->route('deep.cash-advances.index')
-                ->with('danger', 'Invalid cash advance entry..');
+                ->withDanger('Invalid cash advance entry..');
         }
     }
 
@@ -147,7 +229,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
+            ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advance'],
             ['name'=> 'Edit Cash Advance Entry for ' . $organization->name],
         ];
 
@@ -156,7 +238,7 @@ class CashAdvanceController extends Controller
             return view('deep.outflows.cash-advances.edit', compact('breadcrumbs', 'organization', 'cashAdvance', 'cipher'));
         } else {
             return redirect()->back()
-                ->with('danger', 'Invalid action..');
+                ->withDanger('Invalid action..');
         }
     }
 
@@ -171,6 +253,10 @@ class CashAdvanceController extends Controller
             $ca->status = $request->status;
             $ca->budget_amt = $request->budget_amt;
             $ca->purpose = $request->purpose;
+            $ca->approved_by = $request->approved_by;
+            $ca->released_by = $request->released_by;
+            $ca->validated_by = $request->validated_by;
+            $ca->liquidated_by = $request->liquidated_by;
             $ca->save();
 
             Liquidation::where('cash_advance_id', $ca->id)->delete();
@@ -188,9 +274,21 @@ class CashAdvanceController extends Controller
             if ($ca->status == 'draft') {
                 $ca->drafted_date = date('Y-m-d H:i:s');
                 $ca->save();
+
+                activity()
+                    ->performedOn($ca)
+                    ->useLog('ca')
+                    ->causedBy(auser()->id)
+                    ->log('drafted');
             } else {
                 $ca->submitted_date = date('Y-m-d H:i:s');
                 $ca->save();
+
+                activity()
+                    ->performedOn($ca)
+                    ->useLog('ca')
+                    ->causedBy(auser()->id)
+                    ->log('submitted');
             }
             DB::commit();
 
@@ -200,7 +298,7 @@ class CashAdvanceController extends Controller
             ];
 
             return redirect()->route('deep.cash-advances.show', $cipher)
-                ->with('success', $status_msg[$request->status]);
+                ->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -221,17 +319,7 @@ class CashAdvanceController extends Controller
                 ->performedOn($ca)
                 ->useLog('ca')
                 ->causedBy(auser()->id)
-                ->log('for printing');
-
-            // notify approver here
-            // $recipient = User::find($request->approver);
-            // $details = [
-            //     'full_name' => $recipient->full_name,
-            //     'code' => $ca->code,
-            // ];
-            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-            // Notification::send(auser(), new CashAdvanceSubmittedNotification($ca));
-            // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
+                ->log('submitted');
         }
 
         return redirect()->route('deep.cash-advances.show', vaultin($ca->code))->withSuccess('Cash Advance Entry has been submitted for printing.');
@@ -240,48 +328,56 @@ class CashAdvanceController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'ca_upload_file' => 'required|file|mimes:pdf',
+            'entity_upload_file' => 'required|file',
         ]);
 
-        $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
-        if ($ca && $ca->creator_id == auser()->id) {
-            $ca->status = 'uploaded';
-            $ca->uploaded_date = date('Y-m-d H:i:s');
+        DB::beginTransaction();
+        try {
+            $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+            if ($ca && $ca->creator_id == auser()->id) {
+                $ca->status = 'uploaded';
+                $ca->uploaded_date = date('Y-m-d H:i:s');
 
-            $uuid = Str::uuid();
-            $ca->uuid = $uuid;
-            if (request()->hasFile('ca_upload_file')) {
-                $file = request()->file('ca_upload_file');
-                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-                $path = $filename;
-                $path = $file->storeAs('cash-advances/' . $ca->organization->code, $path, 's3');
-                $ca->attachment = $path;
+                $uuid = Str::uuid();
+                if (request()->hasFile('entity_upload_file')) {
+                    $caff = $ca->attachments()->whereType('ff')->first();
+                    if ($caff && Storage::disk('attachments')->exists($caff->attachment)) {
+                        Storage::disk('attachments')->delete($caff->attachment);
+                    }
+                    $file = request()->file('entity_upload_file');
+                    $filename = $ca->organization->code . '/cash-advances/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $path = $filename;
+                    $path = $file->storeAs('attachments', $path);
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'ff',
+                    ]);
+                    $ca->attachments()->save($media);
+                }
+                $ca->save();
+                DB::commit();
+
+                activity()
+                    ->performedOn($ca)
+                    ->useLog('ca')
+                    ->causedBy(auser()->id)
+                    ->log('uploaded');
             }
-            $ca->save();
 
-            activity()
-                ->performedOn($ca)
-                ->useLog('ca')
-                ->causedBy(auser()->id)
-                ->log('uploaded');
+            return redirect()->route('deep.cash-advances.show', $cipher)->withSuccess('Cash Advance form file has been uploaded.');
+        } catch (\Exception $e) {
+            DB::rollback();
 
-            // notify approver here
-            // $recipient = User::find($request->approver);
-            // $details = [
-            //     'full_name' => $recipient->full_name,
-            //     'code' => $ca->code,
-            // ];
-            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-            // Notification::send(auser(), new CashAdvanceSubmittedNotification($ca));
-            // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
+            return redirect()->route('deep.cash-advances.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
-
-        return redirect()->route('deep.cash-advances.show', $cipher)->withSuccess('Cash Advance offline file has been uploaded.');
     }
 
     public function liquidize($cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $cashAdvance = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
 
         if ($cashAdvance && $cashAdvance->organization_id == auser()->active_organization_id) {
@@ -297,16 +393,37 @@ class CashAdvanceController extends Controller
                 ['name' => 'Attach Liquidation Form for ' . $cashAdvance->code],
             ];
 
+            $activities = Activity::where('subject_type', CashAdvance::class)->where('subject_id', $cashAdvance->id)->get();
+
             return view('deep.outflows.cash-advances.liquidize', compact(
-                'appStatuses',
                 'breadcrumbs',
-                'org',
+                'activities',
+                'organization',
                 'cashAdvance'
             ));
         } else {
             return redirect()->route('deep.cash-advances.index')
                 ->with('danger', 'Invalid cash advance entry..');
         }
+    }
+
+    public function approve($cipher)
+    {
+        $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+        if ($ca && $ca->creator_id == auser()->id) {
+            $ca->status = 'approved';
+            $ca->approved_date = date('Y-m-d H:i:s');
+            $ca->save();
+
+            activity()
+                ->performedOn($ca)
+                ->useLog('ca')
+                ->causedBy(auser()->id)
+                ->log('locked and closed for modification');
+        }
+
+        return redirect()->route('deep.cash-advances.show', $cipher)
+            ->withSuccess('Cash Advance Entry has been locked and closed for modification.');
     }
 
     public function destroy($id)
@@ -320,7 +437,7 @@ class CashAdvanceController extends Controller
         $cashAdvance->delete();
 
         return redirect()->route('deep.cash-advances.index')
-                ->with('success', 'Cash Advance entry deleted!');
+                ->withSuccess('Cash Advance entry deleted!');
     }
 
     public function batchDelete(Request $request)
@@ -334,11 +451,121 @@ class CashAdvanceController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $cashAdvances = CashAdvance::find($bulkids);
         foreach ($cashAdvances as $ca) {
-            $ca->liquidations()->delete();
+            if ($ca->liquidations) {
+                $ca->liquidations()->delete();
+            }
             $ca->delete();
+
+            activity()
+                ->performedOn($ca)
+                ->useLog('ca')
+                ->causedBy(auser()->id)
+                ->log('deleted');
         }
 
         return redirect()->route('deep.cash-advances.index')
-            ->with('success', 'Selected entries have been deleted!');
+            ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function retrieve($uuid)
+    {
+        $ca = CashAdvance::whereUuid($uuid)->firstOrFail();
+        if ($ca->attachment != null) {
+            $pathToFile = storage_path('app/' . $ca->attachment);
+
+            return response()->file($pathToFile, [
+                'Content-Type' => 'application/pdf',
+            ]);
+        } else {
+            $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+
+            return response()->download($pathToFile, null, [], null);
+        }
+    }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
+            ['name'=>'Cash Advance Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $cashAdvances = CashAdvance::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('deep.outflows.cash-advances.table', compact('cashAdvances'));
+        }
+
+        return view('deep.outflows.cash-advances.archives', compact('breadcrumbs', 'cashAdvances'));
+    }
+
+    public function forceDelete($id)
+    {
+        $cashAdvance = CashAdvance::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        foreach ($cashAdvance->liquidations() as $lq) {
+            $lq->withTrashed()->forceDelete();
+        }
+        $cashAdvance->forceDelete();
+
+        return redirect()->route('deep.cash-advances.archives')
+                ->withSuccess('Project Cash Advance entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $cashAdvances = CashAdvance::withTrashed()->find($bulkids);
+        foreach ($cashAdvances as $lq) {
+            $lq->liquidations()->forceDelete();
+            $lq->forceDelete();
+        }
+
+        return redirect()->route('deep.cash-advances.archives')
+            ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        CashAdvance::organizationWide()->withTrashed()->find($id)->restore();
+
+        return redirect()->route('deep.cash-advances.archives')
+            ->withSuccess('Project Cash Advance entry has been restored successfully!');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $cashAdvances = CashAdvance::withTrashed()->find($bulkids);
+        foreach ($cashAdvances as $lq) {
+            $lq->liquidations()->restore();
+            $lq->restore();
+        }
+
+        return redirect()->route('deep.cash-advances.archives')
+            ->withSuccess('Selected entries have been restored!');
     }
 }

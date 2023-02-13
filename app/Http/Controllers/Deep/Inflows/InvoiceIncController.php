@@ -22,6 +22,7 @@ class InvoiceIncController extends Controller
 {
     public function create()
     {
+        $this->authorize('create', Invoice::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
@@ -54,6 +55,7 @@ class InvoiceIncController extends Controller
 
     public function store(InvoiceIncStoreRequest $request)
     {
+        $this->authorize('create', Invoice::class);
         $isValidJson = Str::isJson($request->invLines);
         if (!$isValidJson) {
             return redirect()->back()
@@ -101,21 +103,11 @@ class InvoiceIncController extends Controller
             if ($inv->status == 'draft') {
                 $inv->drafted_date = date('Y-m-d H:i:s');
                 $inv->save();
-                activity()
-                    ->performedOn($inv)
-                    ->useLog('inv')
-                    ->causedBy(auser()->id)
-                    ->log('drafted');
             } else {
                 // $recipient = User::find($request->approver_id);
                 $inv->submitted_date = date('Y-m-d H:i:s');
                 // $inv->approver_id = $recipient->id;
                 $inv->save();
-                activity()
-                    ->performedOn($inv)
-                    ->useLog('inv')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
                 // $details = [
                 //     'full_name' => $recipient->full_name,
                 //     'code' => $ca->code
@@ -140,6 +132,7 @@ class InvoiceIncController extends Controller
         $org = auser()->organization;
         $decipher = vaultout($cipher);
         $invoice = Invoice::where('code', $decipher)->first();
+        $this->authorize('view', $invoice, Invoice::class);
 
         if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -167,6 +160,7 @@ class InvoiceIncController extends Controller
             ->with('invoiceItems.invoicePeriod')
             ->whereCode(vaultout($cipher))
             ->first();
+        $this->authorize('update', $inv, Invoice::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
@@ -209,6 +203,7 @@ class InvoiceIncController extends Controller
             $org = auser()->organization;
             $decipher = vaultout($cipher);
             $inv = Invoice::organizationWide()->where('code', $decipher)->first();
+            $this->authorize('update', $inv, Invoice::class);
             $inv->organization_id = $org->id;
             $inv->inv_date = $request->inv_date;
             $inv->due_date = $request->due_date;

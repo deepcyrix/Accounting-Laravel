@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Deep\Inflows;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Inflows\Invoice;
+use App\Models\MediaFile;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Str;
@@ -13,7 +14,7 @@ class InvoiceController extends Controller
 {
     public function index(Request $request)
     {
-        // $this->authorize('view-any', Invoice::class);
+        $this->authorize('view-any', Invoice::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -61,16 +62,12 @@ class InvoiceController extends Controller
     {
         $invoice = Invoice::organizationWide()
             ->where('id', $id)->first();
+        $this->authorize('delete', $invoice, Invoice::class);
 
         // foreach($saleinvrder->saleinvrderItems() as $inv){
         //     $inv->delete();
         // }
         $invoice->delete();
-        activity()
-            ->performedOn($invoice)
-            ->useLog('inv')
-            ->causedBy(auser()->id)
-            ->log('deleted');
 
         return redirect()->route('deep.invoices.index')
                 ->with('success', 'Sales Order entry deleted!');
@@ -78,6 +75,7 @@ class InvoiceController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', Invoice::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -89,11 +87,6 @@ class InvoiceController extends Controller
         foreach ($invoices as $inv) {
             //$inv->saleinvrderItems()->delete();
             $inv->delete();
-            activity()
-                ->performedOn($inv)
-                ->useLog('inv')
-                ->causedBy(auser()->id)
-                ->log('deleted');
         }
 
         return redirect()->route('deep.invoices.index')
@@ -105,13 +98,8 @@ class InvoiceController extends Controller
         $inv = Invoice::whereCode(vaultout($cipher))->firstOrFail();
         if ($inv) {
             $inv->status = 'submitted';
-            $inv->save();
-
-            activity()
-                ->performedOn($inv)
-                ->useLog('inv')
-                ->causedBy(auser()->id)
-                ->log('for printing');
+            $inv->saveQuietly();
+            $inv->submitted();
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -143,21 +131,22 @@ class InvoiceController extends Controller
             $inv->uploaded_date = date('Y-m-d H:i:s');
 
             $uuid = Str::uuid();
-            $inv->uuid = $uuid;
+            //$inv->uuid = $uuid;
             if (request()->hasFile('attachment')) {
                 $file = request()->file('attachment');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
                 $path = $file->storeAs('invoices/' . $inv->organization->code, $path, 's3');
-                $inv->attachment = $path;
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                ]);
+                $inv->mediaFiles()->save($media);
+                //$inv->attachment = $path;
             }
-            $inv->save();
-
-            activity()
-                ->performedOn($inv)
-                ->useLog('inv')
-                ->causedBy(auser()->id)
-                ->log('uploaded');
+            $inv->saveQuietly();
+            $inv->uploaded();
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -175,5 +164,97 @@ class InvoiceController extends Controller
         if ($inv->type == 'IncVAT') {
             return redirect()->route('deep.invoices.showInc', $cipher)->withSuccess('Invoice offline file has been uploaded.');
         }
+    }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('deep.invoices.index'), 'name'=>'Invoices'],
+            ['name'=>'Invoices Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $invoices = Invoice::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('deep.inflows.invoices.table', compact('invoices'));
+        }
+
+        return view('deep.inflows.invoices.archives', compact('breadcrumbs', 'invoices'));
+    }
+
+    public function forceDelete($id)
+    {
+        $invoice = Invoice::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        $this->authorize('delete', $invoice, Invoice::class);
+        foreach ($invoice->downpayments() as $dw) {
+            $dw->delete();
+        }
+
+        $invoice->forceDelete();
+
+        return redirect()->route('deep.invoices.archives')
+                ->with('success', 'Invoice entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $this->authorize('delete-any', Invoice::class);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $invoices = Invoice::withTrashed()->find($bulkids);
+        foreach ($invoices as $inv) {
+            $inv->downpayments()->delete();
+            $inv->forceDelete();
+        }
+
+        return redirect()->route('deep.invoices.archives')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        $inv = Invoice::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore', $inv, Invoice::class);
+        $inv->restore();
+
+        session()->flash('success', 'Invoice entry has been restored successfully!');
+
+        return redirect()->route('deep.invoices.archives');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $this->authorize('restore-any', Invoice::class);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $invoices = Invoice::withTrashed()->find($bulkids);
+        foreach ($invoices as $inv) {
+            $inv->restore();
+        }
+
+        return redirect()->route('deep.invoices.archives')
+            ->with('success', 'Selected entries have been restored!');
     }
 }

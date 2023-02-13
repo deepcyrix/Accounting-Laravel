@@ -4,11 +4,14 @@ namespace App\Http\Controllers\Deep\Outflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\CashVoucherStoreRequest;
+use App\Models\Activity;
+use App\Models\MediaFile;
 use App\Models\Outflows\CashItem;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\PaymentRequest;
 use DB;
 use Illuminate\Http\Request;
+use Storage;
 use Str;
 
 class CashVoucherController extends Controller
@@ -49,7 +52,7 @@ class CashVoucherController extends Controller
         $pr = null;
         $prid = null;
         if ($request->prid) {
-            $pr = PaymentRequest::whereCode($request->prid)->first();
+            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
             $prid = $pr->id;
         }
 
@@ -89,20 +92,13 @@ class CashVoucherController extends Controller
                 $cv->drafted_date = date('Y-m-d H:i:s');
                 $cv->save();
             } else {
-                // $recipient = User::find($request->reviewer_id);
                 $cv->submitted_date = date('Y-m-d H:i:s');
                 $cv->save();
                 activity()
                     ->performedOn($cv)
-                    ->useLog('cv')
+                    ->useLog('cav')
                     ->causedBy(auser()->id)
                     ->log('submitted');
-                // $details = [
-                //     'full_name' => $recipient->full_name,
-                //     'code' => $cv->code,
-                // ];
-                // dispatch(new SendSubmittedCashVoucherEmail($recipient->email, $details));
-                // Notification::send($recipient, new CashVoucherForApprovalNotification($cv));
             }
             DB::commit();
             $status_msg = [
@@ -133,22 +129,33 @@ class CashVoucherController extends Controller
             $uuid = Str::uuid();
             $cv->uuid = $uuid;
             if (request()->hasFile('entity_upload_file')) {
+                $cvff = $cv->attachments()->whereType('ff')->first();
+                if ($cvff && Storage::disk('attachments')->exists($cvff->attachment)) {
+                    Storage::disk('attachments')->delete($cvff->attachment);
+                }
+
                 $file = request()->file('entity_upload_file');
-                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $filename = $cv->organization->code . '/cash-vouchers/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs('cash-vouchers/' . $cv->organization->code, $path, 's3');
-                $cv->attachment = $path;
+                $path = $file->storeAs('attachments', $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'ff',
+                ]);
+                $cv->attachments()->save($media);
             }
             $cv->save();
 
             activity()
                 ->performedOn($cv)
-                ->useLog('cv')
+                ->useLog('cav')
                 ->causedBy(auser()->id)
                 ->log('uploaded');
         }
 
-        return redirect()->route('deep.cash-vouchers.show', $cipher)->withSuccess('Cash Advance offline file has been uploaded.');
+        return redirect()->route('deep.cash-vouchers.show', $cipher)->withSuccess('Cash Voucher form file has been uploaded.');
     }
 
     public function approve($cipher)
@@ -160,20 +167,20 @@ class CashVoucherController extends Controller
             $cv->save();
             activity()
                 ->performedOn($cv)
-                ->useLog('cv')
+                ->useLog('cav')
                 ->causedBy(auser()->id)
                 ->log('approved');
         }
 
-        return redirect()->route('deep.cash-vouchers.show', $cipher)->withSuccess('Cash Advance entry has been approved.');
+        return redirect()->route('deep.cash-vouchers.show', $cipher)->withSuccess('Cash Voucher entry has been approved.');
     }
 
-    public function show(Request $request, $cipher)
+    public function show($cipher)
     {
         $org = auser()->organization;
         $cv = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
 
-        if ($cv && $cv->client_id == auser()->client_id) {
+        if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $appStatuses = ['submitted', 'reviewed', 'approved'];
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
@@ -184,12 +191,27 @@ class CashVoucherController extends Controller
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
 
+            $activities = Activity::where('subject_type', CashVoucher::class)
+                ->where('subject_id', $cv->id)
+                ->get();
+
+            $model = $cv;
+            $steps = [
+                ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
+                ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Printing'],
+                ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
+                ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
+            ];
+
             return view('deep.outflows.cash-vouchers.show', compact(
                 'appStatuses',
                 'breadcrumbs',
                 'org',
                 'cv',
-                'paymentRequests'
+                'cipher',
+                'steps',
+                'paymentRequests',
+                'activities'
             ));
         } else {
             return redirect()->route('deep.cash-vouchers.index')
@@ -199,7 +221,34 @@ class CashVoucherController extends Controller
 
     public function destroy($id)
     {
-        $cashVouchers = CashVoucher::organizationWide()
-            ->whereId($id)->delete();
+        $cv = CashVoucher::findOrFail($id);
+        $cv->delete();
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $entries = CashVoucher::find($bulkids);
+        foreach ($entries as $cv) {
+            if ($cv->cashItems) {
+                $cv->cashItems()->delete();
+            }
+            $cv->delete();
+
+            activity()
+                ->performedOn($cv)
+                ->useLog('cav')
+                ->causedBy(auser()->id)
+                ->log('batch deleted');
+        }
+
+        return redirect()->route('deep.cash-vouchers.index')
+            ->with('success', 'Selected entries have been deleted!');
     }
 }

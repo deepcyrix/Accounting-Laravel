@@ -1,28 +1,87 @@
 <?php
 
+use App\Http\Controllers\Deep\ExcelController;
+use App\Http\Controllers\Deep\Outflows\BudgetAllocationController;
 use App\Http\Controllers\Deep\Outflows\CashAdvanceController;
+use App\Http\Controllers\Deep\Outflows\CashReturnController;
 use App\Http\Controllers\Deep\Outflows\CashVoucherController;
 use App\Http\Controllers\Deep\Outflows\CheckVoucherController;
 use App\Http\Controllers\Deep\Outflows\LiquidationController;
 use App\Http\Controllers\Deep\Outflows\PaymentRequestController;
 use App\Http\Controllers\Deep\Outflows\PettyCashVoucherController;
 use App\Http\Controllers\Deep\Outflows\ProjectCashAdvanceController;
+use App\Http\Controllers\Deep\Outflows\ReimbursementController;
 use Illuminate\Support\Facades\Route;
 
-Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:deepend',
+Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'deep.'], function () {
-    Route::post('/cash-advances/batch-delete', [CashAdvanceController::class, 'batchDelete'])->name('cash-advances.batchDelete');
-    Route::post('/cash-advances/{cipher}/submit', [CashAdvanceController::class, 'submit'])->name('cash-advances.submit');
-    Route::post('/cash-advances/{cipher}/upload', [CashAdvanceController::class, 'upload'])->name('cash-advances.upload');
+    Route::controller(BudgetAllocationController::class)->prefix('budget-allocations')->name('budget-allocations.')->group(function () {
+        Route::post('{cipher}/submit', 'submit')->name('submit');
+        Route::post('{cipher}/upload', 'upload')->name('upload');
+        Route::post('{cipher}/approve', 'approve')->name('approve');
+
+        Route::get('records/archives', 'archives')->name('archives');
+        Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
+        Route::get('restore/{id}', 'restore')->name('restore');
+        Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
+        Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+    });
+    Route::resource('budget-allocations', BudgetAllocationController::class);
+
+    Route::group(['prefix'=>'cash-advances', 'as'=>'cash-advances.'], function () {
+        Route::post('batch-delete', [CashAdvanceController::class, 'batchDelete'])->name('batchDelete');
+        Route::post('{cipher}/submit', [CashAdvanceController::class, 'submit'])->name('submit');
+        Route::post('{cipher}/upload', [CashAdvanceController::class, 'upload'])->name('upload');
+        Route::post('{cipher}/approve', [CashAdvanceController::class, 'approve'])->name('approve');
+        Route::get('{uuid}/attachment', [CashAdvanceController::class, 'retrieve'])->name('retrieve');
+        Route::get('{cipher}/attach-liquidation', [CashAdvanceController::class, 'liquidize'])->name('liquidize');
+        Route::get('archives', [CashAdvanceController::class, 'archives'])->name('archives');
+        Route::delete('force-delete/{id}', [CashAdvanceController::class, 'forceDelete'])->name('forceDelete');
+        Route::get('restore/{id}', [CashAdvanceController::class, 'restore'])->name('restore');
+        Route::post('batch-force-delete', [CashAdvanceController::class, 'batchForceDelete'])->name('batchForceDelete');
+        Route::post('batch-restore', [CashAdvanceController::class, 'batchRestore'])->name('batchRestore');
+    });
+    Route::post('cash-advances/quickstore', [CashAdvanceController::class, 'quickStore'])->name('cash-advances.quickstore');
+    Route::get('cash-advances/quick-create', [CashAdvanceController::class, 'quickCreate'])->name('cash-advances.quickcreate');
     Route::resource('cash-advances', CashAdvanceController::class);
 
-    Route::post('/liquidations/batch-delete', [LiquidationController::class, 'batchDelete'])->name('liquidations.batchDelete');
+    Route::get('/liquidations/{uuid}/attachment', [LiquidationController::class, 'retrieve'])->name('liquidations.retrieve');
     Route::resource('liquidations', LiquidationController::class);
 
-    Route::post('/project-cash-advances/batch-delete', [ProjectCashAdvanceController::class, 'batchDelete'])->name('project-cash-advances.batchDelete');
+    Route::resource('outflows/cash-returns', CashReturnController::class)->only(['store', 'update']);
+    Route::resource('outflows/reimbursements', ReimbursementController::class)->only(['store', 'update']);
+
+    Route::group(['prefix'=>'project-cash-advances', 'as'=>'project-cash-advances.'], function () {
+        Route::post('batch-delete', [ProjectCashAdvanceController::class, 'batchDelete'])->name('batchDelete');
+        Route::post('{cipher}/submit', [ProjectCashAdvanceController::class, 'submit'])->name('submit');
+        Route::post('{cipher}/upload', [ProjectCashAdvanceController::class, 'upload'])->name('upload');
+        Route::post('{cipher}/approve', [ProjectCashAdvanceController::class, 'approve'])->name('approve');
+        Route::get('{uuid}/attachment', [ProjectCashAdvanceController::class, 'retrieve'])->name('retrieve');
+        Route::get('{cipher}/attach-liquidation', [ProjectCashAdvanceController::class, 'liquidize'])->name('liquidize');
+        Route::get('archives', [ProjectCashAdvanceController::class, 'archives'])->name('archives');
+        Route::delete('force-delete/{id}', [ProjectCashAdvanceController::class, 'forceDelete'])->name('forceDelete');
+        Route::get('restore/{id}', [ProjectCashAdvanceController::class, 'restore'])->name('restore');
+        Route::post('batch-force-delete', [ProjectCashAdvanceController::class, 'batchForceDelete'])->name('batchForceDelete');
+        Route::post('batch-restore', [ProjectCashAdvanceController::class, 'batchRestore'])->name('batchRestore');
+    });
+    Route::post('project-cash-advances/quickstore', [ProjectCashAdvanceController::class, 'quickStore'])->name('project-cash-advances.quickstore');
+    Route::get('project-cash-advances/quick-create', [ProjectCashAdvanceController::class, 'quickCreate'])->name('project-cash-advances.quickcreate');
     Route::resource('project-cash-advances', ProjectCashAdvanceController::class);
 
-    Route::post('/payment-requests/batch-delete', [PaymentRequestController::class, 'batchDelete'])->name('payment-requests.batchDelete');
+    Route::group(['prefix' => 'payment-requests', 'as'=>'payment-requests.'], function () {
+        Route::post('batch-delete', [PaymentRequestController::class, 'batchDelete'])->name('batchDelete');
+        Route::post('{cipher}/submit', [PaymentRequestController::class, 'submit'])->name('submit');
+        Route::post('{cipher}/upload', [PaymentRequestController::class, 'upload'])->name('upload');
+        Route::post('/{cipher}/uploadwt', [PaymentRequestController::class, 'uploadwt'])->name('uploadwt');
+        Route::post('{cipher}/approve', [PaymentRequestController::class, 'approve'])->name('approve');
+
+        Route::get('archives', [PaymentRequestController::class, 'archives'])->name('archives');
+        Route::delete('force-delete/{id}', [PaymentRequestController::class, 'forceDelete'])->name('forceDelete');
+        Route::get('restore/{id}', [PaymentRequestController::class, 'restore'])->name('restore');
+        Route::post('batch-force-delete', [PaymentRequestController::class, 'batchForceDelete'])->name('batchForceDelete');
+        Route::post('batch-restore', [PaymentRequestController::class, 'batchRestore'])->name('batchRestore');
+    });
     Route::resource('payment-requests', PaymentRequestController::class);
 
     Route::post('/cash-vouchers/batch-delete', [CashVoucherController::class, 'batchDelete'])->name('cash-vouchers.batchDelete');
@@ -31,8 +90,15 @@ Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:deepend',
     Route::resource('cash-vouchers', CashVoucherController::class);
 
     Route::post('/check-vouchers/batch-delete', [CheckVoucherController::class, 'batchDelete'])->name('check-vouchers.batchDelete');
+    Route::post('/check-vouchers/{cipher}/upload', [CheckVoucherController::class, 'upload'])->name('check-vouchers.upload');
+    Route::post('/check-vouchers/{cipher}/approve', [CheckVoucherController::class, 'approve'])->name('check-vouchers.approve');
     Route::resource('check-vouchers', CheckVoucherController::class);
 
     Route::post('/petty-cash-vouchers/batch-delete', [PettyCashVoucherController::class, 'batchDelete'])->name('petty-cash-vouchers.batchDelete');
+    Route::post('/petty-cash-vouchers/{cipher}/upload', [PettyCashVoucherController::class, 'upload'])->name('petty-cash-vouchers.upload');
+    Route::post('/petty-cash-vouchers/{cipher}/approve', [PettyCashVoucherController::class, 'approve'])->name('petty-cash-vouchers.approve');
     Route::resource('petty-cash-vouchers', PettyCashVoucherController::class);
+
+    //Reports Excel Export
+    Route::get('/reports/calf-xlsx', [ExcelController::class, 'generateCashAdvances'])->name('reports.calf-xlsx');
 });

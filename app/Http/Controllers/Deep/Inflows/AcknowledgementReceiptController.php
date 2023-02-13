@@ -11,10 +11,11 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Str;
 
-class AckReceiptController extends Controller
+class AcknowledgementReceiptController extends Controller
 {
     public function index(Request $request)
     {
+        //$this->authorize('view-any', AcknowledgementReceipt::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -60,7 +61,7 @@ class AckReceiptController extends Controller
 
     public function create()
     {
-        //$this->authorize('create', SalesOrder::class);
+        //$this->authorize('create', AcknowledgementReceipt::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
@@ -77,6 +78,7 @@ class AckReceiptController extends Controller
 
     public function store(AckReceiptStoreRequest $request)
     {
+        //$this->authorize('create', AcknowledgementReceipt::class);
         $org = auser()->organization;
         $ack = AcknowledgementReceipt::create([
             'organization_id' => $org->id,
@@ -92,13 +94,7 @@ class AckReceiptController extends Controller
             'received_date' => $request->received_date ?? date('Y-m-d'),
         ]);
 
-        activity()
-                ->performedOn($ack)
-                ->useLog('receipt')
-                ->causedBy(auser()->id)
-                ->log('created');
-
-        return redirect()->route('deep.ack-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgment Receipt saved!');
+        return redirect()->route('deep.acknowledgement-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgment Receipt saved!');
     }
 
     public function show(Request $request, $cipher)
@@ -106,12 +102,12 @@ class AckReceiptController extends Controller
         $org = auser()->organization;
         $decipher = vaultout($cipher);
         $receipt = AcknowledgementReceipt::where('code', $decipher)->first();
-
+        //$this->authorize('view',$receipt, AcknowledgementReceipt::class);
         if ($receipt && $receipt->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('deep.ack-receipts.index'), 'name'=>'Acknowledgment Receipts'],
+                ['link'=> route('deep.acknowledgement-receipts.index'), 'name'=>'Acknowledgment Receipts'],
                 ['name'=>   'Acknowledgment Receipt Entry details'],
             ];
 
@@ -121,7 +117,7 @@ class AckReceiptController extends Controller
 
             return view('deep.inflows.ack-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities'));
         } else {
-            return redirect()->route('deep.ack-receipts.index')
+            return redirect()->route('deep.acknowledgement-receipts.index')
                 ->with('danger', 'Invalid Acknowledgment Receipt entry..');
         }
     }
@@ -130,10 +126,11 @@ class AckReceiptController extends Controller
     {
         $org = auser()->organization;
         $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->first();
+        //$this->authorize('update',$receipt, AcknowledgementReceipt::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('deep.ack-receipts.index'), 'name'=>'Acknowledgment Receipts'],
+            ['link'=> route('deep.acknowledgement-receipts.index'), 'name'=>'Acknowledgment Receipts'],
             ['name'=> 'Edit Receipt Entry for ' . $org->name . ' #' . $receipt->code],
         ];
 
@@ -151,7 +148,7 @@ class AckReceiptController extends Controller
         $decipher = vaultout($cipher);
 
         $ack = AcknowledgementReceipt::organizationWide()
-            ->whereCode($decipher)
+            ->where('code', $decipher)
             ->update([
                 'organization_id' => $org->id,
                 'received_from' => $request->received_from,
@@ -172,32 +169,28 @@ class AckReceiptController extends Controller
             ->performedOn($receipt)
             ->useLog('receipt')
             ->causedBy(auser()->id)
-            ->log('created');
+            ->log('updated');
 
-        return redirect()->route('deep.ack-receipts.show', vaultin($receipt->code))->with('success', 'Acknowledgment Receipt saved!');
+        return redirect()->route('deep.acknowledgement-receipts.show', vaultin($receipt->code))->with('success', 'Acknowledgment Receipt saved!');
     }
 
     public function destroy($id)
     {
         $receipt = AcknowledgementReceipt::organizationWide()
             ->where('id', $id)->first();
-
+        //$this->authorize('delete',$receipt, AcknowledgementReceipt::class);
         // foreach($salesOrder->salesOrderItems() as $so){
         //     $so->delete();
         // }
         $receipt->delete();
-        activity()
-            ->performedOn($receipt)
-            ->useLog('receipt')
-            ->causedBy(auser()->id)
-            ->log('deleted');
 
-        return redirect()->route('deep.ack-receipts.index')
-                ->withSuccess('Receipt entry deleted!');
+        return redirect()->route('deep.acknowledgement-receipts.index')
+                ->with('success', 'Receipt entry deleted!');
     }
 
     public function batchDelete(Request $request)
     {
+        //$this->authorize('delete-any', AcknowledgementReceipt::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -209,15 +202,10 @@ class AckReceiptController extends Controller
         foreach ($receipts as $ack) {
             //$so->salesOrderItems()->delete();
             $ack->delete();
-            activity()
-                ->performedOn($ack)
-                ->useLog('receipt')
-                ->causedBy(auser()->id)
-                ->log('deleted');
         }
 
-        return redirect()->route('deep.ack-receipts.index')
-            ->withSuccess('Selected entries have been deleted!');
+        return redirect()->route('deep.acknowledgement-receipts.index')
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function upload(Request $request, $cipher)
@@ -239,13 +227,8 @@ class AckReceiptController extends Controller
                 $path = $file->storeAs('receipts/' . $receipt->organization->code, $path, 's3');
                 $receipt->attachment = $path;
             }
-            $receipt->save();
-
-            activity()
-                ->performedOn($receipt)
-                ->useLog('receipt')
-                ->causedBy(auser()->id)
-                ->log('uploaded');
+            $receipt->saveQuietly();
+            $receipt->uploaded();
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -258,6 +241,94 @@ class AckReceiptController extends Controller
             // Notification::send($recipient, new CashAdvanceForApprovalNotification($inv));
         }
 
-        return redirect()->route('deep.ack-receipts.show', $cipher)->withSuccess('Receipt offline file has been uploaded.');
+        return redirect()->route('deep.acknowledgement-receipts.show', $cipher)->withSuccess('Receipt offline file has been uploaded.');
+    }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('deep.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
+            ['name'=>'Acknowledgement Receipt Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $receipts = AcknowledgementReceipt::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('deep.inflows.ack-receipts.table', compact('receipts'));
+        }
+
+        return view('deep.inflows.ack-receipts.archives', compact('breadcrumbs', 'receipts'));
+    }
+
+    public function forceDelete($id)
+    {
+        $receipt = AcknowledgementReceipt::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        //$this->authorize('delete',$receipt, AcknowledgementReceipt::class);
+
+        $receipt->forceDelete();
+
+        return redirect()->route('deep.acknowledgement-receipts.archives')
+                ->with('success', 'Acknowledgement Receipt entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        //$this->authorize('delete-any', AcknowledgementReceipt::class);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $receipts = AcknowledgementReceipt::withTrashed()->find($bulkids);
+        foreach ($receipts as $re) {
+            $re->forceDelete();
+        }
+
+        return redirect()->route('deep.acknowledgement-receipts.archives')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        $ack = AcknowledgementReceipt::organizationWide()->withTrashed()->find($id);
+        //$this->authorize('restore',$ack, AcknowledgementReceipt::class);
+        $ack->restore();
+
+        session()->flash('success', 'Acknowledgement Receipt entry has been restored successfully!');
+
+        return redirect()->route('deep.acknowledgement-receipts.archives');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        //$this->authorize('restore-any', AcknowledgementReceipt::class);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $receipts = AcknowledgementReceipt::withTrashed()->find($bulkids);
+        foreach ($receipts as $re) {
+            $re->restore();
+        }
+
+        return redirect()->route('deep.acknowledgement-receipts.archives')
+            ->with('success', 'Selected entries have been restored!');
     }
 }

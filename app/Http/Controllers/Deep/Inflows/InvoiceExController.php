@@ -22,6 +22,7 @@ class InvoiceExController extends Controller
 {
     public function create()
     {
+        $this->authorize('create', Invoice::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
@@ -42,16 +43,17 @@ class InvoiceExController extends Controller
 
     public function store(InvoiceExStoreRequest $request)
     {
+        $this->authorize('create', Invoice::class);
         $isValidJson = Str::isJson($request->invLines);
         if (!$isValidJson) {
             return redirect()->back()
-                ->withDanger('Invoice items contain invalid format.');
+                ->with('danger', 'Invoice items contain invalid format.');
         }
 
         $isValidJson = Str::isJson($request->downpayments);
         if (!$isValidJson) {
             return redirect()->back()
-                ->withDanger('Downpayment items contain invalid format.');
+                ->with('danger', 'Downpayment items contain invalid format.');
         }
 
         DB::beginTransaction();
@@ -117,21 +119,21 @@ class InvoiceExController extends Controller
             if ($inv->status == 'draft') {
                 $inv->drafted_date = date('Y-m-d H:i:s');
                 $inv->save();
-                activity()
-                    ->performedOn($inv)
-                    ->useLog('inv')
-                    ->causedBy(auser()->id)
-                    ->log('drafted');
+            // activity()
+                //     ->performedOn($inv)
+                //     ->useLog('inv')
+                //     ->causedBy(auser()->id)
+                //     ->log('drafted');
             } else {
                 //$recipient = User::find($request->approver_id);
                 $inv->submitted_date = date('Y-m-d H:i:s');
                 //$inv->approver_id = $recipient->id;
                 $inv->save();
-                activity()
-                    ->performedOn($inv)
-                    ->useLog('inv')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
+                // activity()
+                //     ->performedOn($inv)
+                //     ->useLog('inv')
+                //     ->causedBy(auser()->id)
+                //     ->log('submitted');
                 // $details = [
                 //     'full_name' => $recipient->full_name,
                 //     'code' => $ca->code
@@ -141,13 +143,13 @@ class InvoiceExController extends Controller
             }
             DB::commit();
 
-            return redirect()->route('deep.invoices.showEx', vaultin($inv->code))->withSuccess('VAT Exclusive invoice saved!');
+            return redirect()->route('deep.invoices.showEx', vaultin($inv->code))->with('success', 'VAT Exclusive invoice saved!');
             //return redirect()->route('deep.invoices.index');
         } catch (\Exception $e) {
             DB::rollback();
 
             return redirect()->route('deep.invoices.index')
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -156,6 +158,7 @@ class InvoiceExController extends Controller
         $org = auser()->organization;
         $decipher = vaultout($cipher);
         $invoice = Invoice::where('code', $decipher)->first();
+        $this->authorize('view', $invoice, Invoice::class);
 
         if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -164,7 +167,6 @@ class InvoiceExController extends Controller
                 ['link'=> route('deep.invoices.index'), 'name'=>'Invoices'],
                 ['name'=>   'Exclusive Invoice Entry details'],
             ];
-
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)
                 ->get();
@@ -172,7 +174,7 @@ class InvoiceExController extends Controller
             return view('deep.inflows.invoices.showEx', compact('breadcrumbs', 'org', 'invoice', 'activities'));
         } else {
             return redirect()->route('deep.invoices.index')
-                ->withDanger('Invalid invoice entry..');
+                ->with('danger', 'Invalid invoice entry..');
         }
     }
 
@@ -180,6 +182,7 @@ class InvoiceExController extends Controller
     {
         $org = auser()->organization;
         $inv = Invoice::with('invoiceItems.itemBreakdowns')->whereCode(vaultout($cipher))->first();
+        $this->authorize('update', $inv, Invoice::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
@@ -202,20 +205,22 @@ class InvoiceExController extends Controller
         $isValidJson = Str::isJson($request->invLines);
         if (!$isValidJson) {
             return redirect()->back()
-                ->withDanger('Invoice items contain invalid format.');
+                ->with('danger', 'Invoice items contain invalid format.');
         }
 
         $isValidJson = Str::isJson($request->downpayments);
         if (!$isValidJson) {
             return redirect()->back()
-                ->withDanger('Downpayment items contain invalid format.');
+                ->with('danger', 'Downpayment items contain invalid format.');
         }
 
         DB::beginTransaction();
+
         try {
             $org = auser()->organization;
             $decipher = vaultout($cipher);
-            $inv = Invoice::organizationWide()->whereCode($decipher)->first();
+            $inv = Invoice::organizationWide()->where('code', $decipher)->first();
+            $this->authorize('update', $inv, Invoice::class);
             $inv->organization_id = $org->id;
             $inv->inv_date = $request->inv_date;
             $inv->due_date = $request->due_date;
@@ -308,13 +313,13 @@ class InvoiceExController extends Controller
             }
             DB::commit();
 
-            return redirect()->route('deep.invoices.showEx', vaultin($inv->code))->withSuccess('VAT Exclusive invoice saved!');
+            return redirect()->route('deep.invoices.showEx', vaultin($inv->code))->with('success', 'VAT Exclusive invoice saved!');
             //return redirect()->route('deep.invoices.index');
         } catch (\Exception $e) {
             DB::rollback();
 
             return redirect()->route('deep.invoices.index')
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
