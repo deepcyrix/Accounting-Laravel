@@ -20,51 +20,20 @@
         <i class="ti ti-plus icon"></i>
         New Receipt
       </a>
-      @include('_partials.drop-actions')
+      <a href="{{ route('portal.invoices.archives') }}" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon"></i>
+        Archive
+      </a>
+      @include('_partials.drop-actions', [
+        'xlxs' => route('portal.reports.receipts-xlsx')
+      ])
+      @include('_partials.filter-anchor')
     </div>
   </div>     
 @endsection
 
 @section('content')
 <div class="container-fluid">
-  <!--Start of Filter Forms -->
-  <div class="col-12 mb-3" id="filter-zone">
-    <div class="card">
-      <form action="{{ route('portal.acknowledgement-receipts.index') }}" method="GET">
-      @csrf
-        <div class="card-body px-3">
-          <div class="row">
-            <div class="col-4">
-              <div class="form-floating mb-3">
-                <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off" required>
-                <label for="floating-input">Date</label>
-              </div>
-            </div>
-          </div>
-          <div class="row align-items-center">
-            <div class="col">
-              <h3><i class="ti ti-filter"></i> Acknowledgement Receipt Filter</h3>
-            </div>
-            <div class="col-auto">
-              <button type="reset" class="btn btn-secondary">
-                Reset
-              </button>
-              <button type="submit" class="btn btn-primary">
-                Generate
-              </button>
-            </div>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-  <!--End of Filter Forms -->
-  <div class="row align-items-center mb-3">
-    <div class="col-auto">
-      <a class="btn btn-primary" href="{{ route('portal.reports.receipts-xlsx') }}">Export</a>
-      <a class="btn btn-outline-primary" href="{{ route('portal.acknowledgement-receipts.archives') }}">Archive</a>
-    </div>
-  </div>
   <div id="tag_container">
     @include('portal.inflows.ack-receipts.table')
   </div>
@@ -106,6 +75,7 @@
 @endsection
 
 @section('offcanvas')
+@include('_partials.filter-offcanvas')
 <div class="offcanvas offcanvas-end" tabindex="-1" id="add-org" aria-labelledby="offcanvasEndLabel">
   <div class="offcanvas-header">
       <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-building-skyscraper me-1"></i><span id="form-title">Add Organization</span></h2>

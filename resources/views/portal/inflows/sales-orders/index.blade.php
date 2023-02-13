@@ -25,9 +25,10 @@
         Archive
       </a>
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.sales-xlsx')])
-      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i></a>
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
+      </a>
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -74,31 +75,31 @@
 
 @section('offcanvas')
 <div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" aria-labelledby="offcanvasEndLabel">
-    <div class="offcanvas-header">
-        <h2 class="offcanvas-title" id="offcanvasEndLabel">Filter</h2>
-        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-    </div>
-    <div class="offcanvas-body">
-        <form action="{{ route('portal.sales-orders.index') }}" method="GET">
-        @csrf
-          <div class="form-floating mb-3">
-            <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
-            <label for="floating-input">Date</label>
-          </div>
-          <div class="mt-3">
-            <button class="btn" type="reset" data-bs-dismiss="offcanvas">
-                Dismiss
-            </button>
-            <button class="btn" type="reset" data-bs-dismiss="offcanvas">
-                Reset
-            </button>
-            <button class="btn btn-primary" type="submit" data-bs-dismiss="offcanvas">
-                Generate
-            </button>
-          </div>
-        </form>
-    </div>
+  <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="offcanvasEndLabel">Filter</h2>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
+  <div class="offcanvas-body">
+      <form action="{{ route('portal.sales-orders.index') }}" method="GET">
+      @csrf
+        <div class="form-floating mb-3">
+          <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
+          <label for="floating-input">Date</label>
+        </div>
+        <div class="mt-3">
+          <button class="btn" type="reset" data-bs-dismiss="offcanvas">
+              Dismiss
+          </button>
+          <button class="btn" type="reset">
+              Reset
+          </button>
+          <button class="btn btn-primary" type="submit" data-bs-dismiss="offcanvas">
+              Generate
+          </button>
+        </div>
+      </form>
+  </div>
+</div>
 <div class="offcanvas offcanvas-end" tabindex="-1" id="add-org" aria-labelledby="offcanvasEndLabel">
   <div class="offcanvas-header">
       <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-building-skyscraper me-1"></i><span id="form-title">Add Organization</span></h2>

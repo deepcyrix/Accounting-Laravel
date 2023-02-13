@@ -88,11 +88,11 @@
 @section('content')
   <div class="container-xl">
     <div class="row">
-      <div class="col-lg-9 mb-3">
+      <div class="col-lg-9">
         <div class="card card-lg" id="form-printable">
-          <div id="hide-for-print" class="show-print card-body " >
+          <div class="show-print card-body">
             <div class="row">
-              <div class="col-md-10 col-print-12 mb-2">
+              <div class="col-md-10 col-print-12">
                 <div class="row">
                   <div class="col-md-12 col-lg-5 col-print-4 my-2">
                     <img class="print-logo" id="client_logo" src="{{ getPrimeFile($org->logo) }}">
