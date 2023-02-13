@@ -11,8 +11,9 @@ use Str;
 
 class MediaController extends Controller
 {
-    public function index($folder,$model,$id)
+    public function index($folder,$model,$cipher)
     {
+        $decipher = vaultout($cipher);
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => $model . ' Entry']
@@ -25,21 +26,22 @@ class MediaController extends Controller
 
         //$modelClass = App::getNamespace() . $model;
         //$modelClass = "App\\Models\\" .$model;
-        $modelClass = $modelClass::find($id);
+        $modelClass = $modelClass::where('code',$decipher)->first();
 
 
         return view('portal.upload', compact('breadcrumbs','modelClass','folder'));
     }
 
-    public function multipleStore(Request $request,$folder,$model,$id)
+    public function multipleStore(Request $request,$folder,$model,$cipher)
     {
+        $decipher = vaultout($cipher);
         $modelClass = 'App\\Models\\' . $folder .'\\'. ucfirst($model);
 
         if (! class_exists($modelClass)) {
             abort(404);
         }
 
-        $modelClass = $modelClass::find($id);
+        $modelClass = $modelClass::where('code',$decipher)->first();
 
         if($request->hasFile('attachment')){
             $uuid = Str::uuid();
