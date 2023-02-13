@@ -33,7 +33,21 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
     Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
 
-    Route::group(['prefix'=>'company', 'middleware'=> ['type:clientend',
-'auth', 'verified', 'caffeinated', ], 'as'=>'.'], function () {
-});
+
+    Route::prefix('organization-settings')->group(function () {
+        Route::view('activity-log', 'portal.settings.org-settings.activity-log')->name('org-settings.activity-log');
+        Route::view('billing-setting', 'portal.settings.org-settings.billing-setting')->name('org-settings.billing-setting');
+        Route::view('users', 'portal.settings.org-settings.users')->name('org-settings.users');
+        Route::view('feedback', 'portal.settings.org-settings.feedback')->name('org-settings.feedback');
+    });
+    Route::prefix('user-settings')->group(function () {
+        Route::view('account-setting', 'portal.settings.user-settings.account-setting')->name('user-settings.account-setting');
+        Route::view('security-setting', 'portal.settings.user-settings.security-setting')->name('user-settings.security-setting');
+        Route::view('change-password-setting', 'portal.settings.user-settings.change-password')->name('user-settings.change-password-setting');
+        Route::view('two-factor-auth', 'portal.settings.user-settings.two-factor-auth')->name('user-settings.two-factor-auth');
+        Route::view('feedback', 'portal.settings.user-settings.feedback')->name('user-settings.feedback');       
+    });
+
+    Route::group(['prefix'=>'company', 'middleware'=> ['type:clientend', 'auth', 'verified', 'caffeinated', ], 'as'=>'.'], function () {
+    });
 });
