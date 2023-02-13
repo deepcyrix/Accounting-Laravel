@@ -16,8 +16,11 @@ use Illuminate\Support\Facades\Route;
 Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
 
-    Route::resource('budget-allocations', BudgetAllocationController::class);
     Route::controller(BudgetAllocationController::class)->prefix('budget-allocations')->name('budget-allocations.')->group(function(){
+        Route::post('{cipher}/submit', 'submit')->name('submit');
+        Route::post('{cipher}/upload', 'upload')->name('upload');
+        Route::post('{cipher}/approve', 'approve')->name('approve');
+
         Route::get('records/archives', 'archives')->name('archives');
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
@@ -25,9 +28,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
     });
-    // Route::group(['prefix'=>'budget-allocations', 'as'=>'budget-allocations.'], function(){
-    //     Route::get('archives', [BudgetAllocationController::class, 'archives'])->name('archives');
-    // });
+    Route::resource('budget-allocations', BudgetAllocationController::class);
 
     Route::group(['prefix'=>'cash-advances', 'as'=>'cash-advances.'], function () {
         Route::post('batch-delete', [CashAdvanceController::class, 'batchDelete'])->name('batchDelete');

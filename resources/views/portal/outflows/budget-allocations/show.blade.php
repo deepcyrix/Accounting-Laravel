@@ -269,8 +269,8 @@
 
       @if($allocation->status == 'submitted')
         @include('_particles.upload-file', [
-          'url' => route('portal.payment-requests.upload', vaultin($allocation->code)),
-          'entity' => 'Payment Request'
+          'url' => route('portal.budget-allocations.upload', $cipher),
+          'entity' => 'Budget Allocation'
         ])
       @endif
 

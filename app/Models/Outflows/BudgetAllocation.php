@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
 use App\Models\Project;
+use App\Models\Organization;
 use App\Models\User;
+use App\Models\MediaFile;
 
 class BudgetAllocation extends Model
 {

@@ -4,13 +4,13 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code','BAID')</th>
-          <th class="dtheader">@sortablelink('status','Status')</th>
-          <th class="dtheader">@sortablelink('requestor','Requested By')</th>
-          <th class="dtheader">@sortablelink('purpose','Purpose')</th>
-          <th class="dtheader">@sortablelink('request_date','Requested Date')</th>
-          <th class="dtheader">@sortablelink('total_amt','Total Breakdown')</th>
-          <th class="dtheader">@sortablelink('project_id','Project')</th>
+          <th class="dtheader">@sortablelink('code','BAID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('status','Status')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('requestor','Requested By')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('purpose','Purpose')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('request_date','Requested Date')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('total_amt','Total Breakdown (PHP)')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('project_id','Project')<x-sorter/></th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Created By</th>
           <th class="dtheader text-center">Actions</th>
@@ -22,7 +22,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $pr->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.payment-requests.show', vaultin($pr->code)) }}">{{ $pr->code }}</a>
+            <a href="{{ route('portal.budget-allocations.show', vaultin($pr->code)) }}">{{ $pr->code }}</a>
           </td>
           <td>
             @switch($pr->status)

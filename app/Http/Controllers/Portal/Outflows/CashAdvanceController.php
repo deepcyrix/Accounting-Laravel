@@ -366,7 +366,7 @@ class CashAdvanceController extends Controller
                     ->log('uploaded');
             }
 
-            return redirect()->route('portal.cash-advances.show', $cipher)->withSuccess('Cash Advance offline file has been uploaded.');
+            return redirect()->route('portal.cash-advances.show', $cipher)->withSuccess('Cash Advance form file has been uploaded.');
         } catch (\Exception $e) {
             DB::rollback();
 

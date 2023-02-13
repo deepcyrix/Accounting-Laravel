@@ -168,7 +168,7 @@
                         <td class="col-8 p-1" id="ca_project_required">
                           <div class="row">
                             <div class="col-auto">
-                              <select id="dynamic-option" name="project_id" class="form-control projselect" required>
+                              <select id="dynamic-option" name="project" class="form-control projselect" required>
                                 @foreach($projects as $project)
                                   <option value="{{ $project->id }}">{{ $project->name }}</option>
                                 @endforeach

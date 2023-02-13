@@ -28,7 +28,7 @@
 
 @section('content')
 <div class="container-fluid">
-  @widget('ca_widget')
+  @widget('ba_widget')
   <div id="tag_container">
     @include('portal.outflows.budget-allocations.table')
   </div>

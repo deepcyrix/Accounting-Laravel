@@ -24,8 +24,13 @@ return new class extends Migration
             $table->double('total_amt')->nullable();
             $table->unsignedBigInteger('project_id')->nullable();
             $table->enum('status',
-                ['draft', 'submitted', 'uploaded', 'requested', 'closed']
+                ['draft', 'submitted', 'uploaded', 'requested', 'approved']
             );
+            $table->dateTime('drafted_date')->nullable();
+            $table->dateTime('submitted_date')->nullable();
+            $table->dateTime('uploaded_date')->nullable();
+            $table->dateTime('requested_date')->nullable();
+            $table->dateTime('approved_date')->nullable();
             $table->unsignedBigInteger('creator_id');
             $table->text('notes')->nullable();
 

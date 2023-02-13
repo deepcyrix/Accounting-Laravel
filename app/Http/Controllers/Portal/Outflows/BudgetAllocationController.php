@@ -24,7 +24,7 @@ class BudgetAllocationController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['name' => 'Budget Allocation for ' . $org->name],
+            ['name' => 'Budget Allocations for ' . $org->name],
         ];
 
         $search = $request->get('search', '');
@@ -50,7 +50,7 @@ class BudgetAllocationController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.budget-allocations.index'), 'name'=>'Budget Allocation'],
+            ['link'=> route('portal.budget-allocations.index'), 'name'=>'Budget Allocations'],
             ['name'=> 'Create Budget Allocation Entry for ' . $org->name],
         ];
 
@@ -192,7 +192,95 @@ class BudgetAllocationController extends Controller
             'org',
             'allocation',
             'activities',
+            'cipher'
         ));
+    }
+
+    public function submit($cipher)
+    {
+        $ba = BudgetAllocation::whereCode(vaultout($cipher))->firstOrFail();
+        if ($ba && $ba->creator_id == auser()->id) {
+            $ba->status = 'submitted';
+            $ba->submitted_date = date('Y-m-d H:i:s');
+            $ba->save();
+
+            activity()
+                ->performedOn($ba)
+                ->useLog('ba')
+                ->causedBy(auser()->id)
+                ->log('submitted');
+        }
+
+        return redirect()->route('portal.budget-allocations.show', $cipher)->withSuccess('Budget Allocation Entry has been submitted for printing.');
+    }
+
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $ba = BudgetAllocation::whereCode(vaultout($cipher))->firstOrFail();
+            if ($ba && $ba->creator_id == auser()->id) {
+                $ba->status = 'uploaded';
+                $ba->uploaded_date = date('Y-m-d H:i:s');
+
+                $uuid = Str::uuid();
+                if (request()->hasFile('entity_upload_file')) {
+                    $baff = $ba->attachments()->whereType('ff')->first();
+                    if($baff && Storage::disk('attachments')->exists($baff->attachment)){
+                        Storage::disk('attachments')->delete($baff->attachment);
+                    }
+                    $file = request()->file('entity_upload_file');
+                    $filename = $ba->organization->code . '/budget-allocations/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $path = $filename;
+                    $path = $file->storeAs('attachments', $path);
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'ff'
+                    ]);
+                    $ba->attachments()->save($media);
+                }
+                $ba->save();
+                DB::commit();
+
+                activity()
+                    ->performedOn($ba)
+                    ->useLog('ba')
+                    ->causedBy(auser()->id)
+                    ->log('uploaded');
+            }
+
+            return redirect()->route('portal.budget-allocations.show', $cipher)->withSuccess('Budget Allocation form file has been uploaded.');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.budget-allocations.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function approve($cipher)
+    {
+        $ba = BudgetAllocAtion::whereCode(vaultout($cipher))->firstOrFail();
+        if ($ba && $ba->creator_id == auser()->id) {
+            $ba->status = 'approved';
+            $ba->approved_date = date('Y-m-d H:i:s');
+            $ba->save();
+
+            activity()
+                ->performedOn($ba)
+                ->useLog('ba')
+                ->causedBy(auser()->id)
+                ->log('locked and closed for modification');
+        }
+
+        return redirect()->route('portal.budget-allocations.show', $cipher)
+            ->withSuccess('Budget Allocation Entry has been locked and closed for modification.');
     }
 
     public function archives(Request $request)
