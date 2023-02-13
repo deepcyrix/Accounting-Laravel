@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\ProjectAdvanceStoreRequest;
+use App\Http\Requests\Portal\ProjectAdvanceUpdateRequest;
+use App\Http\Requests\Portal\PcaQuickStoreRequest;
 use App\Models\Activity;
 use App\Models\Project;
 use App\Models\MediaFile;
@@ -68,8 +70,8 @@ class ProjectCashAdvanceController extends Controller
             ['link'=> route('portal.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
             ['name'=> 'Create project Cash Advance Entry for ' . $org->name],
         ];
-
-        return view('portal.outflows.project-cash-advances.quick-create', compact('breadcrumbs', 'org'));
+        $projects = Project::all();
+        return view('portal.outflows.project-cash-advances.quick-create', compact('breadcrumbs', 'org', 'projects'));
     }
 
     public function quickStore(PcaQuickStoreRequest $request)

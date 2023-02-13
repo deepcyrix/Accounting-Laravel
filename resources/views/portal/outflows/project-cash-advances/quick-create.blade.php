@@ -44,6 +44,16 @@
                   <table class="table">
                     <tbody>
                       <tr>
+                        <td class="col-3 trlabel no-bb ps-2">Project Name:<x-req /></td>
+                        <td class="col-9 p-1 no-bb">
+                          <select id="dynamic-option" name="project" class="form-control">
+                            @foreach($projects as $project)
+                              <option value="{{ $project->id }}">{{ $project->name }}</option>
+                            @endforeach
+                          </select>
+                        </td>
+                      </tr>
+                      <tr>
                         <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" size="40" placeholder="Enter requestor name.." required>
@@ -157,6 +167,12 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
+<script>
+  $("#dynamic-option").select2({
+    placeholder: "Select Projects..",
+    tags: true
+  });
+</script>
 <script type="text/javascript" defer>
   $('#caf-reset').click(function(event) {
     event.preventDefault();

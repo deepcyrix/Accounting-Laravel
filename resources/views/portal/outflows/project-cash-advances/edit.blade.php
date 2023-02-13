@@ -224,6 +224,7 @@
 @include('_partials.validation-js')
 <script>
   $("#dynamic-option").select2({
+    placeholder: "Select Projects..",
     tags: true
   });
 </script>

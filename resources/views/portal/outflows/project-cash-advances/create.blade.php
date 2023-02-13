@@ -48,9 +48,9 @@
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Project Name:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <select id="dynamic-option" name="project" class="projselect form-control">
+                          <select id="dynamic-option" name="project" class="form-control">
                             @foreach($projects as $project)
-                              
+                              <option value="{{ $project->id }}">{{ $project->name }}</option>
                             @endforeach
                           </select>
                         </td>
@@ -217,10 +217,11 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 <script>
-    $("#dynamic-option").select2({
-      tags: true
-    });
-  </script>
+  $("#dynamic-option").select2({
+    placeholder: "Select Projects..",
+    tags: true
+  });
+</script>
 <script type="text/javascript">
   if ($(".lqitem-repeater").length) {
     $(".lqitem-repeater").repeater({
@@ -269,12 +270,6 @@
   });
 </script>
 <script type="text/javascript">
-  $(".projselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
   // Select2 Client with Logo
   $(".approverselect").select2({
     templateResult: formatResult,

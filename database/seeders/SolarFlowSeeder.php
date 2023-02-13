@@ -22,19 +22,14 @@ class SolarFlowSeeder extends Seeder
     {
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
+        setPermissionsTeamId(1);
+        $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
+        $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
         $verbs = Verb::select('id')->get();
 
         $inflows = [
             'Sales Order', 'Invoice', 'Acknowledgment Receipt'
         ];
-
-        $outflows = [
-            'Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation'
-        ];
-
-        setPermissionsTeamId(1);
-        $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
-        $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
 
         $permissions = [];
         foreach($inflows as $inflow){
@@ -57,7 +52,11 @@ class SolarFlowSeeder extends Seeder
         }
         $mgr->syncPermissions($permissions);
 
-        $permissions = [];
+        $outflows = [
+            'Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation'
+        ];
+
+        // $permissions = [];
         foreach($outflows as $outflow){
             $mod = Module::whereName($outflow)->first();
             if(!$mod){
@@ -73,7 +72,6 @@ class SolarFlowSeeder extends Seeder
                 if(!$perm){
                     $perm = Permission::create(['name' => $pername]);
                 }
-                Permission::insertOrIgnore(['guard_name' => 'web', 'name' => $pername]);
                 $perm = Permission::whereName($pername)->first();
                 array_push($permissions, $perm);
             }

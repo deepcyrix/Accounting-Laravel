@@ -59,7 +59,7 @@ class ProjectCashAdvance extends Model
         return $this->attachments()->whereType('ff')->first()? true:false;
     }
 
-    public function getProjectCashAdvanceEntryAttribute()
+    public function getEntryAttribute()
     {
         return $this->code . '<' . $this->requestor . '>: ' . $this->purpose;
     }
