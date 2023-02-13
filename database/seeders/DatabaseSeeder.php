@@ -2,13 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use App\Models\Role;
 use App\Models\Permission;
-use Asseco\CustomFields\Database\Seeders\CustomFieldPackageSeeder;
-use Asseco\CustomFields\Database\Seeders\PlainTypeSeeder;
+use App\Models\Role;
 use Illuminate\Database\Seeder;
-use Str;
 use Illuminate\Filesystem\Filesystem;
 
 class DatabaseSeeder extends Seeder
@@ -24,7 +20,7 @@ class DatabaseSeeder extends Seeder
         $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
         $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
         $perm = Permission::whereName('list paymentrequests')->first();
-        if(!$perm){
+        if (!$perm) {
             Permission::create(['name' => 'list paymentrequests']);
         }
         // $mgr->givePermissionTo(['list paymentrequests']);

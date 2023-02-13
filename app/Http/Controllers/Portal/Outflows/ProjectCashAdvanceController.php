@@ -3,15 +3,15 @@
 namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\PcaQuickStoreRequest;
 use App\Http\Requests\Portal\ProjectAdvanceStoreRequest;
 use App\Http\Requests\Portal\ProjectAdvanceUpdateRequest;
-use App\Http\Requests\Portal\PcaQuickStoreRequest;
 use App\Models\Activity;
-use App\Models\Project;
 use App\Models\MediaFile;
+use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
-use App\Models\Outflows\PaymentRequest;
+use App\Models\Project;
 use DB;
 use Illuminate\Http\Request;
 use Storage;
@@ -57,6 +57,7 @@ class ProjectCashAdvanceController extends Controller
         ];
 
         $projects = Project::all();
+
         return view('portal.outflows.project-cash-advances.create', compact('breadcrumbs', 'org', 'projects'));
     }
 
@@ -71,6 +72,7 @@ class ProjectCashAdvanceController extends Controller
             ['name'=> 'Create project Cash Advance Entry for ' . $org->name],
         ];
         $projects = Project::all();
+
         return view('portal.outflows.project-cash-advances.quick-create', compact('breadcrumbs', 'org', 'projects'));
     }
 
@@ -79,16 +81,15 @@ class ProjectCashAdvanceController extends Controller
         $this->authorize('create', ProjectCashAdvance::class);
         DB::beginTransaction();
         try {
-
-            if(is_numeric($request->project)){
+            if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
-                if(!$project){
+                if (!$project) {
                     return redirect()->route('portal.payment-requests.index')
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
                 $project = Project::create([
-                    'name' => $request->project
+                    'name' => $request->project,
                 ]);
             }
 
@@ -141,16 +142,15 @@ class ProjectCashAdvanceController extends Controller
         $this->authorize('create', ProjectCashAdvance::class);
         DB::beginTransaction();
         try {
-
-            if(is_numeric($request->project)){
+            if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
-                if(!$project){
+                if (!$project) {
                     return redirect()->route('portal.payment-requests.index')
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
                 $project = Project::create([
-                    'name' => $request->project
+                    'name' => $request->project,
                 ]);
             }
 
@@ -244,7 +244,7 @@ class ProjectCashAdvanceController extends Controller
             return view('portal.outflows.project-cash-advances.show', compact(
                 'breadcrumbs',
                 'org',
-                'pca', 
+                'pca',
                 'cipher',
                 'paymentRequests',
                 'steps',
@@ -281,15 +281,15 @@ class ProjectCashAdvanceController extends Controller
     {
         DB::beginTransaction();
         try {
-            if(is_numeric($request->project)){
+            if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
-                if(!$project){
+                if (!$project) {
                     return redirect()->route('portal.payment-requests.index')
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
                 $project = Project::create([
-                    'name' => $request->project
+                    'name' => $request->project,
                 ]);
             }
 
@@ -389,7 +389,7 @@ class ProjectCashAdvanceController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $caff = $ca->attachments()->whereType('ff')->first();
-                    if($caff && Storage::disk('attachments')->exists($caff->attachment)){
+                    if ($caff && Storage::disk('attachments')->exists($caff->attachment)) {
                         Storage::disk('attachments')->delete($caff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
@@ -400,7 +400,7 @@ class ProjectCashAdvanceController extends Controller
                         'name' => $filename,
                         'uuid' => $uuid,
                         'attachment' => $path,
-                        'type' => 'ff'
+                        'type' => 'ff',
                     ]);
                     $ca->attachments()->save($media);
                 }
@@ -497,7 +497,7 @@ class ProjectCashAdvanceController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $projectCashAdvances = ProjectCashAdvance::find($bulkids);
         foreach ($projectCashAdvances as $ca) {
-            if($ca->liquidations){
+            if ($ca->liquidations) {
                 $ca->liquidations()->delete();
             }
             $ca->delete();
@@ -575,6 +575,7 @@ class ProjectCashAdvanceController extends Controller
     public function restore($id)
     {
         ProjectCashAdvance::organizationWide()->withTrashed()->find($id)->restore();
+
         return redirect()->route('portal.project-cash-advances.archives')
             ->withSuccess('Project Cash Advance entry has been restored successfully!');
     }

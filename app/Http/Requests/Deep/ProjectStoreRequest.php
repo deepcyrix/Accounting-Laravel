@@ -28,7 +28,7 @@ class ProjectStoreRequest extends FormRequest
             'due' => 'required|date',
             'name' => 'required|string',
             'organization_id' => 'required|exists:mysql2.organizations,id',
-            'remarks'=> 'nullable|string'
+            'remarks'=> 'nullable|string',
         ];
     }
 }

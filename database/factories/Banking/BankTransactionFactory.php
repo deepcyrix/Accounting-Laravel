@@ -2,7 +2,6 @@
 
 namespace Database\Factories\Banking;
 
-use Illuminate\Support\Str;
 use App\Models\Banking\BankTransaction;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -33,7 +32,7 @@ class BankTransactionFactory extends Factory
             'remarks' => $this->faker->text(255),
             'balance' => $this->faker->randomNumber(4),
             'organization_id' => 1,
-            'bank_account_id' => $this->faker->numberBetween(1,10),
+            'bank_account_id' => $this->faker->numberBetween(1, 10),
         ];
     }
 }

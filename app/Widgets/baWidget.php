@@ -29,7 +29,7 @@ class baWidget extends AbstractWidget
 
         $uploadedx = BudgetAllocation::with('attachments')->get()
             ->loadMorphCount('mediable', [
-                BudgetAllocation::class => ['budget_allocations']
+                BudgetAllocation::class => ['budget_allocations'],
             ])->count();
 
         return view('widgets.ba_widget', [

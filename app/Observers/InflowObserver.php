@@ -31,10 +31,9 @@ class InflowObserver
     public function created(Model $model)
     {
         //dd($model);
-        if($model->status == 'draft'){
+        if ($model->status == 'draft') {
             $log = 'drafted';
-        }
-        else{
+        } else {
             $log = 'submitted';
         }
         activity()
@@ -44,7 +43,6 @@ class InflowObserver
             ->log($log);
     }
 
-    
     /**
      * Handle the model "deleted" event.
      *
@@ -78,7 +76,7 @@ class InflowObserver
     /**
      * Handle the model "uploaded" event.
      * This is a custom event set in model.
-     * 
+     *
      * @param $model
      * @return void
      */
@@ -95,7 +93,7 @@ class InflowObserver
     /**
      * Handle the model "submitted" event.
      * This is a custom event set in model.
-     * 
+     *
      * @param $model
      * @return void
      */

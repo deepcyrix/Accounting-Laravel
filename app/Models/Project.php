@@ -29,18 +29,16 @@ class Project extends Model
         'due' => 'date',
     ];
 
-    protected $appends = ['formattedStart','formattedDue'];
+    protected $appends = ['formattedStart', 'formattedDue'];
 
     public function getFormattedStartAttribute()
     {
         return date('Y-m-d', strtotime($this->start));
-        
     }
 
     public function getFormattedDueAttribute()
     {
         return date('Y-m-d', strtotime($this->due));
-        
     }
 
     public function organization()
@@ -69,7 +67,7 @@ class Project extends Model
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
             $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
-            $model->organization_id = auser()? auser()->active_organization_id:1;
+            $model->organization_id = auser() ? auser()->active_organization_id : 1;
         });
     }
 }

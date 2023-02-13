@@ -92,7 +92,7 @@ class SalesOrderPolicy
         return $user->hasPermissionTo('restore salesorders');
     }
 
-     /**
+    /**
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user

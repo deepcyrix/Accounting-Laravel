@@ -22,12 +22,12 @@ class PlatformFactory extends Factory
     public function definition()
     {
         return [
-            'alias' => $this->faker->unique->numerify('app'. '####'),
+            'alias' => $this->faker->unique->numerify('app' . '####'),
             'name' => $this->faker->company,
             'description' => $this->faker->sentence(15),
             'url' => $this->faker->url,
             // 'logo' => '/doi/assets/branding/fw-logo-icon.png',
-            'uuid' => $this->faker->uuid()
+            'uuid' => $this->faker->uuid(),
         ];
     }
 }

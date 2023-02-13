@@ -2,15 +2,15 @@
 
 namespace App\Http\Controllers\Portal\Inflows;
 
-use App\Models\MediaFile;
-use App\Models\Activity;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\SalesOrderStoreRequest;
 use App\Http\Requests\Portal\SalesOrderUpdateRequest;
+use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\Inflows\InflowStatus;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
+use App\Models\MediaFile;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
@@ -20,7 +20,7 @@ class SalesOrderController extends Controller
 {
     public function index(Request $request)
     {
-        $this->authorize('view-any',SalesOrder::class);
+        $this->authorize('view-any', SalesOrder::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -84,7 +84,7 @@ class SalesOrderController extends Controller
 
     public function store(SalesOrderStoreRequest $request)
     {
-        $this->authorize('create',SalesOrder::class);
+        $this->authorize('create', SalesOrder::class);
         $isValidJson = Str::isJson($request->so_lines);
 
         if (!$isValidJson) {
@@ -120,7 +120,6 @@ class SalesOrderController extends Controller
             }
             DB::commit();
 
-
             // return redirect()->route('portal.sales-orders.show', vaultin($so->code))
             //     ->with('success', 'Job Order entry saved!');
             return redirect()->route('portal.sales-orders.show', vaultin($so->code))
@@ -137,12 +136,11 @@ class SalesOrderController extends Controller
     {
         $salesOrder = SalesOrder::organizationWide()
             ->where('id', $id)->first();
-        $this->authorize('delete',$salesOrder,SalesOrder::class);
+        $this->authorize('delete', $salesOrder, SalesOrder::class);
         foreach ($salesOrder->salesOrderItems() as $so) {
             $so->delete();
         }
         $salesOrder->delete();
-
 
         return redirect()->route('portal.sales-orders.index')
                 ->with('success', 'Job Order entry deleted!');
@@ -152,7 +150,7 @@ class SalesOrderController extends Controller
     {
         $org = auser()->organization;
         $so = SalesOrder::whereCode(vaultout($cipher))->first();
-        $this->authorize('update',$so,SalesOrder::class);
+        $this->authorize('update', $so, SalesOrder::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
@@ -181,7 +179,7 @@ class SalesOrderController extends Controller
             $org = auser()->organization;
             $decipher = vaultout($cipher);
             $so = SalesOrder::organizationWide()->where('code', $decipher)->first();
-            $this->authorize('update',$so,SalesOrder::class);
+            $this->authorize('update', $so, SalesOrder::class);
             $so->date = $request->date;
             $so->amount = $request->total_amount;
             $so->inflow_status_id = $request->inflow_status_id;
@@ -237,7 +235,7 @@ class SalesOrderController extends Controller
         $decipher = vaultout($cipher);
         $so = SalesOrder::where('code', $decipher)->first();
         $this->authorize('view', $so, SalesOrder::class);
-        
+
         if ($so && $so->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
@@ -250,7 +248,7 @@ class SalesOrderController extends Controller
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view('portal.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so','activities'));
+            return view('portal.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'activities'));
         } else {
             return redirect()->route('portal.invoices.index')
                 ->with('danger', 'Invalid Job Order entry..');
@@ -259,7 +257,7 @@ class SalesOrderController extends Controller
 
     public function batchDelete(Request $request)
     {
-        $this->authorize('delete-any',SalesOrder::class);
+        $this->authorize('delete-any', SalesOrder::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -271,7 +269,6 @@ class SalesOrderController extends Controller
         foreach ($salesOrders as $so) {
             $so->salesOrderItems()->delete();
             $so->delete();
-
         }
 
         return redirect()->route('portal.sales-orders.index')
@@ -322,7 +319,7 @@ class SalesOrderController extends Controller
                     'name' => $filename,
                     'uuid' => $uuid,
                     'attachment' => $path,
-                    'type' => 'ff'
+                    'type' => 'ff',
                 ]);
                 $so->mediaFiles()->save($media);
                 //$so->attachment = $path;
@@ -374,7 +371,7 @@ class SalesOrderController extends Controller
         $salesOrder = SalesOrder::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('delete',$salesOrder,SalesOrder::class);
+        $this->authorize('delete', $salesOrder, SalesOrder::class);
         foreach ($salesOrder->salesOrderItems() as $so) {
             $so->withTrashed()->forceDelete();
         }
@@ -386,7 +383,7 @@ class SalesOrderController extends Controller
 
     public function batchForceDelete(Request $request)
     {
-        $this->authorize('delete-any',SalesOrder::class);
+        $this->authorize('delete-any', SalesOrder::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -407,12 +404,10 @@ class SalesOrderController extends Controller
     public function restore($id)
     {
         $so = SalesOrder::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore',$so,SalesOrder::class);
+        $this->authorize('restore', $so, SalesOrder::class);
         $so->withoutEvents(function () use ($so) {
             $so->restore();
         });
-        
-        
 
         session()->flash('success', 'Job Order entry has been restored successfully!');
 
@@ -421,7 +416,7 @@ class SalesOrderController extends Controller
 
     public function batchRestore(Request $request)
     {
-        $this->authorize('restore-any',SalesOrder::class);
+        $this->authorize('restore-any', SalesOrder::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -433,7 +428,6 @@ class SalesOrderController extends Controller
         foreach ($salesOrders as $so) {
             $so->salesOrderItems()->restore();
             $so->restore();
-
         }
 
         return redirect()->route('portal.sales-orders.archives')

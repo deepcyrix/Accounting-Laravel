@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Portal\Inflows;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
-use App\Models\MediaFile;
 use App\Models\Inflows\Invoice;
+use App\Models\MediaFile;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Str;
@@ -62,13 +62,12 @@ class InvoiceController extends Controller
     {
         $invoice = Invoice::organizationWide()
             ->where('id', $id)->first();
-        $this->authorize('delete',$invoice, Invoice::class);
+        $this->authorize('delete', $invoice, Invoice::class);
 
         // foreach($saleinvrder->saleinvrderItems() as $inv){
         //     $inv->delete();
         // }
         $invoice->delete();
-
 
         return redirect()->route('portal.invoices.index')
                 ->with('success', 'Sales Order entry deleted!');
@@ -101,7 +100,6 @@ class InvoiceController extends Controller
             $inv->status = 'submitted';
             $inv->saveQuietly();
             $inv->submitted();
-
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -142,14 +140,13 @@ class InvoiceController extends Controller
                 $media = new MediaFile([
                     'name' => $filename,
                     'uuid' => $uuid,
-                    'attachment' => $path
+                    'attachment' => $path,
                 ]);
                 $inv->mediaFiles()->save($media);
                 //$inv->attachment = $path;
             }
             $inv->saveQuietly();
             $inv->uploaded();
-
 
             // notify approver here
             // $recipient = User::find($request->approver);
@@ -200,7 +197,7 @@ class InvoiceController extends Controller
         $invoice = Invoice::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('delete',$invoice, Invoice::class);
+        $this->authorize('delete', $invoice, Invoice::class);
         foreach ($invoice->downpayments() as $dw) {
             $dw->delete();
         }
@@ -234,9 +231,9 @@ class InvoiceController extends Controller
     public function restore($id)
     {
         $inv = Invoice::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore',$inv, Invoice::class);
+        $this->authorize('restore', $inv, Invoice::class);
         $inv->restore();
-        
+
         session()->flash('success', 'Invoice entry has been restored successfully!');
 
         return redirect()->route('portal.invoices.archives');

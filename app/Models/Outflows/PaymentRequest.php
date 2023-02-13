@@ -2,12 +2,12 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\MediaFile;
 use App\Models\Organization;
+use App\Models\Project;
 use App\Models\Scopes\Searchable;
 use App\Models\TaxCode;
 use App\Models\User;
-use App\Models\Project;
-use App\Models\MediaFile;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -57,15 +57,16 @@ class PaymentRequest extends Model
 
     public function hasFormFile()
     {
-        return $this->attachments()->whereType('ff')->first()? true:false;
+        return $this->attachments()->whereType('ff')->first() ? true : false;
     }
 
     public function hasVoucherFile()
     {
         $voucherFlag = false;
-        if($this->cashVoucher || $this->checkVoucher || $this->pettyCashVoucher || $this->hasWtFile()){
+        if ($this->cashVoucher || $this->checkVoucher || $this->pettyCashVoucher || $this->hasWtFile()) {
             $voucherFlag = true;
         }
+
         return $voucherFlag;
     }
 
@@ -76,7 +77,7 @@ class PaymentRequest extends Model
 
     public function hasWtFile()
     {
-        return $this->attachments()->whereRemarks('wt_doc')->first()? true:false;
+        return $this->attachments()->whereRemarks('wt_doc')->first() ? true : false;
     }
 
     public function getWtFile()

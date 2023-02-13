@@ -89,7 +89,7 @@ class Invoice extends Model
         'uploaded_date' => 'datetime',
     ];
 
-    protected $observables = ['uploaded','submitted'];
+    protected $observables = ['uploaded', 'submitted'];
 
     public function organization()
     {
@@ -158,7 +158,7 @@ class Invoice extends Model
                 $entry->delete();
             }
         });
-        static::forceDeleted(function ($model){
+        static::forceDeleted(function ($model) {
             $model->mediaFiles()->delete();
         });
         //observer for model after restoring will also restore the child related data

@@ -2,10 +2,10 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Organization;
 
 class ServiceItem extends Model
 {

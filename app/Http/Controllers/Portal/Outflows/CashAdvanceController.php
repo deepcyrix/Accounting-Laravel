@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\CaQuickStoreRequest;
 use App\Http\Requests\Portal\CashAdvanceStoreRequest;
 use App\Http\Requests\Portal\CashAdvanceUpdateRequest;
-use App\Http\Requests\Portal\CaQuickStoreRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
@@ -341,7 +341,7 @@ class CashAdvanceController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $caff = $ca->attachments()->whereType('ff')->first();
-                    if($caff && Storage::disk('attachments')->exists($caff->attachment)){
+                    if ($caff && Storage::disk('attachments')->exists($caff->attachment)) {
                         Storage::disk('attachments')->delete($caff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
@@ -352,7 +352,7 @@ class CashAdvanceController extends Controller
                         'name' => $filename,
                         'uuid' => $uuid,
                         'attachment' => $path,
-                        'type' => 'ff'
+                        'type' => 'ff',
                     ]);
                     $ca->attachments()->save($media);
                 }
@@ -451,7 +451,7 @@ class CashAdvanceController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $cashAdvances = CashAdvance::find($bulkids);
         foreach ($cashAdvances as $ca) {
-            if($ca->liquidations){
+            if ($ca->liquidations) {
                 $ca->liquidations()->delete();
             }
             $ca->delete();
@@ -472,11 +472,13 @@ class CashAdvanceController extends Controller
         $ca = CashAdvance::whereUuid($uuid)->firstOrFail();
         if ($ca->attachment != null) {
             $pathToFile = storage_path('app/' . $ca->attachment);
+
             return response()->file($pathToFile, [
                 'Content-Type' => 'application/pdf',
             ]);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+
             return response()->download($pathToFile, null, [], null);
         }
     }
@@ -543,6 +545,7 @@ class CashAdvanceController extends Controller
     public function restore($id)
     {
         CashAdvance::organizationWide()->withTrashed()->find($id)->restore();
+
         return redirect()->route('portal.cash-advances.archives')
             ->withSuccess('Project Cash Advance entry has been restored successfully!');
     }

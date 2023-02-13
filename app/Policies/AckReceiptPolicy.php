@@ -68,7 +68,7 @@ class AckReceiptPolicy
         return $user->hasPermissionTo('delete acknowledgementreceipts');
     }
 
-     /**
+    /**
      * Determine whether the user can delete multiple instances of the model.
      *
      * @param  App\Models\User  $user

@@ -4,12 +4,11 @@ namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\AllocationStoreRequest;
-use App\Http\Requests\Portal\AllocationUpdateRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
-use App\Models\Project;
 use App\Models\Outflows\AllocationItem;
 use App\Models\Outflows\BudgetAllocation;
+use App\Models\Project;
 use DB;
 use Illuminate\Http\Request;
 use Storage;
@@ -56,7 +55,7 @@ class BudgetAllocationController extends Controller
 
         $projects = Project::all();
 
-        return view('portal.outflows.budget-allocations.create', compact('breadcrumbs', 'org','projects'));
+        return view('portal.outflows.budget-allocations.create', compact('breadcrumbs', 'org', 'projects'));
     }
 
     public function store(AllocationStoreRequest $request)
@@ -65,16 +64,16 @@ class BudgetAllocationController extends Controller
         $org = auser()->organization;
         $validated = $request->validated();
         DB::beginTransaction();
-        try{
-            if(is_numeric($request->project)){
+        try {
+            if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
-                if(!$project){
+                if (!$project) {
                     return redirect()->route('portal.budget-allocations.index')
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
                 $project = Project::create([
-                    'name' => $request->project
+                    'name' => $request->project,
                 ]);
             }
 
@@ -90,7 +89,7 @@ class BudgetAllocationController extends Controller
             $ba->notes = $request->notes;
             $ba->status = $request->status;
             $ba->save();
-            
+
             $items = json_decode($request->so_lines);
             $count = count($items);
             if ($count > 0) {
@@ -112,7 +111,6 @@ class BudgetAllocationController extends Controller
                     ->causedBy(auser()->id)
                     ->log('drafted');
             } else {
-
                 activity()
                     ->performedOn($ba)
                     ->useLog('ba')
@@ -126,8 +124,7 @@ class BudgetAllocationController extends Controller
             ];
 
             return redirect()->route('portal.budget-allocations.index')->withSuccess($status_msg[$request->status]);
-
-        }catch (\Exception $e) {
+        } catch (\Exception $e) {
             DB::rollback();
 
             return redirect()->route('portal.budget-allocations.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
@@ -186,7 +183,7 @@ class BudgetAllocationController extends Controller
         ];
 
         $activities = Activity::where('subject_type', BudgetAllocation::class)->where('subject_id', $allocation->id)->get();
-        
+
         return view('portal.outflows.budget-allocations.show', compact(
             'breadcrumbs',
             'org',
@@ -230,7 +227,7 @@ class BudgetAllocationController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $baff = $ba->attachments()->whereType('ff')->first();
-                    if($baff && Storage::disk('attachments')->exists($baff->attachment)){
+                    if ($baff && Storage::disk('attachments')->exists($baff->attachment)) {
                         Storage::disk('attachments')->delete($baff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
@@ -241,7 +238,7 @@ class BudgetAllocationController extends Controller
                         'name' => $filename,
                         'uuid' => $uuid,
                         'attachment' => $path,
-                        'type' => 'ff'
+                        'type' => 'ff',
                     ]);
                     $ba->attachments()->save($media);
                 }
@@ -337,11 +334,12 @@ class BudgetAllocationController extends Controller
         return redirect()->route('portal.budget-allocations.archives')
             ->with('success', 'Selected entries have been deleted!');
     }
+
     public function restore($id)
     {
         $so = BudgetAllocation::organizationWide()->withTrashed()->find($id);
         $so->restore();
-        
+
         activity()
             ->performedOn($so)
             ->useLog('ba')

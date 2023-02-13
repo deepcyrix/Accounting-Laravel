@@ -13,13 +13,13 @@ class MediaFile extends Model
 
     protected $searchableFields = ['*'];
     protected $fillable = [
-        'mediable_type', 
+        'mediable_type',
         'mediable_id',
-        'name', 
-        'uuid', 
+        'name',
+        'uuid',
         'attachment',
         'type',
-        'remarks'
+        'remarks',
     ];
 
     public function mediable()

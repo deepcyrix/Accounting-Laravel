@@ -24,7 +24,7 @@ class PlatformSeeder extends Seeder
             'alias' => 'solarflow',
             'description' => 'Overflow exclusive for solarNRG',
             'url' => 'https://solarflow.test',
-            'uuid' => Str::uuid()
+            'uuid' => Str::uuid(),
         ]);
     }
 }

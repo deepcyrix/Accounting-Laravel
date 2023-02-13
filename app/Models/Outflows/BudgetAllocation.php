@@ -2,15 +2,15 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\MediaFile;
+use App\Models\Organization;
+use App\Models\Project;
 use App\Models\Scopes\Searchable;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kyslik\ColumnSortable\Sortable;
-use App\Models\Project;
-use App\Models\Organization;
-use App\Models\User;
-use App\Models\MediaFile;
 
 class BudgetAllocation extends Model
 {
@@ -34,7 +34,7 @@ class BudgetAllocation extends Model
     ];
 
     protected $searchableFields = ['project.name'];
-    
+
     protected $sortable = [
         'code',
         'requestor',

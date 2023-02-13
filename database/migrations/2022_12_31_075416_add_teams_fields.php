@@ -1,9 +1,9 @@
 <?php
 
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Database\Migrations\Migration;
 use Spatie\Permission\PermissionRegistrar;
 
 class AddTeamsFields extends Migration
@@ -19,7 +19,7 @@ class AddTeamsFields extends Migration
         $tableNames = config('permission.table_names');
         $columnNames = config('permission.column_names');
 
-        if (! $teams) {
+        if (!$teams) {
             return;
         }
         if (empty($tableNames)) {
@@ -30,7 +30,7 @@ class AddTeamsFields extends Migration
         }
 
         if (!Schema::connection('mysql2')->hasTable($tableNames['roles'])) {
-            if (! Schema::connection('mysql2')->hasColumn($tableNames['roles'], $columnNames['team_foreign_key'])) {
+            if (!Schema::connection('mysql2')->hasColumn($tableNames['roles'], $columnNames['team_foreign_key'])) {
                 Schema::connection('mysql2')->table($tableNames['roles'], function (Blueprint $table) use ($columnNames) {
                     $table->unsignedBigInteger($columnNames['team_foreign_key'])->nullable()->after('id');
                     $table->index($columnNames['team_foreign_key'], 'roles_team_foreign_key_index');
@@ -42,7 +42,7 @@ class AddTeamsFields extends Migration
         }
 
         if (!Schema::connection('mysql2')->hasTable($tableNames['model_has_permissions'])) {
-            if (! Schema::connection('mysql2')->hasColumn($tableNames['model_has_permissions'], $columnNames['team_foreign_key'])) {
+            if (!Schema::connection('mysql2')->hasColumn($tableNames['model_has_permissions'], $columnNames['team_foreign_key'])) {
                 Schema::connection('mysql2')->table($tableNames['model_has_permissions'], function (Blueprint $table) use ($tableNames, $columnNames) {
                     $table->unsignedBigInteger($columnNames['team_foreign_key'])->default('1');
                     $table->index($columnNames['team_foreign_key'], 'model_has_permissions_team_foreign_key_index');
@@ -52,8 +52,10 @@ class AddTeamsFields extends Migration
                     }
                     $table->dropPrimary();
 
-                    $table->primary([$columnNames['team_foreign_key'], PermissionRegistrar::$pivotPermission, $columnNames['model_morph_key'], 'model_type'],
-                        'model_has_permissions_permission_model_type_primary');
+                    $table->primary(
+                        [$columnNames['team_foreign_key'], PermissionRegistrar::$pivotPermission, $columnNames['model_morph_key'], 'model_type'],
+                        'model_has_permissions_permission_model_type_primary'
+                    );
                     if (DB::getDriverName() !== 'sqlite') {
                         $table->foreign(PermissionRegistrar::$pivotPermission)
                             ->references('id')->on($tableNames['permissions'])->onDelete('cascade');
@@ -63,9 +65,9 @@ class AddTeamsFields extends Migration
         }
 
         if (!Schema::connection('mysql2')->hasTable($tableNames['model_has_roles'])) {
-            if (! Schema::connection('mysql2')->hasColumn($tableNames['model_has_roles'], $columnNames['team_foreign_key'])) {
+            if (!Schema::connection('mysql2')->hasColumn($tableNames['model_has_roles'], $columnNames['team_foreign_key'])) {
                 Schema::connection('mysql2')->table($tableNames['model_has_roles'], function (Blueprint $table) use ($tableNames, $columnNames) {
-                    $table->unsignedBigInteger($columnNames['team_foreign_key'])->default('1');;
+                    $table->unsignedBigInteger($columnNames['team_foreign_key'])->default('1');
                     $table->index($columnNames['team_foreign_key'], 'model_has_roles_team_foreign_key_index');
 
                     if (DB::getDriverName() !== 'sqlite') {
@@ -73,8 +75,10 @@ class AddTeamsFields extends Migration
                     }
                     $table->dropPrimary();
 
-                    $table->primary([$columnNames['team_foreign_key'], PermissionRegistrar::$pivotRole, $columnNames['model_morph_key'], 'model_type'],
-                        'model_has_roles_role_model_type_primary');
+                    $table->primary(
+                        [$columnNames['team_foreign_key'], PermissionRegistrar::$pivotRole, $columnNames['model_morph_key'], 'model_type'],
+                        'model_has_roles_role_model_type_primary'
+                    );
                     if (DB::getDriverName() !== 'sqlite') {
                         $table->foreign(PermissionRegistrar::$pivotRole)
                             ->references('id')->on($tableNames['roles'])->onDelete('cascade');
@@ -95,6 +99,5 @@ class AddTeamsFields extends Migration
      */
     public function down()
     {
-
     }
 }

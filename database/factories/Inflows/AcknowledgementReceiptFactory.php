@@ -2,7 +2,6 @@
 
 namespace Database\Factories\Inflows;
 
-use Illuminate\Support\Str;
 use App\Models\Inflows\AcknowledgementReceipt;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

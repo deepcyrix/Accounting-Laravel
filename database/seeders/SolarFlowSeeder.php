@@ -3,12 +3,11 @@
 namespace Database\Seeders;
 
 use App\Models\Module;
-use App\Models\Verb;
-use App\Models\Role;
-use App\Models\Permission;
 use App\Models\Organization;
+use App\Models\Permission;
+use App\Models\Role;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Verb;
 use Illuminate\Database\Seeder;
 
 class SolarFlowSeeder extends Seeder
@@ -28,23 +27,23 @@ class SolarFlowSeeder extends Seeder
         $verbs = Verb::select('id')->get();
 
         $inflows = [
-            'Sales Order', 'Invoice', 'Acknowledgment Receipt'
+            'Sales Order', 'Invoice', 'Acknowledgment Receipt',
         ];
 
         $permissions = [];
-        foreach($inflows as $inflow){
+        foreach ($inflows as $inflow) {
             $mod = Module::whereName($inflow)->first();
-            if(!$mod){
+            if (!$mod) {
                 $mod = Module::create(['name' => $inflow, 'type' => 'inflows']);
             }
             $module = $mod->name;
             $mod->verbs()->attach($verbs);
 
             $vers = Verb::all();
-            foreach($vers as $vrb) {
+            foreach ($vers as $vrb) {
                 $pername = $vrb->name . ' ' . pluralize($module);
                 $perm = Permission::whereName($pername)->first();
-                if(!$perm){
+                if (!$perm) {
                     $perm = Permission::create(['name' => $pername]);
                 }
                 array_push($permissions, $perm);
@@ -53,23 +52,23 @@ class SolarFlowSeeder extends Seeder
         $mgr->syncPermissions($permissions);
 
         $outflows = [
-            'Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation'
+            'Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation',
         ];
 
         // $permissions = [];
-        foreach($outflows as $outflow){
+        foreach ($outflows as $outflow) {
             $mod = Module::whereName($outflow)->first();
-            if(!$mod){
+            if (!$mod) {
                 $mod = Module::create(['name' => $outflow, 'type' => 'outflows']);
             }
             $module = $mod->name;
             $mod->verbs()->attach($verbs);
 
             $vers = Verb::all();
-            foreach($vers as $vrb) {
+            foreach ($vers as $vrb) {
                 $pername = $vrb->name . ' ' . pluralize($module);
                 $perm = Permission::whereName($pername)->first();
-                if(!$perm){
+                if (!$perm) {
                     $perm = Permission::create(['name' => $pername]);
                 }
                 $perm = Permission::whereName($pername)->first();
@@ -83,6 +82,5 @@ class SolarFlowSeeder extends Seeder
 
         $user = User::find(2);
         $user->organizations()->attach(1);
-
     }
 }

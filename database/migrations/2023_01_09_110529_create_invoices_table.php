@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      *
@@ -34,7 +33,7 @@ return new class extends Migration
 
             //progress billing
             $table->double('ptd')->nullable();
-            $table->double('balance')->nullable();//totaldue
+            $table->double('balance')->nullable(); //totaldue
 
             //common
             $table->double('vat')->nullable();
@@ -42,14 +41,14 @@ return new class extends Migration
             $table->double('total');
 
             $table->enum('status', [
-                    'draft', 'submitted', 'approved', 'sent', 'cancelled']);
+                    'draft', 'submitted', 'approved', 'sent', 'cancelled', ]);
             $table->enum('type', ['ExVAT', 'IncVAT']);
             $table->text('public_notes')->nullable();
             $table->text('private_notes')->nullable();
             $table->unsignedBigInteger('project_id')->nullable();
             $table->dateTime('drafted_date')->nullable();
             $table->dateTime('submitted_date')->nullable();
-            $table->unsignedBigInteger('approver_id')->nullable();;
+            $table->unsignedBigInteger('approver_id')->nullable();
             $table->dateTime('approved_date')->nullable();
 
             $table->dateTime('uploaded_date')->nullable();

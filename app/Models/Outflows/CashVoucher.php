@@ -2,9 +2,9 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
-use App\Models\MediaFile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -48,7 +48,7 @@ class CashVoucher extends Model
 
     public function hasFormFile()
     {
-        return $this->attachments()->whereType('ff')->first()? true:false;
+        return $this->attachments()->whereType('ff')->first() ? true : false;
     }
 
     public function getUuidAttribute()

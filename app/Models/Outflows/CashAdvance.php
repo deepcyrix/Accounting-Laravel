@@ -81,7 +81,7 @@ class CashAdvance extends Model
 
     public function hasFormFile()
     {
-        return $this->attachments()->whereType('ff')->first()? true:false;
+        return $this->attachments()->whereType('ff')->first() ? true : false;
     }
 
     public function getCashAdvanceEntryAttribute()

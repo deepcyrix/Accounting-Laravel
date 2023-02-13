@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Inflows\ServiceItem;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ServiceItemsTableSeeder extends Seeder

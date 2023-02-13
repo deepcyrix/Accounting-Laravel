@@ -29,10 +29,9 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
 
     //Multiple Upload
     Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
-    Route::post('/media-files/multiple/store/{folder}/{model}/{id}',[MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
+    Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
     Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
     Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
-
 
     Route::prefix('organization-settings')->group(function () {
         Route::view('activity-log', 'portal.settings.org-settings.activity-log')->name('org-settings.activity-log');
@@ -45,9 +44,9 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         Route::view('security-setting', 'portal.settings.user-settings.security-setting')->name('user-settings.security-setting');
         Route::view('change-password-setting', 'portal.settings.user-settings.change-password')->name('user-settings.change-password-setting');
         Route::view('two-factor-auth', 'portal.settings.user-settings.two-factor-auth')->name('user-settings.two-factor-auth');
-        Route::view('feedback', 'portal.settings.user-settings.feedback')->name('user-settings.feedback');       
+        Route::view('feedback', 'portal.settings.user-settings.feedback')->name('user-settings.feedback');
     });
 
-    Route::group(['prefix'=>'company', 'middleware'=> ['type:clientend', 'auth', 'verified', 'caffeinated', ], 'as'=>'.'], function () {
+    Route::group(['prefix'=>'company', 'middleware'=> ['type:clientend', 'auth', 'verified', 'caffeinated'], 'as'=>'.'], function () {
     });
 });

@@ -16,5 +16,4 @@ class Vendor extends Model
     protected $searchableFields = ['*'];
 
     protected $table = 'vendors';
-
 }

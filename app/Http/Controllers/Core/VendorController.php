@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Core;
 
-use App\Models\Vendor;
 use App\Http\Controllers\Controller;
+use App\Models\Vendor;
 use Illuminate\Http\Request;
 
 class VendorController extends Controller
@@ -30,7 +30,7 @@ class VendorController extends Controller
             return view('core.vendors.table', compact('vendors'));
         }
 
-        return view('core.vendors.index', compact('breadcrumbs', 'vendors','search'));
+        return view('core.vendors.index', compact('breadcrumbs', 'vendors', 'search'));
     }
 
     /**

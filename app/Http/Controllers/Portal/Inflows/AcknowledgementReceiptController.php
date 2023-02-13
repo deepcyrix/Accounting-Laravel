@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Portal\Inflows;
 
-use App\Models\Activity;
 use App\Http\Controllers\Controller;
-use  App\Http\Requests\Portal\AckReceiptStoreRequest;
+use App\Http\Requests\Portal\AckReceiptStoreRequest;
+use  App\Models\Activity;
 use App\Models\Bank;
 use App\Models\Inflows\AcknowledgementReceipt;
 use Carbon\Carbon;
@@ -94,7 +94,6 @@ class AcknowledgementReceiptController extends Controller
             'received_date' => $request->received_date ?? date('Y-m-d'),
         ]);
 
-
         return redirect()->route('portal.acknowledgement-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgment Receipt saved!');
     }
 
@@ -116,7 +115,7 @@ class AcknowledgementReceiptController extends Controller
                 ->where('subject_id', $receipt->id)
                 ->get();
 
-            return view('portal.inflows.ack-receipts.show', compact('breadcrumbs', 'org', 'receipt','activities'));
+            return view('portal.inflows.ack-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities'));
         } else {
             return redirect()->route('portal.acknowledgement-receipts.index')
                 ->with('danger', 'Invalid Acknowledgment Receipt entry..');

@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Inflows\InflowStatus;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class InflowStatusSeeder extends Seeder
@@ -17,37 +16,37 @@ class InflowStatusSeeder extends Seeder
     {
         InflowStatus::create([
             'type' => 'so',
-            'name' => 'drafting'
+            'name' => 'drafting',
         ]);
 
         InflowStatus::create([
             'type' => 'so',
-            'name' => 'done'
+            'name' => 'done',
         ]);
 
         InflowStatus::create([
             'type' => 'so',
-            'name' => 'sent'
+            'name' => 'sent',
         ]);
 
         InflowStatus::create([
             'type' => 'so',
-            'name' => 'cancelled'
+            'name' => 'cancelled',
         ]);
 
         InflowStatus::create([
             'type' => 'inv',
-            'name' => 'drafting'
+            'name' => 'drafting',
         ]);
 
         InflowStatus::create([
             'type' => 'inv',
-            'name' => 'done'
+            'name' => 'done',
         ]);
 
         InflowStatus::create([
             'type' => 'inv',
-            'name' => 'sent'
+            'name' => 'sent',
         ]);
     }
 }

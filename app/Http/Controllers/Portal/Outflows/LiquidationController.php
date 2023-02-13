@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Portal\Outflows;
 
-use App\Models\MediaFile;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\LiquidationStoreRequest;
+use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use Str;
@@ -64,9 +64,9 @@ class LiquidationController extends Controller
             $strFile = 'lq_item_group.' . $i . '.lq_attachment';
             if ($request->has($strFile)) {
                 if ($request->hasFile($strFile)) {
-                    foreach($lq->attachments()->whereType('sf') as $lqsf){
-                        if(Storage::disk('attachments')->exists($lqsf->attachment)){
-                        Storage::disk('attachments')->delete($lqsf->attachment);
+                    foreach ($lq->attachments()->whereType('sf') as $lqsf) {
+                        if (Storage::disk('attachments')->exists($lqsf->attachment)) {
+                            Storage::disk('attachments')->delete($lqsf->attachment);
                         }
                     }
                     $file = request()->file($strFile);
@@ -78,11 +78,11 @@ class LiquidationController extends Controller
                         'name' => $filename,
                         'uuid' => $uuid,
                         'attachment' => $path,
-                        'type' => 'sf'
+                        'type' => 'sf',
                     ]);
                     $lq->attachments()->save($media);
                 }
-            }            
+            }
         }
 
         activity()

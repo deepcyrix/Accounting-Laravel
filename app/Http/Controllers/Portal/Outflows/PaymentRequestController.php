@@ -4,21 +4,21 @@ namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\PrfStoreRequest;
-use App\Models\Outflows\PaymentRequest;
-use App\Models\Outflows\CashVoucher;
+use App\Models\Activity;
+use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
+use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
+use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PaymentRequestItem;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
-use App\Models\Activity;
 use App\Models\Project;
 use App\Models\TaxCode;
-use App\Models\MediaFile;
 use DB;
 use Illuminate\Http\Request;
-use Str;
 use Storage;
+use Str;
 
 class PaymentRequestController extends Controller
 {
@@ -62,6 +62,7 @@ class PaymentRequestController extends Controller
             if ($ca && $ca->payment_request_id == null) {
                 if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
+
                     return view('portal.outflows.payment-requests.wca', compact('breadcrumbs', 'caid', 'ca', 'org', 'projects'));
                 } else {
                     return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this cash advance entry.');
@@ -77,6 +78,7 @@ class PaymentRequestController extends Controller
                 if ($pca->status == 'submitted') {
                     $pcaid = $request->pcaid;
                 }
+
                 return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'pca', 'org', 'projects'));
             } else {
                 return redirect()->route('portal.project-payment-requests.show', $request->pcaid)->withDanger('Cannot create payment request for this project cash advance entry.');
@@ -108,15 +110,15 @@ class PaymentRequestController extends Controller
             $pr->tax_code_id = $request->tax_code_id;
             $pr->save();
 
-            if(is_numeric($request->project)){
+            if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
-                if(!$project){
+                if (!$project) {
                     return redirect()->route('portal.payment-requests.index')
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
                 $project = Project::create([
-                    'name' => $request->project
+                    'name' => $request->project,
                 ]);
             }
 
@@ -204,7 +206,7 @@ class PaymentRequestController extends Controller
                                 'name' => $filename,
                                 'uuid' => $uuid,
                                 'attachment' => $path,
-                                'type' => 'ff'
+                                'type' => 'ff',
                             ]);
                             $pri->attachments()->save($media);
                         }
@@ -258,7 +260,7 @@ class PaymentRequestController extends Controller
             $activities = Activity::where('subject_type', PaymentRequest::class)->where('subject_id', $pr->id)->get();
 
             $model = $pr;
-            if($pr->tax_code_id){
+            if ($pr->tax_code_id) {
                 $steps = [
                     ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
                     ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Printing'],
@@ -312,7 +314,7 @@ class PaymentRequestController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->attachments()->whereType('ff')->first();
-                    if($prff && Storage::disk('attachments')->exists($prff->attachment)){
+                    if ($prff && Storage::disk('attachments')->exists($prff->attachment)) {
                         Storage::disk('attachments')->delete($prff->attachment);
                     }
 
@@ -324,7 +326,7 @@ class PaymentRequestController extends Controller
                         'name' => $filename,
                         'uuid' => $uuid,
                         'attachment' => $path,
-                        'type' => 'ff'
+                        'type' => 'ff',
                     ]);
                     $pr->attachments()->save($media);
                 }
@@ -364,7 +366,7 @@ class PaymentRequestController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->getWtFile();
-                    if($prff && Storage::disk('attachments')->exists($prff->attachment)){
+                    if ($prff && Storage::disk('attachments')->exists($prff->attachment)) {
                         Storage::disk('attachments')->delete($prff->attachment);
                     }
 
@@ -377,7 +379,7 @@ class PaymentRequestController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
-                        'remarks' => 'wt_doc'
+                        'remarks' => 'wt_doc',
                     ]);
                     $pr->attachments()->save($media);
                 }
@@ -432,7 +434,7 @@ class PaymentRequestController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $paymentRequestss = PaymentRequest::find($bulkids);
         foreach ($paymentRequestss as $pri) {
-            if($pri->paymentRequestItems){
+            if ($pri->paymentRequestItems) {
                 $pri->paymentRequestItems()->delete();
             }
             $pri->delete();
@@ -510,6 +512,7 @@ class PaymentRequestController extends Controller
     public function restore($id)
     {
         PaymentRequest::organizationWide()->withTrashed()->find($id)->restore();
+
         return redirect()->route('portal.payment-requests.archives')
             ->withSuccess('Payment Request entry has been restored successfully!');
     }

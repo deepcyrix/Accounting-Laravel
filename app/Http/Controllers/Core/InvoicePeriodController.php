@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Core;
 
-use App\Models\Inflows\InvoicePeriod;
 use App\Http\Controllers\Controller;
+use App\Models\Inflows\InvoicePeriod;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class InvoicePeriodController extends Controller
 {
@@ -27,12 +26,11 @@ class InvoicePeriodController extends Controller
             ->paginate(10)
             ->withQueryString();
 
-
         if ($request->ajax()) {
             return view('core.invoice-periods.table', compact('invoice_periods'));
         }
 
-        return view('core.invoice-periods.index', compact('breadcrumbs', 'invoice_periods','search'));
+        return view('core.invoice-periods.index', compact('breadcrumbs', 'invoice_periods', 'search'));
     }
 
     /**
@@ -99,7 +97,7 @@ class InvoicePeriodController extends Controller
     {
         $ip = InvoicePeriod::find($id);
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:invoice_periods,name,'.$ip->id,
+            'name' => 'required|string|max:255|unique:invoice_periods,name,' . $ip->id,
         ]);
 
         $ip->name = $request->name;

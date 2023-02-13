@@ -3,7 +3,6 @@
 namespace Database\Factories\Inflows;
 
 use App\Models\Inflows\ServiceItem;
-use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class ServiceItemFactory extends Factory
@@ -26,8 +25,8 @@ class ServiceItemFactory extends Factory
             'organization_id' => 1,
             'name' => $this->faker->name,
             'amount' => $this->faker->randomNumber(3),
-            'vat_type' => $this->faker->randomElement(array('VATable','VAT Exempt','VAT Zero_Rated')),
-            'kind' => $this->faker->randomElement(array('exvat','incvat')),
+            'vat_type' => $this->faker->randomElement(['VATable', 'VAT Exempt', 'VAT Zero_Rated']),
+            'kind' => $this->faker->randomElement(['exvat', 'incvat']),
             'description' => $this->faker->sentence(15),
         ];
     }

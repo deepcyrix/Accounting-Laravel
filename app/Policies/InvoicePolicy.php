@@ -103,6 +103,7 @@ class InvoicePolicy
     {
         return $user->hasPermissionTo('batch-restore invoices');
     }
+
     /**
      * Determine whether the user can permanently delete the model.
      *

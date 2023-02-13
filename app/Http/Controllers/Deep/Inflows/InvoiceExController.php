@@ -169,7 +169,7 @@ class InvoiceExController extends Controller
                 ->where('subject_id', $invoice->id)
                 ->get();
 
-            return view('deep.inflows.invoices.showEx', compact('breadcrumbs', 'org', 'invoice','activities'));
+            return view('deep.inflows.invoices.showEx', compact('breadcrumbs', 'org', 'invoice', 'activities'));
         } else {
             return redirect()->route('deep.invoices.index')
                 ->withDanger('Invalid invoice entry..');

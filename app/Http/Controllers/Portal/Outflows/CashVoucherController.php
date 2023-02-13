@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Portal\Outflows;
 
-use App\Models\Activity;
-use App\Models\MediaFile;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CashVoucherStoreRequest;
+use App\Models\Activity;
+use App\Models\MediaFile;
 use App\Models\Outflows\CashItem;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\PaymentRequest;
@@ -130,7 +130,7 @@ class CashVoucherController extends Controller
             $cv->uuid = $uuid;
             if (request()->hasFile('entity_upload_file')) {
                 $cvff = $cv->attachments()->whereType('ff')->first();
-                if($cvff && Storage::disk('attachments')->exists($cvff->attachment)){
+                if ($cvff && Storage::disk('attachments')->exists($cvff->attachment)) {
                     Storage::disk('attachments')->delete($cvff->attachment);
                 }
 
@@ -142,7 +142,7 @@ class CashVoucherController extends Controller
                     'name' => $filename,
                     'uuid' => $uuid,
                     'attachment' => $path,
-                    'type' => 'ff'
+                    'type' => 'ff',
                 ]);
                 $cv->attachments()->save($media);
             }
@@ -236,7 +236,7 @@ class CashVoucherController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $entries = CashVoucher::find($bulkids);
         foreach ($entries as $cv) {
-            if($cv->cashItems){
+            if ($cv->cashItems) {
                 $cv->cashItems()->delete();
             }
             $cv->delete();

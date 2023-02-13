@@ -30,7 +30,7 @@ class caWidget extends AbstractWidget
 
         $uploadedx = CashAdvance::with('attachments')->get()
             ->loadMorphCount('mediable', [
-                CashAdvance::class => ['cash_advances']
+                CashAdvance::class => ['cash_advances'],
             ])->count();
 
         return view('widgets.ca_widget', [

@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers\Core;
 
+use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Organization;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Deep\ServiceItemStoreRequest;
-use App\Http\Requests\Deep\ServiceItemUpdateRequest;
 use Illuminate\Http\Request;
 
 class CustomerController extends Controller
@@ -35,14 +33,14 @@ class CustomerController extends Controller
             return view('core.customers.table', compact('customers'));
         }
 
-        return view('core.customers.index', compact('breadcrumbs','organizations', 'customers','search'));
+        return view('core.customers.index', compact('breadcrumbs', 'organizations', 'customers', 'search'));
     }
 
     public function store(Request $request)
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'organization_id' => 'required|exists:mysql2.organizations,id'
+            'organization_id' => 'required|exists:mysql2.organizations,id',
         ]);
 
         $cus = new Customer();
@@ -77,7 +75,7 @@ class CustomerController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'organization_id' => 'required|exists:mysql2.organizations,id'
+            'organization_id' => 'required|exists:mysql2.organizations,id',
         ]);
 
         $cus = Customer::find($id);

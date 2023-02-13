@@ -3,16 +3,16 @@
 namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Http\Controllers\Controller;
-use App\Models\Outflows\PaymentRequest;
-use App\Models\Outflows\PettyCashVoucher;
-use App\Models\Outflows\PettyCashItem;
+use App\Http\Requests\Portal\PcvStoreRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
-use App\Http\Requests\Portal\PcvStoreRequest;
+use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\PettyCashItem;
+use App\Models\Outflows\PettyCashVoucher;
 use DB;
 use Illuminate\Http\Request;
-use Str;
 use Storage;
+use Str;
 
 class PettyCashVoucherController extends Controller
 {
@@ -90,9 +90,9 @@ class PettyCashVoucherController extends Controller
                     $uuid = Str::uuid();
                     // $ci->uuid = $uuid;
                     if ($request->hasFile($strFile)) {
-                        foreach($ci->attachments()->whereType('sf') as $cisf){
-                            if(Storage::disk('attachments')->exists($cisf->attachment)){
-                            Storage::disk('attachments')->delete($cisf->attachment);
+                        foreach ($ci->attachments()->whereType('sf') as $cisf) {
+                            if (Storage::disk('attachments')->exists($cisf->attachment)) {
+                                Storage::disk('attachments')->delete($cisf->attachment);
                             }
                         }
 
@@ -105,7 +105,7 @@ class PettyCashVoucherController extends Controller
                             'name' => $filename,
                             'uuid' => $uuid,
                             'attachment' => $path,
-                            'type' => 'sf'
+                            'type' => 'sf',
                         ]);
                         $lq->attachments()->save($media);
                     }
@@ -199,7 +199,7 @@ class PettyCashVoucherController extends Controller
             // $cv->uuid = $uuid;
             if (request()->hasFile('entity_upload_file')) {
                 $cvff = $cv->attachments()->whereType('ff')->first();
-                if($cvff && Storage::disk('attachments')->exists($cvff->attachment)){
+                if ($cvff && Storage::disk('attachments')->exists($cvff->attachment)) {
                     Storage::disk('attachments')->delete($cvff->attachment);
                 }
 
@@ -211,7 +211,7 @@ class PettyCashVoucherController extends Controller
                     'name' => $filename,
                     'uuid' => $uuid,
                     'attachment' => $path,
-                    'type' => 'ff'
+                    'type' => 'ff',
                 ]);
                 $cv->attachments()->save($media);
             }
@@ -260,7 +260,7 @@ class PettyCashVoucherController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $entries = PettyCashVoucher::find($bulkids);
         foreach ($entries as $pcv) {
-            if($pcv->pettyCashItems){
+            if ($pcv->pettyCashItems) {
                 $pcv->pettyCashItems()->delete();
             }
             $pcv->delete();

@@ -12,8 +12,8 @@ use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
 use DB;
 use Illuminate\Http\Request;
-use Str;
 use Storage;
+use Str;
 
 class CheckVoucherController extends Controller
 {
@@ -187,7 +187,7 @@ class CheckVoucherController extends Controller
             $cv->uuid = $uuid;
             if (request()->hasFile('entity_upload_file')) {
                 $cvff = $cv->attachments()->whereType('ff')->first();
-                if($cvff && Storage::disk('attachments')->exists($cvff->attachment)){
+                if ($cvff && Storage::disk('attachments')->exists($cvff->attachment)) {
                     Storage::disk('attachments')->delete($cvff->attachment);
                 }
 
@@ -199,7 +199,7 @@ class CheckVoucherController extends Controller
                     'name' => $filename,
                     'uuid' => $uuid,
                     'attachment' => $path,
-                    'type' => 'ff'
+                    'type' => 'ff',
                 ]);
                 $cv->attachments()->save($media);
             }
@@ -249,7 +249,7 @@ class CheckVoucherController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $entries = CheckVoucher::find($bulkids);
         foreach ($entries as $cv) {
-            if($cv->checkItems){
+            if ($cv->checkItems) {
                 $cv->checkItems()->delete();
             }
             $cv->delete();

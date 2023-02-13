@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      *
@@ -22,7 +21,7 @@ return new class extends Migration
             $table->date('date')->nullable();
             $table->double('budget_amt');
             $table->double('actual_amt')->nullable();
-            
+
             $table->string('ref_no')->nullable();
             $table->string('budget_item');
             $table->enum('variance', ['over', 'under'])->nullable();

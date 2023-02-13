@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Core;
 
-use App\Models\Inflows\ServiceItem;
-use App\Models\Organization;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\ServiceItemStoreRequest;
 use App\Http\Requests\Deep\ServiceItemUpdateRequest;
+use App\Models\Inflows\ServiceItem;
+use App\Models\Organization;
 use Illuminate\Http\Request;
 
 class ServiceItemController extends Controller
@@ -35,7 +35,7 @@ class ServiceItemController extends Controller
             return view('core.service-items.table', compact('service_items'));
         }
 
-        return view('core.service-items.index', compact('breadcrumbs','organizations', 'service_items','search'));
+        return view('core.service-items.index', compact('breadcrumbs', 'organizations', 'service_items', 'search'));
     }
 
     /**

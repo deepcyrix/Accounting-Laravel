@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      *
@@ -23,7 +22,8 @@ return new class extends Migration
             $table->string('payee');
             $table->double('total_amt')->nullable();
             $table->unsignedBigInteger('project_id')->nullable();
-            $table->enum('status',
+            $table->enum(
+                'status',
                 ['draft', 'submitted', 'uploaded', 'requested', 'approved']
             );
             $table->dateTime('drafted_date')->nullable();

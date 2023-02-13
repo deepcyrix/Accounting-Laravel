@@ -15,8 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
-
-    Route::controller(BudgetAllocationController::class)->prefix('budget-allocations')->name('budget-allocations.')->group(function(){
+    Route::controller(BudgetAllocationController::class)->prefix('budget-allocations')->name('budget-allocations.')->group(function () {
         Route::post('{cipher}/submit', 'submit')->name('submit');
         Route::post('{cipher}/upload', 'upload')->name('upload');
         Route::post('{cipher}/approve', 'approve')->name('approve');
@@ -76,7 +75,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('{cipher}/upload', [PaymentRequestController::class, 'upload'])->name('upload');
         Route::post('/{cipher}/uploadwt', [PaymentRequestController::class, 'uploadwt'])->name('uploadwt');
         Route::post('{cipher}/approve', [PaymentRequestController::class, 'approve'])->name('approve');
-        
+
         Route::get('archives', [PaymentRequestController::class, 'archives'])->name('archives');
         Route::delete('force-delete/{id}', [PaymentRequestController::class, 'forceDelete'])->name('forceDelete');
         Route::get('restore/{id}', [PaymentRequestController::class, 'restore'])->name('restore');

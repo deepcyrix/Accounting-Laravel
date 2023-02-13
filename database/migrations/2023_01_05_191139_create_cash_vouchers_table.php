@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      *
@@ -26,7 +25,7 @@ return new class extends Migration
             $table->string('payee');
             $table->double('total_amt');
             $table->string('receiver')->nullable();
-            
+
             $table->unsignedBigInteger('creator_id');
             $table->dateTime('drafted_date')->nullable();
             $table->dateTime('submitted_date')->nullable();

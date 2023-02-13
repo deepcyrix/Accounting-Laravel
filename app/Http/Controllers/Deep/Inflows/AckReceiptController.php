@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Deep\Inflows;
 
-use App\Models\Activity;
 use App\Http\Controllers\Controller;
-use  App\Http\Requests\Deep\AckReceiptStoreRequest;
+use App\Http\Requests\Deep\AckReceiptStoreRequest;
+use  App\Models\Activity;
 use App\Models\Bank;
 use App\Models\Inflows\AcknowledgementReceipt;
 use Carbon\Carbon;
@@ -119,7 +119,7 @@ class AckReceiptController extends Controller
                 ->where('subject_id', $receipt->id)
                 ->get();
 
-            return view('deep.inflows.ack-receipts.show', compact('breadcrumbs', 'org', 'receipt','activities'));
+            return view('deep.inflows.ack-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities'));
         } else {
             return redirect()->route('deep.ack-receipts.index')
                 ->with('danger', 'Invalid Acknowledgment Receipt entry..');

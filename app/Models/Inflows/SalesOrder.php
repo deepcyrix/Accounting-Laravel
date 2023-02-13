@@ -32,7 +32,7 @@ class SalesOrder extends Model
 
     protected $searchableFields = [
         'customer.name',
-        'inflowStatus.name'
+        'inflowStatus.name',
     ];
     protected $sortable = [
         'organization_id',
@@ -53,7 +53,7 @@ class SalesOrder extends Model
         'uploaded_date' => 'datetime',
     ];
 
-    protected $observables = ['uploaded','submitted'];
+    protected $observables = ['uploaded', 'submitted'];
 
     public function scopeOrganizationWide($query)
     {
@@ -102,7 +102,6 @@ class SalesOrder extends Model
     }
     /**End Custom Events here */
 
-
     public static function boot()
     {
         parent::boot();
@@ -118,7 +117,7 @@ class SalesOrder extends Model
                 $entry->delete();
             }
         });
-        static::forceDeleted(function ($model){
+        static::forceDeleted(function ($model) {
             $model->mediaFiles()->delete();
         });
         //observer for model after restoring will also restore the child related data

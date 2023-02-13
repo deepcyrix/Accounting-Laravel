@@ -15,8 +15,8 @@ use App\Http\Controllers\Core\ServiceItemController;
 use App\Http\Controllers\Core\TaxCodeController;
 use App\Http\Controllers\Core\TimezoneController;
 use App\Http\Controllers\Core\UserController;
-use App\Http\Controllers\Core\VerbController;
 use App\Http\Controllers\Core\VendorController;
+use App\Http\Controllers\Core\VerbController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 

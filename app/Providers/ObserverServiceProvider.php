@@ -2,10 +2,10 @@
 
 namespace App\Providers;
 
-use App\Observers\InflowObserver;
-use App\Models\Inflows\SalesOrder;
-use App\Models\Inflows\Invoice;
 use App\Models\Inflows\AcknowledgementReceipt;
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\SalesOrder;
+use App\Observers\InflowObserver;
 use Illuminate\Support\ServiceProvider;
 
 class ObserverServiceProvider extends ServiceProvider
@@ -44,5 +44,4 @@ class ObserverServiceProvider extends ServiceProvider
             $model::observe(InflowObserver::class);
         }
     }
-
 }

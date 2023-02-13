@@ -3,7 +3,6 @@
 namespace Database\Factories\Inflows;
 
 use App\Models\Inflows\Invoice;
-use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class InvoiceFactory extends Factory
@@ -36,10 +35,10 @@ class InvoiceFactory extends Factory
             'public_notes' => $this->faker->text,
             'private_notes' => $this->faker->text,
             'organization_id' => 1,
-            'customer_id' => $this->faker->numberBetween(1,5),
+            'customer_id' => $this->faker->numberBetween(1, 5),
             'status' => $this->faker->randomElement(['draft', 'submitted', 'approved', 'sent', 'cancelled']),
             'type' => $this->faker->randomElement(['exVAT', 'incVAT']),
-            'project_id' => $this->faker->numberBetween(1,5),
+            'project_id' => $this->faker->numberBetween(1, 5),
         ];
     }
 }

@@ -132,7 +132,7 @@ class InvoiceIncController extends Controller
         $org = auser()->organization;
         $decipher = vaultout($cipher);
         $invoice = Invoice::where('code', $decipher)->first();
-        $this->authorize('view',$invoice, Invoice::class);
+        $this->authorize('view', $invoice, Invoice::class);
 
         if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -146,7 +146,7 @@ class InvoiceIncController extends Controller
                 ->where('subject_id', $invoice->id)
                 ->get();
 
-            return view('portal.inflows.invoices.showInc', compact('breadcrumbs', 'org', 'invoice','activities'));
+            return view('portal.inflows.invoices.showInc', compact('breadcrumbs', 'org', 'invoice', 'activities'));
         } else {
             return redirect()->route('portal.invoices.index')
                 ->with('danger', 'Invalid invoice entry..');
@@ -160,7 +160,7 @@ class InvoiceIncController extends Controller
             ->with('invoiceItems.invoicePeriod')
             ->whereCode(vaultout($cipher))
             ->first();
-        $this->authorize('update',$inv, Invoice::class);
+        $this->authorize('update', $inv, Invoice::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
@@ -203,7 +203,7 @@ class InvoiceIncController extends Controller
             $org = auser()->organization;
             $decipher = vaultout($cipher);
             $inv = Invoice::organizationWide()->where('code', $decipher)->first();
-            $this->authorize('update',$inv, Invoice::class);
+            $this->authorize('update', $inv, Invoice::class);
             $inv->organization_id = $org->id;
             $inv->inv_date = $request->inv_date;
             $inv->due_date = $request->due_date;

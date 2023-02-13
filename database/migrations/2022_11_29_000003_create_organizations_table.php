@@ -17,16 +17,16 @@ return new class extends Migration {
                 $table->bigIncrements('id');
                 $table->string('code')->unique();
                 $table->string('name')->index();
-            $table->uuid('uuid')->nullable();
+                $table->uuid('uuid')->nullable();
                 $table->string('logo')->nullable();
                 $table->uuid('icon_uuid')->nullable();
                 $table->string('icon_logo')->nullable();
                 $table->unsignedBigInteger('parent_id')->nullable();
                 $table->enum('type', [
-                    'local', 'foreign', 'deep'
+                    'local', 'foreign', 'deep',
                 ]);
                 $table->enum('status', [
-                    'onboarding', 'active', 'inactive', 'archived'
+                    'onboarding', 'active', 'inactive', 'archived',
                 ]);
 
                 $table->timestamps();

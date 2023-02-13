@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\ProjectStoreRequest;
 use App\Http\Requests\Deep\ProjectUpdateRequest;
-use Illuminate\Http\Request;
-use App\Models\Project;
 use App\Models\Organization;
+use App\Models\Project;
+use Illuminate\Http\Request;
 
 class ProjectController extends Controller
 {
@@ -35,7 +35,7 @@ class ProjectController extends Controller
             return view('core.projects.table', compact('projects'));
         }
 
-        return view('core.projects.index', compact('breadcrumbs','organizations', 'projects','search'));
+        return view('core.projects.index', compact('breadcrumbs', 'organizations', 'projects', 'search'));
     }
 
     /**
@@ -58,6 +58,7 @@ class ProjectController extends Controller
 
         return redirect()->route('core.projects.index')->with('success', 'Successfully Created Project');
     }
+
     /**
      * Show the form for editing the specified resource.
      *
