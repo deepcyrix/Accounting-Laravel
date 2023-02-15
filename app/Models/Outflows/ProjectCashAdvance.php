@@ -4,6 +4,8 @@ namespace App\Models\Outflows;
 
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
+use App\Models\MediaFile;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,7 +27,7 @@ class ProjectCashAdvance extends Model
         'actual_amt',
         'purpose',
         'code',
-        'project',
+        'project_id',
         'creator_id',
         'requestor',
         'request_date',
@@ -64,10 +66,10 @@ class ProjectCashAdvance extends Model
         return $this->code . '<' . $this->requestor . '>: ' . $this->purpose;
     }
 
-    public function getUuidAttribute()
-    {
-        return $this->attachments()->whereType('ff')->first()->uuid;
-    }
+    // public function getUuidAttribute()
+    // {
+    //     return $this->attachments()->whereType('ff')->first()->uuid;
+    // }
 
     public function scopeOrganizationWide($query)
     {
@@ -92,6 +94,11 @@ class ProjectCashAdvance extends Model
     public function paymentRequest()
     {
         return $this->belongsTo(PaymentRequest::class);
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function reimbursement()

@@ -73,7 +73,7 @@
             </strong>
           </td>
           <td>
-            {{ $pca->project }}
+            {{ $pca->project->name }}
           </td>
           <td>
             {{ $pca->request_date }}

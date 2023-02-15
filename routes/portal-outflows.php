@@ -101,4 +101,5 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
 
     //Reports Excel Export
     Route::get('/reports/calf-xlsx', [ExcelController::class, 'generateCashAdvances'])->name('reports.calf-xlsx');
+    Route::get('/reports/pr-xlsx', [ExcelController::class, 'generatePaymentRequests'])->name('reports.pr-xlsx');
 });
