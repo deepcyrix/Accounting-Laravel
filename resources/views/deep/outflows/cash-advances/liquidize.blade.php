@@ -11,7 +11,68 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-@include('_partials.solarform-style')
+<style type="text/css">
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Firefox */
+  input[type=number] {
+    -moz-appearance: textfield;
+  }
+  /*input{}*/
+  input {
+    height:40px;
+    /*padding: 0;*/
+    margin-bottom: 2px;
+    /*outline: 0;*/
+    border-width: 1px;
+    border-color: gray;
+  }
+  input:focus {
+    border-color: #1ea1f1;
+    border-width: 1px;
+  }
+  /*input {height:30px;border:0;outline:0;}
+  input:focus {outline:none!important;}*/
+  textarea {
+    width: 314px;
+    height: 100px;
+  }
+  .trlabel {
+    text-align: left;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .trstrong {
+    text-align: left;
+    font-weight: 500;
+    font-size: 15px;
+  }
+  .trline {
+    text-align: left;
+    font-weight: 500;
+    font-size: 16px;
+  }
+  .trnorm {
+    line-height: -10px;
+    font-weight: 400;
+  }
+  .trhead {
+    text-align: center;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .cb-custom{
+    width: 18px !important;
+    height: 18px !important;
+    background-size: 18px !important;
+    border-width: 4px !important;
+    border-radius: 0px !important;
+  }
+</style>
 @endsection
 
 @section('content')
@@ -33,7 +94,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="org_logo" src="{{ route('deep.logo.retrieve', $org->uuid) }}">
+                <img id="organization_logo" src="{{ getPrimeFile($organization->logo) }}">
               </div>
             </div>
             <div class="row">
@@ -365,15 +426,14 @@
         </div>
       </div>
       
-      <div class="col-lg-3 mt-4">
-        <div class="mt-4 mb-4"></div>
-        <div class="card border-0 mb-3 mt-4 mt-4">
+      <div class="col-lg-3">
+        <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">
               <div class="d-grid gap-2">
                 <button id="lq-submit" class="btn btn-primary"><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Submit form and notify approvers.." data-bs-placement="top">Submit Liquidation </span></button>
                 <hr class="m-0">
-                <button id="lq-reset" class="btn btn-secondary"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
+                <button id="lq-reset" class="btn btn-outline-secondary"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
               </div>
             </div>
           </div>
@@ -381,7 +441,7 @@
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
-            {{-- @include('deep.outflows._partials.ca-activity', ['ca' => $cashAdvance]) --}}
+            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
           </div>
         </div>
       </div>

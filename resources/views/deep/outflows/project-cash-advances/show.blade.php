@@ -20,9 +20,7 @@
       <div class="col-lg-9 mb-3">
         <!-- statuses -->
         <div class="row m-0 p-0">
-          {{-- <div class="col-12 text-center">
-            @include('deep.outflows._partials.pca-steps', ['pca' => $pca])
-          </div> --}}
+          @include('_partials.activity-steps', ['steps' => $steps, 'ca' => $pca])
         </div>
         <!-- /statuses -->
         <div class="card card-lg">
@@ -397,7 +395,16 @@
           @include('_particles.print-doc')
         @endif
 
+        <!--Start of Activity Log -->
         <h3>Document Activity</h3>
+        <div class="card">
+          <div class="card-body">
+            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Project Cash Advance'])
+          </div>
+        </div>
+        <!--End of Activity Log -->
+
+        {{-- <h3>Document Activity</h3> --}}
         {{-- <div class="card">
           <div class="card-body">
             @include('deep.outflows._partials.pca-activity', ['pca' => $pca])
@@ -456,7 +463,7 @@
       iframe : true,
       append : null,
       prepend : null,
-      title: '{{ 'CA'.$org->code .' '.$org->name }}',
+      title: '{{ 'PCA'.$org->code .' '.$org->name }}',
     });
   }
 </script>

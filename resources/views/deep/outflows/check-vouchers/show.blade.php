@@ -11,7 +11,26 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-@include('_partials.voucher-style')
+<style>
+  table td {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  table td textarea {
+    height: 100%;
+    width: 100%;
+    border: none;
+  }
+  table td input {
+    height: 100%;
+    width: 100%;
+    border: none;
+  }
+  .table-hover>tbody>tr:hover>*{
+    --tblr-table-accent-bg: none;
+  }
+  
+</style>
 @endsection
 
 @section('content')
@@ -22,7 +41,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            {{-- @include('deep.outflows._partials.chv-steps', ['chv' => $cv]) --}}
+            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $cv])
           </div>
         </div>
         <!-- /statuses -->
@@ -242,31 +261,44 @@
       </div>
       
       <div class="col-lg-3">
-        <!-- status CTA switcher -->
-        {{-- @switch($cv->status)
-          @case($cv->status)
-            @include('deep.outflows._particles.chv-'.$cv->status, ['cv' => $cv])
-            @break
-        @endswitch --}}
 
-        {{-- @if($cv->payment_request_id)
-          @include('_particles.related-prf', ['pr' => $cv->paymentRequest])
-        @else
-          @if(in_array($cv->status, $appStatuses))
-            @include('deep.outflows._particles.selector-prf', ['vtype' => 'chv'])
+        @if($cv->status == 'submitted')
+          @include('_particles.upload-file', [
+            'entity' => 'Check Voucher',
+            'url' => route('deep.check-vouchers.upload', $cipher)
+          ])
+        @endif
+
+        @if($cv->status == 'uploaded')
+          @if($cv->creator_id == auser()->id)
+            @include('_particles.approve-entry', ['url' => route('deep.check-vouchers.approve', $cipher)])
           @endif
-        @endif --}}
+        @endif
+
+        @if($cv->hasFormFile())
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <span class="text-center">
+                    <a href="{{ route('deep.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  </span>
+              </div>
+            </div>
+          </div>
+        @endif
         
         @if($cv->status != 'draft')
           @include('_particles.print-doc')
         @endif
 
+        <!--Start of Activity Log -->
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
-            {{-- @include('deep.outflows._partials.chv-activity', ['chv' => $cv]) --}}
+            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Check Voucher'])
           </div>
         </div>
+        <!--End of Activity Log -->
       </div>
     </div>
   </div>

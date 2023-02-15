@@ -13,6 +13,7 @@
           <th class="dtheader">(over)/under budget</th>
           <th class="dtheader">@sortablelink('payment_request_id', 'PRFID')<x-sorter/></th>
           <th class="dtheader">@sortablelink('request_date', 'Request Date')<x-sorter/></th>
+          <th class="dtheader">Project</th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')<x-sorter/></th>
           <th class="dtheader text-center">Actions</th>
@@ -32,13 +33,16 @@
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
               @case('submitted')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">For Printing</span>
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Ready For Printing</span>
                 @break
               @case('uploaded')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Uploaded</span>
+                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">With Uploaded PDF</span>
+                @break
+              @case('liquidated')
+                <span class="mt-2 badge badge-outline text-cyan text-capitalize fw-normal fs-6 mb-2">With Liquidations</span>
                 @break
               @case('approved')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved</span>
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved/Closed</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
@@ -57,42 +61,69 @@
           <td class="text-end">
             {{ accting_format($ca->actual_amt) }}
           </td>
-          <td>
+          <td class="text-end">
             @if($ca->variance_value < 0)
-              <span class="text-danger"><i class="ti ti-arrow-narrow-down me-1"></i>{{ $ca->variance_value }}</span>
+              <span class="text-danger"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($ca->variance_value) }}</span>
             @elseif($ca->variance_value > 0)
-              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>{{ $ca->variance_value }}</span>
+              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($ca->variance_value) }}</span>
             @else
               -
             @endif
           </td>
           <td>
+            @if($ca->paymentRequest)
             <strong>
-              {{-- <a target="_blank" href="{{ route('deep.payment-requests.show', $ca->prid) }}">{{ $ca->prid }}</a> --}}
+              <a target="_blank" href="{{ route('deep.payment-requests.show', vaultin($ca->paymentRequest->code)) }}">{{ $ca->paymentRequest->code }}</a>
             </strong>
+            @else
+            -
+            @endif
           </td>
           <td>
             {{ $ca->request_date }}
           </td>
+          <td>
+            {{ $ca->paymentRequest? $ca->paymentRequest->project->name:'-' }}
+          </td>
           <td class="text-center">{{ $ca->created_at->diffForHumans() }}</td>
           <td class="text-center">{{ $ca->creator_id == auser()->id? 'You': $ca->creator->full_name }}</td>
-          <td class="text-center">
-            <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $ca->id }}" data-bs-toggle="offcanvas" href="#add-ca" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
-              </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.cash-advances.destroy', $ca->id) }}"><i class="ti ti-trash"></i>
-              </a>
-            </span>
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-              <i class="ti ti-dots-vertical"></i>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li>
-                <a class="dropdown-item" href=" {{ route('deep.cash-advances.show', vaultin($ca->code)) }}">
-                  <i class="ti ti-eye me-1"></i>View Details
+          <td class="text-end">
+            @if(!$ca->deleted_at)
+              <span class="text-nowrap">
+                @if($ca->status == 'draft')
+                  <a href="{{ route('deep.cash-advances.edit', vaultin($ca->code)) }}" class="me-1">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                @endif
+                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.cash-advances.destroy', $ca->id) }}"><i class="ti ti-trash"></i>
                 </a>
-              </li>
-            </ul>
+              </span>
+              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <a class="dropdown-item" href=" {{ route('deep.cash-advances.show', vaultin($ca->code)) }}">
+                    <i class="ti ti-eye me-1"></i>View Details
+                  </a>
+                </li>
+              </ul>
+            @else
+              <span class="text-nowrap">
+                <a class="me-1 restore-record" href="javascript:void(0);"
+                  data-url="{{ route('deep.cash-advances.restore', $ca->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-restore"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                <a class="me-1 delete-record" href="javascript:void(0);"
+                  data-url="{{ route('deep.cash-advances.forceDelete', $ca->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-delete"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                  <i class="ti ti-trash"></i>
+                </a>
+              </span>
+            @endif
           </td>
         </tr>
         @empty

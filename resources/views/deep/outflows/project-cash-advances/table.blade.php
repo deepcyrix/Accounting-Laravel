@@ -4,19 +4,19 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">PCAID</th>
-          <th class="dtheader">Status</th>
-          <th class="dtheader">Requested By</th>
+          <th class="dtheader">@sortablelink('code', 'PCAID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('status')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('requestor', 'Requested By')<x-sorter/></th>
           <th class="dtheader">Purpose</th>
           <th class="dtheader">Budget Amount (PHP)</th>
           <th class="dtheader">Actual Amount (PHP)</th>
           <th class="dtheader">(over)/under budget</th>
-          <th class="dtheader">PRFID</th>
+          <th class="dtheader">@sortablelink('payment_request_id', 'PRFID')<x-sorter/></th>
           <th class="dtheader">Project</th>
-          <th class="dtheader">Request Date</th>
-          <th class="dtheader text-center">Created At</th>
-          <th class="dtheader text-center">Created By</th>
-          <th class="dtheader text-center">Actions</th>
+          <th class="dtheader">@sortablelink('request_date', 'Request Date')<x-sorter/></th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
+          <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')<x-sorter/></th>
+          <th class="dtheader text-end">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -25,7 +25,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $pca->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('deep.cash-advances.show', vaultin($pca->code)) }}">{{ $pca->code }}</a>
+            <a href="{{ route('deep.project-cash-advances.show', vaultin($pca->code)) }}">{{ $pca->code }}</a>
           </td>
           <td>
             @switch($pca->status)
@@ -79,24 +79,44 @@
             {{ $pca->request_date }}
           </td>
           <td class="text-center">{{ $pca->created_at->diffForHumans() }}</td>
-          <td class="text-center">{{ $pca->creator->full_name }}</td>
-          <td class="text-center">
-            <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $pca->id }}" data-bs-toggle="offcanvas" href="#add-ca" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
-              </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.payment-requests.destroy', $pca->id) }}"><i class="ti ti-trash"></i>
-              </a>
-            </span>
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-              <i class="ti ti-dots-vertical"></i>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li>
-                <a class="dropdown-item" href=" {{ route('deep.payment-requests.show', vaultin($pca->code)) }}">
-                  <i class="ti ti-eye me-1"></i>View Details
+          <td class="text-center">{{ $pca->creator_id == auser()->id? 'You': $pca->creator->full_name }}</td>
+          <td class="text-end">
+            @if(!$pca->deleted_at)
+              <span class="text-nowrap">
+                @if($pca->status == 'draft')
+                  <a href="{{ route('deep.project-cash-advances.edit', vaultin($pca->code)) }}" class="me-1">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                @endif
+                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.project-cash-advances.destroy', $pca->id) }}"><i class="ti ti-trash"></i>
                 </a>
-              </li>
-            </ul>
+              </span>
+              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <a class="dropdown-item" href=" {{ route('deep.project-cash-advances.show', vaultin($pca->code)) }}">
+                    <i class="ti ti-eye me-1"></i>View Details
+                  </a>
+                </li>
+              </ul>
+            @else
+              <span class="text-nowrap">
+                <a class="me-1 restore-record" href="javascript:void(0);"
+                  data-url="{{ route('deep.project-cash-advances.restore', $pca->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-restore"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                <a class="me-1 delete-record" href="javascript:void(0);"
+                  data-url="{{ route('deep.project-cash-advances.forceDelete', $pca->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-delete"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                  <i class="ti ti-trash"></i>
+                </a>
+              </span>
+            @endif
           </td>
         </tr>
         @empty

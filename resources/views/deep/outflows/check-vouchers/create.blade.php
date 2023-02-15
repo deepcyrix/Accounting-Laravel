@@ -10,7 +10,37 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-@include('_partials.voucher-style')
+<style>
+  /* Chrome, Safari, Edge, Opera */
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Firefox */
+  input[type=number] {
+    -moz-appearance: textfield;
+  }
+  table td {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  table td textarea {
+    height: 100%;
+    width: 100%;
+    border: none;
+  }
+  table td input {
+    height: 100%;
+    width: 100%;
+    border: none;
+  }
+  .table-hover>tbody>tr:hover>*{
+    --tblr-table-accent-bg: none;
+  }
+  
+</style>
 @endsection
 
 @section('content')

@@ -309,12 +309,17 @@
                         <td class="col-8 p-1" id="ca_project_required">
                           <div class="row">
                             <div class="col-auto">
-                              <input type="text" class="form-control @error('project') is-invalid @enderror" name="project" value="{{ old('project') }}" size="40" placeholder="Enter project name.." required>
+                              <select id="dynamic-option" name="project" class="form-control projselect" required>
+                                @foreach($projects as $project)
+                                  <option value="{{ $project->id }}">{{ $project->name }}</option>
+                                @endforeach
+                              </select>
+                              {{-- <input type="text" class="form-control @error('project') is-invalid @enderror" name="project" value="{{ old('project') }}" size="40" placeholder="Enter project name.." required>
                               @error('project')
-                                <span class="invalid-feedback" role="alert">
-                                  <strong>{{ $message }}</strong>
-                                </span>
-                                @enderror
+                              <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                              </span>
+                              @enderror --}}
                             </div>
                             <div class="col" style="vertical-align: sub;">
                               <strong> /{{ $org->name }}</strong>
@@ -370,6 +375,13 @@
 @endsection
 
 @section('page-scripts')
+<script type="text/javascript">
+  $(".projselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    tags: true
+  });
+</script>
 <script type="text/javascript">
   function clearform($flag){
     if($flag){

@@ -195,7 +195,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Special Instructions:<br><i class="trnorm">(add bank details, etc.)</i></td>
                         <td class="col-8 p-1">
-                          <textarea class="form-control" data-bs-toggle="autosize" name="spec_ins" placeholder="Write special instructions here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                          <textarea class="form-control" data-bs-toggle="autosize" name="instructions" placeholder="Write special instructions here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
                         </td>
                       </tr>
                       <tr>
@@ -203,12 +203,17 @@
                         <td class="col-8 p-1">
                           <div class="row">
                             <div class="col-auto">
-                              <input type="text" class="form-control @error('project') is-invalid @enderror" name="project" value="{{ old('project') }}" size="40" placeholder="Enter project name.." required>
+                              <select id="dynamic-option" name="project" class="form-control projselect" required>
+                                @foreach($projects as $project)
+                                  <option value="{{ $project->id }}">{{ $project->name }}</option>
+                                @endforeach
+                              </select>
+                              {{-- <input type="text" class="form-control @error('project') is-invalid @enderror" name="project" value="{{ old('project') }}" size="40" placeholder="Enter project name.." required>
                               @error('project')
                                 <span class="invalid-feedback" role="alert">
                                   <strong>{{ $message }}</strong>
                                 </span>
-                                @enderror
+                                @enderror --}}
                             </div>
                             <div class="col" style="vertical-align: sub;">
                               <strong> /{{ $org->name }}</strong>
@@ -254,6 +259,13 @@
 @endsection
 
 @section('page-scripts')
+<script type="text/javascript">
+  $(".projselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    tags: true
+  });
+</script>
 <script type="text/javascript">
   $(".calfselect").select2({
     dropdownAutoWidth: true,

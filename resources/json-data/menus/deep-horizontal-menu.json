@@ -43,48 +43,48 @@
       "submenu": [
         {
           "dropend": false,
-          "url": "/deep/inflows/payment-requests",
+          "url": "/deep/outflows/payment-requests",
           "name": "Payment Requests",
           "slug": "deep.payment-requests.index",
           "icon": "layout-grid"
         },
         {
           "dropend": false,
-          "url": "/deep/inflows/cash-advances",
+          "url": "/deep/outflows/cash-advances",
           "name": "Cash Advances",
           "slug": "deep.cash-advances.index",
           "icon": "layout-grid"
         },
         {
           "dropend": false,
-          "url": "/deep/inflows/project-cash-advances",
+          "url": "/deep/outflows/project-cash-advances",
           "name": "Project Cash Advances",
           "slug": "deep.project-cash-advances.index",
           "icon": "layout-grid"
         },
         {
           "dropend": false,
-          "url": "/deep/inflows/cash-vouchers",
+          "url": "/deep/outflows/cash-vouchers",
           "name": "Cash Vouchers",
           "slug": "deep.cash-vouchers.index",
           "icon": "layout-grid"
         },
         {
           "dropend": false,
-          "url": "/deep/inflows/check-vouchers",
+          "url": "/deep/outflows/check-vouchers",
           "name": "Check Vouchers",
           "slug": "deep.check-vouchers.index",
           "icon": "layout-grid"
         },{
           "dropend": false,
-          "url": "/deep/inflows/petty-cash-vouchers",
+          "url": "/deep/outflows/petty-cash-vouchers",
           "name": "Petty Cash Vouchers",
           "slug": "deep.petty-cash-vouchers.index",
           "icon": "layout-grid"
         },
         {
           "dropend": false,
-          "url": "/deep/inflows/budget-allocations",
+          "url": "/deep/outflows/budget-allocations",
           "name": "Budget Allocations",
           "slug": "deep.budget-allocations.index",
           "icon": "layout-grid"

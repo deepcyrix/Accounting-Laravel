@@ -327,8 +327,6 @@
         }).then(function(result) {
         if (result.value) {
           $('#ca_status').val('submitted');
-          var selva = $('#approver-select').val();
-          $('#approver_inp').val(selva);
           $("#ca-form")[0].submit();
         } else if (result.dismiss === "cancel") {
         }

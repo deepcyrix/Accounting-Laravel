@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.deep')
 
 @section('title', 'Petty Cash Voucher Details')
 
@@ -48,7 +48,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            @include('portal.outflows._partials.pcv-steps', ['pcv' => $cv])
+            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $cv])
           </div>
         </div>
         <!-- /statuses -->
@@ -64,7 +64,7 @@
                   </div>
               </div>
               <div class="col-lg-4 col-md-4 col-12 text-center my-auto order-1 order-md-2">
-                <img id="client_logo" src="{{ route('portal.logo.retrieve', $client->uuid) }}" height="27px">
+                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}" height="27px">
                 <h1>Petty Cash Voucher</h1>
               </div>
               <div class="col-lg-4 col-md-4 col order-last my-auto">
@@ -109,7 +109,7 @@
                       <td>
                   <label class="form-label">Approved For Payment:</label>
                   @if($cv->approved_date)
-                    <strong>{{ $cv->approver->full_name }}</strong>
+                    <strong>{{ $cv->approved_by }}</strong>
                   @endif
                       </td>
                     </tr>
@@ -174,23 +174,40 @@
       </div>
       
       <div class="col-lg-3">
+
         @if($cv->status == 'submitted')
           @include('_particles.upload-file', [
-            'entity' => 'Cash Voucher',
-            'url' => route('deep.cash-vouchers.upload', vaultin($cv->code))
+            'entity' => 'Petty Cash Voucher',
+            'url' => route('deep.petty-cash-vouchers.upload', $cipher)
           ])
         @endif
 
         @if($cv->status == 'uploaded')
           @if($cv->creator_id == auser()->id)
-            @include('_particles.approve-entry', ['url' => route('deep.cash-vouchers.approve', vaultin($cv->code))])
+            @include('_particles.approve-entry', ['url' => route('deep.petty-cash-vouchers.approve', $cipher)])
           @endif
+        @endif
+
+        @if($cv->hasFormFile())
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <span class="text-center">
+                    <a href="{{ route('deep.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  </span>
+              </div>
+            </div>
+          </div>
+        @endif
+
+        @if($cv->status != 'draft')
+          @include('_particles.print-doc')
         @endif
 
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
-            @include('portal.outflows._partials.pcv-activity', ['pcv' => $cv])
+            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Petty Cash Voucher'])
           </div>
         </div>
       </div>
@@ -249,7 +266,7 @@
       iframe : true,
       append : null,
       prepend : null,
-      title: '{{ 'Petty Cash Voucher'.$client->code .' '.$client->name }}',
+      title: '{{ 'Petty Cash Voucher'.$org->code .' '.$org->name }}',
     });
   }
 </script>

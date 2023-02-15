@@ -13,17 +13,19 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a href="{{ route('deep.project-cash-advances.create') }}" class="btn btn-primary store-record">
-        <i class="ti ti-plus icon"></i>
-        New Project Cash Advance
+      @include('_particles.pca-multi-new')
+      <a href="{{ route('deep.project-cash-advances.archives') }}" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon"></i>
+        Archive
       </a>
-      @include('_partials.drop-actions')
+      @include('_partials.drop-actions', ['xlxs' => route('deep.reports.calf-xlsx')])
     </div>
   </div>     
 @endsection
 
 @section('content')
 <div class="container-fluid">
+  @widget('pca_widget')
   <div id="tag_container">
     @include('deep.outflows.project-cash-advances.table')
   </div>

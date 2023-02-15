@@ -22,7 +22,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            {{-- @include('deep.outflows._partials.ca-steps', ['ca' => $ca]) --}}
+            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $ca])
           </div>
         </div>
         <!-- /statuses -->
@@ -140,7 +140,7 @@
                         <tr>
                           {{-- <td>{{ $lq->id }}</td> --}}
                           <td>{{ $lq->budget_item ?? '-' }}</td>
-                          <td>{{ monefy($lq->budget_amt) }}</td>
+                          <td class="text-end">{{ monefy($lq->budget_amt) }}</td>
                           <td>{{ $lq->purpose ?? '-' }}</td>
                         </tr>
                         @endforeach
@@ -232,7 +232,7 @@
                   </div>
                   <div class="col-1"></div>
                 </div>
-                @if($ca->status == 'validated' || $ca->status == 'liquidated')
+                @if($ca->reimbursemnt || $ca->cashReturn)
                 <div class="row mt-3 pagebreak">
                   <div class="col-3">
                   </div>
@@ -283,12 +283,14 @@
                   <div class="col-1"></div>
                   <div class="col-10">
                   @foreach($ca->liquidations as $lq)
-                    @if(!is_null($lq->attachment))
+                    @if(!is_null($lq->attachments()->count() > 0))
                       <h3>CA{{ $ca->code }}.{{ $ca->liquidations()->count() > 0? 'LQ'.$ca->code:'' }}.SD{{ $lq->code }}</h3>
-                      <img src="{{ route('deep.liquidations.retrieve', $lq->uuid) }}">
                       @if(!$loop->last)
                       <hr class="mb-3 mt-1">
                       @endif
+                      @foreach($lq->attachments as $atmt)
+                      <img src="{{ route('deep.media-files.retrieveImg', $atmt->uuid) }}">
+                    @endforeach
                     @endif
                   @endforeach
                   </div>
@@ -336,9 +338,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Released By: </label>
-                            {{-- @if($ca->released_date) --}}
                             <strong>{{ $ca->released_by ?? '' }}</strong>
-                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -348,9 +348,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Validated By: </label>
-                            {{-- @if($ca->validated_date) --}}
                             <strong>{{ $ca->validated_by ?? '' }}</strong>
-                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -360,9 +358,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Liquidated By: </label>
-                            {{-- @if($ca->liquidated_date) --}}
                             <strong>{{ $ca->liquidated_by ?? '' }}</strong>
-                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -377,52 +373,105 @@
       </div>
       
       <div class="col-lg-3">
-        <!-- status CTA switcher -->
-        {{-- @switch($ca->status)
-          @case($ca->status)
-            @include('_particles.outflows.ca-'.$ca->status, ['ca' => $ca])
-            @break
-        @endswitch --}}
-
         @if($ca->status == 'draft')
+          @include('_particles.outflows-cta.ca-draft')
+        @endif
+
+        @if($ca->status == 'liquidated')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
-              <div class="col-12">
-                <div class="d-grid gap-2">
-                  <a href="{{ route('deep.cash-advances.edit', vaultin($ca->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Cash Advance</span></a>
-                </div>
+              <label class="form-label">For CALF Closing Requirements</label>
+              @include('_particles.span-check', ['log' => 'Payment Request exists'])
+              @if($ca->reimbursement || $ca->cashReturn)
+                @include('_particles.span-check', ['log' => 'Cash Return/Reimbursement exists'])
+              @else
+                @include('_particles.span-x', ['log' => 'Cash Return/Reimbursement does not exist'])
+              @endif
+            </div>
+          </div>
+        @endif
+
+        @if($ca->status == 'liquidated' && $ca->paymentRequest && $ca->paymentRequest->status == 'approved' && $ca->liquidations->whereNotNull('actual_amt')->count() > 0)
+          @if($ca->reimbursement || $ca->cashReturn)
+            @include('_particles.approve-entry', [
+              'url' => route('deep.cash-advances.approve', $cipher)
+            ])
+          @endif
+        @else
+          @if($ca->status == 'uploaded')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <label class="form-label">For Liquidation Requirements</label>
+                @if($ca->paymentRequest)
+                  @include('_particles.span-check', ['log' => 'Payment Request exists'])
+                  @if($ca->paymentRequest->status != 'approved')
+                    @include('_particles.span-x', ['log' => 'Payment Request is not yet closed'])
+                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $ca])
+                  @else
+                    @include('_particles.span-check', ['log' => 'Payment Request is closed'])
+                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $ca])
+                  @endif
+                @else
+                  @include('_particles.span-x', ['log' => 'Payment Request does not exist'])
+                @endif
               </div>
             </div>
-          </div>
-          @if($ca->creator_id == auser()->id)
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <form action="{{ route('deep.cash-advances.submit', vaultin($ca->code)) }}" method="POST">
-                @csrf
-                <div class="d-grid gap-2">
-                  <button type="submit" class="btn btn-success mb-1"><i class="ti ti-printer icon"></i> <span>Save For Printing</span></button>
-                </div>
-              </form>
-            </div>
-          </div>
+          @endif
+        @endif
+
+        @if($ca->payment_request_id)
+          @include('_particles.related-prf', ['pr' => $ca->paymentRequest])
+        @else
+          @if($ca->status == 'uploaded')
+            @include('_particles.create-prf')
           @endif
         @endif
 
         @if($ca->status == 'submitted')
-          @include('_particles.create-prf', [
-            'ca' => $ca
+          @include('_particles.upload-file', [
+            'url' => route('deep.cash-advances.upload', $cipher),
+            'entity' => 'Cash Advance'
           ])
-          @include('_particles.outflows.ca-submitted-cta')
+        @endif
+
+        @if($ca->status == 'liquidated')
+          {{-- @if($ca->reimbursement || $ca->cashReturn)
+            @include('_particles.approve-entry', [
+              'url' => route('deep.cash-advances.approve', vaultin($ca->code))
+            ])
+          @else
+          @endif --}}
+          @include('_partials.cash-end', ['ca' => $ca])
         @endif
 
         {{-- @include('_particles.attach-tags') --}}
 
         @if($ca->status == 'uploaded')
-          @include('_particles.outflows.ca-uploaded-cta')
+          @if($ca->creator_id == auser()->id)
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="d-grid gap-2">
+                  @if($ca->paymentRequest && $ca->paymentRequest->status == 'approved')
+                  <a href="{{ route('deep.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  </a>
+                  @else
+                  @endif
+                </div>
+              </div>
+            </div>
+          @endif
         @endif
 
-        @if($ca->payment_request_id)
-          @include('_particles.related-prf', ['pr' => $ca->paymentRequest])
+        @if($ca->hasFormFile())
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <span class="text-center">
+                    <a href="{{ route('deep.media-files.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  </span>
+              </div>
+            </div>
+          </div>
         @endif
 
         @if($ca->status != 'draft')

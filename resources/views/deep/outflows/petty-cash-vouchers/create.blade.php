@@ -11,7 +11,37 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
-@include('_partials.voucher-style')
+<style>
+  /* Chrome, Safari, Edge, Opera */
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Firefox */
+  input[type=number] {
+    -moz-appearance: textfield;
+  }
+  table td {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  table td textarea {
+    height: 100%;
+    width: 100%;
+    border: none;
+  }
+  table td input {
+    height: 100%;
+    width: 100%;
+    border: none;
+  }
+  .table-hover>tbody>tr:hover>*{
+    --tblr-table-accent-bg: none;
+  }
+  
+</style>
 @endsection
 
 @section('content')
@@ -139,6 +169,9 @@
         </div>
       </div>
       <div class="col-lg-3">
+        @if($pr)
+          @include('_particles.related-prf', ['pr' => $pr])
+        @endif
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">

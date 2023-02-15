@@ -24,7 +24,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0 no-print">
           <div class="col-12 text-center">
-            {{-- @include('deep.outflows._partials.pr-steps', ['pr' => $pr]) --}}
+            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $pr])
           </div>
         </div>
         <!-- /statuses -->
@@ -285,7 +285,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Project/Client Name:</td>
                         <td class="col-8 p-1">
-                          {{ $pr->project }} /{{ $org->name }}
+                          {{ $pr->project->name }} /{{ $org->name }}
                         </td>
                       </tr>
                     </tbody>
@@ -310,7 +310,7 @@
               @foreach($pr->paymentRequestItems as $pri)
                 @if(!is_null($pri->attachment))
                   <h3>PRF No. {{ $pr->code }}.SD{{ $pri->code }}</h3>
-                  <img src="{{ getPrimeFile($pri->attachment) }}">
+                  <img src="{{ route('deep.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
                   @if(!$loop->last)
                   <hr class="mb-3 mt-1">
                   @endif
@@ -321,7 +321,7 @@
             </div>
             @endif
 
-            @if($pr->mop == 'wt' && $pr->uuid)
+            @if($pr->mop == 'wt' && $pr->hasWtFile())
             <div class="row mt-3">
               <div class="col-3">
               </div>
@@ -334,7 +334,7 @@
             <div class="row mb-3">
               <div class="col-1"></div>
               <div class="col-10">
-                <img src="{{ getPrimeFile($pr->wt_attachment) }}">
+                <img src="{{ route('deep.media-files.retrieve', $pr->wt_uuid) }}">
               </div>
               <div class="col-1"></div>
             </div>
@@ -369,7 +369,7 @@
                       <tr>
                         <td class="col-3 trline ps-2">Validated by:</td>
                         <td class="col-3 p-1">
-                          {{ $pr->cashAdvance->validator->full_name }}
+                          {{ $pr->cashAdvance->validated_by }}
                         </td>
                         <td class="col-3 trline m-0 pb-0 pt-1">
                           Variance (Short)/Over:<br>
@@ -382,7 +382,7 @@
                           <td class="col-3 p-1">
                             {{ monefy(abs($pr->cashAdvance->variance_value)) }}
                           </td>
-                          <td class="col-3 trline m-0 pb-0 pt-1">Reimbursed by:<br>{{ $pr->cashAdvance->validator->full_name }}</td>
+                          <td class="col-3 trline m-0 pb-0 pt-1">Reimbursed by:<br>{{ $pr->cashAdvance->validated_by }}</td>
                         </tr>
                         @else
                         <tr>
@@ -415,7 +415,7 @@
                         </tr>
                       </table>
                     </td>
-                    <td class="block p-2">
+                    {{-- <td class="block p-2">
                       <table>
                         <tr>
                           <td>
@@ -426,18 +426,14 @@
                           </td>
                         </tr>
                       </table>
-                    </td>
+                    </td> --}}
                     <td class="block p-2">
                       <table>
                         <tr>
                           <td>
                             @if($pr->approved_date)
                             <label class="form-label">Approved By: </label>
-                            <strong>{{ $pr->approver->full_name }}</strong>
-                            @endif
-                            @if($pr->rejected_date)
-                            <label class="form-label">Rejected By: </label>
-                            <strong>{{ $pr->approver->full_name }}</strong>
+                            <strong>{{ $pr->approved_by }}</strong>
                             @endif
                           </td>
                         </tr>
@@ -468,6 +464,180 @@
           @include('deep.outflows._particles.related-pca', ['pca' => $pr->projectCashAdvance])
         @endif --}}
 
+        @if($pr->status == 'uploaded')
+          @if($pr->tax_code_id)
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <label class="form-label">For EWT Release Requirements</label>
+              </div>
+            </div>
+          @else
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <label class="form-label">For PRF Closing Requirements</label>
+                  @switch($pr->mop)
+                    @case('cav')
+                      @if($pr->cashVoucher)
+                        @include('_particles.span-check', ['log' => 'Related Cash Voucher exists'])
+                        @if($pr->cashVoucher->status == 'approved')
+                          @include('_particles.span-check', ['log' => 'Related Cash Voucher is closed'])
+                        @else
+                          @include('_particles.span-x', ['log' => 'Related Cash Voucher is not closed'])
+                        @endif
+                      @else
+                        @include('_particles.span-x', ['log' => 'Related Cash Voucher does not exist'])
+                      @endif
+                      @break
+                    @case('chv')
+                      @if($pr->checkVoucher)
+                        @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
+                        @if($pr->checkVoucher->status != 'approved')
+                          @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
+                        @else
+                          @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
+                        @endif
+                      @else
+                        @include('_particles.span-x', ['log' => 'Related Check Voucher does not exist'])
+                      @endif
+                      @break
+                    @case('pcv')
+                      @if($pr->pettyCashVoucher)
+                        @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher exists'])
+                        @if($pr->pettyCashVoucher->status == 'closed')
+                          @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
+                        @else
+                          @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
+                        @endif
+                      @else
+                        @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher does not exist'])
+                      @endif
+                      @break
+                    @case('wt')
+                      @if($pr->hasWtFile())
+                        @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
+                      @else
+                        @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])
+                      @endif
+                      @break
+                  @endswitch
+              </div>
+            </div>
+          @endif
+        @endif
+
+        @if($pr->status == 'uploaded' && $pr->hasVoucherFile())
+          @include('_particles.approve-entry', ['url' => route('deep.payment-requests.approve', $cipher)])
+        @endif
+
+        @switch($pr->mop)
+          @case('cav')
+            @if($pr->cashVoucher)
+              @include('_particles.related-voucher', [
+                'entity' => 'Cash Voucher',
+                'url' => route('deep.cash-vouchers.show', vaultin($pr->cashVoucher->code)),
+                'voucher' => $pr->cashVoucher
+              ])
+            @else
+              @if($pr->status == 'uploaded')
+                @include('_particles.create-voucher', [
+                  'entity' => 'Cash Voucher',
+                  'url' => route('deep.cash-vouchers.create'),
+                  'cipher' => $cipher
+                ])
+              @endif
+            @endif
+            @break
+          @case('chv')
+            @if($pr->checkVoucher)
+              @include('_particles.related-voucher', [
+                'entity' => 'Check Voucher',
+                'url' => route('deep.check-vouchers.show', vaultin($pr->checkVoucher->code)),
+                'voucher' => $pr->checkVoucher
+              ])
+            @else
+              @if($pr->status == 'uploaded')
+                @include('_particles.create-voucher', [
+                  'entity' => 'Check Voucher',
+                  'url' => route('deep.check-vouchers.create'),
+                  'cipher' => $cipher
+                ])
+              @endif
+            @endif
+            @break
+          @case('pcv')
+            @if($pr->pettyCashVoucher)
+              @include('_particles.related-voucher', [
+                'entity' => 'Petty Cash Voucher',
+                'url' => route('deep.petty-cash-vouchers.show', vaultin($pr->pettyCashVoucher->code)),
+                'voucher' => $pr->pettyCashVoucher
+              ])
+            @else
+              @if($pr->status == 'uploaded')
+                @include('_particles.create-voucher', [
+                  'entity' => 'Petty Cash Voucher',
+                  'url' => route('deep.petty-cash-vouchers.create'),
+                  'cipher' => $cipher
+                ])
+              @endif
+            @endif
+            @break
+          @case('wt')
+            {{-- @if($pr->hasWtFile())
+              @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
+            @else
+              @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])
+            @endif --}}
+            @break
+        @endswitch
+
+        @if($pr->status == 'released' && $pr->tax_code_id)
+          <div class="card border-0 mb-3">
+            asdasd
+          </div>
+        @endif
+
+        @if($pr->mop == 'wt' && !$pr->hasWtFile())
+          @include('_particles.upload-file', [
+            'url' => route('deep.payment-requests.uploadwt', vaultin($pr->code)),
+            'entity' => 'Bank/Wire Transfer Document'
+          ])
+        @endif
+
+        @if($pr->status == 'submitted')
+          @include('_particles.upload-file', [
+            'url' => route('deep.payment-requests.upload', vaultin($pr->code)),
+            'entity' => 'Payment Request'
+          ])
+        @endif
+
+        @if($pr->status == 'uploaded')
+          @if($pr->creator_id == auser()->id)
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="d-grid gap-2">
+                  @if($pr->paymentRequest && $ca->paymentRequest->status == 'approved')
+                  <a href="{{ route('deep.cash-advances.liquidize', vaultin($pr->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pr->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  </a>
+                  @else
+                  @endif
+                </div>
+              </div>
+            </div>
+          @endif
+        @endif
+
+        @if($pr->hasFormFile())
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <span class="text-center">
+                    <a href="{{ route('deep.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  </span>
+              </div>
+            </div>
+          </div>
+        @endif
+
         @if($pr->status != 'draft')
           @include('_particles.print-doc')
         @endif
@@ -475,7 +645,7 @@
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
-            {{-- @include('deep.outflows._partials.pr-activity', ['pr' => $pr]) --}}
+            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
           </div>
         </div>
       </div>

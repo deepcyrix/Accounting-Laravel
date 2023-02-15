@@ -48,12 +48,11 @@
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Project Name:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('project') is-invalid @enderror" name="project" value="{{ old('project') }}" size="40" placeholder="Enter project name.." required>
-                          @error('project')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          <select id="dynamic-option" name="project" class="form-control">
+                            @foreach($projects as $project)
+                              <option value="{{ $project->id }}">{{ $project->name }}</option>
+                            @endforeach
+                          </select>
                         </td>
                       </tr>
                       <tr>
@@ -159,7 +158,6 @@
                       </tr>
                       <input type="hidden" name="liquidation_flag" value="1" id="liquidation_flag">
                       <input type="hidden" name="status" value="draft" id="ca_status">
-                      <input type="hidden" name="approver_id" id="approver_inp">
                     </tbody>
                   </table>
                 </div>
@@ -217,26 +215,13 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.validation-js')
 <script>
-  // Example starter JavaScript for disabling form submissions if there are invalid fields
- (function () {
-   'use strict'
-   // Fetch all the forms we want to apply custom Bootstrap validation styles to
-   var forms = document.querySelectorAll('.needs-validation');
-   // Loop over them and prevent submission
-   Array.prototype.slice.call(forms)
-     .forEach(function (form) {
-       form.addEventListener('submit', function (event) {
-         if (!form.checkValidity()) {
-           event.preventDefault();
-           event.stopPropagation();
-         }
- 
-         form.classList.add('was-validated')
-       }, false);
-     });
- })()
- </script>
+  $("#dynamic-option").select2({
+    placeholder: "Select Projects..",
+    tags: true
+  });
+</script>
 <script type="text/javascript">
   if ($(".lqitem-repeater").length) {
     $(".lqitem-repeater").repeater({
@@ -352,8 +337,6 @@
         }).then(function(result) {
         if (result.value) {
           $('#ca_status').val('submitted');
-          var selva = $('#approver-select').val();
-          $('#approver_inp').val(selva);
           $("#ca-form")[0].submit();
         } else if (result.dismiss === "cancel") {
         }
