@@ -22,17 +22,17 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('deep.ack-receipts.show', vaultin($item->code)) }}">{{ $item->code }}</a>
+            <a href="{{ route('deep.acknowledgement-receipts.show', vaultin($item->code)) }}">{{ $item->code }}</a>
           </td>
-          <td>
-            {{ $item->received_from }}
+          <td style="max-width: 300px;">
+            {{ substr($item->received_from, 0, 20).'...' }}
           </td>
           <td>
             <!--Bank Column here -->
             {{ isset($item->bank) ? $item->bank->name : '' }}
           </td>
           <td style="max-width: 300px;">
-            {{ $item->receiver }}
+            {{ substr($item->receiver, 0, 20).'...' }}
           </td>
           <td class="text-end">
             {{ monefy($item->amount) }}
@@ -40,18 +40,20 @@
           <td class="text-end">
             {{ $item->reference }}
           </td>
-          <td>
-            {{ $item->purpose }}
+          <td style="max-width: 300px;">
+            {{ substr($item->purpose, 0, 20).'...' }}
           </td>
           <td>
             {{ date('Y-m-d', strtotime($item->received_date)) }}
           </td>
           <td class="text-center">{{ $item->created_at->diffForHumans() }}</td>
           <td class="text-center">
+            @if(!$item->deleted_at)
+            <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $item->id }}" href="{{route('deep.ack-receipts.edit',vaultin($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" data-id="{{ $item->id }}" href="{{route('deep.acknowledgement-receipts.edit',vaultin($item->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.ack-receipts.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.acknowledgement-receipts.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -59,11 +61,30 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('deep.ack-receipts.show', vaultin($item->code)) }}">
+                <a class="dropdown-item" href=" {{ route('deep.acknowledgement-receipts.show', vaultin($item->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
             </ul>
+            <!-- End of Index Actions -->
+            @else
+              <!--Start of Archive Actions -->
+              <span class="text-nowrap">
+                <a class="me-1 delete-record" href="javascript:void(0);"
+                  data-url="{{ route('deep.acknowledgement-receipts.forceDelete', $item->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-delete"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                  <i class="ti ti-trash icon"></i>
+                </a>
+                <a class="me-1 restore-record" href="javascript:void(0);"
+                  data-url="{{ route('deep.acknowledgement-receipts.restore', $item->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-restore"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                  <i class="ti ti-repeat icon"></i>
+                </a>
+              </span>
+              <!--End of Archive Actions -->
+            @endif
           </td>
         </tr>
         @empty

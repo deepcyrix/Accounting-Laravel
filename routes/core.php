@@ -6,6 +6,7 @@ use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\CurrencyController;
 use App\Http\Controllers\Core\CustomerController;
 use App\Http\Controllers\Core\InvoicePeriodController;
+use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ModuleController;
 use App\Http\Controllers\Core\PermissionController;
 use App\Http\Controllers\Core\PerspectiveController;
@@ -90,4 +91,10 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
 
     Route::resource('/vendors', VendorController::class);
     Route::post('/vendors/batch-delete', [VendorController::class, 'batchDelete'])->name('vendors.batchDelete');
+
+    //Multiple Upload
+    Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
+    Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
+    Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
+    Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
 });

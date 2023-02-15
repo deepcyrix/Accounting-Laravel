@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Portal;
+namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
 use App\Models\MediaFile;
@@ -13,10 +13,6 @@ class MediaController extends Controller
     public function index($folder, $model, $cipher)
     {
         $decipher = vaultout($cipher);
-        $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
-            ['name' => $model . ' Entry'],
-        ];
         $modelClass = 'App\\Models\\' . $folder . '\\' . ucfirst($model);
 
         if (!class_exists($modelClass)) {
@@ -27,7 +23,15 @@ class MediaController extends Controller
         //$modelClass = "App\\Models\\" .$model;
         $modelClass = $modelClass::where('code', $decipher)->first();
 
-        return view('portal.upload', compact('breadcrumbs', 'modelClass', 'folder'));
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Documents'],
+            ['name' => $folder],
+            ['name' => $modelClass->organization->name],
+            ['name' => $model . ' Entry for '. $model .' #'. $modelClass->code],
+        ];
+
+        return view('core.uploader', compact('breadcrumbs', 'modelClass', 'folder'));
     }
 
     public function multipleStore(Request $request, $folder, $model, $cipher)

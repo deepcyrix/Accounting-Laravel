@@ -4,14 +4,14 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code','INVID')</th>
-          <th class="dtheader">@sortablelink('status')</th>
-          <th class="dtheader">@sortablelink('customer_id','Customer')</th>
-          <th class="dtheader">@sortablelink('total','Amount')</th>
-          <th class="dtheader">Invoice Date</th>
-          <th class="dtheader">@sortablelink('due_date','Due Date')</th>
-          <th class="dtheader">@sortablelink('type')</th>
-          <th class="dtheader text-center">Created At</th>
+          <th class="dtheader">@sortablelink('code','INVID')<x-sorter/></th>
+          <th class="dtheader text-start">@sortablelink('status')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
+          <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')<x-sorter/></th>
+          <th class="dtheader text-center">Invoice Date</th>
+          <th class="dtheader text-center">@sortablelink('due_date','Due Date')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('type')<x-sorter/></th>
+          <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
@@ -23,7 +23,7 @@
           <td class="text-primary">
             <a href="{{ $item->type == 'ExVAT' ? route('deep.invoices.showEx',vaultin($item->code)) : route('deep.invoices.showInc',vaultin($item->code))}}">{{ $item->code }}</a>
           </td>
-          <td>
+          <td class="text-start">
             @switch($item->status)
               @case('submitted')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Submitted</span>
@@ -44,13 +44,13 @@
           <td>
             {{ ucwords($item->customer->name) }}
           </td>
-          <td style="max-width: 300px;">
-            {{ monefy($item->total) }}
+          <td style="max-width: 300px;" class="text-end">
+            {{ accting_format($item->total) }}
           </td>
-          <td class="text-end">
+          <td class="text-center">
             {{ date('Y-m-d', strtotime($item->inv_date)) }}
           </td>
-          <td class="text-end">
+          <td class="text-center">
             {{ date('Y-m-d', strtotime($item->due_date)) }}
           </td>
           <td>
@@ -67,6 +67,8 @@
           </td>
           <td class="text-center">{{ $item->created_at->diffForHumans() }}</td>
           <td class="text-center">
+            @if(!$item->deleted_at)
+            <!-- Start of Index Actions -->
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $item->id }}" 
                 href="
@@ -87,6 +89,25 @@
                 </a>
               </li>
             </ul>
+            <!-- End of Index Actions -->
+            @else
+              <!--Start of Archive Actions -->
+              <span class="text-nowrap">
+                <a class="me-1 delete-record" href="javascript:void(0);"
+                  data-url="{{ route('deep.invoices.forceDelete', $item->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-delete"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                  <i class="ti ti-trash icon"></i>
+                </a>
+                <a class="me-1 restore-record" href="javascript:void(0);"
+                  data-url="{{ route('deep.invoices.restore', $item->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-restore"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                  <i class="ti ti-repeat icon"></i>
+                </a>
+              </span>
+              <!--End of Archive Actions -->
+            @endif
           </td>
         </tr>
         @empty

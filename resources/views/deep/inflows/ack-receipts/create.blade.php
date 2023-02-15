@@ -26,7 +26,7 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form class="needs-validation source-item py-sm-1" novalidate id="ar-form" action="{{ route('deep.ack-receipts.store') }}" method="POST" enctype="multipart/form-data">
+        <form class="needs-validation source-item py-sm-1" novalidate id="ar-form" action="{{ route('deep.acknowledgement-receipts.store') }}" method="POST" enctype="multipart/form-data">
           @csrf
         <div class="card" id="form-printable">
           <div class="card-body px-4">

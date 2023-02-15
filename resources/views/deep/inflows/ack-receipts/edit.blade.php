@@ -26,7 +26,7 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form class="needs-validation source-item py-sm-1" novalidate id="ar-form" action="{{ route('deep.ack-receipts.update', vaultin($receipt->code)) }}" method="POST" enctype="multipart/form-data">
+        <form class="needs-validation source-item py-sm-1" novalidate id="ar-form" action="{{ route('deep.acknowledgement-receipts.update', vaultin($receipt->code)) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
         <div class="card" id="form-printable">

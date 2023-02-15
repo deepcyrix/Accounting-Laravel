@@ -13,7 +13,7 @@ use App\Http\Controllers\Deep\Outflows\ProjectCashAdvanceController;
 use App\Http\Controllers\Deep\Outflows\ReimbursementController;
 use Illuminate\Support\Facades\Route;
 
-Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:clientend',
+Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:deepend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'deep.'], function () {
     Route::controller(BudgetAllocationController::class)->prefix('budget-allocations')->name('budget-allocations.')->group(function () {
         Route::post('{cipher}/submit', 'submit')->name('submit');

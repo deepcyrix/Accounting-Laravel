@@ -27,15 +27,14 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                {{-- <img id="org_logo" src="{{ getPrimeFile($org->logo) }}"> --}}
+                <img id="org_logo" src="{{ getPrimeFile($org->logo) }}">
               </div>
             </div>
             <div class="row mb-3">
               <div class="col">
               </div>
               <div class="col-6 text-center">
-                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
-                <h1 style="font-weight:800">SALES ORDER FORM</h1>
+                <h1 style="font-weight:800">JOB ORDER FORM</h1>
               </div>
               <div class="col">
               </div>

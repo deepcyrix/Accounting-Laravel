@@ -1,27 +1,101 @@
 @extends('_layouts.deep')
 
-@section('title', 'Sales Order Details')
+@section('title', 'Job Order Details')
 
 @section('vendor-styles')
 @endsection
 
 @section('page-styles')
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/sales-order.css')}}">
-@include('_partials.solarform-style')
+<style type="text/css">
+  /* Chrome, Safari, Edge, Opera */
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Firefox */
+  input[type=number] {
+    -moz-appearance: textfield;
+  }
+  /*input{}*/
+  input {
+    height:40px;
+    /*padding: 0;*/
+    margin-bottom: 2px;
+    /*outline: 0;*/
+    border-width: 1px;
+    border-color: gray;
+  }
+  input:focus {
+    border-color: #1ea1f1;
+    border-width: 1px;
+  }
+  /*input {height:30px;border:0;outline:0;}
+  input:focus {outline:none!important;}*/
+  textarea {
+    width: 314px;
+    height: 100px;
+  }
+  .trlabel {
+    text-align: left;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .trstrong {
+    text-align: left;
+    font-weight: 500;
+    font-size: 15px;
+  }
+  .trline {
+    text-align: left;
+    font-weight: 500;
+    font-size: 16px;
+  }
+  .trnorm {
+    line-height: -10px;
+    font-weight: 400;
+  }
+  .trhead {
+    text-align: center;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  .cb-custom{
+    width: 18px !important;
+    height: 18px !important;
+    background-size: 18px !important;
+    border-width: 4px !important;
+    border-radius: 0px !important;
+  }
+  .no-bb{
+    border-bottom-width:0px !important;;
+  }
+  thead{
+    background-color:rgba(32, 107, 196, 0.05) !important;
+  }
+  .card-body + .card-body{
+    border: none;
+  }
+  
+
+</style>
 @endsection
 
 @section('content')
   <div class="container-xl">
     <div class="row">
-      <div class="col-lg-9 mb-3">
+      <div class="col-lg-9">
         <div class="card card-lg" id="form-printable">
-          <div id="hide-for-print" class="show-print card-body " >
+          <div class="show-print card-body">
             <div class="row">
-              <div class="col-md-10 col-print-12 mb-2">
+              <div class="col-md-10 col-print-12">
                 <div class="row">
                   <div class="col-md-12 col-lg-5 col-print-4 my-2">
-                    <img class="print-logo" id="client_logo" src="{{ route('deep.logo.retrieve', $org->uuid) }}">
+                    <img class="print-logo" id="client_logo" src="{{ getPrimeFile($org->logo) }}">
                   </div>
                   <div class="col col-print-4 my-2">
                       <div>TIN 010-088-875</div>
@@ -47,7 +121,7 @@
                   <p class="mb-1">{{ $so->customer->name }}</p>
                 </div>
                 <div class="invoice-info px-4" style="float:right">
-                  <span class="fw-bold" style="font-size: 2rem">SALES ORDER FORM</span>
+                  <span class="fw-bold" style="font-size: 2rem">JOB ORDER FORM</span>
                   
                   <div class="mb-2">
                     <span class="me-1">Date:</span>
@@ -100,7 +174,7 @@
                 <div class="col-3">
                 </div>
                 <div class="col-6 text-center">
-                  <h2 style="fw-bold">SALES ORDER ITEMS</h2>
+                  <h2 style="fw-bold">JOB ORDER ITEMS</h2>
                 </div>
                 <div class="col-3">
                 </div>
@@ -170,14 +244,14 @@
           <div class="card-body row m-1">
             <div class="col-12">
               <div class="d-grid gap-2">
-                <a href="{{ route('deep.sales-orders.edit', vaultin($so->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Sales Order</span></a>
+                <a href="{{ route('deep.sales-orders.edit', vaultin($so->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Job Order</span></a>
               </div>
             </div>
           </div>
         </div> --}}
         @if($so->inflowStatus->name == 'sent')
           <x-cardBorder.sent url="{{ route('deep.sales-orders.upload', vaultin($so->code)) }}"
-            message="Sales Order">
+            message="Job Order">
           </x-cardBorder.sent>
         @endif
         @if($so->inflowStatus->name == 'done')
@@ -185,6 +259,15 @@
             message="Attach File">
           </x-cardBorder.done>
         @endif
+        <div class="card border-0 mb-3">
+          <div class="card-body row">
+            <div class="col">
+              <div class="form-label">Multiple Upload</div>
+              <a href="{{ route('deep.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
+                class="btn btn-primary">Upload</a>
+            </div>
+          </div>
+        </div>
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">

@@ -9,20 +9,115 @@
       "role": ""
     },
     {
-      "type": "",
-      "url": "/deep/access-apps",
-      "name": "Access",
-      "slug": "deep.access-apps",
-      "icon": "layout-grid",
-      "role": ""
+      "type": "dropdown",
+      "name": "Inflows",
+      "icon": "transfer-in",
+      "submenu": [
+        {
+          "dropend": false,
+          "url": "/deep/inflows/sales-orders",
+          "name": "Job Orders",
+          "slug": "deep.sales-orders.index",
+          "icon": "feather"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/invoices",
+          "name": "Invoices",
+          "slug": "deep.invoices.index",
+          "icon": "file-invoice"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/acknowledgement-receipts",
+          "name": "Acknowledgement Receipts",
+          "slug": "deep.acknowledgement-receipts.index",
+          "icon": "file-check"
+        }
+      ]
     },
     {
-      "type": "",
-      "url": "/deep/settings/perspectives",
-      "name": "DIP Settings",
-      "slug": "deep.perspectives.index",
-      "icon": "settings",
-      "role": ""
+      "type": "dropdown",
+      "name": "Outflows",
+      "icon": "transfer-out",
+      "submenu": [
+        {
+          "dropend": false,
+          "url": "/deep/inflows/payment-requests",
+          "name": "Payment Requests",
+          "slug": "deep.payment-requests.index",
+          "icon": "layout-grid"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/cash-advances",
+          "name": "Cash Advances",
+          "slug": "deep.cash-advances.index",
+          "icon": "layout-grid"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/project-cash-advances",
+          "name": "Project Cash Advances",
+          "slug": "deep.project-cash-advances.index",
+          "icon": "layout-grid"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/cash-vouchers",
+          "name": "Cash Vouchers",
+          "slug": "deep.cash-vouchers.index",
+          "icon": "layout-grid"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/check-vouchers",
+          "name": "Check Vouchers",
+          "slug": "deep.check-vouchers.index",
+          "icon": "layout-grid"
+        },{
+          "dropend": false,
+          "url": "/deep/inflows/petty-cash-vouchers",
+          "name": "Petty Cash Vouchers",
+          "slug": "deep.petty-cash-vouchers.index",
+          "icon": "layout-grid"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/budget-allocations",
+          "name": "Budget Allocations",
+          "slug": "deep.budget-allocations.index",
+          "icon": "layout-grid"
+        }
+      ]
+    },
+    {
+      "type": "dropdown",
+      "name": "Banking",
+      "icon": "building-bank",
+      "submenu": [
+        {
+          "dropend": false,
+          "url": "/deep/inflows/sales-orders",
+          "name": "Job Orders",
+          "slug": "deep.sales-orders.index",
+          "icon": "layout-grid"
+        }
+      ]
+    },
+    {
+      "type": "dropdown",
+      "name": "Reports",
+      "icon": "report",
+      "submenu": [
+        {
+          "dropend": false,
+          "url": "/deep/inflows/sales-orders",
+          "name": "Job Orders",
+          "slug": "deep.sales-orders.index",
+          "icon": "layout-grid"
+        }
+      ]
     }
   ]
 }

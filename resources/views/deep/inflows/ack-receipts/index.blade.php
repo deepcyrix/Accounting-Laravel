@@ -16,52 +16,24 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a href="{{ route('deep.ack-receipts.create') }}" class="btn btn-primary store-record">
+      <a href="{{ route('deep.acknowledgement-receipts.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New Receipt
       </a>
-      @include('_partials.drop-actions')
+      <a href="{{ route('deep.invoices.archives') }}" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon"></i>
+        Archive
+      </a>
+      @include('_partials.drop-actions', [
+        'xlxs' => route('deep.reports.receipts-xlsx')
+      ])
+      @include('_partials.filter-anchor')
     </div>
   </div>     
 @endsection
 
 @section('content')
 <div class="container-fluid">
-  <!--Start of Filter Forms -->
-  <div class="col-12 mb-3" id="filter-zone">
-    <div class="card">
-      <form action="{{ route('deep.ack-receipts.index') }}" method="GET">
-      @csrf
-        <div class="card-body px-3">
-          <div class="row">
-            <div class="col-4">
-              <div class="form-floating mb-3">
-                <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off" required>
-                <label for="floating-input">Date</label>
-              </div>
-            </div>
-          </div>
-          <div class="row align-items-center">
-            <div class="col">
-              <h3><i class="ti ti-filter"></i> Acknowledgement Receipt Filter</h3>
-            </div>
-            <div class="col-auto">
-              <button type="reset" class="btn btn-secondary">
-                Reset
-              </button>
-              <button type="submit" class="btn btn-primary">
-                Generate
-              </button>
-            </div>
-          </div>
-        </div>
-      </form>
-    </div>
-  </div>
-  <!--End of Filter Forms -->
-  <div class="col-12 mb-3">
-    <a class="btn btn-primary" href="{{ route('deep.reports.receipts-xlsx') }}">Export</a>
-  </div>
   <div id="tag_container">
     @include('deep.inflows.ack-receipts.table')
   </div>
@@ -71,7 +43,7 @@
 @section('modals')
 <div class="modal modal-blur fade" id="batch-delete" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{ route('deep.ack-receipts.batchDelete') }}" method="POST" enctype="multipart/form-data">
+    <form id="batch-approve-form" action="{{ route('deep.acknowledgement-receipts.batchDelete') }}" method="POST" enctype="multipart/form-data">
     @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -103,6 +75,7 @@
 @endsection
 
 @section('offcanvas')
+@include('_partials.filter-offcanvas')
 <div class="offcanvas offcanvas-end" tabindex="-1" id="add-org" aria-labelledby="offcanvasEndLabel">
   <div class="offcanvas-header">
       <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-building-skyscraper me-1"></i><span id="form-title">Add Organization</span></h2>

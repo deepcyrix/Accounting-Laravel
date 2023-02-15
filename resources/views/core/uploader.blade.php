@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', class_basename($modelClass))
+@section('title', 'Media Uploader for '. class_basename($modelClass))
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
@@ -37,7 +37,7 @@
 
 <script>
   var myDropzone = new Dropzone("div#myDropzone", { 
-    url:'{{ route("portal.media-files.multipleStore", ["folder"=> $folder,"model"=> class_basename($modelClass),"id" => vaultin($modelClass->code)]) }}', // This will be the url where the action attribute
+    url:'{{ route("core.media-files.multipleStore", ["folder"=> $folder,"model"=> class_basename($modelClass),"id" => vaultin($modelClass->code)]) }}', // This will be the url where the action attribute
     autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data 
     addRemoveLinks: true, // This include the remove button
     parallelUploads: 10,

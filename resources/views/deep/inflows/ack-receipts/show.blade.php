@@ -6,6 +6,7 @@
 @endsection
 
 @section('page-styles')
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 @endsection
 
 @section('content')
@@ -61,12 +62,12 @@
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
-              <a href="{{ route('deep.ack-receipts.edit', vaultin($receipt->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Receipt</span></a>
+              <a href="{{ route('deep.acknowledgement-receipts.edit', vaultin($receipt->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Receipt</span></a>
             </div>
           </div>
         </div>
       </div>
-      <x-cardBorder.sent url="{{ route('deep.ack-receipts.upload', vaultin($receipt->code)) }}"
+      <x-cardBorder.sent url="{{ route('deep.acknowledgement-receipts.upload', vaultin($receipt->code)) }}"
         message="Acknowledge Receipt">
       </x-cardBorder.sent>
       <div class="card border-0 mb-3">
@@ -85,6 +86,7 @@
           </div>
         </div>
       </div>
+
       <!--Start of Activity Log -->
       <h3>Document Activity</h3>
       <div class="card">
@@ -93,6 +95,7 @@
         </div>
       </div>
       <!--End of Activity Log -->
+
     </div>
   </div>
 </div>

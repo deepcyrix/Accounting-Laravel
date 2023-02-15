@@ -6,6 +6,7 @@
 @endsection
 
 @section('page-styles')
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/prime-invoice.css')}}">
 @endsection
 
@@ -23,7 +24,7 @@
             <div class="hide-print d-flex justify-content-between flex-xl-row flex-md-column flex-sm-row flex-column p-sm-3 p-0">
               <div class="col-print-4 mb-xl-0">
                 <div class="d-flex svg-illustration gap-2">
-                  <img class="print-logo" id="client_logo" src="{{ route('deep.logo.retrieve', $org->uuid) }}">
+                  <img class="print-logo" id="client_logo" src="{{ getPrimeFile($org->logo) }}">
                 </div>
               </div>
               <div class="client-info">
@@ -76,7 +77,7 @@
               <p class="mb-0">peakyFBlinders@gmail.com</p>
             </div>
             <div class="invoice-info px-4" style="float:right">
-              <span class="fw-bold" style="font-size: 2.2rem">BILLING INVOICE</span>
+              <span class="fw-bold" style="font-size: 2.2rem">PROGRESS BILLING INVOICE</span>
               <h4>Invoice# {{ $invoice->code }}</h4>
               <div class="mb-2">
                 <span class="me-1">Date Issued:</span>
@@ -220,6 +221,15 @@
         </x-cardBorder.done>
       @endif
       <div class="card border-0 mb-3">
+        <div class="card-body row">
+          <div class="col">
+            <div class="form-label">Multiple Upload</div>
+            <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($invoice),'id' => vaultin($invoice->code)]) }}" 
+              class="btn btn-primary">Upload</a>
+          </div>
+        </div>
+      </div>
+      <div class="card border-0 mb-3">
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
@@ -232,12 +242,12 @@
         </div>
       </div>
       <!--Start of Activity Log -->
-      <h3>Document Activity</h3>
-      <div class="card">
-        <div class="card-body">
-          @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
+        <h3>Document Activity</h3>
+        <div class="card">
+          <div class="card-body">
+            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Invoice'])
+          </div>
         </div>
-      </div>
       <!--End of Activity Log -->
     </div>
   </div>
