@@ -21,4 +21,9 @@ class Address extends Model
     {
         return $this->morphTo();
     }
+
+    public function getEntryAttribute()
+    {
+        return $this->line . '<br> ' . $this->city . ', ' . $this->region . ', ' . $this->zip . '<br>' . $this->country;
+    }
 }

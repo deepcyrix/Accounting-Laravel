@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.deep')
 
 @section('title', 'View Invoice')
 
@@ -14,7 +14,7 @@
 <div class="container-fluid px-4">
   <div class="row">
     <div class="col-9 text-center no-print">
-      {{-- @include('portal.inflows._partials.inv-steps', ['invoice' => $invoice]) --}}
+      {{-- @include('deep.inflows._partials.inv-steps', ['invoice' => $invoice]) --}}
     </div>
     <div class="col-9">
       <!-- statuses -->
@@ -30,16 +30,13 @@
               <div class="client-info">
                 <div class="row">
                   <div class="col-auto">
-                    <p class="mb-1">TIN: <strong>010-088-875</strong></p>
-                    <p class="mb-1">https://deepofficegroup.com</p>
-                    <p class="mb-1">p.esquivel@deepofficegroup.com</p>
-                    <p class="mb-0">+632 683 7565</p>
+                    <p class="mb-1">TIN: <strong>{{ $org->profile? $org->profile->tin:'' }}</strong></p>
+                    <p class="mb-1">{{ $org->profile? $org->profile->website:'' }}</p>
+                    <p class="mb-1">{{ $org->profile? $org->profile->email:'' }}</p>
+                    <p class="mb-0">{{ $org->profile? $org->profile->telephone:'' }}</p>
                   </div>
                   <div class="col">
-                    <p class="ps-3">7th Flr 8 Rockwell, Hidalgo Drive,
-                      Rockwell Center<br>
-                      Makati, Metro Manila 1210<br>
-                      Philippines
+                    <p class="ps-3">{!! $org->primary_address !!}
                     </p>
                   </div>
                 </div>
@@ -48,7 +45,7 @@
             <div id="hide-for-print" class="show-print col-md-10 col-print-12 mb-2">
               <div class="row">
                 <div class="col-md-12 col-lg-5 col-print-4 my-2">
-                  <img class="print-logo" id="client_logo" src="{{ route('portal.logo.retrieve', $org->uuid) }}">
+                  <img class="print-logo" id="client_logo" src="{{ route('deep.logo.retrieve', $org->uuid) }}">
                 </div>
                 <div class="col col-print-4 my-2">
                     <div>TIN 010-088-875</div>
@@ -199,24 +196,24 @@
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
-              <a href="{{route('portal.invoices.editEx',vaultin($invoice->code))}}" class="btn btn-outline-primary mb-1">
+              <a href="{{route('deep.invoices.editEx',vaultin($invoice->code))}}" class="btn btn-outline-primary mb-1">
                 <i class="ti ti-send icon"></i> Edit Invoice</a>
             </div>
           </div>
         </div>
       </div> --}}
       @if($invoice->status == 'draft')
-        <x-cardBorder.draft url="{{ route('portal.invoices.editEx', vaultin($invoice->code)) }}"
-          submit="{{ route('portal.invoices.submit', vaultin($invoice->code)) }}">
+        <x-cardBorder.draft url="{{ route('deep.invoices.editEx', vaultin($invoice->code)) }}"
+          submit="{{ route('deep.invoices.submit', vaultin($invoice->code)) }}">
         </x-cardBorder.draft>
       @endif
       @if($invoice->status == 'submitted')
-        <x-cardBorder.sent url="{{ route('portal.invoices.upload', vaultin($invoice->code)) }}"
+        <x-cardBorder.sent url="{{ route('deep.invoices.upload', vaultin($invoice->code)) }}"
           message="Invoice">
         </x-cardBorder.sent>
       @endif
       @if($invoice->status == 'approved')
-        <x-cardBorder.done url="{{ route('portal.invoices.submit', vaultin($invoice->code)) }}"
+        <x-cardBorder.done url="{{ route('deep.invoices.submit', vaultin($invoice->code)) }}"
           message="Attach File">
         </x-cardBorder.done>
       @endif

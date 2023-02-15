@@ -444,7 +444,7 @@
           @include('_partials.cash-end', ['ca' => $ca])
         @endif
 
-        {{-- @include('_particles.attach-tags') --}}
+        @include('_particles.attach-tags')
 
         @if($ca->status == 'uploaded')
           @if($ca->creator_id == auser()->id)

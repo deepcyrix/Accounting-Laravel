@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.portal')
 
 @section('title', 'Billing Invoices')
 
@@ -21,20 +21,20 @@
           <i class="ti ti-plus me-1"></i> New Invoice
         </button>
         <div class="dropdown-menu dropdown-menu-end">
-          <a class="dropdown-item" href="{{ route('deep.invoices.createEx') }}">
+          <a class="dropdown-item" href="{{ route('portal.invoices.createEx') }}">
             <i class="ti ti-receipt-off me-2"></i> New VAT Exclusive Invoice
           </a>
-          <a class="dropdown-item" href="{{ route('deep.invoices.createInc') }}">
+          <a class="dropdown-item" href="{{ route('portal.invoices.createInc') }}">
             <i class="ti ti-receipt-tax me-2"></i> New VAT Inclusive Invoice
           </a>
         </div>
       </div>
-      <a href="{{ route('deep.invoices.archives') }}" class="btn btn-outline-primary">
+      <a href="{{ route('portal.invoices.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
       @include('_partials.drop-actions', [
-        'xlxs' => route('deep.reports.invoices-xlsx')
+        'xlxs' => route('portal.reports.invoices-xlsx')
       ])
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
@@ -45,7 +45,7 @@
 @section('content')
 <div class="container-fluid">
   <div id="tag_container">
-    @include('deep.inflows.invoices.table')
+    @include('portal.inflows.invoices.table')
   </div>
 </div>
 @endsection
@@ -53,7 +53,7 @@
 @section('modals')
 <div class="modal modal-blur fade" id="batch-delete" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{ route('deep.invoices.batchDelete') }}" method="POST" enctype="multipart/form-data">
+    <form id="batch-approve-form" action="{{ route('portal.invoices.batchDelete') }}" method="POST" enctype="multipart/form-data">
     @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -91,7 +91,7 @@
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-      <form action="{{ route('deep.invoices.index') }}" method="GET">
+      <form action="{{ route('portal.invoices.index') }}" method="GET">
       @csrf
         <div class="form-floating mb-3">
           <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
