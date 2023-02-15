@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Portal\Banking;
+namespace App\Http\Controllers\Deep\Banking;
 
 use App\Http\Controllers\Controller;
 use App\Models\Bank;
@@ -35,11 +35,11 @@ class BankAccountController extends Controller
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view('portal.banking.bank-accounts.table', compact('bankAccounts'));
+            return view('deep.banking.bank-accounts.table', compact('bankAccounts'));
         }
 
         return view(
-            'portal.banking.bank-accounts.index',
+            'deep.banking.bank-accounts.index',
             compact('breadcrumbs', 'banks', 'bankAccounts', 'accountTypes', 'currencies')
         );
     }
@@ -106,7 +106,7 @@ class BankAccountController extends Controller
         $bulkids = explode(',', $request->bulkids);
         BankAccount::whereIn('id', $bulkids)->delete();
 
-        return redirect()->route('portal.bank-accounts.index')
+        return redirect()->route('deep.bank-accounts.index')
             ->withSuccess('Selected entries have been deleted!');
     }
 }

@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Portal\Banking;
+namespace App\Http\Controllers\Deep\Banking;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Portal\BankTransactionStoreRequest;
-use App\Http\Requests\Portal\BankTransactionUpdateRequest;
+use App\Http\Requests\Deep\BankTransactionStoreRequest;
+use App\Http\Requests\Deep\BankTransactionUpdateRequest;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
 use Carbon\Carbon;
@@ -35,11 +35,11 @@ class BankTransactionController extends Controller
         $bank_accounts = BankAccount::select('id', 'account_num', 'label')->get();
 
         if ($request->ajax()) {
-            return view('portal.banking.transactions.table', compact('transactions'));
+            return view('deep.banking.transactions.table', compact('transactions'));
         }
 
         return view(
-            'portal.banking.transactions.index',
+            'deep.banking.transactions.index',
             compact('breadcrumbs', 'org', 'bank_accounts', 'transactions')
         );
     }
@@ -89,7 +89,7 @@ class BankTransactionController extends Controller
             $bt->save();
         }
 
-        return redirect()->route('portal.bank-transactions.index')->with('success', 'Successfully Updated Bank Transaction');
+        return redirect()->route('deep.bank-transactions.index')->with('success', 'Successfully Updated Bank Transaction');
     }
 
     public function destroy($id)
@@ -114,7 +114,7 @@ class BankTransactionController extends Controller
             $bt->delete();
         }
 
-        return redirect()->route('portal.bank-transactions.index')
+        return redirect()->route('deep.bank-transactions.index')
             ->with('success', 'Selected entries have been deleted!');
     }
 }

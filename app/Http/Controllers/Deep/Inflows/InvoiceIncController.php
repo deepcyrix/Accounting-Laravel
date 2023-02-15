@@ -8,6 +8,7 @@ use App\Http\Requests\Deep\InvoiceIncUpdateRequest;
 //use App\Models\Address;
 use App\Models\Activity;
 use App\Models\Customer;
+use App\Models\Perspective;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceItem;
 use App\Models\Inflows\InvoicePeriod;
@@ -142,6 +143,13 @@ class InvoiceIncController extends Controller
                 ['name'=>   'Invoice Entry details'],
             ];
 
+            $perspectives = Perspective::all();
+            // foreach($perspectives as $perspective){
+            //     dd(json_encode($perspective->categories));
+            //     foreach($perspective->categories as $cat){
+            //         dd($cat->descendants);
+            //     }
+            // }
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)
                 ->get();

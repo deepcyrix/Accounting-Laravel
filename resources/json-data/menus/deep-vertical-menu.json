@@ -9,9 +9,20 @@
       "permission": "view dashboard area"
     },
     {
-      "type": "navheader",
-      "navheader": "Data Settings",
-      "permission": "view data settings area"
+      "type": "",
+      "url": "deep/platforms",
+      "name": "Platforms",
+      "slug": "deep.platforms.index",
+      "icon": "apps",
+      "permission": "list platforms"
+    },
+    {
+      "type": "",
+      "url": "deep/organizations",
+      "name": "Organizations",
+      "slug": "deep.organizations.index",
+      "icon": "building-skyscraper",
+      "permission": "list organizations"
     },
     {
       "type": "",
@@ -28,6 +39,11 @@
       "slug": "deep.invitations.index",
       "icon": "user-check",
       "permission": "list invitations"
+    },
+    {
+      "type": "navheader",
+      "navheader": "Data Settings",
+      "permission": "view data settings area"
     },
     {
       "type": "",

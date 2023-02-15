@@ -6,6 +6,7 @@
 @endsection
 
 @section('page-styles')
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/dropdown-tree.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/prime-invoice.css')}}">
 @endsection
@@ -199,6 +200,9 @@
           </div>
         </div>
       </div>
+
+      @include('_particles.attach-tags')
+
       <div class="card border-0 mb-3">
         <div class="card-body row m-1">
           <div class="col-12">
@@ -225,10 +229,22 @@
 @endsection
 
 @section('vendor-scripts')
+<script src="{{ asset('doi/js/scripts/forms/dropdown-tree.js') }}"></script>
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 @endsection
 
 @section('page-scripts')
+<script type="text/javascript">
+    var SampleJSONData = @json_encode($perspectives);
+    jQuery(document).ready(function($) {
+      $('#category-droptree').comboTree({
+        source : SampleJSONData,
+        isMultiple: true,
+        cascadeSelect: true,
+        collapse: false
+      });
+  });
+</script>
 <script type="text/javascript">
   function docprint(){
     $("#form-printable").print({

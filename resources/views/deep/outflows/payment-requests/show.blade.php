@@ -8,8 +8,6 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/uploader.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
@@ -464,6 +462,15 @@
           @include('deep.outflows._particles.related-pca', ['pca' => $pr->projectCashAdvance])
         @endif --}}
 
+        @if($pr->status == 'draft')
+          @include('_particles.cta-draft', [
+            'edit_url' => route('deep.payment-requests.edit', $cipher),
+            'submit_url' => route('deep.payment-requests.submit', $cipher),
+            'entity' => 'Payment Request',
+            'entry' => $pr
+          ])
+        @endif
+
         @if($pr->status == 'uploaded')
           @if($pr->tax_code_id)
             <div class="card border-0 mb-3">
@@ -654,7 +661,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>

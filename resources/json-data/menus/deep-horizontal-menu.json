@@ -98,10 +98,17 @@
       "submenu": [
         {
           "dropend": false,
-          "url": "/deep/inflows/sales-orders",
-          "name": "Job Orders",
-          "slug": "deep.sales-orders.index",
-          "icon": "layout-grid"
+          "url": "/deep/banking/bank-accounts",
+          "name": "Bank Accounts",
+          "slug": "deep.bank-accounts.index",
+          "icon": "cash-banknote"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/banking/bank-transactions",
+          "name": "Bank Transactions",
+          "slug": "deep.bank-transactions.index",
+          "icon": "report-money"
         }
       ]
     },
@@ -112,9 +119,9 @@
       "submenu": [
         {
           "dropend": false,
-          "url": "/deep/inflows/sales-orders",
-          "name": "Job Orders",
-          "slug": "deep.sales-orders.index",
+          "url": "/deep/reports/cash-positions",
+          "name": "Cash Position Report",
+          "slug": "deep.cash-positions.index",
           "icon": "layout-grid"
         }
       ]

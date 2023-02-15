@@ -18,6 +18,7 @@
 <script src="{{ asset('doi/js/scripts/functions/nav-search.js') }}"></script>
 
 <script src="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 {{-- <script src="//cdnjs.cloudflare.com/ajax/libs/knockout/3.5.0/knockout-min.js"></script> --}}
 <script src="https://unpkg.com/tko@4.0.0-alpha3/dist/ko.js"
 integrity="sha384-W6Un9ta1JSOmCbK7YkdGGfyu+fDGY5e0II5CCyMKKXaYrpiJAt2q5YQH2ICQi4QA"

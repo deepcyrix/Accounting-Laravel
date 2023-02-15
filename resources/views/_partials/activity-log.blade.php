@@ -1,3 +1,6 @@
+@if($activities->count() < 1)
+  No Activities found..
+@endif
 @foreach($activities as $activity)
   @if($loop->first)
     <div class="row g-0">
