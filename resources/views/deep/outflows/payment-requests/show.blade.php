@@ -310,7 +310,7 @@
               @foreach($pr->paymentRequestItems as $pri)
                 @if(!is_null($pri->attachment))
                   <h3>PRF No. {{ $pr->code }}.SD{{ $pri->code }}</h3>
-                  <img src="{{ route('deep.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
+                  <img src="{{ route('core.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
                   @if(!$loop->last)
                   <hr class="mb-3 mt-1">
                   @endif
@@ -334,7 +334,7 @@
             <div class="row mb-3">
               <div class="col-1"></div>
               <div class="col-10">
-                <img src="{{ route('deep.media-files.retrieve', $pr->wt_uuid) }}">
+                <img src="{{ route('core.media-files.retrieve', $pr->wt_uuid) }}">
               </div>
               <div class="col-1"></div>
             </div>
@@ -631,7 +631,7 @@
             <div class="card-body row m-1">
               <div class="d-grid gap-2">
                 <span class="text-center">
-                    <a href="{{ route('deep.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                    <a href="{{ route('core.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
                   </span>
               </div>
             </div>
