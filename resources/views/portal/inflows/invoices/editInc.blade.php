@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.portal')
 
 @section('title', 'Edit VAT Inclusive Invoice')
 
@@ -30,7 +30,7 @@
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
-          <form class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('deep.invoices.updateInc',vaultin($inv->code)) }}" method="POST" enctype="multipart/form-data">
+          <form class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.invoices.updateInc',vaultin($inv->code)) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PATCH')
             <div class="card-body">
@@ -38,7 +38,7 @@
                 <div class="col-md-6 mb-md-0 mb-4">
                   <div class="d-flex svg-illustration mb-4 gap-2">
                     <span class="app-brand-text h3 mb-0 fw-bold">
-                       <img width="50%" id="client_logo" src="{{ route('deep.logo.retrieve', $org->uuid) }}">
+                       <img width="50%" id="client_logo" src="{{ route('portal.logo.retrieve', $org->uuid) }}">
                     </span>
                   </div>
                   <div class="row">
@@ -495,7 +495,7 @@ var ItemTotal = function() {
         }).then(function(result) {
           if (result.value) {
             $.ajax({
-              url: route('deep.invoices.removeItem',line.id()),
+              url: route('portal.invoices.removeItem',line.id()),
               type: 'DELETE',
               success: function(result){
                 self.lines.remove(line) 

@@ -26,6 +26,11 @@ class Customer extends Model
         'is_active' => 'boolean',
     ];
 
+    public function addresses()
+    {
+        return $this->morphMany(Address::class, 'addressable');
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
@@ -44,11 +49,6 @@ class Customer extends Model
     public function invoices()
     {
         return $this->hasMany(Invoice::class);
-    }
-
-    public function addresses()
-    {
-        return $this->hasMany(Address::class);
     }
 
     // public function segment()

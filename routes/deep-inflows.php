@@ -9,15 +9,21 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'deep.'], function () {
-    Route::post('/sales-orders/batch-delete', [SalesOrderController::class, 'batchDelete'])->name('sales-orders.batchDelete');
-    Route::delete('/sales-orders/remove-item/{item}', [SalesOrderController::class, 'removeItem'])->name('sales-orders.removeItem');
-    Route::post('/sales-orders/{cipher}/submit', [SalesOrderController::class, 'submit'])->name('sales-orders.submit');
-    Route::post('/sales-orders/{cipher}/upload', [SalesOrderController::class, 'upload'])->name('sales-orders.upload');
-    Route::get('/sales-orders/archives', [SalesOrderController::class, 'archives'])->name('sales-orders.archives');
-    Route::delete('/sales-orders/force-delete/{id}', [SalesOrderController::class, 'forceDelete'])->name('sales-orders.forceDelete');
-    Route::get('/sales-orders/restore/{id}', [SalesOrderController::class, 'restore'])->name('sales-orders.restore');
-    Route::post('/sales-orders/batch-force-delete', [SalesOrderController::class, 'batchForceDelete'])->name('sales-orders.batchForceDelete');
-    Route::post('/sales-orders/batch-restore', [SalesOrderController::class, 'batchRestore'])->name('sales-orders.batchRestore');
+
+    Route::controller(SalesOrderController::class)->prefix('sales-orders')
+        ->name('sales-orders.')->group(function () {
+        Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        Route::delete('remove-item/{item}', 'removeItem')->name('removeItem');
+        Route::post('{cipher}/submit', 'submit')->name('submit');
+        Route::post('{cipher}/upload', 'upload')->name('upload');
+        Route::post('{cipher}/approve', 'approve')->name('approve');
+        Route::get('archives', 'archives')->name('archives');
+        Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
+        Route::get('restore/{id}', 'restore')->name('restore');
+        Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
+        Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+    });
     Route::resource('sales-orders', SalesOrderController::class);
 
     Route::post('/invoices/batch-delete', [InvoiceController::class, 'batchDelete'])->name('invoices.batchDelete');

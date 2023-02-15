@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.portal')
 
 @section('title', 'View Invoice')
 
@@ -169,24 +169,24 @@
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
-              <a href="{{route('deep.invoices.editInc',vaultin($invoice->code))}}" class="btn btn-outline-primary mb-1">
+              <a href="{{route('portal.invoices.editInc',vaultin($invoice->code))}}" class="btn btn-outline-primary mb-1">
                 <i class="ti ti-send icon"></i> Edit Invoice</a>
             </div>
           </div>
         </div>
       </div> --}}
       @if($invoice->status == 'draft')
-        <x-cardBorder.draft url="{{ route('deep.invoices.editInc', vaultin($invoice->code)) }}"
-          submit="{{ route('deep.invoices.submit', vaultin($invoice->code)) }}">
+        <x-cardBorder.draft url="{{ route('portal.invoices.editInc', vaultin($invoice->code)) }}"
+          submit="{{ route('portal.invoices.submit', vaultin($invoice->code)) }}">
         </x-cardBorder.draft>
       @endif
       @if($invoice->status == 'submitted')
-        <x-cardBorder.sent url="{{ route('deep.invoices.upload', vaultin($invoice->code)) }}"
+        <x-cardBorder.sent url="{{ route('portal.invoices.upload', vaultin($invoice->code)) }}"
           message="Invoice">
         </x-cardBorder.sent>
       @endif
       @if($invoice->status == 'approved')
-        <x-cardBorder.done url="{{ route('deep.invoices.submit', vaultin($invoice->code)) }}"
+        <x-cardBorder.done url="{{ route('portal.invoices.submit', vaultin($invoice->code)) }}"
           message="Attach File">
         </x-cardBorder.done>
       @endif
