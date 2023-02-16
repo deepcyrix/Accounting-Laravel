@@ -290,7 +290,23 @@ class ExcelController extends Controller
         }
 
         $list = collect([]);
+        $list2 = collect([]);
         foreach ($cashAdvances as $ca) {
+            $records = [
+                'CAID' => $ca->code,
+                'Status' => $ca->status,
+                'CA Budget Amount' => $ca->budget_amt,
+                'CA Actual Amount' => $ca->actual_amt ? $ca->actual_amt : '-',
+                'Requestor'=> $ca->requestor ?? '-',
+                'Purpose'=> $ca->purpose ?? '-',
+                'Request Date'=> $ca->request_date ? date('Y-m-d', strtotime($ca->request_date)) : '-',
+                'Variance'=> $ca->variance ?? '-',
+                'Variance Value'=> $ca->variance_value ?? '-',
+                'Payment Request'=> $ca->paymentRequest ? $ca->paymentRequest->code : '-',
+                'Created At'=> $ca->created_at ?? '-',
+            ];
+            $list->push($records);
+
             foreach ($ca->liquidations as $lq) {
                 $records = [
                     'CAID' => $ca->code,
@@ -315,13 +331,19 @@ class ExcelController extends Controller
                     'Attachment'=> $lq->uuid ? route('portal.liquidations.retrieve', $lq->uuid) : '-',
                 ];
                 // dd($records);
-                $list->push($records);
+                $list2->push($records);
             }
         }
         $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel($list))->download($org->code . '-calf-report.xlsx');
+        $sheets = new SheetCollection([
+            'CashAdvance' => $list,
+            'Budget Breakdown' => $list2,
+        ]);
+
+        return (new FastExcel($sheets))->download($org->code . '-calf-report.xlsx');
+
     }
 
     public function generateProjectCashAdvances()
@@ -347,7 +369,26 @@ class ExcelController extends Controller
         }
 
         $list = collect([]);
+        $list2 = collect([]);
         foreach ($projectCashAdvances as $ca) {
+            $records = [
+                'CAID' => $ca->code,
+                'Company ID' => $ca->organization->code,
+                'Company Name' => $ca->organization->name,
+                'Status' => $ca->status,
+                'CA Budget Amount' => $ca->budget_amt,
+                'CA Actual Amount' => $ca->actual_amt ? $ca->actual_amt : '-',
+                'Requestor'=> $ca->requestor ?? '-',
+                'Project'=> $ca->project ?? '-',
+                'Purpose'=> $ca->purpose ?? '-',
+                'Payment Required Date'=> $ca->request_date ? date('Y-m-d', strtotime($ca->request_date)) : '-',
+                'Variance'=> $ca->variance ?? '-',
+                'Variance Value'=> $ca->variance_value ?? '-',
+                'Payment Request'=> $ca->paymentRequest ? $ca->paymentRequest->code : '-',
+                'Created At'=> $ca->created_at ?? '-',
+            ];
+            $list->push($records);
+
             foreach ($ca->liquidations as $lq) {
                 $records = [
                     'CAID' => $ca->code,
@@ -375,13 +416,18 @@ class ExcelController extends Controller
                     'Attachment'=> $lq->uuid ? route('portal.liquidations.retrieve', $lq->uuid) : '-',
                 ];
                 // dd($records);
-                $list->push($records);
+                $list2->push($records);
             }
         }
         $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel($list))->download($org->code . '-pcalf-report.xlsx');
+        $sheets = new SheetCollection([
+            'Project CashAdvance' => $list,
+            'Budget Breakdown' => $list2,
+        ]);
+
+        return (new FastExcel($sheets))->download($org->code . '-pcalf-report.xlsx');
     }
 
     public function generatePaymentRequests()
@@ -521,7 +567,7 @@ class ExcelController extends Controller
                 'SD ID' => $pri->code,
                 'Expense Name' => $pri->name,
                 'Amount' => $pri->amt,
-                'Attachment' => route('portal.payment-request-items.retrieve', $pri->uuid),
+                // 'Attachment' => route('portal.payment-request-items.retrieve', $pri->uuid),
 
                 'Creator' => $pr->creator->full_name,
                 'Date Drafted' => $pr->drafted_date ? date('Y-m-d H:i:s', strtotime($pr->drafted_date)) : null,
@@ -677,6 +723,133 @@ class ExcelController extends Controller
 
     public function generatePettyCashVouchers()
     {
+        $org = auser()->organization;
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = Carbon::now()->startOfMonth('m-d-Y');
+            $enddate = Carbon::now()->endOfMonth('m-d-Y');
+        }
+
+        $pettyCashVouchers = session('pettyCashVouchers');
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = '2019-01-01';
+            $enddate = '2022-12-01';
+        }
+
+        $list = collect([]);
+        foreach ($pettyCashVouchers as $pcv) {
+            foreach ($pcv->pettyCashItems as $pcvi) {
+                $records = [
+                    'PCVID' => $pcv->code,
+                    'Date' => $pcv->date ? date('Y-m-d', strtotime($pcv->date)) : null,
+                    'Company ID' => $pcv->organization->code,
+                    'Company Name' => $pcv->organization->name,
+                    'Status' => $pcv->status,
+                    'PRID' => $pcv->paymentRequest ? $pcv->paymentRequest->code : null,
+                    'Payee' => $pcv->payee,
+                    'Payor' => $pcv->payor,
+                    'Total Amount' => $pcv->total_amt,
+
+                    'PCV Item Name' => $pcvi->name,
+                    'PCV Item Amount' => $pcvi->amt,
+
+                    'Creator' => $pcv->creator->full_name,
+                    'Date Drafted' => $pcv->drafted_date ? date('Y-m-d H:i:s', strtotime($pcv->drafted_date)) : null,
+                    'Date Submitted' => $pcv->submitted_date ? date('Y-m-d H:i:s', strtotime($pcv->submitted_date)) : null,
+
+                    'Reviewer' => $pcv->reviewer ? $pcv->reviewer->full_name : null,
+                    'Date Reviewed' => $pcv->reviewed_date ? date('Y-m-d H:i:s', strtotime($pcv->reviewed_date)) : null,
+                    'Review Notes' => $pcv->review_notes ?? null,
+
+                    'Approver' => $pcv->approver ? $pcv->approver->full_name : null,
+                    'Date Approved' => $pcv->approved_date ? date('Y-m-d H:i:s', strtotime($pcv->approved_date)) : null,
+
+                    'Created At' => date('Y-m-d H:i A', strtotime($pcvi->created_at)),
+                    'Last Update' => date('Y-m-d H:i A', strtotime($pcvi->updated_at)),
+
+                ];
+                $list->push($records);
+            }
+        }
+        // $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        // $list->push($date);
+
+        return (new FastExcel($list))->download($org->code . '-pcv-report.xlsx');
+    }
+
+    public function generateBudgetAllocation()
+    {
+        $org = auser()->organization;
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = Carbon::now()->startOfMonth('m-d-Y');
+            $enddate = Carbon::now()->endOfMonth('m-d-Y');
+        }
+
+        $allocations = session('allocations');
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = '2019-01-01';
+            $enddate = '2022-12-01';
+        }
+
+        $list = collect([]);
+        foreach($allocations as $record){
+            foreach($record->allocationItems as $item){
+                $records = [
+                    'BAID' => $record->code,
+                    'Date' => $record->request_date ? date('Y-m-d', strtotime($record->request_date)) : null,
+                    'Company ID' => $record->organization->code,
+                    'Company Name' => $record->organization->name,
+                    'Status' => $record->status,
+                    'requestor' => $record->requestor,
+                    'purpose' => $record->purpose,
+                    'payee' => $record->payee,
+                    'Project' => $record->project->name,
+                    'Total Amount' => $record->total_amt,
+                    'Notes' => $record->notes,
+
+                    'BAID Item Name' => $item->name,
+                    'BAID Item Amount' => $item->budget_amt,
+
+                    'Creator' => $record->creator->full_name,
+                    'Date Drafted' => $record->drafted_date ? date('Y-m-d H:i:s', strtotime($record->drafted_date)) : null,
+                    'Date Submitted' => $record->submitted_date ? date('Y-m-d H:i:s', strtotime($record->submitted_date)) : null,
+
+                    'Reviewer' => $record->reviewer ? $record->reviewer->full_name : null,
+                    'Date Reviewed' => $record->reviewed_date ? date('Y-m-d H:i:s', strtotime($record->reviewed_date)) : null,
+                    'Review Notes' => $record->review_notes ?? null,
+
+                    'Approver' => $record->approver ? $record->approver->full_name : null,
+                    'Date Approved' => $record->approved_date ? date('Y-m-d H:i:s', strtotime($record->approved_date)) : null,
+
+
+                    'Created At' => date('Y-m-d H:i A', strtotime($item->created_at)),
+                    'Last Update' => date('Y-m-d H:i A', strtotime($item->updated_at)),
+
+                ];
+                $list->push($records);
+            }
+        }
+
+        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        $list->push($date);
+
+        return (new FastExcel($list))->download($org->code . '-budget-report.xlsx');
+
     }
 
     public function generateLiquidation()

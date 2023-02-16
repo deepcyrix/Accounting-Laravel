@@ -53,7 +53,7 @@ class CashVoucher extends Model
 
     public function getUuidAttribute()
     {
-        return $this->attachments()->whereType('ff')->first()->uuid;
+        return $this->attachments()->whereType('ff')->first()->uuid ?? '';
     }
 
     public function getVoucherEntryAttribute()

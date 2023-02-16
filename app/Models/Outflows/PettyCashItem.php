@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\MediaFile;
 
 class PettyCashItem extends Model
 {
@@ -32,6 +33,11 @@ class PettyCashItem extends Model
     public function pettyCashVoucher()
     {
         return $this->belongsTo(PettyCashVoucher::class);
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
     }
 
     public static function boot()

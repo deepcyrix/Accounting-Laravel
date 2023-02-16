@@ -20,7 +20,7 @@
       <div class="col-lg-9 mb-3">
         <!-- statuses -->
         <div class="row m-0 p-0">
-          @include('_partials.activity-steps', ['steps' => $steps, 'ca' => $pca])
+          @include('_partials.activity-steps', ['steps' => $steps, 'model' => $pca])
         </div>
         <!-- /statuses -->
         <div class="card card-lg">
@@ -60,7 +60,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Project Name:</td>
                         <td class="col-8 p-1">
-                          {{ $pca->project }}
+                          {{ $pca->project->name }}
                         </td>
                       </tr>
                       <tr>
