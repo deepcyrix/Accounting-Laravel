@@ -131,7 +131,7 @@
 	</div>
 	</div>
 
-  <div class="card pb-0 mb-0">	
+  <div class="card pb-0 mb-0 border-0">	
     <div class="card-body m-0">
       <div id="table-scroll" class="table-scroll">
         <table id="main-table" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">

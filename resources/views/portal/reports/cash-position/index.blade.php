@@ -162,7 +162,7 @@
     <div class="col-12">
       <div class="row d-flex justify-content-center">
         <div class="col-auto mb-4">
-          <div class="card">
+          <div class="card border-0">
             <div class="card-body">
               <div class="d-flex align-items-center">
                 <div class="subheader {{-- ms-1 --}} me-4">Current Overall Cash Balance</div>
@@ -204,10 +204,10 @@
           </div>
         </div> --}}
 
-        <div class="col-auto mb-3">
+        {{-- <div class="col-auto mb-3">
           <div class="card">
             <div class="card-body">
-              <div class="subheader text-center {{-- mx-2 --}}">Available Cash/Cash Requirement</div>
+              <div class="subheader text-center {{-- mx-2 --}">Available Cash/Cash Requirement</div>
               <div class="text-center">
                 <span class="h1 mb-0 me-2">
                   ₱345,985,541,009,831.09 <span class="text-muted fs-3">PHP</span>
@@ -223,10 +223,10 @@
               </div>
             </div>
           </div>
-        </div>
+        </div> --}}
 
         <div class="col-auto mb-3">
-          <div class="card">
+          <div class="card border-0">
             <div class="card-body">
               <div class="subheader text-center">Total Bank Accounts</div>
               <div class="text-center">
@@ -237,7 +237,7 @@
         </div>
 
         <div class="col-auto mb-3">
-          <div class="card">
+          <div class="card border-0">
             <div class="card-body">
               <div class="subheader text-center {{-- mx-2 --}}">Unconfirmed Bank Ending Balance</div>
               <div class="text-center">
