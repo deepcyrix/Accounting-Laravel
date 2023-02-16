@@ -176,7 +176,7 @@
     <div class="col-6 mb-3">
       <div class="card">
         <div class="card-body d-flex">
-          <div class="text-primary fs-3 fw-bold me-5">Beginning Balance: </div>
+          <div class="text-primary fs-3 fw-bold my-2 me-5">Beginning Balance: </div>
           <div id="beg_bal" class="fs-3 ms-auto me-2">{{ monefy(33728.94) }}</div>
           <a class="fs-3 edit-bal" href=""><i class="ti ti-edit"></i></a>
         </div>
@@ -457,6 +457,8 @@
 {{-- <script src="{{asset('doi/js/scripts/forms/select2.js')}}"></script> --}}
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
+@include('_partials.batch-delete-js')
+@include('_partials.delete-js')
 <script>
   $(".banksel").select2({
     placeholder: "Select Bank",
@@ -465,14 +467,6 @@
     width: '100%',
     dropdownParent: $('#addBankTrans')
   });
-  // $(document).ready(function() {
-  //   $(".basic").select2({
-  //     dropdownAutoWidth: true,
-  //     width: '100%',
-  //     placeholder: "Select Bank..",
-  //     dropdownParent: $('#addBankTrans')
-  //   });
-  // });
 </script>
 {{-- <script type="text/javascript">
   $('select[name="filter_year"]').select2();
@@ -748,7 +742,7 @@ $(document).ready( function () {
     });
   });
 </script>
-<script type="text/javascript">
+{{-- <script type="text/javascript">
 $("td.form-check-input").click(function () {
     $('.selected').removeClass('selected');
     $(this).find("td").addClass("selected");
@@ -756,7 +750,7 @@ $("td.form-check-input").click(function () {
 $('.checkAll').change(function(e){
     $(".form-check-input").prop("checked", this.checked);
 });
-</script>
+</script> --}}
 <script>
   $(document).on('click', '.store-record', function () {
     var url = route('deep.bank-transactions.store');
