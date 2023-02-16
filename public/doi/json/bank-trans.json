@@ -10,6 +10,9 @@
       "balance": "34,176.47",
       "remarks": "AUB2021_4193",
       "reference_id": "AUB2021_4193",
+      "source_doc": "Filename.jpg",
+      "vat_input": "29.58",
+      "vat_output": "",
       "created_at": "1 day ago"
     },
     {
@@ -22,6 +25,9 @@
       "balance": "34,296.47",
       "remarks": "AUB2021_4194",
       "reference_id": "AUB2021_4194",
+      "source_doc": "Filename.jpg",
+      "vat_input": "29.58",
+      "vat_output": "",
       "created_at": "3 hours ago"
     },
     {
@@ -34,6 +40,9 @@
       "balance": "37,643.05",
       "remarks": "AUB2021_4195",
       "reference_id": "AUB2021_4195",
+      "source_doc": "Filename.jpg",
+      "vat_input": "29.58",
+      "vat_output": "",
       "created_at": "3 hours ago"
     },
     {
@@ -46,6 +55,9 @@
       "balance": "43,030.39",
       "remarks": "AUB2021_4196",
       "reference_id": "AUB2021_4196",
+      "source_doc": "Filename.jpg",
+      "vat_input": "29.58",
+      "vat_output": "",
       "created_at": "1 day ago"
     },
     { 
@@ -58,6 +70,9 @@
       "balance": "42,910.39",
       "remarks": "AUB2021_4197",
       "reference_id": "AUB2021_4197",
+      "source_doc": "Filename.jpg",
+      "vat_input": "",
+      "vat_output": "9.99",
       "created_at": "1 day ago"
     },
     { 
@@ -70,6 +85,9 @@
       "balance": "42,910.39",
       "remarks": "AUB2021_4198",
       "reference_id": "AUB2021_4198",
+      "source_doc": "Filename.jpg",
+      "vat_input": "",
+      "vat_output": "1.20",
       "created_at": "1 day ago"
     },
     { 
@@ -82,6 +100,9 @@
       "balance": "42,910.39",
       "remarks": "AUB2021_4199",
       "reference_id": "AUB2021_4199",
+      "source_doc": "Filename.jpg",
+      "vat_input": "",
+      "vat_output": "5.04",
       "created_at": "1 day ago"
     },
     { 
@@ -94,6 +115,9 @@
       "balance": "42,682.12",
       "remarks": "AUB2021_4200",
       "reference_id": "AUB2021_4200",
+      "source_doc": "Filename.jpg",
+      "vat_input": "29.58",
+      "vat_output": "",
       "created_at": "1 day ago"
     },
     { 
@@ -106,6 +130,9 @@
       "balance": "42,349.11",
       "remarks": "AUB2021_4201",
       "reference_id": "AUB2021_4201",
+      "source_doc": "Filename.jpg",
+      "vat_input": "",
+      "vat_output": "23.23",
       "created_at": "1 day ago"
     },
     { 
@@ -118,6 +145,9 @@
       "balance": "42,910.39",
       "remarks": "AUB2021_4202",
       "reference_id": "AUB2021_4202",
+      "source_doc": "Filename.jpg",
+      "vat_input": "",
+      "vat_output": "11.11",
       "created_at": "1 day ago"
     },
     { 
@@ -130,6 +160,9 @@
       "balance": "42,230.74",
       "remarks": "AUB2021_4203",
       "reference_id": "AUB2021_4203",
+      "source_doc": "Filename.jpg",
+      "vat_input": "",
+      "vat_output": "30.00",
       "created_at": "1 day ago"
     },
     { 
@@ -142,6 +175,9 @@
       "balance": "42,220.77",
       "remarks": "AUB2021_4204",
       "reference_id": "AUB2021_4204",
+      "source_doc": "Filename.jpg",
+      "vat_input": "29.58",
+      "vat_output": "",
       "created_at": "1 day ago"
     },
     { 
@@ -154,6 +190,9 @@
       "balance": "42,201.25",
       "remarks": "AUB2021_4205",
       "reference_id": "AUB2021_4205",
+      "source_doc": "Filename.jpg",
+      "vat_input": "",
+      "vat_output": "0.81",
       "created_at": "1 day ago"
     },
     { 
@@ -166,6 +205,9 @@
       "balance": "42,181.73",
       "remarks": "AUB2021_4206",
       "reference_id": "AUB2021_4206",
+      "source_doc": "Filename.jpg",
+      "vat_input": "29.58",
+      "vat_output": "0.56",
       "created_at": "1 day ago"
     }
   ]
