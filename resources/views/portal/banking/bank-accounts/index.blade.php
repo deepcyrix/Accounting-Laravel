@@ -45,49 +45,52 @@
         <div class="mb-3">
           <label class="form-label required">Bank</label>
           <select class="basic form-select" name="bank_id" id="banks" required>
+            <option value="" selected disabled>Select Bank</option>
             @foreach ($banks as $bank)
               <option value="{{$bank->id}}">
                 {{$bank->name}}
               </option>
             @endforeach
           </select>
+          @include('_particles.validation', [
+            'invalid' => 'select bank'
+          ])
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Number</label>
           <input type="number" min="10" maxlength="12" class="form-control" name="account_num" placeholder="Enter account number" id="validationAcctNum" required>
-          <div class="valid-feedback">
-            Looks good!
-          </div>
-          <div class="invalid-feedback">
-            Please enter account number
-          </div>
+          @include('_particles.validation', [
+            'invalid' => 'enter account number'
+          ])
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Label</label>
           <input type="text" class="form-control" min="3" max="10" maxlength="10" name="label" placeholder="Enter account label" id="validationLabel" required>
-          <div class="valid-feedback">
-            Looks good!
-          </div>
-          <div class="invalid-feedback">
-            Please enter account label
-          </div>
+          @include('_particles.validation', [
+            'invalid' => 'enter account label'
+          ])
         </div>
         <div class="col-12">
           <div class="mb-3">
             <label class="form-label required">Account Type</label>
             <select class="basic form-select" name="account_type_id" id="account_type_id" required>
+              <option value="" selected disabled>Select account type</option>
               @foreach ($accountTypes as $type)
                 <option value="{{$type->id}}">
                   {{$type->name}}
                 </option>
               @endforeach
             </select>
+            @include('_particles.validation', [
+              'invalid' => 'select account type'
+            ])
           </div>
         </div>
         <div class="col-12">
           <div class="mb-3">
             <label class="form-label required">Currency</label>
             <select class="basic form-select" name="currency_id" id="currency_id" required>
+              <option value="" selected disabled>Select currency</option>
               @foreach ($currencies as $currency)
                 <option value="{{$currency->id}}"
                   {{$currency->name == 'Philippine Peso' ? 'selected' : ''}}>
@@ -95,6 +98,9 @@
                 </option>
               @endforeach
             </select>
+            @include('_particles.validation', [
+              'invalid' => 'select currency'
+            ])
           </div>
         </div>
         <div class="row">
