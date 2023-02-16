@@ -12,6 +12,7 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Project;
+use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 use Storage;
@@ -36,6 +37,21 @@ class ProjectCashAdvanceController extends Controller
             ->latest()
             ->paginate(10)
             ->withQueryString();
+
+        if ($request->has('daterange')) {
+            $ranges = explode(' - ', $request->daterange);
+            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+            $request->session()->put('startdate', $startdate->startOfDay());
+            $request->session()->put('enddate', $enddate->endOfDay());
+            $projectCashAdvances = ProjectCashAdvance::organizationWide()
+                ->search($search)
+                ->sortable()
+                ->whereBetween('request_date', [$startdate, $enddate])
+                ->latest()
+                ->paginate(10)
+                ->withQueryString();
+        }
 
         $request->session()->put('projectCashAdvances', $projectCashAdvances);
         if ($request->ajax()) {
