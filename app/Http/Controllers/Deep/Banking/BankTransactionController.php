@@ -32,15 +32,14 @@ class BankTransactionController extends Controller
         $transactions->setCollection($transactions->groupBy(function ($record) {
             return Carbon::parse($record->date)->format('Y-m-d');
         }));
-        $bank_accounts = BankAccount::select('id', 'account_num', 'label')->get();
-
+        $bankAccounts = BankAccount::organizationWide()->get();
         if ($request->ajax()) {
             return view('deep.banking.transactions.table', compact('transactions'));
         }
 
         return view(
             'deep.banking.transactions.index',
-            compact('breadcrumbs', 'org', 'bank_accounts', 'transactions')
+            compact('breadcrumbs', 'org', 'bankAccounts', 'transactions')
         );
     }
 

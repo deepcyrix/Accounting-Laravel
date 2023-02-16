@@ -98,28 +98,29 @@
             <div class="row">
               <div class="col-4">
                 <div class="form-floating">
-                  <select class="form-select filter-select" name="filter_bank_account" id="floatingSelect" aria-label="Select Bank Account">
-                    <option>--</option>
-                    <option>BDO - ending with 4404 (Savings Account)</option>
-                    <option>BPI - ending with 8193 (Checking Account)</option>
+                  <select class="form-select filter-select" name="filter_bank_account" id="filter_bank_id" aria-label="Select Bank Account">
+                    <option value="" selected disabled>--</option>
+                    @foreach($bankAccounts as $bankAcct)
+                    <option>{{ $bankAcct->bank_filter }}</option>
+                    @endforeach
                   </select>
-                  <label for="floating-input">Bank Account</label>
+                  <label for="filter_bank_id">Bank Account</label>
                 </div>
               </div>
               <div class="col-4">
                 <div class="form-floating mb-3">
-                  <select class="form-select select2" name="filter_year" id="floatingSelect" aria-label="Select Year">
+                  <select class="form-select select2" name="filter_year" id="filter_year" aria-label="Select Year">
                     <option>--</option>
                     <option>2022</option>
                     <option>2021</option>
                   </select>
-                  <label for="floating-input">Year</label>
+                  <label for="filter_year">Year</label>
                 </div>
               </div>
               <div class="col-4">
                 <div class="form-floating mb-3">
-                  <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
-                  <label for="floating-input">Transaction Date</label>
+                  <input type="text" name="daterange" class="form-control daterange" id="filter_date" autocomplete="off">
+                  <label for="filter_date">Transaction Date</label>
                 </div>
               </div>
             </div>
@@ -281,9 +282,9 @@
           {{-- <input type="text" class="form-control" name="bank_code"
           placeholder="Bank Code" value="BDO4335PHP0000015" readonly=""> --}}
           <select class="basic" name="bank_account_id" id="bank_account_id">
-            @foreach($bank_accounts as $account)
-              <option value="{{$account->id}}">
-                {{$account->label}} <span class="text-muted">({{$account->account_num}})</span>
+            @foreach($bankAccounts as $account)
+              <option value="{{ $account->id }}">
+                {{ $account->label }} <span class="text-muted">({{ $account->account_num }})</span>
               </option>
             @endforeach
           </select>

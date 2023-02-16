@@ -90,8 +90,7 @@ class BankAccountController extends Controller
 
     public function edit($id)
     {
-        $ba = BankAccount::whereId('id')->first();
-
+        $ba = BankAccount::find($id);
         return response()->json($ba);
     }
 

@@ -39,6 +39,16 @@ class BankAccount extends Model
 
     protected $table = 'bank_accounts';
 
+    public function getAccountCodeAttribute()
+    {
+        return $this->bank? $this->bank->alias:'' . substr($this->account_num, -4) . $this->iso_code . str_pad($num, 7, '0', STR_PAD_LEFT);
+    }
+
+    public function getBankFilterAttribute()
+    {
+        return $this->bank->alias . ' - ending with ' . substr($this->account_num, -4) . '('. $this->accountType->name .')';
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);

@@ -44,7 +44,7 @@
       <div class="row">
         <div class="mb-3">
           <label class="form-label required">Bank</label>
-          <select class="basic form-select" name="bank_id" id="banks" required>
+          <select class="basic form-select" name="bank_id" id="bank_id" required>
             <option value="" selected disabled>Select Bank</option>
             @foreach ($banks as $bank)
               <option value="{{$bank->id}}">
@@ -58,14 +58,14 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Number</label>
-          <input type="number" min="10" maxlength="12" class="form-control" name="account_num" placeholder="Enter account number" id="validationAcctNum" required>
+          <input type="number" min="10" maxlength="12" class="form-control" name="account_num" placeholder="Enter account number" id="account_num" required>
           @include('_particles.validation', [
             'invalid' => 'enter account number'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Label</label>
-          <input type="text" class="form-control" min="3" max="10" maxlength="10" name="label" placeholder="Enter account label" id="validationLabel" required>
+          <input type="text" class="form-control" min="3" max="10" maxlength="10" name="label" placeholder="Enter account label" id="account_label" required>
           @include('_particles.validation', [
             'invalid' => 'enter account label'
           ])
@@ -76,8 +76,8 @@
             <select class="basic form-select" name="account_type_id" id="account_type_id" required>
               <option value="" selected disabled>Select account type</option>
               @foreach ($accountTypes as $type)
-                <option value="{{$type->id}}">
-                  {{$type->name}}
+                <option value="{{ $type->id }}">
+                  {{ $type->name }}
                 </option>
               @endforeach
             </select>
@@ -92,8 +92,7 @@
             <select class="basic form-select" name="currency_id" id="currency_id" required>
               <option value="" selected disabled>Select currency</option>
               @foreach ($currencies as $currency)
-                <option value="{{$currency->id}}"
-                  {{$currency->name == 'Philippine Peso' ? 'selected' : ''}}>
+                <option value="{{$currency->id}}">
                   {{$currency->name}}
                 </option>
               @endforeach
@@ -107,7 +106,7 @@
           <div class="col-12">
             <div class="mb-3">
               <label class="form-label">Beginning Balance</label>
-              <input type="number" class="form-control" name="beginning_balance" placeholder="Enter Beginning Balance">
+              <input type="number" class="form-control" name="beginning_balance" id="beginning_balance" placeholder="Enter Beginning Balance">
             </div>
           </div>
         </div>
@@ -169,8 +168,12 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('deep.bank-accounts.edit', mod_id), function (data) {
-      offcanvas.find('input[name="account_num"]').val(data.account_num);
-      offcanvas.find('input[name="label"]').val(data.label);
+      offcanvas.find('#bank_id').val(data.bank_id).attr('selected', 'selected');
+      offcanvas.find('#account_num').val(data.account_num);
+      offcanvas.find('#account_label').val(data.label);
+      offcanvas.find('#account_type_id').val(data.account_type_id).attr('selected', 'selected');
+      offcanvas.find('#currency_id').val(data.currency_id).attr('selected', 'selected');
+      offcanvas.find('input[name="beginning_balance"]').val(data.beginning_balance);
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });
