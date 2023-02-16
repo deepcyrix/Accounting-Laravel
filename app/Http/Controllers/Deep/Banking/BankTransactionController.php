@@ -117,4 +117,59 @@ class BankTransactionController extends Controller
         return redirect()->route('deep.bank-transactions.index')
             ->with('success', 'Selected entries have been deleted!');
     }
+
+    public function fetch(Request $request)
+    {
+        $limit = $request->input('length');
+        $start = $request->input('start');
+        $search = $request->input('search.value');
+        $recordTotal = BankTransaction::all()->count();
+        $totalFiltered = $recordTotal;
+
+        if (empty($search)) {
+            $bankTrans = BankTransaction::limit($limit)->get();
+        } else {
+            $bankTrans = BankTransaction::search($search)
+                            ->offset($start)
+                            ->limit($limit)
+                            ->get();
+        }
+        $data = [];
+        if (!empty($bankTrans)) {
+            foreach ($bankTrans as $bankTran) {
+                $dataItem['id'] = $bankTran->id;
+                $dataItem['code'] = $bankTran->code;
+                $dataItem['date'] = date('d-M-y', strtotime($bankTran->date));
+                $dataItem['desc'] = $bankTran->desc;
+                $dataItem['withdrawal'] = $bankTran->withdrawal;
+                $dataItem['deposit'] = $bankTran->deposit;
+                $dataItem['balance'] = $bankTran->balance;
+                $dataItem['remarks'] = $bankTran->remarks;
+                $dataItem['bank_account_id'] = $bankTran->bankAccount->label;
+                $dataItem['source_doc'] = $bankTran->source_doc ?? 'No File Attached';
+                $dataItem['vat_input'] = $bankTran->vat_input;
+                $dataItem['vat_output'] = $bankTran->vat_output;
+                $dataItem['created_at'] = $bankTran->created_at->diffForHumans();
+                $data[] = $dataItem;
+            }
+        }
+
+        if ($data) {
+            return response()->json([
+            'draw' => intval($request->input('draw')),
+            'recordsTotal' => intval($recordTotal),
+            'recordsFiltered' => intval($totalFiltered),
+            'code' => 200,
+            'data' => $data,
+            ]);
+        } else {
+            return response()->json([
+            'message' => 'Empty records received..',
+            'recordsTotal' => intval(0),
+            'recordsFiltered' => intval(0),
+            'code' => 500,
+            'data' => [],
+            ]);
+        }
+    }
 }
