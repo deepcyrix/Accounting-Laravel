@@ -11,6 +11,7 @@ use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentRequest;
+use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 use Storage;
@@ -35,6 +36,21 @@ class CashAdvanceController extends Controller
             ->latest()
             ->paginate(10)
             ->withQueryString();
+        
+        if ($request->has('daterange')) {
+            $ranges = explode(' - ', $request->daterange);
+            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+            $request->session()->put('startdate', $startdate->startOfDay());
+            $request->session()->put('enddate', $enddate->endOfDay());
+            $cashAdvances = CashAdvance::organizationWide()
+                ->search($search)
+                ->sortable()
+                ->whereBetween('request_date', [$startdate, $enddate])
+                ->latest()
+                ->paginate(10)
+                ->withQueryString();
+        }
 
         $request->session()->put('cashAdvances', $cashAdvances);
         if ($request->ajax()) {

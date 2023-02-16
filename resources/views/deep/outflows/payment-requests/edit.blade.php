@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.deep')
 
 @section('title', 'Edit Payment Request')
 
@@ -78,7 +78,7 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="prf-form" action="{{ route('portal.payment-requests.update',$pr->code) }}" method="POST" enctype="multipart/form-data">
+        <form id="prf-form" action="{{ route('deep.payment-requests.update',$pr->code) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
         <div class="card card-lg">
@@ -254,7 +254,7 @@
                                       @endphp
                                       <small class="text-muted">Existing File: {{ $arrFile[5] }} <br><b>Upload below to replace file.</b></small>
                                     @endif
-                                    <input size="1" type="file" value="{{ route('portal.payment-requests.retrieve',$item->uuid) }}" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" required>
+                                    <input size="1" type="file" value="{{ route('deep.payment-requests.retrieve',$item->uuid) }}" name="expense_item_file" aria-label="Attachment" class="form-control mt-1 @error('expense_item_file') is-invalid @enderror" placeholder="Attachment" required>
                                     @error('expense_item_file')
                                       <span class="invalid-feedback" role="alert">
                                         <strong>{{ $message }}</strong>

@@ -8,7 +8,8 @@
           <th class="dtheader">@sortablelink('account_num','Account Number')</th>
           <th class="dtheader">@sortablelink('account_type_id','Account Type')</th>
           <th class="dtheader">@sortablelink('label')</th>
-          <th class="dtheader text-end">@sortablelink('beginning_balance','Beginning Balance (PHP)')</th>
+          <th class="dtheader">@sortablelink('currency_id', 'Currency')</th>
+          <th class="dtheader text-end">@sortablelink('beginning_balance','Beginning Balance')</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -22,6 +23,7 @@
           <td>{{ $bankAccount->account_num }}</td>
           <td>{{ $bankAccount->accountType->name }}</td>
           <td>{{ $bankAccount->label }}</td>
+          <td>{{ $bankAccount->currency->country_symbol }}</td>
           <td class="text-end">{{ accting_format($bankAccount->beginning_balance) }}</td>
           <td class="text-center">{{ $bankAccount->created_at->diffForHumans() }}</td>
           <td class="text-center">

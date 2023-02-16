@@ -290,7 +290,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
@@ -310,7 +309,7 @@
       iframe : true,
       append : null,
       prepend : null,
-      title: '{{ 'CA'.$org->code .' '.$org->name }}',
+      title: '{{ 'BA'.$org->code .' '.$org->name }}',
     });
   }
 </script>
