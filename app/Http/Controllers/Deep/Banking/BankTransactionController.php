@@ -46,7 +46,6 @@ class BankTransactionController extends Controller
     public function store(BankTransactionStoreRequest $request)
     {
         $validated = $request->validated();
-
         $bt = BankTransaction::create($validated);
 
         if (request()->hasFile('source_doc')) {

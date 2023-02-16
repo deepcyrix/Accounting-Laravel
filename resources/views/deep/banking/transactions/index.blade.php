@@ -10,8 +10,8 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
+{{-- <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}"> --}}
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <style type="text/css">
   th:last-child, td:last-child {
@@ -148,7 +148,7 @@
       // ==
       // ======================================================================== -->
 
-    <div class="col-6 mb-3">
+    {{-- <div class="col-6 mb-3">
       <div class="card">
         <div class="card-body d-flex">
           <div class="d-flex text-primary fw-bold my-2 me-5" style="font-size: 0.89rem">Beginning Balance: </div>
@@ -160,7 +160,7 @@
           </a>
         </div>
       </div>
-    </div>
+    </div> --}}
 
     <!-- ========================================================================
       // == END
@@ -173,15 +173,15 @@
       // ==
       // ======================================================================== -->
 
-   {{--  <div class="col-6 mb-3">
+    <div class="col-6 mb-3">
       <div class="card">
         <div class="card-body d-flex">
           <div class="text-primary fs-3 fw-bold me-5">Beginning Balance: </div>
-          <div id="beg_bal" class="fs-3 ms-auto me-2">{{monefy(33728.94)}}</div>
+          <div id="beg_bal" class="fs-3 ms-auto me-2">{{ monefy(33728.94) }}</div>
           <a class="fs-3 edit-bal" href=""><i class="ti ti-edit"></i></a>
         </div>
       </div>
-    </div> --}}
+    </div>
 
     <!-- ========================================================================
       // == END
@@ -236,36 +236,6 @@
 @endsection
 
 @section('offcanvas')
-<div class="modal modal-blur fade" id="batch-delete" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{-- {{ route('deep.bank-transactions.batchDelete') }} --}}" method="POST" enctype="multipart/form-data">
-    @csrf
-      <div class="modal-content">
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        <div class="modal-status bg-danger"></div>
-        <div class="modal-body text-center py-4">
-          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
-          <h3>Are you sure?</h3>
-          <div class="text-muted">Do you really want to remove <span class="idLength"></span> files? What you've done cannot be undone.</div>
-          <input type="hidden" name="bulkids" id="bulkids" required>
-        </div>
-        <div class="modal-footer">
-          <div class="w-100">
-            <div class="row">
-              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
-                  Cancel
-                </a></div>
-              <div class="col"><button type="submit" class="btn btn-danger w-100" data-bs-dismiss="modal">
-                  <i class="ti ti-trash me-1"></i>Delete <span class="idLength mx-1"></span> items
-                </button></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </form>
-  </div>
-</div>
-
 <div class="offcanvas offcanvas-end" tabindex="-1" id="addBankTrans" aria-labelledby="addBankTransLabel">
   <div class="offcanvas-header">
     <h2 class="offcanvas-title" id="addBankTransLabel">Add Bank Transaction</h2>
@@ -275,19 +245,24 @@
     <form action="" id="update-form" method="POST" enctype="multipart/form-data">
       @csrf
       @method('PATCH')
-      <input type="text" name="organization_id" value="{{ auser()->active_organization_id }}" hidden>
+      {{-- <input type="hidden" name="organization_id" value="{{ auser()->active_organization_id }}"> --}}
       <div>
         <div class="mb-3">
           <label class="form-label">Bank Code</label>
-          {{-- <input type="text" class="form-control" name="bank_code"
-          placeholder="Bank Code" value="BDO4335PHP0000015" readonly=""> --}}
-          <select class="basic" name="bank_account_id" id="bank_account_id">
+          <select class="banksel tblr-input-round" name="bank_account_id" required>
+            <option></option>
             @foreach($bankAccounts as $account)
               <option value="{{ $account->id }}">
                 {{ $account->label }} <span class="text-muted">({{ $account->account_num }})</span>
               </option>
             @endforeach
           </select>
+          <div class="valid-feedback">
+            Looks good!
+          </div>
+          <div class="invalid-feedback">
+            Please select bank
+          </div>
         </div>
         <div class="mb-3">
           <label class="form-label required">Transaction Date</label>
@@ -296,24 +271,6 @@
             @error('date') is-invalid @enderror" 
             name="date" 
             required value="{{ date('Y-m-d') }}">
-            {{-- <select type="text" class="form-select col me-2" placeholder="Select a date" id="select-users" value="">
-              <option value="1">January</option>
-              <option value="2">February</option>
-              <option value="3">March</option>
-              <option value="4">April</option>
-            </select>
-            <select type="text" class="form-select col me-2" placeholder="Select a date" id="select-users" value="">
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-            </select>
-            <select type="text" class="form-select col" placeholder="Select a date" id="select-users" value="">
-              <option value="1">2022</option>
-              <option value="2">2021</option>
-              <option value="3">2020</option>
-              <option value="4">2019</option>
-            </select> --}}
           </div>
         </div>
         <div class="mb-3">
@@ -352,12 +309,6 @@
           <label class="form-label">VAT Output</label>
           <input type="number" class="form-control" name="vat_output" placeholder="VAT Output">
         </div>
-        {{-- <div class="mb-5">
-          <label class="form-check form-switch">
-            <input class="form-check-input" type="checkbox">
-            <span class="form-check-label">Set as Ending Balance</span>
-          </label>
-        </div> --}}
       </div>
       <div class="d-flex align-items-end my-3">
         <button type="submit" class="btn btn-primary me-2">
@@ -484,10 +435,8 @@
 @endsection
 
 @section('modals')
-{{-- modal for delete --}}
-<x-modal.delete id="delete-modal" form="delete-form">
-</x-modal.delete>
-{{-- end of modal for delete --}}
+@include('_partials.batch-delete-modal', ['url' => route('deep.bank-transactions.batchDelete')])
+@include('_partials.delete-modal', ['entity' => 'Bank Transaction'])
 @endsection
 
 @section('vendor-scripts')
@@ -500,19 +449,30 @@
 <script src="https://cdn.datatables.net/rowgroup/1.0.2/js/dataTables.rowGroup.min.js"></script>
 <script src="https://cdn.datatables.net/plug-ins/1.12.1/sorting/natural.js"></script>
 <script src="https://cdn.datatables.net/fixedcolumns/4.2.1/js/dataTables.fixedColumns.min.js"></script>
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+{{-- <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script> --}}
 @endsection
 
 @section('page-scripts')
 <script src="{{ asset('doi/js/scripts/interface/plugins/sweet-alert2.js')}}"></script>
-<script src="{{asset('doi/js/scripts/forms/select2.js')}}"></script>
+{{-- <script src="{{asset('doi/js/scripts/forms/select2.js')}}"></script> --}}
+@include('_partials.validation-js')
+@include('_partials.checkbox-js')
 <script>
-  $(document).ready(function() {
-    $(".basic").select2({
-      dropdownAutoWidth: true,
-      width: '100%'
-    });
+  $(".banksel").select2({
+    placeholder: "Select Bank",
+    dropdownAutoWidth: true,
+    allowClear: true,
+    width: '100%',
+    dropdownParent: $('#addBankTrans')
   });
+  // $(document).ready(function() {
+  //   $(".basic").select2({
+  //     dropdownAutoWidth: true,
+  //     width: '100%',
+  //     placeholder: "Select Bank..",
+  //     dropdownParent: $('#addBankTrans')
+  //   });
+  // });
 </script>
 {{-- <script type="text/javascript">
   $('select[name="filter_year"]').select2();
