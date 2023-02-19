@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.deep')
 
 @section('title', 'Bank Transactions')
 
@@ -597,14 +597,12 @@ $(document).ready( function () {
                         '</a>' +
                       '</div>';
             }
-            
-            html += '</div>';
           } else {
             html += '<label id="upload-bs" class="ms-auto">' +
                       '<input id="input-upload-bs" type="file" style="display:none" />' +
                       '<a id="upload_link" class="text-muted">' +
                         '<i class="ti ti-upload"></i>  Upload Bank Statement' +
-                      '</a>';
+                      '</a></label>';
               if (confirmedBEB) {
                 html += '<div class="mx-3">' +
                           '<a href="" id="confirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-undo-confirm">' +
@@ -618,9 +616,8 @@ $(document).ready( function () {
                           '</a>' +
                         '</div>';
               }
-            html += '</div>';
           }
-          
+          html += '</div>';
           html += '</td></tr>';
           return $(html).get(0);
         },

@@ -109,6 +109,12 @@ class BankTransactionController extends Controller
         $org = auser()->organization;
         $bankAcctCode = $request->bank_account_id;
 
+        $bx = BankBalance::where('date', $request->date)->count();
+        if($bx > 0){
+            return redirect()->back()
+            ->withDanger('Cannot create entry when ending balance has been confirmed.');
+        }
+
         $bt = new BankTransaction();
         $bt->organization_id = auser()->active_organization_id;
         $bt->bank_account_id = $bankAcctCode;
@@ -221,6 +227,7 @@ class BankTransactionController extends Controller
 
         $date = Carbon::parse($request->beb_date)->format('Y-m-d');
         $bankAccountId = $request->bank_account_id;
+        $bankAcct = BankAccount::find($bankAccountId);
 
         $endingBalance = DB::table('bank_transactions')
                         ->selectRaw('IFNULL(SUM(deposit), 0) - IFNULL(SUM(withdrawal), 0) AS ending_balance')
@@ -234,7 +241,7 @@ class BankTransactionController extends Controller
             'bank_account_id' => $bankAccountId,
         ]);
 
-        return redirect()->back()->with('success', 'Bank Ending Balance has been confirmed');
+        return redirect()->back()->with('success', 'Bank Ending Balance for ' . $date . ' has been confirmed with ending balance, '. $bankAcct->currency->symbol .$endingBalance);
     }
 
     public function fetch(Request $request)
