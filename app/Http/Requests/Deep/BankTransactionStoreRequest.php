@@ -31,6 +31,7 @@ class BankTransactionStoreRequest extends FormRequest
             'vat_output' => ['nullable', 'numeric'],
             'vat_input' => ['nullable', 'numeric'],
             'remarks' => ['nullable', 'max:255', 'string'],
+            'source_doc' => ['nullable', 'file'],
             // 'organization_id' => ['required', 'exists:mysql2.organizations,id'],
             'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],

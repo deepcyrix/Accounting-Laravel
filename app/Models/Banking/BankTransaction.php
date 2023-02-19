@@ -58,6 +58,22 @@ class BankTransaction extends Model
         return date('Y-m-d', strtotime($this->date));
     }
 
+    public function confirmedBeb()
+    {
+        $bx = BankBalance::where('date', $this->date)->count();
+        return $bx > 0? true:false;
+    }
+
+    public function hasSourceDoc()
+    {
+        return $this->attachments()->whereType('ff')->first() ? true : false;
+    }
+
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid;
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);
@@ -68,14 +84,14 @@ class BankTransaction extends Model
         return $this->belongsTo(BankAccount::class);
     }
 
-    public function bankBalances()
-    {
-        return $this->hasMany(BankBalance::class);
-    }
-
     public function transactionStatus()
     {
         return $this->belongsTo(TransactionStatus::class);
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
     }
 
     public function scopeOrganizationWide($query)

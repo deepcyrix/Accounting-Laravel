@@ -10,8 +10,6 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <style type="text/css">
   th:last-child, td:last-child {
@@ -104,6 +102,68 @@
 </style>
 @endsection
 
+@section('header-actions')
+<div class="col-auto ms-auto">
+    <div class="btn-list">
+      <div class="col-12 mb-3" id="filter-zone">
+      {{-- <div class="card"> --}}
+        <form action="{{-- {{ route('portal.bank-trans') }} --}}" method="GET">
+        @csrf
+          {{-- <div class="card-body"> --}}
+            <div class="row">
+              <div class="col-5 me-0">
+                <div class="form-floating">
+                  <select class="form-select filter-select" name="filter_bank_account" id="floatingSelect" aria-label="Select Bank Account">
+                    <option value="" selected disabled>--</option>
+                    @foreach($bankAccounts as $bankAcct)
+                    <option value="{{ $bankAcct->id }}" {{ $latestAcct->code == $bankAcct->code? 'selected':'' }}>{{ $bankAcct->bank_filter }}</option>
+                    @endforeach
+                  </select>
+                  <label for="floating-input">Bank Account</label>
+                </div>
+              </div>
+              <div class="col-2 me-0">
+                <div class="form-floating">
+                  <select class="form-select select2" name="filter_year" id="floatingSelect" aria-label="Select Year">
+                    <option>--</option>
+                    <option value="2023" {{ date('Y') == 2023? 'selected':'' }}>2023</option>
+                    <option value="2022" {{ date('Y') == 2022? 'selected':'' }}>2022</option>
+                    <option value="2021">2021</option>
+                    <option value="2020">2020</option>
+                    <option value="2019">2019</option>
+                    <option value="2018">2018</option>
+                  </select>
+                  <label for="floating-input">Year</label>
+                </div>
+              </div>
+              <div class="col-5">
+                <div class="form-floating">
+                  <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
+                  <label for="floating-input">Transaction Date</label>
+                </div>
+              </div>
+            </div>
+            {{-- <div class="row align-items-center">
+              <div class="col">
+                <h3><i class="ti ti-filter"></i> Bank Transaction Filter</h3>
+              </div>
+              <div class="col-auto">
+                <button type="reset" class="btn btn-secondary">
+                  Reset
+                </button>
+                <button type="submit" class="btn btn-primary">
+                  Generate
+                </button>
+              </div>
+            </div> --}}
+          {{-- </div> --}}
+        </form>
+      {{-- </div> --}}
+    </div>
+    </div>
+  </div>  
+@endsection
+
 @section('content')
 <div class="container-fluid">
   <div class="row">
@@ -116,28 +176,29 @@
             <div class="row">
               <div class="col-4">
                 <div class="form-floating">
-                  <select class="form-select filter-select" name="filter_bank_account" id="floatingSelect" aria-label="Select Bank Account">
-                    <option>--</option>
-                    <option>BDO - ending with 4404 (Savings Account)</option>
-                    <option>BPI - ending with 8193 (Checking Account)</option>
+                  <select class="form-select filter-select" name="filter_bank_account" id="filter_bank_id" aria-label="Select Bank Account">
+                    <option value="" selected disabled>--</option>
+                    @foreach($bankAccounts as $bankAcct)
+                    <option>{{ $bankAcct->bank_filter }}</option>
+                    @endforeach
                   </select>
-                  <label for="floating-input">Bank Account</label>
+                  <label for="filter_bank_id">Bank Account</label>
                 </div>
               </div>
               <div class="col-4">
                 <div class="form-floating mb-3">
-                  <select class="form-select select2" name="filter_year" id="floatingSelect" aria-label="Select Year">
+                  <select class="form-select select2" name="filter_year" id="filter_year" aria-label="Select Year">
                     <option>--</option>
                     <option>2022</option>
                     <option>2021</option>
                   </select>
-                  <label for="floating-input">Year</label>
+                  <label for="filter_year">Year</label>
                 </div>
               </div>
               <div class="col-4">
                 <div class="form-floating mb-3">
-                  <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
-                  <label for="floating-input">Transaction Date</label>
+                  <input type="text" name="daterange" class="form-control daterange" id="filter_date" autocomplete="off">
+                  <label for="filter_date">Transaction Date</label>
                 </div>
               </div>
             </div>
@@ -158,8 +219,6 @@
         </form>
       </div>
     </div>
-
-    
 
    <!-- ========================================================================
       // ==
@@ -219,12 +278,12 @@
           </div>
         </div>
       </div>
-    </div>  
+    </div>
 
     <div class="col-sm-12 mb-3">
       <div class="card">
         <div class="card-body">
-          <table id="dt-bank-trans" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+          <table id="dt-bank-transactions" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
             <thead>
               <tr>
                 <th id="checksort-rem" class="w-1" style="background: #fff; color: #206bc4;">
@@ -252,47 +311,22 @@
         </div>
       </div>
     </div>
+    <!-- Left Side End -->
   </div>
 </div>
 @endsection
 
 @section('offcanvas')
-<div class="modal modal-blur fade" id="batch-delete" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{-- {{ route('portal.bank-trans.batchDelete') }} --}}" method="POST" enctype="multipart/form-data">
-    @csrf
-      <div class="modal-content">
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        <div class="modal-status bg-danger"></div>
-        <div class="modal-body text-center py-4">
-          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
-          <h3>Are you sure?</h3>
-          <div class="text-muted">Do you really want to remove <span class="idLength"></span> files? What you've done cannot be undone.</div>
-          <input type="hidden" name="bulkids" id="bulkids" required>
-        </div>
-        <div class="modal-footer">
-          <div class="w-100">
-            <div class="row">
-              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
-                  Cancel
-                </a></div>
-              <div class="col"><button type="submit" class="btn btn-danger w-100" data-bs-dismiss="modal">
-                  <i class="ti ti-trash me-1"></i>Delete <span class="idLength mx-1"></span> items
-                </button></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </form>
-  </div>
-</div>
-
 <div class="offcanvas offcanvas-end" tabindex="-1" id="addBankTrans" aria-labelledby="addBankTransLabel">
   <div class="offcanvas-header">
     <h2 class="offcanvas-title" id="addBankTransLabel">Add Bank Transaction</h2>
     <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
+    <form action="" id="update-form" method="POST" enctype="multipart/form-data">
+      @csrf
+      @method('PATCH')
+      <input type="hidden" name="organization_id" value="{{ auser()->active_organization_id }}">
     <div>
       <div class="mb-3">
         <label class="form-label">Bank Code</label>
@@ -301,24 +335,10 @@
       <div class="mb-3">
         <label class="form-label required">Transaction Date</label>
         <div class="row mx-1">
-          <select type="text" class="form-select col me-2" placeholder="Select a date" id="select-users" value="">
-            <option value="1">January</option>
-            <option value="2">February</option>
-            <option value="3">March</option>
-            <option value="4">April</option>
-          </select>
-           <select type="text" class="form-select col me-2" placeholder="Select a date" id="select-users" value="">
-            <option value="1">1</option>
-            <option value="2">2</option>
-            <option value="3">3</option>
-            <option value="4">4</option>
-          </select>
-           <select type="text" class="form-select col" placeholder="Select a date" id="select-users" value="">
-            <option value="1">2022</option>
-            <option value="2">2021</option>
-            <option value="3">2020</option>
-            <option value="4">2019</option>
-          </select>
+            <input type="date" class="form-control
+            @error('date') is-invalid @enderror" 
+            name="date" 
+            required value="{{ date('Y-m-d') }}">
         </div>
       </div>
       <div class="mb-3">
@@ -341,13 +361,13 @@
         <label class="form-label">Remarks</label>
          <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
       </div>
-      <div class="mb-3">
+        {{-- <div class="mb-3">
         <label class="form-label">Reference ID</label>
         <input type="text" class="form-control" name="ref_id" placeholder="Reference ID">
-      </div>
+        </div> --}}
       <div class="mb-3">
         <label class="form-label">Source Document</label>
-        <input type="file" class="form-control">
+          <input type="file" class="form-control" name="source_doc">
       </div>
       <div class="mb-3">
         <label class="form-label">VAT Input</label>
@@ -365,16 +385,21 @@
       </div> --}}
     </div>
     <div class="d-flex align-items-end my-3">
-      <a href="#" class="btn btn-primary me-2">
+        <button type="submit" class="btn btn-primary me-2">
         Save
-      </a>
-      <a href="#" class="btn btn-light me-2">
+        </button>
+        <a href="#" class="btn btn-light me-2"  data-bs-dismiss="modal">
         Cancel
       </a>
     </div>
+    </form>
   </div>
 </div>
+@endsection
 
+@section('modals')
+@include('_partials.batch-delete-modal', ['url' => route('deep.bank-transactions.batchDelete')])
+@include('_partials.delete-modal', ['entity' => 'Bank Transaction'])
 <div class="modal modal-blur fade" id="modal-confirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
     <div class="modal-content">
@@ -424,7 +449,7 @@
             </div>
             <div class="col">
               <a href="#" class="btn btn-warning w-100" data-bs-dismiss="modal">
-              Yes, undo confirmation</a>
+              Yes, undo confirmation </a>
             </div>
           </div>
         </div>
@@ -461,7 +486,7 @@
         <!-- ========================================================================
         // == WITH FILES LIST
         // ======================================================================== -->       
-        <div class="scroll-track-visible ms-3">      
+        {{-- <div class="scroll-track-visible ms-3">      
           <div class="mb-2">
             <a href="" id="bs-file-item" target="_blank">
               <i class="ti ti-file-text me-2"></i>OCT_BDO-Bank-Statements
@@ -477,7 +502,7 @@
               <i class="ti ti-file-text me-2"></i>DEC_BDO-Bank-Statements
             </a>
           </div>
-        </div>
+        </div> --}}
         <!-- ========================================================================
         // == END WITH FILES LIST
         // ======================================================================== -->
@@ -500,43 +525,30 @@
 <script src="https://cdn.datatables.net/rowgroup/1.0.2/js/dataTables.rowGroup.min.js"></script>
 <script src="https://cdn.datatables.net/plug-ins/1.12.1/sorting/natural.js"></script>
 <script src="https://cdn.datatables.net/fixedcolumns/4.2.1/js/dataTables.fixedColumns.min.js"></script>
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+{{-- <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script> --}}
 @endsection
 
 @section('page-scripts')
 <script src="{{ asset('doi/js/scripts/interface/plugins/sweet-alert2.js')}}"></script>
-<script src="{{asset('doi/js/scripts/forms/select2.js')}}"></script>
+{{-- <script src="{{asset('doi/js/scripts/forms/select2.js')}}"></script> --}}
+@include('_partials.validation-js')
+@include('_partials.checkbox-js')
+@include('_partials.batch-delete-js')
+@include('_partials.delete-js')
+<script>
+  $(".banksel").select2({
+    placeholder: "Select Bank",
+    dropdownAutoWidth: true,
+    allowClear: true,
+    width: '100%',
+    dropdownParent: $('#addBankTrans')
+  });
+</script>
 {{-- <script type="text/javascript">
   $('select[name="filter_year"]').select2();
   $('select[name="filter_bank_account"]').select2();
 </script> --}}
-<script type="text/javascript">
-  $(function() {
-    @if(emptyFlag(request()->daterange))
-      momentStart = moment().startOf('month');
-      momentEnd = moment().endOf('month');
-    @else
-      momentStart = moment('{{ session()->get('startdate') }}').format('MM/DD/YYYY hh:mm:ss');
-      momentEnd = moment('{{ session()->get('enddate') }}').format('MM/DD/YYYY hh:mm:ss');
-    @endif
-    $('.daterange').daterangepicker({
-      ranges: {
-        'Today': [moment(), moment()],
-        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-        'This Month': [moment().startOf('month'), moment().endOf('month')],
-        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-      },
-      alwaysShowCalendars: true,
-      startDate: moment(momentStart, "MM/DD/YYYY hh:mm:ss"),
-      endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss")
-    },
-    function(start, end, label) {
-      console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
-    });
-  });
-</script>
+@include('_partials.calendar-js')
 <script type="text/javascript">
   $(document).on('click', '#filter-btn', function () {
     $("#filter-zone").toggle();
@@ -544,26 +556,28 @@
 </script>
 <script>
 $(document).ready( function () {
-  // $('[data-toggle="tooltip"]').tooltip();
-  var table = $('#dt-bank-trans').removeAttr('width').DataTable( {
+  var table = $('.zero-configuration').DataTable( {
      //  processing: true,
      //  serverSide: true,
      //  ajax: 'asset('doi/json/dt-ra.json'',
     ajax: {
-      url: '{{ asset('doi/json/bank-trans.json') }}',
+      // url: '{{ asset('doi/json/bank-transactions.json') }}',
+      url:"{{ route('portal.bank-transactions.fetch') }}",
+      type:"POST",
+      data:{_token:"{{ csrf_token() }}"},
       dataType: "json",
       },
       order: [[2, 'asc']],
       columns: [
         { "data": "id" },
-        { "data": "bank_code" },
-        { "data": "trans_date" },
+        { "data": "code" },
+        { "data": "date" },
         { "data": "desc" },
         { "data": "withdrawal" },
         { "data": "deposit" },
         { "data": "balance" },
         { "data": "remarks" },
-        { "data": "reference_id" },
+        { "data": "bank_account_id" },
         { "data": "source_doc" },
         { "data": "vat_input" },
         { "data": "vat_output" },
@@ -583,7 +597,7 @@ $(document).ready( function () {
             // == Empty Upload and For confirmation
             // ==
             // ========================================================================
-            .append( `<td colspan="12" style="background-color:#d9e7f3">
+            .append( `<td colspan="14" style="background-color:#d9e7f3">
                         <div class="d-flex">
                           <div class="text-blue">` +group+ `</div>
                           <label id="upload-bs" class="ms-auto">
@@ -622,7 +636,7 @@ $(document).ready( function () {
             //           </td>` )
             .append( '</tr>' );
         },
-        dataSrc: 'trans_date'
+        dataSrc: 'date'
       },
       dom: '<"row"<"col-12 col-md-4 d-flex justify-content-start"l<"ms-1 filtre">><"col-12 col-md-2"><"col-12 col-md-6 d-flex justify-content-end"<"me-1"f><"toolbar">>>t<"row"<"col-12 col-md-6"i><"col-12 col-md-6"p>>',
       pageLength: 50,
@@ -734,7 +748,7 @@ $(document).ready( function () {
     var tool = `
     <ul class="list-inline mb-0">
         <li class="list-inline-item mx-0">
-          <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#addBankTrans" role="button" aria-controls="#addBankTrans">
+          <a class="btn btn-outline-primary store-record" data-bs-toggle="offcanvas" href="#addBankTrans" role="button" aria-controls="#addBankTrans">
             <i class="ti ti-plus"></i> Create
           </a>
         </li>
@@ -782,7 +796,7 @@ $(document).ready( function () {
     });
   });
 </script>
-<script type="text/javascript">
+{{-- <script type="text/javascript">
 $("td.form-check-input").click(function () {
     $('.selected').removeClass('selected');
     $(this).find("td").addClass("selected");
@@ -790,14 +804,40 @@ $("td.form-check-input").click(function () {
 $('.checkAll').change(function(e){
     $(".form-check-input").prop("checked", this.checked);
 });
+</script> --}}
+<script>
+  $(document).on('click', '.store-record', function () {
+    var url = route('deep.bank-transactions.store');
+    $('input[name="_method"]').val('POST'); //Remove PATCH method
+    $('#update-form').attr('action',url);
+
+    //Clears out the whole inputs in the form
+    $(':input','#update-form')
+      .not(':button, :submit, :reset, :hidden')
+      .val('')
+      .prop('checked', false)
+      .prop('selected', false);
+  });
 </script>
 
 <script>
-// var table = $('#dt-bank-trans').DataTable( {
-//   "scrollX": true,
-//   "fixedColumns": true
-// } );
-
-
+  $(document).on('click', '.edit-record', function () {
+    var id = $(this).data('id');
+    var url = route('portal.bank-transactions.update',id);
+    $('#update-form').attr('action',url);
+    //Fetch the json data
+    $.get(route('portal.bank-transactions.edit', id), function (data) {
+      $('input[name="date"]').val(data.formattedDate);
+      $('textarea[name="desc"]').val(data.desc);
+      $('input[name="withdrawal"]').val(data.withdrawal);
+      $('input[name="deposit"]').val(data.deposit);
+      $('input[name="balance"]').val(data.balance);
+      $('textarea[name="remarks"]').val(data.remarks);
+      $('input[name="vat_input"]').val(data.vat_input);
+      $('input[name="vat_output"]').val(data.vat_output);
+      $('#bank_account_id').val([data.bank_account_id]);
+      $('#bank_account_id').trigger('change');
+    });
+  });
 </script>
 @endsection

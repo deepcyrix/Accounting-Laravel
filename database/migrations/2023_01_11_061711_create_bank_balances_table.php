@@ -15,11 +15,12 @@ return new class extends Migration {
         Schema::create('bank_balances', function (Blueprint $table) {
             $table->id();
             $table->string('code');
-            $table->foreignId('bank_account_id')->constrained('bank_accounts')
+            $table->foreignId('bank_account_id')
+                    ->constrained('bank_accounts')
                     ->onUpdate('cascade')
                     ->onDelete('cascade');
             $table->date('date');
-            $table->unsignedBigInteger('bank_transaction_id');
+            $table->double('balance');
             $table->timestamps();
         });
     }

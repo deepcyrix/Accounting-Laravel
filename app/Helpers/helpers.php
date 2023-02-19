@@ -5,10 +5,17 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
+use App\Models\Banking\BankBalance;
 
 function auser()
 {
     return auth()->user();
+}
+
+function hasBankBalance($date)
+{
+    $balance = BankBalance::where('date', $date)->count();
+    return $balance > 0? true:false;
 }
 
 function getPrimeFile($url)

@@ -22,6 +22,7 @@ return new class extends Migration {
             $table->double('deposit')->nullable();
             $table->double('vat_input')->nullable();
             $table->double('vat_output')->nullable();
+            $table->string('reference')->nullable();
             $table->string('remarks')->nullable();
             $table->double('balance');
             $table->string('source_doc')->nullable();

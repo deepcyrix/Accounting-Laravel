@@ -46,7 +46,7 @@ class BankAccount extends Model
 
     public function getBankFilterAttribute()
     {
-        return $this->bank->alias . ' - ending with ' . substr($this->account_num, -4) . '('. $this->accountType->name .')';
+        return $this->bank->alias . ' *****' . substr($this->account_num, -4) . ' '. $this->accountType->name .'';
     }
 
     public function organization()

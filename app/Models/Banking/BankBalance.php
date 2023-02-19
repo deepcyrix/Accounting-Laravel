@@ -15,7 +15,7 @@ class BankBalance extends Model
         'code',
         'bank_account_id',
         'date',
-        'bank_transaction_id',
+        'balance'
     ];
 
     protected $searchableFields = ['*'];
@@ -31,8 +31,13 @@ class BankBalance extends Model
         return $this->belongsTo(BankAccount::class);
     }
 
-    public function transaction()
+    public static function boot()
     {
-        return $this->belongsTo(BankTransaction::class);
+        parent::boot();
+
+        static::creating(function ($model) {
+            $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        });
     }
 }
