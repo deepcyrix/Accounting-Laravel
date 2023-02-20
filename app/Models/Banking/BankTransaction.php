@@ -60,7 +60,7 @@ class BankTransaction extends Model
 
     public function confirmedBeb()
     {
-        $bx = BankBalance::where('date', $this->date)->count();
+        $bx = BankBalance::accountWide($this->bank_account_id)->where('date', $this->date)->count();
         return $bx > 0? true:false;
     }
 
