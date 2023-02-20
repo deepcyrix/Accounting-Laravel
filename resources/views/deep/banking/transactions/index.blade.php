@@ -117,7 +117,7 @@
                   <select class="form-select filter-select" name="bank_account_id" id="sel_bank_account" aria-label="Select Bank Account">
                     <option value="" selected disabled>--</option>
                     @foreach($bankAccounts as $bankAcct)
-                    <option value="{{ $bankAcct->id }}" {{ $latestAcct->id == $bankAcct->id? 'selected':'' }}>{{ $bankAcct->bank_filter }}</option>
+                    <option data-filter="{{$bankAcct->bank_filter}}" value="{{ $bankAcct->id }}" {{ $latestAcct->id == $bankAcct->id? 'selected':'' }}>{{ $bankAcct->bank_filter }}</option>
                     @endforeach
                   </select>
                   <label for="sel_bank_account">Bank Account</label>
@@ -285,7 +285,7 @@
     <div>
       <div class="mb-3">
         <label class="form-label">Bank Code</label>
-        <h4>{{ $latestAcct->bank_filter }}</h4>
+        <h4 id="bank_filter">{{ $latestAcct->bank_filter }}</h4>
       </div>
       <div class="mb-3">
         <label class="form-label required">Transaction Date</label>
@@ -519,7 +519,11 @@
   });
 </script>
 <script>
-$(document).ready( function () {
+$(document).ready(function(){
+  bank_account_id = $('#rec_bank_account').val();
+  load_table(bank_account_id);
+});
+function load_table(bank_account_id) {
   // $('[data-toggle="tooltip"]').tooltip();
   var table = $('#dt-bank-trans').removeAttr('width').DataTable( {
      //  processing: true,
@@ -531,7 +535,7 @@ $(document).ready( function () {
       type:"POST",
       data:{
         _token:"{{ csrf_token() }}",
-        bank_account_id: $('#rec_bank_account').val()
+        bank_account_id: bank_account_id
       },
       dataType: "json",
       },
@@ -716,10 +720,6 @@ $(document).ready( function () {
       lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]]
   });
   
-  $(document).on('change', '#sel_bank_account', function() {
-    table.ajax.reload(null, false);
-    console.log('reloaded');
-  });
 
     var filtre = `
     <ul class="list-inline mb-0">
@@ -776,6 +776,22 @@ $(document).ready( function () {
       $('div.dataTables_filter input').removeClass('form-control-sm');
       $('div.dataTables_length select').removeClass('form-control-sm form-select-sm');
       $('div.dataTables_filter').addClass('dtables-length');
+};
+
+$(document).on('change', '#sel_bank_account', function() {
+    $('#rec_bank_account').val($('#sel_bank_account').val());
+    bank_account_id = $('#rec_bank_account').val();
+    $('#dt-bank-trans').DataTable().destroy();
+    load_table(bank_account_id);
+
+    // hidden input in form
+    $('input[name=bank_account_id]').val($('#sel_bank_account').val()); 
+
+    //Change Bank Filter in create
+    var dropdown = document.getElementById("sel_bank_account");
+    var selectedOption = dropdown.options[dropdown.selectedIndex];
+    var customAttributeValue = selectedOption.dataset.filter;
+    $('#bank_filter').html(customAttributeValue);
 });
 </script>
 <script type="text/javascript">
@@ -838,7 +854,7 @@ $(document).ready( function () {
 
   $(document).on('change', '#sel_bank_account', function() {
     // $('#selform').submit();
-    $('#rec_bank_account').val($('#sel_bank_account').val());
+    
   });
 
   // $(document).on('change', '#sel_year', function() {
