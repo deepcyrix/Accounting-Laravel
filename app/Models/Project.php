@@ -56,6 +56,11 @@ class Project extends Model
         return $this->hasMany(PaymentRequest::class);
     }
 
+    public function otherInflows()
+    {
+        return $this->hasMany(OtherInflow::class);
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);

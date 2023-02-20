@@ -4,6 +4,7 @@ use App\Http\Controllers\Portal\Inflows\AcknowledgementReceiptController;
 use App\Http\Controllers\Portal\Inflows\InvoiceController;
 use App\Http\Controllers\Portal\Inflows\InvoiceExController;
 use App\Http\Controllers\Portal\Inflows\InvoiceIncController;
+use App\Http\Controllers\Portal\Inflows\OtherInflowController;
 use App\Http\Controllers\Portal\Inflows\SalesOrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -59,4 +60,6 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
     Route::post('/acknowledgement-receipts/batch-restore', [AcknowledgementReceiptController::class, 'batchRestore'])->name('acknowledgement-receipts.batchRestore');
 
     Route::resource('acknowledgement-receipts', AcknowledgementReceiptController::class);
+
+    Route::resource('other-inflows', OtherInflowController::class);
 });

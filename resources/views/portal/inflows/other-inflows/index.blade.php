@@ -1,0 +1,263 @@
+@extends('_layouts.portal')
+
+@section('title', 'Other Inflows')
+
+@section('vendor-styles')
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
+@endsection
+
+@section('page-styles')
+  @include('_partials.table-header-dark')
+@endsection
+
+@section('header-actions')
+  <div class="col-auto ms-auto">
+    <div class="btn-list">
+      @include('_partials.search-form')
+      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
+			href="#" class="btn btn-primary store-record">
+        <i class="ti ti-plus icon"></i>
+        New Other Inflow
+      </a>
+      <a href="{{ route('portal.sales-orders.archives') }}" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon"></i>
+        Archive
+      </a>
+      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.sales-xlsx')])
+      <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
+      </a>
+    </div>
+  </div>
+@endsection
+
+@section('content')
+<div class="container-fluid">
+  <div id="tag_container">
+    @include('portal.inflows.other-inflows.table')
+  </div>
+</div>
+@endsection
+
+@section('modals')
+<div class="modal modal-blur fade" id="batch-delete" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+    <form id="batch-approve-form" action="{{ route('portal.sales-orders.batchDelete') }}" method="POST" enctype="multipart/form-data">
+    @csrf
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-danger"></div>
+        <div class="modal-body text-center py-4">
+          <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
+          <h3>Are you sure?</h3>
+          <div class="text-muted">Be careful!<br> Do you really want to remove <span class="idLength"></span> items?<br> This action can be undone in archive if you have permission.</div>
+          <input type="hidden" name="bulkids" id="bulkids" required>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a></div>
+              <div class="col"><button type="submit" class="btn btn-danger w-100" data-bs-dismiss="modal">
+                  <i class="ti ti-trash me-1"></i>Delete <span class="idLength mx-1"></span> items
+                </button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+@include('_partials.delete-modal', ['entity' => 'Other Inflow'])
+@endsection
+
+@section('offcanvas')
+<div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" aria-labelledby="offcanvasEndLabel">
+  <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="offcanvasEndLabel">Filter</h2>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+      <form action="{{ route('portal.sales-orders.index') }}" method="GET">
+      @csrf
+        <div class="form-floating mb-3">
+          <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
+          <label for="floating-input">Date</label>
+        </div>
+        <div class="mt-3">
+          <button class="btn" type="reset" data-bs-dismiss="offcanvas">
+              Dismiss
+          </button>
+          <button class="btn" type="reset">
+              Reset
+          </button>
+          <button class="btn btn-primary" type="submit" data-bs-dismiss="offcanvas">
+              Generate
+          </button>
+        </div>
+      </form>
+  </div>
+</div>
+<div class="offcanvas offcanvas-end" tabindex="-1" id="entity-add" aria-labelledby="offcanvasEndLabel">
+  <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-building-bank me-1"></i><span id="form-title">Add Bank Account</span></h2>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+    <div class="offcanvas-body">
+      <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
+      @csrf
+      @method('PATCH')
+      <div class="row">
+        <div class="mb-3">
+          <label class="form-label required">Project</label>
+          <select class="basic form-select" name="project_id" id="project_id" required>
+            <option value="" selected disabled>Select Project</option>
+            @foreach ($projects as $project)
+              <option value="{{$project->id}}">
+                {{$project->name}}
+              </option>
+            @endforeach
+          </select>
+          @include('_particles.validation', [
+            'invalid' => 'select project'
+          ])
+        </div>
+        <div class="mb-3">
+          <label class="form-label required">Description</label>
+          <textarea class="form-control" name="description" rows="2" placeholder="Description" required></textarea>
+          @include('_particles.validation', [
+            'invalid' => 'enter description'
+          ])
+        </div>
+        <div class="mb-3">
+          <label class="form-label required">Expected Date</label>
+          <input type="date" class="form-control" name="expected_date" required>
+          @include('_particles.validation', [
+            'invalid' => 'enter expected date'
+          ])
+        </div>
+				<div class="mb-3">
+          <label class="form-label required">Expected Amount</label>
+          <input type="number" class="form-control" name="expected_amt" required>
+          @include('_particles.validation', [
+            'invalid' => 'enter expected amount'
+          ])
+        </div>
+				<div class="mb-3">
+          <label class="form-label">Actual Amount(optional)</label>
+          <input type="number" class="form-control" name="actual_amt">
+          @include('_particles.validation', [
+            'invalid' => 'enter actual amount'
+          ])
+        </div>
+				<div class="mb-3">
+          <label class="form-label required">Frequency</label>
+          <input type="text" class="form-control" name="frequency" required>
+          @include('_particles.validation', [
+            'invalid' => 'enter frequency'
+          ])
+        </div>
+				{{-- <div class="mb-3">
+          <label class="form-label required">Status</label>
+          <select class="basic form-select" name="status" id="status" required>
+            <option value="" selected disabled>Select status</option>
+						<option value="active">Active</option>
+						<option value="received">Received</option>
+          </select>
+          @include('_particles.validation', [
+            'invalid' => 'select project'
+          ])
+        </div>
+				<div class="mb-3">
+          <label class="form-label">Received Date</label>
+          <input type="date" class="form-control" name="received_date">
+          @include('_particles.validation', [
+            'invalid' => 'enter received date'
+          ])
+        </div> --}}
+				<div class="mb-3">
+          <label class="form-label">Notes</label>
+          <textarea class="form-control" name="notes" rows="2" placeholder="Notes"></textarea>
+          @include('_particles.validation', [
+            'invalid' => 'enter notes'
+          ])
+        </div>
+      </div>
+    </div>
+    <div class="offcanvas-footer">
+      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
+        SAVE
+      </button>
+    </div>
+  </form>
+</div>
+@endsection
+
+@section('vendor-scripts')
+<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+@endsection
+
+@section('page-scripts')
+@include('_partials.validation-js')
+@include('_partials.checkbox-js')
+@include('_partials.ajax-table-js')
+@include('_partials.search-js')
+@include('_partials.batch-delete-js')
+@include('_partials.delete-js')
+<script type="text/javascript">
+  $(function() {
+    @if(emptyFlag(request()->daterange))
+      momentStart = moment().startOf('month');
+      momentEnd = moment().endOf('month');
+    @else
+      momentStart = moment('{{ session()->get('startdate') }}').format('MM/DD/YYYY hh:mm:ss');
+      momentEnd = moment('{{ session()->get('enddate') }}').format('MM/DD/YYYY hh:mm:ss');
+    @endif
+    $('.daterange').daterangepicker({
+      ranges: {
+        'Today': [moment(), moment()],
+        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+        'This Month': [moment().startOf('month'), moment().endOf('month')],
+        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+      },
+      alwaysShowCalendars: true,
+      startDate: moment(momentStart, "MM/DD/YYYY hh:mm:ss"),
+      endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss")
+    },
+    function(start, end, label) {
+      console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
+    });
+  });
+</script>
+<script>
+  $(document).on('click', '.store-record', function () {
+    var url = route('portal.other-inflows.store');
+    var offcanvas = $('#offcanvas-form');
+
+    $('#form-title').text('Add Other Inflow');
+
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('POST');``
+
+    //Clears out the whole inputs in the form
+    $(':input','#offcanvas-form')
+      .not(':button, :submit, :reset, :hidden')
+      .val('')
+      .prop('checked', false)
+      .prop('selected', false);
+  });
+</script>
+<script type="text/javascript">
+  $("#project_id").select2({
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
+</script>
+@endsection

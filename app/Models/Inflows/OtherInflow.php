@@ -2,10 +2,92 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\User;
+use App\Models\MediaFile;
+use App\Models\Project;
+use App\Models\Organization;
+use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Kyslik\ColumnSortable\Sortable;
 
 class OtherInflow extends Model
 {
     use HasFactory;
+    use Searchable;
+    use SoftDeletes;
+    use Sortable;
+
+    protected $fillable = [
+        'organization_id',
+        'code',
+        'description',
+        'expected_date',
+        'expected_amt',
+        'actual_amt',
+        'frequency',
+        'status',
+        'received_date',
+        'notes',
+        'project_id',
+        'creator_id',
+    ];
+
+    protected $sortable = [
+        'organization_id',
+        'code',
+        'description',
+        'expected_date',
+        'expected_amt',
+        'actual_amt',
+        'frequency',
+        'status',
+        'received_date',
+        'notes',
+        'project_id',
+        'creator_id',
+    ];
+
+    protected $table = 'other_inflows';
+
+    protected $casts = [
+        'expected_date' => 'datetime',
+        'received_date' => 'datetime',
+    ];
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    public function mediaFiles()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        });
+    }
 }
