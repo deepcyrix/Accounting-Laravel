@@ -7,8 +7,8 @@ use App\Models\Bank;
 use App\Models\Banking\AccountType;
 use App\Models\Banking\BankAccount;
 use App\Models\Currency;
-// use App\Http\Requests\Portal\BankAccountStoreRequest;
-// use App\Http\Requests\Portal\BankAccountUpdateRequest;
+use App\Http\Requests\Deep\BankAccountStoreRequest;
+use App\Http\Requests\Deep\BankAccountUpdateRequest;
 use Illuminate\Http\Request;
 
 class BankAccountController extends Controller
@@ -44,16 +44,16 @@ class BankAccountController extends Controller
         );
     }
 
-    public function store(Request $request)
+    public function store(BankAccountStoreRequest $request)
     {
         $org = auser()->organization;
         $ba = new BankAccount();
 
         $ba->organization_id = $org->id;
         $ba->bank_id = $request->bank_id;
-        $ba->account_num = $request->account_num;
+        $ba->account_number = vaultin($request->account_number);
+        $ba->routing_number = $request->routing_number;
         $ba->label = $request->label;
-        $ba->beginning_balance = $request->beginning_balance;
         $ba->account_type_id = $request->account_type_id;
         $ba->currency_id = $request->currency_id;
         $ba->save();
@@ -62,16 +62,16 @@ class BankAccountController extends Controller
             ->withSuccess('Successfully Created Bank Account');
     }
 
-    public function update(Request $request, $id)
+    public function update(BankAccountUpdateRequest $request, $id)
     {
         $org = auser()->organization;
         $ba = BankAccount::find($id);
 
         $ba->organization_id = $org->id;
         $ba->bank_id = $request->bank_id;
-        $ba->account_num = $request->account_num;
+        $ba->account_number = vaultin($request->account_number);
+        $ba->routing_number = $request->routing_number;
         $ba->label = $request->label;
-        $ba->beginning_balance = $request->beginning_balance;
         $ba->account_type_id = $request->account_type_id;
         $ba->currency_id = $request->currency_id;
         $ba->save();

@@ -58,9 +58,16 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Number</label>
-          <input type="number" min="10" maxlength="12" class="form-control" name="account_num" placeholder="Enter account number" id="account_num" required>
+          <input type="number" min="10" maxlength="12" class="form-control" name="account_number" placeholder="Enter account number" id="account_number" required>
           @include('_particles.validation', [
             'invalid' => 'enter account number'
+          ])
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Routing Number</label>
+          <input type="number" min="9" maxlength="12" class="form-control" name="routing_number" placeholder="Enter routing number" id="routing_number">
+          @include('_particles.validation', [
+            'invalid' => 'enter routing number'
           ])
         </div>
         <div class="mb-3">
@@ -100,14 +107,6 @@
             @include('_particles.validation', [
               'invalid' => 'select currency'
             ])
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-12">
-            <div class="mb-3">
-              <label class="form-label">Beginning Balance</label>
-              <input type="number" class="form-control" name="beginning_balance" id="beginning_balance" placeholder="Enter Beginning Balance">
-            </div>
           </div>
         </div>
       </div>
@@ -169,11 +168,11 @@
 
     $.get(route('deep.bank-accounts.edit', mod_id), function (data) {
       offcanvas.find('#bank_id').val(data.bank_id).attr('selected', 'selected');
-      offcanvas.find('#account_num').val(data.account_num);
+      offcanvas.find('#account_number').val(data.account_number);
+      offcanvas.find('#routing_number').val(data.routing_number);
       offcanvas.find('#account_label').val(data.label);
       offcanvas.find('#account_type_id').val(data.account_type_id).attr('selected', 'selected');
       offcanvas.find('#currency_id').val(data.currency_id).attr('selected', 'selected');
-      offcanvas.find('input[name="beginning_balance"]').val(data.beginning_balance);
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });

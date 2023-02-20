@@ -51,9 +51,9 @@ class BankAccountController extends Controller
 
         $ba->organization_id = $org->id;
         $ba->bank_id = $request->bank_id;
-        $ba->account_num = $request->account_num;
+        $ba->account_number = $request->account_number;
+        $ba->routing_number = $request->routing_number;
         $ba->label = $request->label;
-        $ba->beginning_balance = $request->beginning_balance;
         $ba->account_type_id = $request->account_type_id;
         $ba->currency_id = $request->currency_id;
         $ba->save();
@@ -69,9 +69,9 @@ class BankAccountController extends Controller
 
         $ba->organization_id = $org->id;
         $ba->bank_id = $request->bank_id;
-        $ba->account_num = $request->account_num;
+        $ba->account_number = $request->account_number;
+        $ba->routing_number = $request->routing_number;
         $ba->label = $request->label;
-        $ba->beginning_balance = $request->beginning_balance;
         $ba->account_type_id = $request->account_type_id;
         $ba->currency_id = $request->currency_id;
         $ba->save();

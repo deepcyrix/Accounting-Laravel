@@ -19,34 +19,34 @@ class BankAccount extends Model
     protected $fillable = [
         'organization_id',
         'bank_id',
-        'account_num',
+        'account_number',
         'account_type_id',
         'currency_id',
         'label',
-        'beginning_balance',
+        'routing_number',
     ];
 
     protected $searchableFields = ['*'];
     protected $sortable = [
         'organization_id',
         'bank_id',
-        'account_num',
+        'account_number',
         'account_type_id',
         'currency_id',
         'label',
-        'beginning_balance',
+        'routing_number',
     ];
 
     protected $table = 'bank_accounts';
 
     public function getAccountCodeAttribute()
     {
-        return $this->bank? $this->bank->alias:'' . substr($this->account_num, -4) . $this->iso_code . str_pad($num, 7, '0', STR_PAD_LEFT);
+        return $this->bank? $this->bank->alias:'' . substr($this->account_number, -4) . $this->iso_code . str_pad($num, 7, '0', STR_PAD_LEFT);
     }
 
     public function getBankFilterAttribute()
     {
-        return $this->bank->alias . ' *****' . substr($this->account_num, -4) . ' '. $this->accountType->name .'';
+        return $this->bank->alias . ' *****' . substr($this->account_number, -4) . ' '. $this->accountType->name .'';
     }
 
     public function organization()

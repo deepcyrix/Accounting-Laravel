@@ -5,11 +5,11 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('bank_id','Bank')</th>
-          <th class="dtheader">@sortablelink('account_num','Account Number')</th>
+          <th class="dtheader">@sortablelink('account_number','Account Number')</th>
+          <th class="dtheader">@sortablelink('routing_number','Routing Number')</th>
           <th class="dtheader">@sortablelink('account_type_id','Account Type')</th>
           <th class="dtheader">@sortablelink('label')</th>
           <th class="dtheader">@sortablelink('currency_id', 'Currency')</th>
-          <th class="dtheader text-end">@sortablelink('beginning_balance','Beginning Balance')</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -20,11 +20,11 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $bankAccount->id }}">
           </td>
           <td>{{ $bankAccount->bank->name }}</td>
-          <td>{{ $bankAccount->account_num }}</td>
+          <td>{{ '*****' . substr(vaultout($bankAccount->account_number), -4) }}</td>
+          <td>{{ $bankAccount->routing_number }}</td>
           <td>{{ $bankAccount->accountType->name }}</td>
           <td>{{ $bankAccount->label }}</td>
           <td>{{ $bankAccount->currency->country_symbol }}</td>
-          <td class="text-end">{{ accting_format($bankAccount->beginning_balance) }}</td>
           <td class="text-center">{{ $bankAccount->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">

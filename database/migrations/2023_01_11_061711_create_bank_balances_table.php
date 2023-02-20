@@ -15,12 +15,9 @@ return new class extends Migration {
         Schema::create('bank_balances', function (Blueprint $table) {
             $table->id();
             $table->string('code');
-            $table->foreignId('bank_account_id')
-                    ->constrained('bank_accounts')
-                    ->onUpdate('cascade')
-                    ->onDelete('cascade');
+            $table->foreignId('bank_account_id')->constrained();
             $table->date('date');
-            $table->double('balance');
+            $table->decimal('balance', 10, 2)->default(0);
             $table->enum('status', [
                 'running',
                 'confirmed'

@@ -16,11 +16,11 @@ return new class extends Migration {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('organization_id');
             $table->unsignedBigInteger('bank_id');
-            $table->string('account_num');
+            $table->string('account_number');
+            $table->string('routing_number')->nullable();
             $table->unsignedBigInteger('account_type_id');
             $table->unsignedBigInteger('currency_id');
             $table->string('label')->nullable();
-            $table->double('beginning_balance')->nullable();
             $table->timestamps();
         });
     }

@@ -743,33 +743,61 @@ function load_table(bank_account_id) {
           </a>
         </li>
         <li class="list-inline-item mx-0">
-            <div class="dropdown">
-              <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-                <i class="ti ti-command me-1"></i> Bulk Actions
-              </button>
-              <div class="dropdown-menu dropdown-menu-end">
-                  <a class="dropdown-item" data-bs-target="#bulk-delete" data-bs-toggle="modal">
-                    <i class="ti ti-trash me-2"></i> Delete Selected
-                  </a>
-                  <a
-                      class="dropdown-item"
-                      data-bs-target="#bulk-export"
-                      data-bs-toggle="modal"
-                      id="export_btn"
-                      >
-                      <i class="ti ti-file-export me-2"></i> Export as xlxs
-                  </a>
-                  <a
-                      class="dropdown-item"
-                      data-bs-target="#bulk-export-to-pdf"
-                      data-bs-toggle="modal"
-                      id="export_to_pdf_btn"
-                      >
-                      <i class="ti ti-file-export me-2"></i> Export as PDF
-                  </a>
-              </div>
-              </siv>
-          </li>
+          <div class="dropdown">
+            <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+              <i class="ti ti-plus me-1"></i> New
+            </button>
+            <div class="dropdown-menu dropdown-menu-end">
+              <a class="dropdown-item" data-bs-target="#bulk-delete" data-bs-toggle="modal">
+                <i class="ti ti-trash me-2"></i> Withdrawal
+              </a>
+              <a
+                class="dropdown-item"
+                data-bs-target="#bulk-export"
+                data-bs-toggle="modal"
+                id="export_btn"
+                >
+                <i class="ti ti-file-export me-2"></i> Deposit
+              </a>
+              <a
+                class="dropdown-item"
+                data-bs-target="#bulk-export-to-pdf"
+                data-bs-toggle="modal"
+                id="export_to_pdf_btn"
+                >
+                <i class="ti ti-file-export me-2"></i> Export as PDF
+              </a>
+            </div>
+          </div>
+        </li>
+        <li class="list-inline-item mx-0">
+          <div class="dropdown">
+            <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+              <i class="ti ti-command me-1"></i> Bulk Actions
+            </button>
+            <div class="dropdown-menu dropdown-menu-end">
+              <a class="dropdown-item" data-bs-target="#bulk-delete" data-bs-toggle="modal">
+                <i class="ti ti-trash me-2"></i> Delete Selected
+              </a>
+              <a
+                class="dropdown-item"
+                data-bs-target="#bulk-export"
+                data-bs-toggle="modal"
+                id="export_btn"
+                >
+                <i class="ti ti-file-export me-2"></i> Export as xlxs
+              </a>
+              <a
+                class="dropdown-item"
+                data-bs-target="#bulk-export-to-pdf"
+                data-bs-toggle="modal"
+                id="export_to_pdf_btn"
+                >
+                <i class="ti ti-file-export me-2"></i> Export as PDF
+              </a>
+            </div>
+          </div>
+        </li>
       </ul>`;
       $("div.toolbar").html(tool);
       $("div.filtre").html(filtre);

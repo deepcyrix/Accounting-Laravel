@@ -12,6 +12,12 @@ class CashPositionController extends Controller
 {
     public function index()
     {
+
+        $latestAcct = BankAccount::organizationWide()->latest()->first();
+        if(!$latestAcct){
+            return redirect()->route('deep.bank-accounts.index')
+            ->with('info', 'Please create Bank Account first..');
+        }
         // $balancesPerDayByBank = DB::table('bank_transactions')
         //     ->join('bank_accounts', 'bank_transactions.bank_account_id', '=', 'bank_accounts.id')
         //     ->join('banks', 'bank_accounts.bank_id', '=', 'banks.id')
