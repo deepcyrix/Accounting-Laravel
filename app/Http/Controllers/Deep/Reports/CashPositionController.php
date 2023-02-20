@@ -40,10 +40,41 @@ class CashPositionController extends Controller
         //     ->groupBy('bank_account_id')
         //     ->get();
 
+    // dd($endingBalances);
+    //$startOfWeek = Carbon::now()->startOfWeek();
+//$endOfWeek = Carbon::now()->endOfWeek();
+
         $endingBalances = DB::table('bank_transactions')
             ->select('bank_account_id', 'date', DB::raw('SUM(deposit) - SUM(withdrawal) as ending_balance'))
             ->groupBy('bank_account_id', 'date')
             ->get();
+
+        // $endingBalancesWeek = DB::table('bank_transactions')
+        //     ->select('bank_account_id', DB::raw('YEARWEEK(`date`) as week'), DB::raw('SUM(deposit) - SUM(withdrawal) as ending_balance'))
+        //     ->groupBy('bank_account_id', 'week')
+        //     ->get();
+
+        $endingBalancesWeek = DB::table('bank_transactions')
+            ->select('bank_account_id', DB::raw('WEEK(`date`) as week'), DB::raw('YEAR(`date`) as year'), DB::raw('SUM(deposit) - SUM(withdrawal) as ending_balance'))
+            ->groupBy('bank_account_id', 'year', 'week')
+            ->get();
+
+        $endingBalancesMonth = DB::table('bank_transactions')
+            ->select('bank_account_id', DB::raw('DATE_FORMAT(date, "%Y-%m") as month'), DB::raw('SUM(deposit) - SUM(withdrawal) as ending_balance'))
+            ->groupBy('bank_account_id', 'month')
+            ->get();
+
+        $endingBalancesQtrYr = DB::table('bank_transactions')
+            ->select('bank_account_id', DB::raw('YEAR(date) as year'), DB::raw('QUARTER(date) as quarter'), DB::raw('SUM(deposit) - SUM(withdrawal) as ending_balance'))
+            ->groupBy('bank_account_id', 'year', 'quarter')
+            ->get();
+
+        $endingBalancesYear = DB::table('bank_transactions')
+            ->select('bank_account_id', DB::raw('YEAR(date) as year'), DB::raw('SUM(deposit) - SUM(withdrawal) as ending_balance'))
+            ->groupBy('bank_account_id', 'year')
+            ->get();
+
+        // dd($endingBalancesWeek, $endingBalancesMonth, $endingBalancesQtrYr, $endingBalancesYear);
 
         // $bankAccounts = BankAccount::with('bank', 'accountType', 'transactions')
         //     ->where('organization_id', auth()->user()->organization_id)
@@ -64,6 +95,6 @@ class CashPositionController extends Controller
         //     $summary[$bankAccount->bankFilter] = $accountSummary;
         // }
 
-        return view('deep.reports.cash-position.index', compact('endingBalances'));
+        return view('deep.reports.cash-position.index', compact('endingBalances', 'endingBalancesWeek', 'endingBalancesMonth', 'endingBalancesQtrYr', 'endingBalancesYear'));
     }
 }

@@ -216,106 +216,63 @@
           <thead>
             <tr>
               <th class="vheader-label">*Amounts in PHP</th>
-              <th data-column="bank-date">Oct 03 - Oct 07</th>
-              <th data-column="bank-date">Oct 10 - Oct 14</th>
-              <th data-column="bank-date">Oct 17 - Oct 21</th>
-              <th data-column="bank-date">Oct 24 - Oct 28</th>
-              <th data-column="bank-date">Oct 31 - Nov 04</th>
-              <th data-column="bank-date">Nov 07 - Nov 11</th>
-              <th data-column="bank-date">Nov 14 - Nov 18</th>
-              <th data-column="bank-date">Nov 21 - Nov 25</th>
+              @foreach($endingBalancesWeek->pluck('week')->unique() as $week)
+                @php
+                $startOfWeek = Carbon\Carbon::parse($week)->startOfWeek();
+                $endOfWeek = Carbon\Carbon::parse($week)->endOfWeek();
+                @endphp
+                @if(!$loop->last)
+                  <th data-column="bank-date">
+                  {{ date("M d", strtotime($startOfWeek)) }} - 
+                  {{ date("M d", strtotime($endOfWeek)) }}
+                  </th>
+                @else
+                  <th class="latest" data-column="bank-date">
+                    {{ date("M d", strtotime($startOfWeek)) }} - 
+                    {{ date("M d", strtotime($endOfWeek)) }}
+                  </th>
+                @endif
+              @endforeach
             </tr>
           </thead>
           <tbody>
+            @foreach($endingBalancesWeek->groupBy('bank_account_id') as $bankAccountId => $balances)
+              @php
+                $ba = App\Models\Banking\BankAccount::find($bankAccountId);
+              @endphp
             <tr>        
-              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">AUB USD ***5508 (Disbursing Bank)</a><span class="text-yellow">*</span></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending"><span class="text-yellow">55,122.07</span></td>
+              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">
+              {{ $ba->bank_filter }}</a>
+                <span class="text-yellow">*</span>
+              </th>
+              @foreach($endingBalancesWeek->pluck('week')->unique() as $week)
+                @if(!$loop->last)
+                  <td data-column="bank-ending">
+                    @if($balances->where('week', $week)->count() > 0)
+                      {{ $balances->where('week', $week)->first()->ending_balance }}
+                    @endif
+                  </td>
+                @else
+                  <td data-column="bank-ending">
+                    <span class="text-yellow">
+                      @if($balances->where('week', $week)->count() > 0)
+                      {{ $balances->where('week', $week)->first()->ending_balance }}
+                      @endif
+                    </span>
+                  </td>
+                @endif
+              @endforeach
             </tr>
-            <tr>            
-              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">BDO PHP ***4404 (Savings Account)</a><span class="text-yellow">*</span></th>
-              <td data-column="bank-date">420,910.34</td>
-              <td data-column="bank-date">123,880.20</td>
-              <td data-column="bank-date">34,205,122.07</td>
-              <td data-column="bank-date">89,001,200.09</td>
-              <td data-column="bank-date">42,910.34</td>
-              <td data-column="bank-date">42,910.34</td>
-              <td data-column="bank-date">42,910.34</td>
-              <td data-column="bank-ending"><span class="text-yellow">870,459.33</span></td>
-            </tr>
-            <tr>
-              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">BPI PHP ***8193 (Savings Account)</a></th>
-              <td data-column="bank-ending">34,205,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-            </tr>
-            <tr>
-              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">BPI PHP ***9227 (Checking Account)</a><span class="text-yellow">*</span></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending"><span class="text-yellow">1,631,200.74</span></td>
-            </tr>
-            <tr>        
-              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">Metrobank PHP ***1987 (Savings Account)</a></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">300,907.44</td>
-            </tr>
-            <tr>        
-              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">Metrobank PHP ***3012 (Checking Account)</a></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">743,098,00</td>
-            </tr>
-            <tr>        
-              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">Security Bank PHP ***6734 (Savings Account)</a><span class="text-yellow">*</span></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending"><span class="text-yellow">55,122.07</span></td>
-            </tr>
+            @endforeach
           </tbody>
           <tfoot>
             <tr class="fw-bold">        
               <th class="vheader-label">Total</th>
-              <td data-column="bank-ending">2,055,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">4,086,219.34</td>
+              @foreach($endingBalancesWeek->pluck('week')->unique() as $week)
+                <td data-column="bank-ending">
+                  {{ $endingBalancesWeek->where('week', $week)->sum('ending_balance') }}
+                </td>
+              @endforeach
             </tr>
           </tfoot>
         </table>

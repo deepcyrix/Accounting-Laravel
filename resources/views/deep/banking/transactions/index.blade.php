@@ -531,7 +531,7 @@ $(document).ready( function () {
       type:"POST",
       data:{
         _token:"{{ csrf_token() }}",
-        bank_account_id: $('#sel_bank_account').val()
+        bank_account_id: $('#rec_bank_account').val()
       },
       dataType: "json",
       },
