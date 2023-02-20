@@ -21,6 +21,10 @@ return new class extends Migration {
                     ->onDelete('cascade');
             $table->date('date');
             $table->double('balance');
+            $table->enum('status', [
+                'running',
+                'confirmed'
+            ])->default('running');
             $table->timestamps();
         });
     }

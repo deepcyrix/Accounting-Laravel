@@ -60,8 +60,8 @@ class CashPositionController extends Controller
             ->get();
 
         $endingBalancesMonth = DB::table('bank_transactions')
-            ->select('bank_account_id', DB::raw('DATE_FORMAT(date, "%Y-%m") as month'), DB::raw('SUM(deposit) - SUM(withdrawal) as ending_balance'))
-            ->groupBy('bank_account_id', 'month')
+            ->select('bank_account_id', DB::raw('MONTH(`date`) as month'), DB::raw('YEAR(`date`) as year'), DB::raw('SUM(deposit) - SUM(withdrawal) as ending_balance'))
+            ->groupBy('bank_account_id', 'year', 'month')
             ->get();
 
         $endingBalancesQtrYr = DB::table('bank_transactions')
