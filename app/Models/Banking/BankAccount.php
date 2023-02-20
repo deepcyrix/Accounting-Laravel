@@ -64,6 +64,11 @@ class BankAccount extends Model
         return $this->belongsTo(Bank::class);
     }
 
+    public function balances()
+    {
+        return $this->hasMany(BankBalance::class);
+    }
+
     public function currency()
     {
         return $this->belongsTo(Currency::class);

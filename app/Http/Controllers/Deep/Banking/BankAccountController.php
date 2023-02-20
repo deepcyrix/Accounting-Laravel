@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Bank;
 use App\Models\Banking\AccountType;
 use App\Models\Banking\BankAccount;
+use App\Models\Banking\BankBalance;
 use App\Models\Currency;
 use App\Http\Requests\Deep\BankAccountStoreRequest;
 use App\Http\Requests\Deep\BankAccountUpdateRequest;
@@ -57,6 +58,13 @@ class BankAccountController extends Controller
         $ba->account_type_id = $request->account_type_id;
         $ba->currency_id = $request->currency_id;
         $ba->save();
+
+        $bb = BankBalance::create([
+            'bank_account_id' => $ba->id,
+            'date' => date('Y-m-d'),
+            'balance' => 0,
+            'remarks' => 'beginning balance'
+        ]);
 
         return redirect()->back()
             ->withSuccess('Successfully Created Bank Account');

@@ -15,7 +15,8 @@ class BankBalance extends Model
         'code',
         'bank_account_id',
         'date',
-        'balance'
+        'balance',
+        'status'
     ];
 
     protected $searchableFields = ['*'];

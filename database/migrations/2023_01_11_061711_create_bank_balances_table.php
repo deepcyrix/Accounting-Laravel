@@ -22,6 +22,7 @@ return new class extends Migration {
                 'running',
                 'confirmed'
             ])->default('running');
+            $table->string('remarks')->nullable();
             $table->timestamps();
         });
     }
