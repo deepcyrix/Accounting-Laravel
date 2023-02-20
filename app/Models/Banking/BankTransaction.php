@@ -99,6 +99,11 @@ class BankTransaction extends Model
         return $query->where('organization_id', auser()->active_organization_id);
     }
 
+    public function scopeAccountWide($query, $acctId)
+    {
+        return $query->where('bank_account_id', $acctId);
+    }
+
     public static function boot()
     {
         parent::boot();

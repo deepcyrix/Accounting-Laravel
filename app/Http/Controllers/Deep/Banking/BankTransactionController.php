@@ -109,7 +109,7 @@ class BankTransactionController extends Controller
         $org = auser()->organization;
         $bankAcctCode = $request->bank_account_id;
 
-        $bx = BankBalance::where('date', $request->date)->count();
+        $bx = BankBalance::accountWide($request->bank_account_id)->where('date', $request->date)->count();
         if($bx > 0){
             return redirect()->back()
             ->withDanger('Cannot create entry when ending balance has been confirmed.');

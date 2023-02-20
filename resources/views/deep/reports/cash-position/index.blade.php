@@ -282,19 +282,19 @@
 
       <div class="tab-content">
         {{-- <div class="tab-pane active show" id="tab-view-all">
-          @include('portal.reports.cash-pos-views.view-all')
+          @include('deep.reports.cash-pos-views.view-all')
         </div> --}}
         <div class="tab-pane active show" id="tab-summary">
-          @include('portal.reports.cash-position.summary')
+          @include('deep.reports.cash-position.summary')
         </div>
         <div class="tab-pane" id="tab-per-bank">
-          @include('portal.reports.cash-position.per-bank')
+          @include('deep.reports.cash-position.per-bank')
         </div>
         <div class="tab-pane" id="tab-conso">
-          @include('portal.reports.cash-position.consolidated')
+          @include('deep.reports.cash-position.consolidated')
         </div>
         <div class="tab-pane" id="tab-avail-cashpos">
-          @include('portal.reports.cash-position.available-cashpos')
+          @include('deep.reports.cash-position.available-cashpos')
         </div>
       </div>
     </div>
@@ -305,7 +305,7 @@
 @section('offcanvas')
 <div class="modal modal-blur fade" id="batch-delete" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{-- {{ route('portal.bank-trans.batchDelete') }} --}}" method="POST" enctype="multipart/form-data">
+    <form id="batch-approve-form" action="{{-- {{ route('deep.bank-trans.batchDelete') }} --}}" method="POST" enctype="multipart/form-data">
     @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -710,7 +710,7 @@ $(document).ready( function () {
           </button>
       </li>
       <li class="list-inline-item mx-0">
-        <a class="btn btn-outline-primary" href="{{-- route('portal.reports.calf-xlsx') --}}">
+        <a class="btn btn-outline-primary" href="{{-- route('deep.reports.calf-xlsx') --}}">
           <i class="ti ti-database-export me-1"></i> Export
         </a>
       </li>

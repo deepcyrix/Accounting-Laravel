@@ -131,6 +131,33 @@
 	</div>
 	</div>
 
+  <table>
+  <thead>
+    <tr>
+      <th>Bank Account ID</th>
+      @foreach($endingBalances->pluck('date')->unique() as $date)
+        <th>{{ $date }}</th>
+      @endforeach
+    </tr>
+  </thead>
+  <tbody>
+    @foreach($endingBalances->groupBy('bank_account_id') as $bankAccountId => $balances)
+      <tr>
+        <td>{{ $bankAccountId }}</td>
+        @foreach($endingBalances->pluck('date')->unique() as $date)
+          <td>
+            @if($balances->where('date', $date)->count() > 0)
+              {{ $balances->where('date', $date)->first()->ending_balance }}
+            @endif
+          </td>
+        @endforeach
+      </tr>
+    @endforeach
+  </tbody>
+</table>
+
+
+
   <div class="card pb-0 mb-0">	
     <div class="card-body m-0">
       <div id="table-scroll" class="table-scroll">
@@ -138,224 +165,36 @@
           <thead>
             <tr>
               <th data-column="bank-account">*Amounts in PHP</th>
-              {{-- <th data-column="bank-date">10/01/22</th>
-              <th data-column="bank-date">10/02/22</th>
-              <th data-column="bank-date">10/03/22</th>
-              <th data-column="bank-date">10/04/22</th>
-              <th data-column="bank-date">10/05/22</th>
-              <th data-column="bank-date">10/06/22</th>
-              <th data-column="bank-date">10/07/22</th>
-              <th data-column="bank-date">10/08/22</th>
-              <th data-column="bank-date">10/09/22</th>
-              <th data-column="bank-date">10/10/22</th>
-              <th data-column="bank-date">10/11/22</th>
-              <th data-column="bank-date">10/12/22</th>
-              <th data-column="bank-date">10/13/22</th>
-              <th data-column="bank-date">10/14/22</th>
-              <th data-column="bank-date">10/15/22</th>
-              <th data-column="bank-date">10/16/22</th>
-              <th data-column="bank-date">10/17/22</th>
-              <th data-column="bank-date">10/18/22</th>
-              <th data-column="bank-date">10/19/22</th> --}}
-              <th data-column="bank-date">Oct 01</th>
-              <th data-column="bank-date">Oct 02</th>
-              <th data-column="bank-date">Oct 03</th>
-              <th data-column="bank-date">Oct 04</th>
-              <th data-column="bank-date">Oct 05</th>
-              <th data-column="bank-date">Oct 06</th>
-              <th data-column="bank-date">Oct 07</th>
-              <th data-column="bank-date">Oct 08</th>
-              <th data-column="bank-date">Oct 09</th>
-              <th data-column="bank-date">Oct 10</th>
-              <th data-column="bank-date">Oct 11</th>
-              <th data-column="bank-date">Oct 12</th>
-              <th data-column="bank-date">Oct 13</th>
-              <th data-column="bank-date">Oct 14</th>
-              <th data-column="bank-date">Oct 15</th>
-              <th data-column="bank-date">Oct 16</th>
-              <th data-column="bank-date">Oct 17</th>
-              <th data-column="bank-date">Oct 18</th>
-              <th data-column="bank-date">Oct 19</th>
+              @foreach($endingBalances->pluck('date')->unique() as $date)
+                <th data-column="bank-date">
+                {{ date("M d", strtotime($date)) }}
+                </th>
+              @endforeach
             </tr>
           </thead>
           <tbody>
-            <tr>        
-              <th data-column="bank-account" class="vertical-header-column"><a href="{{ route('portal.bank-transactions.index') }}" target="_blank">AUB USD ***5508 (Disbursing Bank)</a><span class="text-yellow">*</span></th>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar"><span class="text-yellow">55,122.07</span></td>
-            </tr>
-            <tr>            
-              <th data-column="bank-account">BDO PHP ***4404 (Savings Account)<span class="text-yellow">*</span></th>
-              <td data-column="bank-date">420,910.34</td>
-              <td data-column="bank-date">123,880.20</td>
-              <td data-column="bank-date">34,205,122.07</td>
-              <td data-column="bank-date">89,001,200.09</td>
-              <td data-column="bank-date">42,910.34</td>
-              <td data-column="bank-date">42,910.34</td>
-              <td data-column="bank-date">42,910.34</td>
-              <td data-column="bank-date">42,910.34</td>
-              <td data-column="bank-date">42,910.34</td>
-              <td data-column="bank-date">42,910.34</td>
-              <td data-column="bank-date">42,910.34</td>
-              <td data-column="bank-date">42,910.34</td>
-              <td data-column="bank-date">42,910.34</td>
-              <td data-column="bank-date">42,910.34</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar"><span class="text-yellow">870,459.33</span></td>
-            </tr>
+            @foreach($endingBalances->groupBy('bank_account_id') as $bankAccountId => $balances)
+              @php
+                $ba = App\Models\Banking\BankAccount::find($bankAccountId);
+              @endphp
             <tr>
-              <th data-column="bank-account" class="vertical-header-column">BPI PHP ***8193 (Savings Account)</th>
-              <td data-column="Balakumar">34,205,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
+              <th data-column="bank-account" class="vertical-header-column"><a href="{{ route('portal.bank-transactions.index') }}" target="_blank">{{ $ba->bank_filter }}</a><span class="text-yellow">*</span></th>
+              @foreach($endingBalances->pluck('date')->unique() as $date)
+                <td data-column="Balakumar">
+                  @if($balances->where('date', $date)->count() > 0)
+                    {{ accting_format($balances->where('date', $date)->first()->ending_balance) }}
+                  @endif
+                </td>
+              @endforeach
             </tr>
-            <tr>
-              <th data-column="bank-account" class="vertical-header-column">BPI PHP ***9227 (Checking Account)<span class="text-yellow">*</span></th>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar"><span class="text-yellow">1,631,200.74</span></td>
-            </tr>
-            <tr>        
-              <th data-column="bank-account" class="vertical-header-column">Metrobank PHP ***1987 (Savings Account)</th>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">300,907.44</td>
-            </tr>
-            <tr>        
-              <th data-column="bank-account" class="vertical-header-column">Metrobank PHP ***3012 (Checking Account)</th>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">743,098,00</td>
-            </tr>
-            <tr>        
-              <th data-column="bank-account" class="vertical-header-column">Security Bank PHP ***6734 (Savings Account)<span class="text-yellow">*</span></th>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar"><span class="text-yellow">55,122.07</span></td>
-            </tr>
+            @endforeach
           </tbody>
           <tfoot>
             <tr class="fw-bold">        
               <th data-column="bank-account" class="vertical-header-column">Total</th>
-              <td data-column="Balakumar">2,055,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">55,122.07</td>
-              <td data-column="Balakumar">4,086,219.34</td>
+              @foreach($endingBalances->pluck('date')->unique() as $date)
+                <td>{{ accting_format($endingBalances->where('date', $date)->sum('ending_balance')) }}</td>
+              @endforeach
             </tr>
           </tfoot>
         </table>

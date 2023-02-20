@@ -31,6 +31,11 @@ class BankBalance extends Model
         return $this->belongsTo(BankAccount::class);
     }
 
+    public function scopeAccountWide($query, $acctId)
+    {
+        return $query->where('bank_account_id', $acctId);
+    }
+
     public static function boot()
     {
         parent::boot();
