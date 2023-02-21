@@ -49,17 +49,39 @@ class BankTransactionController extends Controller
     {
         $validated = $request->validated();
         $org = auser()->organization;
-        $bankAcctCode = $request->bank_account_id;
+        $bankAcctId = $request->bank_account_id;
 
-        $bx = BankBalance::accountWide($request->bank_account_id)->where('date', $request->date)->whereStatus('confirmed')->count();
+        $bx = BankBalance::accountWide($bankAcctId)->where('date', $request->date)->whereStatus('confirmed')->whereNull('remarks')->count();
         if($bx > 0){
             return redirect()->back()
             ->withDanger('Cannot create entry when ending balance has been confirmed.');
         }
 
+        $latest_bb = BankBalance::accountWide($bankAcctId)
+            ->where('remarks', 'beginning balance')->first();
+        if(!$latest_bb){
+            return redirect()->back()
+            ->withDanger('Cannot create entry when ending balance has no beginning balance.');
+        }
+
+        $bt_cnt = BankTransaction::accountWide($bankAcctId)->count();
+        $bb_cnt = BankBalance::accountWide($bankAcctId)->count();
+
+        if($bt_cnt > 0){
+            $latestbb = BankTransaction::accountWide($bankAcctId)
+                ->latest('date')->latest()->first();
+        } else {
+            if($bb_cnt > 0 && $bb_cnt < 2){
+                $latestbb = $latest_bb;
+            } else {
+                $latestbb = BankBalance::accountWide($bankAcctId)
+                ->latest('date')->latest()->first();
+            }
+        }
+
         $bt = new BankTransaction();
         $bt->organization_id = auser()->active_organization_id;
-        $bt->bank_account_id = $bankAcctCode;
+        $bt->bank_account_id = $bankAcctId;
         $bt->date = $request->date;
         $bt->desc = $request->desc;
         $bt->withdrawal = $request->withdrawal;
@@ -69,9 +91,9 @@ class BankTransactionController extends Controller
         $bt->remarks = $request->remarks;
 
         if($request->txntype == 'withdrawal'){
-            $bt->balance = floatval($bt->balance) - floatval($request->withdrawal);
+            $bt->balance = floatval($latestbb->balance) - floatval($request->withdrawal);
         } else {
-            $bt->balance = floatval($bt->balance) + floatval($request->deposit);
+            $bt->balance = floatval($latestbb->balance) + floatval($request->deposit);
         }
         $bt->save();
         if (request()->hasFile('source_doc')) {
@@ -93,16 +115,6 @@ class BankTransactionController extends Controller
             $bt->source_doc = $path;
             $bt->attachments()->save($media);
         }
-        
-        // if (request()->hasFile('source_doc')) {
-        //     $file = request()->file('source_doc');
-        //     $filename = str_replace(' ', '_', $bt->code) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-        //     $path = $filename;
-        //     request()->source_doc->storeAs('source_docs', $path);
-        //     $bt->source_doc = $path;
-        //     $bt->save();
-        // }
-
         return redirect()->back()
             ->withSuccess('Successfully Created Bank Transaction');
     }
@@ -162,6 +174,11 @@ class BankTransactionController extends Controller
             ->with('success', 'Selected entries have been deleted!');
     }
 
+    public function addBeginningBalance(Request $request)
+    {
+
+    }
+
     public function confirm(Request $request)
     {
         $request->validate([
@@ -172,6 +189,19 @@ class BankTransactionController extends Controller
         $date = Carbon::parse($request->beb_date)->format('Y-m-d');
         $bankAccountId = $request->bank_account_id;
         $bankAcct = BankAccount::find($bankAccountId);
+        $balanceEntry = $bankAcct->beginning_entry;
+        dd($balanceEntry);
+
+        if($balanceEntry){
+            // $balanceEntry->balance = 
+        } else {
+            $balance = BankBalance::create([
+                'balance' => $endingBalance,
+                'date' => $date,
+                'bank_account_id' => $bankAccountId,
+                'status' => 'confirmed'
+            ]);
+        }
 
         $endingBalance = DB::table('bank_transactions')
                         ->selectRaw('IFNULL(SUM(deposit), 0) - IFNULL(SUM(withdrawal), 0) AS ending_balance')
@@ -218,8 +248,8 @@ class BankTransactionController extends Controller
                 $dataItem['code'] = $bankTran->code;
                 $dataItem['date'] = date('d-M-y', strtotime($bankTran->date));
                 $dataItem['desc'] = $bankTran->desc;
-                $dataItem['withdrawal'] = format2Dec($bankTran->withdrawal);
-                $dataItem['deposit'] = format2Dec($bankTran->deposit);
+                $dataItem['withdrawal'] = emptyFlag($bankTran->withdrawal)? null: format2Dec($bankTran->withdrawal);
+                $dataItem['deposit'] = emptyFlag($bankTran->deposit)? null: format2Dec($bankTran->deposit);
                 $dataItem['balance'] = format2Dec($bankTran->balance);
                 $dataItem['remarks'] = $bankTran->remarks;
                 $dataItem['bank_account_id'] = $bankTran->bankAccount->label;

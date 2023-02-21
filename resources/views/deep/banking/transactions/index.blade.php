@@ -208,18 +208,19 @@
       // == WITH BEGINNING BAL
       // ==
       // ======================================================================== -->   
-
+    @if($latestAcct->hasBeginningEntry())
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
-            <div class="fw-bold" style="font-size: 0.89rem"><span class="text-blue">Beginning Balance:</span> <span class="text-azure">Feb 16 2023</span></div>
-            <div id="beg_bal" class="fs-3 ms-auto me-2">{{monefy(33728.94)}}</div>
-            <a class="fs-3 edit-bal" href=""><i class="ti ti-edit"></i></a>
+            <div class="fw-bold" style="font-size: 0.89rem"><span class="text-blue">Running Balance:</span> <span class="text-azure">{{ date('M d, Y') }}</span></div>
+            <div id="beg_bal" class="fs-3 ms-auto me-2">{{ $latestAcct->currency->symbol }} {{ format2dec($latestAcct->beginningEntry->balance) }}</div>
+            <a class="fs-3 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb"><i class="ti ti-edit"></i></a>
           </div>
         </div>
       </div>
     </div>
+    @endif
     <!-- ========================================================================
       // == END
       // ======================================================================== -->
@@ -286,7 +287,7 @@
       <input type="hidden" name="txntype" id="txntype">
       <div class="mb-3">
         <label class="form-label">Bank Code</label>
-        <h4 id="bank_filter">{{ $latestAcct->bank_filter }}</h4>
+        <h4 class="bank_filter">{{ $latestAcct->bank_filter }}</h4>
       </div>
       <div class="mb-3">
         <label class="form-label required">Transaction Date</label>
@@ -475,6 +476,44 @@
       <div class="modal-footer">
         <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal modal-blur fade" id="modal-editbb" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Set Beginning Balance</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ route('deep.bank-accounts.updateBeginning') }}" method="POST">
+        @csrf
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Bank Code</label>
+            <input type="hidden" name="bank_account_id" value="{{ vaultin($latestAcct->id) }}">
+            <h4 class="bank_filter">{{ $latestAcct->bank_filter }}</h4>
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">Balance Date</label>
+            <div class="row mx-1">
+                <input type="date" class="form-control
+                @error('date') is-invalid @enderror" 
+                name="date" 
+                required value="{{ date('Y-m-d') }}">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">Balance ({{ $latestAcct->currency->iso_code }})</label>
+            <input type="number" step="0.1" class="form-control" name="balance" placeholder="Balance" value="{{ $latestAcct->beginningEntry->balance }}">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Update</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
@@ -714,7 +753,7 @@ function load_table(bank_account_id) {
               </div>
               <p class="empty-title">No data found</p>
               <p class="empty-subtitle text-muted">
-                Click on <span class="text-primary"><i class="ti ti-plus"></i> Create</span> button to add Bank Transactions.
+                Click on <span class="text-primary"><i class="ti ti-plus"></i> Create Entry</span> button to add Bank Transactions.
               </p>
             </div>`,
       },
@@ -741,7 +780,7 @@ function load_table(bank_account_id) {
         <li class="list-inline-item mx-0">
           <div class="dropdown">
             <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-              <i class="ti ti-plus me-1"></i> New
+              <i class="ti ti-plus me-1"></i> Create Entry
             </button>
             <div class="dropdown-menu dropdown-menu-end">
               <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleDeposit()" role="button" aria-controls="#addBankTrans">
@@ -802,7 +841,7 @@ $(document).on('change', '#sel_bank_account', function() {
     var dropdown = document.getElementById("sel_bank_account");
     var selectedOption = dropdown.options[dropdown.selectedIndex];
     var customAttributeValue = selectedOption.dataset.filter;
-    $('#bank_filter').html(customAttributeValue);
+    $('.bank_filter').html(customAttributeValue);
 });
 </script>
 <script type="text/javascript">

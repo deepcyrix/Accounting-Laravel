@@ -16,7 +16,8 @@ class BankBalance extends Model
         'bank_account_id',
         'date',
         'balance',
-        'status'
+        'status',
+        'remarks'
     ];
 
     protected $searchableFields = ['*'];
@@ -27,14 +28,14 @@ class BankBalance extends Model
         'date' => 'date',
     ];
 
-    public function account()
+    public function bankAccount()
     {
         return $this->belongsTo(BankAccount::class);
     }
 
-    public function scopeAccountWide($query, $acctId)
+    public function scopeAccountWide($query, $accountId)
     {
-        return $query->where('bank_account_id', $acctId);
+        return $query->where('bank_account_id', $accountId);
     }
 
     public static function boot()

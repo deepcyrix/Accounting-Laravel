@@ -27,9 +27,9 @@ class BankAccountStoreRequest extends FormRequest
             'bank_id' => 'required|exists:mysql2.banks,id',
             'account_type_id' => 'required|exists:account_types,id',
             'currency_id' => 'required|exists:mysql2.currencies,id',
-            'account_number' => 'required|min:4|max:255',
-            'routing_number' => 'nullable|min:4|max:255',
-            'label' => 'nullable|min:4|max:255|string',
+            'account_number' => 'required|min:4|max:40',
+            'routing_number' => 'nullable|min:4|max:40',
+            'label' => 'nullable|min:3|max:20|string',
         ];
     }
 }

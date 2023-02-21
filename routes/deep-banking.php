@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'deep/banking', 'middleware'=> ['type:deepend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'deep.'], function () {
+    Route::post('/bank-account/update-beginning', [BankAccountController::class, 'updateBeginning'])->name('bank-accounts.updateBeginning');
     Route::post('/bank-accounts/batch-delete', [BankAccountController::class, 'batchDelete'])->name('bank-accounts.batchDelete');
     Route::resource('bank-accounts', BankAccountController::class);
 

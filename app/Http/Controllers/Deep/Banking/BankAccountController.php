@@ -59,12 +59,16 @@ class BankAccountController extends Controller
         $ba->currency_id = $request->currency_id;
         $ba->save();
 
-        $bb = BankBalance::create([
-            'bank_account_id' => $ba->id,
-            'date' => date('Y-m-d'),
-            'balance' => 0,
-            'remarks' => 'beginning balance'
-        ]);
+        $bbf = BankBalance::accountWide($ba->id)
+            ->whereRemarks('beginning balance')->first();
+        if(!$bbf){
+            $bb = BankBalance::create([
+                'bank_account_id' => $ba->id,
+                'date' => date('Y-m-d'),
+                'balance' => 0,
+                'remarks' => 'beginning balance'
+            ]);
+        }
 
         return redirect()->back()
             ->withSuccess('Successfully Created Bank Account');
@@ -99,7 +103,8 @@ class BankAccountController extends Controller
     public function edit($id)
     {
         $ba = BankAccount::find($id);
-        return response()->json($ba);
+        $account_number = vaultout($ba->account_number);
+        return response()->json([$ba, $account_number]);
     }
 
     public function batchDelete(Request $request)
@@ -115,5 +120,30 @@ class BankAccountController extends Controller
 
         return redirect()->route('deep.bank-accounts.index')
             ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function updateBeginning(Request $request)
+    {
+        $request->validate([
+            'bank_account_id' => 'required',
+            'balance' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'date' => 'required|date',
+        ]);
+
+        $bb = BankBalance::accountWide(vaultout($request->bank_account_id))
+            ->where('remarks', 'beginning balance')->first();
+        
+        if($bb){
+            $bb->balance = $request->balance;
+            $bb->date = $request->date;
+            $bb->status = 'confirmed';
+            $bb->save();
+
+            return redirect()->back()
+            ->withSuccess('Beginning balance for '. $bb->bankAccount->bank_filter.' has been updated!');
+        } else {
+            return redirect()->back()
+            ->withDanger('Something went wrong!');
+        }
     }
 }

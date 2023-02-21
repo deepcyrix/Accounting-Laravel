@@ -72,7 +72,7 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Label</label>
-          <input type="text" class="form-control" min="3" max="10" maxlength="15" name="label" placeholder="Enter account label" id="account_label" required>
+          <input type="text" class="form-control" maxlength="15" name="label" placeholder="Enter account label" id="account_label" required>
           @include('_particles.validation', [
             'invalid' => 'enter account label'
           ])
@@ -167,12 +167,13 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('deep.bank-accounts.edit', mod_id), function (data) {
-      offcanvas.find('#bank_id').val(data.bank_id).attr('selected', 'selected');
-      offcanvas.find('#account_number').val(data.account_number);
-      offcanvas.find('#routing_number').val(data.routing_number);
-      offcanvas.find('#account_label').val(data.label);
-      offcanvas.find('#account_type_id').val(data.account_type_id).attr('selected', 'selected');
-      offcanvas.find('#currency_id').val(data.currency_id).attr('selected', 'selected');
+      // console.log(data);
+      offcanvas.find('#bank_id').val(data[0].bank_id).attr('selected', 'selected');
+      offcanvas.find('#account_number').val(data[1]);
+      offcanvas.find('#routing_number').val(data[0].routing_number);
+      offcanvas.find('#account_label').val(data[0].label);
+      offcanvas.find('#account_type_id').val(data[0].account_type_id).attr('selected', 'selected');
+      offcanvas.find('#currency_id').val(data[0].currency_id).attr('selected', 'selected');
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });

@@ -49,6 +49,21 @@ class BankAccount extends Model
         return $this->bank->alias . ' *****' . substr(vaultout($this->account_number), -4) . ' '. $this->accountType->name .'';
     }
 
+    public function hasBeginningEntry()
+    {
+        return $this->balances()->where('remarks', 'beginning balance')->latest('date')->first() ? true : false;
+    }
+
+    public function getBeginningEntryAttribute()
+    {
+        return $this->balances()->where('remarks', 'beginning balance')->latest('date')->first();
+    }
+
+    public function getLatestEntryAttribute()
+    {
+        return $this->balances()->latest('date')->first();
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);

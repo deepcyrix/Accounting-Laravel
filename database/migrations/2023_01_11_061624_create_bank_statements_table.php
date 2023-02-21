@@ -18,7 +18,8 @@ return new class extends Migration {
             $table->string('ref')->nullable();
             $table->text('description')->nullable();
             $table->text('remarks')->nullable();
-            $table->foreignId('bank_account_id')->constrained('bank_accounts');
+            $table->foreignId('bank_account_id')->constrained('bank_accounts')
+                ->onDelete('cascade')->onUpdate('cascade');
             $table->timestamps();
         });
     }
