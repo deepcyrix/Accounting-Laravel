@@ -51,6 +51,12 @@ class BankTransactionController extends Controller
         $org = auser()->organization;
         $bankAcctId = $request->bank_account_id;
 
+        $reqDate = Carbon::parse($request->date);
+        if($reqDate->isPast()){
+            return redirect()->back()
+            ->withDanger('Cannot create entry when request date is in the past.');
+        }
+
         $bx = BankBalance::accountWide($bankAcctId)->where('date', $request->date)->whereStatus('confirmed')->whereNull('remarks')->count();
         if($bx > 0){
             return redirect()->back()
