@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
+use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
 use App\Observers\InflowObserver;
 use Illuminate\Support\ServiceProvider;
@@ -37,6 +38,7 @@ class ObserverServiceProvider extends ServiceProvider
             SalesOrder::class,
             Invoice::class,
             AcknowledgementReceipt::class,
+            OtherInflow::class,
             // ...... more models here
         ];
 

@@ -24,7 +24,7 @@
           <td class="text-primary">
             <a href="{{ route('portal.other-inflows.show', vaultin($record->code)) }}">{{ $record->code }}</a>
           </td>
-          <td>{{ $record->project->name }}</td>
+          <td>{{ $record->project->name ?? '' }}</td>
           <td>
             @switch($record->status)
               @case('received')
@@ -48,8 +48,10 @@
           </td>
           <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
           <td class="text-center">
+            @if(!$record->deleted_at)
+            <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $record->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" data-id="{{ $record->id }}" data-code="{{ vaultin($record->code) }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.other-inflows.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
@@ -65,6 +67,25 @@
               </li>
               <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
             </ul>
+            <!-- End of Index Actions -->
+            @else
+              <!--Start of Archive Actions -->
+              <span class="text-nowrap">
+                <a class="me-1 delete-record" href="javascript:void(0);"
+                  data-url="{{ route('portal.other-inflows.forceDelete', $record->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-delete"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                  <i class="ti ti-trash icon"></i>
+                </a>
+                <a class="me-1 restore-record" href="javascript:void(0);"
+                  data-url="{{ route('portal.other-inflows.restore', $record->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-restore"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                  <i class="ti ti-repeat icon"></i>
+                </a>
+              </span>
+              <!--End of Archive Actions -->
+            @endif
           </td>
         </tr>
         @empty

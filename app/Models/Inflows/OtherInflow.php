@@ -51,10 +51,24 @@ class OtherInflow extends Model
 
     protected $table = 'other_inflows';
 
+    //Custom Event observable
+    protected $observables = ['uploaded', 'submitted'];
+
     protected $casts = [
         'expected_date' => 'datetime',
         'received_date' => 'datetime',
     ];
+
+    protected $appends = ['formattedExpDate','formattedRecDate'];
+
+    public function getFormattedExpDateAttribute()
+    {
+        return date('Y-m-d', strtotime($this->expected_date));
+    }
+    public function getFormattedRecDateAttribute()
+    {
+        return date('Y-m-d', strtotime($this->received_date));
+    }
 
     public function creator()
     {
@@ -80,6 +94,17 @@ class OtherInflow extends Model
     {
         return $this->belongsTo(Organization::class);
     }
+    /**Start Custom Events here */
+    public function uploaded()
+    {
+        $this->fireModelEvent('uploaded');
+    }
+
+    public function submitted()
+    {
+        $this->fireModelEvent('submitted');
+    }
+    /**End Custom Events here */
 
     public static function boot()
     {

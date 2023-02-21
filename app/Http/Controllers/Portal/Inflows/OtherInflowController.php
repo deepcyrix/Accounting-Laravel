@@ -50,7 +50,7 @@ class OtherInflowController extends Controller
             $otherinflows = OtherInflow::organizationWide()
                 ->search($search)
                 ->sortable()
-                ->whereBetween('date', [$startdate, $enddate])
+                ->whereBetween('expected_date', [$startdate, $enddate])
                 ->latest()
                 ->paginate(10)
                 ->withQueryString();
@@ -103,10 +103,10 @@ class OtherInflowController extends Controller
             $ot->save();
 
             DB::commit();
-            // return redirect()->route('portal.other-inflows.show', vaultin($so->code))
-            //     ->with('success', 'Other Inflow entry saved!');
-            return redirect()->route('portal.other-inflows.index')
-                    ->with('success', 'Other Inflow entry saved!');
+            return redirect()->route('portal.other-inflows.show', vaultin($ot->code))
+                ->with('success', 'Other Inflow entry saved!');
+            // return redirect()->route('portal.other-inflows.index')
+            //         ->with('success', 'Other Inflow entry saved!');
         }catch (\Exception $e) {
             DB::rollback();
 
@@ -135,12 +135,13 @@ class OtherInflowController extends Controller
                 ['link'=> route('portal.other-inflows.index'), 'name'=>'Other Inflows'],
                 ['name'=>   'Other Inflow Entry details'],
             ];
-
+            $projects = Project::organizationWide()->get();
             $activities = Activity::where('subject_type', OtherInflow::class)
                 ->where('subject_id', $ot->id)
                 ->get();
 
-            return view('portal.inflows.other-inflows.show', compact('breadcrumbs', 'org', 'ot', 'activities'));
+            return view('portal.inflows.other-inflows.show', 
+            compact('breadcrumbs', 'org', 'ot', 'activities','projects'));
         } else {
             return redirect()->route('portal.other-inflows.index')
                 ->with('danger', 'Invalid Other Inflow entry..');
@@ -155,7 +156,9 @@ class OtherInflowController extends Controller
      */
     public function edit($id)
     {
-        //
+        $ot = OtherInflow::find($id);
+
+        return response()->json($ot);
     }
 
     /**
@@ -165,9 +168,86 @@ class OtherInflowController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(OtherInflowUpdateRequest $request, $cipher)
     {
-        //
+        DB::beginTransaction();
+        try {
+            $org = auser()->organization;
+            $ot = OtherInflow::where('code',vaultout($cipher))->first();
+            $ot->organization_id = $org->id;
+            $ot->description = $request->description;
+            $ot->expected_date = $request->expected_date;
+            $ot->expected_amt = $request->expected_amt;
+            $ot->actual_amt = $request->actual_amt;
+            $ot->frequency = $request->frequency;
+            // $ot->received_date = $request->received_date;
+            $ot->notes = $request->notes;
+            $ot->project_id = $request->project_id;
+            $ot->creator_id = auser()->id;
+            $ot->save();
+
+            DB::commit();
+            activity()
+                    ->performedOn($ot)
+                    ->useLog($ot->getTable())
+                    ->causedBy(auser()->id)
+                    ->log('updated');
+            return redirect()->route('portal.other-inflows.show', vaultin($ot->code))
+                ->with('success', 'Other Inflow entry Updated!');
+            // return redirect()->route('portal.other-inflows.index')
+            //         ->with('success', 'Other Inflow entry saved!');
+        }catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.other-inflows.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function submit($cipher)
+    {
+        $ot = OtherInflow::whereCode(vaultout($cipher))->firstOrFail();
+        if ($ot) {
+            $ot->status = 'active';
+            $ot->saveQuietly();
+            $ot->submitted();
+
+        }
+
+        return redirect()->route('portal.other-inflows.show', vaultin($ot->code))->withSuccess('Other Inflow Entry has been submitted for printing.');
+    }
+
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file',
+        ]);
+
+        $ot = OtherInflow::whereCode(vaultout($cipher))->firstOrFail();
+        if ($ot) {
+            $ot->received_date = date('Y-m-d H:i:s');
+            $ot->status = 'received';
+
+            $uuid = Str::uuid();
+            //$ot->uuid = $uuid;
+            if (request()->hasFile('entity_upload_file')) {
+                $file = request()->file('entity_upload_file');
+                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('other-inflows/' . $ot->organization->code, $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'ff',
+                ]);
+                $ot->mediaFiles()->save($media);
+            }
+            $ot->saveQuietly();
+            $ot->uploaded();
+        }
+
+        return redirect()->route('portal.other-inflows.show', $cipher)->withSuccess('Other inflow offline file has been uploaded.');
     }
 
     /**
@@ -185,5 +265,108 @@ class OtherInflowController extends Controller
 
         return redirect()->route('portal.other-inflows.index')
                 ->with('success', 'Other Inflow entry deleted!');
+    }
+    public function batchDelete(Request $request)
+    {
+        //$this->authorize('delete-any', SalesOrder::class);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $ots = OtherInflow::find($bulkids);
+        foreach ($ots as $ot) {
+            $ot->delete();
+        }
+
+        return redirect()->route('portal.other-inflows.index')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('portal.other-inflows.index'), 'name'=>'Other Inflows'],
+            ['name'=>'Other Inflow Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $otherinflows = OtherInflow::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('portal.inflows.other-inflows.table', compact('otherinflows'));
+        }
+
+        return view('portal.inflows.other-inflows.archives', compact('breadcrumbs', 'otherinflows'));
+    }
+
+    public function forceDelete($id)
+    {
+        $otherinflow = OtherInflow::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        //$this->authorize('delete', $salesOrder, SalesOrder::class);
+        $otherinflow->forceDelete();
+
+        return redirect()->route('portal.other-inflows.archives')
+                ->with('success', 'Other Inflow entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        //$this->authorize('delete-any', SalesOrder::class);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $otherinflows = OtherInflow::withTrashed()->find($bulkids);
+        foreach ($otherinflows as $so) {
+            $so->forceDelete();
+        }
+
+        return redirect()->route('portal.other-inflows.archives')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+    public function restore($id)
+    {
+        $ot = OtherInflow::organizationWide()->withTrashed()->find($id);
+        //$this->authorize('restore', $so, OtherInflow::class);
+        $ot->restore();
+
+        session()->flash('success', 'Other Inflow entry has been restored successfully!');
+
+        return redirect()->route('portal.other-inflows.archives');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        //$this->authorize('restore-any', SalesOrder::class);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $otherinflows = OtherInflow::withTrashed()->find($bulkids);
+        foreach ($otherinflows as $so) {
+            $so->restore();
+        }
+
+        return redirect()->route('portal.other-inflows.archives')
+            ->with('success', 'Selected entries have been restored!');
     }
 }

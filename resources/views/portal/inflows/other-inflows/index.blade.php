@@ -21,11 +21,11 @@
         <i class="ti ti-plus icon"></i>
         New Other Inflow
       </a>
-      <a href="{{ route('portal.sales-orders.archives') }}" class="btn btn-outline-primary">
+      <a href="{{ route('portal.other-inflows.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
-      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.sales-xlsx')])
+      @include('_partials.drop-actions')
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
     </div>
@@ -43,7 +43,7 @@
 @section('modals')
 <div class="modal modal-blur fade" id="batch-delete" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{ route('portal.sales-orders.batchDelete') }}" method="POST" enctype="multipart/form-data">
+    <form id="batch-approve-form" action="{{ route('portal.other-inflows.batchDelete') }}" method="POST" enctype="multipart/form-data">
     @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -81,7 +81,7 @@
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-      <form action="{{ route('portal.sales-orders.index') }}" method="GET">
+      <form action="{{ route('portal.other-inflows.index') }}" method="GET">
       @csrf
         <div class="form-floating mb-3">
           <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
@@ -252,6 +252,29 @@
       .val('')
       .prop('checked', false)
       .prop('selected', false);
+  });
+</script>
+<script>
+  $(document).on('click', '.update-record', function () {
+    var mod_id = $(this).data('id');
+    var code = $(this).data('code');
+    var offcanvas = $('#offcanvas-form');
+    var url = route('portal.other-inflows.update', code);
+
+    $('#form-title').text('Edit Other Inflow');
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('PATCH');
+
+    $.get(route('portal.other-inflows.edit', mod_id), function (data) {
+      offcanvas.find('#project_id').val(data.project_id).trigger('change');
+      offcanvas.find('textarea[name="description"]').val(data.description);
+      offcanvas.find('input[name="expected_amt"]').val(data.expected_amt);
+      offcanvas.find('input[name="actual_amt"]').val(data.actual_amt);
+      offcanvas.find('input[name="frequency"]').val(data.frequency);
+      offcanvas.find('textarea[name="notes"]').val(data.notes);
+      offcanvas.find('input[name="expected_date"]').val(data.formattedExpDate);
+      offcanvas.find('#form-submit-btn').text('UPDATE');
+    });
   });
 </script>
 <script type="text/javascript">
