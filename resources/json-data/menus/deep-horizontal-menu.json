@@ -33,6 +33,13 @@
           "name": "Acknowledgement Receipts",
           "slug": "deep.acknowledgement-receipts.index",
           "icon": "file-check"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/other-inflows",
+          "name": "Other Inflows",
+          "slug": "deep.other-inflows.index",
+          "icon": "tornado"
         }
       ]
     },

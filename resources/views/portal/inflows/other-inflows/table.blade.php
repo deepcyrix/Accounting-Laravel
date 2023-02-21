@@ -90,7 +90,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="8" class="text-center">
+          <td colspan="11" class="text-center">
             <div class="empty">
               <div class="mb-3">
                 <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>

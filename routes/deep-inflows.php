@@ -4,6 +4,7 @@ use App\Http\Controllers\Deep\Inflows\AcknowledgementReceiptController;
 use App\Http\Controllers\Deep\Inflows\InvoiceController;
 use App\Http\Controllers\Deep\Inflows\InvoiceExController;
 use App\Http\Controllers\Deep\Inflows\InvoiceIncController;
+use App\Http\Controllers\Deep\Inflows\OtherInflowController;
 use App\Http\Controllers\Deep\Inflows\SalesOrderController;
 use Illuminate\Support\Facades\Route;
 
@@ -65,4 +66,16 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
     Route::post('/acknowledgement-receipts/batch-restore', [AcknowledgementReceiptController::class, 'batchRestore'])->name('acknowledgement-receipts.batchRestore');
 
     Route::resource('acknowledgement-receipts', AcknowledgementReceiptController::class);
+
+    Route::resource('other-inflows', OtherInflowController::class);
+    Route::post('/other-inflows/batch-delete', [OtherInflowController::class, 'batchDelete'])->name('other-inflows.batchDelete');
+    Route::post('/other-inflows/{cipher}/upload', [OtherInflowController::class, 'upload'])->name('other-inflows.upload');
+    Route::post('/other-inflows/{cipher}/submit', [OtherInflowController::class, 'submit'])->name('other-inflows.submit');
+    
+    //Archive Other Inflow
+    Route::get('/other-inflows/records/archives', [OtherInflowController::class, 'archives'])->name('other-inflows.archives');
+    Route::delete('/other-inflows/force-delete/{id}', [OtherInflowController::class, 'forceDelete'])->name('other-inflows.forceDelete');
+    Route::get('/other-inflows/restore/{id}', [OtherInflowController::class, 'restore'])->name('other-inflows.restore');
+    Route::post('/other-inflows/batch-force-delete', [OtherInflowController::class, 'batchForceDelete'])->name('other-inflows.batchForceDelete');
+    Route::post('/other-inflows/batch-restore', [OtherInflowController::class, 'batchRestore'])->name('other-inflows.batchRestore');
 });
