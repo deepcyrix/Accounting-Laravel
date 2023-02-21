@@ -4,7 +4,7 @@
       @foreach ($menu as $submenu)
         @if($submenu->dropend == "true")
           <div class="dropend">
-            <a class="dropdown-item dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="false" role="button" aria-expanded="false" >
+            <a class="dropdown-item dropdown-toggle" href="#" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
               <span class="nav-link-icon d-md-none d-lg-inline-block">
                 <i class="ti ti-{{ $submenu->icon }}"></i>
               </span>
