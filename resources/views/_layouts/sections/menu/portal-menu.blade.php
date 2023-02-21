@@ -56,6 +56,9 @@
               <a class="dropdown-item {{ activeMenu('portal.acknowledgement-receipts.index') }}" href="{{ route('portal.acknowledgement-receipts.index') }}">
                 Acknowledgement Receipts
               </a>
+              <a class="dropdown-item {{ activeMenu('portal.other-inflows.index') }}" href="{{ route('portal.other-inflows.index') }}">
+                Other Inflow
+              </a>
             </div>
           </li>
           <li class="nav-item dropdown {{ activeOutflowMenu() }}">
