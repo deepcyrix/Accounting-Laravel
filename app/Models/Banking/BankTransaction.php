@@ -61,7 +61,7 @@ class BankTransaction extends Model
 
     public function confirmedBeb()
     {
-        $bx = BankBalance::accountWide($this->bank_account_id)->where('date', $this->date)->count();
+        $bx = BankBalance::accountWide($this->bank_account_id)->where('date', $this->date)->whereStatus('confirmed')->count();
         return $bx > 0? true:false;
     }
 
@@ -112,7 +112,7 @@ class BankTransaction extends Model
         static::creating(function ($model) {
             $model->organization_id = auser()->active_organization_id;
             $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
-            $model->code = $model->bankAccount->bank->alias . substr($model->bankAccount->account_number, -4) . $model->bankAccount->currency->iso_code . str_pad($num, 7, '0', STR_PAD_LEFT);
+            $model->code = $model->bankAccount->bank->alias . substr(vaultout($model->bankAccount->account_number), -4) . $model->bankAccount->currency->iso_code . str_pad($num, 7, '0', STR_PAD_LEFT);
             // $model->code = $model->bankAccount->bank->alias . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
         });
     }

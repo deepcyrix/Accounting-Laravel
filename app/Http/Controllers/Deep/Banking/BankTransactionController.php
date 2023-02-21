@@ -29,73 +29,15 @@ class BankTransactionController extends Controller
         ];
 
         $latestAcct = BankAccount::organizationWide()->latest()->first();
-
         if(!$latestAcct){
             return redirect()->route('deep.bank-accounts.index')
             ->with('info', 'Please create Bank Account first..');
         }
 
-
         $bankAcctId = $latestAcct->id;
         $year = date('Y');
 
-        // $search = $request->get('search', '');
-        // $transactions = BankTransaction::organizationWide()
-        //     ->search($search)
-        //     ->sortable()
-        //     ->where('bank_account_id', $bankAcctId)
-        //     ->latest()
-        //     ->paginate(10)
-        //     ->withQueryString();        
-
         $bankAccounts = BankAccount::organizationWide()->get();
-        // // $startdate = Carbon::now()->startOfMonth('m-d-Y');
-        // // $enddate = Carbon::now()->endOfMonth('m-d-Y');
-
-        // if($request->has('bank_account_id')){
-        //     if($latestAcct->id != $request->bank_account_id){
-        //         // $bankAcctId = $request->bank_account_id;
-        //         $latestAcct = BankAccount::findOrFail($request->bank_account_id);
-        //         $bankAcctId = $latestAcct->id;
-        //         $transactions = BankTransaction::organizationWide()
-        //             ->search($search)
-        //             ->sortable()
-        //             ->where('bank_account_id', $bankAcctId)
-        //             ->latest()
-        //             ->paginate(10)
-        //             ->withQueryString();
-        //         // dd($bankAcctId, $transactions);
-        //     }
-        // }
-
-        // if($request->has('year')){
-        //     if($year != $request->year){
-        //         $year = $request->year;
-        //         $transactions = BankTransaction::organizationWide()
-        //             ->search($search)
-        //             ->sortable()
-        //             ->where('bank_account_id', $bankAcctId)
-        //             ->whereYear('date', $year)
-        //             ->latest()
-        //             ->paginate(10)
-        //             ->withQueryString();
-        //     }
-        // }
-
-        // //Group by the collection here
-        // $transactions->setCollection($transactions->groupBy(function ($record) {
-        //     return Carbon::parse($record->date)->format('Y-m-d');
-        // }));
-
-        // $msg = 'Viewing Bank Transactions for Bank Account '. $latestAcct->bank_filter;
-        // if($request->has('year')){
-        //     $msg = $msg. ' for year '. $year;
-        // }
-        // session()->flash('success', $msg);
-
-        // if ($request->ajax()) {
-        //     return view('deep.banking.transactions.table', compact('transactions'));
-        // }        
 
         return view(
             'deep.banking.transactions.index',
@@ -109,7 +51,7 @@ class BankTransactionController extends Controller
         $org = auser()->organization;
         $bankAcctCode = $request->bank_account_id;
 
-        $bx = BankBalance::accountWide($request->bank_account_id)->where('date', $request->date)->count();
+        $bx = BankBalance::accountWide($request->bank_account_id)->where('date', $request->date)->whereStatus('confirmed')->count();
         if($bx > 0){
             return redirect()->back()
             ->withDanger('Cannot create entry when ending balance has been confirmed.');
@@ -125,11 +67,15 @@ class BankTransactionController extends Controller
         $bt->vat_input = $request->vat_input;
         $bt->vat_output = $request->vat_output;
         $bt->remarks = $request->remarks;
-        $bt->balance = $request->balance;
-        //'transaction_status_id', for update
 
-        $uuid = Str::uuid();
+        if($request->txntype == 'withdrawal'){
+            $bt->balance = floatval($bt->balance) - floatval($request->withdrawal);
+        } else {
+            $bt->balance = floatval($bt->balance) + floatval($request->deposit);
+        }
+        $bt->save();
         if (request()->hasFile('source_doc')) {
+            $uuid = Str::uuid();
             $btsd = $bt->attachments()->whereType('ff')->first();
             if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
                 Storage::disk('attachments')->delete($btsd->attachment);
@@ -147,8 +93,7 @@ class BankTransactionController extends Controller
             $bt->source_doc = $path;
             $bt->attachments()->save($media);
         }
-        $bt->save();
-
+        
         // if (request()->hasFile('source_doc')) {
         //     $file = request()->file('source_doc');
         //     $filename = str_replace(' ', '_', $bt->code) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
@@ -194,8 +139,7 @@ class BankTransactionController extends Controller
 
     public function destroy($id)
     {
-        $bankTran = BankTransaction::find($id)->delete();
-
+        BankTransaction::find($id)->delete();
         return redirect()->back()->with('success', 'Successfully Deleted Bank Transaction');
     }
 
@@ -274,14 +218,14 @@ class BankTransactionController extends Controller
                 $dataItem['code'] = $bankTran->code;
                 $dataItem['date'] = date('d-M-y', strtotime($bankTran->date));
                 $dataItem['desc'] = $bankTran->desc;
-                $dataItem['withdrawal'] = $bankTran->withdrawal;
-                $dataItem['deposit'] = $bankTran->deposit;
-                $dataItem['balance'] = $bankTran->balance;
+                $dataItem['withdrawal'] = format2Dec($bankTran->withdrawal);
+                $dataItem['deposit'] = format2Dec($bankTran->deposit);
+                $dataItem['balance'] = format2Dec($bankTran->balance);
                 $dataItem['remarks'] = $bankTran->remarks;
                 $dataItem['bank_account_id'] = $bankTran->bankAccount->label;
                 $dataItem['source_doc'] = $bankTran->source_doc ?? 'No File Attached';
-                $dataItem['vat_input'] = $bankTran->vat_input;
-                $dataItem['vat_output'] = $bankTran->vat_output;
+                $dataItem['vat_input'] = format2Dec($bankTran->vat_input);
+                $dataItem['vat_output'] = format2Dec($bankTran->vat_output);
                 $dataItem['confirmed_beb'] = $bankTran->confirmedBeb();
                 $dataItem['created_at'] = $bankTran->created_at->diffForHumans();
                 $data[] = $dataItem;

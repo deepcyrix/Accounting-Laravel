@@ -283,13 +283,14 @@
       @method('PATCH')
       <input type="hidden" name="bank_account_id" value="{{ $latestAcct->id }}">
     <div>
+      <input type="hidden" name="txntype" id="txntype">
       <div class="mb-3">
         <label class="form-label">Bank Code</label>
         <h4 id="bank_filter">{{ $latestAcct->bank_filter }}</h4>
       </div>
       <div class="mb-3">
         <label class="form-label required">Transaction Date</label>
-        <div class="row mx-1"xx>
+        <div class="row mx-1">
             <input type="date" class="form-control
             @error('date') is-invalid @enderror" 
             name="date" 
@@ -300,37 +301,37 @@
         <label class="form-label required">Description</label>
          <textarea class="form-control" name="desc" rows="2" placeholder="Description"></textarea>
       </div>
-      <div class="mb-3">
+      <div class="mb-3" id="withdrawal-div" style="display: none;">
         <label class="form-label">Withdrawal</label>
-        <input type="number" class="form-control" name="withdrawal" placeholder="Withdrawal">
+        <input type="number" id="withdrawal-field" step="0.1" class="form-control" name="withdrawal" placeholder="Withdrawal">
       </div>
-      <div class="mb-3">
+      <div class="mb-3" id="deposit-div" style="display: none;">
         <label class="form-label">Deposit</label>
-        <input type="number" class="form-control" name="deposit" placeholder="Deposit">
+        <input type="number" id="deposit-field" step="0.1" class="form-control" name="deposit" placeholder="Deposit">
       </div>
-      <div class="mb-3">
+      {{-- <div class="mb-3">
         <label class="form-label required">Balance</label>
         <input type="number" class="form-control" name="balance" placeholder="Balance">
-      </div>
+      </div> --}}
       <div class="mb-3">
         <label class="form-label">Remarks</label>
          <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
       </div>
-        {{-- <div class="mb-3">
+      <div class="mb-3">
         <label class="form-label">Reference ID</label>
-        <input type="text" class="form-control" name="ref_id" placeholder="Reference ID">
-        </div> --}}
+        <input type="text" class="form-control" name="reference" placeholder="Reference ID">
+      </div>
       <div class="mb-3">
         <label class="form-label">Source Document</label>
           <input type="file" class="form-control" name="source_doc">
       </div>
       <div class="mb-3">
         <label class="form-label">VAT Input</label>
-        <input type="number" class="form-control" name="vat_input" placeholder="VAT Input">
+        <input type="number" step="0.1" class="form-control" name="vat_input" placeholder="VAT Input">
       </div>
       <div class="mb-5">
         <label class="form-label">VAT Output</label>
-        <input type="number" class="form-control" name="vat_output" placeholder="VAT Output">
+        <input type="number" step="0.1" class="form-control" name="vat_output" placeholder="VAT Output">
       </div>
       {{-- <div class="mb-5">
         <label class="form-check form-switch">
@@ -684,7 +685,7 @@ function load_table(bank_account_id) {
             return (
               `<span class="text-nowrap"><a class="me-1 edit-record" href=""
                data-id="' + full['code'] + '"><i class="ti ti-edit"></i></a>
-              <a class="delete-record me-1" href="javascript:void(0);" data-id="full['id'] '"><i class="ti ti-trash"></i></a></span>
+              <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('deep.bank-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
                   <ul class="dropdown-menu dropdown-menu-end">
                     <li><a class="dropdown-item" href=""><i class="ti ti-eye me-1"></i>View Details</a></li>
@@ -738,34 +739,16 @@ function load_table(bank_account_id) {
     var tool = `
     <ul class="list-inline mb-0">
         <li class="list-inline-item mx-0">
-          <a class="btn btn-outline-primary store-record" data-bs-toggle="offcanvas" href="#addBankTrans" role="button" aria-controls="#addBankTrans">
-            <i class="ti ti-plus"></i> Create
-          </a>
-        </li>
-        <li class="list-inline-item mx-0">
           <div class="dropdown">
             <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
               <i class="ti ti-plus me-1"></i> New
             </button>
             <div class="dropdown-menu dropdown-menu-end">
-              <a class="dropdown-item" data-bs-target="#bulk-delete" data-bs-toggle="modal">
-                <i class="ti ti-trash me-2"></i> Withdrawal
+              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleDeposit()" role="button" aria-controls="#addBankTrans">
+                <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
               </a>
-              <a
-                class="dropdown-item"
-                data-bs-target="#bulk-export"
-                data-bs-toggle="modal"
-                id="export_btn"
-                >
-                <i class="ti ti-file-export me-2"></i> Deposit
-              </a>
-              <a
-                class="dropdown-item"
-                data-bs-target="#bulk-export-to-pdf"
-                data-bs-toggle="modal"
-                id="export_to_pdf_btn"
-                >
-                <i class="ti ti-file-export me-2"></i> Export as PDF
+              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addBankTrans">
+                <i class="ti ti-chart-arrows me-2"></i> Withdrawal
               </a>
             </div>
           </div>
@@ -879,6 +862,24 @@ $(document).on('change', '#sel_bank_account', function() {
   });
 </script>
 <script type="text/javascript">
+
+  function toggleWithdrawal(){
+    $('#withdrawal-div').show();
+    $('#deposit-div').hide();
+    $('#addBankTransLabel').text('Add Withdrawal Transaction');
+    $('#txntype').val('withdrawal');
+    $("#withdrawal-field").prop('required',true);
+    $("#deposit-field").prop('required',false);
+  }
+
+  function toggleDeposit(){
+    $('#withdrawal-div').hide();
+    $('#deposit-div').show();
+    $('#addBankTransLabel').text('Add Deposit Transaction');
+    $('#txntype').val('deposit');
+    $("#withdrawal-field").prop('required',false);
+    $("#deposit-field").prop('required',true);
+  }
 
   $(document).on('change', '#sel_bank_account', function() {
     // $('#selform').submit();
