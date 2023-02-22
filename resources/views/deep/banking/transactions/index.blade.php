@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.4/css/dataTables.bootstrap5.min.css">
 <link href="https://cdn.datatables.net/rowgroup/1.0.2/css/rowGroup.dataTables.min.css" rel="stylesheet" type="text/css" />
 <link rel="stylesheet" href="https://unpkg.com/@tabler/core@1.0.0-beta10/dist/css/tabler-flags.min.css">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/vendors/dropzone/dropzone.min.css')}}">
+<link rel="stylesheet" href="{{ asset('doi/css/styles/interface/plugins/sweetalert2.min.css')}}">
 @endsection
 
 @section('page-styles')
@@ -434,6 +436,16 @@
       <div class="modal-body">
 
         <!-- ========================================================================
+        // == LOADER
+        // ======================================================================== -->
+        <div class="text-center none" id="loader">
+          <div class="spinner-grow text-blue" role="status"></div>
+        </div> 
+        <!-- ========================================================================
+        // == END LOADER
+        // ======================================================================== -->
+
+        <!-- ========================================================================
         // == EMPTY STATE - No files uploaded yet
         // ======================================================================== -->
           {{-- <div class="empty">
@@ -451,8 +463,13 @@
 
         <!-- ========================================================================
         // == WITH FILES LIST
-        // ======================================================================== -->       
-        {{-- <div class="scroll-track-visible ms-3">      
+        // ======================================================================== --> 
+            
+        <div class="scroll-track-visible ms-3" id="bank-statement-list">
+          
+          {{-- <div class="group group-start">
+            <h4>06-May-00</h4>
+          </div>      
           <div class="mb-2">
             <a href="" id="bs-file-item" target="_blank">
               <i class="ti ti-file-text me-2"></i>OCT_BDO-Bank-Statements
@@ -467,8 +484,8 @@
             <a href="" id="bs-file-item" target="_blank">
               <i class="ti ti-file-text me-2"></i>DEC_BDO-Bank-Statements
             </a>
-          </div>
-        </div> --}}
+          </div> --}}
+        </div>
         <!-- ========================================================================
         // == END WITH FILES LIST
         // ======================================================================== -->
@@ -517,6 +534,85 @@
     </div>
   </div>
 </div>
+
+<!-- Upload Bank Statement -->
+<div class="modal fade scroll-out align-top" id="uploadFile" tabindex="-1" role="dialog" aria-labelledby="overlayInviteUsersLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable short">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="overlayInviteUsersLabel"><i class="ti ti-user-plus icon"></i> Upload Bank Statement</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="scroll-track-visible">
+          <h4>Uploading on Date: <span id="group_datex"></span> </h4>
+          <form class="needs-validation" 
+          id="upload-bank" novalidate action="" method="POST"
+          enctype="multipart/form-data">
+            <input type="text" name="code" id="cipher_code" hidden>
+            <input type="text" name="group_date" id="group_date" hidden>
+            <div class="row">
+              <div class="col-12 mb-3">
+                <label class="form-label required">Bank Statement File</label>
+                <div class="dropzone" id="myDropzone"></div>
+              </div>
+              <div class="row">
+                {{-- <div class="col-md-6 mb-3">
+                  <label class="form-label">Date</label>
+                  <input type="date" class="form-control" name="date" id="mdate" required>
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter date
+                  </div>
+                </div> --}}
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference</label>
+                  <input type="text" class="form-control" name="ref" id="mref" placeholder="Reference">
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter reference
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Description</label>
+                  <input type="text" class="form-control" name="description" id="mdescription" placeholder="Description">
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter description
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Remarks</label>
+                  <input type="text" class="form-control" name="remarks" id="mremarks" placeholder="Remarks">
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter remarks
+                  </div>
+                </div>
+              </div>
+            </div>
+            {{-- <div class="row">
+              <label class="form-label required">Bank Statement File</label>
+              <div class="dropzone" id="myDropzone"></div>
+            </div> --}}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" id="submit-all" class="btn btn-primary">Upload</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
 
 @section('vendor-scripts')
@@ -529,6 +625,7 @@
 <script src="https://cdn.datatables.net/rowgroup/1.0.2/js/dataTables.rowGroup.min.js"></script>
 <script src="https://cdn.datatables.net/plug-ins/1.12.1/sorting/natural.js"></script>
 <script src="https://cdn.datatables.net/fixedcolumns/4.2.1/js/dataTables.fixedColumns.min.js"></script>
+<script src="{{asset('doi/js/vendors/dropzone/dropzone.min.js')}}"></script>
 {{-- <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script> --}}
 @endsection
 
@@ -644,7 +741,7 @@ function load_table(bank_account_id) {
           } else {
             html += '<label id="upload-bs" class="ms-auto">' +
                       '<input id="input-upload-bs" type="file" style="display:none" />' +
-                      '<a id="upload_link" class="text-muted">' +
+                      '<a data-id="'+ bank_account_id +'" data-group="' + group + '" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadBank">' +
                         '<i class="ti ti-upload"></i>  Upload Bank Statement' +
                       '</a></label>';
               if (confirmedBEB) {
@@ -943,5 +1040,151 @@ $(document).on('change', '#sel_bank_account', function() {
   // $(document).on('change', '#sel_txn_daterange', function() {
   //   $('#selform').submit();
   // });
+</script>
+<script>
+  $(document).on('click','#uploadBank',function(e){
+    $('#cipher_code').val($(this).data('id'));
+    $('#group_date').val($(this).data('group'));
+    $('#group_datex').html($(this).data('group'));
+    let bank_id = $('#cipher_code').val();
+    myDropzone.options.url = route('deep.bank-transactions.uploadStatement', bank_id);
+  });
+</script>
+<script>
+  //let id = $('#cipher_code').val();
+  var myDropzone = new Dropzone("div#myDropzone", { 
+    url: "#", // This will be the url where the action attribute
+    autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data 
+    addRemoveLinks: true, // This include the remove button
+    parallelUploads: 1,
+    maxFiles: 1,
+    maxFilesize: 5, // MB
+    paramName: "entity_upload_file", // this will be the parameter name of the dropzone
+    headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" }, // generate another csrf_token as this is another url
+    init: function(){
+      var dzClosure = this;
+      //every upload of file will create a form
+      this.on("addedfile", file => {
+        if(file.size > (1024 * 1024 * 5)) // not more than 5mb and will remove the files
+        {
+          $('#uploadFile').modal('hide');
+          Swal.fire({
+            title: "Error Occured",
+            text: "Please upload less than 5MB",
+            icon: "error",
+            confirmButtonText: "Ok, I Understand!",
+            reverseButtons: true,
+          });
+          this.removeAllFiles(true); 
+        }
+      });
+      $("#submit-all").click(function (e) {
+        e.preventDefault();
+        dzClosure.processQueue();
+      });
+      this.on('maxfilesexceeded',file=>{
+        $('#uploadFile').modal('hide');
+        Swal.fire({
+          title: "Error Occured",
+          text: "Max File to upload Exceeded only 1 file only please",
+          icon: "error",
+          confirmButtonText: "Ok, I Understand!",
+          reverseButtons: true,
+        });
+        //resets the dropzone
+        this.removeAllFiles(true);
+      });
+      //Gets triggered when submitted.
+      dzClosure.on('sending', function(file, xhr, formData){
+        //this will be sent in controllers along with the file
+        let date = document.getElementById('mdate').value;
+        let ref = document.getElementById('mref').value;
+        let description = document.getElementById('mdescription').value;
+        let remarks = document.getElementById('mremarks').value;
+        let group_date = document.getElementById('group_date').value;
+        formData.append('date', date);
+        formData.append('ref', ref);
+        formData.append('description', description);
+        formData.append('remarks', remarks);
+        formData.append('group_date', group_date);
+      });
+      this.on("success", function (file, response) {
+        this.removeAllFiles(true);
+        toastr.success('Successfully Uploaded Bank Statement', 'Success!', { "progressBar": true });
+        $('#uploadFile').modal('hide');
+        $(':input','#upload-bank')
+        .not(':button, :submit, :reset, :hidden')
+        .val('')
+        .prop('checked', false)
+        .prop('selected', false);
+      });
+    }
+  });
+    
+  Dropzone.autoDiscover = false;
+</script>
+
+<script>
+  $(document).on('click','#view-bs-files', function(e){
+    e.preventDefault();
+    bank_account_id = $('#rec_bank_account').val();
+    var htmlList ='';
+    $.ajax({
+      url: route('deep.bank-transactions.fetchBankStatement'),
+      type: "POST",
+      data:{
+        bank_account_id: bank_account_id,
+      },
+      dataType:"json",
+      beforeSend: function () 
+      { 
+        $('#loader').show();
+        $('#bank-statement-list')[0].innerHTML = '';
+      },
+      success: function (response) {
+        if(response.grouped.length != 0){
+          for (var key in response.grouped) {
+            // output the key
+            //console.log(key);
+            htmlList += `<div class="group group-start">
+                          <h4>`+ key +`</h4>
+                        </div>`
+            // loop through the nested array
+            response.grouped[key].forEach(function(item) {
+              // output the filename property
+              //console.log(item.filename);
+              htmlList += `<div class="mb-2">
+                            <a href="" id="bs-file-item" target="_blank">
+                              <i class="ti ti-file-text me-2"></i>
+                              `+ item.filename +`
+                            </a>
+                          </div>`
+            });
+          }
+          $('#bank-statement-list')[0].innerHTML = htmlList;
+        }
+        else{
+          $('#bank-statement-list')[0].innerHTML =
+                `<div class="empty">
+                  <div class="mb-4">
+                    <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
+                  </div>
+                  <p class="empty-title">No attachments found</p>
+                  <p class="empty-subtitle text-muted">
+                    No bank statement files are uploaded yet for this bank.
+                  </p>
+                </div>`;
+        }
+        
+      },
+      complete: function ()
+      { 
+        $('#loader').hide();
+      },
+      error: function(data){
+        console.log('Error');
+      }
+    });
+  });
 </script>
 @endsection
