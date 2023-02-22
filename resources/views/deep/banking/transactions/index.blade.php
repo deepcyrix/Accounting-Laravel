@@ -303,17 +303,17 @@
          <textarea class="form-control" name="desc" rows="2" placeholder="Description"></textarea>
       </div>
       <div class="mb-3" id="withdrawal-div" style="display: none;">
-        <label class="form-label">Withdrawal</label>
+        <label class="form-label required">Withdrawal</label>
         <input type="number" id="withdrawal-field" step="0.1" class="form-control" name="withdrawal" placeholder="Withdrawal">
       </div>
       <div class="mb-3" id="deposit-div" style="display: none;">
-        <label class="form-label">Deposit</label>
+        <label class="form-label required">Deposit</label>
         <input type="number" id="deposit-field" step="0.1" class="form-control" name="deposit" placeholder="Deposit">
       </div>
-      {{-- <div class="mb-3">
+      <div class="mb-3">
         <label class="form-label required">Balance</label>
-        <input type="number" class="form-control" name="balance" placeholder="Balance">
-      </div> --}}
+        <input type="number" step="0.1" class="form-control" name="balance" placeholder="Balance">
+      </div>
       <div class="mb-3">
         <label class="form-label">Remarks</label>
          <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>

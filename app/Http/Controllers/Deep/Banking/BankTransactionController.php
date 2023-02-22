@@ -70,20 +70,20 @@ class BankTransactionController extends Controller
             ->withDanger('Cannot create entry when ending balance has no beginning balance.');
         }
 
-        $bt_cnt = BankTransaction::accountWide($bankAcctId)->count();
-        $bb_cnt = BankBalance::accountWide($bankAcctId)->count();
+        // $bt_cnt = BankTransaction::accountWide($bankAcctId)->count();
+        // $bb_cnt = BankBalance::accountWide($bankAcctId)->count();
 
-        if($bt_cnt > 0){
-            $latestbb = BankTransaction::accountWide($bankAcctId)
-                ->latest('date')->latest()->first();
-        } else {
-            if($bb_cnt > 0 && $bb_cnt < 2){
-                $latestbb = $latest_bb;
-            } else {
-                $latestbb = BankBalance::accountWide($bankAcctId)
-                ->latest('date')->latest()->first();
-            }
-        }
+        // if($bt_cnt > 0){
+        //     $latestbb = BankTransaction::accountWide($bankAcctId)
+        //         ->latest('date')->latest()->first();
+        // } else {
+        //     if($bb_cnt > 0 && $bb_cnt < 2){
+        //         $latestbb = $latest_bb;
+        //     } else {
+        //         $latestbb = BankBalance::accountWide($bankAcctId)
+        //         ->latest('date')->latest()->first();
+        //     }
+        // }
 
         $bt = new BankTransaction();
         $bt->organization_id = auser()->active_organization_id;
@@ -95,12 +95,8 @@ class BankTransactionController extends Controller
         $bt->vat_input = $request->vat_input;
         $bt->vat_output = $request->vat_output;
         $bt->remarks = $request->remarks;
+        $bt->balance = $request->balance;
 
-        if($request->txntype == 'withdrawal'){
-            $bt->balance = floatval($latestbb->balance) - floatval($request->withdrawal);
-        } else {
-            $bt->balance = floatval($latestbb->balance) + floatval($request->deposit);
-        }
         $bt->save();
         if (request()->hasFile('source_doc')) {
             $uuid = Str::uuid();

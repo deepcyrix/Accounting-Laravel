@@ -27,12 +27,12 @@ class BankTransactionUpdateRequest extends FormRequest
             'txntype' => ['required', 'in:withdrawal,deposit'],
             'date' => ['required', 'date'],
             'desc' => ['required', 'max:255', 'string'],
-            'withdrawal' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
-            'deposit' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'withdrawal' => ['required_if:txntype,withdrawal', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'deposit' => ['required_if:txntype,deposit', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'vat_output' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'remarks' => ['nullable', 'max:255', 'string'],
-            // 'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
         ];
     }
