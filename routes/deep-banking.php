@@ -10,6 +10,8 @@ Route::group(['prefix'=>'deep/banking', 'middleware'=> ['type:deepend',
     Route::post('/bank-accounts/batch-delete', [BankAccountController::class, 'batchDelete'])->name('bank-accounts.batchDelete');
     Route::resource('bank-accounts', BankAccountController::class);
 
+    Route::post('bank-transactions-upload/{id}', [BankTransactionController::class, 'uploadStatement'])->name('bank-transactions.uploadStatement');
+    Route::post('bank-transactions-upload/fetch/statement', [BankTransactionController::class, 'fetchBankStatement'])->name('bank-transactions.fetchBankStatement');
     Route::post('bank-transactions-confirm', [BankTransactionController::class, 'confirm'])->name('bank-transactions.confirm');
     Route::post('bank-transactions-fetch', [BankTransactionController::class, 'fetch'])->name('bank-transactions.fetch');
     Route::post('/bank-transactions/batch-delete', [BankTransactionController::class, 'batchDelete'])->name('bank-transactions.batchDelete');
