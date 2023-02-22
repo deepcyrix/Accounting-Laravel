@@ -20,6 +20,7 @@ return new class extends Migration {
             $table->date('date');
             $table->decimal('balance', 10, 2)->default(0);
             $table->enum('status', [
+                'beginning',
                 'running',
                 'confirmed'
             ])->default('running');

@@ -221,4 +221,11 @@
     $("#filter-zone").toggle();
   });
 </script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    var table = $('#main-table-day');
+    var scrollWidth = table.get(0).scrollWidth;
+    table.scrollLeft(scrollWidth);
+  });
+</script>
 @endsection

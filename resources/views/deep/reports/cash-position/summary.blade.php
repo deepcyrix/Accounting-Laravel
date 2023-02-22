@@ -123,59 +123,59 @@
   <div class="card pb-0 mb-0">  
     <div class="card-body m-0">
       <div id="table-scroll" class="table-scroll">
-        <table id="main-table" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+        <table id="main-table-day" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
           <thead>
             <tr>
               <th class="vheader-label">*Amounts in PHP</th>
-              @foreach($endingBalances->pluck('date')->unique() as $date)
-                @if(!$loop->last)
-                  <th data-column="bank-date">
-                  {{ date("M d", strtotime($date)) }}
-                  </th>
-                @else
-                  <th class="latest" data-column="bank-date">{{ date("M d", strtotime($date)) }}
-                  </th>
-                @endif
+              @foreach($balancesPerDay->pluck('date')->unique() as $date)
+              @if(!$loop->last)
+              <th data-column="bank-date">
+                {{ date("M d", strtotime($date)) }}
+              </th>
+              @else
+              <th class="latest" data-column="bank-date">{{ date("M d", strtotime($date)) }}
+              </th>
+              @endif
               @endforeach
             </tr>
           </thead>
           <tbody>
-            @foreach($endingBalances->groupBy('bank_account_id') as $bankAccountId => $balances)
-              @php
-                $ba = App\Models\Banking\BankAccount::find($bankAccountId);
-              @endphp
-            <tr>        
+            @foreach($balancesPerDay->groupBy('bank_account_id') as $bankAccountId => $balances)
+            @php
+            $ba = App\Models\Banking\BankAccount::find($bankAccountId);
+            @endphp
+            <tr>
               <th data-column="bank-account">
                 <a href="{{-- {{ route('bank-tranx-link') }} --}}" target="_blank">{{ $ba->bank_filter }}</a>
                 <span class="text-yellow">*</span>
               </th>
-              @foreach($endingBalances->pluck('date')->unique() as $date)
-                @if(!$loop->last)
-                  <td data-column="bank-ending">
-                    @if($balances->where('date', $date)->count() > 0)
-                      {{ $balances->where('date', $date)->first()->ending_balance }}
-                    @endif
-                  </td>
-                @else
-                  <td data-column="bank-ending">
-                    <span class="text-yellow">
-                      @if($balances->where('date', $date)->count() > 0)
-                      {{ $balances->where('date', $date)->first()->ending_balance }}
-                      @endif
-                    </span>
-                  </td>
+              @foreach($balancesPerDay->pluck('date')->unique() as $date)
+              @if(!$loop->last)
+              <td data-column="bank-ending">
+                @if($balances->where('date', $date)->count() > 0)
+                {{ decimy($balances->where('date', $date)->first()->balance) }}
                 @endif
+              </td>
+              @else
+              <td data-column="bank-ending">
+                <span class="text-yellow">
+                @if($balances->where('date', $date)->count() > 0)
+                {{ decimy($balances->where('date', $date)->first()->balance) }}
+                @endif
+                </span>
+              </td>
+              @endif
               @endforeach
             </tr>
             @endforeach
           </tbody>
           <tfoot>
-            <tr class="fw-bold">        
+            <tr class="fw-bold">
               <th class="vheader-label">Total</th>
-              @foreach($endingBalances->pluck('date')->unique() as $date)
-                <td data-column="bank-ending">
-                  {{ $endingBalances->where('date', $date)->sum('ending_balance') }}
-                </td>
+              @foreach($balancesPerDay->pluck('date')->unique() as $date)
+              <td data-column="bank-ending">
+                {{ decimy($balancesPerDay->where('date', $date)->sum('balance')) }}
+              </td>
               @endforeach
             </tr>
           </tfoot>
@@ -215,69 +215,69 @@
         <table id="main-table week-view" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
           <thead>
             <tr>
-              <th class="vheader-label">*Amounts in PHP</th>
-              @foreach($endingBalancesWeek->unique('year') as $balance)
-                <th class="year-header" data-column="bank-date" colspan="{{ $endingBalancesWeek->where('year', $balance->year)->count() }}">Year {{ $balance->year }}</th>
+              <th class="vheader-label text-bottom" rowspan="2">*Amounts in PHP</th>
+              @foreach($balancesPerWeek->unique('year') as $balance)
+              <th class="year-header" data-column="bank-date" colspan="{{ $balancesPerWeek->where('year', $balance->year)->count() }}">Year {{ $balance->year }}</th>
               @endforeach
             </tr>
             <tr>
               <th></th>
-              @foreach($endingBalancesWeek->pluck('week')->unique() as $week)
-                @php
-                $startOfWeek = Carbon\Carbon::parse($week)->startOfWeek();
-                $endOfWeek = Carbon\Carbon::parse($week)->endOfWeek();
-                @endphp
-                @if(!$loop->last)
-                  <th data-column="bank-date">
-                  {{ date("M d", strtotime($startOfWeek)) }} - 
-                  {{ date("M d", strtotime($endOfWeek)) }}
-                  </th>
-                @else
-                  <th class="latest" data-column="bank-date">
-                    {{ date("M d", strtotime($startOfWeek)) }} - 
-                    {{ date("M d", strtotime($endOfWeek)) }}
-                  </th>
-                @endif
+              @foreach($balancesPerWeek->pluck('week_ending_date')->unique() as $week)
+              @php
+              $startOfWeek = Carbon\Carbon::parse($week)->startOfWeek();
+              $endOfWeek = Carbon\Carbon::parse($week)->endOfWeek();
+              @endphp
+              @if(!$loop->last)
+              <th data-column="bank-date">
+                {{ date("M d", strtotime($startOfWeek)) }} - 
+                {{ date("M d", strtotime($endOfWeek)) }}
+              </th>
+              @else
+              <th class="latest" data-column="bank-date">
+                {{ date("M d", strtotime($startOfWeek)) }} - 
+                {{ date("M d", strtotime($endOfWeek)) }}
+              </th>
+              @endif
               @endforeach
             </tr>
           </thead>
           <tbody>
-            @foreach($endingBalancesWeek->groupBy('bank_account_id') as $bankAccountId => $balances)
-              @php
-                $ba = App\Models\Banking\BankAccount::find($bankAccountId);
-              @endphp
-            <tr>        
+            @foreach($balancesPerWeek->groupBy('bank_account_id') as $bankAccountId => $balances)
+            @php
+            $ba = App\Models\Banking\BankAccount::find($bankAccountId);
+            @endphp
+            <tr>
               <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">
-              {{ $ba->bank_filter }}</a>
+                {{ $ba->bank_filter }}</a>
                 <span class="text-yellow">*</span>
               </th>
-              @foreach($endingBalancesWeek->pluck('week')->unique() as $week)
-                @if(!$loop->last)
-                  <td data-column="bank-ending">
-                    @if($balances->where('week', $week)->count() > 0)
-                      {{ $balances->where('week', $week)->first()->ending_balance }}
-                    @endif
-                  </td>
-                @else
-                  <td data-column="bank-ending">
-                    <span class="text-yellow">
-                      @if($balances->where('week', $week)->count() > 0)
-                      {{ $balances->where('week', $week)->first()->ending_balance }}
-                      @endif
-                    </span>
-                  </td>
+              @foreach($balancesPerWeek->pluck('week_ending_date')->unique() as $week)
+              @if(!$loop->last)
+              <td data-column="bank-ending">
+                @if($balances->where('week_ending_date', $week)->count() > 0)
+                {{ decimy($balances->where('week_ending_date', $week)->first()->balance) }}
                 @endif
+              </td>
+              @else
+              <td data-column="bank-ending">
+                <span class="text-yellow">
+                @if($balances->where('week_ending_date', $week)->count() > 0)
+                {{ decimy($balances->where('week_ending_date', $week)->first()->balance) }}
+                @endif
+                </span>
+              </td>
+              @endif
               @endforeach
             </tr>
             @endforeach
           </tbody>
           <tfoot>
-            <tr class="fw-bold">        
+            <tr class="fw-bold">
               <th class="vheader-label">Total</th>
-              @foreach($endingBalancesWeek->pluck('week')->unique() as $week)
-                <td data-column="bank-ending">
-                  {{ $endingBalancesWeek->where('week', $week)->sum('ending_balance') }}
-                </td>
+              @foreach($balancesPerWeek->pluck('week_ending_date')->unique() as $week)
+              <td data-column="bank-ending">
+                {{ decimy($balancesPerWeek->where('week_ending_date', $week)->sum('balance')) }}
+              </td>
               @endforeach
             </tr>
           </tfoot>
@@ -317,22 +317,21 @@
         <table id="main-table month-view" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
           <thead>
             <tr>
-              <th class="vheader-label">*Amounts in PHP</th>
-              @foreach($endingBalancesMonth->pluck('year')->unique() as $year)
+              <th class="vheader-label text-bottom" rowspan="2">*Amounts in PHP</th>
+              @foreach($balancesPerMonth->pluck('year')->unique() as $year)
               <th class="year-header" data-column="bank-date" colspan="12">{{ $year }}</th>
               @endforeach
             </tr>
             <tr>
-              <th></th>
-              @foreach($endingBalancesMonth->pluck('year')->unique() as $year)
-                @for($month = 1; $month <= 12; $month++)
-                <th data-column="bank-date">{{ date("M", mktime(0, 0, 0, $month, 1)) }}</th>
-                @endfor
+              @foreach($balancesPerMonth->pluck('year')->unique() as $year)
+              @for($month = 1; $month <= 12; $month++)
+              <th data-column="bank-date">{{ date("M", mktime(0, 0, 0, $month, 1)) }}</th>
+              @endfor
               @endforeach
             </tr>
           </thead>
           <tbody>
-            @foreach($endingBalancesMonth->groupBy('bank_account_id') as $bankAccountId => $balances)
+            @foreach($balancesPerMonth->groupBy('bank_account_id') as $bankAccountId => $balances)
             @php
             $ba = App\Models\Banking\BankAccount::find($bankAccountId);
             @endphp
@@ -341,27 +340,27 @@
                 {{ $ba->bank_filter }}</a>
                 <span class="text-yellow">*</span>
               </th>
-              @foreach($endingBalancesMonth->pluck('year')->unique() as $year)
-                @for($month = 1; $month <= 12; $month++)
-                <td data-column="bank-ending">
-                  @if($balances->where('year', $year)->where('month', $month)->count() > 0)
-                  {{ $balances->where('year', $year)->where('month', $month)->first()->ending_balance }}
-                  @endif
-                </td>
-                @endfor
-                @endforeach
+              @foreach($balancesPerMonth->pluck('year')->unique() as $year)
+              @for($month = 1; $month <= 12; $month++)
+              <td data-column="bank-ending">
+                @if($balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->count() > 0)
+                {{ decimy($balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->first()->balance) }}
+                @endif
+              </td>
+              @endfor
+              @endforeach
             </tr>
             @endforeach
           </tbody>
           <tfoot>
             <tr class="fw-bold">
               <th class="vheader-label">Total</th>
-              @foreach($endingBalancesMonth->pluck('year')->unique() as $year)
-                @for($month = 1; $month <= 12; $month++)
-                <td data-column="bank-ending">
-                  {{ $endingBalancesMonth->where('year', $year)->where('month', $month)->sum('ending_balance') }}
-                </td>
-                @endfor
+              @foreach($balancesPerMonth->pluck('year')->unique() as $year)
+              @for($month = 1; $month <= 12; $month++)
+              <td data-column="bank-ending">
+                {{ decimy($balancesPerMonth->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->sum('balance')) }}
+              </td>
+              @endfor
               @endforeach
             </tr>
           </tfoot>

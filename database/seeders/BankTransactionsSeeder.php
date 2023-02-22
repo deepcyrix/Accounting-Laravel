@@ -23,7 +23,7 @@ class BankTransactionsSeeder extends Seeder
                     'code' => '2023022100000001',
                     'date' => $date->toDateString(),
                     'balance' => $balance,
-                    'status' => 'running',
+                    'status' => 'beginning',
                     'remarks' => 'Beginning balance',
                     'created_at' => Carbon::now(),
                     'updated_at' => Carbon::now(),
