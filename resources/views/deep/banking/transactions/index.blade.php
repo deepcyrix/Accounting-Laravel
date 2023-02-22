@@ -657,12 +657,12 @@
 </script>
 <script>
 $(document).ready(function(){
-  bank_account_id = $('#rec_bank_account').val();
+  xbank_account_id = $('#rec_bank_account').val();
   xyear = $('#sel_year').val();
-  $('#dt-bank-trans').DataTable().destroy();
-  load_table(bank_account_id, xyear);
+  // $('#dt-bank-trans').DataTable().destroy();
+  // load_table(bank_account_id, xyear);
 });
-function load_table(bank_account_id, xyear) {
+function load_table(xbank_account_id, xyear) {
   // $('[data-toggle="tooltip"]').tooltip();
   var table = $('#dt-bank-trans').removeAttr('width').DataTable( {
      //  processing: true,
@@ -674,7 +674,7 @@ function load_table(bank_account_id, xyear) {
       type:"POST",
       data:{
         _token:"{{ csrf_token() }}",
-        bank_account_id: bank_account_id,
+        xbank_account_id: xbank_account_id,
         xyear: xyear,
       },
       dataType: "json",
@@ -931,15 +931,14 @@ function load_table(bank_account_id, xyear) {
 var fields = $('#sel_bank_account, #sel_year'); //#sel_txn_daterange
 $(document).on('change', fields, function() {
     $('#rec_bank_account').val($('#sel_bank_account').val());
-    bank_account_id = $('#rec_bank_account').val();
+    xbank_account_id = $('#rec_bank_account').val();
     xyear = $('#sel_year').val();
 
     $('#dt-bank-trans').DataTable().destroy();
-    load_table(bank_account_id, xyear);
+    load_table(xbank_account_id, xyear);
 
     // hidden input in form
     $('input[name=bank_account_id]').val($('#sel_bank_account').val());
-    $('input[name=year]').val($('#sel_year').val());
 
     //Change Bank Filter in create
     var dropdown = document.getElementById("sel_bank_account");
@@ -1023,30 +1022,6 @@ $(document).on('change', fields, function() {
     $("#withdrawal-field").prop('required',false);
     $("#deposit-field").prop('required',true);
   }
-
-  $(document).on('change', '#sel_bank_account', function() {
-    // $('#selform').submit();
-    
-  });
-
-  // $(document).on('change', '#sel_year', function() {
-  //   $('#selform').submit();
-  // });
-
-  // $(document).on('change', '#sel_txn_daterange', function() {
-  //   console.log($('#sel_txn_daterange').val());
-  //   // $('#selform').submit();
-  // });
-
-  // $("#sel_txn_daterange").datepicker({
-  //   onSelect: function(dateText) {
-  //       console.log("Selected date: " + dateText + "; input's current value: " + this.value);
-  //   }
-  // });
-
-  // $(document).on('change', '#sel_txn_daterange', function() {
-  //   $('#selform').submit();
-  // });
 </script>
 <script>
   $(document).on('click','#uploadBank',function(e){
