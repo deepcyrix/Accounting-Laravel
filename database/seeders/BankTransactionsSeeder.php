@@ -42,7 +42,7 @@ class BankTransactionsSeeder extends Seeder
         }
 
         // Populate Bank Transactions
-        $dates = CarbonPeriod::create(Carbon::now()->subDays(30), Carbon::now());
+        $dates = CarbonPeriod::create(Carbon::now()->subDays(90), Carbon::now());
         foreach ($dates as $date) {
             $prevBalance = array();
             foreach ($bankAccountIds as $bankAccountId) {
