@@ -36,6 +36,8 @@ class DatabaseSeeder extends Seeder
         $this->call(AccountTypeSeeder::class);
         $this->call(CategorySeeder::class);
         $this->call(SolarFlowSeeder::class);
+        $this->call(BankAccountsTableSeeder::class);
+        $this->call(BankTransactionsSeeder::class);
 
         $file = new Filesystem;
         $file->cleanDirectory('storage/app/attachments');

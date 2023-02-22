@@ -1,0 +1,84 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+use Carbon\CarbonPeriod;
+
+class BankTransactionsSeeder extends Seeder
+{
+    public function run()
+    {
+        $bankAccountIds = range(1, 10);
+
+        // Populate Bank Balances
+        $dates = CarbonPeriod::create(Carbon::now()->subDays(30), Carbon::now());
+        foreach ($dates as $date) {
+            foreach ($bankAccountIds as $bankAccountId) {
+                $balance = rand(1000, 10000);
+                DB::table('bank_balances')->insert([
+                    'bank_account_id' => $bankAccountId,
+                    'code' => '2023022100000001',
+                    'date' => $date->toDateString(),
+                    'balance' => $balance,
+                    'status' => 'running',
+                    'remarks' => 'Beginning balance',
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now(),
+                ]);
+                DB::table('bank_balances')->insert([
+                    'bank_account_id' => $bankAccountId,
+                    'date' => $date->toDateString(),
+                    'code' => '2023022100000002',
+                    'balance' => $balance,
+                    'status' => 'confirmed',
+                    'remarks' => 'Ending balance',
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now(),
+                ]);
+            }
+        }
+
+        // Populate Bank Transactions
+        $dates = CarbonPeriod::create(Carbon::now()->subDays(30), Carbon::now());
+        foreach ($dates as $date) {
+            $prevBalance = array();
+            foreach ($bankAccountIds as $bankAccountId) {
+                $prevBalance[$bankAccountId] = DB::table('bank_balances')
+                    ->where('bank_account_id', $bankAccountId)
+                    ->where('date', $date->toDateString())
+                    ->orderBy('id', 'desc')
+                    ->first()->balance ?? 0;
+                $withdrawal = null;
+                $deposit = null;
+                if (rand(0, 1)) {
+                    $withdrawal = rand(1, $prevBalance[$bankAccountId]);
+                } else {
+                    $deposit = rand(1, 1000);
+                }
+                $balance = $prevBalance[$bankAccountId] - $withdrawal + $deposit;
+                $bankTransaction = [
+                    'organization_id' => 1,
+                    'date' => $date->toDateString(),
+                    'desc' => 'Transaction',
+                    'withdrawal' => $withdrawal,
+                    'deposit' => $deposit,
+                    'vat_input' => rand(1, 100),
+                    'vat_output' => rand(1, 100),
+                    'reference' => 'Reference',
+                    'remarks' => 'Remarks',
+                    'balance' => $balance,
+                    'source_doc' => 'Source Doc',
+                    'bank_account_id' => $bankAccountId,
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now(),
+                ];
+                // Generate transaction code
+                $bankTransactionModel = new \App\Models\Banking\BankTransaction($bankTransaction);
+                $bankTransactionModel->save();
+            }
+        }
+    }
+}
