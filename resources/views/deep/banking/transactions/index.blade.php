@@ -659,8 +659,8 @@
 $(document).ready(function(){
   xbank_account_id = $('#rec_bank_account').val();
   xyear = $('#sel_year').val();
-  // $('#dt-bank-trans').DataTable().destroy();
-  // load_table(bank_account_id, xyear);
+  $('#dt-bank-trans').DataTable().destroy();
+  load_table(xbank_account_id, xyear);
 });
 function load_table(xbank_account_id, xyear) {
   // $('[data-toggle="tooltip"]').tooltip();
@@ -927,9 +927,27 @@ function load_table(xbank_account_id, xyear) {
       $('div.dataTables_length select').removeClass('form-control-sm form-select-sm');
       $('div.dataTables_filter').addClass('dtables-length');
 };
+</script>
+<script type="text/javascript">
+// var fieldx = $('#sel_bank_account, #sel_year'); //#sel_txn_daterange
+$(document).on('change', '#sel_bank_account', function() {
+    $('#rec_bank_account').val($('#sel_bank_account').val());
+    xbank_account_id = $('#rec_bank_account').val();
+    xyear = $('#sel_year').val();
 
-var fields = $('#sel_bank_account, #sel_year'); //#sel_txn_daterange
-$(document).on('change', fields, function() {
+    $('#dt-bank-trans').DataTable().destroy();
+    load_table(xbank_account_id, xyear);
+
+    // hidden input in form
+    $('input[name=bank_account_id]').val($('#sel_bank_account').val());
+
+    //Change Bank Filter in create
+    var dropdown = document.getElementById("sel_bank_account");
+    var selectedOption = dropdown.options[dropdown.selectedIndex];
+    var customAttributeValue = selectedOption.dataset.filter;
+    $('.bank_filter').html(customAttributeValue);
+});
+$(document).on('change', '#sel_year', function() {
     $('#rec_bank_account').val($('#sel_bank_account').val());
     xbank_account_id = $('#rec_bank_account').val();
     xyear = $('#sel_year').val();
