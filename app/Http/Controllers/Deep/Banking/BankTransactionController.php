@@ -229,6 +229,7 @@ class BankTransactionController extends Controller
         $recordTotal = BankTransaction::all()->count();
         $totalFiltered = $recordTotal;
         $bank_account_id = $request->input('bank_account_id');
+        $xyear = $request->input('xyear');
 
         $bankTrans = BankTransaction::query();
         if (empty($search)) {
@@ -241,6 +242,9 @@ class BankTransactionController extends Controller
 
         if ($bank_account_id) {
             $bankTrans->where('bank_account_id', $bank_account_id);
+        }
+        if ($xyear) {
+            $bankTrans->whereYear('date', $xyear);
         }
         $bankTrans = $bankTrans->get();
 

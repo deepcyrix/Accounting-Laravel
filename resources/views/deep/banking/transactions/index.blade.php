@@ -658,9 +658,11 @@
 <script>
 $(document).ready(function(){
   bank_account_id = $('#rec_bank_account').val();
-  load_table(bank_account_id);
+  xyear = $('#sel_year').val();
+  $('#dt-bank-trans').DataTable().destroy();
+  load_table(bank_account_id, xyear);
 });
-function load_table(bank_account_id) {
+function load_table(bank_account_id, xyear) {
   // $('[data-toggle="tooltip"]').tooltip();
   var table = $('#dt-bank-trans').removeAttr('width').DataTable( {
      //  processing: true,
@@ -672,7 +674,8 @@ function load_table(bank_account_id) {
       type:"POST",
       data:{
         _token:"{{ csrf_token() }}",
-        bank_account_id: bank_account_id
+        bank_account_id: bank_account_id,
+        xyear: xyear,
       },
       dataType: "json",
       },
@@ -925,14 +928,18 @@ function load_table(bank_account_id) {
       $('div.dataTables_filter').addClass('dtables-length');
 };
 
-$(document).on('change', '#sel_bank_account', function() {
+var fields = $('#sel_bank_account, #sel_year'); //#sel_txn_daterange
+$(document).on('change', fields, function() {
     $('#rec_bank_account').val($('#sel_bank_account').val());
     bank_account_id = $('#rec_bank_account').val();
+    xyear = $('#sel_year').val();
+
     $('#dt-bank-trans').DataTable().destroy();
-    load_table(bank_account_id);
+    load_table(bank_account_id, xyear);
 
     // hidden input in form
-    $('input[name=bank_account_id]').val($('#sel_bank_account').val()); 
+    $('input[name=bank_account_id]').val($('#sel_bank_account').val());
+    $('input[name=year]').val($('#sel_year').val());
 
     //Change Bank Filter in create
     var dropdown = document.getElementById("sel_bank_account");
