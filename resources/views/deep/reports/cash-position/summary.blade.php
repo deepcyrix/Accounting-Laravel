@@ -396,115 +396,54 @@
   <div class="card pb-0 mb-0">  
     <div class="card-body m-0">
       <div id="table-scroll" class="table-scroll">
-        <table id="main-table" class="quarter-view table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+        <table id="main-table quarter-view" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
           <thead>
-
             <tr>
-              <th rowspan="2" class="vheader-label">*Amounts in PHP</th>
-              <th class="year-header" data-column="bank-date" colspan="4">2022</th>
-              <th class="year-header" data-column="bank-date" colspan="4">2023</th>
+              <th class="vheader-label text-bottom" rowspan="2">*Amounts in PHP</th>
+              @foreach($balancesPerQuarter->pluck('year')->unique() as $year)
+              <th class="year-header" data-column="bank-date" colspan="4">{{ $year }}</th>
+              @endforeach
             </tr>
             <tr>
-              <th data-column="bank-date">Qtr 1</th>
-              <th data-column="bank-date">Qtr 2</th>
-              <th data-column="bank-date">Qtr 3</th>
-              <th data-column="bank-date">Qtr 4</th>
-              <th data-column="bank-date">Qtr 1</th>
-              <th data-column="bank-date">Qtr 2</th>
-              <th data-column="bank-date">Qtr 3</th>
-              <th data-column="bank-date">Qtr 4</th>
+              @foreach($balancesPerQuarter->pluck('year')->unique() as $year)
+              @for($quarter = 1; $quarter <= 4; $quarter++)
+              <th data-column="bank-date">{{ "Q".$quarter }}</th>
+              @endfor
+              @endforeach
             </tr>
           </thead>
           <tbody>
-            <tr>        
-              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">AUB USD ***5508 (Disbursing Bank)</a><span class="text-yellow">*</span></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending"><span class="text-yellow">55,122.07</span></td>
-            </tr>
-            <tr>            
-              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">BDO PHP ***4404 (Savings Account)</a><span class="text-yellow">*</span></th>
-              <td data-column="bank-date">420,910.34</td>
-              <td data-column="bank-date">123,880.20</td>
-              <td data-column="bank-date">34,205,122.07</td>
-              <td data-column="bank-date">420,910.34</td>
-              <td data-column="bank-date">123,880.20</td>
-              <td data-column="bank-date">34,205,122.07</td>
-              <td data-column="bank-date">34,205,122.07</td>
-              <td data-column="bank-ending"><span class="text-yellow">870,459.33</span></td>
-            </tr>
+            @foreach($balancesPerQuarter->groupBy('bank_account_id') as $bankAccountId => $balances)
+            @php
+            $ba = App\Models\Banking\BankAccount::find($bankAccountId);
+            @endphp
             <tr>
-              <th data-column="bank-account"><a href="" target="_blank">BPI PHP ***8193 (Savings Account)</a></th>
-              <td data-column="bank-ending">34,205,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">34,205,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
+              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">
+                {{ $ba->bank_filter }}</a>
+                <span class="text-yellow">*</span>
+              </th>
+              @foreach($balancesPerQuarter->pluck('year')->unique() as $year)
+              @for($quarter = 1; $quarter <= 4; $quarter++)
+              <td data-column="bank-ending">
+                @if($balances->where('year', $year)->where('qtr_ending_date', $year . "-Q" . $quarter)->count() > 0)
+                {{ decimy($balances->where('year', $year)->where('qtr_ending_date', $year . "-Q" . $quarter)->first()->balance) }}
+                @endif
+              </td>
+              @endfor
+              @endforeach
             </tr>
-            <tr>
-              <th data-column="bank-account"><a href="" target="_blank">BPI PHP ***9227 (Checking Account)</a><span class="text-yellow">*</span></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending"><span class="text-yellow">1,631,200.74</span></td>
-            </tr>
-            <tr>        
-              <th data-column="bank-account"><a href="" target="_blank">Metrobank PHP ***1987 (Savings Account)</a></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">300,907.44</td>
-            </tr>
-            <tr>        
-              <th data-column="bank-account"><a href="" target="_blank">Metrobank PHP ***3012 (Checking Account)</a></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">743,098,00</td>
-            </tr>
-            <tr>        
-              <th data-column="bank-account"><a href="" target="_blank">Security Bank PHP ***6734 (Savings Account)</a><span class="text-yellow">*</span></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending"><span class="text-yellow">55,122.07</span></td>
-            </tr>
+            @endforeach
           </tbody>
           <tfoot>
-            <tr class="fw-bold">        
+            <tr class="fw-bold">
               <th class="vheader-label">Total</th>
-              <td data-column="bank-ending">2,055,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">2,055,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">4,086,219.34</td>
+              @foreach($balancesPerQuarter->pluck('year')->unique() as $year)
+              @for($quarter = 1; $quarter <= 4; $quarter++)
+              <td data-column="bank-ending">
+                {{ decimy($balancesPerQuarter->where('year', $year)->where('qtr_ending_date', $year . "-Q" . $quarter)->sum('balance')) }}
+              </td>
+              @endfor
+              @endforeach
             </tr>
           </tfoot>
         </table>
@@ -540,83 +479,45 @@
   <div class="card pb-0 mb-0">  
     <div class="card-body m-0">
       <div id="table-scroll" class="table-scroll">
-        <table id="main-table" class="annual-view table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+        <table id="main-table month-view" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
           <thead>
             <tr>
-              <th class="vheader-label">*Amounts in PHP</th>
-              <th data-column="bank-date">2018</th>
-              <th data-column="bank-date">2019</th>
-              <th data-column="bank-date">2020</th>
-              <th data-column="bank-date">2021</th>
-              <th data-column="bank-date">2022</th>
+              <th class="vheader-label text-bottom">*Amounts in PHP</th>
+              @foreach($balancesPerYear->pluck('year')->unique() as $year)
+              <th class="year-header" data-column="bank-date" colspan="12">{{ $year }}</th>
+              @endforeach
             </tr>
           </thead>
           <tbody>
-            <tr>        
-              <th data-column="bank-account"><a href="" target="_blank">AUB USD ***5508 (Disbursing Bank)</a><span class="text-yellow">*</span></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending"><span class="text-yellow">55,122.07</span></td>
-            </tr>
-            <tr>            
-              <th data-column="bank-account"><a href="" target="_blank">BDO PHP ***4404 (Savings Account)</a><span class="text-yellow">*</span></th>
-              <td data-column="bank-ending">420,910.34</td>
-              <td data-column="bank-ending">123,880.20</td>
-              <td data-column="bank-ending">34,205,122.07</td>
-              <td data-column="bank-ending">34,205,122.07</td>
-              <td data-column="bank-ending"><span class="text-yellow">870,459.33</span></td>
-            </tr>
+            @foreach($balancesPerYear->groupBy('bank_account_id') as $bankAccountId => $balances)
+            @php
+            $ba = App\Models\Banking\BankAccount::find($bankAccountId);
+            @endphp
             <tr>
-              <th data-column="bank-account"><a href="" target="_blank">BPI PHP ***8193 (Savings Account)</a></th>
-              <td data-column="bank-ending">34,205,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
+              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">
+                {{ $ba->bank_filter }}</a>
+                <span class="text-yellow">*</span>
+              </th>
+              @foreach($balancesPerYear->pluck('year')->unique() as $year)
+              @for($month = 1; $month <= 12; $month++)
+              <td data-column="bank-ending">
+                @if($balances->where('year', $year)->where('year_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->count() > 0)
+                {{ decimy($balances->where('year', $year)->where('year_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->first()->balance) }}
+                @endif
+              </td>
+              @endfor
+              @endforeach
             </tr>
-            <tr>
-              <th data-column="bank-account"><a href="" target="_blank">BPI PHP ***9227 (Checking Account)</a><span class="text-yellow">*</span></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending"><span class="text-yellow">1,631,200.74</span></td>
-            </tr>
-            <tr>        
-              <th data-column="bank-account"><a href="" target="_blank">Metrobank PHP ***1987 (Savings Account)</a></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">300,907.44</td>
-              <td data-column="bank-ending">300,907.44</td>
-            </tr>
-            <tr>        
-              <th data-column="bank-account"><a href="" target="_blank">Metrobank PHP ***3012 (Checking Account)</a></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">743,098,00</td>
-            </tr>
-            <tr>        
-              <th data-column="bank-account"><a href="" target="_blank">Security Bank PHP ***6734 (Savings Account)</a><span class="text-yellow">*</span></th>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending"><span class="text-yellow">55,122.07</span></td>
-            </tr>
+            @endforeach
           </tbody>
           <tfoot>
-            <tr class="fw-bold">        
+            <tr class="fw-bold">
               <th class="vheader-label">Total</th>
-              <td data-column="bank-ending">2,055,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">55,122.07</td>
-              <td data-column="bank-ending">4,086,219.34</td>
+              @foreach($balancesPerYear->pluck('year')->unique() as $year)
+                <td data-column="bank-ending">
+                  {{ decimy($balancesPerYear->where('year', $year)->where('year_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->sum('balance')) }}
+                </td>
+              @endforeach
             </tr>
           </tfoot>
         </table>
