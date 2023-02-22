@@ -1097,12 +1097,10 @@ $(document).on('change', '#sel_bank_account', function() {
       //Gets triggered when submitted.
       dzClosure.on('sending', function(file, xhr, formData){
         //this will be sent in controllers along with the file
-        let date = document.getElementById('mdate').value;
         let ref = document.getElementById('mref').value;
         let description = document.getElementById('mdescription').value;
         let remarks = document.getElementById('mremarks').value;
         let group_date = document.getElementById('group_date').value;
-        formData.append('date', date);
         formData.append('ref', ref);
         formData.append('description', description);
         formData.append('remarks', remarks);
