@@ -7,10 +7,12 @@ use App\Models\Bank;
 use App\Models\Banking\AccountType;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
+use App\Models\Banking\BankStatement;
 use App\Models\Currency;
 use App\Http\Requests\Deep\BankAccountStoreRequest;
 use App\Http\Requests\Deep\BankAccountUpdateRequest;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 
 class BankAccountController extends Controller
 {
@@ -113,6 +115,14 @@ class BankAccountController extends Controller
         $bb = BankBalance::accountWide($ba->id)->todate()->confirmed()->latest()->first();
         $currency = $ba->currency;
         return response()->json([$bb, $currency]);
+    }
+
+    public function fetchStatement($id, $date)
+    {
+        $date = Carbon::parse($date)->format('Y-m-d');
+        $ba = BankAccount::find($id);
+        $bs = BankStatement::accountWide($ba->id)->dateWide($date)->first();
+        return response()->json($bs);
     }
 
     public function batchDelete(Request $request)

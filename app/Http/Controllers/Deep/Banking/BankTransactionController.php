@@ -35,6 +35,10 @@ class BankTransactionController extends Controller
             ->with('info', 'Please create Bank Account first..');
         }
 
+        if($request->has('bank_account_id')){
+            $latestAcct = BankAccount::find(vaultout($request->bank_account_id));
+        }
+
         $bankAcctId = $latestAcct->id;
         $year = date('Y');
 
@@ -259,7 +263,7 @@ class BankTransactionController extends Controller
                 $dataItem['deposit'] = emptyFlag($bankTran->deposit)? null: format2Dec($bankTran->deposit);
                 $dataItem['balance'] = format2Dec($bankTran->balance);
                 $dataItem['remarks'] = $bankTran->remarks;
-                $dataItem['bank_account_id'] = $bankTran->bankAccount->label;
+                $dataItem['bank_account_id'] = $bankTran->bank_account_id;
                 $dataItem['source_doc'] = $bankTran->source_doc ?? 'No File Attached';
                 $dataItem['vat_input'] = format2Dec($bankTran->vat_input);
                 $dataItem['vat_output'] = format2Dec($bankTran->vat_output);

@@ -51,12 +51,17 @@ class BankAccount extends Model
 
     public function hasBeginningEntry()
     {
-        return $this->balances()->where('remarks', 'beginning balance')->latest('date')->first() ? true : false;
+        return $this->balances()->where('status', 'beginning')->latest('date')->first() ? true : false;
     }
 
     public function getBeginningEntryAttribute()
     {
-        return $this->balances()->where('remarks', 'beginning balance')->latest('date')->first();
+        return $this->balances()->beginning()->latest()->first();
+    }
+
+    public function getCurrentBalanceAttribute()
+    {
+        return $this->balances()->confirmed()->first() ? $this->balances()->confirmed()->first()->balance : $this->balances()->running()->first()->balance;
     }
 
     public function getLatestEntryAttribute()

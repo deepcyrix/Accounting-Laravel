@@ -216,7 +216,7 @@
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
             <div class="fw-bold" style="font-size: 0.89rem"><span class="text-blue">Running Balance:</span> <span class="text-azure">{{ date('M d, Y') }}</span></div>
-            <div id="beg_bal" class="fs-3 ms-auto me-2">{{ $latestAcct->currency->symbol }}{{ format2dec($latestAcct->beginningEntry->balance) }}</div>
+            <div id="beg_bal" class="fs-3 ms-auto me-2">{{ $latestAcct->currency->symbol }}{{ format2dec($latestAcct->current_balance) }}</div>
             <a class="fs-3 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb"><i class="ti ti-edit"></i></a>
           </div>
         </div>
@@ -703,19 +703,23 @@ function load_table(xbank_account_id, xyear) {
       // autoWidth: false,
       rowGroup: {
         startRender: function (rows, group) {
-          var bankStatementAttached = false;
+          var bankStatementAttached = hasStatement(group);
           var confirmedBEB = false;
+          var bankAcctId = $('#sel_bank_account').val();
           
           rows.every(function () {
             var data = this.data();
-            if (data.source_doc != 'No File Attached') {
-              bankStatementAttached = true;
-            }
+
+            // if (data.source_doc != null) {
+            //   console.log('ent');
+            //   bankStatementAttached = true;
+            // }
             if (data.confirmed_beb) {
               confirmedBEB = true;
             }
             return true;
           });
+          console.log(bankStatementAttached);
           
           var html = '<tr><td colspan="14" style="background-color:#d9e7f3">' +
                       '<div class="d-flex">' +
@@ -744,7 +748,7 @@ function load_table(xbank_account_id, xyear) {
           } else {
             html += '<label id="upload-bs" class="ms-auto">' +
                       '<input id="input-upload-bs" type="file" style="display:none" />' +
-                      '<a data-id="'+ bank_account_id +'" data-group="' + group + '" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadBank">' +
+                      '<a data-id="'+ bankAcctId +'" data-group="' + group + '" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadBank">' +
                         '<i class="ti ti-upload"></i>  Upload Bank Statement' +
                       '</a></label>';
               if (confirmedBEB) {
@@ -972,7 +976,7 @@ $(document).on('change', '#sel_year', function() {
 <script type="text/javascript">
   function fetchActiveBalance(acct_id){
     $.get(route('deep.bank-accounts.fetchBalance', acct_id), function (data) {
-      console.log(data);
+      // console.log(data);
       var formatter = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: data[1].iso_code,
@@ -980,6 +984,16 @@ $(document).on('change', '#sel_year', function() {
       $('#modal-bb-balance').val(data[0].balance);
       $('#beg_bal').text(formatter.format(data[0].balance));
     });
+  }
+</script>
+<script type="text/javascript">
+  function hasStatement(date){
+    var acct_id = $('#sel_bank_account').val();
+    var hasBs = false;
+    $.get(route('deep.bank-accounts.fetchStatement', [acct_id, date]), function (data) {
+      hasBs = (data == null? true:false);
+    });
+    return hasBs;
   }
 </script>
 <script type="text/javascript">
@@ -1039,7 +1053,6 @@ $(document).on('change', '#sel_year', function() {
   });
 </script>
 <script type="text/javascript">
-
   function toggleWithdrawal(){
     $('#withdrawal-div').show();
     $('#deposit-div').hide();

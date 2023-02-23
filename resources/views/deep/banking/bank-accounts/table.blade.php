@@ -10,6 +10,7 @@
           <th class="dtheader">@sortablelink('account_type_id','Account Type')</th>
           <th class="dtheader">@sortablelink('label')</th>
           <th class="dtheader">@sortablelink('currency_id', 'Currency')</th>
+          <th class="dtheader">Balance</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -25,6 +26,7 @@
           <td>{{ $bankAccount->accountType->name }}</td>
           <td>{{ $bankAccount->label }}</td>
           <td>{{ $bankAccount->currency->country_symbol }}</td>
+          <td><a href="/deep/banking/bank-transactions?bank_account_id={{ vaultin($bankAccount->id) }}" target="_blank">{{ decimy($bankAccount->current_balance) }}</a></td>
           <td class="text-center">{{ $bankAccount->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">

@@ -27,6 +27,16 @@ class BankStatement extends Model
     {
         return $this->morphMany(MediaFile::class, 'mediable');
     }
+
+    public function scopeTodate($query)
+    {
+        return $query->where('date', date('Y-m-d'));
+    }
+
+    public function scopeDateWide($query, $date)
+    {
+        return $query->where('date', $date);
+    }
     
     public function scopeAccountWide($query, $acctId)
     {

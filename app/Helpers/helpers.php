@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use App\Models\Banking\BankBalance;
+use App\Models\Banking\BankStatement;
 
 function auser()
 {
@@ -16,6 +17,12 @@ function hasBankBalance($date)
 {
     $balance = BankBalance::where('date', $date)->count();
     return $balance > 0? true:false;
+}
+
+function hasBankStatement($date)
+{
+    $bs = BankStatement::where('date', $date)->count();
+    return $bs > 0? true : false;
 }
 
 function getPrimeFile($url)

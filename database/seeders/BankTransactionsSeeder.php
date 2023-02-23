@@ -6,6 +6,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Str;
 
 class BankTransactionsSeeder extends Seeder
 {
@@ -70,7 +71,7 @@ class BankTransactionsSeeder extends Seeder
                     'reference' => 'Reference',
                     'remarks' => 'Remarks',
                     'balance' => $balance,
-                    'source_doc' => 'Source Doc',
+                    'source_doc' => $bankAccountId % 2 == 0? Str::random(10) : null,
                     'bank_account_id' => $bankAccountId,
                     'created_at' => Carbon::now(),
                     'updated_at' => Carbon::now(),

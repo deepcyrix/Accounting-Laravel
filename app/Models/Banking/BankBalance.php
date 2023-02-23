@@ -43,6 +43,11 @@ class BankBalance extends Model
         return $query->where('date', date('Y-m-d'));
     }
 
+    public function scopeConfirmedToday($query)
+    {
+        return $query->where('date', date('Y-m-d'))->where('status', 'confirmed');
+    }
+
     public function scopeDateWide($query, $date)
     {
         return $query->where('date', $date);
@@ -60,7 +65,7 @@ class BankBalance extends Model
 
     public function scopeRunning($query)
     {
-        return $query->where('status', 'running');
+        return $query->where('status', 'running')->latest();
     }
 
     public static function boot()
