@@ -38,6 +38,31 @@ class BankBalance extends Model
         return $query->where('bank_account_id', $accountId);
     }
 
+    public function scopeTodate($query)
+    {
+        return $query->where('date', date('Y-m-d'));
+    }
+
+    public function scopeDateWide($query, $date)
+    {
+        return $query->where('date', $date);
+    }
+
+    public function scopeConfirmed($query)
+    {
+        return $query->where('status', 'confirmed');
+    }
+
+    public function scopeBeginning($query)
+    {
+        return $query->where('status', 'beginning');
+    }
+
+    public function scopeRunning($query)
+    {
+        return $query->where('status', 'running');
+    }
+
     public static function boot()
     {
         parent::boot();

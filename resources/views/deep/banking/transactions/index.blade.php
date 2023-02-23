@@ -210,19 +210,19 @@
       // == WITH BEGINNING BAL
       // ==
       // ======================================================================== -->   
-    @if($latestAcct->hasBeginningEntry())
+    {{-- @if($latestAcct->hasBeginningEntry()) --}}
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
             <div class="fw-bold" style="font-size: 0.89rem"><span class="text-blue">Running Balance:</span> <span class="text-azure">{{ date('M d, Y') }}</span></div>
-            <div id="beg_bal" class="fs-3 ms-auto me-2">{{ $latestAcct->currency->symbol }} {{ format2dec($latestAcct->beginningEntry->balance) }}</div>
+            <div id="beg_bal" class="fs-3 ms-auto me-2">{{ $latestAcct->currency->symbol }}{{ format2dec($latestAcct->beginningEntry->balance) }}</div>
             <a class="fs-3 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb"><i class="ti ti-edit"></i></a>
           </div>
         </div>
       </div>
     </div>
-    @endif
+    {{-- @endif --}}
     <!-- ========================================================================
       // == END
       // ======================================================================== -->
@@ -523,7 +523,7 @@
           </div>
           <div class="mb-3">
             <label class="form-label required">Balance ({{ $latestAcct->currency->iso_code }})</label>
-            <input type="number" step="0.1" class="form-control" name="balance" placeholder="Balance" value="{{ $latestAcct->beginningEntry->balance }}">
+            <input type="number" id="modal-bb-balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="{{ $latestAcct->beginningEntry->balance }}">
           </div>
         </div>
         <div class="modal-footer">
@@ -946,6 +946,8 @@ $(document).on('change', '#sel_bank_account', function() {
     var selectedOption = dropdown.options[dropdown.selectedIndex];
     var customAttributeValue = selectedOption.dataset.filter;
     $('.bank_filter').html(customAttributeValue);
+
+    fetchActiveBalance(xbank_account_id);
 });
 $(document).on('change', '#sel_year', function() {
     $('#rec_bank_account').val($('#sel_bank_account').val());
@@ -963,7 +965,22 @@ $(document).on('change', '#sel_year', function() {
     var selectedOption = dropdown.options[dropdown.selectedIndex];
     var customAttributeValue = selectedOption.dataset.filter;
     $('.bank_filter').html(customAttributeValue);
+
+    fetchActiveBalance(xbank_account_id);
 });
+</script>
+<script type="text/javascript">
+  function fetchActiveBalance(acct_id){
+    $.get(route('deep.bank-accounts.fetchBalance', acct_id), function (data) {
+      console.log(data);
+      var formatter = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: data[1].iso_code,
+      });
+      $('#modal-bb-balance').val(data[0].balance);
+      $('#beg_bal').text(formatter.format(data[0].balance));
+    });
+  }
 </script>
 <script type="text/javascript">
   $(function(){

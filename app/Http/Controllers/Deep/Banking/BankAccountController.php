@@ -107,6 +107,14 @@ class BankAccountController extends Controller
         return response()->json([$ba, $account_number]);
     }
 
+    public function fetchBalance($id)
+    {
+        $ba = BankAccount::find($id);
+        $bb = BankBalance::accountWide($ba->id)->todate()->confirmed()->latest()->first();
+        $currency = $ba->currency;
+        return response()->json([$bb, $currency]);
+    }
+
     public function batchDelete(Request $request)
     {
         $request->validate([
