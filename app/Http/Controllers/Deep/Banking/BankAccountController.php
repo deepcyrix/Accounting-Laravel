@@ -117,6 +117,14 @@ class BankAccountController extends Controller
         return response()->json([$bb, $currency]);
     }
 
+    public function fetchDateBalance($id, $date)
+    {
+        $date = Carbon::parse($date)->format('Y-m-d');
+        $ba = BankAccount::find($id);
+        $bb = BankBalance::accountWide($ba->id)->dateWide($date)->confirmed()->first();
+        return response()->json($bb);
+    }
+
     public function fetchStatement($id, $date)
     {
         $date = Carbon::parse($date)->format('Y-m-d');

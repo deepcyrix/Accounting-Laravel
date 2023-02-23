@@ -523,7 +523,7 @@
           </div>
           <div class="mb-3">
             <label class="form-label required">Balance ({{ $latestAcct->currency->iso_code }})</label>
-            <input type="number" id="modal-bb-balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="{{ $latestAcct->beginningEntry->balance }}">
+            <input type="number" id="modal-bb-balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="{{ $latestAcct->current_balance }}">
           </div>
         </div>
         <div class="modal-footer">
@@ -704,22 +704,17 @@ function load_table(xbank_account_id, xyear) {
       rowGroup: {
         startRender: function (rows, group) {
           var bankStatementAttached = hasStatement(group);
-          var confirmedBEB = false;
+          var confirmedBEB = hasConfirmedBeb(group);
           var bankAcctId = $('#sel_bank_account').val();
           
-          rows.every(function () {
-            var data = this.data();
+          // rows.every(function () {
+          //   var data = this.data();
 
-            // if (data.source_doc != null) {
-            //   console.log('ent');
-            //   bankStatementAttached = true;
-            // }
-            if (data.confirmed_beb) {
-              confirmedBEB = true;
-            }
-            return true;
-          });
-          console.log(bankStatementAttached);
+          //   if (data.confirmed_beb) {
+          //     confirmedBEB = true;
+          //   }
+          //   return true;
+          // });
           
           var html = '<tr><td colspan="14" style="background-color:#d9e7f3">' +
                       '<div class="d-flex">' +
@@ -991,9 +986,20 @@ $(document).on('change', '#sel_year', function() {
     var acct_id = $('#sel_bank_account').val();
     var hasBs = false;
     $.get(route('deep.bank-accounts.fetchStatement', [acct_id, date]), function (data) {
-      hasBs = (data == null? true:false);
+      console.log(data);
+      hasBs = (data != null? true:false);
     });
     return hasBs;
+  }
+
+  function hasConfirmedBeb(date){
+    var acct_id = $('#sel_bank_account').val();
+    var hasCbeb = false;
+    $.get(route('deep.bank-accounts.fetchDateBalance', [acct_id, date]), function (data) {
+      console.log(data);
+      hasCbeb = (data != null? true:false);
+    });
+    return hasCbeb;
   }
 </script>
 <script type="text/javascript">
