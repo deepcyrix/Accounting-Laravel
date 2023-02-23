@@ -358,7 +358,10 @@
               @foreach($balancesPerMonth->pluck('year')->unique() as $year)
               @for($month = 1; $month <= 12; $month++)
               <td data-column="bank-ending">
-                {{ decimy($balancesPerMonth->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->sum('balance')) }}
+                @php
+                  $totalMonth = decimy($balancesPerMonth->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->sum('balance'));
+                @endphp
+                {{ $totalMonth > 0? $totalMonth : '-' }}
               </td>
               @endfor
               @endforeach

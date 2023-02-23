@@ -15,30 +15,45 @@ class BankTransactionsSeeder extends Seeder
         $bankAccountIds = range(1, 10);
 
         // Populate Bank Balances
-        $dates = CarbonPeriod::create(Carbon::now()->subDays(30), Carbon::now());
+        $dates = CarbonPeriod::create(Carbon::now()->subDays(90), Carbon::now());
         foreach ($dates as $date) {
             foreach ($bankAccountIds as $bankAccountId) {
                 $balance = rand(1000, 10000);
-                DB::table('bank_balances')->insert([
+                $balance1 = [
                     'bank_account_id' => $bankAccountId,
-                    'code' => '2023022100000001',
                     'date' => $date->toDateString(),
                     'balance' => $balance,
                     'status' => 'beginning',
                     'remarks' => 'Beginning balance',
                     'created_at' => Carbon::now(),
                     'updated_at' => Carbon::now(),
-                ]);
-                DB::table('bank_balances')->insert([
+                ];
+                $balance2 = [
                     'bank_account_id' => $bankAccountId,
                     'date' => $date->toDateString(),
-                    'code' => '2023022100000002',
+                    'balance' => $balance,
+                    'status' => 'running',
+                    'remarks' => 'Running balance',
+                    'created_at' => Carbon::now(),
+                    'updated_at' => Carbon::now(),
+                ];
+                $balance3 = [
+                    'bank_account_id' => $bankAccountId,
+                    'date' => $date->toDateString(),
                     'balance' => $balance,
                     'status' => 'confirmed',
                     'remarks' => 'Ending balance',
                     'created_at' => Carbon::now(),
                     'updated_at' => Carbon::now(),
-                ]);
+                ];
+
+                // Generate transaction code
+                $bankBalanceModel = new \App\Models\Banking\BankBalance($balance1);
+                $bankBalanceModel->save();
+                $bankBalanceModel = new \App\Models\Banking\BankBalance($balance2);
+                $bankBalanceModel->save();
+                $bankBalanceModel = new \App\Models\Banking\BankBalance($balance3);
+                $bankBalanceModel->save();
             }
         }
 

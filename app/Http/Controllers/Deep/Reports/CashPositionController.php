@@ -28,12 +28,26 @@ class CashPositionController extends Controller
             ->get();
 
         $balancesPerWeek = DB::table('bank_balances')
-            ->select('bank_account_id', DB::raw('DATE_SUB(date, INTERVAL (WEEKDAY(date) + 1) % 7 DAY) as week_ending_date'), DB::raw('YEAR(date) as year'), DB::raw('SUM(balance) as balance'))
-            ->where('status', 'confirmed')
-            ->where('date', '>=', now()->subMonths(3)->toDateString())
-            ->groupBy('bank_account_id', 'week_ending_date', 'year')
-            ->orderBy('week_ending_date', 'asc')
-            ->get();
+                ->select('bank_account_id', DB::raw('YEAR(date) AS year'), DB::raw('DATE_ADD(date, INTERVAL (7-DAYOFWEEK(date)) DAY) AS week_ending_date'), 'balance')
+                ->where('status', '=', 'confirmed')
+                ->whereIn('date', function ($query) {
+                    $query->select(DB::raw('MAX(date)'))
+                          ->from('bank_balances')
+                          ->where('status', '=', 'confirmed')
+                          ->groupBy('bank_account_id', DB::raw('DATE_ADD(date, INTERVAL (7-DAYOFWEEK(date)) DAY)'));
+                })
+                ->orderBy('bank_account_id')
+                ->orderBy('year')
+                ->orderBy('week_ending_date')
+                ->get();
+
+        // $balancesPerWeek = DB::table('bank_balances')
+        //     ->select('bank_account_id', DB::raw('DATE_SUB(date, INTERVAL (WEEKDAY(date) + 1) % 7 DAY) as week_ending_date'), DB::raw('YEAR(date) as year'), DB::raw('SUM(balance) as balance'))
+        //     ->where('status', 'confirmed')
+        //     ->where('date', '>=', now()->subMonths(3)->toDateString())
+        //     ->groupBy('bank_account_id', 'week_ending_date', 'year')
+        //     ->orderBy('week_ending_date', 'asc')
+        //     ->get();
 
         $balancesPerMonth = DB::table('bank_balances')
             ->select('bank_account_id', DB::raw('LAST_DAY(date) as month_ending_date'), DB::raw('YEAR(date) as year'), DB::raw('SUM(balance) as balance'))
