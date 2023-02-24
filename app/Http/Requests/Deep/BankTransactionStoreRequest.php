@@ -32,7 +32,8 @@ class BankTransactionStoreRequest extends FormRequest
             'vat_output' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'remarks' => ['nullable', 'max:255', 'string'],
-            'source_doc' => ['nullable', 'file'],
+            'source_doc' => ['array', 'max:5'],
+            'source_doc.*' => ['nullable', 'file'],
             'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
         ];

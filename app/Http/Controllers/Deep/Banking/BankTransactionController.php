@@ -104,23 +104,26 @@ class BankTransactionController extends Controller
 
         $bt->save();
         if (request()->hasFile('source_doc')) {
-            $uuid = Str::uuid();
-            $btsd = $bt->attachments()->whereType('ff')->first();
-            if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
-                Storage::disk('attachments')->delete($btsd->attachment);
+            foreach ($request->file('source_doc') as $file) {
+                $uuid = Str::uuid();
+                $btsd = $bt->attachments()->whereType('ff')->first();
+                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
+                    Storage::disk('attachments')->delete($btsd->attachment);
+                }
+                //$file = request()->file('source_doc');
+                $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('attachments', $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'ff',
+                ]);
+                $bt->source_doc = $path;
+                $bt->attachments()->save($media);
             }
-            $file = request()->file('source_doc');
-            $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-            $path = $filename;
-            $path = $file->storeAs('attachments', $path);
-            $media = new MediaFile([
-                'name' => $filename,
-                'uuid' => $uuid,
-                'attachment' => $path,
-                'type' => 'ff',
-            ]);
-            $bt->source_doc = $path;
-            $bt->attachments()->save($media);
+            
         }
         return redirect()->back()
             ->withSuccess('Successfully Created Bank Transaction');
