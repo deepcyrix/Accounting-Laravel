@@ -500,7 +500,7 @@
               Preview
             </a>
           	<a href="#" class="btn btn-outline-primary w-100 mb-3">
-              Generate Report
+              Generate PDF Report
             </a>
 					</div>
 				</div>
