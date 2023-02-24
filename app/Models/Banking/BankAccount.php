@@ -66,7 +66,7 @@ class BankAccount extends Model
 
     public function getLatestEntryAttribute()
     {
-        return $this->balances()->latest('date')->first();
+        return $this->balances()->latest()->first();
     }
 
     public function organization()
@@ -97,6 +97,11 @@ class BankAccount extends Model
     public function bankStatements()
     {
         return $this->hasMany(BankStatement::class);
+    }
+
+    public function scopeDateBalance($query, $date)
+    {
+        return $query->where('date', $date)->latest();
     }
 
     public function scopeOrganizationWide($query)

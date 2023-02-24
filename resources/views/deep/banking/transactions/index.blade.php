@@ -371,7 +371,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form action="{{ route('deep.bank-transactions.confirm') }}" method="POST">
+          <form action="{{ route('deep.bank-accounts.confirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_date">
             <input type="hidden" name="bank_account_id" id="bank_account_idx">
@@ -703,18 +703,22 @@ function load_table(xbank_account_id, xyear) {
       // autoWidth: false,
       rowGroup: {
         startRender: function (rows, group) {
-          var bankStatementAttached = hasStatement(group);
-          var confirmedBEB = hasConfirmedBeb(group);
+          var bankStatementAttached = false;//hasStatement(group);
+          var confirmedBEB = false; //hasConfirmedBeb(group);
           var bankAcctId = $('#sel_bank_account').val();
           
-          // rows.every(function () {
-          //   var data = this.data();
+          rows.every(function () {
+            var data = this.data();
 
-          //   if (data.confirmed_beb) {
-          //     confirmedBEB = true;
-          //   }
-          //   return true;
-          // });
+            if(data.with_bank_statement){
+              bankStatementAttached = true;
+            }
+
+            if (data.confirmed_beb) {
+              confirmedBEB = true;
+            }
+            return true;
+          });
           
           var html = '<tr><td colspan="14" style="background-color:#d9e7f3">' +
                       '<div class="d-flex">' +
@@ -1151,6 +1155,12 @@ $(document).on('change', '#sel_year', function() {
         .val('')
         .prop('checked', false)
         .prop('selected', false);
+
+        xbank_account_id = $('#rec_bank_account').val();
+        xyear = $('#sel_year').val();
+
+        $('#dt-bank-trans').DataTable().destroy();
+        load_table(xbank_account_id, xyear);
       });
     }
   });
