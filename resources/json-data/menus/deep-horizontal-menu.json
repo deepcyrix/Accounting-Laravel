@@ -130,6 +130,13 @@
           "name": "Cash Position Report",
           "slug": "deep.cash-positions.index",
           "icon": "layout-grid"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/reports/rolling-cashflow-forecast",
+          "name": "Rolling Cashflow Forecast Report",
+          "slug": "deep.rolling-cashflow-forecast",
+          "icon": "layout-grid"
         }
       ]
     }
