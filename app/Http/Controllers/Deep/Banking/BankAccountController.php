@@ -114,7 +114,7 @@ class BankAccountController extends Controller
     {
         $request->validate([
             'beb_date' => 'required|date:Y-m-d',
-            'bank_account_id' => 'required|numeric'
+            'bank_account_id' => 'required|numeric|exists:bank_accounts,id'
         ]);
 
         $date = Carbon::parse($request->beb_date)->format('Y-m-d');
@@ -125,9 +125,6 @@ class BankAccountController extends Controller
         $balanceEntry = BankBalance::accountWide($bankAccountId)->dateWide($date)->first();
 
         if($balanceEntry->status != 'confirmed'){
-            // $balanceEntry->balance = $latestTransaction->balance;
-            // $balanceEntry->save();
-        // } else {
             $balanceEntry = BankBalance::create([
                 'balance' => $latestTransaction->balance,
                 'date' => $date,
@@ -136,7 +133,29 @@ class BankAccountController extends Controller
             ]);
         }
 
-        return redirect()->back()->with('success', 'Bank Ending Balance for ' . $datex . ' has been confirmed with amount, '. $bankAcct->currency->symbol .$balanceEntry->balance);
+        return response()->json(['msg' => 'Bank Ending Balance for ' . $datex . ' has been confirmed with amount, '. $bankAcct->currency->symbol .$balanceEntry->balance]);
+    }
+
+    public function unconfirm(Request $request)
+    {
+        dd($request);
+        $request->validate([
+            'beb_date' => 'required|date:Y-m-d',
+            'bank_account_id' => 'required|numeric|exists:bank_accounts,id'
+        ]);
+
+        $date = Carbon::parse($request->beb_date)->format('Y-m-d');
+        $datex = Carbon::parse($request->beb_date)->format('M d, Y');
+        $bankAccountId = $request->bank_account_id;
+        $bankAcct = BankAccount::find($bankAccountId);
+        $latestTransaction = BankTransaction::bank($bankAccountId)->todate($date)->latest()->first();
+        $balanceEntry = BankBalance::accountWide($bankAccountId)->dateWide($date)->first();
+
+        if($balanceEntry->status == 'confirmed'){
+            $balanceEntry->delete();
+        }
+
+        return response()->json(['msg' => 'Bank Ending Balance for ' . $datex . ' has been unconfirmed..']);
     }
 
     public function fetchBalance($id)

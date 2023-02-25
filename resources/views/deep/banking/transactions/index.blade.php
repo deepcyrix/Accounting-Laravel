@@ -359,6 +359,7 @@
 @section('modals')
 @include('_partials.batch-delete-modal', ['url' => route('deep.bank-transactions.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Bank Transaction'])
+
 <div class="modal modal-blur fade" id="modal-confirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
     <div class="modal-content">
@@ -371,7 +372,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form action="{{ route('deep.bank-accounts.confirm') }}" method="POST">
+          <form id="modal-confirm-form" action="{{ route('deep.bank-accounts.confirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_date">
             <input type="hidden" name="bank_account_id" id="bank_account_idx">
@@ -382,7 +383,7 @@
                 </a>
              </div>
               <div class="col">
-                <button type="submit" class="btn btn-success w-100">
+                <button type="button" id="modal-confirm-btn" class="btn btn-success w-100">
                 Yes, I confirm all entries
                 </button>
               </div>
@@ -394,7 +395,7 @@
   </div>
 </div>
 
-<div class="modal modal-blur fade" id="modal-undo-confirm" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal modal-blur fade" id="modal-unconfirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
     <div class="modal-content">
       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -409,17 +410,23 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <div class="row">
-            <div class="col-auto">
-              <a href="#" class="btn" data-bs-dismiss="modal">
-                Cancel
-              </a>
+          <form id="modal-confirm-form" action="{{ route('deep.bank-accounts.unconfirm') }}" method="POST">
+            @csrf
+            <input type="hidden" name="beb_date" id="beb_datex">
+            <input type="hidden" name="bank_account_id" id="bank_account_idxx">
+            <div class="row">
+              <div class="col-auto">
+                <a href="#" class="btn" data-bs-dismiss="modal">
+                  Cancel
+                </a>
+              </div>
+              <div class="col">
+                <button type="button" id="modal-unconfirm-btn" class="btn btn-success w-100">
+                  Yes, undo confirmation
+                </button>
+              </div>
             </div>
-            <div class="col">
-              <a href="#" class="btn btn-warning w-100" data-bs-dismiss="modal">
-              Yes, undo confirmation </a>
-            </div>
-          </div>
+          </form>
         </div>
       </div>
     </div>
@@ -733,14 +740,14 @@ function load_table(xbank_account_id, xyear) {
                     
             if (confirmedBEB) {
               html += '<div class="mx-3">' +
-                        '<a href="" id="confirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-undo-confirm">' +
+                        '<a href="" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
                           '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
                         '</a>' +
                       '</div>';
             } else {
               html += '<div class="mx-3">' +
                         '<a data-beb_date="' + group + '" id="confirm-beb" class="text-yellow" data-bs-toggle="modal" data-bs-target="#modal-confirm-beb">' +
-                          '<i class="ti ti-circle-dashed"></i>  Confirm BEB' +
+                          '<i class="ti ti-circle-dashed"></i>  Confirmed BEB' +
                         '</a>' +
                       '</div>';
             }
@@ -752,7 +759,7 @@ function load_table(xbank_account_id, xyear) {
                       '</a></label>';
               if (confirmedBEB) {
                 html += '<div class="mx-3">' +
-                          '<a href="" id="confirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-undo-confirm">' +
+                          '<a href="" id="confirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
                             '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
                           '</a>' +
                         '</div>';
@@ -986,27 +993,6 @@ $(document).on('change', '#sel_year', function() {
   }
 </script>
 <script type="text/javascript">
-  function hasStatement(date){
-    var acct_id = $('#sel_bank_account').val();
-    var hasBs = false;
-    $.get(route('deep.bank-accounts.fetchStatement', [acct_id, date]), function (data) {
-      console.log(data);
-      hasBs = (data != null? true:false);
-    });
-    return hasBs;
-  }
-
-  function hasConfirmedBeb(date){
-    var acct_id = $('#sel_bank_account').val();
-    var hasCbeb = false;
-    $.get(route('deep.bank-accounts.fetchDateBalance', [acct_id, date]), function (data) {
-      console.log(data);
-      hasCbeb = (data != null? true:false);
-    });
-    return hasCbeb;
-  }
-</script>
-<script type="text/javascript">
   $(function(){
     $("#upload_link").on('click', function(e){
         e.preventDefault();
@@ -1039,6 +1025,51 @@ $(document).on('change', '#sel_year', function() {
       .val('')
       .prop('checked', false)
       .prop('selected', false);
+  });
+</script>
+
+<script type="text/javascript">
+  $(document).on('click', '#modal-confirm-btn', function () {
+    $.ajax({
+      url: $('#modal-confirm-form').attr('action'),
+      type: 'POST',
+      data: {
+        _token: $('meta[name="csrf-token"]').attr('content'),
+        beb_date: $('#beb_date').val(),
+        bank_account_id: $('#bank_account_idx').val()
+      },
+      success: function(response) {
+        toastr.success(response.msg, 'Success!', { "progressBar": true });
+        $('#dt-bank-trans').DataTable().destroy();
+        load_table($('#rec_bank_account').val(), $('#sel_year').val());
+      },
+      error: function(jqXHR, textStatus, errorThrown) {
+        toastr.error('Error with confirming bank ending balance..', 'Error!', { "progressBar": true });
+      }
+    });
+  });
+</script>
+
+<script type="text/javascript">
+  $(document).on('click', '#modal-unconfirm-btn', function () {
+    $.ajax({
+      url: $('#modal-unconfirm-beb').attr('action'),
+      type: 'POST',
+      data: {
+        _token: $('meta[name="csrf-token"]').attr('content'),
+        beb_date: $('#beb_datex').val(),
+        bank_account_id: $('#bank_account_idxx').val()
+      },
+      success: function(response) {
+        dd(response);
+        toastr.success(response.msg, 'Success!', { "progressBar": true });
+        $('#dt-bank-trans').DataTable().destroy();
+        load_table($('#rec_bank_account').val(), $('#sel_year').val());
+      },
+      error: function(jqXHR, textStatus, errorThrown) {
+        toastr.error('Error with removing bank ending balance..', 'Error!', { "progressBar": true });
+      }
+    });
   });
 </script>
 

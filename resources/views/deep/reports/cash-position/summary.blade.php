@@ -222,7 +222,7 @@
             </tr>
             <tr>
               <th></th>
-              @foreach($balancesPerWeek->pluck('week_ending_date')->unique() as $week)
+              @foreach($balancesPerWeek->pluck('week')->unique() as $week)
               @php
               $startOfWeek = Carbon\Carbon::parse($week)->startOfWeek();
               $endOfWeek = Carbon\Carbon::parse($week)->endOfWeek();
@@ -247,22 +247,22 @@
             $ba = App\Models\Banking\BankAccount::find($bankAccountId);
             @endphp
             <tr>
-              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">
+              <th data-column="bank-account"><a href="" target="_blank">
                 {{ $ba->bank_filter }}</a>
                 <span class="text-yellow">*</span>
               </th>
-              @foreach($balancesPerWeek->pluck('week_ending_date')->unique() as $week)
+              @foreach($balancesPerWeek->pluck('week')->unique() as $week)
               @if(!$loop->last)
               <td data-column="bank-ending">
-                @if($balances->where('week_ending_date', $week)->count() > 0)
-                {{ decimy($balances->where('week_ending_date', $week)->first()->balance) }}
+                @if($balances->where('week', $week)->count() > 0)
+                {{ decimy($balances->where('week', $week)->first()->balance) }}
                 @endif
               </td>
               @else
               <td data-column="bank-ending">
                 <span class="text-yellow">
-                @if($balances->where('week_ending_date', $week)->count() > 0)
-                {{ decimy($balances->where('week_ending_date', $week)->first()->balance) }}
+                @if($balances->where('week', $week)->count() > 0)
+                {{ decimy($balances->where('week', $week)->first()->balance) }}
                 @endif
                 </span>
               </td>
@@ -274,9 +274,9 @@
           <tfoot>
             <tr class="fw-bold">
               <th class="vheader-label">Total</th>
-              @foreach($balancesPerWeek->pluck('week_ending_date')->unique() as $week)
+              @foreach($balancesPerWeek->pluck('week')->unique() as $week)
               <td data-column="bank-ending">
-                {{ decimy($balancesPerWeek->where('week_ending_date', $week)->sum('balance')) }}
+                {{ decimy($balancesPerWeek->where('week', $week)->sum('balance')) }}
               </td>
               @endforeach
             </tr>
