@@ -227,9 +227,9 @@ class CashPositionController extends Controller
                 'deposits' => $transaction->deposits,
             ];
         }
-        dd($results);
+        // dd($results);
 
 
-        return view('deep.reports.cash-position.index', compact('balancesPerDay', 'balancesPerWeek', 'balancesPerMonth', 'balancesPerQuarter', 'balancesPerYear'));
+        return view('deep.reports.cash-position.index', compact('balancesPerDay', 'balancesPerWeek', 'balancesPerMonth', 'balancesPerQuarter', 'balancesPerYear', 'results'));
     }
 }

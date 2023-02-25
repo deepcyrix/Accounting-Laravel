@@ -18,7 +18,7 @@ class BankTransactionsSeeder extends Seeder
         $dates = CarbonPeriod::create(Carbon::now()->subDays(180), Carbon::now());
         foreach ($dates as $date) {
             foreach ($bankAccountIds as $bankAccountId) {
-                $balance = rand(1000, 10000);
+                $balance = rand(10000, 1000000);
                 $balance1 = [
                     'bank_account_id' => $bankAccountId,
                     'date' => $date->toDateString(),
@@ -62,38 +62,40 @@ class BankTransactionsSeeder extends Seeder
         foreach ($dates as $date) {
             $prevBalance = array();
             foreach ($bankAccountIds as $bankAccountId) {
-                $prevBalance[$bankAccountId] = DB::table('bank_balances')
-                    ->where('bank_account_id', $bankAccountId)
-                    ->where('date', $date->toDateString())
-                    ->orderBy('id', 'desc')
-                    ->first()->balance ?? 0;
-                $withdrawal = null;
-                $deposit = null;
-                if (rand(0, 1)) {
-                    $withdrawal = rand(1, $prevBalance[$bankAccountId]);
-                } else {
-                    $deposit = rand(1, 1000);
+                for($i = 1; $i <= rand(2, 5); $i++){
+                    $prevBalance[$bankAccountId] = DB::table('bank_balances')
+                        ->where('bank_account_id', $bankAccountId)
+                        ->where('date', $date->toDateString())
+                        ->orderBy('id', 'desc')
+                        ->first()->balance ?? 0;
+                    $withdrawal = null;
+                    $deposit = null;
+                    if (rand(0, 1)) {
+                        $withdrawal = rand(1, $prevBalance[$bankAccountId]);
+                    } else {
+                        $deposit = rand(1, 999999);
+                    }
+                    $balance = $prevBalance[$bankAccountId] - $withdrawal + $deposit;
+                    $bankTransaction = [
+                        'organization_id' => 1,
+                        'date' => $date->toDateString(),
+                        'desc' => 'Transaction',
+                        'withdrawal' => $withdrawal,
+                        'deposit' => $deposit,
+                        'vat_input' => rand(1, 10000),
+                        'vat_output' => rand(1, 10000),
+                        'reference' => 'Reference',
+                        'remarks' => 'Remarks',
+                        'balance' => $balance,
+                        'source_doc' => $bankAccountId % 2 == 0? Str::random(10) : null,
+                        'bank_account_id' => $bankAccountId,
+                        'created_at' => Carbon::now(),
+                        'updated_at' => Carbon::now(),
+                    ];
+                    // Generate transaction code
+                    $bankTransactionModel = new \App\Models\Banking\BankTransaction($bankTransaction);
+                    $bankTransactionModel->save();
                 }
-                $balance = $prevBalance[$bankAccountId] - $withdrawal + $deposit;
-                $bankTransaction = [
-                    'organization_id' => 1,
-                    'date' => $date->toDateString(),
-                    'desc' => 'Transaction',
-                    'withdrawal' => $withdrawal,
-                    'deposit' => $deposit,
-                    'vat_input' => rand(1, 100),
-                    'vat_output' => rand(1, 100),
-                    'reference' => 'Reference',
-                    'remarks' => 'Remarks',
-                    'balance' => $balance,
-                    'source_doc' => $bankAccountId % 2 == 0? Str::random(10) : null,
-                    'bank_account_id' => $bankAccountId,
-                    'created_at' => Carbon::now(),
-                    'updated_at' => Carbon::now(),
-                ];
-                // Generate transaction code
-                $bankTransactionModel = new \App\Models\Banking\BankTransaction($bankTransaction);
-                $bankTransactionModel->save();
             }
         }
     }
