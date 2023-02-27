@@ -212,76 +212,57 @@
   <div class="card pb-0 mb-0">  
     <div class="card-body m-0">
       <div id="table-scroll" class="table-scroll">
-        <table id="main-table week-view" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
-          <thead>
-            <tr>
-              <th class="vheader-label text-bottom" rowspan="2">*Amounts in PHP</th>
-              @foreach($balancesPerWeek->unique('year') as $balance)
-              <th class="year-header" data-column="bank-date" colspan="{{ $balancesPerWeek->where('year', $balance->year)->count() }}">Year {{ $balance->year }}</th>
-              @endforeach
-            </tr>
-            <tr>
-              <th></th>
-              @foreach($balancesPerWeek->pluck('week')->unique() as $week)
-              @php
-              $startOfWeek = Carbon\Carbon::parse($week)->startOfWeek();
-              $endOfWeek = Carbon\Carbon::parse($week)->endOfWeek();
-              @endphp
-              @if(!$loop->last)
-              <th data-column="bank-date">
-                {{ date("M d", strtotime($startOfWeek)) }} - 
-                {{ date("M d", strtotime($endOfWeek)) }}
-              </th>
-              @else
-              <th class="latest" data-column="bank-date">
-                {{ date("M d", strtotime($startOfWeek)) }} - 
-                {{ date("M d", strtotime($endOfWeek)) }}
-              </th>
-              @endif
-              @endforeach
-            </tr>
-          </thead>
-          <tbody>
-            @foreach($balancesPerWeek->groupBy('bank_account_id') as $bankAccountId => $balances)
+        <table id="main-table month-view" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+        <thead>
+          <tr>
+            <th class="vheader-label text-bottom" rowspan="2">*Amounts in PHP</th>
+            @foreach($balancesPerWeek->pluck('year')->unique() as $year)
+              <th class="year-header" data-column="bank-date" colspan="53">{{ $year }}</th>
+            @endforeach
+          </tr>
+          <tr>
+            @foreach($balancesPerWeek->pluck('year')->unique() as $year)
+              @for($week = 1; $week <= 53; $week++)
+                <th data-column="bank-date">{{ date('M-d', strtotime($year . '-W' . str_pad($week, 2, '0', STR_PAD_LEFT) . '-5')) }}</th>
+              @endfor
+            @endforeach
+          </tr>
+        </thead>
+        <tbody>
+          @foreach($balancesPerWeek->groupBy('bank_account_id') as $bankAccountId => $balances)
             @php
-            $ba = App\Models\Banking\BankAccount::find($bankAccountId);
+              $ba = App\Models\Banking\BankAccount::find($bankAccountId);
             @endphp
             <tr>
-              <th data-column="bank-account"><a href="" target="_blank">
-                {{ $ba->bank_filter }}</a>
-                <span class="text-yellow">*</span>
-              </th>
-              @foreach($balancesPerWeek->pluck('week')->unique() as $week)
-              @if(!$loop->last)
-              <td data-column="bank-ending">
-                @if($balances->where('week', $week)->count() > 0)
-                {{ decimy($balances->where('week', $week)->first()->balance) }}
-                @endif
-              </td>
-              @else
-              <td data-column="bank-ending">
-                <span class="text-yellow">
-                @if($balances->where('week', $week)->count() > 0)
-                {{ decimy($balances->where('week', $week)->first()->balance) }}
-                @endif
-                </span>
-              </td>
-              @endif
+              <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">{{ $ba->bank_filter }}</a><span class="text-yellow">*</span></th>
+              @foreach($balancesPerWeek->pluck('year')->unique() as $year)
+                @for($week = 1; $week <= 53; $week++)
+                  <td data-column="bank-ending">
+                    @if($balances->where('year', $year)->where('week', $week)->count() > 0)
+                      {{ decimy($balances->where('year', $year)->where('week', $week)->first()->balance) }}
+                    @endif
+                  </td>
+                @endfor
               @endforeach
             </tr>
+          @endforeach
+        </tbody>
+        <tfoot>
+          <tr class="fw-bold">
+            <th class="vheader-label">Total</th>
+            @foreach($balancesPerWeek->pluck('year')->unique() as $year)
+              @for($week = 1; $week <= 53; $week++)
+                <td data-column="bank-ending">
+                  @php
+                    $totalWeek = decimy($balancesPerWeek->where('year', $year)->where('week', $week)->sum('balance'));
+                  @endphp
+                  {{ $totalWeek > 0? $totalWeek : '-' }}
+                </td>
+              @endfor
             @endforeach
-          </tbody>
-          <tfoot>
-            <tr class="fw-bold">
-              <th class="vheader-label">Total</th>
-              @foreach($balancesPerWeek->pluck('week')->unique() as $week)
-              <td data-column="bank-ending">
-                {{ decimy($balancesPerWeek->where('week', $week)->sum('balance')) }}
-              </td>
-              @endforeach
-            </tr>
-          </tfoot>
-        </table>
+          </tr>
+        </tfoot>
+      </table>
       </div>
       <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Update</span></div>
     </div>
@@ -381,19 +362,19 @@
 
   <div class="d-flex d-inline">
     <div class="mb-3">
-    <button type="button" class="btn btn-outline-primary" id="filter-btn">
-      <i class="ti ti-filter icon me-0"></i>
-    </button>
-    <a class="btn btn-outline-primary" href="{{-- route('portal.reports.calf-xlsx') --}}">
-      <i class="ti ti-database-export me-1"></i> Export
-    </a>
-  </div>
-  <div class="ms-auto">
-    <span class="h3 badge bg-blue-lt"><a href="#">Week</a></span>
-    <span class="h3 badge badge-btn bg-blue-lt"><a href="">Month</a></span>
-    <span class="h3 badge badge-btn bg-blue"><a href="">Quarter</a></span>
-    <span class="h3 badge badge-btn bg-blue-lt"><a href="">Annual</a></span>
-  </div>
+      <button type="button" class="btn btn-outline-primary" id="filter-btn">
+        <i class="ti ti-filter icon me-0"></i>
+      </button>
+      <a class="btn btn-outline-primary" href="{{-- route('portal.reports.calf-xlsx') --}}">
+        <i class="ti ti-database-export me-1"></i> Export
+      </a>
+    </div>
+    <div class="ms-auto">
+      <span class="h3 badge bg-blue-lt"><a href="#">Week</a></span>
+      <span class="h3 badge badge-btn bg-blue-lt"><a href="">Month</a></span>
+      <span class="h3 badge badge-btn bg-blue"><a href="">Quarter</a></span>
+      <span class="h3 badge badge-btn bg-blue-lt"><a href="">Annual</a></span>
+    </div>
   </div>
 
   <div class="card pb-0 mb-0">  
@@ -428,8 +409,8 @@
               @foreach($balancesPerQuarter->pluck('year')->unique() as $year)
               @for($quarter = 1; $quarter <= 4; $quarter++)
               <td data-column="bank-ending">
-                @if($balances->where('year', $year)->where('qtr_ending_date', $year . "-Q" . $quarter)->count() > 0)
-                {{ decimy($balances->where('year', $year)->where('qtr_ending_date', $year . "-Q" . $quarter)->first()->balance) }}
+                @if($balances->where('year', $year)->where('quarter', $quarter)->count() > 0)
+                {{ decimy($balances->where('year', $year)->where('quarter', $quarter)->first()->balance) }}
                 @endif
               </td>
               @endfor
@@ -441,15 +422,17 @@
             <tr class="fw-bold">
               <th class="vheader-label">Total</th>
               @foreach($balancesPerQuarter->pluck('year')->unique() as $year)
+              {{-- {{ $balancesPerQuarter}} --}}
               @for($quarter = 1; $quarter <= 4; $quarter++)
               <td data-column="bank-ending">
-                {{ decimy($balancesPerQuarter->where('year', $year)->where('qtr_ending_date', $year . "-Q" . $quarter)->sum('balance')) }}
+                {{ decimy($balancesPerQuarter->where('year', $year)->where('quarter', $quarter)->sum('balance')) }}
               </td>
               @endfor
               @endforeach
             </tr>
           </tfoot>
         </table>
+
       </div>
       <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Update</span></div>
     </div>
@@ -482,12 +465,12 @@
   <div class="card pb-0 mb-0">  
     <div class="card-body m-0">
       <div id="table-scroll" class="table-scroll">
-        <table id="main-table month-view" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+        <table id="main-table year-view" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
           <thead>
             <tr>
-              <th class="vheader-label text-bottom">*Amounts in PHP</th>
+              <th class="vheader-label text-bottom" rowspan="2">*Amounts in PHP</th>
               @foreach($balancesPerYear->pluck('year')->unique() as $year)
-              <th class="year-header" data-column="bank-date" colspan="12">{{ $year }}</th>
+              <th class="year-header" data-column="bank-date">{{ $year }}</th>
               @endforeach
             </tr>
           </thead>
@@ -502,13 +485,11 @@
                 <span class="text-yellow">*</span>
               </th>
               @foreach($balancesPerYear->pluck('year')->unique() as $year)
-              @for($month = 1; $month <= 12; $month++)
               <td data-column="bank-ending">
-                @if($balances->where('year', $year)->where('year_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->count() > 0)
-                {{ decimy($balances->where('year', $year)->where('year_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->first()->balance) }}
+                @if($balances->where('year', $year)->count() > 0)
+                {{ decimy($balances->where('year', $year)->first()->balance) }}
                 @endif
               </td>
-              @endfor
               @endforeach
             </tr>
             @endforeach
@@ -517,13 +498,14 @@
             <tr class="fw-bold">
               <th class="vheader-label">Total</th>
               @foreach($balancesPerYear->pluck('year')->unique() as $year)
-                <td data-column="bank-ending">
-                  {{ decimy($balancesPerYear->where('year', $year)->where('year_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->sum('balance')) }}
-                </td>
+              <td data-column="bank-ending">
+                {{ decimy($balancesPerYear->where('year', $year)->sum('balance')) }}
+              </td>
               @endforeach
             </tr>
           </tfoot>
         </table>
+
       </div>
       <div class="cash-pos-legend text-end my-2"><span class="text-yellow">*Pending Bank Update</span></div>
     </div>
