@@ -301,6 +301,66 @@ class BankTransactionController extends Controller
         }
     }
 
+    public function multipleUpload(Request $request,$id)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file',
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            $ranges = explode(' - ', $request->group_date);
+            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+            
+            $bts = BankTransaction::where('bank_account_id',1)
+                ->whereBetween('date',[$startdate->startOfDay(), $enddate->endOfDay()])
+                ->get()
+                ->groupBy(function($statement) {
+                    return Carbon::parse($statement->date)->format('Y-m-d');
+                });
+            
+            foreach($bts as $key => $rows){
+                foreach($rows as $bt){
+                }
+                $uuid = Str::uuid();
+                $bs = new BankStatement();
+                $bs->date = $key;
+                $bs->ref = $request->ref;
+                $bs->description = $request->description;
+                $bs->remarks = $request->remarks;
+                $bs->bank_account_id = $id;
+                $bs->save();
+                if (request()->hasFile('entity_upload_file')) {
+
+                    $file = request()->file('entity_upload_file');
+                    $filename = $bt->organization->code . '/bank-statement/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $path = $filename;
+                    $path = $file->storeAs('attachments', $path);
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'sf',
+                    ]);
+                    $bs->attachments()->save($media);
+                }
+                
+                
+            }
+            DB::commit();
+                
+            return response()->json(['status'=>'success']);
+            
+            
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return response()->json($e);
+        }
+    }
+
     public function fetchBankStatement(Request $request)
     {
         $statements = BankStatement::where('bank_account_id', $request->bank_account_id)
