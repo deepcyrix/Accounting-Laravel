@@ -194,15 +194,16 @@
           @include('deep.reports.cash-position.summary')
         </div>
         <div class="tab-pane" id="tab-per-bank">
-          @include('deep.reports.cash-position.per-bank')
+          {{-- @include('deep.reports.cash-position.per-bank') --}}
         </div>
         <div class="tab-pane" id="tab-conso">
-          @include('deep.reports.cash-position.consolidated')
+          {{-- @include('deep.reports.cash-position.consolidated') --}}
         </div>
       </div>
     </div>
   </div>
 </div>
+<input type="hidden" id="activeReportType">
 @endsection
 
 @section('vendor-scripts')
@@ -221,11 +222,51 @@
     $("#filter-zone").toggle();
   });
 </script>
-<script type="text/javascript">
+{{-- <script type="text/javascript">
   $(document).ready(function() {
     var table = $('#main-table-day');
     var scrollWidth = table.get(0).scrollWidth;
     table.scrollLeft(scrollWidth);
   });
+</script> --}}
+
+<script type="text/javascript">
+  loadTable(null);
+
+  function tablerswitch(viewType){
+    switchActiveBtn();
+    $('#activeReportType').val(viewType);
+    loadTable(viewType);
+  }
+
+  function switchActiveBtn(){
+    var badgeBtns = $('.badge-btn');
+    badgeBtns.click(function() {
+      badgeBtns.removeClass('bg-blue');
+      badgeBtns.addClass('bg-blue-lt');
+      $(this).addClass('bg-blue-lt');
+      $(this).addClass('bg-blue');
+    });
+  }
+
+  function loadTable(viewType) {
+    if (viewType === undefined || viewType === null) {
+      viewType = 'daily';
+    }
+    $('#loader').show();
+    $.ajax({
+      url: '/deep/reports/cash-positions-' + viewType,
+      type: 'GET',
+      success: function(response) {
+        $('#loader').hide();
+        $('#main-table-report').empty();
+        $('#main-table-report').html(response.html);
+      },
+      error: function(xhr, status, error) {
+        $('#loader').hide();
+        console.log(xhr.responseText);
+      }
+    });
+  }
 </script>
 @endsection

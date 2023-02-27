@@ -6,6 +6,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'deep/reports', 'middleware'=> ['type:deepend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'deep.'], function () {
-    Route::resource('cash-positions', CashPositionController::class);
+    Route::get('cash-positions-daily', [CashPositionController::class, 'daily'])->name('cash-positions.daily');
+    Route::get('cash-positions-weekly', [CashPositionController::class, 'weekly'])->name('cash-positions.weekly');
+    Route::get('cash-positions-monthly', [CashPositionController::class, 'monthly'])->name('cash-positions.monthly');
+    Route::get('cash-positions-quarterly', [CashPositionController::class, 'quarterly'])->name('cash-positions.quarterly');
+    Route::get('cash-positions-yearly', [CashPositionController::class, 'yearly'])->name('cash-positions.yearly');
+    Route::get('cash-positions', [CashPositionController::class, 'index'])->name('cash-positions.index');
+    // Route::resource('cash-positions', CashPositionController::class);
     Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
 });

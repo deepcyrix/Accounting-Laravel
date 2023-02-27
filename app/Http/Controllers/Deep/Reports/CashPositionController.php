@@ -6,6 +6,7 @@ use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
 use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
 use Carbon\Carbon;
 use DB;
 
@@ -19,63 +20,6 @@ class CashPositionController extends Controller
             return redirect()->route('deep.bank-accounts.index')
             ->with('info', 'Please create Bank Account first..');
         }
-
-        $balancesPerDay = DB::table('bank_balances')
-            ->select('bank_account_id', 'date', 'status', DB::raw('MAX(balance) as balance'))
-            ->whereIn('status', ['confirmed', 'beginning'])
-            ->where('date', '>=', now()->subDays(30)->toDateString())
-            ->orderBy('bank_account_id', 'asc')
-            ->groupBy('bank_account_id', 'date', 'status')
-            ->orderByRaw('FIELD(status, "confirmed", "running", "beginning")')
-            ->orderBy('date', 'asc')
-            ->get();
-
-        // dd($balancesPerDay);
-
-        $balancesPerWeek = BankBalance::select(DB::raw('bank_account_id, YEAR(date) as year, WEEK(date) as week, status, MAX(date) as end_of_week, MAX(balance) as balance'))
-            // ->where('status', '=', 'confirmed')
-            ->where('date', '>=', now()->subWeeks(25))
-            ->groupBy('bank_account_id', 'year', 'week', 'balance', 'status')
-            ->orderBy('bank_account_id', 'asc')
-            ->orderBy('year')
-            ->orderBy('week')
-            ->get();
-
-        $balancesPerMonth = DB::table('bank_balances')
-            ->select('bank_account_id', DB::raw('LAST_DAY(date) as month_ending_date'), 'status', DB::raw('YEAR(date) as year'), DB::raw('MAX(balance) as balance'))
-            ->where('status', 'confirmed')
-            ->groupBy('bank_account_id', 'status', 'month_ending_date', 'year')
-            ->orderBy('bank_account_id', 'asc')
-            ->orderBy('year', 'asc')
-            ->get();
-
-        $years = [2022, 2023];
-        $quarter_end_dates = collect($years)
-            ->flatMap(function ($year) {
-                return getQuarterEndDates($year);
-            })
-            ->toArray();
-        $balancesPerQuarter = BankBalance::select(
-            'bank_account_id',
-            'date',
-            DB::raw('YEAR(date) as year'),
-            DB::raw('QUARTER(date) as quarter'),
-            DB::raw('MAX(balance) as balance')
-        )
-        ->whereIn('date', $quarter_end_dates)
-        ->groupBy('bank_account_id', 'year', 'quarter', 'date')
-        ->get();
-
-        $balancesPerYear = DB::table('bank_balances')
-            ->select('bank_account_id', 
-                DB::raw('YEAR(date) as year'), 
-                DB::raw('MAX(date) as year_ending_date'), 
-                DB::raw('MAX(balance) as balance'))
-            ->where('status', 'confirmed')
-            ->groupBy('bank_account_id', 'year')
-            ->orderBy('bank_account_id', 'asc')
-            ->orderBy('year', 'asc')
-            ->get();
 
         $beginningBalances = DB::table('bank_balances')
             ->select('bank_account_id', 'balance as beginning_balance', 'date')
@@ -129,6 +73,95 @@ class CashPositionController extends Controller
         // dd($results);
 
 
-        return view('deep.reports.cash-position.index', compact('balancesPerDay', 'balancesPerWeek', 'balancesPerMonth', 'balancesPerQuarter', 'balancesPerYear', 'results', 'years'));
+        return view('deep.reports.cash-position.index', compact('results'));
+    }
+
+    public function daily(Request $request)
+    {
+        $balancesPerDay = DB::table('bank_balances')
+            ->select('bank_account_id', 'date', 'status', DB::raw('MAX(balance) as balance'))
+            ->whereIn('status', ['confirmed', 'beginning'])
+            ->where('date', '>=', now()->subDays(30)->toDateString())
+            ->orderBy('bank_account_id', 'asc')
+            ->groupBy('bank_account_id', 'date', 'status')
+            ->orderByRaw('FIELD(status, "confirmed", "running", "beginning")')
+            ->orderBy('date', 'asc')
+            ->get();
+
+        return response()->json([
+          'html' => view('deep.reports.cash-position.summary.daily')->with(compact('balancesPerDay'))->render(),
+        ]);
+    }
+
+    public function weekly(Request $request)
+    {
+        $balancesPerWeek = BankBalance::select(DB::raw('bank_account_id, YEAR(date) as year, WEEK(date) as week, status, MAX(date) as end_of_week, MAX(balance) as balance'))
+            ->where('date', '>=', now()->subWeeks(25))
+            ->groupBy('bank_account_id', 'year', 'week', 'balance', 'status')
+            ->orderBy('bank_account_id', 'asc')
+            ->orderBy('year')
+            ->orderBy('week')
+            ->get();
+
+        return response()->json([
+          'html' => view('deep.reports.cash-position.summary.weekly')->with(compact('balancesPerWeek'))->render(),
+        ]);
+    }
+
+    public function monthly(Request $request)
+    {
+        $balancesPerMonth = DB::table('bank_balances')
+            ->select('bank_account_id', DB::raw('LAST_DAY(date) as month_ending_date'), 'status', DB::raw('YEAR(date) as year'), DB::raw('MAX(balance) as balance'))
+            ->where('status', 'confirmed')
+            ->groupBy('bank_account_id', 'status', 'month_ending_date', 'year')
+            ->orderBy('bank_account_id', 'asc')
+            ->orderBy('year', 'asc')
+            ->get();
+
+        return response()->json([
+          'html' => view('deep.reports.cash-position.summary.monthly')->with(compact('balancesPerMonth'))->render(),
+        ]);
+    }
+
+    public function quarterly(Request $request)
+    {
+        $years = [2022, 2023];
+        $quarter_end_dates = collect($years)
+            ->flatMap(function ($year) {
+                return getQuarterEndDates($year);
+            })
+            ->toArray();
+        $balancesPerQuarter = BankBalance::select(
+            'bank_account_id',
+            'date',
+            DB::raw('YEAR(date) as year'),
+            DB::raw('QUARTER(date) as quarter'),
+            DB::raw('MAX(balance) as balance')
+        )
+            ->whereIn('date', $quarter_end_dates)
+            ->groupBy('bank_account_id', 'year', 'quarter', 'date')
+            ->get();
+
+        return response()->json([
+          'html' => view('deep.reports.cash-position.summary.quarterly')->with(compact('balancesPerQuarter', 'years'))->render(),
+        ]);
+    }
+
+    public function yearly(Request $request)
+    {
+        $balancesPerYear = DB::table('bank_balances')
+            ->select('bank_account_id', 
+                DB::raw('YEAR(date) as year'), 
+                DB::raw('MAX(date) as year_ending_date'), 
+                DB::raw('MAX(balance) as balance'))
+            ->where('status', 'confirmed')
+            ->groupBy('bank_account_id', 'year')
+            ->orderBy('bank_account_id', 'asc')
+            ->orderBy('year', 'asc')
+            ->get();
+
+        return response()->json([
+          'html' => view('deep.reports.cash-position.summary.yearly')->with(compact('balancesPerYear'))->render(),
+        ]);
     }
 }
