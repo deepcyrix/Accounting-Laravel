@@ -301,6 +301,24 @@ class BankTransactionController extends Controller
         }
     }
 
+    public function multipleUpload(Request $request,$id)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file',
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            $ranges = explode(' - ', $request->group_date);
+            dd($ranges);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return response()->json($e);
+        }
+    }
+
     public function fetchBankStatement(Request $request)
     {
         $statements = BankStatement::where('bank_account_id', $request->bank_account_id)
