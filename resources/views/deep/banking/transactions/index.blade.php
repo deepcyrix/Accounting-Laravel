@@ -637,7 +637,7 @@
           <form class="needs-validation upload-file" 
           id="date-period-form" novalidate action="" method="POST"
           enctype="multipart/form-data">
-            <input type="text" name="code" class="cipher_code">
+            <input type="text" name="code" class="cipher_code" hidden>
             <div class="row">
               <div class="col-12 mb-3">
                 <label class="form-label required">Bank Statement File</label>
@@ -1209,12 +1209,6 @@ $(document).on('change', '#sel_year', function() {
     $('#group_datex').html($(this).data('group'));
     let bank_id = $('#cipher_code').val();
     myDropzone.options.url = route('deep.bank-transactions.uploadStatement', bank_id);
-    myDropzone.options.params = {
-      ref: document.getElementById('mref').value,
-      description: document.getElementById('mdescription').value,
-      remarks: document.getElementById('mremarks').value,
-      group_date: document.getElementById('group_date').value
-    };
   });
 </script>
 <script>
@@ -1222,12 +1216,7 @@ $(document).on('change', '#sel_year', function() {
     $('.cipher_code').val($(this).data('id'));
     let bank_id = $('.cipher_code').val();
     myDropzone2.options.url = route('deep.bank-transactions.multipleUpload', bank_id);
-    myDropzone2.options.params = {
-      ref: document.getElementById('mref2').value,
-      description: document.getElementById('mdescription2').value,
-      remarks: document.getElementById('mremarks2').value,
-      group_date: document.getElementById('group_date2').value
-    };
+    
   });
 </script>
 <script>
@@ -1276,14 +1265,23 @@ $(document).on('change', '#sel_year', function() {
       //Gets triggered when submitted.
       dzClosure.on('sending', function(file, xhr, formData){
         //this will be sent in controllers along with the file
-        // let ref = document.getElementById('mref').value;
-        // let description = document.getElementById('mdescription').value;
-        // let remarks = document.getElementById('mremarks').value;
-        // let group_date = document.getElementById('group_date').value;
-        // formData.append('ref', ref);
-        // formData.append('description', description);
-        // formData.append('remarks', remarks);
-        // formData.append('group_date', group_date);
+        let ref = document.getElementById('mref').value;
+        let description = document.getElementById('mdescription').value;
+        let remarks = document.getElementById('mremarks').value;
+        let group_date = document.getElementById('group_date').value;
+        formData.append('ref', ref);
+        formData.append('description', description);
+        formData.append('remarks', remarks);
+        formData.append('group_date', group_date);
+
+        let ref2 = document.getElementById('mref2').value;
+        let description2 = document.getElementById('mdescription2').value;
+        let remarks2 = document.getElementById('mremarks2').value;
+        let group_date2 = document.getElementById('group_date2').value;
+        formData.append('ref', ref2);
+        formData.append('description', description2);
+        formData.append('remarks', remarks2);
+        formData.append('group_date', group_date2);
       });
       this.on("success", function (file, response) {
         this.removeAllFiles(true);
