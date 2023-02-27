@@ -64,6 +64,7 @@ class InvoiceExController extends Controller
             $inv->inv_date = $request->inv_date;
             $inv->due_date = $request->due_date;
             $inv->customer_id = $request->customer_id;
+            $inv->sales_order_id = $request->sales_order_id;
             $inv->status = $request->invStatus;
             $inv->type = 'ExVAT';
             $inv->project_id = $request->project_id;
@@ -225,6 +226,7 @@ class InvoiceExController extends Controller
             $inv->inv_date = $request->inv_date;
             $inv->due_date = $request->due_date;
             $inv->customer_id = $request->customer_id;
+            $inv->sales_order_id = $request->sales_order_id;
             $inv->status = $request->invStatus;
             $inv->type = 'ExVAT';
             $inv->project_id = $request->project_id;

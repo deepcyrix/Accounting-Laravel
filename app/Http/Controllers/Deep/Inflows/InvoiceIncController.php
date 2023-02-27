@@ -71,6 +71,7 @@ class InvoiceIncController extends Controller
             $inv->inv_date = $request->inv_date;
             $inv->due_date = $request->due_date;
             $inv->customer_id = $request->customer_id;
+            $inv->sales_order_id = $request->sales_order_id;
             $inv->ptd = $request->ptd;
             $inv->type = 'IncVAT';
             $inv->status = $request->invStatus;
@@ -216,6 +217,7 @@ class InvoiceIncController extends Controller
             $inv->inv_date = $request->inv_date;
             $inv->due_date = $request->due_date;
             $inv->customer_id = $request->customer_id;
+            $inv->sales_order_id = $request->sales_order_id;
             $inv->ptd = $request->ptd;
             $inv->type = 'IncVAT';
             $inv->status = $request->invStatus;
