@@ -173,12 +173,12 @@
     <div class="cash-pos-tabs">
       <ul class="nav nav-tabs-primary tabs-line" data-bs-toggle="tabs">
         <li class="nav-item ">
-          <a href="#tab-summary" class="nav-link nav-link-title active" data-bs-toggle="tab">
+          <a href="#tab-summary" onclick="loadTable()" class="nav-link nav-link-title active" data-bs-toggle="tab">
             Cash Position Summary
           </a>
         </li>
         <li class="nav-item">
-          <a href="#tab-per-bank" class="nav-link nav-link-title" data-bs-toggle="tab">
+          <a href="#tab-per-bank" onclick="SwitchPerBank()" class="nav-link nav-link-title" data-bs-toggle="tab">
             Cash Position (Per Bank)
           </a>
         </li>
@@ -194,7 +194,7 @@
           @include('deep.reports.cash-position.summary')
         </div>
         <div class="tab-pane" id="tab-per-bank">
-          {{-- @include('deep.reports.cash-position.per-bank') --}}
+          @include('deep.reports.cash-position.per-bank')
         </div>
         <div class="tab-pane" id="tab-conso">
           {{-- @include('deep.reports.cash-position.consolidated') --}}
@@ -261,6 +261,23 @@
         $('#loader').hide();
         $('#main-table-report').empty();
         $('#main-table-report').html(response.html);
+      },
+      error: function(xhr, status, error) {
+        $('#loader').hide();
+        console.log(xhr.responseText);
+      }
+    });
+  }
+
+  function SwitchPerBank()
+  {
+    $.ajax({
+      url: '/deep/reports/cash-positions-perbank',
+      type: 'GET',
+      success: function(response) {
+        $('#loader').hide();
+        $('#main-table-perbank-report').empty();
+        $('#main-table-perbank-report').html(response.html);
       },
       error: function(xhr, status, error) {
         $('#loader').hide();

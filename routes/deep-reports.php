@@ -12,6 +12,7 @@ Route::group(['prefix'=>'deep/reports', 'middleware'=> ['type:deepend',
     Route::get('cash-positions-quarterly', [CashPositionController::class, 'quarterly'])->name('cash-positions.quarterly');
     Route::get('cash-positions-yearly', [CashPositionController::class, 'yearly'])->name('cash-positions.yearly');
     Route::get('cash-positions', [CashPositionController::class, 'index'])->name('cash-positions.index');
+    Route::get('cash-positions-perbank', [CashPositionController::class, 'perbank'])->name('cash-positions.perbank');
     // Route::resource('cash-positions', CashPositionController::class);
     Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
 });

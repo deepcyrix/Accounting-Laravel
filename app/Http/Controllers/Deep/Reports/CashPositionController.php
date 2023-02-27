@@ -14,66 +14,12 @@ class CashPositionController extends Controller
 {
     public function index()
     {
-
         $latestAcct = BankAccount::organizationWide()->latest()->first();
         if(!$latestAcct){
             return redirect()->route('deep.bank-accounts.index')
             ->with('info', 'Please create Bank Account first..');
         }
-
-        $beginningBalances = DB::table('bank_balances')
-            ->select('bank_account_id', 'balance as beginning_balance', 'date')
-            ->where('status', '=', 'beginning')
-            ->where('date', '>=', Carbon::now()->subDays(30))
-            ->orderBy('date', 'desc')
-            ->get()
-            ->collect();
-
-        $endingBalances = DB::table('bank_balances')
-            ->select('bank_account_id', 'balance as ending_balance', 'date')
-            ->where('status', '=', 'confirmed')
-            ->where('date', '>=', Carbon::now()->subDays(30))
-            ->orderBy('date', 'desc')
-            ->get()
-            ->collect();
-
-        $transactions = DB::table('bank_transactions')
-            ->select('bank_account_id', DB::raw('DATE(date) as date'), 
-                DB::raw('SUM(withdrawal) as withdrawals'), 
-                DB::raw('SUM(deposit) as deposits'))
-            ->where('date', '>=', Carbon::now()->subDays(30))
-            ->groupBy('bank_account_id', 'date')
-            ->get()
-            ->collect();
-
-        $results = collect();
-
-        $transactions->each(function ($transaction) use ($beginningBalances, $endingBalances, $results) {
-            $bankAccountId = $transaction->bank_account_id;
-            $date = $transaction->date;
-
-            $beginningBalance = $beginningBalances->where('bank_account_id', $bankAccountId)
-                ->where('date', '<=', $date)
-                ->first();
-
-            $endingBalance = $endingBalances->where('bank_account_id', $bankAccountId)
-                ->where('date', '<=', $date)
-                ->first();
-
-            $results->push([
-                'bank_account_id' => $bankAccountId,
-                'date' => $date,
-                'beginning_balance' => $beginningBalance ? $beginningBalance->beginning_balance : 0,
-                'ending_balance' => $endingBalance ? $endingBalance->ending_balance : 0,
-                'withdrawals' => $transaction->withdrawals,
-                'deposits' => $transaction->deposits,
-            ]);
-        });
-
-        // dd($results);
-
-
-        return view('deep.reports.cash-position.index', compact('results'));
+        return view('deep.reports.cash-position.index');
     }
 
     public function daily(Request $request)
@@ -162,6 +108,81 @@ class CashPositionController extends Controller
 
         return response()->json([
           'html' => view('deep.reports.cash-position.summary.yearly')->with(compact('balancesPerYear'))->render(),
+        ]);
+    }
+
+    public function perbank(Request $request)
+    {
+
+        $date = now()->subDays(30)->format('Y-m-d');
+
+        $perBankBalances = DB::table('bank_balances')
+            ->select('bank_balances.bank_account_id', 'bank_balances.date', 
+                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'), 
+                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
+                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'), 
+                DB::raw('SUM(bank_transactions.deposit) as deposits'))
+            ->leftJoin('bank_transactions', function ($join) {
+                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
+                     ->on('bank_transactions.date', '=', 'bank_balances.date');
+            })
+            ->where('bank_balances.date', '>=', $date)
+            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
+            ->get();
+
+        // $beginningBalances = DB::table('bank_balances')
+        //     ->select('bank_account_id', DB::raw('MAX(balance) as beginning_balance'), DB::raw('MAX(date) as date'))
+        //     ->where('status', '=', 'beginning')
+        //     ->where('date', '>=', Carbon::now()->subDays(30))
+        //     ->groupBy('bank_account_id')
+        //     ->orderBy('date', 'desc')
+        //     ->get()
+        //     ->collect();
+
+        // $endingBalances = DB::table('bank_balances')
+        //     ->select('bank_account_id', DB::raw('MAX(balance) as ending_balance'), DB::raw('MAX(date) as date'))
+        //     ->where('status', '=', 'confirmed')
+        //     ->where('date', '>=', Carbon::now()->subDays(30))
+        //     ->groupBy('bank_account_id')
+        //     ->orderBy('date', 'desc')
+        //     ->get()
+        //     ->collect();
+
+        // $transactions = DB::table('bank_transactions')
+        //     ->select('bank_account_id', DB::raw('DATE(date) as date'), 
+        //         DB::raw('SUM(withdrawal) as withdrawals'), 
+        //         DB::raw('SUM(deposit) as deposits'))
+        //     ->where('date', '>=', Carbon::now()->subDays(30))
+        //     ->groupBy('bank_account_id', 'date')
+        //     ->get()
+        //     ->collect();
+
+        // $perBankBalances = collect();
+
+        // $transactions->each(function ($transaction) use ($beginningBalances, $endingBalances, $perBankBalances) {
+        //     $bankAccountId = $transaction->bank_account_id;
+        //     $date = $transaction->date;
+
+        //     $beginningBalance = $beginningBalances->where('bank_account_id', $bankAccountId)
+        //         ->where('date', '<=', $date)
+        //         ->first();
+
+        //     $endingBalance = $endingBalances->where('bank_account_id', $bankAccountId)
+        //         ->where('date', '<=', $date)
+        //         ->first();
+
+        //     $perBankBalances->push([
+        //         'bank_account_id' => $bankAccountId,
+        //         'date' => $date,
+        //         'beginning_balance' => $beginningBalance ? $beginningBalance->beginning_balance : 0,
+        //         'ending_balance' => $endingBalance ? $endingBalance->ending_balance : 0,
+        //         'withdrawals' => $transaction->withdrawals,
+        //         'deposits' => $transaction->deposits,
+        //     ]);
+        // });
+
+        return response()->json([
+          'html' => view('deep.reports.cash-position.summary.per-bank')->with(compact('perBankBalances'))->render(),
         ]);
     }
 }
