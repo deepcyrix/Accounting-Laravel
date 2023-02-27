@@ -21,33 +21,33 @@
           <tr>            
             <th data-column="bank-account">Beginning Balance</th>
             @foreach ($perBankBalances->groupBy('date') as $date => $data)
-              <th data-column="bank-date">
+              <td data-column="bank-date">
                 {{ decimy($data->pluck('beginning_balance')->max()) }}
-              </th>
+              </td>
             @endforeach
           </tr>
           <tr>
             <th data-column="bank-account" class="vertical-header-column">Total Deposits</th>
             @foreach ($perBankBalances->groupBy('date') as $date => $data)
-              <th data-column="bank-date">
+              <td data-column="bank-date">
                 {{ decimy($data->pluck('deposits')->max()) }}
-              </th>
+              </td>
             @endforeach
           </tr>
           <tr>
             <th data-column="bank-account" class="vertical-header-column">Total Withdrawals</th>
             @foreach ($perBankBalances->groupBy('date') as $date => $data)
-              <th data-column="bank-date">
+              <td data-column="bank-date">
                 {{ decimy($data->pluck('withdrawals')->sum()) }}
-              </th>
+              </td>
             @endforeach
           </tr>
           <tr>        
             <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
             @foreach ($perBankBalances->groupBy('date') as $date => $data)
-              <th data-column="bank-date">
+              <td data-column="bank-date">
                 {{ decimy($data->pluck('ending_balance')->sum()) }}
-              </th>
+              </td>
             @endforeach
           </tr>
         </tbody>

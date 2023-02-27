@@ -183,7 +183,7 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="#tab-conso" class="nav-link nav-link-title" data-bs-toggle="tab">
+          <a href="#tab-conso" onclick="Consolidate()" class="nav-link nav-link-title" data-bs-toggle="tab">
             Cash Position (Consolidated)
           </a>
         </li>
@@ -197,7 +197,7 @@
           @include('deep.reports.cash-position.per-bank')
         </div>
         <div class="tab-pane" id="tab-conso">
-          {{-- @include('deep.reports.cash-position.consolidated') --}}
+          @include('deep.reports.cash-position.consolidated')
         </div>
       </div>
     </div>
@@ -278,6 +278,63 @@
         $('#loader').hide();
         $('#main-table-perbank-report').empty();
         $('#main-table-perbank-report').html(response.html);
+      },
+      error: function(xhr, status, error) {
+        $('#loader').hide();
+        console.log(xhr.responseText);
+      }
+    });
+  }
+
+  function Consolidate()
+  {
+    SwitchAllBank();
+    SwitchPhpBank();
+    SwitchUsdBank();
+  }
+
+  function SwitchAllBank()
+  {
+    $.ajax({
+      url: '/deep/reports/cash-positions-allbank',
+      type: 'GET',
+      success: function(response) {
+        $('#loader').hide();
+        $('#main-table-allbank-report').empty();
+        $('#main-table-allbank-report').html(response.html);
+      },
+      error: function(xhr, status, error) {
+        $('#loader').hide();
+        console.log(xhr.responseText);
+      }
+    });
+  }
+  function SwitchPhpBank()
+  {
+    $.ajax({
+      url: '/deep/reports/cash-positions-phpbank',
+      type: 'GET',
+      success: function(response) {
+        $('#loader').hide();
+        $('#main-table-phpbank-report').empty();
+        $('#main-table-phpbank-report').html(response.html);
+      },
+      error: function(xhr, status, error) {
+        $('#loader').hide();
+        console.log(xhr.responseText);
+      }
+    });
+  }
+
+  function SwitchUsdBank()
+  {
+    $.ajax({
+      url: '/deep/reports/cash-positions-usdbank',
+      type: 'GET',
+      success: function(response) {
+        $('#loader').hide();
+        $('#main-table-usdbank-report').empty();
+        $('#main-table-usdbank-report').html(response.html);
       },
       error: function(xhr, status, error) {
         $('#loader').hide();
