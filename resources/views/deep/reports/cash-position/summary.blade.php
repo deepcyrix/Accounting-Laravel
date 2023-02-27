@@ -150,21 +150,17 @@
                 <span class="text-yellow">*</span>
               </th>
               @foreach($balancesPerDay->pluck('date')->unique() as $date)
-              @if(!$loop->last)
-              <td data-column="bank-ending">
+                <td data-column="bank-ending">
                 @if($balances->where('date', $date)->count() > 0)
-                {{ decimy($balances->where('date', $date)->first()->balance) }}
+                  @if($balances->where('date', $date)->first()->status != 'confirmed')
+                    <span class="text-yellow">
+                      {{ decimy($balances->where('date', $date)->first()->balance) }}
+                    </span>
+                  @else
+                    {{ decimy($balances->where('date', $date)->first()->balance) }}
+                  @endif
                 @endif
               </td>
-              @else
-              <td data-column="bank-ending">
-                <span class="text-yellow">
-                @if($balances->where('date', $date)->count() > 0)
-                {{ decimy($balances->where('date', $date)->first()->balance) }}
-                @endif
-                </span>
-              </td>
-              @endif
               @endforeach
             </tr>
             @endforeach

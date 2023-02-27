@@ -21,58 +21,33 @@ class CashPositionController extends Controller
         }
 
         $balancesPerDay = DB::table('bank_balances')
-            ->select('bank_account_id', 'date', DB::raw('SUM(balance) as balance'))
-            ->where('status', 'confirmed')
+            ->select('bank_account_id', 'date', 'status', DB::raw('MAX(balance) as balance'))
+            ->whereIn('status', ['confirmed', 'beginning'])
             ->where('date', '>=', now()->subDays(30)->toDateString())
             ->orderBy('bank_account_id', 'asc')
-            ->groupBy('bank_account_id', 'date')
+            ->groupBy('bank_account_id', 'date', 'status')
+            ->orderByRaw('FIELD(status, "confirmed", "running", "beginning")')
             ->orderBy('date', 'asc')
             ->get();
 
-        $balancesPerWeek = BankBalance::select(DB::raw('bank_account_id, YEAR(date) as year, WEEK(date) as week, MAX(date) as end_of_week, SUM(balance) as balance'))
-            ->where('status', '=', 'confirmed')
+        // dd($balancesPerDay);
+
+        $balancesPerWeek = BankBalance::select(DB::raw('bank_account_id, YEAR(date) as year, WEEK(date) as week, status, MAX(date) as end_of_week, MAX(balance) as balance'))
+            // ->where('status', '=', 'confirmed')
             ->where('date', '>=', now()->subWeeks(25))
-            ->groupBy('bank_account_id', 'year', 'week', 'balance')
+            ->groupBy('bank_account_id', 'year', 'week', 'balance', 'status')
             ->orderBy('bank_account_id', 'asc')
             ->orderBy('year')
             ->orderBy('week')
             ->get();
 
-        // dd($balancesPerWeek[0]);
-
-        // $balancesPerWeek = DB::table('bank_balances')
-        //     ->select('bank_account_id', DB::raw('YEAR(date) AS year'), DB::raw('WEEK(date) AS week'), DB::raw('MAX(balance) AS balance'))
-        //     ->where('status', '=', 'confirmed')
-        //     ->where('date', '>=', DB::raw('DATE_SUB(NOW(), INTERVAL 15 WEEK)'))
-        //     ->groupBy('bank_account_id', DB::raw('YEAR(date)'), DB::raw('WEEK(date)'))
-        //     ->orderBy('bank_account_id')
-        //     ->orderBy('year')
-        //     ->orderBy('week')
-        //     ->get();
-        
-
         $balancesPerMonth = DB::table('bank_balances')
-            ->select('bank_account_id', DB::raw('LAST_DAY(date) as month_ending_date'), DB::raw('YEAR(date) as year'), DB::raw('SUM(balance) as balance'))
+            ->select('bank_account_id', DB::raw('LAST_DAY(date) as month_ending_date'), 'status', DB::raw('YEAR(date) as year'), DB::raw('MAX(balance) as balance'))
             ->where('status', 'confirmed')
-            ->groupBy('bank_account_id', 'month_ending_date', 'year')
+            ->groupBy('bank_account_id', 'status', 'month_ending_date', 'year')
+            ->orderBy('bank_account_id', 'asc')
             ->orderBy('year', 'asc')
             ->get();
-
-        // $bankAccountId = 1;
-        // $year = 2022;
-
-        // // Get the end dates of each quarter for the given year
-        // $endDates = getQuarterEndDates($year);
-
-        // // Query the bank_balances table for the end-of-quarter balances
-        // $balancesPerQuarter = array();
-        // foreach ($endDates as $endDate) {
-        //     $balance = BankBalance::where('bank_account_id', $bankAccountId)
-        //         ->where('date', '<=', $endDate)
-        //         ->orderBy('date', 'desc')
-        //         ->first();
-        //     $balancesPerQuarter[$endDate] = $balance ? $balance->balance : 0;
-        // }
 
         $years = [2022, 2023];
         $quarter_end_dates = collect($years)
@@ -98,6 +73,7 @@ class CashPositionController extends Controller
                 DB::raw('MAX(balance) as balance'))
             ->where('status', 'confirmed')
             ->groupBy('bank_account_id', 'year')
+            ->orderBy('bank_account_id', 'asc')
             ->orderBy('year', 'asc')
             ->get();
 
