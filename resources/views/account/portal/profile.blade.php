@@ -3,126 +3,131 @@
 @section('title', 'Account Profile')
 
 @section('page-styles')
-  @include('account.partials.hstyle')
 @endsection
 
 @section('content')
-<div class="container-fluid px-4">
-  <div class="row">
-    <div class="col-12">
-      @include('_layouts.sections.misc.notif-alerts')
-      <div class="row">
-        <div class="col-md-3 mb-2 mb-md-0">
-          @include('account.partials.sidemenu')
+{{-- <div class="page-body"> --}}
+  <div class="container-xl">
+    <div class="card">
+      <div class="row g-0">
+        <div class="col-3 d-md-block border-end">
+          @include('account.partials.account-settings-sidemenu')
         </div>
-        <div class="col-md-9 col-12">
+        <div class="col d-flex flex-column">
+          <div class="card-body">
           <form class="needs-validation" novalidate method="POST" action="{{route('user-profile-information.update')}}" enctype="multipart/form-data">
-          <div class="row">
-            <div class="col-12">
-              <div class="card border-0 mb-3">
-                <div class="card-body">
-                  <div class="d-flex py-1 align-items-center">
-                  <img class="avatar avatar-xl me-3" id="attachment-img-tag" src="{{route('account.users.retrieve', auser()->uuid) }}" height="40" width="40"/>
-                  <div>
-                    <label class="form-label">Upload new avatar</label>
-                    <input type="file"
-                            class="form-control bg-primary-lt"
-                            name="avatar"
-                            id="avatar"
-                            value="{{auser()->avatar}}">
-                    <p class="text-muted">Allowed JPG, GIF or PNG. Max size of 800KB</p>
-                    </div>
-                  </div>
+            @csrf
+            @method('PUT')
+            <h2 class="mt-1 mb-4">My Account</h2>
+              <div class="d-flex py-1 align-items-center">
+                {{-- if image is available --}}
+                @if(auser()->avatar)
+                  <img class="avatar avatar-xl me-3" 
+                  id="attachment-img-tag" 
+                  src="{{route('account.users.retrieve', auser()->uuid) }}" 
+                  height="40" width="40">
+                @else
+                {{-- if no uploaded image: get the first letters of user's first and last names --}}
+                  <span class="avatar avatar-xl me-3"
+                  id="attachment-span-tag">{{auser()->initialName()}}</span>
+                @endif
+              <div>
+                <label class="form-label">Upload your profile image</label>
+                <input type="file" class="form-control" name="avatar" id="avatar" value="">
+                <p class="text-muted">Allowed JPG, GIF or PNG. Max size of 800KB</p>
+                </div>
+              </div>
+              
+            <h3 class="card-title mt-4 text-primary">Profile Information</h3>
+            <div class="row g-3 mb-3">
+              <div class="col-md">
+                <div class="form-label">First Name: </div>
+                <input type="text" class="form-control" name="first_name" placeholder="First Name" value="{{auser()->first_name}}" required>
+                @include('_particles.validation', [
+                  'invalid' => 'first name required'
+                ])
+              </div>
+              <div class="col-md">
+                <div class="form-label">Middle Name: </div>
+                <input type="text" class="form-control" name="middle_name" placeholder="Middle Name" value="{{auser()->middle_name}}">
+                @include('_particles.validation', [
+                  'invalid' => 'middle name required'
+                ])
+              </div>
+              <div class="col-md">
+                <div class="form-label">Last Name: </div>
+                <input type="text" class="form-control" name="last_name" placeholder="Last Name" value="{{auser()->last_name}}" required>
+                @include('_particles.validation', [
+                  'invalid' => 'last name required'
+                ])
+              </div>
+              <div class="col-md">
+                <div class="form-label">Suffix: </div>
+                <input type="text" class="form-control" name="suffix" placeholder="Suffix" value="{{auser()->suffix}}">
+                @include('_particles.validation', [
+                  'invalid' => 'suffix required'
+                ])
+              </div>
+            </div>
+            <div class="row mt-3 mb-3">
+              <div class="col-md">
+                <label class="form-label">Position</label>
+                <input type="text" class="form-control" name="bio"
+                  placeholder="Position" value="{{auser()->bio}}" required>
+                  @include('_particles.validation', [
+                  'invalid' => 'position required'
+                ])
+              </div>
+              <div class="col-md">
+                <div class="form-label">Birthday: </div>
+                <div class="input-icon">
+                  <input class="form-control @error('birthday') is-invalid @enderror" name="birthday"
+                    placeholder="2000-01-01" id="datepicker-icon" value="{{auser()->birthday}}" required/>
+                    <span class="input-icon-addon"><!-- Download SVG icon from http://tabler-icons.io/i/calendar -->
+                    <i class="ti ti-calendar icon"></i>
+                  </span>
+                </div>
+                @include('_particles.validation', [
+                  'invalid' => 'birthday required'
+                ])
+              </div>
+              <h3 class="card-title mt-4 text-primary">Contact Information</h3>
+              <div class="row mb-2">
+                <div class="col-md">
+                  <label class="form-label">Phone <small class="text-muted"></small></label>
+                  <input type="text" id="phone-mask" class="form-control" name="phone"
+                    placeholder="Phone Number" value="{{auser()->phone}}" required>
+                    @include('_particles.validation', [
+                      'invalid' => 'phone number required'
+                    ])
+                </div>
+                <div class="col-md mb-2">
+                  <div class="form-label">Email: </div>
+                  <input type="email" name="email" placeholder="Email Address" class="form-control" value="{{auser()->email}}" required>
+                  @error('email')
+                    <span class="invalid-feedback" role="alert">
+                      <strong>{{ $message }}</strong>
+                    </span>
+                  @enderror
+                  @include('_particles.validation', [
+                    'invalid' => 'email address required'
+                  ])
                 </div>
               </div>
             </div>
-          </div>
-          <div class="row">
-            <div class="col-12 mb-3">
-              <div class="card border-0">
-                <div class="card-body">
-                    @csrf
-                    @method('PUT')
-                    <div class="row">
-                      <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label">First Name</label>
-                        <input type="text" class="form-control @error('first_name') is-invalid @enderror" name="first_name"
-                               placeholder="First Name" value="{{auser()->first_name}}" required>
-                        @error('first_name')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                        @enderror
-                      </div>
-                      <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label">Last Name</label>
-                        <input type="text" class="form-control @error('last_name') is-invalid @enderror" name="last_name"
-                               placeholder="Last Name" value="{{auser()->last_name}}" required>
-                        @error('last_name')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                        @enderror
-                      </div>
-                      <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" class="form-control @error('email') is-invalid @enderror" name="email"
-                               placeholder="Email Address" value="{{auser()->email}}" required>
-                        @error('email')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                        @enderror
-                      </div>
-                      <div class="col-6 mb-3">
-                        <label class="form-label">Birthday</label>
-                        <div class="input-icon">
-                          <input class="form-select ps-3  @error('birthday') is-invalid @enderror" name="birthday"
-                                 placeholder="2000-01-01" id="datepicker-icon" value="{{auser()->birthday}}" required/>
-                        </div>
-                        @error('birthday')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                        @enderror
-                      </div>
-                      <div class="col-6 mb-3">
-                        <label class="form-label">Phone <small class="text-muted">+{63}(000)000-00-00</small></label>
-                        <input type="text" id="phone-mask" class="form-control @error('phone') is-invalid @enderror" name="phone"
-                               placeholder="Phone Number" value="{{auser()->phone}}" required>
-                        @error('phone')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                        @enderror
-                      </div>
-                      <div class="col-12 col-md-6 mb-3">
-                        <label class="form-label">Position</label>
-                        <input type="text" class="form-control @error('bio') is-invalid @enderror" name="bio"
-                               placeholder="Position" value="{{auser()->bio}}" requiredv>
-                        @error('bio')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                        @enderror
-                      </div>
-                    </div>
-                    <div class="card-footer border-0">
-                      <div class="col-12 mt-2 d-flex justify-content-end">
-                        <button type="submit" class="btn btn-primary me-3">Save Changes</button>
-                        <button class="btn btn-secondary">Reset</button>
-                      </div>
-                    </div>
-                  </form>
-                </div>
+            <div class="card-footer bg-transparent mt-auto">
+              <div class="btn-list justify-content-end">
+                <button type="submit" class="btn btn-primary">
+                  Update
+                </button>
               </div>
             </div>
+          </form>
           </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 @endsection
 
 @section('vendor-scripts')
@@ -180,6 +185,14 @@
           var reader = new FileReader();
           reader.onload = function (e) {
               $('#attachment-img-tag').attr('src', e.target.result);
+              const span = document.querySelector('#attachment-span-tag');
+              const img = document.createElement('img');
+              img.setAttribute('class','avatar avatar-xl me-3');
+              img.setAttribute('height', '40');
+              img.setAttribute('width', '40');
+              img.src = e.target.result;
+              span.replaceWith(img);
+
           }
           reader.readAsDataURL(input.files[0]);
       }
