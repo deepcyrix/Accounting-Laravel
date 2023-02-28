@@ -13,7 +13,7 @@ function format2Dec($val)
 function accting_format($amount)
 {
     if ($amount < 0) {
-        return '( ' . decimy(abs($amount)) . ' )';
+        return '(' . decimy(abs($amount)) . ')';
     }
 
     return decimy($amount);

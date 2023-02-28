@@ -234,7 +234,7 @@ class CheckVoucherController extends Controller
 
     public function approve($cipher)
     {
-        $cv = CheckVoucher::whereCode($cipher)->firstOrFail();
+        $cv = CheckVoucher::whereCode(vaultout($cipher))->firstOrFail();
         if ($cv && $cv->creator_id == auser()->id) {
             $cv->status = 'approved';
             $cv->approved_date = date('Y-m-d H:i:s');

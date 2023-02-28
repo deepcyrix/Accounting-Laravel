@@ -24,25 +24,30 @@ return new class extends Migration {
 
             //exvat
             $table->string('reference')->nullable();
-            $table->double('exvat')->nullable();
+            $table->decimal('exvat', 10, 2)->nullable();
 
             //incvat
-            $table->double('vatable')->nullable();
-            $table->double('vatz')->nullable();
-            $table->double('vatx')->nullable();
-            $table->double('wth')->nullable();
+            $table->decimal('vatable', 10, 2)->nullable();
+            $table->decimal('vatz', 10, 2)->nullable();
+            $table->decimal('vatx', 10, 2)->nullable();
+            $table->decimal('wth', 10, 2)->nullable();
 
             //progress billing
-            $table->double('ptd')->nullable();
-            $table->double('balance')->nullable(); //totaldue
+            $table->decimal('ptd', 10, 2)->nullable();
+            $table->decimal('balance', 10, 2)->nullable(); //totaldue
 
             //common
-            $table->double('vat')->nullable();
-            $table->double('subtotal');
-            $table->double('total');
+            $table->decimal('vat', 10, 2)->nullable();
+            $table->decimal('subtotal', 10, 2)->nullable();
+            $table->decimal('total', 10, 2)->nullable();
 
             $table->enum('status', [
-                    'draft', 'submitted', 'approved', 'sent', 'cancelled', ]);
+                'draft', 'submitted', 'approved', 'sent', 'cancelled'
+            ]);
+            $table->enum('payment_status', [
+                'unpaid', 'paid', 'partial'
+            ]);
+
             $table->enum('type', ['ExVAT', 'IncVAT']);
             $table->text('public_notes')->nullable();
             $table->text('private_notes')->nullable();

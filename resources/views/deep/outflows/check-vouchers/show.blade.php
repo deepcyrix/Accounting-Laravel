@@ -248,7 +248,7 @@
                       <td>
                         <label class="form-label">Approved By: </label>
                         @if($cv->approved_date)
-                        <strong>{{ $cv->approver->full_name }}</strong>
+                        <strong>{{ $cv->approved_by }}</strong>
                         @endif
                       </td>
                     </tr>

@@ -118,32 +118,21 @@
 									      </tr>
 									    </thead>
 									    <tbody>
-									      <tr>        
-									        <th>AUB USD ***5508 (Disbursing Account)</th>
-									        <td>6,541,029,122.05</td>
+									    	@foreach($bankBalances as $bb)
+										    	@php
+										    	$ba = App\Models\Banking\BankAccount::find($bb->bank_account_id);
+										    	@endphp
+									    	<tr>        
+									        <th>{{ $ba->bank_filter }}</th>
+									        <td>{{ decimy($bb->balance) }}</td>
 									      </tr>
-									      <tr>            
-									        <th>BDO PHP ***4404 (Savings Account)</th>
-									        <td>750,893.01</td>
-									      </tr>
-									      <tr>
-									        <th>BPI PHP ***8193 (Checking Account)</th>
-									        <td>239,111.49</td>
-									      </tr>
-									      <tr>
-									        <th>PI PHP ***9227 (Checking Account)</th>
-									        <td>2,019,126.55</td>
-									      </tr>
-									      <tr>        
-									        <th>Metrobank PHP ***1987 (Savings Account)</th>
-									        <td>960,234.00</td>
-									      </tr>
+									    	@endforeach
 									    </tbody>
 
 									    <tbody class="summary">
 									      <tr class="fw-bold">        
 									        <th class="vheader-label text-end pe-4 fw-bold">Total</th>
-									        <td>1,029,122.05</td>
+									        <td>{{ decimy($bankBalances->sum('balance')) }}</td>
 									      </tr>
 									    </tbody>
 									  </table>
@@ -169,34 +158,34 @@
 									    <tbody>
 									      <tr>        
 									        <th class="vheader-label">Cash Position</th>
-				              		<td data-column="rcf-totals">1,029,122.05</td>
+				              		<td data-column="rcf-totals">{{ decimy($bankBalanceAmt) }}</td>
 									      </tr>
 									      <tr>            
 									       	<th class="vheader-label">Expected Inflows (Schedule 1)</th>
-				              		<td data-column="rcf-totals">750,893.01</td>
+				              		<td data-column="rcf-totals">{{ decimy($invoiceBalanceAmt) }}</td>
 									      </tr>
 									      <tr>         
 									       	<th class="vheader-label">Other Expected Inflows (Schedule 2)</th>
-				              		<td data-column="rcf-totals">239,111.49</td>
+				              		<td data-column="rcf-totals">{{ decimy($otherInflowAmt) }}</td>
 									      </tr>
 									      <tr id="expected-cash">         
 									       	<th class="vheader-label fw-bold">Expected Available Cash</th>
-				              		<td data-column="rcf-totals" class="fw-bold">2,019,126.55</td>
+				              		<td data-column="rcf-totals" class="fw-bold">{{ decimy($availableCashAmt) }}</td>
 									      </tr>
 									      <tr>          
 									       	<th class="vheader-label">Anticipated Disbursements (Schedule 3)</th>
-				              		<td data-column="rcf-totals">(960,234.00)</td>
+				              		<td data-column="rcf-totals">({{ decimy($paymentRequestAmt) }})</td>
 									      </tr>
 									      <tr>          
 									       	<th class="vheader-label">Budget Allocations (Schedule 4)</th>
-				              		<td data-column="rcf-totals">(1,070,455.03)</td>
+				              		<td data-column="rcf-totals">({{ decimy($budgetAllocationAmt) }})</td>
 									      </tr>
 									    </tbody>
 
 									    <tbody class="summary">
 									      <tr>        
 									        <th id="rolling-cash fw-bold" class="vheader-label fw-bold pe-4">Rolling Cash Flow Forecast <span class="text-green fw-bold">Surplus </span>/<span class="text-pink fw-bold"> (Deficit)</span></th>
-									        <td data-column="rcf-totals"><span class="text-pink fw-bold">(11,562.48)</span></td>
+									        <td data-column="rcf-totals"><span class="text-{{ $forecastAmt > 0? 'green':'pink' }} fw-bold">{{ $forecastAmt > 0? decimy($forecastAmt): accting_format($forecastAmt) }}</span></td>
 									      </tr>
 									    </tbody>
 									  </table>

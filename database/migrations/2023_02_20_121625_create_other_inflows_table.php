@@ -19,8 +19,8 @@ return new class extends Migration
             $table->string('code')->unique();
             $table->string('description');
             $table->date('expected_date');
-            $table->double('expected_amt');
-            $table->double('actual_amt')->nullable();
+            $table->decimal('expected_amt', 10, 2)->default(0);
+            $table->decimal('actual_amt', 10, 2)->nullable()
             $table->string('frequency');
             
             $table->enum('status', [
