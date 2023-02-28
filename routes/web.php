@@ -42,6 +42,8 @@ Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 've
     Route::get('devices/logout/{device_id}', [DeviceController::class, 'logoutDevice'])
         ->name('devices.logoutSpecific');
 
+    Route::view('security-setting', 'account.core.security-setting')->name('security-setting');
+
     //Profile Pic
     Route::get('/user/{uuid}/avatar', [UserController::class, 'retrieve'])->name('users.retrieve');
 

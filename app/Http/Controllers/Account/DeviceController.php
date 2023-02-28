@@ -25,7 +25,8 @@ class DeviceController extends Controller
             'clientend' => 'account.devices.clientend',
         ];
 
-        return view($destinations[auser()->type])
+        //return view($destinations[auser()->type])
+        return view('account.core.security-setting')
             ->with('devices', $devices)
             ->with('current_session_id', Session::getId());
     }
@@ -45,7 +46,8 @@ class DeviceController extends Controller
             'clientend' => 'portal.account.devices',
         ];
 
-        redirect()->route($routes[auser()->type])
+        //redirect()->route($routes[auser()->type])
+        return redirect()->route('account.devices.index')
             ->with('Device session removed successfully!');
     }
 
@@ -65,7 +67,8 @@ class DeviceController extends Controller
             'clientend' => 'portal.account.devices',
         ];
 
-        redirect()->route($routes[auser()->type])
+        //redirect()->route($routes[auser()->type])
+        return redirect()->route('account.devices.index')
             ->with('All other device sessions removed successfully!');
     }
 }

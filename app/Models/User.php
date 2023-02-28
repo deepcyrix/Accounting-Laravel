@@ -195,6 +195,13 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasRole('Owner') ? true : false;
     }
 
+    public function initialName()
+    {
+        $first = substr($this->first_name, 0, 1);
+        $last = substr($this->last_name, 0, 1);
+        return $first.''.$last;
+    }
+
     public function userOnlineStatus()
     {
         $users = self::all();
