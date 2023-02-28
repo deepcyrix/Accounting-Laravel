@@ -19,14 +19,14 @@ return new class extends Migration {
             $table->string('code')->unique()->nullable();
             $table->string('supplier')->nullable();
             $table->date('date')->nullable();
-            $table->double('budget_amt');
-            $table->double('actual_amt')->nullable();
+            $table->decimal('budget_amt', 10, 2)->default(0);
+            $table->decimal('actual_amt', 10, 2)->nullable();
             $table->uuid('uuid')->nullable();
             $table->string('attachment')->nullable();
             $table->string('ref_no')->nullable();
             $table->string('budget_item');
             $table->enum('variance', ['over', 'under'])->nullable();
-            $table->double('variance_value')->nullable();
+            $table->decimal('variance_value', 10, 2)->nullable();
             $table->string('purpose')->nullable();
 
             $table

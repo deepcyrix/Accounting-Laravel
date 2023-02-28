@@ -16,11 +16,11 @@ return new class extends Migration {
             $table->id();
             $table->string('code')->unique();
             $table->unsignedBigInteger('project_cash_advance_id');
-            $table->double('cash_reimbursed');
+            $table->decimal('cash_reimbursed', 10, 2)->default(0);
             $table->string('reimbursed_by');
             $table->dateTime('reimbursed_date');
             $table->enum('variance', ['over', 'under'])->nullable();
-            $table->double('variance_value')->nullable();
+            $table->decimal('variance_value', 10, 2)->nullable();
             $table->index('code');
 
             $table

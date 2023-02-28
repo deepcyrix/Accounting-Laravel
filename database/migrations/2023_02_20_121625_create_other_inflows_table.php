@@ -16,7 +16,7 @@ return new class extends Migration
         Schema::create('other_inflows', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('organization_id');
-            $table->string('code')->unique();
+            $table->string('code')->unique()->index();
             $table->string('description');
             $table->date('expected_date');
             $table->decimal('expected_amt', 10, 2)->default(0);

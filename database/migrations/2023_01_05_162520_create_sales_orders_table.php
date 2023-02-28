@@ -17,7 +17,7 @@ return new class extends Migration {
             $table->unsignedBigInteger('organization_id');
             $table->string('code')->unique();
             $table->date('date');
-            $table->double('amount');
+            $table->decimal('amount', 10, 2)->default(0);
             $table->unsignedBigInteger('inflow_status_id');
             $table->unsignedBigInteger('customer_id');
             $table->dateTime('uploaded_date')->nullable();

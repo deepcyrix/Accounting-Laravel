@@ -15,7 +15,7 @@ return new class extends Migration {
         Schema::create('budget_allocations', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('organization_id');
-            $table->string('code', 15)->unique();
+            $table->string('code')->unique()->index();
             $table->string('requestor')->nullable();
             $table->string('purpose', 80)->nullable();
             $table->date('request_date');
