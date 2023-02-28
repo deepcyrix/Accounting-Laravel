@@ -30,7 +30,7 @@ $(function() {
   var end = moment();
 
   function cb(start, end) {
-      $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+      $('#reportrange span').html(start.format('MMM D, YYYY') + ' - ' + end.format('MMM D, YYYY'));
   }
 
   $('#reportrange').daterangepicker({

@@ -766,7 +766,7 @@ function load_table(xbank_account_id, xyear) {
       },
       dataType: "json",
       },
-      order: [[2, 'asc']],
+      order: [[2, 'asc'], [12, 'desc']],
       columns: [
         { "data": "id" },
         { "data": "code" },
@@ -806,6 +806,18 @@ function load_table(xbank_account_id, xyear) {
             }
             return true;
           });
+
+          var beforeConfirm = '<div class="mx-3">' +
+                          '<a data-beb_date="' + group + '" id="confirm-beb" class="text-yellow" data-bs-toggle="modal" data-bs-target="#modal-confirm-beb">' +
+                            '<i class="ti ti-circle-dashed"></i>  Confirm BEB' +
+                          '</a>' +
+                        '</div>';
+
+          var afterConfirm = '<div class="mx-3">' +
+                        '<a href="" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
+                          '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
+                        '</a>' +
+                      '</div>';
           
           var html = '<tr><td colspan="14" style="background-color:#d9e7f3">' +
                       '<div class="d-flex">' +
@@ -819,17 +831,9 @@ function load_table(xbank_account_id, xyear) {
                 '</div>';
                     
             if (confirmedBEB) {
-              html += '<div class="mx-3">' +
-                        '<a href="" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
-                          '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
-                        '</a>' +
-                      '</div>';
+              html += afterConfirm;
             } else {
-              html += '<div class="mx-3">' +
-                        '<a data-beb_date="' + group + '" id="confirm-beb" class="text-yellow" data-bs-toggle="modal" data-bs-target="#modal-confirm-beb">' +
-                          '<i class="ti ti-circle-dashed"></i>  Confirmed BEB' +
-                        '</a>' +
-                      '</div>';
+              html += beforeConfirm;
             }
           } else {
             html += '<label id="upload-bs" class="ms-auto">' +
@@ -838,24 +842,18 @@ function load_table(xbank_account_id, xyear) {
                         '<i class="ti ti-upload"></i>  Upload Bank Statement' +
                       '</a></label>';
               if (confirmedBEB) {
-                html += '<div class="mx-3">' +
-                          '<a href="" id="confirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
-                            '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
-                          '</a>' +
-                        '</div>';
+                html += afterConfirm;
               } else {
-                html += '<div class="mx-3">' +
-                          '<a data-beb_date="' + group + '" id="confirm-beb" class="text-yellow" data-bs-toggle="modal" data-bs-target="#modal-confirm-beb">' +
-                            '<i class="ti ti-circle-dashed"></i>  Confirm BEB' +
-                          '</a>' +
-                        '</div>';
+                html += beforeConfirm;
               }
           }
           html += '</div>';
           html += '</td></tr>';
           return $(html).get(0);
         },
-        dataSrc: 'date'
+        dataSrc: 'date',
+        sort: true, // enable sorting
+        endRender: null
       },
       dom: '<"row"<"col-12 col-md-4 d-flex justify-content-start"l<"ms-1 filtre">><"col-12 col-md-2"><"col-12 col-md-6 d-flex justify-content-end"<"me-1"f><"toolbar">>>t<"row"<"col-12 col-md-6"i><"col-12 col-md-6"p>>',
       pageLength: 50,
