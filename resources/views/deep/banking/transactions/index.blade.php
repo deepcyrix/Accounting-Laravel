@@ -959,7 +959,7 @@ function load_table(xbank_account_id, xyear) {
           </button>
       </li>
       <li class="list-inline-item mx-0">
-        <a class="btn btn-outline-primary" href="{{-- route('portal.reports.calf-xlsx') --}}">
+        <a class="btn btn-outline-primary" href="`+ route('deep.reports.transactions-xlsx') +`">
           <i class="ti ti-database-export me-1"></i> Export
         </a>
       </li>

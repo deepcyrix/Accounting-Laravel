@@ -209,8 +209,11 @@ class BankTransactionController extends Controller
         }
         if ($xyear) {
             $bankTrans->whereYear('date', $xyear);
+            $request->session()->put('xyear', $xyear);
         }
         $bankTrans = $bankTrans->get();
+
+        $request->session()->put('bankTrans', $bankTrans);
 
         $data = [];
         if (!empty($bankTrans)) {

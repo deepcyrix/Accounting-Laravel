@@ -63,6 +63,8 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::get('/reports/invoices-xlsx', [ExcelController::class, 'generateInvoices'])->name('reports.invoices-xlsx');
     Route::get('/reports/receipts-xlsx', [ExcelController::class, 'generateReceipts'])->name('reports.receipts-xlsx');
 
+    Route::get('/reports/bank-trans-xlsx', [ExcelController::class, 'generateBankTrans'])->name('reports.transactions-xlsx');
+
     Route::group(['prefix'=>'settings', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'settings.'], function () {
         Route::resource('perspectives', PerspectiveController::class);
     });
