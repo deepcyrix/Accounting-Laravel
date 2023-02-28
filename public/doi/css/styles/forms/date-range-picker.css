@@ -1,0 +1,42 @@
+.daterangepicker td.off, 
+.daterangepicker td.off.in-range
+{
+  background-color: inherit;
+}
+.theme-dark .daterangepicker{
+  background-color: inherit;
+  border-color: #2c3c56; 
+}
+
+.theme-dark .daterangepicker .calendar-table{
+  background-color: inherit;
+  border: none; 
+}
+
+.daterangepicker td.available:hover, .daterangepicker th.available:hover{
+  background-color: #1ea1f180;
+}
+
+.daterangepicker td.active, 
+.daterangepicker td.active:hover,
+.daterangepicker td.off.start-date, 
+.daterangepicker td.off.end-date{
+  background-color: var(--tblr-primary) !important;
+  color: inherit !important;
+}
+.daterangepicker td.in-range, .theme-dark .daterangepicker .ranges li:hover{
+  background-color: #1ea1f10A;
+  color: inherit;
+}
+
+.daterangepicker .calendar-table .next span, .daterangepicker .calendar-table .prev span {
+  border-color: var(--tblr-primary);
+}
+
+.theme-dark .daterangepicker:before{
+  border-bottom: 6px solid #2c3c56;
+  
+}
+.theme-dark .daterangepicker:after{
+  border-bottom: 6px solid #1e293b;
+}
