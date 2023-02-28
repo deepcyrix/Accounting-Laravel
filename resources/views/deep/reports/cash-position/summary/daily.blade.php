@@ -1,0 +1,53 @@
+<table id="main-table-day" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+  <thead>
+    <tr>
+      <th class="vheader-label">*Amounts in PHP</th>
+      @foreach($balancesPerDay->pluck('date')->unique() as $date)
+      @if(!$loop->last)
+      <th data-column="bank-date">
+        {{ date("M d", strtotime($date)) }}
+      </th>
+      @else
+      <th class="latest" data-column="bank-date">{{ date("M d", strtotime($date)) }}
+      </th>
+      @endif
+      @endforeach
+    </tr>
+  </thead>
+  <tbody>
+    @foreach($balancesPerDay->groupBy('bank_account_id') as $bankAccountId => $balances)
+    @php
+    $ba = App\Models\Banking\BankAccount::find($bankAccountId);
+    @endphp
+    <tr>
+      <th data-column="bank-account">
+        <a href="{{-- {{ route('bank-tranx-link') }} --}}" target="_blank">{{ $ba->bank_filter }}</a>
+        <span class="text-yellow">*</span>
+      </th>
+      @foreach($balancesPerDay->pluck('date')->unique() as $date)
+        <td data-column="bank-ending">
+        @if($balances->where('date', $date)->count() > 0)
+          @if($balances->where('date', $date)->first()->status != 'confirmed')
+            <span class="text-yellow">
+              {{ decimy($balances->where('date', $date)->first()->balance) }}
+            </span>
+          @else
+            {{ decimy($balances->where('date', $date)->first()->balance) }}
+          @endif
+        @endif
+      </td>
+      @endforeach
+    </tr>
+    @endforeach
+  </tbody>
+  <tfoot>
+    <tr class="fw-bold">
+      <th class="vheader-label">Total</th>
+      @foreach($balancesPerDay->pluck('date')->unique() as $date)
+      <td data-column="bank-ending">
+        {{ decimy($balancesPerDay->where('date', $date)->sum('balance')) }}
+      </td>
+      @endforeach
+    </tr>
+  </tfoot>
+</table>

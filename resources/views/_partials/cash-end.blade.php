@@ -5,7 +5,7 @@
         @if($ca->variance_value < 0)
           <!-- reimbursement form here -->
           <!-- code, caid, type, cash reimbursed, reimbursed by, reimbursed date, variance, variance value -->
-          <form class="mt-1" action="{{ route('portal.reimbursements.store') }}" method="POST">
+          <form class="mt-1" action="{{ route($side .'.reimbursements.store') }}" method="POST">
             @csrf
             <input type="hidden" name="caid" value="{{ $ca->code }}">
             <input type="hidden" name="type" value="ca" readonly>
@@ -43,7 +43,7 @@
             </div>
           </form>
         @elseif($ca->variance_value > 0)
-          <form class="mt-1" action="{{ route('portal.cash-returns.store') }}" method="POST">
+          <form class="mt-1" action="{{ route($side .'.cash-returns.store') }}" method="POST">
             @csrf
             <input type="hidden" name="caid" value="{{ $ca->code }}">
             <input type="hidden" name="type" value="ca" readonly>

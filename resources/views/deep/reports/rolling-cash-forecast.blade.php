@@ -99,7 +99,7 @@
 					    	<span class="text-muted fs-4 mb-3">As of February 15, 2023</span>
 					    </div>
 				    	<div class="ms-auto">
-				    		<img src="{{ asset('doi/assets/branding/solarnrg-logo.jpg') }}" height="60px"/>
+				    		<img src="{{ getPrimeFile($org->logo) }}" height="60px"/>
 				    	</div>
 				    </div>
 

@@ -173,17 +173,17 @@
     <div class="cash-pos-tabs">
       <ul class="nav nav-tabs-primary tabs-line" data-bs-toggle="tabs">
         <li class="nav-item ">
-          <a href="#tab-summary" class="nav-link nav-link-title active" data-bs-toggle="tab">
+          <a href="#tab-summary" onclick="loadTable()" class="nav-link nav-link-title active" data-bs-toggle="tab">
             Cash Position Summary
           </a>
         </li>
         <li class="nav-item">
-          <a href="#tab-per-bank" class="nav-link nav-link-title" data-bs-toggle="tab">
+          <a href="#tab-per-bank" onclick="SwitchPerBank()" class="nav-link nav-link-title" data-bs-toggle="tab">
             Cash Position (Per Bank)
           </a>
         </li>
         <li class="nav-item">
-          <a href="#tab-conso" class="nav-link nav-link-title" data-bs-toggle="tab">
+          <a href="#tab-conso" onclick="Consolidate()" class="nav-link nav-link-title" data-bs-toggle="tab">
             Cash Position (Consolidated)
           </a>
         </li>
@@ -203,6 +203,7 @@
     </div>
   </div>
 </div>
+<input type="hidden" id="activeReportType">
 @endsection
 
 @section('vendor-scripts')
@@ -221,11 +222,125 @@
     $("#filter-zone").toggle();
   });
 </script>
-<script type="text/javascript">
+{{-- <script type="text/javascript">
   $(document).ready(function() {
     var table = $('#main-table-day');
     var scrollWidth = table.get(0).scrollWidth;
     table.scrollLeft(scrollWidth);
   });
+</script> --}}
+
+<script type="text/javascript">
+  loadTable(null);
+
+  function tablerswitch(viewType){
+    switchActiveBtn();
+    $('#activeReportType').val(viewType);
+    loadTable(viewType);
+  }
+
+  function switchActiveBtn(){
+    var badgeBtns = $('.badge-btn');
+    badgeBtns.click(function() {
+      badgeBtns.removeClass('bg-blue');
+      badgeBtns.addClass('bg-blue-lt');
+      $(this).addClass('bg-blue-lt');
+      $(this).addClass('bg-blue');
+    });
+  }
+
+  function loadTable(viewType) {
+    if (viewType === undefined || viewType === null) {
+      viewType = 'daily';
+    }
+    $('#loader').show();
+    $.ajax({
+      url: '/deep/reports/cash-positions-' + viewType,
+      type: 'GET',
+      success: function(response) {
+        $('#loader').hide();
+        $('#main-table-report').empty();
+        $('#main-table-report').html(response.html);
+      },
+      error: function(xhr, status, error) {
+        $('#loader').hide();
+        console.log(xhr.responseText);
+      }
+    });
+  }
+
+  function SwitchPerBank()
+  {
+    $.ajax({
+      url: '/deep/reports/cash-positions-perbank',
+      type: 'GET',
+      success: function(response) {
+        $('#loader').hide();
+        $('#main-table-perbank-report').empty();
+        $('#main-table-perbank-report').html(response.html);
+      },
+      error: function(xhr, status, error) {
+        $('#loader').hide();
+        console.log(xhr.responseText);
+      }
+    });
+  }
+
+  function Consolidate()
+  {
+    SwitchAllBank();
+    SwitchPhpBank();
+    SwitchUsdBank();
+  }
+
+  function SwitchAllBank()
+  {
+    $.ajax({
+      url: '/deep/reports/cash-positions-allbank',
+      type: 'GET',
+      success: function(response) {
+        $('#loader').hide();
+        $('#main-table-allbank-report').empty();
+        $('#main-table-allbank-report').html(response.html);
+      },
+      error: function(xhr, status, error) {
+        $('#loader').hide();
+        console.log(xhr.responseText);
+      }
+    });
+  }
+  function SwitchPhpBank()
+  {
+    $.ajax({
+      url: '/deep/reports/cash-positions-phpbank',
+      type: 'GET',
+      success: function(response) {
+        $('#loader').hide();
+        $('#main-table-phpbank-report').empty();
+        $('#main-table-phpbank-report').html(response.html);
+      },
+      error: function(xhr, status, error) {
+        $('#loader').hide();
+        console.log(xhr.responseText);
+      }
+    });
+  }
+
+  function SwitchUsdBank()
+  {
+    $.ajax({
+      url: '/deep/reports/cash-positions-usdbank',
+      type: 'GET',
+      success: function(response) {
+        $('#loader').hide();
+        $('#main-table-usdbank-report').empty();
+        $('#main-table-usdbank-report').html(response.html);
+      },
+      error: function(xhr, status, error) {
+        $('#loader').hide();
+        console.log(xhr.responseText);
+      }
+    });
+  }
 </script>
 @endsection

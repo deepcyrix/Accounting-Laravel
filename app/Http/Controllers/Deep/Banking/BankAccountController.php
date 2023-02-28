@@ -8,6 +8,7 @@ use App\Models\Banking\AccountType;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankStatement;
+use App\Models\Banking\BankTransaction;
 use App\Models\Currency;
 use App\Http\Requests\Deep\BankAccountStoreRequest;
 use App\Http\Requests\Deep\BankAccountUpdateRequest;
@@ -107,6 +108,54 @@ class BankAccountController extends Controller
         $ba = BankAccount::find($id);
         $account_number = vaultout($ba->account_number);
         return response()->json([$ba, $account_number]);
+    }
+
+    public function confirm(Request $request)
+    {
+        $request->validate([
+            'beb_date' => 'required|date:Y-m-d',
+            'bank_account_id' => 'required|numeric|exists:bank_accounts,id'
+        ]);
+
+        $date = Carbon::parse($request->beb_date)->format('Y-m-d');
+        $datex = Carbon::parse($request->beb_date)->format('M d, Y');
+        $bankAccountId = $request->bank_account_id;
+        $bankAcct = BankAccount::find($bankAccountId);
+        $latestTransaction = BankTransaction::bank($bankAccountId)->todate($date)->latest()->first();
+        $balanceEntry = BankBalance::accountWide($bankAccountId)->dateWide($date)->first();
+
+        if($balanceEntry->status != 'confirmed'){
+            $balanceEntry = BankBalance::create([
+                'balance' => $latestTransaction->balance,
+                'date' => $date,
+                'bank_account_id' => $bankAccountId,
+                'status' => 'confirmed'
+            ]);
+        }
+
+        return response()->json(['msg' => 'Bank Ending Balance for ' . $datex . ' has been confirmed with amount, '. $bankAcct->currency->symbol .$balanceEntry->balance]);
+    }
+
+    public function unconfirm(Request $request)
+    {
+        dd($request);
+        $request->validate([
+            'beb_date' => 'required|date:Y-m-d',
+            'bank_account_id' => 'required|numeric|exists:bank_accounts,id'
+        ]);
+
+        $date = Carbon::parse($request->beb_date)->format('Y-m-d');
+        $datex = Carbon::parse($request->beb_date)->format('M d, Y');
+        $bankAccountId = $request->bank_account_id;
+        $bankAcct = BankAccount::find($bankAccountId);
+        $latestTransaction = BankTransaction::bank($bankAccountId)->todate($date)->latest()->first();
+        $balanceEntry = BankBalance::accountWide($bankAccountId)->dateWide($date)->first();
+
+        if($balanceEntry->status == 'confirmed'){
+            $balanceEntry->delete();
+        }
+
+        return response()->json(['msg' => 'Bank Ending Balance for ' . $datex . ' has been unconfirmed..']);
     }
 
     public function fetchBalance($id)

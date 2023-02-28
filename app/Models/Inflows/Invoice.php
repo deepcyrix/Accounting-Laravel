@@ -22,6 +22,7 @@ class Invoice extends Model
     protected $fillable = [
         'organization_id',
         'customer_id',
+        'sales_order_id',
         'code',
         'inv_date',
         'due_date',
@@ -53,6 +54,7 @@ class Invoice extends Model
     protected $sortable = [
         'organization_id',
         'customer_id',
+        'sales_order_id',
         'code',
         'inv_date',
         'due_date',

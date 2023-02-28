@@ -57,16 +57,16 @@ class BankTransactionController extends Controller
         $bankAcctId = $request->bank_account_id;
 
         $reqDate = Carbon::parse($request->date);
-        if($reqDate->isPast()){
-            return redirect()->back()
-            ->withDanger('Cannot create entry when request date is in the past.');
-        }
+        // if($reqDate->isPast()){
+        //     return redirect()->back()
+        //     ->withDanger('Cannot create entry when request date is in the past.');
+        // }
 
-        $bx = BankBalance::accountWide($bankAcctId)->where('date', $request->date)->whereStatus('confirmed')->whereNull('remarks')->count();
-        if($bx > 0){
-            return redirect()->back()
-            ->withDanger('Cannot create entry when ending balance has been confirmed.');
-        }
+        // $bx = BankBalance::accountWide($bankAcctId)->where('date', $request->date)->whereStatus('confirmed')->whereNull('remarks')->count();
+        // if($bx > 0){
+        //     return redirect()->back()
+        //     ->withDanger('Cannot create entry when ending balance has been confirmed.');
+        // }
 
         $latest_bb = BankBalance::accountWide($bankAcctId)
             ->where('remarks', 'beginning balance')->first();
@@ -184,50 +184,6 @@ class BankTransactionController extends Controller
             ->with('success', 'Selected entries have been deleted!');
     }
 
-    public function addBeginningBalance(Request $request)
-    {
-
-    }
-
-    public function confirm(Request $request)
-    {
-        $request->validate([
-            'beb_date' => 'required|date:Y-m-d',
-            'bank_account_id' => 'required|numeric'
-        ]);
-
-        $date = Carbon::parse($request->beb_date)->format('Y-m-d');
-        $bankAccountId = $request->bank_account_id;
-        $bankAcct = BankAccount::find($bankAccountId);
-        $balanceEntry = $bankAcct->beginning_entry;
-        dd($balanceEntry);
-
-        if($balanceEntry){
-            // $balanceEntry->balance = 
-        } else {
-            $balance = BankBalance::create([
-                'balance' => $endingBalance,
-                'date' => $date,
-                'bank_account_id' => $bankAccountId,
-                'status' => 'confirmed'
-            ]);
-        }
-
-        $endingBalance = DB::table('bank_transactions')
-                        ->selectRaw('IFNULL(SUM(deposit), 0) - IFNULL(SUM(withdrawal), 0) AS ending_balance')
-                        ->where('bank_account_id', $bankAccountId)
-                        ->where('date', '<', $date)
-                        ->value('ending_balance');
-
-        $balance = BankBalance::create([
-            'balance' => $endingBalance,
-            'date' => $date,
-            'bank_account_id' => $bankAccountId,
-        ]);
-
-        return redirect()->back()->with('success', 'Bank Ending Balance for ' . $date . ' has been confirmed with ending balance, '. $bankAcct->currency->symbol .$endingBalance);
-    }
-
     public function fetch(Request $request)
     {
         $limit = $request->input('length');
@@ -235,7 +191,7 @@ class BankTransactionController extends Controller
         $search = $request->input('search.value');
         $recordTotal = BankTransaction::all()->count();
         $totalFiltered = $recordTotal;
-        $bank_account_id = $request->input('bank_account_id');
+        $bank_account_id = $request->input('xbank_account_id');
         $xyear = $request->input('xyear');
 
         $bankTrans = BankTransaction::query();
@@ -247,6 +203,7 @@ class BankTransactionController extends Controller
                       ->limit($limit);
         }
 
+        $bankAccount = BankAccount::find($bank_account_id);
         if ($bank_account_id) {
             $bankTrans->where('bank_account_id', $bank_account_id);
         }
@@ -271,6 +228,7 @@ class BankTransactionController extends Controller
                 $dataItem['vat_input'] = format2Dec($bankTran->vat_input);
                 $dataItem['vat_output'] = format2Dec($bankTran->vat_output);
                 $dataItem['confirmed_beb'] = $bankTran->confirmedBeb();
+                $dataItem['with_bank_statement'] = $bankTran->hasBankStatement();
                 $dataItem['created_at'] = $bankTran->created_at->diffForHumans();
                 $data[] = $dataItem;
             }
@@ -336,6 +294,66 @@ class BankTransactionController extends Controller
                 
                 return response()->json(['status'=>'success']);
             }
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return response()->json($e);
+        }
+    }
+
+    public function multipleUpload(Request $request,$id)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file',
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            $ranges = explode(' - ', $request->group_date);
+            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+            
+            $bts = BankTransaction::where('bank_account_id',1)
+                ->whereBetween('date',[$startdate->startOfDay(), $enddate->endOfDay()])
+                ->get()
+                ->groupBy(function($statement) {
+                    return Carbon::parse($statement->date)->format('Y-m-d');
+                });
+            
+            foreach($bts as $key => $rows){
+                foreach($rows as $bt){
+                }
+                $uuid = Str::uuid();
+                $bs = new BankStatement();
+                $bs->date = $key;
+                $bs->ref = $request->ref;
+                $bs->description = $request->description;
+                $bs->remarks = $request->remarks;
+                $bs->bank_account_id = $id;
+                $bs->save();
+                if (request()->hasFile('entity_upload_file')) {
+
+                    $file = request()->file('entity_upload_file');
+                    $filename = $bt->organization->code . '/bank-statement/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $path = $filename;
+                    $path = $file->storeAs('attachments', $path);
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'sf',
+                    ]);
+                    $bs->attachments()->save($media);
+                }
+                
+                
+            }
+            DB::commit();
+                
+            return response()->json(['status'=>'success']);
+            
+            
         } catch (\Exception $e) {
             DB::rollback();
 

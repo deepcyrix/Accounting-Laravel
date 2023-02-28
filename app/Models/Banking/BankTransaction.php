@@ -59,6 +59,12 @@ class BankTransaction extends Model
         return date('Y-m-d', strtotime($this->date));
     }
 
+    public function hasBankStatement()
+    {
+        $bx = BankStatement::accountWide($this->bank_account_id)->dateWide($this->date)->count();
+        return $bx > 0? true:false;
+    }
+
     public function confirmedBeb()
     {
         $bx = BankBalance::accountWide($this->bank_account_id)->where('date', $this->date)->whereStatus('confirmed')->count();
@@ -93,6 +99,16 @@ class BankTransaction extends Model
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function scopeTodate($query, $date)
+    {
+        return $query->where('date', $date);
+    }
+
+    public function scopeBank($query, $accountId)
+    {
+        return $query->where('bank_account_id', $accountId);
     }
 
     public function scopeOrganizationWide($query)
