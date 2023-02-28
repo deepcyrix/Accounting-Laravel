@@ -52,13 +52,17 @@
               </div>
               <div class="card-body px-0">
                 <div class="divide-y">
+                  @foreach($devices as $device)
                   <div>
                     <div class="row px-3">
                       <span class="icon me-3"><i class="ti ti-device-desktop"></i></span>
                       <div class="col">
-                        <a href="#" class="text-body d-block">Mac - Makati, Philippines</a>
+                        <a href="#" class="text-body d-block">{{$device->user_agent}}</a>
                         <div class="d-block text-muted mt-n1">
-                          Chrome &#183; <span class="badge bg-green-lt text-capitalize fw-normal fs-6 my-auto">Active Now</span>
+                          {{ $device->ip_address }} &#183; 
+                          <span class="badge bg-green-lt text-capitalize fw-normal fs-6 my-auto">
+                            {{ Carbon\Carbon::parse($device->last_activity)->diffForHumans() }}
+                          </span>
                         </div>
                       </div>
                       <div class="card-actions col-auto d-flex">
@@ -68,13 +72,18 @@
                           </a>
                           <div class="dropdown-menu dropdown-menu-end">
                             <a class="dropdown-item" href="#">Not you?</a>
-                            <a class="dropdown-item" href="#">Log out</a>
+                            @if ($current_session_id == $device->id)
+                              <td><button type="button" :disabled="true" class="btn btn-primary">This Device</button></td>
+                            @else
+                              <a class="dropdown-item" href="{{ route('account.devices.logoutSpecific',$device->id)}}">Log out</a>
+                            @endif
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
-                  <div>
+                  @endforeach
+                  {{-- <div>
                     <div class="row px-3">
                       <span class="icon me-3"><i class="ti ti-device-mobile"></i></span>
                       <div class="col text-truncate">
@@ -139,12 +148,15 @@
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </div> --}}
                 </div>
               </div>
               <div class="card-footer">
                 <div class="d-flex justify-content-end">
-                  <a href="#">Log out of all sessions</a>
+                  <a href="{{ count($devices) > 1 ? route('account.devices.logoutAll') : '#' }}" 
+                    class="{{ count($devices) == 1 ? 'disabled' : '' }}">
+                    Log out of all sessions
+                  </a>
                 </div>
               </div>
             </div>

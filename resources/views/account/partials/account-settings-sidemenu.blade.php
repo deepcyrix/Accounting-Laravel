@@ -18,7 +18,7 @@
         </div>
       </div>
     </a>
-    <a href="{{ route('account.security-setting') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.user-settings.security-setting')}}">
+    <a href="{{ route('account.devices.index') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.user-settings.security-setting')}}">
       <div class="row">
         <div class="col-auto">
             <div class="sw-9 sh-10 d-inline-block d-flex justify-content-center align-items-center">
