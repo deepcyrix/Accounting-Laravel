@@ -96,7 +96,7 @@
 			    		<div>
 					    	<h2 class="mb-0">SolarNRG Philippines</h2>
 					    	<h3 class="mt-1 mb-0">Rolling Cash Flow Forecast Daily Report</h3>
-					    	<span class="text-muted fs-4 mb-3">As of February 15, 2023</span>
+					    	<span class="text-muted fs-4 mb-3">As of {{ date('F d, Y') }}</span>
 					    </div>
 				    	<div class="ms-auto">
 				    		<img src="{{ getPrimeFile($org->logo) }}" height="60px"/>
