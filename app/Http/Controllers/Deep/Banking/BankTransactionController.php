@@ -310,7 +310,7 @@ class BankTransactionController extends Controller
         DB::beginTransaction();
 
         try {
-            $ranges = explode(' - ', $request->group_date);
+            $ranges = explode(' - ', $request->group_date2);
             $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
             $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
             
@@ -323,13 +323,16 @@ class BankTransactionController extends Controller
             
             foreach($bts as $key => $rows){
                 foreach($rows as $bt){
+                    if($bt->hasBankStatement){
+                        continue;
+                    }
                 }
                 $uuid = Str::uuid();
                 $bs = new BankStatement();
                 $bs->date = $key;
-                $bs->ref = $request->ref;
-                $bs->description = $request->description;
-                $bs->remarks = $request->remarks;
+                $bs->ref = $request->ref2;
+                $bs->description = $request->description2;
+                $bs->remarks = $request->remarks2;
                 $bs->bank_account_id = $id;
                 $bs->save();
                 if (request()->hasFile('entity_upload_file')) {
