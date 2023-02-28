@@ -1276,16 +1276,23 @@ $(document).on('change', '#sel_year', function() {
         let description2 = document.getElementById('mdescription2').value;
         let remarks2 = document.getElementById('mremarks2').value;
         let group_date2 = document.getElementById('group_date2').value;
-        formData.append('ref', ref2);
-        formData.append('description', description2);
-        formData.append('remarks', remarks2);
-        formData.append('group_date', group_date2);
+        formData.append('ref2', ref2);
+        formData.append('description2', description2);
+        formData.append('remarks2', remarks2);
+        formData.append('group_date2', group_date2);
       });
       this.on("success", function (file, response) {
         this.removeAllFiles(true);
         toastr.success('Successfully Uploaded Bank Statement', 'Success!', { "progressBar": true });
         $('#uploadFile').modal('hide');
         $(':input','#upload-bank')
+        .not(':button, :submit, :reset, :hidden')
+        .val('')
+        .prop('checked', false)
+        .prop('selected', false);
+        
+        $('#datePeriod').modal('hide');
+        $(':input','#date-period-form')
         .not(':button, :submit, :reset, :hidden')
         .val('')
         .prop('checked', false)
