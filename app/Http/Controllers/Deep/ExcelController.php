@@ -935,4 +935,41 @@ class ExcelController extends Controller
 
         return (new FastExcel($list))->download('personal-report.csv');
     }
+
+    public function generateBankTrans()
+    {
+        $org = auser()->organization;
+        $bankTrans = session('bankTrans');
+        $xyear = session('xyear');
+
+        $bankTrans = $bankTrans->groupBy(function($statement) {
+            return Carbon::parse($statement->date)->format('Y-m-d');
+        });
+
+        $list = collect([]);
+        foreach ($bankTrans as $key => $records) {
+            // $recordy = ['Group Date'=> $key ];
+            // $list->push($recordy);
+            foreach ($records as $record) {
+                $recordx = [
+                    'Bank Account' => $record->bankAccount->bank_filter,
+                    'Bank Code' => $record->code,
+                    'Trans Date' => date('Y-m-d', strtotime($record->date)),
+                    'Description' => $record->desc,
+                    'Withdrawal' => $record->withdrawal,
+                    'Deposit' => $record->deposit,
+                    'VAT Input' => $record->vat_input,
+                    'VAT Output' => $record->vat_output,
+                    'Reference' => $record->reference,
+                    'Remarks' => $record->remarks,
+                    'Balance' => $record->balance
+                ];
+                $list->push($recordx);
+            }
+        }
+        $year = ['Period Year:', $xyear];
+        $list->push($year);
+
+        return (new FastExcel($list))->download('bank-transactions-report.xlsx');
+    }
 }
