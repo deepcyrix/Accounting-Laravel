@@ -26,6 +26,8 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::get('/reports/invoices-xlsx', [ExcelController::class, 'generateInvoices'])->name('reports.invoices-xlsx');
     Route::get('/reports/receipts-xlsx', [ExcelController::class, 'generateReceipts'])->name('reports.receipts-xlsx');
 
+    Route::get('/reports/bank-trans-xlsx', [ExcelController::class, 'generateBankTrans'])->name('reports.transactions-xlsx');
+
     Route::prefix('organization-settings')->group(function () {
         Route::view('activity-log', 'portal.settings.org-settings.activity-log')->name('org-settings.activity-log');
         Route::view('billing-setting', 'portal.settings.org-settings.billing-setting')->name('org-settings.billing-setting');
