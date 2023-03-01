@@ -15,7 +15,7 @@ use App\Http\Controllers\Portal\Inflows\SalesOrderController;
 use App\Http\Controllers\Portal\Inflows\JobOrderController;
 use Illuminate\Support\Facades\Route;
 
-Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:portalend',
+Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
 
     Route::controller(SalesOrderController::class)->prefix('sales-orders')
