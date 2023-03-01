@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Job Order Details')
+@section('title', 'Sales Order Details')
 
 @section('vendor-styles')
 @endsection
@@ -121,7 +121,7 @@
                   <p class="mb-1">{{ $so->customer->name }}</p>
                 </div>
                 <div class="invoice-info px-4" style="float:right">
-                  <span class="fw-bold" style="font-size: 2rem">JOB ORDER FORM</span>
+                  <span class="fw-bold" style="font-size: 2rem">SALES ORDER FORM</span>
                   
                   <div class="mb-2">
                     <span class="me-1">Date:</span>
@@ -174,7 +174,7 @@
                 <div class="col-3">
                 </div>
                 <div class="col-6 text-center">
-                  <h2 style="fw-bold">JOB ORDER ITEMS</h2>
+                  <h2 style="fw-bold">SALES ORDER ITEMS</h2>
                 </div>
                 <div class="col-3">
                 </div>

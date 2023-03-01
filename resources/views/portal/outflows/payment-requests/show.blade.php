@@ -306,13 +306,13 @@
               <div class="col-1"></div>
               <div class="col-10">
               @foreach($pr->paymentRequestItems as $pri)
-                @if(!is_null($pri->attachment))
+                {{-- @if(!is_null($pri->attachment)) --}}
                   <h3>PRF No. {{ $pr->code }}.SD{{ $pri->code }}</h3>
-                  <img src="{{ route('core.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
+                  <img src="{{ route('portal.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
                   @if(!$loop->last)
                   <hr class="mb-3 mt-1">
                   @endif
-                @endif
+                {{-- @endif --}}
               @endforeach
               </div>
               <div class="col-1"></div>

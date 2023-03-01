@@ -4,6 +4,7 @@ use App\Http\Controllers\Portal\CompanyController;
 use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\PerspectiveController;
+use App\Http\Controllers\Core\MediaController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
@@ -41,6 +42,12 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         Route::view('two-factor-auth', 'portal.settings.user-settings.two-factor-auth')->name('user-settings.two-factor-auth');
         Route::view('feedback', 'portal.settings.user-settings.feedback')->name('user-settings.feedback');
     });
+
+    //Multiple Upload
+    Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
+    Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
+    Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
+    Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
 
     Route::group(['prefix'=>'company', 'middleware'=> ['type:clientend', 'auth', 'verified', 'caffeinated'], 'as'=>'.'], function () {
     });
