@@ -31,27 +31,10 @@ class BudgetAllocationController extends Controller
         $allocations = BudgetAllocation::organizationWide()
             ->sortable()
             ->search($search)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->latest();
         
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $allocations = BudgetAllocation::organizationWide()
-                ->sortable()
-                ->search($search)
-                ->whereBetween('request_date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
-    
-
-        $request->session()->put('allocations', $allocations);
+        $allocations = setSessionDateRangePaginate($request, 'allocations', $allocations, 'request_date');
+        
         if ($request->ajax()) {
             return view('portal.outflows.budget-allocations.table', compact('allocations'));
         }

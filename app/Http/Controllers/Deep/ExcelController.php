@@ -376,7 +376,7 @@ class ExcelController extends Controller
         }
 
         $projectCashAdvances = ProjectCashAdvance::query();
-        $projectCashAdvances = dateRangeSession($cashAdvances,'request_date');
+        $projectCashAdvances = dateRangeSession($projectCashAdvances,'request_date');
 
         $list = collect([]);
         $list2 = collect([]);

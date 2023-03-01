@@ -36,25 +36,9 @@ class PaymentRequestController extends Controller
         $search = $request->get('search', '');
         $paymentRequests = PaymentRequest::organizationWide()
             ->search($search)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->latest();
 
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $paymentRequests = PaymentRequest::organizationWide()
-                ->search($search)
-                ->sortable()
-                ->whereBetween('needed_date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
-        $request->session()->put('paymentRequests', $paymentRequests);
+        $paymentRequests = setSessionDateRangePaginate($request, 'paymentRequests', $paymentRequests, 'needed_date');
 
         if ($request->ajax()) {
             return view('portal.outflows.payment-requests.table', compact('paymentRequests'));

@@ -2,6 +2,17 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Models\Banking\BankTransaction;
+use App\Models\Inflows\AcknowledgementReceipt;
+use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\Invoice;
+use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\CashAdvance;
+use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\CheckVoucher;
+use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\PettyCashVoucher;
+use App\Models\Outflows\ProjectCashAdvance;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Rap2hpoutre\FastExcel\FastExcel;
@@ -17,43 +28,51 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = Carbon::now()->startOfMonth('m-d-Y');
-            $enddate = Carbon::now()->endOfMonth('m-d-Y');
-        }
-
-        $salesOrders = session('salesOrders');
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
             $startdate = '2019-01-01';
             $enddate = '2022-12-01';
         }
-
+        
+        $salesOrders = SalesOrder::query()->with('salesOrderItems');
+        $salesOrders = dateRangeSession($salesOrders,'date');
+        $headers = [
+                'SOID',
+                'Status',
+                'Customer',
+                'Amount',
+                'Date',
+                'Item',
+                'Description',
+                'Quantity',
+                'Unit Cost',
+                'SubTotal'
+            ];
+        
         $list = collect([]);
-        foreach ($salesOrders as $so) {
+
+        $salesOrders->chunk(1000, function ($salesOrders) use (&$list) {
+        foreach($salesOrders as $so){
             foreach ($so->salesOrderItems as $item) {
-                $records = [
-                    'SOID' => $so->code,
-                    'Status' => $so->inflowStatus->name ?? '-',
-                    'Customer' => ucwords($so->customer->name) ?? '-',
-                    'Amount' => monefy($so->amount),
-                    'Date'=> date('Y-m-d', strtotime($so->date)),
-                    'Item'=> $item->item ?? '-',
-                    'Description'=> $item->description ?? '-',
-                    'Quantity'=> $item->qty ?? '-',
-                    'Unit Cost'=> $item->unit_cost ?? '-',
-                    'SubTotal'=> $item->amount,
+                $row = [
+                    $so->code,
+                    $so->inflowStatus->name ?? '-',
+                    ucwords($so->customer->name) ?? '-',
+                    monefy($so->amount),
+                    date('Y-m-d', strtotime($so->date)),
+                    $item->item ?? '-',
+                    $item->description ?? '-',
+                    $item->qty ?? '-',
+                    $item->unit_cost ?? '-',
+                    $item->amount,
                 ];
-                // dd($records);
-                $list->push($records);
+                $list->push($row);
             }
         }
+        });
         $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel($list))->download($org->code . '-sales-report.xlsx');
+        return (new FastExcel(generatorModel($salesOrders,$headers,$list)))
+        ->download($org->code . '-sales-report.xlsx');
     }
 
     //Variant 2 is exporting of invoices under one sheet
@@ -142,15 +161,7 @@ class ExcelController extends Controller
     {
         $org = auser()->organization;
 
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = Carbon::now()->startOfMonth('m-d-Y');
-            $enddate = Carbon::now()->endOfMonth('m-d-Y');
-        }
-
-        $invoices = session('invoices');
+        //$invoices = session('invoices');
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -160,67 +171,70 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $list = collect([]);
-        $list2 = collect([]);
-        $list3 = collect([]);
-        //dd($invoices);
-        foreach ($invoices as $record) {
-            foreach ($record->invoiceItems as $row) {
-                $records = [
-                    'INVID' => $record->code,
-                    'Status' => $record->status,
-                    'Customer' => ucwords($record->customer->name),
-                    'Amount' => monefy($record->total),
-                    'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)),
-                    'Due Date'=> date('Y-m-d', strtotime($record->due_date)) ?? '-',
-                    'Item' => $row->item ?? $row->serviceItem->name,
-                    'Description'=> $row->description ?? $row->serviceItem->description,
-                    'Quantity'=> $row->qty ?? '-',
-                    'Unit Cost'=> $row->unit_cost ?? $row->serviceItem->amount,
-                    'SubTotal'=> $row->subtotal,
-                    'Type' => $record->type,
-                    'Breakdown' => '',
-                    'Breakdown Quantity'=> '',
-                ];
-                $list->push($records);
-                foreach ($row->itemBreakdowns as $ib) {
-                    $record_ib = [
-                        'Breakdown' => $ib->description,
-                        'Breakdown Quantity'=> $ib->qty,
-                    ];
-                    $records = array_merge($records, $record_ib);
-                    $list2->push($records);
-                    //$list->put('Breakdown',$dw->description);
-                }
-                //$list->push($records);
-            }
-            foreach ($record->downpayments as $down) {
-                $record_dw = [
-                    'INVID' => $record->code,
-                    'Status' => $record->status,
-                    'Customer' => ucwords($record->customer->name),
-                    'Amount' => monefy($record->total),
-                    'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)),
-                    'Due Date'=> date('Y-m-d', strtotime($record->due_date)) ?? '-',
-                    'Downpayment'=> $down->description,
-                    'Percentage' => $down->amt_percentage,
-                    'Downpayment Amount' => $down->amount,
-                ];
-                // $records = array_merge($records,$record_dw);
-                $list3->push($record_dw);
-            }
-        }
-        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
-        $list->push($date);
+        $invoices = Invoice::query();
+        $invoices = dateRangeSession($invoices,'inv_date');
 
+        $list = [];
+        $list2 = [];
+        $list3 = [];
+
+        $invoices->chunk(1000, function ($invoices) use (&$list, &$list2, &$list3) {
+            foreach ($invoices as $record) {
+                foreach ($record->invoiceItems as $row) {
+                    $records = [
+                        'INVID' => $record->code,
+                        'Status' => $record->status,
+                        'Customer' => ucwords($record->customer->name),
+                        'Amount' => monefy($record->total),
+                        'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)),
+                        'Due Date'=> date('Y-m-d', strtotime($record->due_date)) ?? '-',
+                        'Item' => $row->item ?? $row->serviceItem->name,
+                        'Description'=> $row->description ?? $row->serviceItem->description,
+                        'Quantity'=> $row->qty ?? '-',
+                        'Unit Cost'=> $row->unit_cost ?? $row->serviceItem->amount,
+                        'SubTotal'=> $row->subtotal,
+                        'Type' => $record->type,
+                        'Breakdown' => '',
+                        'Breakdown Quantity'=> '',
+                    ];
+                    $list[] = $records;
+                    foreach ($row->itemBreakdowns as $ib) {
+                        $record_ib = [
+                            'Breakdown' => $ib->description,
+                            'Breakdown Quantity'=> $ib->qty,
+                        ];
+                        $records = array_merge($records, $record_ib);
+                        $list2[] = $records;
+                    }
+                }
+                foreach ($record->downpayments as $down) {
+                    $record_dw = [
+                        'INVID' => $record->code,
+                        'Status' => $record->status,
+                        'Customer' => ucwords($record->customer->name),
+                        'Amount' => monefy($record->total),
+                        'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)),
+                        'Due Date'=> date('Y-m-d', strtotime($record->due_date)) ?? '-',
+                        'Downpayment'=> $down->description,
+                        'Percentage' => $down->amt_percentage,
+                        'Downpayment Amount' => $down->amount,
+                    ];
+                    $list3[] = $record_dw;
+                }
+            }
+        });
+
+        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        array_push($list, $date);
+        
         $sheets = new SheetCollection([
-            'Invoice and Items' => $list,
-            'Breakdowns' => $list2,
-            'Downpayment'=> $list3,
+            'Invoice and Items'=> $list,
+            'Breakdowns'=> $list2,
+            'Downpayment'=> $list3
         ]);
 
-        //dd($list);
-        return (new FastExcel($sheets))->download($org->code . '-invoices-report.xlsx');
+        return (new FastExcel($sheets))
+                            ->download($org->code . '-invoices-report.xlsx');
     }
 
     public function generateReceipts()
@@ -231,40 +245,48 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = Carbon::now()->startOfMonth('m-d-Y');
-            $enddate = Carbon::now()->endOfMonth('m-d-Y');
-        }
-
-        $receipts = session('receipts');
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
             $startdate = '2019-01-01';
             $enddate = '2022-12-01';
         }
 
-        $list = collect([]);
-        foreach ($receipts as $record) {
-            $records = [
-                'ARID' => $record->code ?? '-',
-                'Received From' => $record->received_from ?? '-',
-                'Bank'=> $record->bank->name ?? '-',
-                'Receiver'=> $record->receiver ?? '-',
-                'Amount' => $record->amount ?? '-',
-                'Reference' => $record->reference ?? '-',
-                'Purpose' => $record->purpose ?? '-',
-                'Received Date' => date('Y-m-d', strtotime($record->received_date)),
+        $receipts = AcknowledgementReceipt::query();
+        $receipts = dateRangeSession($receipts,'date');
+        $headers = [
+                'ARID',
+                'Received From',
+                'Bank',
+                'Receiver',
+                'Amount',
+                'Reference',
+                'Purpose',
+                'Received Date',
             ];
-            $list->push($records);
-        }
+
+        $list = collect([]);
+        $receipts->chunk(1000, function ($receipts) use (&$list) {
+            foreach ($receipts as $record) {
+                $records = [
+                    $record->code ?? '-',
+                    $record->received_from ?? '-',
+                    $record->bank->name ?? '-',
+                    $record->receiver ?? '-',
+                    $record->amount ?? '-',
+                    $record->reference ?? '-',
+                    $record->purpose ?? '-',
+                    date('Y-m-d', strtotime($record->received_date)),
+                ];
+                $list->push($records);
+            }
+        });
 
         $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         $list->push($date);
 
+        return (new FastExcel(generatorModel($receipts,$headers,$list)))
+        ->download($org->code . '-receipts-report.xlsx');
+
         //dd($list);
-        return (new FastExcel($list))->download($org->code . '-receipts-report.xlsx');
+        //return (new FastExcel($list))->download($org->code . '-receipts-report.xlsx');
     }
 
     public function generateCashAdvances()
@@ -275,22 +297,16 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = Carbon::now()->startOfMonth('m-d-Y');
-            $enddate = Carbon::now()->endOfMonth('m-d-Y');
-        }
-
-        $cashAdvances = session('cashAdvances');
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
             $startdate = '2019-01-01';
             $enddate = '2022-12-01';
         }
 
+        $cashAdvances = CashAdvance::query();
+        $cashAdvances = dateRangeSession($cashAdvances,'request_date');
+
         $list = collect([]);
         $list2 = collect([]);
+        $cashAdvances->chunk(1000, function ($cashAdvances) use (&$list, &$list2) {
         foreach ($cashAdvances as $ca) {
             $records = [
                 'CAID' => $ca->code,
@@ -328,12 +344,13 @@ class ExcelController extends Controller
                     'Supplier'=> $lq->supplier ?? '-',
                     'Reference No.'=> $lq->ref_no ?? '-',
                     'Item Purpose'=> $lq->purpose ?? '-',
-                    'Attachment'=> $lq->uuid ? route('portal.liquidations.retrieve', $lq->uuid) : '-',
+                    'Attachment'=> $lq->uuid ? route('deep.liquidations.retrieve', $lq->uuid) : '-',
                 ];
                 // dd($records);
                 $list2->push($records);
             }
         }
+        });
         $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         $list->push($date);
 
@@ -354,22 +371,16 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = Carbon::now()->startOfMonth('m-d-Y');
-            $enddate = Carbon::now()->endOfMonth('m-d-Y');
-        }
-
-        $projectCashAdvances = session('projectCashAdvances');
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
             $startdate = '2019-01-01';
             $enddate = '2022-12-01';
         }
 
+        $projectCashAdvances = ProjectCashAdvance::query();
+        $projectCashAdvances = dateRangeSession($projectCashAdvances,'request_date');
+
         $list = collect([]);
         $list2 = collect([]);
+        $projectCashAdvances->chunk(1000, function ($projectCashAdvances) use (&$list, &$list2) {
         foreach ($projectCashAdvances as $ca) {
             $records = [
                 'CAID' => $ca->code,
@@ -413,12 +424,13 @@ class ExcelController extends Controller
                     'Supplier'=> $lq->supplier ?? '-',
                     'Reference No.'=> $lq->ref_no ?? '-',
                     'Item Purpose'=> $lq->purpose ?? '-',
-                    'Attachment'=> $lq->uuid ? route('portal.liquidations.retrieve', $lq->uuid) : '-',
+                    'Attachment'=> $lq->uuid ? route('deep.liquidations.retrieve', $lq->uuid) : '-',
                 ];
                 // dd($records);
                 $list2->push($records);
             }
         }
+        });
         $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         $list->push($date);
 
@@ -438,22 +450,16 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = Carbon::now()->startOfMonth('m-d-Y');
-            $enddate = Carbon::now()->endOfMonth('m-d-Y');
-        }
-
-        $paymentRequests = session('paymentRequests');
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
             $startdate = '2019-01-01';
             $enddate = '2022-12-01';
         }
 
+        $paymentRequests = PaymentRequest::query();
+        $paymentRequests = dateRangeSession($paymentRequests,'needed_date');
+
         $list = collect([]);
 
+        $paymentRequests->chunk(1000, function ($paymentRequests) use (&$list) {
         foreach ($paymentRequests as $pr) {
             switch($pr->type) {
                 case 'ca':
@@ -467,6 +473,7 @@ class ExcelController extends Controller
                     break;
             }
         }
+        });
         // $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         // $list->push($date);
 
@@ -567,7 +574,7 @@ class ExcelController extends Controller
                 'SD ID' => $pri->code,
                 'Expense Name' => $pri->name,
                 'Amount' => $pri->amt,
-                // 'Attachment' => route('portal.payment-request-items.retrieve', $pri->uuid),
+                // 'Attachment' => route('deep.payment-request-items.retrieve', $pri->uuid),
 
                 'Creator' => $pr->creator->full_name,
                 'Date Drafted' => $pr->drafted_date ? date('Y-m-d H:i:s', strtotime($pr->drafted_date)) : null,
@@ -599,60 +606,81 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = Carbon::now()->startOfMonth('m-d-Y');
-            $enddate = Carbon::now()->endOfMonth('m-d-Y');
-        }
-
-        $cashVouchers = session('cashVouchers');
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
             $startdate = '2019-01-01';
             $enddate = '2022-12-01';
         }
 
+        $cashVouchers = CashVoucher::query();
+        $cashVouchers = dateRangeSession($cashVouchers,'date');
+
+        $headers = [
+            'CAVID',
+            'Date',
+            'Company ID',
+            'Company Name',
+            'Status',
+            'Address',
+            'PRID',
+            'Payee',
+            'Total Amount Requested',
+            'Receiver',
+            'CAV Item Name',
+            'CAV Item Amount',
+            'Creator',
+            'Date Drafted',
+            'Date Submitted',
+            'Reviewer',
+            'Date Reviewed',
+            'Review Notes',
+            'Approver',
+            'Date Approved',
+            'Created At',
+            'Last Update' 
+        ];
+
         $list = collect([]);
-        foreach ($cashVouchers as $cv) {
-            foreach ($cv->cashItems as $cvi) {
-                $records = [
-                    'CAVID' => $cv->code,
-                    'Date' => $cv->date ? date('Y-m-d', strtotime($cv->date)) : null,
-                    'Company ID' => $cv->organization->code,
-                    'Company Name' => $cv->organization->name,
-                    'Status' => $cv->status,
-                    'Address' => $cv->address ?? null,
-                    'PRID' => $cv->paymentRequest ? $cv->paymentRequest->code : null,
-                    'Payee' => $cv->payee,
-                    'Total Amount Requested' => $cv->total_amt,
-                    'Receiver' => $cv->receiver ?? null,
+        $cashVouchers->chunk(1000, function ($cashVouchers) use (&$list) {
+            foreach ($cashVouchers as $cv) {
+                foreach ($cv->cashItems as $cvi) {
+                    $records = [
+                        $cv->code,
+                        $cv->date ? date('Y-m-d', strtotime($cv->date)) : null,
+                        $cv->organization->code,
+                        $cv->organization->name,
+                        $cv->status,
+                        $cv->address ?? null,
+                        $cv->paymentRequest ? $cv->paymentRequest->code : null,
+                        $cv->payee,
+                        $cv->total_amt,
+                        $cv->receiver ?? null,
 
-                    'CAV Item Name' => $cvi->name,
-                    'CAV Item Amount' => $cvi->amt,
+                        $cvi->name,
+                        $cvi->amt,
 
-                    'Creator' => $cv->creator->full_name,
-                    'Date Drafted' => $cv->drafted_date ? date('Y-m-d H:i:s', strtotime($cv->drafted_date)) : null,
-                    'Date Submitted' => $cv->submitted_date ? date('Y-m-d H:i:s', strtotime($cv->submitted_date)) : null,
+                        $cv->creator->full_name,
+                        $cv->drafted_date ? date('Y-m-d H:i:s', strtotime($cv->drafted_date)) : null,
+                        $cv->submitted_date ? date('Y-m-d H:i:s', strtotime($cv->submitted_date)) : null,
 
-                    'Reviewer' => $cv->reviewer ? $cv->reviewer->full_name : null,
-                    'Date Reviewed' => $cv->reviewed_date ? date('Y-m-d H:i:s', strtotime($cv->reviewed_date)) : null,
-                    'Review Notes' => $cv->review_notes ?? null,
+                        $cv->reviewer ? $cv->reviewer->full_name : null,
+                        $cv->reviewed_date ? date('Y-m-d H:i:s', strtotime($cv->reviewed_date)) : null,
+                        $cv->review_notes ?? null,
 
-                    'Approver' => $cv->approver ? $cv->approver->full_name : null,
-                    'Date Approved' => $cv->approved_date ? date('Y-m-d H:i:s', strtotime($cv->approved_date)) : null,
+                        $cv->approver ? $cv->approver->full_name : null,
+                        $cv->approved_date ? date('Y-m-d H:i:s', strtotime($cv->approved_date)) : null,
 
-                    'Created At' => date('Y-m-d H:i A', strtotime($cvi->created_at)),
-                    'Last Update' => date('Y-m-d H:i A', strtotime($cvi->updated_at)),
+                        date('Y-m-d H:i A', strtotime($cvi->created_at)),
+                        date('Y-m-d H:i A', strtotime($cvi->updated_at)),
 
-                ];
-                $list->push($records);
+                    ];
+                    $list->push($records);
+                }
             }
-        }
+        });
         // $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         // $list->push($date);
 
-        return (new FastExcel($list))->download($org->code . '-cav-report.xlsx');
+        return (new FastExcel(generatorModel($cashVouchers,$headers,$list)))
+        ->download($org->code . '-cav-report.xlsx');
     }
 
     public function generateCheckVouchers()
@@ -663,21 +691,15 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = Carbon::now()->startOfMonth('m-d-Y');
-            $enddate = Carbon::now()->endOfMonth('m-d-Y');
-        }
-
-        $checkVouchers = session('checkVouchers');
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
             $startdate = '2019-01-01';
             $enddate = '2022-12-01';
         }
 
+        $checkVouchers = CheckVoucher::query()->with('checkItems');
+        $checkVouchers = dateRangeSession($checkVouchers,'date');
+
         $list = collect([]);
+        $checkVouchers->chunk(1000, function ($checkVouchers) use (&$list) {
         foreach ($checkVouchers as $cv) {
             foreach ($cv->checkItems as $cvi) {
                 $records = [
@@ -715,6 +737,7 @@ class ExcelController extends Controller
                 $list->push($records);
             }
         }
+        });
         // $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         // $list->push($date);
 
@@ -729,21 +752,15 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = Carbon::now()->startOfMonth('m-d-Y');
-            $enddate = Carbon::now()->endOfMonth('m-d-Y');
-        }
-
-        $pettyCashVouchers = session('pettyCashVouchers');
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
             $startdate = '2019-01-01';
             $enddate = '2022-12-01';
         }
 
+        $pettyCashVouchers = PettyCashVoucher::query()->with('pettyCashItems');
+        $pettyCashVouchers = dateRangeSession($pettyCashVouchers,'date');
+
         $list = collect([]);
+        $pettyCashVouchers->chunk(1000, function ($pettyCashVouchers) use (&$list) {
         foreach ($pettyCashVouchers as $pcv) {
             foreach ($pcv->pettyCashItems as $pcvi) {
                 $records = [
@@ -778,6 +795,7 @@ class ExcelController extends Controller
                 $list->push($records);
             }
         }
+        });
         // $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         // $list->push($date);
 
@@ -792,21 +810,15 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = Carbon::now()->startOfMonth('m-d-Y');
-            $enddate = Carbon::now()->endOfMonth('m-d-Y');
-        }
-
-        $allocations = session('allocations');
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
             $startdate = '2019-01-01';
             $enddate = '2022-12-01';
         }
 
+        $allocations = BudgetAllocation::query()->with('allocationItems');
+        $allocations = dateRangeSession($allocations,'request_date');
+
         $list = collect([]);
+        $allocations->chunk(1000, function ($allocations) use (&$list) {
         foreach($allocations as $record){
             foreach($record->allocationItems as $item){
                 $records = [
@@ -822,7 +834,7 @@ class ExcelController extends Controller
                     'Total Amount' => $record->total_amt,
                     'Notes' => $record->notes,
 
-                    'BAID Item Name' => $item->name,
+                    'BAID Item Name' => $item->budget_item,
                     'BAID Item Amount' => $item->budget_amt,
 
                     'Creator' => $record->creator->full_name,
@@ -844,6 +856,7 @@ class ExcelController extends Controller
                 $list->push($records);
             }
         }
+        });
 
         $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         $list->push($date);
@@ -896,7 +909,7 @@ class ExcelController extends Controller
                 'Supplier'=> $lq->supplier ?? '-',
                 'Reference No.'=> $lq->ref_no ?? '-',
                 'Item Purpose'=> $lq->purpose ?? '-',
-                'Attachment'=> $lq->uuid ? route('portal.liquidations.retrieve', $lq->uuid) : '-',
+                'Attachment'=> $lq->uuid ? route('deep.liquidations.retrieve', $lq->uuid) : '-',
             ];
             $list->push($records);
         }
@@ -934,5 +947,49 @@ class ExcelController extends Controller
         $list->push($date);
 
         return (new FastExcel($list))->download('personal-report.csv');
+    }
+
+    public function generateBankTrans()
+    {
+        $org = auser()->organization;
+        $xyear = session('xyear');
+        $bank_account_id = session('bank_account_id');
+
+        $bankTrans = BankTransaction::query();
+        $bankTrans->where('bank_account_id', $bank_account_id);
+        $bankTrans->whereYear('date', $xyear);
+
+        // $bankTrans = $bankTrans->groupBy(function($statement) {
+        //     return Carbon::parse($statement->date)->format('Y-m-d');
+        // });
+
+        $list = collect([]);
+
+        $bankTrans->chunk(1000, function ($bankTrans) use (&$list) {
+        //foreach ($bankTrans as $key => $records) {
+            // $recordy = ['Group Date'=> $key ];
+            // $list->push($recordy);
+            foreach ($bankTrans as $record) {
+                $recordx = [
+                    'Bank Account' => $record->bankAccount->bank_filter,
+                    'Bank Code' => $record->code,
+                    'Trans Date' => date('Y-m-d', strtotime($record->date)),
+                    'Description' => $record->desc,
+                    'Withdrawal' => $record->withdrawal,
+                    'Deposit' => $record->deposit,
+                    'VAT Input' => $record->vat_input,
+                    'VAT Output' => $record->vat_output,
+                    'Reference' => $record->reference,
+                    'Remarks' => $record->remarks,
+                    'Balance' => $record->balance
+                ];
+                $list->push($recordx);
+            }
+        //}
+        });
+        $year = ['Period Year:', $xyear];
+        $list->push($year);
+
+        return (new FastExcel($list))->download('bank-transactions-report.xlsx');
     }
 }
