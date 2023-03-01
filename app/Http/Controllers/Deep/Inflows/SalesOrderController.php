@@ -29,6 +29,7 @@ class SalesOrderController extends Controller
         ];
         $search = $request->get('search', '');
         $salesOrders = SalesOrder::organizationWide()
+            ->whereCategory('sales')
             ->search($search)
             ->sortable()
             ->latest();
@@ -301,6 +302,7 @@ class SalesOrderController extends Controller
 
         $salesOrders = SalesOrder::organizationWide()
             ->onlyTrashed()
+            ->whereCategory('sales')
             ->search($search)
             ->sortable()
             ->latest()
