@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('description');
             $table->date('expected_date');
             $table->decimal('expected_amt', 10, 2)->default(0);
-            $table->decimal('actual_amt', 10, 2)->nullable()
+            $table->decimal('actual_amt', 10, 2)->nullable();
             $table->string('frequency');
             
             $table->enum('status', [
