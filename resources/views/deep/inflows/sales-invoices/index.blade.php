@@ -1,6 +1,6 @@
 @extends('_layouts.deep')
 
-@section('title', 'Billing Invoices')
+@section('title', 'Sales Invoices')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -18,18 +18,18 @@
       @include('_partials.search-form')
       <div class="dropdown">
         <button class="btn btn-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-          <i class="ti ti-plus me-1"></i> New Invoice
+          <i class="ti ti-plus me-1"></i> New Sales Invoice
         </button>
         <div class="dropdown-menu dropdown-menu-end">
-          <a class="dropdown-item" href="{{ route('deep.invoices.createEx') }}">
-            <i class="ti ti-receipt-off me-2"></i> New VAT Exclusive Invoice
+          <a class="dropdown-item" href="{{ route('deep.sales-invoices.createEx') }}">
+            <i class="ti ti-receipt-off me-2"></i> New VAT Exclusive Sales Invoice
           </a>
-          <a class="dropdown-item" href="{{ route('deep.invoices.createInc') }}">
-            <i class="ti ti-receipt-tax me-2"></i> New VAT Inclusive Invoice
+          <a class="dropdown-item" href="{{ route('deep.sales-invoices.createInc') }}">
+            <i class="ti ti-receipt-tax me-2"></i> New VAT Inclusive Sales Invoice
           </a>
         </div>
       </div>
-      <a href="{{ route('deep.invoices.archives') }}" class="btn btn-outline-primary">
+      <a href="{{ route('deep.sales-invoices.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
@@ -45,7 +45,7 @@
 @section('content')
 <div class="container-fluid">
   <div id="tag_container">
-    @include('deep.inflows.invoices.table')
+    @include('deep.inflows.sales-invoices.table')
   </div>
 </div>
 @endsection
@@ -53,7 +53,7 @@
 @section('modals')
 <div class="modal modal-blur fade" id="batch-delete" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{ route('deep.invoices.batchDelete') }}" method="POST" enctype="multipart/form-data">
+    <form id="batch-approve-form" action="{{ route('deep.sales-invoices.batchDelete') }}" method="POST" enctype="multipart/form-data">
     @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -81,7 +81,7 @@
     </form>
   </div>
 </div>
-@include('_partials.delete-modal', ['entity' => 'Invoice'])
+@include('_partials.delete-modal', ['entity' => 'Sales Invoice'])
 @endsection
 
 @section('offcanvas')
@@ -91,7 +91,7 @@
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-      <form action="{{ route('deep.invoices.index') }}" method="GET">
+      <form action="{{ route('deep.sales-invoices.index') }}" method="GET">
       @csrf
         <div class="form-floating mb-3">
           <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">

@@ -1,6 +1,6 @@
 @extends('_layouts.deep')
 
-@section('title', 'View Invoice')
+@section('title', 'View Progress Billing Invoice')
 
 @section('vendor-styles')
 @endsection
@@ -130,7 +130,7 @@
         <div id="invoice-breakdown" class="d-flex pt-4 px-4">
           <div class="align-items-stretch pt-4 ps-4 me-auto">
             {{-- <p class="mb-2">
-              <span class="me-1 fw-semibold">Salesperson:</span>
+              <span class="me-1 fw-semibold">Progress Billingperson:</span>
               <span>Alfie Solomons</span>
             </p>
             <span>Thanks for your business</span> --}}
@@ -196,24 +196,24 @@
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
-              <a href="{{route('deep.invoices.editEx',vaultin($invoice->code))}}" class="btn btn-outline-primary mb-1">
+              <a href="{{route('deep.progress-billing-invoices.editEx',vaultin($invoice->code))}}" class="btn btn-outline-primary mb-1">
                 <i class="ti ti-send icon"></i> Edit Invoice</a>
             </div>
           </div>
         </div>
       </div> --}}
       @if($invoice->status == 'draft')
-        <x-cardBorder.draft url="{{ route('deep.invoices.editEx', vaultin($invoice->code)) }}"
-          submit="{{ route('deep.invoices.submit', vaultin($invoice->code)) }}">
+        <x-cardBorder.draft url="{{ route('deep.progress-billing-invoices.editEx', vaultin($invoice->code)) }}"
+          submit="{{ route('deep.progress-billing-invoices.submit', vaultin($invoice->code)) }}">
         </x-cardBorder.draft>
       @endif
       @if($invoice->status == 'submitted')
-        <x-cardBorder.sent url="{{ route('deep.invoices.upload', vaultin($invoice->code)) }}"
+        <x-cardBorder.sent url="{{ route('deep.progress-billing-invoices.upload', vaultin($invoice->code)) }}"
           message="Invoice">
         </x-cardBorder.sent>
       @endif
       @if($invoice->status == 'approved')
-        <x-cardBorder.done url="{{ route('deep.invoices.submit', vaultin($invoice->code)) }}"
+        <x-cardBorder.done url="{{ route('deep.progress-billing-invoices.submit', vaultin($invoice->code)) }}"
           message="Attach File">
         </x-cardBorder.done>
       @endif
@@ -242,7 +242,7 @@
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Invoice'])
+            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
           </div>
         </div>
       <!--End of Activity Log -->

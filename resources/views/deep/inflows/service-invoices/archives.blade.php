@@ -24,7 +24,7 @@
 @section('content')
 <div class="container-fluid">
   <div id="tag_container">
-    @include('deep.inflows.invoices.table')
+    @include('deep.inflows.service-invoices.table')
   </div>
 </div>
 @endsection
@@ -32,7 +32,7 @@
 @section('modals')
 <div class="modal modal-blur fade" id="batch-delete" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{ route('deep.invoices.batchForceDelete') }}" method="POST" enctype="multipart/form-data">
+    <form id="batch-approve-form" action="{{ route('deep.service-invoices.batchForceDelete') }}" method="POST" enctype="multipart/form-data">
     @csrf
       <div class="modal-content">
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -63,7 +63,7 @@
 
 <x-modal.bulk-action id="batch-restore" bulkids="bulkids" color="primary" icon="ti ti-repeat"
 message="Do you really want to restore the selected entries?" button="Restore">
-  <form id="bulk-restore-form" action="{{ route('deep.invoices.batchRestore') }}"
+  <form id="bulk-restore-form" action="{{ route('deep.service-invoices.batchRestore') }}"
   method="POST" enctype="multipart/form-data">
     @csrf
 </x-modal.bulk-action>

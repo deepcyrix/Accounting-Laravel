@@ -30,7 +30,7 @@
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
-          <form class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('deep.invoices.updateInc',vaultin($inv->code)) }}" method="POST" enctype="multipart/form-data">
+          <form class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('deep.progress-billing-invoices.updateInc',vaultin($inv->code)) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PATCH')
             <div class="card-body">
@@ -495,7 +495,7 @@ var ItemTotal = function() {
         }).then(function(result) {
           if (result.value) {
             $.ajax({
-              url: route('deep.invoices.removeItem',line.id()),
+              url: route('deep.progress-billing-invoices.removeItem',line.id()),
               type: 'DELETE',
               success: function(result){
                 self.lines.remove(line) 

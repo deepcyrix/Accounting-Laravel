@@ -1,6 +1,6 @@
 @extends('_layouts.deep')
 
-@section('title', 'New VAT Exclusive Invoice')
+@section('title', 'New VAT Exclusive Sales Invoice')
 
 @section('vendor-styles')
 @endsection
@@ -32,7 +32,7 @@
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
-          <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('deep.invoices.storeEx') }}" method="POST" enctype="multipart/form-data">
+          <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('deep.sales-invoices.storeEx') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
               <div class="row p-sm-3 p-0">

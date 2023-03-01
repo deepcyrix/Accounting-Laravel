@@ -43,10 +43,6 @@ class InvoiceController extends Controller
         $invoice = Invoice::organizationWide()
             ->where('id', $id)->first();
         $this->authorize('delete', $invoice, Invoice::class);
-
-        // foreach($saleinvrder->saleinvrderItems() as $inv){
-        //     $inv->delete();
-        // }
         $invoice->delete();
 
         return redirect()->route('deep.invoices.index')
@@ -65,7 +61,6 @@ class InvoiceController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $invoices = Invoice::find($bulkids);
         foreach ($invoices as $inv) {
-            //$inv->saleinvrderItems()->delete();
             $inv->delete();
         }
 
@@ -80,16 +75,6 @@ class InvoiceController extends Controller
             $inv->status = 'submitted';
             $inv->saveQuietly();
             $inv->submitted();
-
-            // notify approver here
-            // $recipient = User::find($request->approver);
-            // $details = [
-            //     'full_name' => $recipient->full_name,
-            //     'code' => $ca->code,
-            // ];
-            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-            // Notification::send(auser(), new CashAdvanceSubmittedNotification($ca));
-            // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
         }
         if ($inv->type == 'ExVAT') {
             return redirect()->route('deep.invoices.showEx', vaultin($inv->code))->withSuccess('Invoice Entry has been submitted for printing.');
@@ -111,7 +96,6 @@ class InvoiceController extends Controller
             $inv->uploaded_date = date('Y-m-d H:i:s');
 
             $uuid = Str::uuid();
-            //$inv->uuid = $uuid;
             if (request()->hasFile('attachment')) {
                 $file = request()->file('attachment');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
@@ -123,20 +107,9 @@ class InvoiceController extends Controller
                     'attachment' => $path,
                 ]);
                 $inv->mediaFiles()->save($media);
-                //$inv->attachment = $path;
             }
             $inv->saveQuietly();
             $inv->uploaded();
-
-            // notify approver here
-            // $recipient = User::find($request->approver);
-            // $details = [
-            //     'full_name' => $recipient->full_name,
-            //     'code' => $inv->code,
-            // ];
-            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-            // Notification::send(auser(), new CashAdvanceSubmittedNotification($inv));
-            // Notification::send($recipient, new CashAdvanceForApprovalNotification($inv));
         }
         if ($inv->type == 'ExVAT') {
             return redirect()->route('deep.invoices.showEx', $cipher)->withSuccess('Invoice offline file has been uploaded.');

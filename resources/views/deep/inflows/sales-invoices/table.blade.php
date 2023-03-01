@@ -21,7 +21,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ $item->type == 'ExVAT' ? route('deep.invoices.showEx',vaultin($item->code)) : route('deep.invoices.showInc',vaultin($item->code))}}">{{ $item->code }}</a>
+            <a href="{{ $item->type == 'ExVAT' ? route('deep.sales-invoices.showEx',vaultin($item->code)) : route('deep.sales-invoices.showInc',vaultin($item->code))}}">{{ $item->code }}</a>
           </td>
           <td class="text-start">
             @switch($item->status)
@@ -72,11 +72,11 @@
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $item->id }}" 
                 href="
-                {{ $item->type == 'ExVAT' ? route('deep.invoices.editEx',vaultin($item->code)) : route('deep.invoices.editInc',vaultin($item->code))}}
+                {{ $item->type == 'ExVAT' ? route('deep.sales-invoices.editEx',vaultin($item->code)) : route('deep.sales-invoices.editInc',vaultin($item->code))}}
                 " 
                 role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.sales-invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -94,13 +94,13 @@
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.invoices.forceDelete', $item->id) }}" 
+                  data-url="{{ route('deep.sales-invoices.forceDelete', $item->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash icon"></i>
                 </a>
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.invoices.restore', $item->id) }}" 
+                  data-url="{{ route('deep.sales-invoices.restore', $item->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat icon"></i>

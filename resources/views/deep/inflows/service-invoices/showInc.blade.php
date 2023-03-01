@@ -73,7 +73,7 @@
             </div>
             <div class="invoice-info px-4" style="float:right">
               <span class="fw-bold" style="font-size: 2.2rem">SERVICE INVOICE</span>
-              <h4>Service Invoice# {{ $invoice->code }}</h4>
+              <h4>Invoice# {{ $invoice->code }}</h4>
               <div class="mb-2">
                 <span class="me-1">Date Issued:</span>
                 <span class="fw-semibold">25/08/2021</span>
@@ -112,7 +112,7 @@
         <div id="invoice-breakdown" class="d-flex pt-4 px-4">
           <div class="align-items-stretch pt-4 ps-4 me-auto">
             {{-- <p class="mb-2">
-              <span class="me-1 fw-semibold">Salesperson:</span>
+              <span class="me-1 fw-semibold">Serviceperson:</span>
               <span>Alfie Solomons</span>
             </p>
             <span>Thanks for your business</span> --}}
@@ -170,24 +170,24 @@
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
-              <a href="{{route('deep.invoices.editInc',vaultin($invoice->code))}}" class="btn btn-outline-primary mb-1">
-                <i class="ti ti-send icon"></i> Edit Service Invoice</a>
+              <a href="{{route('deep.service-invoices.editInc',vaultin($invoice->code))}}" class="btn btn-outline-primary mb-1">
+                <i class="ti ti-send icon"></i> Edit Invoice</a>
             </div>
           </div>
         </div>
       </div> --}}
       @if($invoice->status == 'draft')
-        <x-cardBorder.draft url="{{ route('deep.invoices.editInc', vaultin($invoice->code)) }}"
-          submit="{{ route('deep.invoices.submit', vaultin($invoice->code)) }}">
+        <x-cardBorder.draft url="{{ route('deep.service-invoices.editInc', vaultin($invoice->code)) }}"
+          submit="{{ route('deep.service-invoices.submit', vaultin($invoice->code)) }}">
         </x-cardBorder.draft>
       @endif
       @if($invoice->status == 'submitted')
-        <x-cardBorder.sent url="{{ route('deep.invoices.upload', vaultin($invoice->code)) }}"
-          message="Service Invoice">
+        <x-cardBorder.sent url="{{ route('deep.service-invoices.upload', vaultin($invoice->code)) }}"
+          message="Invoice">
         </x-cardBorder.sent>
       @endif
       @if($invoice->status == 'approved')
-        <x-cardBorder.done url="{{ route('deep.invoices.submit', vaultin($invoice->code)) }}"
+        <x-cardBorder.done url="{{ route('deep.service-invoices.submit', vaultin($invoice->code)) }}"
           message="Attach File">
         </x-cardBorder.done>
       @endif

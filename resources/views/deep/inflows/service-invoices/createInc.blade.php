@@ -28,9 +28,9 @@
   <div class="row">
     <div class="col-9">
       <div class="row invoice-add">
-        <!-- Service Invoice Add-->
+        <!-- Invoice Add-->
         <div class="card invoice-preview-card">
-          <form class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('deep.invoices.storeInc') }}" method="POST" enctype="multipart/form-data">
+          <form class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('deep.service-invoices.storeInc') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
               <div class="row p-sm-3 p-0">
@@ -56,7 +56,7 @@
                 <div class="col-md-6">
                   <dl class="row mb-2 ms-5">
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                      <span class="h4 text-capitalize mb-0 text-nowrap">Service Invoice #:</span>
+                      <span class="h4 text-capitalize mb-0 text-nowrap">Invoice #:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-px-150">
@@ -169,7 +169,7 @@
                       @endforeach
                     </select>
                     <label class="form-label fw-semibold">Private Notes:</label>
-                    <textarea class="form-control" name="private_notes" rows="3" id="note" placeholder="Service Invoice note"></textarea>
+                    <textarea class="form-control" name="private_notes" rows="3" id="note" placeholder="Invoice note"></textarea>
                   </div>
                   {{-- <input type="text" class="form-control" id="invoiceMsg" placeholder="Thanks for your business" /> --}}
                 </div>
@@ -219,7 +219,7 @@
                 <div class="col-12">
                   <div class="mb-3">
                     <label class="form-label fw-semibold">Public Notes:</label>
-                    <textarea class="form-control" name="public_notes" rows="2" id="note" placeholder="Service Invoice note"></textarea>
+                    <textarea class="form-control" name="public_notes" rows="2" id="note" placeholder="Invoice note"></textarea>
                   </div>
                 </div>
               </div>
