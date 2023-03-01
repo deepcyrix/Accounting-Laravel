@@ -20,7 +20,7 @@
         <i class="ti ti-plus icon"></i>
         New Receipt
       </a>
-      <a href="{{ route('portal.invoices.archives') }}" class="btn btn-outline-primary">
+      <a href="{{ route('portal.acknowledgement-receipts.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
