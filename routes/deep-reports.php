@@ -18,4 +18,6 @@ Route::group(['prefix'=>'deep/reports', 'middleware'=> ['type:deepend',
     Route::get('cash-positions-usdbank', [CashPositionController::class, 'usdbank'])->name('cash-positions.usdbank');
     // Route::resource('cash-positions', CashPositionController::class);
     Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
+    Route::view('/rolling-cashflow-updating', 'deep.reports.rolling-cash-forupdate')->name('reports.rolling-forecast');
+    Route::view('/rcff-daily', 'deep.reports.forda-screenshots.rcff-daily')->name('reports.rcff-daily');
 });
