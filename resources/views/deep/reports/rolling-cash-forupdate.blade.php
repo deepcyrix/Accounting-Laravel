@@ -96,12 +96,18 @@
 			    <div class="card-body my-4 mx-3">
 			    	<div class="d-flex">
 			    		<div>
-					    	<h2 class="mb-0">SolarNRG Philippines</h2>
+					    	<h2 class="mb-0">J&M Properties and Construction Corp.</h2>
 					    	<h3 class="mt-1 mb-0">Rolling Cash Flow Forecast Daily Report</h3>
 					    	<span class="text-muted fs-4 mb-3">As of February 15, 2023</span>
 					    </div>
 				    	<div class="ms-auto">
-				    		<img src="{{ asset('doi/assets/branding/solarnrg-logo.jpg') }}" height="60px"/>
+				    		{{-- <img src="{{ asset('doi/assets/branding/solarnrg-logo.jpg') }}" height="60px"/> --}}
+				    		{{-- <img src="{{ asset('doi/assets/branding/doi-logo.png') }}" height="40px"/> --}}
+				    		{{-- <img src="{{ asset('doi/assets/branding/Stealth GenMerch Corp.png') }}" height="70px"/> --}}
+
+				    		{{-- <img src="{{ asset('doi/assets/branding/ECGAS-LOGO.png') }}" height="45px"/> --}}
+				    		{{-- <img src="{{ asset('doi/assets/branding/GAZELLEPAGE-LOGO-BLUE.png') }}" height="40px"/> --}}
+				    		<img src="{{ asset('doi/assets/branding/JM-PROPERTIES-SLIDE-LOGO.png') }}" height="55px"/>
 				    	</div>
 				    </div>
 
@@ -203,7 +209,7 @@
 									    </tbody>
 									  </table>
 
-									  <table id="tbl-rcf-weekly" class="tbl-finance table table-responsive table-vcenter table-bordered">
+									  {{-- <table id="tbl-rcf-weekly" class="tbl-finance table table-responsive table-vcenter table-bordered">
 									    <thead>
 									      <tr>
 									        <th></th>
@@ -489,7 +495,7 @@
 									        <td data-column="rcf-totals"><span class="text-pink fw-bold">(3,710,528,437.80)</span></td>
 									      </tr>
 									    </tbody>
-									  </table>
+									  </table> --}}
 									</div>
 								</div>
 							</div>
@@ -524,7 +530,7 @@
 				              	<span class="date">Feb 8, 2023</span>
 				              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">7 Days Past Due</a></div>
 				              </td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">159,900,122.07</td>
 		            			</td>
 				            </tr>
 				            <tr>            
@@ -533,7 +539,7 @@
 				              <td>INV#0000002</td>
 				              <td class="text-wrap">Inspection</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">34,55,122.07</td>
 				            </tr>
 				            <tr>
 				              <td>Customer 3</td>
@@ -541,7 +547,7 @@
 				              <td>INV#0000003</td>
 				              <td class="text-wrap">Troubleshooting</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">122,055,094.21</td>
 				            </tr>
 				            <tr>
 				              <td>Customer 4</td>
@@ -549,7 +555,7 @@
 				              <td>INV#0000004</td>
 				              <td class="text-wrap">Replacement of Parts</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">131,000,001.12</td>
 				            </tr>
 				            <tr>        
 				              <td>Customer 5</td>
@@ -557,7 +563,7 @@
 				              <td>INV#0000005</td>
 				              <td class="text-wrap">Cleaning</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">58,233,324.03</td>
 				            </tr>
 				            <tr>        
 				              <td>Customer 6</td>
@@ -565,7 +571,7 @@
 				              <td>INV#0000006</td>
 				              <td class="text-wrap">Inverter</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">23,255,122.07</td>
 				            </tr>
 				          </tbody>
 				          <tbody class="summary">
@@ -575,7 +581,7 @@
 				              <td></td>      
 				              <td></td>
 				              <td class="lbl-sch-totals ps-3">Total</td>
-				              <td class="sch-totals align-amounts">750,893.01</td>
+				              <td class="sch-totals align-amounts">337,850,893.01</td>
 				            </tr>
 				          </tbody>
 				        </table>
@@ -603,7 +609,7 @@
 				              <td class="text-wrap">Loans Receivables</td>
 				              <td>AVC Loans Due Date</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">15,001,213.00</td>
 		            			</td>
 				            </tr>
 				            <tr>            
@@ -612,7 +618,7 @@
 				              <td class="text-wrap">Investment Interests</td>
 				              <td>Quarterly Interests Payout</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">25,155,122.07</td>
 				            </tr>
 				            <tr>
 				              <td>Customer 2</td>
@@ -620,7 +626,7 @@
 				              <td class="text-wrap">Dividends Income</td>
 				              <td>Annual Shares</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">5,021,253.12</td>
 				            </tr>
 				          </tbody>
 				          <tbody class="summary">
@@ -630,7 +636,7 @@
 				              <td></td>      
 				              <td></td>
 				              <td class="lbl-sch-totals ps-3">Total</td>
-				              <td class="sch-totals align-amounts">239,111.49</td>
+				              <td class="sch-totals align-amounts">45,239,111.49</td>
 				            </tr>
 				          </tbody>
 				        </table>
@@ -661,7 +667,7 @@
 				              	<span class="date">Feb 9, 2023</span>
 				              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">8 Days Past Due</a></div>
 				              </td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">7,234,076.00</td>
 		            			</td>
 				            </tr>
 				            <tr>            
@@ -670,7 +676,7 @@
 				              <td>PRF#0000001</td>
 				              <td class="text-wrap">Equipment and Maintenance Costs</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">5,234,092.90</td>
 				            </tr>
 				            <tr>
 				              <td>Supplier 3</td>
@@ -678,7 +684,7 @@
 				              <td>PRF#0000003</td>
 				              <td class="text-wrap">Insurance Premiums</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">4,034,989.54</td>
 				            </tr>
 				            <tr>
 				              <td>Supplier 4</td>
@@ -686,7 +692,7 @@
 				              <td>PRF#0000004</td>
 				              <td class="text-wrap">Macbook</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">4,003,900.23</td>
 				            </tr>
 				            <tr>        
 				              <td>Supplier 5</td>
@@ -694,7 +700,7 @@
 				              <td>PRF#0000005</td>
 				              <td class="text-wrap">Insurance Premiums</td>
 				              <td><span class="date">Feb 15, 2023</span>3</td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">2,983,234.88</td>
 				            </tr>
 				            <tr>        
 				              <td>Supplier 6</td>
@@ -702,14 +708,14 @@
 				              <td>PRF#0000006</td>
 				              <td class="text-wrap">Ethyl Alcohol Purchase</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">603,970.23</td>
 				            </tr>
 				          </tbody>
 				          <tbody class="summary">
 				            <tr class="fw-bold">                  
 				              <td colspan="4"></td>  
 				              <td class="lbl-sch-totals ps-3">Total</td>
-				              <td class="sch-totals align-amounts">960,234.00</td>
+				              <td class="sch-totals align-amounts">24,960,234.00</td>
 				            </tr>
 				          </tbody>
 				        </table>
@@ -731,7 +737,7 @@
 				            </tr>
 				          </thead>
 				          <tbody>
-				            <tr>        
+				            {{-- <tr>        
 				              <td>Supplier 6</td>
 				              <td>ABC Corp.</td>
 				              <td>Macbook Air</td>
@@ -739,14 +745,14 @@
 				              <td><span class="date">Feb 15, 2023</span></td>
 				              <td class="align-amounts">55,122.07</td>
 		            			</td>
-				            </tr>
+				            </tr> --}}
 				            <tr>            
 				              <td>Supplier 6</td>
 				              <td>Acme Industries</td>
 				              <td>Macbook PRO</td>
 				              <td class="text-wrap">Workstation Upgrade for Managers</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">45,234,122.15</td>
 				            </tr>
 				            <tr>
 				              <td>Supplier 7</td>
@@ -754,7 +760,7 @@
 				              <td>Toyota Coaster</td>
 				              <td class="text-wrap">Transportation Upgrades</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">55,760,134.17</td>
 				            </tr>
 				            <tr>
 				              <td>Supplier 8</td>
@@ -762,7 +768,7 @@
 				              <td>New Office Lease</td>
 				              <td class="text-wrap">New branch in Quezon City</td>
 				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
+				              <td class="align-amounts">30,126,525,123.04</td>
 				            </tr>
 				          </tbody>
 				          <tbody class="summary">
@@ -772,20 +778,20 @@
 				              <td></td>      
 				              <td></td>
 				              <td class="lbl-sch-totals ps-3">Total</td>
-				              <td class="sch-totals align-amounts">1,070,455.03</td>
+				              <td class="sch-totals align-amounts">130,070,455.03</td>
 				            </tr>
 				          </tbody>
 				        </table>
 				      </div>
 				    </section>
-				    <section class="prep-by">
+				    {{-- <section class="prep-by">
 				    	<div class="row">
 				    		<div class="offset-9 col-3">
 						    	<div class="fs-4 mb-2">Prepared By:</div>
 						    	<img src="{{ asset('doi/assets/branding/doi-logo.png') }}" height="27px"/>
 				    		</div>
 				    	</div>
-				    </section>
+				    </section> --}}
 			    </div>
 			  </div>
 			</div>

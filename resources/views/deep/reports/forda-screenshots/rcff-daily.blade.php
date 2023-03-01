@@ -60,6 +60,22 @@
 		/*table#tbl-rolling-cf tbody.rcff > tr.vheader-sublabel {
 			border-bottom: 1px solid transparent !important;
 		}*/
+		/*table#tbl-cash-pos tbody td,*/
+		table#tbl-rolling-cf tbody th {
+			/*padding-left: 1rem;
+			padding-right: 1rem;*/
+			/*padding-right: 22rem;*/
+			/*font-weight: 400;*/
+			min-width: 480px !important;
+		}
+		table#tbl-rolling-cf tbody td {
+			/*background-color: #f8fbfd;*/
+			/*padding-left: 3rem;*/
+			padding-left: 1.9rem;
+			padding-right: 1.9rem;
+			text-align: right;
+			min-width: 180px !important;
+		}
 		table#tbl-rolling-cf {
 			border-collapse: separate;
 			border-spacing: 0 5px !important;
@@ -88,19 +104,40 @@
 		}
 		table#tbl-rolling-cf tr#expected-cash th,
 		table#tbl-rolling-cf tr#expected-cash td {
-			border-top: 0.095rem solid #073879 !important;
+			/*border-top: 0.095rem solid #073879 !important;*/
+			border-top: 0.095rem solid #0c3a7e !important;
 			font-size: 0.85rem;
 		}
 
 		table#tbl-rolling-cf tr#rolling-cash th,
 		table#tbl-rolling-cf tr#rolling-cash td {
-			border-top: 0.095rem solid #073879 !important;
-			border-bottom: 4px double #073879 !important;
+			border-top: 0.095rem solid #0c3a7e !important;
+			border-bottom: 4px double #0c3a7e !important;
 			font-size: 0.87rem;
 			padding-top: 7px;
 			padding-bottom: 7px;
 		}
+		@media print {
+		  div.pagebreak { page-break-after: always; }
+		}
+		.report-footer > img {
+		  position: absolute;
+		  bottom: 0;
+		  left: 0;
+		  width: 100%;
+		  margin-bottom: -260px;
+		  overflow: hidden;
+		  /*height: 50px;*/ /* Adjust height as needed */
+		  /*background-color: #fff;*/
+		  /*text-align: center;*/
+		  /*padding-top: 10px; *//* Adjust padding as needed */
+		  /*border-top: 1px solid #ccc;*/
+		}
 
+		/*.report-footer img {
+		  height: 30px;
+		  vertical-align: middle;
+		}*/
 	</style>
 @endsection
 
@@ -516,9 +553,47 @@
 								</div>
 							</div>
 			    	</section>
+			    	
+				    <div class="report-footer">
+				    	 <img src="{{ asset('doi/assets/branding/doi-wave/bottom-compressed.png') }}" alt="doi-reports-footer">
+				    </div>
 			    </div>
 			  </div>
 			</div>
+			<div class="col-lg-3 no-print">
+				<div class="card pb-0 mb-3 border-0">
+					<div class="card-body">
+						<div class="form-group mb-4">
+							<label class="form-label">Select date:</label>
+	          	 <div id="reportrange" class="form-control pull-left" >
+		            <i class="fa fa-calendar"></i>&nbsp;
+		            <span></span> <i class="fa fa-caret-down"></i>
+		          </div>
+	          </div>
+	          <a href="#" class="btn btn-outline-info w-100 mb-2">
+              <i class="ti ti-report icon"></i> Generate Report
+            </a>
+            <button onclick="docprint();" class="btn btn-primary w-100"><i class="ti ti-printer icon"></i> <span>Print Document</span></button>
+					</div>
+				</div>
+			</div>
 		</div>
 	</div>
+@endsection
+
+@section('page-scripts')
+<script type="text/javascript">
+  function docprint(){
+    $("#form-printable").print({
+      addGlobalStyles : true,
+      stylesheet : null,
+      rejectWindow : true,
+      noPrintSelector : ".no-print",
+      iframe : true,
+      append : null,
+      prepend : null,
+      title: '',
+    });
+  }
+</script>
 @endsection
