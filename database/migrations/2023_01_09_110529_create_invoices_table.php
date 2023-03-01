@@ -61,7 +61,7 @@ return new class extends Migration {
             $table->uuid('uuid')->nullable();
             $table->string('attachment')->nullable();
 
-            $table->enum('category', ['sales', 'services', 'progress-billing']);
+            $table->enum('category', ['sales', 'service', 'progress-billing']);
             $table->index('code');
             $table->timestamps();
             $table->softDeletes();
