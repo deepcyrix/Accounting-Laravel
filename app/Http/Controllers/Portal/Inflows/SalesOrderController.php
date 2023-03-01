@@ -25,7 +25,7 @@ class SalesOrderController extends Controller
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['name'=>'Job Orders for ' . $org->name],
+            ['name'=>'Sales Orders for ' . $org->name],
         ];
         $search = $request->get('search', '');
         // $customers = Customer::clientWide()->get();
@@ -52,8 +52,8 @@ class SalesOrderController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.sales-orders.index'), 'name'=>'Job Orders'],
-            ['name'=> 'Create Job Order Entry for ' . $org->name],
+            ['link'=> route('portal.sales-orders.index'), 'name'=>'Sales Orders'],
+            ['name'=> 'Create Sales Order Entry for ' . $org->name],
         ];
 
         $customers = Customer::organizationWide()->get();
@@ -102,9 +102,9 @@ class SalesOrderController extends Controller
             DB::commit();
 
             // return redirect()->route('portal.sales-orders.show', vaultin($so->code))
-            //     ->with('success', 'Job Order entry saved!');
+            //     ->with('success', 'Sales Order entry saved!');
             return redirect()->route('portal.sales-orders.show', vaultin($so->code))
-                ->with('success', 'Job Order entry saved!');
+                ->with('success', 'Sales Order entry saved!');
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -124,7 +124,7 @@ class SalesOrderController extends Controller
         $salesOrder->delete();
 
         return redirect()->route('portal.sales-orders.index')
-                ->with('success', 'Job Order entry deleted!');
+                ->with('success', 'Sales Order entry deleted!');
     }
 
     public function edit($cipher)
@@ -135,8 +135,8 @@ class SalesOrderController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.sales-orders.index'), 'name'=>'Job Orders'],
-            ['name'=> 'Edit Job Order Entry for ' . $org->name . ' #' . $so->code],
+            ['link'=> route('portal.sales-orders.index'), 'name'=>'Sales Orders'],
+            ['name'=> 'Edit Sales Order Entry for ' . $org->name . ' #' . $so->code],
         ];
 
         $customers = Customer::organizationWide()->get();
@@ -193,7 +193,7 @@ class SalesOrderController extends Controller
                     ->log('updated');
 
             return redirect()->route('portal.sales-orders.show', vaultin($so->code))
-                ->with('success', 'Job Order entry saved!');
+                ->with('success', 'Sales Order entry saved!');
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -221,8 +221,8 @@ class SalesOrderController extends Controller
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('portal.sales-orders.index'), 'name'=>'Job Orders'],
-                ['name'=>   'Job Order Entry details'],
+                ['link'=> route('portal.sales-orders.index'), 'name'=>'Sales Orders'],
+                ['name'=>   'Sales Order Entry details'],
             ];
 
             $activities = Activity::where('subject_type', SalesOrder::class)
@@ -231,8 +231,8 @@ class SalesOrderController extends Controller
 
             return view('portal.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'activities'));
         } else {
-            return redirect()->route('portal.invoices.index')
-                ->with('danger', 'Invalid Job Order entry..');
+            return redirect()->route('portal.sales-orders.index')
+                ->with('danger', 'Invalid Sales Order entry..');
         }
     }
 
@@ -275,7 +275,7 @@ class SalesOrderController extends Controller
             // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
         }
 
-        return redirect()->route('portal.sales-orders.show', vaultin($so->code))->withSuccess('Invoice Entry has been submitted for printing.');
+        return redirect()->route('portal.sales-orders.show', vaultin($so->code))->withSuccess('Sales Order Entry has been submitted for printing.');
     }
 
     public function upload(Request $request, $cipher)
@@ -318,7 +318,7 @@ class SalesOrderController extends Controller
             // Notification::send($recipient, new CashAdvanceForApprovalNotification($so));
         }
 
-        return redirect()->route('portal.sales-orders.show', $cipher)->withSuccess('Job Order offline file has been uploaded.');
+        return redirect()->route('portal.sales-orders.show', $cipher)->withSuccess('Sales Order offline file has been uploaded.');
     }
 
     public function archives(Request $request)
@@ -327,8 +327,8 @@ class SalesOrderController extends Controller
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['link'=> route('portal.sales-orders.index'), 'name'=>'Job Orders'],
-            ['name'=>'Job Orders Archives for ' . $org->name],
+            ['link'=> route('portal.sales-orders.index'), 'name'=>'Sales Orders'],
+            ['name'=>'Sales Orders Archives for ' . $org->name],
         ];
         $search = $request->get('search', '');
 
@@ -359,7 +359,7 @@ class SalesOrderController extends Controller
         $salesOrder->forceDelete();
 
         return redirect()->route('portal.sales-orders.archives')
-                ->with('success', 'Job Order entry deleted!');
+                ->with('success', 'Sales Order entry deleted!');
     }
 
     public function batchForceDelete(Request $request)
@@ -390,7 +390,7 @@ class SalesOrderController extends Controller
             $so->restore();
         });
 
-        session()->flash('success', 'Job Order entry has been restored successfully!');
+        session()->flash('success', 'Sales Order entry has been restored successfully!');
 
         return redirect()->route('portal.sales-orders.archives');
     }
