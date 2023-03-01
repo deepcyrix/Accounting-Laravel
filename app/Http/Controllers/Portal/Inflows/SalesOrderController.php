@@ -32,28 +32,9 @@ class SalesOrderController extends Controller
         $salesOrders = SalesOrder::organizationWide()
             ->search($search)
             ->sortable()
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
-        $request->session()->forget('startdate');
-        $request->session()->forget('enddate');
+            ->latest();
 
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $salesOrders = SalesOrder::organizationWide()
-                ->search($search)
-                ->sortable()
-                ->whereBetween('date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
-
-        $request->session()->put('salesOrders', $salesOrders);
+        $salesOrders = setSessionDateRangePaginate($request, 'salesOrders', $salesOrders, 'date');
 
         $statuses = InflowStatus::salesOrderStatus()->get();
 

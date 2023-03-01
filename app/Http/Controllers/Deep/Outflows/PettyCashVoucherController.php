@@ -29,25 +29,10 @@ class PettyCashVoucherController extends Controller
         $search = $request->get('search', '');
         $pettyCashVouchers = PettyCashVoucher::organizationWide()
             ->search($search)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
-        
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $pettyCashVouchers = PettyCashVoucher::organizationWide()
-                ->search($search)
-                ->whereBetween('date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
-    
-        $request->session()->put('pettyCashVouchers', $pettyCashVouchers);
+            ->latest();
+
+        $pettyCashVouchers = setSessionDateRangePaginate($request, 'pettyCashVouchers', $pettyCashVouchers, 'date');
+
 
         if ($request->ajax()) {
             return view('deep.outflows.petty-cash-vouchers.table', compact('pettyCashVouchers'));
@@ -114,7 +99,7 @@ class PettyCashVoucherController extends Controller
                         }
 
                         $file = $request->file($strFile);
-                        $filename = $ca->organization->code . '/petty-cash-vouchers/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                        $filename = $pcv->organization->code . '/petty-cash-vouchers/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                         $path = $filename;
                         $path = $file->storeAs('attachments', $path);
                         // $path = $file->storeAs('attachments', $path);
@@ -124,7 +109,7 @@ class PettyCashVoucherController extends Controller
                             'attachment' => $path,
                             'type' => 'sf',
                         ]);
-                        $lq->attachments()->save($media);
+                        $ci->attachments()->save($media);
                     }
                 }
             }

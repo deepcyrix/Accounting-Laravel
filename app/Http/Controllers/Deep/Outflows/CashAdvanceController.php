@@ -33,26 +33,11 @@ class CashAdvanceController extends Controller
         $cashAdvances = CashAdvance::organizationWide()
             ->sortable()
             ->search($search)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
-        
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $cashAdvances = CashAdvance::organizationWide()
-                ->search($search)
-                ->sortable()
-                ->whereBetween('request_date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
+            ->latest();
 
-        $request->session()->put('cashAdvances', $cashAdvances);
+        $cashAdvances = setSessionDateRangePaginate($request, 'cashAdvances', $cashAdvances, 'request_date');
+
+        //$request->session()->put('cashAdvances', $cashAdvances);
         if ($request->ajax()) {
             return view('deep.outflows.cash-advances.table', compact('cashAdvances'));
         }

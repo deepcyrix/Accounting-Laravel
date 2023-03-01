@@ -28,29 +28,9 @@ class AcknowledgementReceiptController extends Controller
         $receipts = AcknowledgementReceipt::organizationWide()
             ->search($search)
             ->sortable()
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->latest();
 
-        $request->session()->forget('startdate');
-        $request->session()->forget('enddate');
-
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $receipts = AcknowledgementReceipt::organizationWide()
-                ->search($search)
-                ->sortable()
-                ->whereBetween('received_date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
-
-        $request->session()->put('receipts', $receipts);
+        $receipts = setSessionDateRangePaginate($request, 'receipts', $receipts, 'received_date');
 
         if ($request->ajax()) {
             return view('portal.inflows.ack-receipts.table', compact('receipts'));

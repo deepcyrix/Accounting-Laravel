@@ -29,24 +29,9 @@ class CashVoucherController extends Controller
         $search = $request->get('search', '');
         $cashVouchers = CashVoucher::organizationWide()
             ->search($search)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->latest();
 
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $cashVouchers = CashVoucher::organizationWide()
-                ->search($search)
-                ->whereBetween('date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
-        $request->session()->put('cashVouchers', $cashVouchers);
+        $cashVouchers = setSessionDateRangePaginate($request, 'cashVouchers', $cashVouchers, 'date');
 
         if ($request->ajax()) {
             return view('deep.outflows.cash-vouchers.table', compact('cashVouchers'));

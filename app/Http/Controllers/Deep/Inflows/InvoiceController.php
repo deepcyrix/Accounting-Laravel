@@ -27,29 +27,9 @@ class InvoiceController extends Controller
         $invoices = Invoice::organizationWide()
             ->search($search)
             ->sortable()
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->latest();
 
-        $request->session()->forget('startdate');
-        $request->session()->forget('enddate');
-
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $invoices = Invoice::organizationWide()
-                ->search($search)
-                ->sortable()
-                ->whereBetween('inv_date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
-
-        $request->session()->put('invoices', $invoices);
+        $invoices = setSessionDateRangePaginate($request, 'invoices', $invoices, 'inv_date');
 
         if ($request->ajax()) {
             return view('deep.inflows.invoices.table', compact('invoices'));

@@ -34,26 +34,10 @@ class ProjectCashAdvanceController extends Controller
         $projectCashAdvances = ProjectCashAdvance::organizationWide()
             ->sortable()
             ->search($search)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->latest();
 
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $projectCashAdvances = ProjectCashAdvance::organizationWide()
-                ->search($search)
-                ->sortable()
-                ->whereBetween('request_date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
+        $projectCashAdvances = setSessionDateRangePaginate($request, 'projectCashAdvances', $projectCashAdvances, 'request_date');
 
-        $request->session()->put('projectCashAdvances', $projectCashAdvances);
         if ($request->ajax()) {
             return view('deep.outflows.project-cash-advances.table', compact('projectCashAdvances'));
         }

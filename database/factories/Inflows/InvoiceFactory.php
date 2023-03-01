@@ -3,6 +3,9 @@
 namespace Database\Factories\Inflows;
 
 use App\Models\Inflows\Invoice;
+use App\Models\Inflows\InvoiceItem;
+use App\Models\Inflows\ItemBreakdown;
+use App\Models\Inflows\Downpayment;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class InvoiceFactory extends Factory
@@ -40,5 +43,49 @@ class InvoiceFactory extends Factory
             'type' => $this->faker->randomElement(['exVAT', 'incVAT']),
             'project_id' => $this->faker->numberBetween(1, 5),
         ];
+    }
+
+    public function configure()
+    {
+        return $this->afterCreating(function (Invoice $inv) {
+            $qty = 20;
+            $unit_cost = $this->faker->randomNumber(5);
+            $amount = $unit_cost * $qty;
+            if($inv->type == 'exVAT'){
+                $invItem = InvoiceItem::create([
+                    'invoice_id' => $inv->id,
+                    'item' => 'item',
+                    'description' => 'description',
+                    'qty' => $qty,
+                    'unit_cost' => $unit_cost,
+                    'subtotal' => $amount,
+                ]);
+
+                Downpayment::create([
+                    'invoice_id' => $inv->id,
+                    'description' => 'description',
+                    'amount' => 200,
+                    'amt_percentage' => 3
+                ]);
+
+                $invItem->itemBreakdowns()->save(
+                    ItemBreakdown::create([
+                        'invoice_item_id' => $invItem->id,
+                        'description' => 'Description',
+                        'qty' => 12
+                    ])
+                );
+            }
+            if($inv->type == 'incVAT'){
+                $invItem = InvoiceItem::create([
+                    'invoice_id' => $inv->id,
+                    'qty' => $qty,
+                    'subtotal' => $amount,
+                    'service_item_id'=>$this->faker->numberBetween(1, 5),
+                    'invoice_period_id'=>$this->faker->numberBetween(1, 5),
+                ]);
+            }
+            
+        });
     }
 }
