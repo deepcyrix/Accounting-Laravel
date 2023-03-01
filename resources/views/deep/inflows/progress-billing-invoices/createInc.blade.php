@@ -37,7 +37,7 @@
                 <div class="col-md-6 mb-md-0 mb-4">
                   <div class="d-flex svg-illustration mb-4 gap-2">
                     <span class="app-brand-text h3 mb-0 fw-bold">
-                       <img width="50%" id="client_logo" src="{{ route('deep.logo.retrieve', $org->uuid) }}">
+                       <img width="50%" id="client_logo" src="{{ getPrimeFile($org->logo) }}">
                     </span>
                   </div>
                   <div class="row">

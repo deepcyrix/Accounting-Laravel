@@ -22,10 +22,10 @@
         </button>
         <div class="dropdown-menu dropdown-menu-end">
           <a class="dropdown-item" href="{{ route('portal.progress-billing-invoices.createEx') }}">
-            <i class="ti ti-receipt-off me-2"></i> New VAT Exclusive Progress Billing Invoice
+            <i class="ti ti-receipt-off me-2"></i> New VAT Exclusive Invoice
           </a>
           <a class="dropdown-item" href="{{ route('portal.progress-billing-invoices.createInc') }}">
-            <i class="ti ti-receipt-tax me-2"></i> New VAT Inclusive Progress Billing Invoice
+            <i class="ti ti-receipt-tax me-2"></i> New VAT Inclusive Invoice
           </a>
         </div>
       </div>
@@ -151,7 +151,7 @@
             <option></option>
             <option value="local">Local</option>
             <option value="foreign">Foreign</option>
-            <option value="portal">Deep</option>
+            <option value="deep">Deep</option>
           </select>
           <div class="valid-feedback">
             Looks good!

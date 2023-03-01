@@ -84,7 +84,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('deep.progress-billing-orders.show', $item->code) }}">
+                <a class="dropdown-item" href="{{ $item->type == 'ExVAT' ? route('deep.progress-billing-invoices.showEx',vaultin($item->code)) : route('deep.progress-billing-invoices.showInc',vaultin($item->code))}}">{{ $item->code }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>

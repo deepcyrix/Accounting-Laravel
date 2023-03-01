@@ -99,8 +99,8 @@
                   </div>
                   <div class="col col-print-4 my-2">
                       <div>TIN 010-088-875</div>
-                      <div>https://portalofficegroup.com</div>
-                      <div>p.esquivel@portalofficegroup.com</div>
+                      <div>https://deepofficegroup.com</div>
+                      <div>p.esquivel@deepofficegroup.com</div>
                       <div>+632 683 7565</div>
                   </div>
                   <div class="col col-print-4 my-2">
@@ -263,7 +263,7 @@
           <div class="card-body row">
             <div class="col">
               <div class="form-label">Multiple Upload</div>
-              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
+              <a href="{{ route('portal.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
                 class="btn btn-primary">Upload</a>
             </div>
           </div>

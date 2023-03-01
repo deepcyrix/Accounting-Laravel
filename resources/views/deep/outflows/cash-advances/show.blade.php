@@ -314,7 +314,7 @@
                       <hr class="mb-3 mt-1">
                       @endif
                       @foreach($lq->attachments as $atmt)
-                      <img src="{{ route('core.media-files.retrieveImg', $atmt->uuid) }}">
+                      <img src="{{ route('deep.media-files.retrieveImg', $atmt->uuid) }}">
                     @endforeach
                     @endif
                   @endforeach
