@@ -1,11 +1,135 @@
 <?php
 
-namespace App\Models\Funds;
+namespace App\Models\Banking;
 
+use App\Models\MediaFile;
+use App\Models\Organization;
+use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Kyslik\ColumnSortable\Sortable;
 
 class FundTransaction extends Model
 {
     use HasFactory;
+    use Searchable;
+    use Sortable;
+
+    protected $fillable = [
+        'organization_id',
+        'code',
+        'date',
+        'desc',
+        'withdrawal',
+        'deposit',
+        'vat_input',
+        'vat_output',
+        'remarks',
+        'balance',
+        'fund_account_id',
+        'source_doc',
+        'transaction_status_id',
+    ];
+
+    protected $searchableFields = ['*'];
+    protected $sortable = [
+        'organization_id',
+        'code',
+        'date',
+        'desc',
+        'withdrawal',
+        'deposit',
+        'vat_input',
+        'vat_output',
+        'remarks',
+        'balance',
+        'fund_account_id',
+        'source_doc',
+        'transaction_status_id',
+    ];
+    protected $table = 'bank_transactions';
+    protected $casts = [
+        'date' => 'date',
+    ];
+
+    protected $appends = ['formattedDate'];
+
+    public function getFormattedDateAttribute()
+    {
+        return date('Y-m-d', strtotime($this->date));
+    }
+
+    public function hasBankStatement()
+    {
+        $bx = BankStatement::accountWide($this->fund_account_id)->dateWide($this->date)->count();
+        return $bx > 0? true:false;
+    }
+
+    public function confirmedBeb()
+    {
+        $bx = FundBalance::accountWide($this->fund_account_id)->where('date', $this->date)->whereStatus('confirmed')->count();
+        return $bx > 0? true:false;
+    }
+
+    public function hasSourceDoc()
+    {
+        return $this->attachments()->whereType('ff')->first() ? true : false;
+    }
+
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid;
+    }
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function bankAccount()
+    {
+        return $this->belongsTo(BankAccount::class);
+    }
+
+    public function transactionStatus()
+    {
+        return $this->belongsTo(TransactionStatus::class);
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function scopeTodate($query, $date)
+    {
+        return $query->where('date', $date);
+    }
+
+    public function scopeFund($query, $accountId)
+    {
+        return $query->where('fund_account_id', $accountId);
+    }
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function scopeAccountWide($query, $acctId)
+    {
+        return $query->where('fund_account_id', $acctId);
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $model->organization_id = auser()->active_organization_id ?? 1;
+            $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $model->code = $model->fundAccount->code . str_pad($num, 7, '0', STR_PAD_LEFT);
+            // $model->code = $model->bankAccount->fund->alias . date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        });
+    }
 }

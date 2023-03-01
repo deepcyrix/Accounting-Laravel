@@ -2,10 +2,42 @@
 
 namespace App\Models\Funds;
 
+use App\Models\Organization;
+use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Kyslik\ColumnSortable\Sortable;
 
 class Custodian extends Model
 {
     use HasFactory;
+    use Searchable;
+    use Sortable;
+
+    protected $fillable = [
+        'organization_id',
+        'name',
+        'position',
+        'email',
+        'contact_num'
+    ];
+
+    protected $searchableFields = ['*'];
+    protected $sortable = [
+        'organization_id',
+        'name',
+        'position',
+        'email',
+        'contact_num'
+    ];
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
 }

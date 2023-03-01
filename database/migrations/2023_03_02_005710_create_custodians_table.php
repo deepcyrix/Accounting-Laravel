@@ -15,7 +15,12 @@ return new class extends Migration
     {
         Schema::create('custodians', function (Blueprint $table) {
             $table->id();
+            $table->unsignedBigInteger('organization_id');
             $table->string('code')->unique()->index();
+            $table->string('name');
+            $table->string('position')->nullable();
+            $table->string('email')->nullable();
+            $table->string('contact_num')->nullable();
             $table->timestamps();
         });
     }

@@ -17,13 +17,10 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('organization_id');
             $table->string('code')->unique()->index();
-            $table->enum('category', [
-                'revolving', 'petty-cash'
-            ]);
-            $table->string('account_number');
-            $table->string('routing_number')->nullable();
-            $table->unsignedBigInteger('account_type_id');
+            $table->unsignedBigInteger('custodian_id');
             $table->unsignedBigInteger('currency_id');
+            $table->enum('category', ['revolving', 'petty-cash']);
+            $table->string('purpose');//description
             $table->string('label')->nullable();
             $table->timestamps();
         });
