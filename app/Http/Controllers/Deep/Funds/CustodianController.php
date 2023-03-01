@@ -42,27 +42,14 @@ class CustodianController extends Controller
     {
         $cd = new Custodian();
 
-        $ba->organization_id = auser()->active_organization_id;
-        $ba->bank_id = $request->bank_id;
-        $ba->account_number = vaultin($request->account_number);
-        $ba->routing_number = $request->routing_number;
-        $ba->label = $request->label;
-        $ba->account_type_id = $request->account_type_id;
-        $ba->currency_id = $request->currency_id;
-        $ba->save();
-
-        $bbf = BankBalance::accountWide($ba->id)
-            ->whereRemarks('beginning balance')->first();
-        if(!$bbf){
-            $bb = BankBalance::create([
-                'bank_account_id' => $ba->id,
-                'date' => date('Y-m-d'),
-                'balance' => 0,
-                'remarks' => 'beginning balance'
-            ]);
-        }
+        $cd->organization_id = auser()->active_organization_id;
+        $cd->name = $request->name;
+        $cd->position = $request->position;
+        $cd->email = $request->email;
+        $cd->contact_num = $request->contact_num;
+        $cd->save();
 
         return redirect()->back()
-            ->withSuccess('Successfully Created Bank Account');
+            ->withSuccess('Successfully Created Custodian');
     }
 }
