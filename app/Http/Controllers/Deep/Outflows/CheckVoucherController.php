@@ -30,25 +30,9 @@ class CheckVoucherController extends Controller
         $search = $request->get('search', '');
         $checkVouchers = CheckVoucher::organizationWide()
             ->search($search)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->latest();
 
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $checkVouchers = CheckVoucher::organizationWide()
-                ->search($search)
-                ->whereBetween('date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }            
-        
-        $request->session()->put('checkVouchers', $checkVouchers);
+        $checkVouchers = setSessionDateRangePaginate($request, 'checkVouchers', $checkVouchers, 'date');
 
         if ($request->ajax()) {
             return view('deep.outflows.check-vouchers.table', compact('checkVouchers'));

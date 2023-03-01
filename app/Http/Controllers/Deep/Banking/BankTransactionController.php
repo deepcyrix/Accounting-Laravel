@@ -206,6 +206,7 @@ class BankTransactionController extends Controller
         $bankAccount = BankAccount::find($bank_account_id);
         if ($bank_account_id) {
             $bankTrans->where('bank_account_id', $bank_account_id);
+            $request->session()->put('bank_account_id', $bank_account_id);
         }
         if ($xyear) {
             $bankTrans->whereYear('date', $xyear);
@@ -213,7 +214,6 @@ class BankTransactionController extends Controller
         }
         $bankTrans = $bankTrans->get();
 
-        $request->session()->put('bankTrans', $bankTrans);
 
         $data = [];
         if (!empty($bankTrans)) {
