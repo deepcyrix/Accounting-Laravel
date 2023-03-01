@@ -30,6 +30,7 @@ class AllocationStoreRequest extends FormRequest
             'project' => 'required|string',
             'total_amt_breakdown_inp' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'request_date' => 'required|date',
+            'approx_date' => 'required|date',
             'payee' => 'required|string',
             'notes' => 'nullable|string',
 

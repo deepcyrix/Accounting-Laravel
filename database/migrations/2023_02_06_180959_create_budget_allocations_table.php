@@ -17,7 +17,7 @@ return new class extends Migration {
             $table->unsignedBigInteger('organization_id');
             $table->string('code')->unique()->index();
             $table->string('requestor')->nullable();
-            $table->string('purpose', 80)->nullable();
+            $table->string('purpose')->nullable();
             $table->date('request_date');
             $table->date('approx_date');
             $table->string('payee');

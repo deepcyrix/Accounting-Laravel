@@ -82,6 +82,17 @@
                         </td>
                       </tr>
                       <tr>
+                        <td class="col-4 trlabel ps-2">Approximate Date:</td>
+                        <td class="col-8 p-1">
+                          <input type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required value="{{ date('Y-m-d') }}">
+                          @error('approx_date')
+                            <span class="invalid-feedback" role="alert">
+                              <strong>{{ $message }}</strong>
+                            </span>
+                          @enderror
+                        </td>
+                      </tr>
+                      <tr>
                         <td class="col-4 trlabel ps-2">Purpose of Request:</td>
                         <td class="col-8 ps-2" id="ca_purpose_readonly" style="display:none;">
                           {{-- <input type="hidden" name="purpose_hidden" id="purpose_readonly"> --}}
