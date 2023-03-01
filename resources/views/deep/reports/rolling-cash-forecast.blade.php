@@ -214,58 +214,24 @@
 				            </tr>
 				          </thead>
 				          <tbody>
+				          	@foreach($invoices as $invoice)
 				            <tr>        
-				              <td>San Miguel Corporation</td>
-				              <td>Juan Dela Cruz</td>
-				              <td>INV#0000001</td>
-				              <td class="text-wrap">Solar Panel</td>
+				              <td>{{ $invoice->project->name }}</td>
+				              <td>{{ $invoice->customer->name }}</td>
+				              <td>{{ $invoice->code }}</td>
+				              <td class="text-wrap">{{ $invoice->public_notes }}</td>
 				              <td class="py-1">
-				              	<span class="date">Feb 8, 2023</span>
-				              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">7 Days Past Due</a></div>
+				              	<span class="date">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
+				              	@php
+				              	$days_past_due = floor((time() - strtotime($invoice->due_date)) / 86400);
+				              	@endphp
+				              	@if($days_past_due > 0)
+				              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ $days_past_due }} Days Past Due</a></div>
+				              	@endif
 				              </td>
-				              <td class="align-amounts">55,122.07</td>
-		            			</td>
+				              <td class="align-amounts">{{ decimy($invoice->total) }}</td>
 				            </tr>
-				            <tr>            
-				              <td>San Miguel Corporation</td>
-				              <td>Alyssa De Guzman</td>
-				              <td>INV#0000002</td>
-				              <td class="text-wrap">Inspection</td>
-				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
-				            </tr>
-				            <tr>
-				              <td>San Miguel Corporation</td>
-				              <td>Serbiano Rosales</td>
-				              <td>INV#0000003</td>
-				              <td class="text-wrap">Troubleshooting</td>
-				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
-				            </tr>
-				            <tr>
-				              <td>Del Monte Foods, Inc.</td>
-				              <td>Jane Alanis Smith</td>
-				              <td>INV#0000004</td>
-				              <td class="text-wrap">Replacement of Parts</td>
-				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
-				            </tr>
-				            <tr>        
-				              <td>Nutri-Asia Inc</td>
-				              <td>Bid Bernabe</td>
-				              <td>INV#0000005</td>
-				              <td class="text-wrap">Cleaning</td>
-				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
-				            </tr>
-				            <tr>        
-				              <td>P&G Philippines</td>
-				              <td>Conrad Sembrandt</td>
-				              <td>INV#0000006</td>
-				              <td class="text-wrap">Inverter</td>
-				              <td><span class="date">Feb 15, 2023</span></td>
-				              <td class="align-amounts">55,122.07</td>
-				            </tr>
+				            @endforeach
 				          </tbody>
 				          <tbody class="summary">
 				            <tr class="fw-bold">        
@@ -274,7 +240,7 @@
 				              <td></td>      
 				              <td></td>
 				              <td class="lbl-sch-totals ps-3">Total</td>
-				              <td class="sch-totals align-amounts">750,893.01</td>
+				              <td class="sch-totals align-amounts">{{ decimy($invoiceBalanceAmt) }}</td>
 				            </tr>
 				          </tbody>
 				        </table>

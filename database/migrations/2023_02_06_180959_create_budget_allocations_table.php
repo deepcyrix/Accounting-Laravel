@@ -19,6 +19,7 @@ return new class extends Migration {
             $table->string('requestor')->nullable();
             $table->string('purpose', 80)->nullable();
             $table->date('request_date');
+            $table->date('approx_date');
             $table->string('payee');
             $table->decimal('total_amt', 10, 2)->default(0);
             $table->unsignedBigInteger('project_id')->nullable();

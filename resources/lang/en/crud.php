@@ -67,7 +67,7 @@ return [
             'requestor' => 'Requestor',
             'type' => 'Type',
             'purpose' => 'Purpose',
-            'needed_date' => 'Needed Date',
+            'req_payment_date' => 'Needed Date',
             'payee' => 'Payee',
             'project_id' => 'Project',
             'total_amt' => 'Total Amt',

@@ -177,8 +177,8 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Payment Required Date:</td>
                         <td class="col-8 p-1">
-                          <input type="date" class="form-control @error('needed_date') is-invalid @enderror" name="needed_date" required value="{{ date('Y-m-d') }}">
-                          @error('needed_date')
+                          <input type="date" class="form-control @error('req_payment_date') is-invalid @enderror" name="req_payment_date" required value="{{ date('Y-m-d') }}">
+                          @error('req_payment_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
                             </span>

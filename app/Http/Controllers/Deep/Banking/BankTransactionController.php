@@ -214,7 +214,6 @@ class BankTransactionController extends Controller
         }
         $bankTrans = $bankTrans->get();
 
-
         $data = [];
         if (!empty($bankTrans)) {
             foreach ($bankTrans as $bankTran) {

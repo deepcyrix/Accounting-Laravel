@@ -335,7 +335,7 @@ return [
             'requestor' => 'Requestor',
             'type' => 'Type',
             'purpose' => 'Purpose',
-            'needed_date' => 'Needed Date',
+            'req_payment_date' => 'Needed Date',
             'payee' => 'Payee',
             'total_amt' => 'Total Amt',
             'breakdown_amt' => 'Breakdown Amt',

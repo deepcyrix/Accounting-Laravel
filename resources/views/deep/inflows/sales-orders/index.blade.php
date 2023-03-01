@@ -1,6 +1,6 @@
 @extends('_layouts.deep')
 
-@section('title', 'Job Orders')
+@section('title', 'Sales Orders')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -18,7 +18,7 @@
       @include('_partials.search-form')
       <a href="{{ route('deep.sales-orders.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Job Order
+        New Sales Order
       </a>
       <a href="{{ route('deep.sales-orders.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
@@ -70,7 +70,7 @@
     </form>
   </div>
 </div>
-@include('_partials.delete-modal', ['entity' => 'Job Order'])
+@include('_partials.delete-modal', ['entity' => 'Sales Order'])
 @endsection
 
 @section('offcanvas')

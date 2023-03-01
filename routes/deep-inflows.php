@@ -6,6 +6,7 @@ use App\Http\Controllers\Deep\Inflows\InvoiceExController;
 use App\Http\Controllers\Deep\Inflows\InvoiceIncController;
 use App\Http\Controllers\Deep\Inflows\OtherInflowController;
 use App\Http\Controllers\Deep\Inflows\SalesOrderController;
+use App\Http\Controllers\Deep\Inflows\JobOrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
@@ -26,6 +27,22 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
     });
     Route::resource('sales-orders', SalesOrderController::class);
+
+    Route::controller(JobOrderController::class)->prefix('job-orders')
+        ->name('job-orders.')->group(function () {
+        Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        Route::delete('remove-item/{item}', 'removeItem')->name('removeItem');
+        Route::post('{cipher}/submit', 'submit')->name('submit');
+        Route::post('{cipher}/upload', 'upload')->name('upload');
+        Route::post('{cipher}/approve', 'approve')->name('approve');
+        Route::get('archives', 'archives')->name('archives');
+        Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
+        Route::get('restore/{id}', 'restore')->name('restore');
+        Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
+        Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+    });
+    Route::resource('job-orders', JobOrderController::class);
 
     Route::post('/invoices/batch-delete', [InvoiceController::class, 'batchDelete'])->name('invoices.batchDelete');
     // Route::get('/invoices/fetch', [InvoiceController::class, 'fetch'])->name('invoices.fetch');

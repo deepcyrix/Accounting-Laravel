@@ -23,6 +23,8 @@ return new class extends Migration {
             $table->dateTime('uploaded_date')->nullable();
             $table->uuid('uuid')->nullable();
             $table->string('attachment')->nullable();
+
+            $table->enum('category', ['sales', 'services']);
             $table->index('code');
 
             $table->timestamps();

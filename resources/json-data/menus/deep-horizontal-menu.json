@@ -16,14 +16,35 @@
         {
           "dropend": false,
           "url": "/deep/inflows/sales-orders",
-          "name": "Job Orders",
+          "name": "Sales Orders",
           "slug": "deep.sales-orders.index",
           "icon": "feather"
         },
         {
           "dropend": false,
           "url": "/deep/inflows/invoices",
-          "name": "Invoices",
+          "name": "Sales Invoices",
+          "slug": "deep.invoices.index",
+          "icon": "file-invoice"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/job-orders",
+          "name": "Job Orders",
+          "slug": "deep.job-orders.index",
+          "icon": "feather"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/invoices",
+          "name": "Service Invoices",
+          "slug": "deep.invoices.index",
+          "icon": "file-invoice"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/invoices",
+          "name": "Progress Billing Invoice",
           "slug": "deep.invoices.index",
           "icon": "file-invoice"
         },

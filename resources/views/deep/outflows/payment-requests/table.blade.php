@@ -87,7 +87,7 @@
             {{ substr($pr->purpose, 0, 20).'...' }}
           </td>
           <td>
-            {{ $pr->needed_date }}
+            {{ $pr->req_payment_date }}
           </td>
           <td class="text-end">
             {{ accting_format($pr->total_amt) }}

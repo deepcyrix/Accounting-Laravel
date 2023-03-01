@@ -152,7 +152,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Required Payment Date:</td>
                         <td class="col-8 ps-2">
-                          <span>{{ date('M d, Y', strtotime($pr->needed_date)) }}</span>
+                          <span>{{ date('M d, Y', strtotime($pr->req_payment_date)) }}</span>
                         </td>
                       </tr>
                       <tr>
