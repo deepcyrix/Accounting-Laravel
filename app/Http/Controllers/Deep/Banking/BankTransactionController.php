@@ -213,7 +213,7 @@ class BankTransactionController extends Controller
         }
         $bankTrans = $bankTrans->get();
 
-        $request->session()->put('bankTrans', $bankTrans);
+        // $request->session()->put('bankTrans', $bankTrans);
 
         $data = [];
         if (!empty($bankTrans)) {

@@ -17,9 +17,9 @@ class InvoiceController extends Controller
         $this->authorize('view-any', Invoice::class);
         $org = auser()->organization;
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
-            ['name'=>'Invoices for ' . $org->name],
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Documents'],
+            ['name' => 'Invoices for ' . $org->name],
         ];
 
         $customers = Customer::organizationWide()->get();

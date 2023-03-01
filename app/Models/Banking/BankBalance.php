@@ -12,6 +12,7 @@ class BankBalance extends Model
     use Searchable;
 
     protected $fillable = [
+        'organization_id',
         'code',
         'bank_account_id',
         'date',
@@ -66,6 +67,11 @@ class BankBalance extends Model
     public function scopeRunning($query)
     {
         return $query->where('status', 'running')->latest();
+    }
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public static function boot()

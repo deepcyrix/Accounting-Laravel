@@ -76,6 +76,12 @@
                       </td>
                     </tr>
                     <tr>
+                      <td class="col-4 trlabel ps-2">Approximate Date:</td>
+                      <td class="col-8 p-1">
+                        <span>{{ date('M d, Y', strtotime($allocation->approx_date)) }}</span>
+                      </td>
+                    </tr>
+                    <tr>
                       <td class="col-4 trlabel ps-2">Purpose of Request:</td>
                       <td class="col-8 ps-2">
                         <span>{{ $allocation->purpose }}</span>

@@ -71,10 +71,10 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Request Date:</td>
+                        <td class="col-4 trlabel ps-2">Approximate Date:</td>
                         <td class="col-8 p-1">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ date('Y-m-d') }}">
-                          @error('request_date')
+                          <input type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required value="{{ date('Y-m-d') }}">
+                          @error('approx_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
                             </span>

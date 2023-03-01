@@ -75,20 +75,20 @@ class RollingCashController extends Controller
 
         $paymentRequests = PaymentRequest::organizationWide()
             ->where(function($query) {
-                $query->where('request_date', '<=', date('Y-m-d'))
+                $query->where('req_payment_date', '<=', date('Y-m-d'))
                     ->whereIn('status', ['release', 'approved']);
             })->get();
 
         $budgetAllocations = BudgetAllocation::organizationWide()
             ->where(function($query) {
-                $query->where('request_date', '<=', date('Y-m-d'))
+                $query->where('approx_date', '<=', date('Y-m-d'))
                     ->whereIn('status', ['uploaded', 'submitted']);
             })->get();
 
         $bankBalanceAmt = $bankBalances->sum('balance');
         $invoiceBalanceAmt = $invoices->sum('balance');
         $otherInflowAmt = $otherInflows->sum('expected_amt');
-        $availableCashAmt = floatval($invoices->sum('balance')) + floatval($otherInflows->sum('expected_amt'));
+        $availableCashAmt = floatval($bankBalanceAmt) + floatval($invoiceBalanceAmt) + floatval($otherInflowAmt);
         $paymentRequestAmt = $paymentRequests->sum('total_amt');
         $budgetAllocationAmt = $budgetAllocations->sum('total_amt');
         $disbursementAmt = floatval($paymentRequestAmt) + floatval($budgetAllocationAmt);
