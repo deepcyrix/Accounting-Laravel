@@ -344,7 +344,7 @@ class ExcelController extends Controller
                     'Supplier'=> $lq->supplier ?? '-',
                     'Reference No.'=> $lq->ref_no ?? '-',
                     'Item Purpose'=> $lq->purpose ?? '-',
-                    'Attachment'=> $lq->uuid ? route('deep.liquidations.retrieve', $lq->uuid) : '-',
+                    'Attachment'=> $lq->uuid ? route('portal.liquidations.retrieve', $lq->uuid) : '-',
                 ];
                 // dd($records);
                 $list2->push($records);
@@ -424,7 +424,7 @@ class ExcelController extends Controller
                     'Supplier'=> $lq->supplier ?? '-',
                     'Reference No.'=> $lq->ref_no ?? '-',
                     'Item Purpose'=> $lq->purpose ?? '-',
-                    'Attachment'=> $lq->uuid ? route('deep.liquidations.retrieve', $lq->uuid) : '-',
+                    'Attachment'=> $lq->uuid ? route('portal.liquidations.retrieve', $lq->uuid) : '-',
                 ];
                 // dd($records);
                 $list2->push($records);
@@ -574,7 +574,7 @@ class ExcelController extends Controller
                 'SD ID' => $pri->code,
                 'Expense Name' => $pri->name,
                 'Amount' => $pri->amt,
-                // 'Attachment' => route('deep.payment-request-items.retrieve', $pri->uuid),
+                // 'Attachment' => route('portal.payment-request-items.retrieve', $pri->uuid),
 
                 'Creator' => $pr->creator->full_name,
                 'Date Drafted' => $pr->drafted_date ? date('Y-m-d H:i:s', strtotime($pr->drafted_date)) : null,
@@ -909,7 +909,7 @@ class ExcelController extends Controller
                 'Supplier'=> $lq->supplier ?? '-',
                 'Reference No.'=> $lq->ref_no ?? '-',
                 'Item Purpose'=> $lq->purpose ?? '-',
-                'Attachment'=> $lq->uuid ? route('deep.liquidations.retrieve', $lq->uuid) : '-',
+                'Attachment'=> $lq->uuid ? route('portal.liquidations.retrieve', $lq->uuid) : '-',
             ];
             $list->push($records);
         }

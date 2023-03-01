@@ -48,16 +48,32 @@
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
               <a class="dropdown-item {{ activeMenu('portal.sales-orders.index') }}" href="{{ route('portal.sales-orders.index') }}">
-                Job Orders
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-feather"></i></span>
+                <span class="nav-link-title">Sales Orders</span>
               </a>
-              <a class="dropdown-item {{ activeMenu('portal.invoices.index') }}" href="{{ route('portal.invoices.index') }}">
-                Invoices
+              <a class="dropdown-item {{ activeMenu('portal.job-orders.index') }}" href="{{ route('portal.job-orders.index') }}">
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-feather"></i></span>
+                <span class="nav-link-title">Job Orders</span>
+              </a>
+              <a class="dropdown-item {{ activeMenu('portal.sales-invoices.index') }}" href="{{ route('portal.sales-invoices.index') }}">
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-file-invoice"></i></span>
+                <span class="nav-link-title">Sales Invoices</span>
+              </a>
+              <a class="dropdown-item {{ activeMenu('portal.service-invoices.index') }}" href="{{ route('portal.service-invoices.index') }}">
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-file-invoice"></i></span>
+                <span class="nav-link-title">Service Invoices</span>
+              </a>
+              <a class="dropdown-item {{ activeMenu('portal.progress-billing-invoices.index') }}" href="{{ route('portal.progress-billing-invoices.index') }}">
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-file-invoice"></i></span>
+                <span class="nav-link-title">Progress Billing Invoices</span>
               </a>
               <a class="dropdown-item {{ activeMenu('portal.acknowledgement-receipts.index') }}" href="{{ route('portal.acknowledgement-receipts.index') }}">
-                Acknowledgement Receipts
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-file-check"></i></span>
+                <span class="nav-link-title">Acknowledgement Receipts</span>
               </a>
               <a class="dropdown-item {{ activeMenu('portal.other-inflows.index') }}" href="{{ route('portal.other-inflows.index') }}">
-                Other Inflow
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-tornado"></i></span>
+                <span class="nav-link-title">Other Inflow</span>
               </a>
             </div>
           </li>
@@ -69,25 +85,32 @@
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
               <a class="dropdown-item {{ activeMenu('portal.payment-requests.index') }}" href="{{ route('portal.payment-requests.index') }}">
-                Payment Requests
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-layout-grid"></i></span>
+                <span class="nav-link-title">Payment Requests</span>
               </a>
               <a class="dropdown-item {{ activeMenu('portal.cash-advances.index') }}" href="{{ route('portal.cash-advances.index') }}">
-                Cash Advances
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-layout-grid"></i></span>
+                <span class="nav-link-title">Cash Advances</span>
               </a>
               <a class="dropdown-item {{ activeMenu('portal.project-cash-advances.index') }}" href="{{ route('portal.project-cash-advances.index') }}">
-                Project Cash Advances
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-layout-grid"></i></span>
+                <span class="nav-link-title">Project Cash Advances</span>
               </a>
               <a class="dropdown-item {{ activeMenu('portal.cash-vouchers.index') }}" href="{{ route('portal.cash-vouchers.index') }}">
-                Cash Vouchers
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-layout-grid"></i></span>
+                <span class="nav-link-title">Cash Vouchers</span>
               </a>
               <a class="dropdown-item {{ activeMenu('portal.check-vouchers.index') }}" href="{{ route('portal.check-vouchers.index') }}">
-                Check Vouchers
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-layout-grid"></i></span>
+                <span class="nav-link-title">Check Vouchers</span>
               </a>
               <a class="dropdown-item {{ activeMenu('portal.petty-cash-vouchers.index') }}" href="{{ route('portal.petty-cash-vouchers.index') }}">
-                Petty Cash Vouchers
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-layout-grid"></i></span>
+                <span class="nav-link-title">Petty Cash Vouchers</span>
               </a>
               <a class="dropdown-item {{ activeMenu('portal.budget-allocations.index') }}" href="{{ route('portal.budget-allocations.index') }}">
-                Budget Allocations
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-layout-grid"></i></span>
+                <span class="nav-link-title">Budget Allocations</span>
               </a>
             </div>
           </li>
@@ -99,10 +122,12 @@
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
               <a class="dropdown-item {{ activeMenu('portal.bank-accounts.index') }}" href="{{ route('portal.bank-accounts.index') }}">
-                Bank Accounts
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-cash-banknote"></i></span>
+                <span class="nav-link-title">Bank Accounts</span>
               </a>
               <a class="dropdown-item {{ activeMenu('portal.bank-transactions.index') }}" href="{{ route('portal.bank-transactions.index') }}">
-                Bank Transactions
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-report-money"></i></span>
+                <span class="nav-link-title">Bank Transactions</span>
               </a>
             </div>
           </li>
@@ -115,13 +140,8 @@
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
               <a class="dropdown-item {{ activeMenu('portal.cash-positions.index') }}" href="{{ route('portal.cash-positions.index') }}">
-                Cash Position
-              </a>
-              <a class="dropdown-item " href="">
-                Rolling Forecast
-              </a>
-              <a class="dropdown-item" href="">
-                Scenario Analysis
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-layout-grid"></i></span>
+                <span class="nav-link-title">Cash Position</span>
               </a>
             </div>
           </li>

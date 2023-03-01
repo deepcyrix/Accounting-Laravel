@@ -102,14 +102,6 @@
             ])
           </div>
         </div>
-        <div class="row">
-          <div class="col-12">
-            <div class="mb-3">
-              <label class="form-label">Beginning Balance</label>
-              <input type="number" class="form-control" name="beginning_balance" id="beginning_balance" placeholder="Enter Beginning Balance">
-            </div>
-          </div>
-        </div>
       </div>
     </div>
     <div class="offcanvas-footer">
@@ -168,12 +160,13 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('portal.bank-accounts.edit', mod_id), function (data) {
-      offcanvas.find('#bank_id').val(data.bank_id).attr('selected', 'selected');
-      offcanvas.find('#account_number').val(data.account_number);
-      offcanvas.find('#account_label').val(data.label);
-      offcanvas.find('#account_type_id').val(data.account_type_id).attr('selected', 'selected');
-      offcanvas.find('#currency_id').val(data.currency_id).attr('selected', 'selected');
-      offcanvas.find('input[name="beginning_balance"]').val(data.beginning_balance);
+      // console.log(data);
+      offcanvas.find('#bank_id').val(data[0].bank_id).attr('selected', 'selected');
+      offcanvas.find('#account_number').val(data[1]);
+      offcanvas.find('#routing_number').val(data[0].routing_number);
+      offcanvas.find('#account_label').val(data[0].label);
+      offcanvas.find('#account_type_id').val(data[0].account_type_id).attr('selected', 'selected');
+      offcanvas.find('#currency_id').val(data[0].currency_id).attr('selected', 'selected');
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });

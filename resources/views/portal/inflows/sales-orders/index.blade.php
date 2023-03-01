@@ -140,7 +140,7 @@
             <option></option>
             <option value="local">Local</option>
             <option value="foreign">Foreign</option>
-            <option value="deep">Deep</option>
+            <option value="portal">Deep</option>
           </select>
           <div class="valid-feedback">
             Looks good!

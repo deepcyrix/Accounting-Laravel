@@ -1,0 +1,44 @@
+<table id="main-table" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+  <thead>
+    <tr>
+      <th data-column="bank-account">*Amounts in PHP</th>
+      @foreach ($allBankBalances->groupBy('date') as $date => $data)
+        <th data-column="bank-date">{{ date('M d', strtotime($date)) }}</th>
+      @endforeach
+    </tr>
+  </thead>
+  <tbody>
+    <tr>            
+      <th data-column="bank-account">Beginning Balance</th>
+      @foreach ($allBankBalances->groupBy('date') as $date => $data)
+        <td data-column="bank-date">
+          {{ decimy($data->pluck('beginning_balance')->sum()) }}
+        </td>
+      @endforeach
+    </tr>
+    <tr>
+      <th data-column="bank-account" class="vertical-header-column">Total Deposits</th>
+      @foreach ($allBankBalances->groupBy('date') as $date => $data)
+        <td data-column="bank-date">
+          {{ decimy($data->pluck('deposits')->sum()) }}
+        </td>
+      @endforeach
+    </tr>
+    <tr>
+      <th data-column="bank-account" class="vertical-header-column">Total Withdrawals</th>
+      @foreach ($allBankBalances->groupBy('date') as $date => $data)
+        <td data-column="bank-date">
+          {{ decimy($data->pluck('withdrawals')->sum()) }}
+        </td>
+      @endforeach
+    </tr>
+    <tr>        
+      <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
+      @foreach ($allBankBalances->groupBy('date') as $date => $data)
+        <td data-column="bank-date">
+          {{ decimy($data->pluck('ending_balance')->sum()) }}
+        </td>
+      @endforeach
+    </tr>
+  </tbody>
+</table>

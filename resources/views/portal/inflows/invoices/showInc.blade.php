@@ -43,7 +43,7 @@
             <div id="hide-for-print" class="show-print col-md-10 col-print-12 mb-2">
               <div class="row">
                 <div class="col-md-12 col-lg-5 col-print-4 my-2">
-                  <img class="print-logo" id="client_logo" src="https://www.deepofficehub.com/storage/{{ $org->icon_logo }}">
+                  <img class="print-logo" id="client_logo" src="https://www.portalofficehub.com/storage/{{ $org->icon_logo }}">
                 </div>
                 <div class="col col-print-4 my-2">
                   <div>{{ $org->profile? $org->profile->tin:'' }}</div>

@@ -99,8 +99,8 @@
                   </div>
                   <div class="col col-print-4 my-2">
                       <div>TIN 010-088-875</div>
-                      <div>https://deepofficegroup.com</div>
-                      <div>p.esquivel@deepofficegroup.com</div>
+                      <div>https://portalofficegroup.com</div>
+                      <div>p.esquivel@portalofficegroup.com</div>
                       <div>+632 683 7565</div>
                   </div>
                   <div class="col col-print-4 my-2">

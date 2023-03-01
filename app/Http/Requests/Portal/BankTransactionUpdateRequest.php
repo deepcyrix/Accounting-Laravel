@@ -24,14 +24,14 @@ class BankTransactionUpdateRequest extends FormRequest
     public function rules()
     {
         return [
+            'txntype' => ['required', 'in:withdrawal,deposit'],
             'date' => ['required', 'date'],
             'desc' => ['required', 'max:255', 'string'],
-            'withdrawal' => ['nullable', 'numeric'],
-            'deposit' => ['nullable', 'numeric'],
-            'vat_output' => ['nullable', 'numeric'],
-            'vat_input' => ['nullable', 'numeric'],
+            'withdrawal' => ['required_if:txntype,withdrawal', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'deposit' => ['required_if:txntype,deposit', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'vat_output' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
+            'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'remarks' => ['nullable', 'max:255', 'string'],
-            'organization_id' => ['required', 'exists:mysql2.organizations,id'],
             'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
         ];
