@@ -84,7 +84,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('portal.sales-orders.show', $item->code) }}">
+                <a class="dropdown-item" href="{{ $item->type == 'ExVAT' ? route('portal.sales-invoices.showEx',vaultin($item->code)) : route('portal.sales-invoices.showInc',vaultin($item->code))}}">{{ $item->code }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>

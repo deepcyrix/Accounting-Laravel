@@ -26,7 +26,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['name' => 'Cash Advance for ' . $org->name],
+            ['name' => 'Cash Advances for ' . $org->name],
         ];
 
         $search = $request->get('search', '');
@@ -193,7 +193,7 @@ class CashAdvanceController extends Controller
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advance'],
+                ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
                 ['name'=>   'Cash Advance Entry details'],
             ];
 
@@ -229,7 +229,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advance'],
+            ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
             ['name'=> 'Edit Cash Advance Entry for ' . $organization->name],
         ];
 

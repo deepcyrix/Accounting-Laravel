@@ -490,7 +490,7 @@
             <div class="card-body row m-1">
               <div class="d-grid gap-2">
                 <span class="text-center">
-                    <a href="{{ route('core.media-files.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                    <a href="{{ route('deep.media-files.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
                   </span>
               </div>
             </div>

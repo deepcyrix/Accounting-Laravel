@@ -84,7 +84,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('deep.service-orders.show', $item->code) }}">
+                <a class="dropdown-item" href=" {{ route('deep.service-invoices.show', $item->code) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>

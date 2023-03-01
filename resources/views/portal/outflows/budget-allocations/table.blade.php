@@ -8,7 +8,8 @@
           <th class="dtheader">@sortablelink('status','Status')<x-sorter/></th>
           <th class="dtheader">@sortablelink('requestor','Requested By')<x-sorter/></th>
           <th class="dtheader">@sortablelink('purpose','Purpose')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('request_date','Requested Date')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('approx_date','Approximate Date')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('request_date','Request Date')<x-sorter/></th>
           <th class="dtheader">@sortablelink('total_amt','Total Breakdown (PHP)')<x-sorter/></th>
           <th class="dtheader">@sortablelink('project_id','Project')<x-sorter/></th>
           <th class="dtheader text-center">Created At</th>
@@ -47,6 +48,9 @@
           </td>
           <td>
             {{ substr($pr->purpose, 0, 20).'...' }}
+          </td>
+          <td>
+            {{ $pr->approx_date }}
           </td>
           <td>
             {{ $pr->request_date }}
@@ -101,7 +105,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="13" class="text-center">
+          <td colspan="14" class="text-center">
             <div class="empty">
               <div class="mb-3">
                 <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>

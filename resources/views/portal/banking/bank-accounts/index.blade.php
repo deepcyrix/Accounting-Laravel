@@ -64,8 +64,15 @@
           ])
         </div>
         <div class="mb-3">
+          <label class="form-label">Routing Number</label>
+          <input type="number" min="9" maxlength="12" class="form-control" name="routing_number" placeholder="Enter routing number" id="routing_number">
+          @include('_particles.validation', [
+            'invalid' => 'enter routing number'
+          ])
+        </div>
+        <div class="mb-3">
           <label class="form-label required">Account Label</label>
-          <input type="text" class="form-control" min="3" max="10" maxlength="10" name="label" placeholder="Enter account label" id="account_label" required>
+          <input type="text" class="form-control" maxlength="15" name="label" placeholder="Enter account label" id="account_label" required>
           @include('_particles.validation', [
             'invalid' => 'enter account label'
           ])
