@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Banking;
+namespace App\Models\Funds;
 
 use App\Models\MediaFile;
 use App\Models\Organization;

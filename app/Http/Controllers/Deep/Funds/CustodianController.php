@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Deep\Funds;
 use App\Models\Currency;
 use App\Models\Funds\Custodian;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Deep\CustodianStoreRequest;
+use App\Http\Requests\Deep\CustodianUpdateRequest;
 use Illuminate\Http\Request;
 
 class CustodianController extends Controller
@@ -49,7 +51,55 @@ class CustodianController extends Controller
         $cd->contact_num = $request->contact_num;
         $cd->save();
 
-        return redirect()->back()
+        return redirect()->route('deep.custodians.index')
             ->withSuccess('Successfully Created Custodian');
+    }
+
+    public function edit($id)
+    {
+        $ba = Custodian::find($id);
+        return response()->json($ba);
+    }
+    
+    public function update(CustodianUpdateRequest $request,$id)
+    {
+        $cd = Custodian::find($id);
+
+        $cd->organization_id = auser()->active_organization_id;
+        $cd->name = $request->name;
+        $cd->position = $request->position;
+        $cd->email = $request->email;
+        $cd->contact_num = $request->contact_num;
+        $cd->save(); //saveQuietly() if want to disable update event
+
+        return redirect()->route('deep.custodians.index')
+            ->withSuccess('Successfully Created Custodian');
+    }
+
+    public function destroy($id)
+    {
+        Custodian::find($id)->deleteQuietly(); //deleteQuietly disable deleted event
+
+        return redirect()->route('deep.custodians.index')
+            ->withSuccess('Successfully Deleted Custodian');
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $records = Custodian::whereIn('id', $bulkids)->get(); 
+        
+        foreach ($records as $record) {
+            $record->deleteQuietly();
+        }//deleteQuietly disable deleted event
+        
+        return redirect()->route('deep.custodians.index')
+            ->withSuccess('Selected entries have been deleted!');
     }
 }

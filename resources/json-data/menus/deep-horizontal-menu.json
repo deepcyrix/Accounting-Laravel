@@ -154,7 +154,7 @@
         },
         {
           "dropend": false,
-          "url": "/deep/funds/bank-accounts",
+          "url": "/deep/funds/fund-accounts",
           "name": "Fund Accounts",
           "slug": "deep.fund-accounts.index",
           "icon": "cash-banknote"
