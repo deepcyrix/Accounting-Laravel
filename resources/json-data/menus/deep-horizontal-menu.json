@@ -142,34 +142,6 @@
     },
     {
       "type": "dropdown",
-      "name": "Funds",
-      "icon": "cash",
-      "submenu": [
-        {
-          "dropend": false,
-          "url": "/deep/funds/custodians",
-          "name": "Custodians",
-          "slug": "deep.custodians.index",
-          "icon": "flag"
-        },
-        {
-          "dropend": false,
-          "url": "/deep/funds/bank-accounts",
-          "name": "Fund Accounts",
-          "slug": "deep.fund-accounts.index",
-          "icon": "cash-banknote"
-        },
-        {
-          "dropend": false,
-          "url": "/deep/funds/fund-transactions",
-          "name": "Fund Transactions",
-          "slug": "deep.fund-transactions.index",
-          "icon": "report-money"
-        }
-      ]
-    },
-    {
-      "type": "dropdown",
       "name": "Reports",
       "icon": "report",
       "submenu": [
