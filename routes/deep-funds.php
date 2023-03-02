@@ -16,6 +16,12 @@ Route::group(['prefix'=>'deep/funds', 'middleware'=> ['type:deepend',
 
     Route::controller(FundAccountController::class)->prefix('fund-accounts')
     ->name('fund-accounts.')->group(function () {
+        Route::get('{id}/balance-today','fetchBalance')->name('fetchBalance');
+        Route::get('{id}/balance/{day}', 'fetchDateBalance')->name('fetchDateBalance');
+        Route::get('{id}/statement/{day}', 'fetchStatement')->name('fetchStatement');
+        Route::post('update-beginning', 'updateBeginning')->name('updateBeginning');
+        Route::post('fund-transactions-confirm', 'confirm')->name('confirm');
+        Route::post('fund-transactions-unconfirm', 'unconfirm')->name('unconfirm');
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
     });
     
@@ -23,6 +29,10 @@ Route::group(['prefix'=>'deep/funds', 'middleware'=> ['type:deepend',
 
     Route::controller(FundTransactionController::class)->prefix('fund-transactions')
     ->name('fund-transactions.')->group(function () {
+        Route::post('upload/multiple/{id}',  'multipleUpload')->name('multipleUpload');
+        Route::post('upload/{id}', 'uploadStatement')->name('uploadStatement');
+        Route::post('fetch/statement', 'fetchFundStatement')->name('fetchFundStatement');
+        Route::post('table/fetch', 'fetch')->name('fetch');
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
     });
     

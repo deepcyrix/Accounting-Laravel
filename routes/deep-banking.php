@@ -11,7 +11,7 @@ Route::group(['prefix'=>'deep/banking', 'middleware'=> ['type:deepend',
     Route::get('/bank-accounts/{id}/statement/{day}', [BankAccountController::class, 'fetchStatement'])->name('bank-accounts.fetchStatement');
     Route::post('/bank-account/update-beginning', [BankAccountController::class, 'updateBeginning'])->name('bank-accounts.updateBeginning');
     Route::post('bank-transactions-confirm', [BankAccountController::class, 'confirm'])->name('bank-accounts.confirm');
-    Route::post('bank-transactions-unconfirm', [BankAccountController::class, 'unconfirm'])->name('bank-accounts.unconfirm');
+    Route::post('bank-transactions-unconfirm/unconfirmed', [BankAccountController::class, 'unconfirm'])->name('bank-accounts.unconfirm');
     Route::post('/bank-accounts/batch-delete', [BankAccountController::class, 'batchDelete'])->name('bank-accounts.batchDelete');
     Route::resource('bank-accounts', BankAccountController::class);
 

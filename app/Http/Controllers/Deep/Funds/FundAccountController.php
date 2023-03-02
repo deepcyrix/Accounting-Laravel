@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Deep\Funds;
 
 use App\Http\Controllers\Controller;
 use App\Models\Funds\FundAccount;
+use App\Models\Funds\FundBalance;
 use App\Models\Funds\Custodian;
 use App\Models\Currency;
 use App\Http\Requests\Deep\FundAccountStoreRequest;
@@ -45,6 +46,7 @@ class FundAccountController extends Controller
 
     public function store(FundAccountStoreRequest $request)
     {
+        $org = auser()->organization;
         $fa = new FundAccount();
 
         $fa->organization_id = auser()->active_organization_id;
@@ -54,6 +56,18 @@ class FundAccountController extends Controller
         $fa->currency_id = $request->currency_id;
         $fa->custodian_id = $request->custodian_id;
         $fa->save();
+
+        $bbf = FundBalance::accountWide($fa->id)
+            ->whereRemarks('beginning balance')->first();
+        if(!$bbf){
+            $bb = FundBalance::create([
+                'organization_id' => $org->id,
+                'fund_account_id' => $fa->id,
+                'date' => date('Y-m-d'),
+                'balance' => 0,
+                'remarks' => 'beginning balance'
+            ]);
+        }
 
         return redirect()->route('deep.fund-accounts.index')
             ->withSuccess('Successfully Created Fund Account');
