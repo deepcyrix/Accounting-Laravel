@@ -60,7 +60,7 @@ class RollingCashController extends Controller
         }
 
         $invoices = Invoice::organizationWide()
-            ->whereIn('payment_status', ['unpaid', 'partial'])
+            ->whereIn('collection_status', ['unpaid', 'partial'])
             ->where(function ($query) {
                 $query->where('due_date', '<=', now()->format('Y-m-d'))
                     ->orWhere('due_date', '>', now()->format('Y-m-d'));

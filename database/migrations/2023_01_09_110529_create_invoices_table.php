@@ -44,7 +44,7 @@ return new class extends Migration {
             $table->enum('status', [
                 'draft', 'submitted', 'approved', 'sent', 'cancelled'
             ]);
-            $table->enum('payment_status', [
+            $table->enum('collection_status', [
                 'unpaid', 'paid', 'partial'
             ]);
 
