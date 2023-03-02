@@ -410,7 +410,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-confirm-form" action="{{ route('deep.bank-accounts.unconfirm') }}" method="POST">
+          <form id="modal-unconfirm-form" action="{{ route('deep.bank-accounts.unconfirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_datex">
             <input type="hidden" name="bank_account_id" id="bank_account_idxx">
@@ -814,7 +814,7 @@ function load_table(xbank_account_id, xyear) {
                         '</div>';
 
           var afterConfirm = '<div class="mx-3">' +
-                        '<a href="" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
+                        '<a href="#" data-beb_date="' + group + '" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
                           '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
                         '</a>' +
                       '</div>';
@@ -1101,6 +1101,18 @@ $(document).on('change', '#sel_year', function() {
   });
 </script>
 
+<script type="text/javascript">
+  $('#modal-unconfirm-beb').on('show.bs.modal', function(e) {
+    var link = $(e.relatedTarget),
+      bebdate = link.data('beb_date'),
+      modal = $(this);
+      modal.find('#beb_datex').val(bebdate);
+      modal.find('#bank_account_idxx').val($('#rec_bank_account').val());
+      console.log(bebdate + ' ' + $('#rec_bank_account').val());
+    // $('#modal-confirm-beb-form').attr('action', url);
+  });
+</script>
+
 <script>
   $(document).on('click', '.store-record', function () {
     var url = route('deep.bank-transactions.store');
@@ -1140,8 +1152,9 @@ $(document).on('change', '#sel_year', function() {
 
 <script type="text/javascript">
   $(document).on('click', '#modal-unconfirm-btn', function () {
+    console.log($('#beb_datex').val())
     $.ajax({
-      url: $('#modal-unconfirm-beb').attr('action'),
+      url: $('#modal-unconfirm-form').attr('action'),
       type: 'POST',
       data: {
         _token: $('meta[name="csrf-token"]').attr('content'),
@@ -1149,7 +1162,6 @@ $(document).on('change', '#sel_year', function() {
         bank_account_id: $('#bank_account_idxx').val()
       },
       success: function(response) {
-        dd(response);
         toastr.success(response.msg, 'Success!', { "progressBar": true });
         $('#dt-bank-trans').DataTable().destroy();
         load_table($('#rec_bank_account').val(), $('#sel_year').val());

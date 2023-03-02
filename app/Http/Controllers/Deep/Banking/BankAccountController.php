@@ -66,6 +66,7 @@ class BankAccountController extends Controller
             ->whereRemarks('beginning balance')->first();
         if(!$bbf){
             $bb = BankBalance::create([
+                'organization_id' => $org->id,
                 'bank_account_id' => $ba->id,
                 'date' => date('Y-m-d'),
                 'balance' => 0,
@@ -124,8 +125,10 @@ class BankAccountController extends Controller
         $latestTransaction = BankTransaction::bank($bankAccountId)->todate($date)->latest()->first();
         $balanceEntry = BankBalance::accountWide($bankAccountId)->dateWide($date)->first();
 
+        //$balanceEntry is null
         if($balanceEntry->status != 'confirmed'){
             $balanceEntry = BankBalance::create([
+                'organization_id' => $bankAcct->organization->id,
                 'balance' => $latestTransaction->balance,
                 'date' => $date,
                 'bank_account_id' => $bankAccountId,
@@ -138,7 +141,6 @@ class BankAccountController extends Controller
 
     public function unconfirm(Request $request)
     {
-        dd($request);
         $request->validate([
             'beb_date' => 'required|date:Y-m-d',
             'bank_account_id' => 'required|numeric|exists:bank_accounts,id'

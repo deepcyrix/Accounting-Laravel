@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models\Banking;
+namespace App\Models\Funds;
 
 use App\Models\MediaFile;
 use App\Models\Organization;
@@ -47,7 +47,7 @@ class FundTransaction extends Model
         'source_doc',
         'transaction_status_id',
     ];
-    protected $table = 'bank_transactions';
+    protected $table = 'fund_transactions';
     protected $casts = [
         'date' => 'date',
     ];
@@ -86,9 +86,9 @@ class FundTransaction extends Model
         return $this->belongsTo(Organization::class);
     }
 
-    public function bankAccount()
+    public function fundAccount()
     {
-        return $this->belongsTo(BankAccount::class);
+        return $this->belongsTo(fundAccount::class);
     }
 
     public function transactionStatus()
