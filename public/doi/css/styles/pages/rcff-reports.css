@@ -1,0 +1,132 @@
+#form-printable {
+	/*color: #032654; *//*#10438d*/
+	color: #0b3a7e; /*#10438d*/
+}
+.tbl-rcff, .tbl-sched {
+	border-collapse: separate;
+	border-spacing: 0 5px !important;
+}
+.tbl-rcff thead th {
+	/*background-color: #f1f2f3;*/
+	/*background-color: #e3eff7;*/
+	/*background-color: #f0f5f8;*/
+	background-color: #0b3a7e !important;
+	color: #fff;
+	text-align: center !important;
+}
+.tbl-rcff tbody td {
+	/*background-color: #f8fbfd;*/
+	padding-left: 1.9rem;
+	padding-right: 1.9rem;
+	text-align: right;
+	min-width: 180px !important;
+}
+.tbl-rcff tr > th,
+.tbl-rcff tr > td {
+	padding: 5px 1rem;
+}
+.tbl-rcff tr.sublabel > th {
+	font-weight: 400 !important;
+	color: #2b5188 !important;
+}
+.tbl-rcff tr.sub-total th,
+.tbl-rcff tr.sub-total td {
+	border-top: 0.095rem solid #0c3a7e !important;
+	font-size: 0.85rem;
+}
+.tbl-rcff th:not(tr.grand-total) {
+	font-weight: 500;
+}
+.tbl-rcff tr.grand-total th,
+.tbl-rcff tr.grand-total td,
+.tbl-sched tr.grand-total td:nth-last-child(-n+2){
+	border-top: 0.095rem solid #0c3a7e !important;
+	border-bottom: 4px double #0c3a7e !important;
+	font-size: 0.88rem;
+	padding-top: 7px;
+	font-weight: 600 !important;
+	padding-bottom: 7px;
+}
+.tbl-rcff tr:not(.sublabel, .grand-total) {
+	background-color: #eef4f8;
+}
+.tbl-sched thead th {
+	/*background-color: #eef4f8 !important;
+	color: #0b3a7e;*/
+	background-color: #0b3a7e !important;
+	color: #fff;
+}
+.tbl-sched tbody.summary > tr {
+	border-bottom: transparent !important;
+}
+.tbl-sched thead th:last-child {
+	text-align: center;
+}
+.tbl-sched td:last-child {
+	text-align: right;
+}
+.tbl-sched tbody.summary > tr > td.lbl-sch-totals,
+.tbl-sched tbody.summary > tr > td.sch-totals {
+	/*background-color: #e3edf3;*/
+	/*background-color: #f0f5f8;
+	border-top: 2px double #006099#b1b6be !important;
+	padding-top: 0.4rem;
+	padding-bottom: 0.4rem;*/
+}
+/*.tbl-sched .grand-total {
+
+}*/
+
+.report-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  /*margin-top: -260px;*/
+  overflow: hidden;
+  z-index: 1;
+  /*padding-bottom: 300px;*/
+}
+.report-header img {
+	width: 100%;
+}
+.report-header-details {
+	z-index: 2;
+}
+.report-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  page: last_page;
+  /*margin-bottom: -557px;*/
+}
+.report-footer img {
+	width: 100%;
+}
+#form-printable .card-body {
+	padding-bottom: 12rem;
+}
+.rcff-daily tbody th {
+	min-width: 480px !important;
+}
+@media print {
+  div.pagebreak { page-break-after: always; }
+ 
+}
+@page {
+  size: A4 landscape;
+}
+
+@page {
+   @bottom-right {
+       content: "Please turn over";
+    }
+}
+
+@page report-footer {
+    @bottom-right {
+        content: none;
+    }
+}

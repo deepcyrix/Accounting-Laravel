@@ -20,4 +20,5 @@ Route::group(['prefix'=>'deep/reports', 'middleware'=> ['type:deepend',
     Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
     Route::view('/rolling-cashflow-updating', 'deep.reports.rolling-cash-forupdate')->name('reports.rolling-forecast');
     Route::view('/rcff-daily', 'deep.reports.forda-screenshots.rcff-daily')->name('reports.rcff-daily');
+    Route::view('/rcff-weekly', 'deep.reports.forda-screenshots.rcff-weekly')->name('reports.rcff-weekly');
 });

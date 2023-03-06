@@ -12,146 +12,24 @@
 	<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
 	<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 	<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-	<style>
-		#form-printable {
-			/*color: #032654; *//*#10438d*/
-			color: #0b3a7e; /*#10438d*/
-		}
-		table#tbl-rolling-cf thead th {
-			/*background-color: #f1f2f3;*/
-			/*background-color: #e3eff7;*/
-			/*background-color: #f0f5f8;*/
-			background-color: #0b3a7e;
-			/*color: #006099;*/
-			color: #fff;
-		}
-		table#tbl-cash-pos tbody th,
-		table#tbl-rolling-cff tbody th {
-			padding-left: 2.5rem;
-			padding-right: 2.5rem;
-			/*padding-right: 22rem;*/
-			font-weight: 400;
-			min-width: 600px !important;
-		}
-		table#tbl-cash-pos tbody td,
-		table#tbl-rolling-cff tbody td[data-column='rcf-totals'] {
-			background-color: #f8fbfd;
-			/*padding-left: 3rem;*/
-			padding-left: 1.9rem;
-			padding-right: 1.9rem;
-			text-align: right;
-			min-width: 180px !important;
-		}
-		table#tbl-cash-pos thead tr th,
-		table#tbl-rolling-cff thead tr th {
-			background: #fff;
-			border-bottom: 2px solid #e4e9ee;
-		}
-		table#tbl-rolling-cff tbody.summary tr#rolling-cash th,
-		table#tbl-rolling-cff tbody.summary tr#rolling-cash td {
-			font-size: 2rem;
-			border-top: 1px solid #b1b6be !important;
-			border-bottom: 1px solid #b1b6be !important;
-		}
-		table#tbl-rolling-cff tbody tr#expected-cash,
-		table#tbl-rolling-cff tbody tr#rolling-cash {
-			font-size: 0.85rem;
-		}
-		/*table#tbl-rolling-cf tbody.rcff > tr.vheader-sublabel {
-			border-bottom: 1px solid transparent !important;
-		}*/
-		/*table#tbl-cash-pos tbody td,*/
-		table#tbl-rolling-cf tbody th {
-			/*padding-left: 1rem;
-			padding-right: 1rem;*/
-			/*padding-right: 22rem;*/
-			/*font-weight: 400;*/
-			min-width: 480px !important;
-		}
-		table#tbl-rolling-cf tbody td {
-			/*background-color: #f8fbfd;*/
-			/*padding-left: 3rem;*/
-			padding-left: 1.9rem;
-			padding-right: 1.9rem;
-			text-align: right;
-			min-width: 180px !important;
-		}
-		table#tbl-rolling-cf {
-			border-collapse: separate;
-			border-spacing: 0 5px !important;
-		}
-		table#tbl-rolling-cf th:not(tr.vheader-sublabel > th) {
-			font-weight: 500;
-		}
-		table#tbl-rolling-cf tr.vheader-sublabel >th {
-			font-weight: 400;
-			color: #2b5188 !important;
-		}
-		/*table, td, th {
-  border: 1px solid black;
-}*/	table#tbl-rolling-cf tbody {
-			border-left: 8px solid white;
-		}
-		table#tbl-rolling-cf tr:not(.vheader-sublabel, tr#rolling-cash)  {
-			background-color: #eef4f8/*f2f5f7*/;
-		}
-		/*table#tbl-rolling-cf tr {
-			border-bottom: 8px solid white;
-		}*/
-		table#tbl-rolling-cf tr > th,
-		table#tbl-rolling-cf tr > td {
-			padding: 5px 1rem;
-		}
-		table#tbl-rolling-cf tr#expected-cash th,
-		table#tbl-rolling-cf tr#expected-cash td {
-			/*border-top: 0.095rem solid #073879 !important;*/
-			border-top: 0.095rem solid #0c3a7e !important;
-			font-size: 0.85rem;
-		}
+	<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/rcff-reports.css') }}">
 
-		table#tbl-rolling-cf tr#rolling-cash th,
-		table#tbl-rolling-cf tr#rolling-cash td {
-			border-top: 0.095rem solid #0c3a7e !important;
-			border-bottom: 4px double #0c3a7e !important;
-			font-size: 0.87rem;
-			padding-top: 7px;
-			padding-bottom: 7px;
-		}
-		@media print {
-		  div.pagebreak { page-break-after: always; }
-		}
-		.report-footer > img {
-		  position: absolute;
-		  bottom: 0;
-		  left: 0;
-		  width: 100%;
-		  margin-bottom: -260px;
-		  overflow: hidden;
-		  /*height: 50px;*/ /* Adjust height as needed */
-		  /*background-color: #fff;*/
-		  /*text-align: center;*/
-		  /*padding-top: 10px; *//* Adjust padding as needed */
-		  /*border-top: 1px solid #ccc;*/
-		}
-
-		/*.report-footer img {
-		  height: 30px;
-		  vertical-align: middle;
-		}*/
-	</style>
 @endsection
 
 @section('content')
-	<div class="container-xl">
+	<div id="rcff-report" class="container-xl">
 	  <div class="row px-2">
 	  	<div id="form-printable" class="col-lg-12">
 			  <div class="card pb-0 mb-3">  
+			    <div class="report-header">
+			    	<img src="{{ asset('doi/assets/branding/doi-wave/top.png') }}" alt="doi-reports-header">
+			    </div>
 			    <div class="card-body my-4 mx-3">
 			    	<div class="d-flex">
 			    		<div>
 					    	<h2 class="mb-0">SolarNRG Philippines</h2>
 					    	<h3 class="mt-1 mb-0">Rolling Cash Flow Forecast Daily Report</h3>
-					    	<span class="text-muted fs-4 mb-3">As of February 15, 2023</span>
+					    	<span class="fs-4 mb-3" style="color:#76839e">As of February 15, 2023</span>
 					    </div>
 				    	<div class="ms-auto">
 				    		<img src="{{ asset('doi/assets/branding/solarnrg-logo.jpg') }}" height="60px"/>
@@ -165,11 +43,11 @@
 			    			<div class="col-auto">
 				    			<div class="mt-3 mb-2 text-muted"><i>All figures in PHP unless stated</i></div>
 									<div id="table-scroll" class="table-scroll">
-									  <table id="tbl-cash-pos" class="daily table table-responsive table-vcenter text-nowrap table-bordered w-auto">
+									  <table id="tbl-cash-pos" class="tbl-rcff rcff-daily table-responsive table-vcenter text-nowrap w-auto">
 									    <thead>
 									      <tr>
 									        <th></th>
-									        <th class="text-center">Bank Ending Balances</th>
+									        <th>Bank Ending Balances</th>
 									      </tr>
 									    </thead>
 									    <tbody>
@@ -196,8 +74,8 @@
 									    </tbody>
 
 									    <tbody class="summary">
-									      <tr class="fw-bold">        
-									        <th class="vheader-label text-end pe-4 fw-bold">Total</th>
+									      <tr class="grand-total">      
+									        <th>Total</th>
 									        <td>7,676,429,691.62</td>
 									      </tr>
 									    </tbody>
@@ -214,49 +92,49 @@
 			    			<div class="col-auto">
 				    			<div class="mt-3 mb-2 text-muted"><i>All figures in PHP unless stated</i></div>
 									<div id="table-scroll" class="table-scroll">
-									  <table id="tbl-rolling-cf" class="{{-- table --}} table-responsive table-vcenter text-nowrap {{-- table-bordered  --}}w-auto">
+									  <table id="tbl-rolling-cf" class="tbl-rcff rcff-daily table-responsive table-vcenter text-nowrap w-auto">
 									    <thead>
 									      <tr>
 									        <th></th>
-									        <th class="text-center">Totals</th>
+									        <th>Totals</th>
 									      </tr>
 									    </thead>
-									    <tbody{{--  class="rcff" --}}>
+									    <tbody>
 									      <tr>        
 									        <th>Cash Position</th>
-				              		<td class="rcf-totals">7,676,429,691.62</td>
+				              		<td>7,676,429,691.62</td>
 									      </tr>
-									      <tr class="vheader-sublabel pb-0">
+									      <tr class="sublabel pb-0">
 									      	<th colspan="2" class="pb-0"><span class="small pb-0"><i>Expected Additions to Cash</i></span></td>
 									      </tr>
 									      <tr>            
 									       	<th>Invoice Collections (Schedule 1)</th>
-				              		<td class="rcf-totals">337,850,893.01</td>
+				              		<td>337,850,893.01</td>
 									      </tr>
 									      <tr>         
-									       	<th class="vheader-label">Other Inflows (Schedule 2)</th>
-				              		<td class="rcf-totals">45,239,111.49</td>
+									       	<th>Other Inflows (Schedule 2)</th>
+				              		<td>45,239,111.49</td>
 									      </tr>
-									      <tr id="expected-cash">         
-									       	<th class="vheader-label fw-bold">Expected Available Cash</th>
-				              		<td class="rcf-totals" class="fw-bold">8,059,519,696.12</td>
+									      <tr class="sub-total">
+									       	<th>Expected Available Cash</th>
+				              		<td>8,059,519,696.12</td>
 									      </tr>
-									      <tr class="vheader-sublabel pb-0">
+									      <tr class="sublabel pb-0">
 									      	<th colspan="2" class="pb-0"><span class="small pb-0"><i>Anticipated Subtractions to Cash</i></span></td>
 									      </tr>
 									      <tr>          
-									       	<th class="vheader-label">Disbursements (Schedule 3)</th>
-				              		<td class="rcf-totals">(24,960,234.00)</td>
+									       	<th>Disbursements (Schedule 3)</th>
+				              		<td>(24,960,234.00)</td>
 									      </tr>
 									      <tr>          
-									       	<th class="vheader-label">Budget Allocations (Schedule 4)</th>
-				              		<td class="rcf-totals">(130,070,455.03)</td>
+									       	<th>Budget Allocations (Schedule 4)</th>
+				              		<td>(130,070,455.03)</td>
 									      </tr>
 									    </tbody>
 
 									    <tbody class="summary">
-									      <tr id="rolling-cash">        
-									        <th class="vheader-label fw-bold pe-4">Rolling Cash Flow Forecast <span class="text-green fw-bold">Surplus </span>/<span class="text-pink fw-bold"> (Deficit)</span></th>
+									      <tr class="grand-total">
+									        <th>Rolling Cash Flow Forecast <span class="text-green fw-bold">Surplus </span>/<span class="text-pink fw-bold"> (Deficit)</span></th>
 									        <td data-column="rcf-totals"><span class="text-green fw-bold">7,904,489,007.09</span></td>
 									      </tr>
 									    </tbody>
@@ -555,8 +433,295 @@
 			    	</section>
 			    	
 				    <div class="report-footer">
-				    	 <img src="{{ asset('doi/assets/branding/doi-wave/bottom-compressed.png') }}" alt="doi-reports-footer">
+				    	<img src="{{ asset('doi/assets/branding/doi-wave/bottom-compressed.png') }}" alt="doi-reports-footer">
 				    </div>
+			    </div>
+			  </div>
+			  <div class="pagebreak"></div>
+			  <div class="card pb-0 mb-3">  
+			    <div class="card-body my-4 mx-3">
+			    	<div class="mb-3 text-muted"><i>All figures in PHP unless stated</i></div>
+			    	<section class="mb-4">
+				    	<h3 class="mb-3">Schedule 1: Expected Inflows</h3>
+				      <div id="table-scroll" class="table-scroll">
+				        <table class="table tbl-sched table-vcenter" style="width:100%">
+				          <thead>
+				            <tr>
+				              <th>Project/Client Name</th>
+				              <th>Payee</th>
+				              <th>INV#</th>
+				              <th>Desc/Purpose</th>
+				              <th>Collection Due Date</th>
+				              <th>Amount</th>
+				            </tr>
+				          </thead>
+				          <tbody>
+				            <tr>        
+				              <td>Customer 1</td>
+				              <td>Juan Dela Cruz</td>
+				              <td>INV#0000001</td>
+				              <td class="text-wrap">Solar Panel</td>
+				              <td class="py-1">
+				              	<span class="date">Feb 8, 2023</span>
+				              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">7 Days Past Due</a></div>
+				              </td>
+				              <td class="align-amounts">159,900,122.07</td>
+		            			</td>
+				            </tr>
+				            <tr>            
+				              <td>Customer 2</td>
+				              <td>Alyssa De Guzman</td>
+				              <td>INV#0000002</td>
+				              <td class="text-wrap">Inspection</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">34,55,122.07</td>
+				            </tr>
+				            <tr>
+				              <td>Customer 3</td>
+				              <td>Serbiano Rosales</td>
+				              <td>INV#0000003</td>
+				              <td class="text-wrap">Troubleshooting</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">122,055,094.21</td>
+				            </tr>
+				            <tr>
+				              <td>Customer 4</td>
+				              <td>Jane Alanis Smith</td>
+				              <td>INV#0000004</td>
+				              <td class="text-wrap">Replacement of Parts</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">131,000,001.12</td>
+				            </tr>
+				            <tr>        
+				              <td>Customer 5</td>
+				              <td>Bid Bernabe</td>
+				              <td>INV#0000005</td>
+				              <td class="text-wrap">Cleaning</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">58,233,324.03</td>
+				            </tr>
+				            <tr>        
+				              <td>Customer 6</td>
+				              <td>Conrad Sembrandt</td>
+				              <td>INV#0000006</td>
+				              <td class="text-wrap">Inverter</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">23,255,122.07</td>
+				            </tr>
+				          </tbody>
+				          <tbody class="summary">
+				            <tr class="grand-total">        
+				              <td colspan="4"></td>  
+				              <td>Total</td>
+				              <td>337,850,893.01</td>
+				            </tr>
+				          </tbody>
+				        </table>
+				      </div>
+						</section>
+
+			    	<section class="mb-4">
+				    	<h3 class="my-3">Schedule 2: Other Expected Inflows</h3>
+				      <div id="table-scroll" class="table-scroll">
+				        <table class="table tbl-sched table-vcenter" style="width:100%">
+				          <thead>
+				            <tr>
+				              <th>Project/Client Name</th>
+				              <th>Payee</th>
+				              <th>Particulars</th>
+				              <th>Desc/Purpose</th>
+				              <th>Approximate Due Date</th>
+				              <th>Amount</th>
+				            </tr>
+				          </thead>
+				          <tbody>
+				            <tr>        
+				              <td>Customer 1</td>
+				              <td>IAX Integration Corp.</td>
+				              <td class="text-wrap">Loans Receivables</td>
+				              <td>AVC Loans Due Date</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">15,001,213.00</td>
+		            			</td>
+				            </tr>
+				            <tr>            
+				              <td>Customer 1</td>
+				              <td>Karen Isante</td>
+				              <td class="text-wrap">Investment Interests</td>
+				              <td>Quarterly Interests Payout</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">25,155,122.07</td>
+				            </tr>
+				            <tr>
+				              <td>Customer 2</td>
+				              <td>Summer Romulo</td>
+				              <td class="text-wrap">Dividends Income</td>
+				              <td>Annual Shares</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">5,021,253.12</td>
+				            </tr>
+				          </tbody>
+				          <tbody class="summary">
+				          	<tr class="grand-total">        
+				              <td colspan="4"></td>  
+				              <td>Total</td>
+				              <td>45,239,111.49</td>
+				            </tr>
+				          </tbody>
+				        </table>
+				      </div>
+				    </section>
+
+			    	<section class="mb-4">
+				    	<h3 class="mb-3">Schedule 3: Expected Outflows</h3>
+				      <div id="table-scroll" class="table-scroll">
+				        <table class="table tbl-sched table-vcenter" style="width:100%">
+				          <thead>
+				            <tr>
+				              <th>Project/Client Name</th>
+				              <th>Payee</th>
+				              <th>PRF#</th>
+				              <th class="text-wrap">Desc/Purpose</th>
+				              <th>Required Payment Date</th>
+				              <th class="align-amounts">Amount</th>
+				            </tr>
+				          </thead>
+				          <tbody>
+				            <tr>        
+				              <td>Supplier 1</td>
+				              <td>Juan Dela Cruz</td>
+				              <td>PRF#0000001</td>
+				              <td class="text-wrap">Marketing Expenses</td>
+				              <td>
+				              	<span class="date">Feb 9, 2023</span>
+				              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">8 Days Past Due</a></div>
+				              </td>
+				              <td class="align-amounts">7,234,076.00</td>
+		            			</td>
+				            </tr>
+				            <tr>            
+				              <td>Supplier 2</td>
+				              <td>Alyssa De Guzman</td>
+				              <td>PRF#0000001</td>
+				              <td class="text-wrap">Equipment and Maintenance Costs</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">5,234,092.90</td>
+				            </tr>
+				            <tr>
+				              <td>Supplier 3</td>
+				              <td>Serbiano Rosales</td>
+				              <td>PRF#0000003</td>
+				              <td class="text-wrap">Insurance Premiums</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">4,034,989.54</td>
+				            </tr>
+				            <tr>
+				              <td>Supplier 4</td>
+				              <td>Jane Alanis Smith</td>
+				              <td>PRF#0000004</td>
+				              <td class="text-wrap">Macbook</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">4,003,900.23</td>
+				            </tr>
+				            <tr>        
+				              <td>Supplier 5</td>
+				              <td>Bid Bernabe</td>
+				              <td>PRF#0000005</td>
+				              <td class="text-wrap">Insurance Premiums</td>
+				              <td><span class="date">Feb 15, 2023</span>3</td>
+				              <td class="align-amounts">2,983,234.88</td>
+				            </tr>
+				            <tr>        
+				              <td>Supplier 6</td>
+				              <td>Conrad Sembrandt</td>
+				              <td>PRF#0000006</td>
+				              <td class="text-wrap">Ethyl Alcohol Purchase</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">603,970.23</td>
+				            </tr>
+				          </tbody>
+				          <tbody class="summary">
+				          	<tr class="grand-total">        
+				              <td colspan="4"></td>  
+				              <td>Total</td>
+				              <td>24,960,234.00</td>
+				            </tr>
+				          </tbody>
+				        </table>
+				      </div>
+				    </section>
+
+			    	<section class="mb-4">
+			    		<h3 class="mb-3">Schedule 4: Expected Budget Allocations</h3>
+				      <div id="table-scroll" class="table-scroll">
+				        <table class="table tbl-sched table-vcenter" style="width:100%">
+				          <thead>
+				            <tr>
+				            	<th>Project/Client Name</th>
+				              <th>Payee</th>
+				              <th>Particulars</th>
+				              <th>Desc/Purpose</th>
+				              <th>Approximate Date</th>
+				              <th class="align-amounts">Amount</th>
+				            </tr>
+				          </thead>
+				          <tbody>
+				            {{-- <tr>        
+				              <td>Supplier 6</td>
+				              <td>ABC Corp.</td>
+				              <td>Macbook Air</td>
+				              <td class="text-wrap">Workstation Upgrade for Team Leads sample for text-wrapping class</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">55,122.07</td>
+		            			</td>
+				            </tr> --}}
+				            <tr>            
+				              <td>Supplier 6</td>
+				              <td>Acme Industries</td>
+				              <td>Macbook PRO</td>
+				              <td class="text-wrap">Workstation Upgrade for Managers</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">45,234,122.15</td>
+				            </tr>
+				            <tr>
+				              <td>Supplier 7</td>
+				              <td>John Smith</td>
+				              <td>Toyota Coaster</td>
+				              <td class="text-wrap">Transportation Upgrades</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">55,760,134.17</td>
+				            </tr>
+				            <tr>
+				              <td>Supplier 8</td>
+				              <td>Jane Doe</td>
+				              <td>New Office Lease</td>
+				              <td class="text-wrap">New branch in Quezon City</td>
+				              <td><span class="date">Feb 15, 2023</span></td>
+				              <td class="align-amounts">30,126,525,123.04</td>
+				            </tr>
+				          </tbody>
+				          <tbody class="summary">
+				          	<tr class="grand-total">        
+				              <td colspan="4"></td>  
+				              <td>Total</td>
+				              <td>130,070,455.03</td>
+				            </tr>
+				          </tbody>
+				        </table>
+				      </div>
+				    </section>
+			    	
+				    <div class="report-footer">
+				    	<img src="{{ asset('doi/assets/branding/doi-wave/bottom-compressed.png') }}" alt="doi-reports-footer">
+				    </div>
+				    {{-- <section class="prep-by">
+				    	<div class="row">
+				    		<div class="offset-9 col-3">
+						    	<div class="fs-4 mb-2">Prepared By:</div>
+						    	<img src="{{ asset('doi/assets/branding/doi-logo.png') }}" height="27px"/>
+				    		</div>
+				    	</div>
+				    </section> --}}
 			    </div>
 			  </div>
 			</div>
