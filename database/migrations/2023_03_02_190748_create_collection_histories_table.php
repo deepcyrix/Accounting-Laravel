@@ -15,6 +15,10 @@ return new class extends Migration
     {
         Schema::create('collection_histories', function (Blueprint $table) {
             $table->id();
+            $table->date('date');
+            $table->decimal('amount', 10, 2)->default(0);
+            $table->string('reference')->nullable();
+            $table->string('remarks')->nullable();
             $table->timestamps();
         });
     }
