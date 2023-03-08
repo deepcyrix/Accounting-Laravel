@@ -1,7 +1,14 @@
 <?php
 
+// Route::get('/login-deep', function () {
+//     // Auth::login(\App\Models\User::factory()->create());
+//     $user = \App\Models\User::find(1);
+//     Auth::login($user);
+// });
+
 Route::get('/login', function () {
-    Auth::login(\App\Models\User::factory()->create());
+    $user = \App\Models\User::find(2);
+    Auth::login($user);
 });
 
 Route::get('/create', function () {

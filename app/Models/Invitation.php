@@ -32,7 +32,7 @@ class Invitation extends Model
             'token',
             'roles',
             'team_id',
-            'client_id',
+            'organization_id',
         ])
         ->dontLogIfAttributesChangedOnly(['token'])
         ->logOnlyDirty();
@@ -43,8 +43,8 @@ class Invitation extends Model
         return $this->first_name . ' ' . $this->last_name;
     }
 
-    public function scopeClientWide($query)
+    public function scopeOrganizationWide($query)
     {
-        return $query->where('client_id', auser()->client_id);
+        return $query->where('organization_id', auser()->active_organization_id);
     }
 }
