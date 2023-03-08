@@ -1101,6 +1101,18 @@ $(document).on('change', '#sel_year', function() {
   });
 </script>
 
+<script type="text/javascript">
+  $('#modal-unconfirm-beb').on('show.bs.modal', function(e) {
+    var link = $(e.relatedTarget),
+      bebdate = link.data('beb_date'),
+      modal = $(this);
+      modal.find('#beb_datex').val(bebdate);
+      modal.find('#bank_account_idxx').val($('#rec_bank_account').val());
+      console.log(bebdate + ' ' + $('#rec_bank_account').val());
+    // $('#modal-confirm-beb-form').attr('action', url);
+  });
+</script>
+
 <script>
   $(document).on('click', '.store-record', function () {
     var url = route('portal.bank-transactions.store');
@@ -1127,6 +1139,7 @@ $(document).on('change', '#sel_year', function() {
         bank_account_id: $('#bank_account_idx').val()
       },
       success: function(response) {
+        $('#modal-confirm-beb').modal('hide');
         toastr.success(response.msg, 'Success!', { "progressBar": true });
         $('#dt-bank-trans').DataTable().destroy();
         load_table($('#rec_bank_account').val(), $('#sel_year').val());
@@ -1141,7 +1154,7 @@ $(document).on('change', '#sel_year', function() {
 <script type="text/javascript">
   $(document).on('click', '#modal-unconfirm-btn', function () {
     $.ajax({
-      url: $('#modal-unconfirm-beb').attr('action'),
+      url: $('#modal-unconfirm-form').attr('action'),
       type: 'POST',
       data: {
         _token: $('meta[name="csrf-token"]').attr('content'),
@@ -1149,7 +1162,7 @@ $(document).on('change', '#sel_year', function() {
         bank_account_id: $('#bank_account_idxx').val()
       },
       success: function(response) {
-        dd(response);
+        $('#modal-unconfirm-beb').modal('hide');
         toastr.success(response.msg, 'Success!', { "progressBar": true });
         $('#dt-bank-trans').DataTable().destroy();
         load_table($('#rec_bank_account').val(), $('#sel_year').val());

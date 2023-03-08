@@ -1139,6 +1139,7 @@ $(document).on('change', '#sel_year', function() {
         bank_account_id: $('#bank_account_idx').val()
       },
       success: function(response) {
+        $('#modal-confirm-beb').modal('hide');
         toastr.success(response.msg, 'Success!', { "progressBar": true });
         $('#dt-bank-trans').DataTable().destroy();
         load_table($('#rec_bank_account').val(), $('#sel_year').val());
@@ -1152,7 +1153,6 @@ $(document).on('change', '#sel_year', function() {
 
 <script type="text/javascript">
   $(document).on('click', '#modal-unconfirm-btn', function () {
-    console.log($('#beb_datex').val())
     $.ajax({
       url: $('#modal-unconfirm-form').attr('action'),
       type: 'POST',
@@ -1162,6 +1162,7 @@ $(document).on('change', '#sel_year', function() {
         bank_account_id: $('#bank_account_idxx').val()
       },
       success: function(response) {
+        $('#modal-unconfirm-beb').modal('hide');
         toastr.success(response.msg, 'Success!', { "progressBar": true });
         $('#dt-bank-trans').DataTable().destroy();
         load_table($('#rec_bank_account').val(), $('#sel_year').val());

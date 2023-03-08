@@ -154,7 +154,11 @@ class BankAccountController extends Controller
         $balanceEntry = BankBalance::accountWide($bankAccountId)->dateWide($date)->first();
 
         if($balanceEntry->status == 'confirmed'){
-            $balanceEntry->delete();
+            $balanceEntry->status = 'running';
+        }
+
+        if($latestTransaction->status == 'confirmed'){
+            $latestTransaction->status = 'running';
         }
 
         return response()->json(['msg' => 'Bank Ending Balance for ' . $datex . ' has been unconfirmed..']);
