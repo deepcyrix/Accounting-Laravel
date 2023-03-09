@@ -35,7 +35,7 @@
 @section('content')
 <div class="container-fluid">
   <div id="tag_container">
-    @include('portal.inflows.ack-receipts.table')
+    @include('portal.inflows.acknowledgement-receipts.table')
   </div>
 </div>
 @endsection

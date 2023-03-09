@@ -24,7 +24,7 @@
 @section('content')
 <div class="container-fluid">
   <div id="tag_container">
-    @include('deep.inflows.ack-receipts.table')
+    @include('deep.inflows.acknowledgement-receipts.table')
   </div>
 </div>
 @endsection
@@ -73,7 +73,7 @@ message="Do you really want to restore the selected entries?" button="Restore">
   <!--message variable optional message="message" -->
 </x-modal.restore>
 
-@include('_partials.delete-modal', ['entity' => 'Invoice'])
+@include('_partials.delete-modal', ['entity' => 'Acknowledgment Receipt'])
 @endsection
 
 @section('offcanvas')

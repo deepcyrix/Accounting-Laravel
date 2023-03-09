@@ -33,10 +33,10 @@ class AcknowledgementReceiptController extends Controller
         $receipts = setSessionDateRangePaginate($request, 'receipts', $receipts, 'received_date');
 
         if ($request->ajax()) {
-            return view('portal.inflows.ack-receipts.table', compact('receipts'));
+            return view('portal.inflows.acknowledgement-receipts.table', compact('receipts'));
         }
 
-        return view('portal.inflows.ack-receipts.index', compact('breadcrumbs', 'org', 'receipts', 'banks'));
+        return view('portal.inflows.acknowledgement-receipts.index', compact('breadcrumbs', 'org', 'receipts', 'banks'));
     }
 
     public function create()
@@ -53,7 +53,7 @@ class AcknowledgementReceiptController extends Controller
         $banks = Bank::all();
 
         // return view('portal.inflows.sales-orders.create', compact('breadcrumbs', 'client', 'customers', 'statuses'));
-        return view('portal.inflows.ack-receipts.create', compact('breadcrumbs', 'org', 'banks'));
+        return view('portal.inflows.acknowledgement-receipts.create', compact('breadcrumbs', 'org', 'banks'));
     }
 
     public function store(AckReceiptStoreRequest $request)
@@ -95,7 +95,7 @@ class AcknowledgementReceiptController extends Controller
                 ->where('subject_id', $receipt->id)
                 ->get();
 
-            return view('portal.inflows.ack-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities'));
+            return view('portal.inflows.acknowledgement-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities'));
         } else {
             return redirect()->route('portal.acknowledgement-receipts.index')
                 ->with('danger', 'Invalid Acknowledgment Receipt entry..');
@@ -117,7 +117,7 @@ class AcknowledgementReceiptController extends Controller
         $banks = Bank::all();
 
         return view(
-            'portal.inflows.ack-receipts.edit',
+            'portal.inflows.acknowledgement-receipts.edit',
             compact('breadcrumbs', 'org', 'receipt', 'banks')
         );
     }
@@ -244,10 +244,10 @@ class AcknowledgementReceiptController extends Controller
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view('portal.inflows.ack-receipts.table', compact('receipts'));
+            return view('portal.inflows.acknowledgement-receipts.table', compact('receipts'));
         }
 
-        return view('portal.inflows.ack-receipts.archives', compact('breadcrumbs', 'receipts'));
+        return view('portal.inflows.acknowledgement-receipts.archives', compact('breadcrumbs', 'receipts'));
     }
 
     public function forceDelete($id)

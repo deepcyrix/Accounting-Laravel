@@ -16,11 +16,11 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a href="{{ route('deep.acknowledgement-receipts.create') }}" class="btn btn-primary store-record">
+      <a href="{{ route('deep.acknowledgement-receipts.create') }}" id="create-btn" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New Receipt
       </a>
-      <a href="{{ route('deep.acknowledgement-receipts.archives') }}" class="btn btn-outline-primary">
+      <a href="{{ route('deep.acknowledgement-receipts.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
@@ -35,7 +35,7 @@
 @section('content')
 <div class="container-fluid">
   <div id="tag_container">
-    @include('deep.inflows.ack-receipts.table')
+    @include('deep.inflows.acknowledgement-receipts.table')
   </div>
 </div>
 @endsection

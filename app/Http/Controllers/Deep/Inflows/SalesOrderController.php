@@ -187,7 +187,7 @@ class SalesOrderController extends Controller
                     ->log('updated');
 
             return redirect()->route('deep.sales-orders.show', vaultin($so->code))
-                ->with('success', 'Sales Order entry saved!');
+                ->with('success', 'Sales Order entry updated!');
         } catch (\Exception $e) {
             DB::rollback();
 

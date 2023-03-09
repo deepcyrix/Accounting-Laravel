@@ -38,23 +38,23 @@ describe('Authentication', () => {
     // })
 
     it('will log in a user', () => {
-        cy.create('User').then(user => {
+        // cy.create('User').then(user => {
             cy.visit('/login');
-            console.log(user.email);
+            // console.log(user.email);
 
-            cy.get('input[name="email"]').type(user.email); //user.email
+            cy.get('input[name="email"]').type('elyon@shepherdscribe.com'); //user.email
             cy.get('input[name="password"]').type('2023ClientMgrYarn?#$'); //
             cy.get('button[type="submit"]').click();
 
             // cy.contains(user.name);
             cy.contains('Dashboard');
-        });
+        // });
     })
 
     it('maintains user session', () => {
         cy.login();
 
-        cy.visit('/portal/home');
+        cy.visit('/portal');
 
         cy.contains('Dashboard');
     })

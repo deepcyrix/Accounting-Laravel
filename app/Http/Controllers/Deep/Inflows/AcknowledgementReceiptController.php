@@ -33,10 +33,10 @@ class AcknowledgementReceiptController extends Controller
         $receipts = setSessionDateRangePaginate($request, 'receipts', $receipts, 'received_date');
 
         if ($request->ajax()) {
-            return view('deep.inflows.ack-receipts.table', compact('receipts'));
+            return view('deep.inflows.acknowledgement-receipts.table', compact('receipts'));
         }
 
-        return view('deep.inflows.ack-receipts.index', compact('breadcrumbs', 'org', 'receipts', 'banks'));
+        return view('deep.inflows.acknowledgement-receipts.index', compact('breadcrumbs', 'org', 'receipts', 'banks'));
     }
 
     public function create()
@@ -46,14 +46,14 @@ class AcknowledgementReceiptController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('deep.sales-orders.index'), 'name'=>'Acknowledgment Receipts'],
-            ['name'=> 'Create Sales Order Entry for ' . $org->name],
+            ['link'=> route('deep.acknowledgement-receipts.index'), 'name'=>'Acknowledgment Receipts'],
+            ['name'=> 'Create Acknowledgment Receipt Entry for ' . $org->name],
         ];
 
         $banks = Bank::all();
 
-        // return view('deep.inflows.sales-orders.create', compact('breadcrumbs', 'client', 'customers', 'statuses'));
-        return view('deep.inflows.ack-receipts.create', compact('breadcrumbs', 'org', 'banks'));
+        // return view('deep.inflows.acknowledgement-receipts.create', compact('breadcrumbs', 'client', 'customers', 'statuses'));
+        return view('deep.inflows.acknowledgement-receipts.create', compact('breadcrumbs', 'org', 'banks'));
     }
 
     public function store(AckReceiptStoreRequest $request)
@@ -95,7 +95,7 @@ class AcknowledgementReceiptController extends Controller
                 ->where('subject_id', $receipt->id)
                 ->get();
 
-            return view('deep.inflows.ack-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities'));
+            return view('deep.inflows.acknowledgement-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities'));
         } else {
             return redirect()->route('deep.acknowledgement-receipts.index')
                 ->with('danger', 'Invalid Acknowledgment Receipt entry..');
@@ -117,20 +117,18 @@ class AcknowledgementReceiptController extends Controller
         $banks = Bank::all();
 
         return view(
-            'deep.inflows.ack-receipts.edit',
+            'deep.inflows.acknowledgement-receipts.edit',
             compact('breadcrumbs', 'org', 'receipt', 'banks')
         );
     }
 
     public function update(AckReceiptStoreRequest $request, $cipher)
     {
-        $org = auser()->organization;
         $decipher = vaultout($cipher);
-
         $ack = AcknowledgementReceipt::organizationWide()
             ->where('code', $decipher)
             ->update([
-                'organization_id' => $org->id,
+                'organization_id' => auser()->active_organization_id,
                 'received_from' => $request->received_from,
                 'amount' => $request->amount,
                 'bank_id' => $request->bank_id,
@@ -145,13 +143,15 @@ class AcknowledgementReceiptController extends Controller
         $receipt = AcknowledgementReceipt::organizationWide()
             ->where('code', $decipher)->first();
 
-        activity()
-            ->performedOn($receipt)
-            ->useLog('receipt')
-            ->causedBy(auser()->id)
-            ->log('updated');
+        // dd($receipt);
 
-        return redirect()->route('deep.acknowledgement-receipts.show', vaultin($receipt->code))->with('success', 'Acknowledgment Receipt saved!');
+        // activity()
+        //     ->performedOn($receipt)
+        //     ->useLog('receipt')
+        //     ->causedBy(auser()->id)
+        //     ->log('updated');
+
+        return redirect()->route('deep.acknowledgement-receipts.show', $cipher)->with('success', 'Acknowledgment Receipt updated!');
     }
 
     public function destroy($id)
@@ -244,10 +244,10 @@ class AcknowledgementReceiptController extends Controller
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view('deep.inflows.ack-receipts.table', compact('receipts'));
+            return view('deep.inflows.acknowledgement-receipts.table', compact('receipts'));
         }
 
-        return view('deep.inflows.ack-receipts.archives', compact('breadcrumbs', 'receipts'));
+        return view('deep.inflows.acknowledgement-receipts.archives', compact('breadcrumbs', 'receipts'));
     }
 
     public function forceDelete($id)
