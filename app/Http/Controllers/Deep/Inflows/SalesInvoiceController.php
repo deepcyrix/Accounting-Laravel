@@ -47,7 +47,7 @@ class SalesInvoiceController extends Controller
         $invoice->delete();
 
         return redirect()->route('deep.sales-invoices.index')
-                ->with('success', 'Sales Sales Invoice entry deleted!');
+                ->with('success', 'Sales Invoice entry deleted!');
     }
 
     public function batchDelete(Request $request)
