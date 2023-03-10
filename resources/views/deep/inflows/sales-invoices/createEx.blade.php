@@ -490,7 +490,7 @@ var ItemTotal = function() {
       if(self.grandSubtotal() > 0){
         Swal.fire({
           title: "Are you sure to submit form?",
-          text: "Selected approver shall be notified..",
+          text: "Confirm to proceed..",
           icon: "question",
           showCancelButton: true,
           confirmButtonText: "Yes, submit!",
@@ -520,7 +520,7 @@ var ItemTotal = function() {
       if(self.grandSubtotal() > 0){
         Swal.fire({
           title: "Are you sure to submit form?",
-          text: "Selected approver shall be notified..",
+          text: "Confirm to proceed..",
           icon: "question",
           showCancelButton: true,
           confirmButtonText: "Yes, submit!",

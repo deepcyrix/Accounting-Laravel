@@ -28,7 +28,7 @@
     <div class="btn-list">
       @include('_partials.search-form')
       @include('_particles.ca-multi-new', ['side' => 'deep'])
-      <a href="{{ route('deep.cash-advances.archives') }}" class="btn btn-outline-primary">
+      <a href="{{ route('deep.cash-advances.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
