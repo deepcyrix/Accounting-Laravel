@@ -447,7 +447,7 @@ class PaymentRequestController extends Controller
                     ->log('uploaded');
             }
 
-            return redirect()->route('deep.payment-requests.show', $cipher)->withSuccess('Payment Request offline file has been uploaded.');
+            return redirect()->route('deep.payment-requests.show', $cipher)->withSuccess('Payment Request form file has been uploaded.');
         } catch (\Exception $e) {
             DB::rollback();
 

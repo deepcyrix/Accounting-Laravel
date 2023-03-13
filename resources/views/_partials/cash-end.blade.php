@@ -14,7 +14,7 @@
               <span class="input-icon-addon" style="width:10px">
                 &#x20B1;
               </span>
-              <input type="number" name="cash_reimbursed" class="form-control @error('cash_reimbursed') is-invalid @enderror" placeholder="Cash Reimbursed" value="{{ decimy(abs($ca->variance_value)) }}" step="0.1" autocomplete="off" required>
+              <input type="number" name="cash_reimbursed" class="form-control @error('cash_reimbursed') is-invalid @enderror" placeholder="Cash Reimbursed" value="{{ abs($ca->variance_value) }}" step="0.1" autocomplete="off" required>
               @error('cash_reimbursed')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -39,7 +39,7 @@
             @enderror
 
             <div class="d-grid gap-2 mt-2">
-              <button type="submit" class="btn btn-outline-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Reimbursement</span></button>
+              <button type="submit" id="cash-rei-btn" class="btn btn-outline-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Reimbursement</span></button>
             </div>
           </form>
         @elseif($ca->variance_value > 0)
@@ -52,7 +52,7 @@
               <span class="input-icon-addon" style="width:10px">
                 &#x20B1;
               </span>
-              <input type="number" name="cash_returned" class="form-control @error('cash_returned') is-invalid @enderror" placeholder="Cash Returned" value="{{ decimy(abs($ca->variance_value)) }}" step="0.1" autocomplete="off" required>
+              <input type="number" name="cash_returned" class="form-control @error('cash_returned') is-invalid @enderror" placeholder="Cash Returned" value="{{ abs($ca->variance_value) }}" step="0.1" autocomplete="off" required>
               @error('cash_returned')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -77,7 +77,7 @@
             @enderror
 
             <div class="d-grid gap-2 mt-2">
-              <button type="submit" class="btn btn-outline-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Cash Return</span></button>
+              <button type="submit" id="cash-ret-btn" class="btn btn-outline-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Cash Return</span></button>
             </div>
           </form>
         @else
