@@ -445,7 +445,10 @@
         @endif
 
         @if($ca->payment_request_id)
-          @include('_particles.related-prf', ['pr' => $ca->paymentRequest])
+          @include('_particles.related-prf', [
+            'side' => 'portal',
+            'pr' => $ca->paymentRequest
+          ])
         @else
           @if($ca->status == 'uploaded')
             @include('_particles.create-prf', ['side' => 'portal'])
@@ -475,7 +478,7 @@
               <div class="card-body row m-1">
                 <div class="d-grid gap-2">
                   @if($ca->paymentRequest && $ca->paymentRequest->status == 'approved')
-                  <a href="{{ route('portal.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  <a id="attach-liquidation-link" href="{{ route('portal.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else
                   @endif

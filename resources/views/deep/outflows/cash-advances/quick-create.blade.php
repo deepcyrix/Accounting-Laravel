@@ -190,7 +190,7 @@
     if(budg_amt > 0){
       Swal.fire({
         title: "Are you sure to submit form?",
-        text: "Select confirm to proceed..",
+        text: "Confirm to proceed..",
         icon: "question",
         showCancelButton: true,
         confirmButtonText: "Yes, submit!",

@@ -16,11 +16,11 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a href="{{ route('portal.acknowledgement-receipts.create') }}" class="btn btn-primary store-record">
+      <a href="{{ route('portal.acknowledgement-receipts.create') }}" id="create-btn" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New Receipt
       </a>
-      <a href="{{ route('portal.acknowledgement-receipts.archives') }}" class="btn btn-outline-primary">
+      <a href="{{ route('portal.acknowledgement-receipts.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>

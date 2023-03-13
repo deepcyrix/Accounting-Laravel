@@ -1,0 +1,139 @@
+@extends('_layouts.deep')
+
+@section('title', 'Custodians')
+
+@section('vendor-styles')
+@endsection
+
+@section('page-styles')
+  @include('_partials.table-header-dark')
+@endsection
+
+@section('header-actions')
+  <div class="col-auto ms-auto">
+    <div class="btn-list">
+      @include('_partials.search-form')
+      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
+        href="#" class="btn btn-primary store-record">
+          <i class="ti ti-plus icon"></i>
+        Add Custodian
+      </a>
+      @include('_partials.drop-actions')
+    </div>
+  </div>     
+@endsection
+
+@section('content')
+<div class="container-fluid">
+  <div id="tag_container">
+    @include('deep.funds.custodians.table')
+  </div>
+</div>
+@endsection
+
+@section('offcanvas')
+<div class="offcanvas offcanvas-end" tabindex="-1" id="entity-add" aria-labelledby="offcanvasEndLabel">
+  <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-building-bank me-1"></i><span id="form-title">Add Custodian</span></h2>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+    <div class="offcanvas-body">
+      <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
+      @csrf
+      @method('PATCH')
+      <div class="row">
+        <div class="mb-3">
+          <label class="form-label required">Name</label>
+          <input type="text" class="form-control" maxlength="15" name="name" placeholder="Enter custodian name" id="custodian_name" required>
+          @include('_particles.validation', [
+            'invalid' => 'enter custodian name'
+          ])
+        </div>
+        <div class="mb-3">
+          <label class="form-label required">Position</label>
+          <input type="text" class="form-control" maxlength="15" name="position" placeholder="Enter position.." id="custodian_position" required>
+          @include('_particles.validation', [
+            'invalid' => 'enter custodian position'
+          ])
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label required">Email</label>
+          <input type="email" class="form-control" name="email" placeholder="Email" id="custodian_email" required>
+          @include('_particles.validation', [
+            'invalid' => 'enter valid email'
+          ])
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Contact Number</label>
+          <input type="text" class="form-control" name="contact_num" placeholder="Contact number" id="custodian_contact">
+          @include('_particles.validation', [
+            'invalid' => 'enter valid contact number'
+          ])
+        </div>
+      </div>
+    </div>
+    <div class="offcanvas-footer">
+      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
+        SAVE
+      </button>
+    </div>
+  </form>
+</div>
+@endsection
+
+@section('modals')
+@include('_partials.batch-delete-modal', ['url' => route('deep.custodians.batchDelete')])
+@include('_partials.delete-modal', ['entity' => 'Custodian'])
+@endsection
+
+@section('vendor-scripts')
+<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script></script>
+@endsection
+
+@section('page-scripts')
+@include('_partials.validation-js')
+@include('_partials.checkbox-js')
+@include('_partials.ajax-table-js')
+@include('_partials.search-js')
+@include('_partials.batch-delete-js')
+@include('_partials.delete-js')
+
+<script>
+  $(document).on('click', '.store-record', function () {
+    var url = route('deep.custodians.store');
+    var offcanvas = $('#offcanvas-form');
+
+    $('#form-title').text('Add Custodian');
+
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('POST');``
+
+    //Clears out the whole inputs in the form
+    $(':input','#offcanvas-form')
+      .not(':button, :submit, :reset, :hidden')
+      .val('')
+      .prop('checked', false)
+      .prop('selected', false);
+  });
+</script>
+
+<script>
+  $(document).on('click', '.update-record', function () {
+    var mod_id = $(this).data('id');
+    var offcanvas = $('#offcanvas-form');
+    var url = route('deep.custodians.update', mod_id);
+
+    $('#form-title').text('Edit Custodian');
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('PATCH');
+
+    $.get(route('deep.custodians.edit', mod_id), function (data) {
+      offcanvas.find('#custodian_name').val(data.name);
+      offcanvas.find('#custodian_position').val(data.position);
+      offcanvas.find('#custodian_email').val(data.email);
+      offcanvas.find('#custodian_contact').val(data.contact_num);
+      offcanvas.find('#form-submit-btn').text('UPDATE');
+    });
+  });
+</script>
+@endsection

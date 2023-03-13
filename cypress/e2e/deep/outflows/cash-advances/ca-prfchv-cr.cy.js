@@ -42,7 +42,7 @@ describe('PRF from CA with check voucher MOP', () => {
     cy.get('input[name="liquidated_by"]').type('Sarah Williams')
 
     cy.get('#caf-submit').click()
-    cy.contains('Select confirm to proceed..')
+    cy.contains('Confirm to proceed..')
     cy.get('.swal2-confirm').click()
     cy.get('.toast-success')
       .should('exist')

@@ -605,14 +605,14 @@
 
         @if($pr->mop == 'wt' && !$pr->hasWtFile())
           @include('_particles.upload-file', [
-            'url' => route('portal.payment-requests.uploadwt', vaultin($pr->code)),
+            'url' => route('portal.payment-requests.uploadwt', $cipher),
             'entity' => 'Bank/Wire Transfer Document'
           ])
         @endif
 
         @if($pr->status == 'submitted')
           @include('_particles.upload-file', [
-            'url' => route('portal.payment-requests.upload', vaultin($pr->code)),
+            'url' => route('portal.payment-requests.upload', $cipher),
             'entity' => 'Payment Request'
           ])
         @endif
@@ -623,7 +623,7 @@
               <div class="card-body row m-1">
                 <div class="d-grid gap-2">
                   @if($pr->paymentRequest && $ca->paymentRequest->status == 'approved')
-                  <a href="{{ route('portal.cash-advances.liquidize', vaultin($pr->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pr->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  <a href="{{ route('portal.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pr->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else
                   @endif
