@@ -5,6 +5,7 @@ use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Core\UserController;
 use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\MiscController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -52,6 +53,8 @@ Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 've
 
     // View all Notifications
     Route::get('notification', [NotificationController::class, 'index'])->name('notification');
+
+    Route::get('get/service-items', [MiscController::class, 'getServiceItems'])->name('getServiceItems');
 });
 
 Route::get('special/announcement', function () {

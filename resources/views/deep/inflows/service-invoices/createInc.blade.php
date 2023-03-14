@@ -317,7 +317,7 @@
 </script>
 <script type="text/javascript">
 function decimaly(value) {
-  return value.toFixed(2);
+  return value;
 }
 
 function formatCurrency(value) {

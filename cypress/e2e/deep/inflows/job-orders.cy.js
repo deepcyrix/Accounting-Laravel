@@ -83,6 +83,60 @@ describe('job orders', () => {
     cy.contains('Job Order Entry details');
   });
 
+  it('can upload job order main file', () => {
+    cy.visit('/deep/inflows/job-orders');
+    //cy.get(':nth-child(1) > .text-primary > a').click();
+    //cy.create("App\\Models\\Inflows\\SalesOrder", {category: "sevices", inflow_status_id: 1});
+
+    cy.get('table') // select the table
+    .should('exist') // assert that the table exists
+    .find('tr') // select all the rows in the table
+    .filter(':contains("Draft")') // filter the rows to only those that contain the text "Draft"
+    .first() // select the first row that matches the filter
+    .within(() => { // interact with the cells within the row
+      cy.get('td:nth-child(3)') // select the second cell in the row
+        .should('contain', 'Draft'); // assert that the cell contains the text "Draft"
+      cy.get('td:nth-child(1)').get('.text-primary > a').click();
+    });
+
+    cy.contains('Job Order Entry details');
+    cy.get('form > .d-grid > .btn').click();
+    cy.contains('Job Order Approved File');
+    cy.get('#file-uploader');
+    cy.fixture('example_pdf.pdf').then((fileContent) => {
+      cy.get('#file-uploader').attachFile({
+        fileContent: fileContent,
+        fileName: 'example_pdf.pdf',
+        mimeType: 'application/pdf'
+      });
+    });
+    // cy.get('input[type=file]').selectFile('example_pdf.pdf');
+    
+    cy.get('form#caUploadForm').submit();
+
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Job Order offline file has been uploaded.');
+  });
+
+  it('can submit job order main file', () => {
+    cy.visit('/deep/inflows/job-orders');
+
+    cy.get('table') // select the table
+    .should('exist') // assert that the table exists
+    .find('tr') // select all the rows in the table
+    .filter(':contains("Done")') // filter the rows to only those that contain the text "Done"
+    .first() // select the first row that matches the filter
+    .within(() => { // interact with the cells within the row
+      cy.get('td:nth-child(3)') // select the second cell in the row
+        .should('contain', 'Done'); // assert that the cell contains the text "Done"
+      cy.get('td:nth-child(1)').get('.text-primary > a').click();
+    });
+
+    cy.get('form > .d-grid > .btn').click();
+    cy.contains('Job Order Entry details');
+  });
+
   it('deletes an job order entry', () => {
     cy.visit('/deep/inflows/job-orders');
     cy.get(':nth-child(1) > :nth-child(8) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
