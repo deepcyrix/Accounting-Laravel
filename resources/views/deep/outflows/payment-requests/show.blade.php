@@ -603,7 +603,7 @@
           </div>
         @endif
 
-        @if($pr->mop == 'wt' && !$pr->hasWtFile())
+        @if($pr->mop == 'wt' && $pr->status == 'uploaded' && !$pr->hasWtFile())
           @include('_particles.upload-file', [
             'url' => route('deep.payment-requests.uploadwt', $cipher),
             'entity' => 'Bank/Wire Transfer Document'

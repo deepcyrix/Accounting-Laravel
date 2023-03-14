@@ -12,7 +12,7 @@ describe('progress billing invoices', () => {
     cy.visit('/deep/inflows/progress-billing-invoices');
 
     cy.get('.btn-list > :nth-child(2) > .btn').click();
-    cy.get('[href="http://solarflow.test/deep/inflows/progress-billing-invoices/create/vat-exclusive"]').click();
+    cy.visit('/deep/inflows/progress-billing-invoices/create/vat-exclusive');
     cy.url().should('contains', '/create/vat-exclusive');
 
     cy.get(':nth-child(8) > .form-control').select('1');
@@ -198,10 +198,7 @@ describe('progress billing invoices', () => {
 
   //VAT INCLUSIVE
   it('can create new VAT Inclusive Progress Billing Invoice(Draft)', () => {
-    cy.visit('/deep/inflows/progress-billing-invoices');
-    
-    cy.get('.btn-list > :nth-child(2) > .btn').click();
-    cy.get('[href="http://solarflow.test/deep/inflows/progress-billing-invoices/create/vat-inclusive"]').click();
+    cy.visit('/deep/inflows/progress-billing-invoices/create/vat-inclusive');
     cy.url().should('contains', '/create/vat-inclusive');
 
     cy.request('GET', 'account/get/service-items').then((response) => {
