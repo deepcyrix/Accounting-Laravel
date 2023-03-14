@@ -1,7 +1,7 @@
 describe('sales orders', () => {
 
   beforeEach(() => {
-    cy.login();
+    cy.deeplogin();
   })
 
   it('displays list of sales orders', () => {

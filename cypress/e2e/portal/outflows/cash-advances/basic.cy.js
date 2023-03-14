@@ -1,6 +1,6 @@
 describe('Cash Advances', () => {
 	beforeEach(() => {
-    cy.login();
+    cy.portallogin();
   });
 
 	it('can create quick cash advance', () => {

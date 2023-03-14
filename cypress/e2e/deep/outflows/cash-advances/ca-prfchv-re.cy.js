@@ -1,7 +1,7 @@
 describe('PRF from CA with check voucher MOP', () => {
   
   beforeEach(() => {
-    cy.login();
+    cy.deeplogin();
   });
 
   it('can create new cash advance', () => {

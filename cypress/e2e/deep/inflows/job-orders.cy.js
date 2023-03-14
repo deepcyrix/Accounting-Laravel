@@ -1,7 +1,7 @@
 describe('job orders', () => {
 
   beforeEach(() => {
-    cy.login();
+    cy.deeplogin();
   })
 
   it('displays list of job orders', () => {

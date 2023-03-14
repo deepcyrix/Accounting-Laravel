@@ -27,7 +27,8 @@ import 'cypress-file-upload';
 /**
  * Login helper function.
  */
-Cypress.Commands.add('login', () => cy.request('/_testing/login'));
+Cypress.Commands.add('deeplogin', () => cy.request('/_testing/login-deep'));
+Cypress.Commands.add('portallogin', () => cy.request('/_testing/login-portal'));
 
 /**
  * Create model factory:

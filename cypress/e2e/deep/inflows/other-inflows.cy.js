@@ -1,7 +1,7 @@
 describe('other inflows', () => {
 
   beforeEach(() => {
-    cy.login();
+    cy.deeplogin();
   })
 
   it('displays list of other inflow', () => {

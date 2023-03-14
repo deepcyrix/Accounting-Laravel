@@ -1,7 +1,7 @@
 describe('acknowledgment receipts', () => {
 
   beforeEach(() => {
-    cy.login();
+    cy.portallogin();
   })
 
   it('displays list of acknowledgment receipts', () => {

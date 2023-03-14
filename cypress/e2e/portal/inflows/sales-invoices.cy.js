@@ -1,7 +1,7 @@
 describe('sales invoices', () => {
 
   beforeEach(() => {
-    cy.login();
+    cy.portallogin();
   })
 
   it('displays list of invoices', () => {
