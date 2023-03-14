@@ -77,6 +77,29 @@ describe('acknowledgment receipts', () => {
     cy.contains('Acknowledgement Receipt Details');
   });
 
+  it('can upload acknowledgement receipts main file', () => {
+    cy.visit('/deep/inflows/acknowledgement-receipts');
+    cy.get(':nth-child(1) > .text-primary > a').click();
+
+    cy.contains('Acknowledgement Receipt Details');
+    cy.contains('Acknowledge Receipt Approved File');
+
+    cy.fixture('example_pdf.pdf').then((fileContent) => {
+      cy.get('#file-uploader').attachFile({
+        fileContent: fileContent,
+        fileName: 'example_pdf.pdf',
+        mimeType: 'application/pdf'
+      });
+    });
+    // cy.get('input[type=file]').selectFile('example_pdf.pdf');
+    
+    cy.get('form#caUploadForm').submit();
+
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Receipt offline file has been uploaded.');
+  });
+
   it('deletes an acknowledgment receipt entry', () => {
     cy.visit('/deep/inflows/acknowledgement-receipts');
     cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();

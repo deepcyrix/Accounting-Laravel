@@ -142,6 +142,60 @@ describe('progress billing invoices', () => {
     cy.contains('Exclusive Progress Billing Invoice Entry details');
   });
 
+  it('can upload VAT Exclusive Progress-Billing Invoice main file', () => {
+    cy.visit('/deep/inflows/progress-billing-invoices');
+
+    cy.get('table') // select the table
+    .should('exist') // assert that the table exists
+    .find('tr') // select all the rows in the table
+    .filter(':contains("Draft")') // filter the rows to only those that contain the text "Draft"
+    .filter(':contains("ExVAT")') // filter the rows to only those that contain the text "ExVAT"
+    .first() // select the first row that matches the filter
+    .within(() => { // interact with the cells within the row
+      cy.get('td:nth-child(8)') // select the second cell in the row
+        .should('contain', 'ExVAT'); // assert that the cell contains the text "Draft"
+      cy.get('td:nth-child(1)').get('.text-primary > a').click();
+    });
+
+    cy.contains('Exclusive Progress Billing Invoice Entry details');
+    cy.get('form > .d-grid > .btn').click();
+    cy.contains('Invoice Approved File');
+    cy.get('#file-uploader');
+    cy.fixture('example_pdf.pdf').then((fileContent) => {
+      cy.get('#file-uploader').attachFile({
+        fileContent: fileContent,
+        fileName: 'example_pdf.pdf',
+        mimeType: 'application/pdf'
+      });
+    });
+    // cy.get('input[type=file]').selectFile('example_pdf.pdf');
+    
+    cy.get('form#caUploadForm').submit();
+
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Progress Billing Invoice offline file has been uploaded.');
+  });
+
+  it('can submit VAT Exclusive Progress-Billing invoice main file', () => {
+    cy.visit('/deep/inflows/progress-billing-invoices');
+
+    cy.get('table') // select the table
+    .should('exist') // assert that the table exists
+    .find('tr') // select all the rows in the table
+    .filter(':contains("Approved")') // filter the rows to only those that contain the text "Done"
+    .filter(':contains("ExVAT")') // filter the rows to only those that contain the text "ExVAT"
+    .first() // select the first row that matches the filter
+    .within(() => { // interact with the cells within the row
+      cy.get('td:nth-child(3)') // select the second cell in the row
+        .should('contain', 'Approved'); // assert that the cell contains the text "Done"
+      cy.get('td:nth-child(1)').get('.text-primary > a').click();
+    });
+
+    cy.get('form > .d-grid > .btn').click();
+    cy.contains('Exclusive Progress Billing Invoice Entry details');
+  });
+
   //VAT INCLUSIVE
   it('can create new VAT Inclusive Progress Billing Invoice(Draft)', () => {
     cy.visit('/deep/inflows/progress-billing-invoices');
@@ -196,11 +250,11 @@ describe('progress billing invoices', () => {
     cy.get('table') // select the table
     .should('exist') // assert that the table exists
     .find('tr') // select all the rows in the table
-    .filter(':contains("incVAT")') // filter the rows to only those that contain the text "ExVAT"
+    .filter(':contains("IncVAT")') // filter the rows to only those that contain the text "ExVAT"
     .first() // select the first row that matches the filter
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(8)') // select the second cell in the row
-        .should('contain', 'incVAT'); // assert that the cell contains the text "ExVAT"
+        .should('contain', 'IncVAT'); // assert that the cell contains the text "ExVAT"
       cy.get('td:nth-child(10) .text-nowrap > .me-1 > .ti').click();
     });
 
@@ -269,6 +323,60 @@ describe('progress billing invoices', () => {
         .should('contain', 'IncVAT'); // assert that the cell contains the text "ExVAT"
       cy.get('td:nth-child(2)').get('.text-primary > a').click();
     });
+    cy.contains('Inclusive Progress Billing Invoice Entry details');
+  });
+
+  it('can upload VAT Inclusive Progress Billing Invoice main file', () => {
+    cy.visit('/deep/inflows/progress-billing-invoices');
+
+    cy.get('table') // select the table
+    .should('exist') // assert that the table exists
+    .find('tr') // select all the rows in the table
+    .filter(':contains("Draft")') // filter the rows to only those that contain the text "Draft"
+    .filter(':contains("IncVAT")') // filter the rows to only those that contain the text "IncVAT"
+    .first() // select the first row that matches the filter
+    .within(() => { // interact with the cells within the row
+      cy.get('td:nth-child(8)') // select the second cell in the row
+        .should('contain', 'IncVAT'); // assert that the cell contains the text "Draft"
+      cy.get('td:nth-child(1)').get('.text-primary > a').click();
+    });
+
+    cy.contains('Inclusive Progress Billing Invoice Entry details');
+    cy.get('form > .d-grid > .btn').click();
+    cy.contains('Invoice Approved File');
+    cy.get('#file-uploader');
+    cy.fixture('example_pdf.pdf').then((fileContent) => {
+      cy.get('#file-uploader').attachFile({
+        fileContent: fileContent,
+        fileName: 'example_pdf.pdf',
+        mimeType: 'application/pdf'
+      });
+    });
+    // cy.get('input[type=file]').selectFile('example_pdf.pdf');
+    
+    cy.get('form#caUploadForm').submit();
+
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Progress Billing Invoice offline file has been uploaded.');
+  });
+
+  it('can submit Inclusive Progress Billing invoice main file', () => {
+    cy.visit('/deep/inflows/progress-billing-invoices');
+
+    cy.get('table') // select the table
+    .should('exist') // assert that the table exists
+    .find('tr') // select all the rows in the table
+    .filter(':contains("Approved")') // filter the rows to only those that contain the text "Done"
+    .filter(':contains("IncVAT")') // filter the rows to only those that contain the text "IncVAT"
+    .first() // select the first row that matches the filter
+    .within(() => { // interact with the cells within the row
+      cy.get('td:nth-child(3)') // select the second cell in the row
+        .should('contain', 'Approved'); // assert that the cell contains the text "Done"
+      cy.get('td:nth-child(1)').get('.text-primary > a').click();
+    });
+
+    cy.get('form > .d-grid > .btn').click();
     cy.contains('Inclusive Progress Billing Invoice Entry details');
   });
 

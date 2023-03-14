@@ -7,7 +7,7 @@
           <div class="form-label required">
             {{ isset($message) ? $message : '' }} Approved File
           </div>
-          <input type="file" name="attachment" class="form-control" required />
+          <input type="file" id="file-uploader" name="attachment" class="form-control" required />
           <span>Please upload image less than 5MB.</span>
         </div>
       </div>
