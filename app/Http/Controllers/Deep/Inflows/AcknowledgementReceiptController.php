@@ -52,7 +52,6 @@ class AcknowledgementReceiptController extends Controller
 
         $banks = Bank::all();
 
-        // return view('deep.inflows.acknowledgement-receipts.create', compact('breadcrumbs', 'client', 'customers', 'statuses'));
         return view('deep.inflows.acknowledgement-receipts.create', compact('breadcrumbs', 'org', 'banks'));
     }
 

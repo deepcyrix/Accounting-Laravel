@@ -46,13 +46,12 @@ class AcknowledgementReceiptController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.sales-orders.index'), 'name'=>'Acknowledgment Receipts'],
-            ['name'=> 'Create Sales Order Entry for ' . $org->name],
+            ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgment Receipts'],
+            ['name'=> 'Create Acknowledgment Receipt Entry for ' . $org->name],
         ];
 
         $banks = Bank::all();
 
-        // return view('portal.inflows.sales-orders.create', compact('breadcrumbs', 'client', 'customers', 'statuses'));
         return view('portal.inflows.acknowledgement-receipts.create', compact('breadcrumbs', 'org', 'banks'));
     }
 
@@ -124,13 +123,11 @@ class AcknowledgementReceiptController extends Controller
 
     public function update(AckReceiptStoreRequest $request, $cipher)
     {
-        $org = auser()->organization;
         $decipher = vaultout($cipher);
-
         $ack = AcknowledgementReceipt::organizationWide()
             ->where('code', $decipher)
             ->update([
-                'organization_id' => $org->id,
+                'organization_id' => auser()->active_organization_id,
                 'received_from' => $request->received_from,
                 'amount' => $request->amount,
                 'bank_id' => $request->bank_id,
@@ -145,13 +142,15 @@ class AcknowledgementReceiptController extends Controller
         $receipt = AcknowledgementReceipt::organizationWide()
             ->where('code', $decipher)->first();
 
-        activity()
-            ->performedOn($receipt)
-            ->useLog('receipt')
-            ->causedBy(auser()->id)
-            ->log('updated');
+        // dd($receipt);
 
-        return redirect()->route('portal.acknowledgement-receipts.show', vaultin($receipt->code))->with('success', 'Acknowledgment Receipt saved!');
+        // activity()
+        //     ->performedOn($receipt)
+        //     ->useLog('receipt')
+        //     ->causedBy(auser()->id)
+        //     ->log('updated');
+
+        return redirect()->route('deep.acknowledgement-receipts.show', $cipher)->with('success', 'Acknowledgment Receipt updated!');
     }
 
     public function destroy($id)

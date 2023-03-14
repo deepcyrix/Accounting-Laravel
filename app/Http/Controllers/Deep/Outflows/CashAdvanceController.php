@@ -26,7 +26,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['name' => 'Cash Advance for ' . $org->name],
+            ['name' => 'Cash Advances for ' . $org->name],
         ];
 
         $search = $request->get('search', '');
@@ -34,10 +34,9 @@ class CashAdvanceController extends Controller
             ->sortable()
             ->search($search)
             ->latest();
-
+        
         $cashAdvances = setSessionDateRangePaginate($request, 'cashAdvances', $cashAdvances, 'request_date');
-
-        //$request->session()->put('cashAdvances', $cashAdvances);
+        
         if ($request->ajax()) {
             return view('deep.outflows.cash-advances.table', compact('cashAdvances'));
         }
@@ -194,7 +193,7 @@ class CashAdvanceController extends Controller
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advance'],
+                ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
                 ['name'=>   'Cash Advance Entry details'],
             ];
 
@@ -230,7 +229,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advance'],
+            ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
             ['name'=> 'Edit Cash Advance Entry for ' . $organization->name],
         ];
 

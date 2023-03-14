@@ -7,7 +7,7 @@
 // });
 
 Route::get('/login', function () {
-    $user = \App\Models\User::find(1);
+    $user = \App\Models\User::find(2);
     Auth::login($user);
 });
 
