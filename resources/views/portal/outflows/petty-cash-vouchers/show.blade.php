@@ -175,6 +175,13 @@
       
       <div class="col-lg-3">
 
+        @if($cv->paymentRequest)
+          @include('_particles.related-prf', [
+            'side' => 'portal',
+            'pr' => $cv->paymentRequest
+          ])
+        @endif
+
         @if($cv->status == 'submitted')
           @include('_particles.upload-file', [
             'entity' => 'Petty Cash Voucher',

@@ -162,7 +162,10 @@
         @endif
 
         @if($cv->payment_request_id)
-          @include('_particles.related-prf', ['pr' => $cv->paymentRequest])
+          @include('_particles.related-prf', [
+            'side' => 'deep',
+            'pr' => $cv->paymentRequest
+          ])
         @else
           @if($cv->status == 'uploaded')
             @include('_particles.create-prf')

@@ -11,8 +11,8 @@ describe('PRF from CA with cash voucher MOP', () => {
     cy.url().should('contains', '/create');
     cy.contains('Create Cash Advance Entry');
 
-    cy.get('input[name="requestor"]').type('John Doe')
-    cy.get('input[name="request_date"]').type('2023-03-09')
+    cy.get('input[name="requestor"]').type('John Daniel')
+    cy.get('input[name="request_date"]').type('2023-03-12')
     cy.get('input[name="purpose"]').type('Business expenses')
     
     cy.get('[data-repeater-list="lq_item_group"]')
@@ -21,7 +21,7 @@ describe('PRF from CA with cash voucher MOP', () => {
     cy.get('[data-repeater-item]').eq(0)
       .find('.lq_budget_item').type('Budget Item 1');
     cy.get('[data-repeater-item]').eq(0)
-      .find('.lq_budget_amt').clear().type('12090');
+      .find('.lq_budget_amt').clear().type('11000');
     cy.get('[data-repeater-item]').eq(0)
       .find('.lq_purpose').type('Purpose 1');
 
@@ -29,7 +29,7 @@ describe('PRF from CA with cash voucher MOP', () => {
     cy.get('[data-repeater-item]').eq(1)
       .find('.lq_budget_item').type('Budget Item 2');
     cy.get('[data-repeater-item]').eq(1)
-      .find('.lq_budget_amt').clear().type('43600');
+      .find('.lq_budget_amt').clear().type('12500');
     cy.get('[data-repeater-item]').eq(1)
       .find('.lq_purpose').type('Purpose 2');
 
@@ -88,7 +88,8 @@ describe('PRF from CA with cash voucher MOP', () => {
     cy.get('#create-prf-btn').click();
 
     cy.contains('New Payment Request From Cash Advance');
-    cy.get('#cvid').click();
+    cy.get('#cvid').click(); //Voucher Selection
+  
     cy.get('#payee').type('Cyrus Dela Cruz');
     cy.get('#spec_ins').type('A sample instruction for creating prf from ca..');
     cy.get('#dynamic-option').select('1', { force: true });
@@ -161,14 +162,12 @@ describe('PRF from CA with cash voucher MOP', () => {
     cy.get('#voucher-create-btn').click();
     cy.contains('New Cash Voucher');
 
-    cy.get('input[name="payee"]').type('John Doe');
-    cy.get('input[name="request_date"]').type('2023-03-12');
-    cy.get('#bank-select').select('1', { force: true });
-    cy.get('input[name="cash_num"]').type('1232343221');
-    cy.get('input[name="cash_date"]').type('2023-03-12');
+    cy.get('input[name="payee"]').type('Jane Doe');
+    cy.get('input[name="address"]').type('123 Main St');
+    cy.get('input[name="request_date"]').type('2023-03-13');
+    cy.get('input[name="receiver"]').type('Jessica Soho');
 
-    cy.get('button[data-repeater-create]').click();
-
+    cy.get('button[data-repeater-create]').click(); 
     cy.get('[data-repeater-item]').eq(0).within(() => {
       cy.get('input[name="cv_item_group[0][particular_item]"]').type('Item 1');
       cy.get('input[name="cv_item_group[0][particular_amt]"]').clear().type('1400');
@@ -185,7 +184,7 @@ describe('PRF from CA with cash voucher MOP', () => {
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Cash Voucher entry saved');
-
+    cy.wait(1500);
     //back to show
     cy.contains('Cash Voucher Entry details');
     cy.fixture('example.pdf').then((fileContent) => {
@@ -307,7 +306,7 @@ describe('PRF from CA with cash voucher MOP', () => {
     cy.visit('/deep/outflows/cash-advances');
     cy.get(':nth-child(1) > .text-primary > a').click();
 
-    cy.contains('Cash Returned');
+    cy.contains('Cash Return/Reimbursement exists');
     cy.contains('Close Status');
 
     //close entry
