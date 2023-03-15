@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.portal')
 
 @section('title', 'Custodians')
 
@@ -26,7 +26,7 @@
 @section('content')
 <div class="container-fluid">
   <div id="tag_container">
-    @include('deep.funds.custodians.table')
+    @include('portal.funds.custodians.table')
   </div>
 </div>
 @endsection
@@ -82,7 +82,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('deep.custodians.batchDelete')])
+@include('_partials.batch-delete-modal', ['url' => route('portal.custodians.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Custodian'])
 @endsection
 
@@ -100,7 +100,7 @@
 
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('deep.custodians.store');
+    var url = route('portal.custodians.store');
     var offcanvas = $('#offcanvas-form');
 
     $('#form-title').text('Add Custodian');
@@ -121,13 +121,13 @@
   $(document).on('click', '.update-record', function () {
     var mod_id = $(this).data('id');
     var offcanvas = $('#offcanvas-form');
-    var url = route('deep.custodians.update', mod_id);
+    var url = route('portal.custodians.update', mod_id);
 
     $('#form-title').text('Edit Custodian');
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
 
-    $.get(route('deep.custodians.edit', mod_id), function (data) {
+    $.get(route('portal.custodians.edit', mod_id), function (data) {
       offcanvas.find('#custodian_name').val(data.name);
       offcanvas.find('#custodian_position').val(data.position);
       offcanvas.find('#custodian_email').val(data.email);

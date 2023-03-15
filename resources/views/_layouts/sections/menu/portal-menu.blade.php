@@ -131,6 +131,27 @@
               </a>
             </div>
           </li>
+          <li class="nav-item dropdown {{ activeFundsMenu() }}">
+            <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
+              <span class="nav-link-title">
+                <i class="ti ti-cash"></i> Funds
+              </span>
+            </a>
+            <div class="dropdown-menu" data-bs-popper="static">
+              <a class="dropdown-item {{ activeMenu('portal.custodians.index') }}" href="{{ route('portal.custodians.index') }}">
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-flag"></i></span>
+                <span class="nav-link-title">Custodians</span>
+              </a>
+              <a class="dropdown-item {{ activeMenu('portal.fund-accounts.index') }}" href="{{ route('portal.fund-accounts.index') }}">
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-cash-banknote"></i></span>
+                <span class="nav-link-title">Fund Accounts</span>
+              </a>
+              <a class="dropdown-item {{ activeMenu('portal.fund-transactions.index') }}" href="{{ route('portal.fund-transactions.index') }}">
+                <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-report-money"></i></span>
+                <span class="nav-link-title">Fund Transactions</span>
+              </a>
+            </div>
+          </li>
           {{-- deposits/withdrawals --}}
           <li class="nav-item dropdown {{ activeReportsMenu() }}">
             <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">

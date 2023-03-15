@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.portal')
 
 @section('title', 'Fund Transactions')
 
@@ -357,7 +357,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('deep.fund-transactions.batchDelete')])
+@include('_partials.batch-delete-modal', ['url' => route('portal.fund-transactions.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Fund Transaction'])
 
 <div class="modal modal-blur fade" id="modal-confirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
@@ -372,7 +372,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-confirm-form" action="{{ route('deep.fund-accounts.confirm') }}" method="POST">
+          <form id="modal-confirm-form" action="{{ route('portal.fund-accounts.confirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_date">
             <input type="hidden" name="fund_account_id" id="fund_account_idx">
@@ -410,7 +410,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-confirm-form" action="{{ route('deep.fund-accounts.unconfirm') }}" method="POST">
+          <form id="modal-confirm-form" action="{{ route('portal.fund-accounts.unconfirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_datex">
             <input type="hidden" name="fund_account_id" id="fund_account_idxx">
@@ -511,7 +511,7 @@
         <h5 class="modal-title">Set Beginning Balance</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form action="{{ route('deep.fund-accounts.updateBeginning') }}" method="POST">
+      <form action="{{ route('portal.fund-accounts.updateBeginning') }}" method="POST">
         @csrf
         <div class="modal-body">
           <div class="mb-3">
@@ -757,7 +757,7 @@ function load_table(xfund_account_id, xyear) {
      //  ajax: 'asset('doi/json/dt-ra.json'',
     ajax: {
       // url: '{{ asset('doi/json/bank-transactions.json') }}',
-      url:"{{ route('deep.fund-transactions.fetch') }}",
+      url:"{{ route('portal.fund-transactions.fetch') }}",
       type:"POST",
       data:{
         _token:"{{ csrf_token() }}",
@@ -912,7 +912,7 @@ function load_table(xfund_account_id, xyear) {
             return (
               `<span class="text-nowrap"><a class="me-1 edit-record" href=""
                data-id="' + full['code'] + '"><i class="ti ti-edit"></i></a>
-              <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('deep.fund-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
+              <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('portal.fund-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
                   <ul class="dropdown-menu dropdown-menu-end">
                     <li><a class="dropdown-item" href=""><i class="ti ti-eye me-1"></i>View Details</a></li>
@@ -957,7 +957,7 @@ function load_table(xfund_account_id, xyear) {
           </button>
       </li>
       <li class="list-inline-item mx-0">
-        <a class="btn btn-outline-primary" href="`+ route('deep.reports.transactions-xlsx') +`">
+        <a class="btn btn-outline-primary" href="`+ route('portal.reports.transactions-xlsx') +`">
           <i class="ti ti-database-export me-1"></i> Export
         </a>
       </li>
@@ -1069,7 +1069,7 @@ $(document).on('change', '#sel_year', function() {
 </script>
 <script type="text/javascript">
   function fetchActiveBalance(acct_id){
-    $.get(route('deep.fund-accounts.fetchBalance', acct_id), function (data) {
+    $.get(route('portal.fund-accounts.fetchBalance', acct_id), function (data) {
       // console.log(data);
       var formatter = new Intl.NumberFormat('en-US', {
         style: 'currency',
@@ -1103,7 +1103,7 @@ $(document).on('change', '#sel_year', function() {
 
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('deep.fund-transactions.store');
+    var url = route('portal.fund-transactions.store');
     $('input[name="_method"]').val('POST'); //Remove PATCH method
     $('#update-form').attr('action',url);
 
@@ -1164,10 +1164,10 @@ $(document).on('change', '#sel_year', function() {
 <script>
   $(document).on('click', '.edit-record', function () {
     var id = $(this).data('id');
-    var url = route('deep.fund-transactions.update',id);
+    var url = route('portal.fund-transactions.update',id);
     $('#update-form').attr('action',url);
     //Fetch the json data
-    $.get(route('deep.fund-transactions.edit', id), function (data) {
+    $.get(route('portal.fund-transactions.edit', id), function (data) {
       $('input[name="date"]').val(data.formattedDate);
       $('textarea[name="desc"]').val(data.desc);
       $('input[name="withdrawal"]').val(data.withdrawal);
@@ -1206,14 +1206,14 @@ $(document).on('change', '#sel_year', function() {
     $('#group_date').val($(this).data('group'));
     $('#group_datex').html($(this).data('group'));
     let fund_id = $('#cipher_code').val();
-    myDropzone.options.url = route('deep.fund-transactions.uploadStatement', fund_id);
+    myDropzone.options.url = route('portal.fund-transactions.uploadStatement', fund_id);
   });
 </script>
 <script>
   $(document).on('click','#datePeriod_btn',function(e){
     $('.cipher_code').val($(this).data('id'));
     let fund_id = $('.cipher_code').val();
-    myDropzone2.options.url = route('deep.fund-transactions.multipleUpload', fund_id);
+    myDropzone2.options.url = route('portal.fund-transactions.multipleUpload', fund_id);
     
   });
 </script>
@@ -1319,7 +1319,7 @@ $(document).on('change', '#sel_year', function() {
     fund_account_id = $('#rec_fund_account').val();
     var htmlList ='';
     $.ajax({
-      url: route('deep.fund-transactions.fetchFundStatement'),
+      url: route('portal.fund-transactions.fetchFundStatement'),
       type: "POST",
       data:{
         fund_account_id: fund_account_id,

@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.portal')
 
 @section('title', 'Fund Accounts')
 
@@ -26,7 +26,7 @@
 @section('content')
 <div class="container-fluid">
   <div id="tag_container">
-    @include('deep.funds.fund-accounts.table')
+    @include('portal.funds.fund-accounts.table')
   </div>
 </div>
 @endsection
@@ -107,7 +107,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('deep.fund-accounts.batchDelete')])
+@include('_partials.batch-delete-modal', ['url' => route('portal.fund-accounts.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Fund'])
 @endsection
 
@@ -135,7 +135,7 @@
 
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('deep.fund-accounts.store');
+    var url = route('portal.fund-accounts.store');
     var offcanvas = $('#offcanvas-form');
 
     $('#form-title').text('Add Fund Account');
@@ -158,13 +158,13 @@
   $(document).on('click', '.update-record', function () {
     var mod_id = $(this).data('id');
     var offcanvas = $('#offcanvas-form');
-    var url = route('deep.fund-accounts.update', mod_id);
+    var url = route('portal.fund-accounts.update', mod_id);
 
     $('#form-title').text('Edit Fund Account');
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
 
-    $.get(route('deep.fund-accounts.edit', mod_id), function (data) {
+    $.get(route('portal.fund-accounts.edit', mod_id), function (data) {
       // console.log(data);
       offcanvas.find('#custodian_id').val(data.custodian_id).trigger('change');
       offcanvas.find('#category').val(data.category).attr('selected', 'selected');

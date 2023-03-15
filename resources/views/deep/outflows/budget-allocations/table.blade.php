@@ -8,6 +8,7 @@
           <th class="dtheader">@sortablelink('status','Status')<x-sorter/></th>
           <th class="dtheader">@sortablelink('requestor','Requested By')<x-sorter/></th>
           <th class="dtheader">@sortablelink('purpose','Purpose')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('frequency')<x-sorter/></th>
           <th class="dtheader">@sortablelink('approx_date','Approximate Date')<x-sorter/></th>
           <th class="dtheader">@sortablelink('request_date','Request Date')<x-sorter/></th>
           <th class="dtheader">@sortablelink('total_amt','Total Breakdown (PHP)')<x-sorter/></th>
@@ -48,6 +49,9 @@
           </td>
           <td>
             {{ substr($pr->purpose, 0, 20).'...' }}
+          </td>
+          <td>
+            {{ ucfirst($pr->frequency) }}
           </td>
           <td>
             {{ $pr->approx_date }}

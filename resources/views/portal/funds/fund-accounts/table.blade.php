@@ -47,7 +47,7 @@
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $record->id }}" data-code="{{ vaultin($record->code) }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.fund-accounts.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.fund-accounts.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -66,13 +66,13 @@
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.other-inflows.forceDelete', $record->id) }}" 
+                  data-url="{{ route('portal.other-inflows.forceDelete', $record->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash icon"></i>
                 </a>
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.other-inflows.restore', $record->id) }}" 
+                  data-url="{{ route('portal.other-inflows.restore', $record->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat icon"></i>

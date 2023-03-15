@@ -287,6 +287,17 @@ function activeBankingMenu()
     }
 }
 
+function activeFundsMenu()
+{
+    $currentUrl = url()->current();
+    $arr = explode('/', $currentUrl);
+    if (isset($arr[4]) && $arr[4] == 'funds') {
+        return 'active';
+    } else {
+        return '';
+    }
+}
+
 function activeReportsMenu()
 {
     $currentUrl = url()->current();
