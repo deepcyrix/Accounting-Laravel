@@ -10,11 +10,11 @@ use App\Models\Customer;
 use App\Models\Employee;
 use App\Models\Project;
 use App\Models\Client;
+use App\Models\Permission;
+use App\Models\Role;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\WithFaker;
-use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
 use Laravel\Passport\Passport;
 use Str;
 
@@ -38,10 +38,20 @@ abstract class TestCase extends BaseTestCase
 
     public function signIn($user = null)
     {
-        $user = $user ?? User::factory()->create(['type'=>'deepend']);
+        //$user = $user ?? User::factory()->create(['type'=>'deepend']);
+        $user = $user ?? User::find(1);
         $this->actingAs($user);
         return $user;
     }
+
+    public function signInClient($user = null)
+    {
+        //$user = $user ?? User::factory()->create(['type'=>'deepend']);
+        $user = $user ?? User::find(2);
+        $this->actingAs($user);
+        return $user;
+    }
+
     public function selectClient($client = null)
     {
         $client= $client ?? Client::all();
@@ -79,22 +89,25 @@ abstract class TestCase extends BaseTestCase
     {
         $user = $this->signIn();
         // $value = $action.'-'.$entity;
-        Permission::create(['name' => 'create-'.$entity]);
-        Permission::create(['name' => 'read-'.$entity]);
-        Permission::create(['name' => 'update-'.$entity]);
-        Permission::create(['name' => 'delete-'.$entity]);
+        Permission::create(['name' => 'create '.$entity]);
+        Permission::create(['name' => 'list '.$entity]);
+        Permission::create(['name' => 'view '.$entity]);
+        Permission::create(['name' => 'update '.$entity]);
+        Permission::create(['name' => 'delete '.$entity]);
         //$permission = Permission::create(['name'=> $value]);
-        $user->givePermissionTo('create-'.$entity,'read-'.$entity,'update-'.$entity,'delete-'.$entity);
+        $user->givePermissionTo('create '.$entity,'list '.$entity,'view '.$entity,
+        'update '.$entity,'delete '.$entity);
+
         return $user;
     }
 
-    public function rolesForTest(){
-        $admin = Role::create(['name' => 'Administrator']);
-        $ceo = Role::create(['name' => 'CEO']);
-        $mgr = Role::create(['name' => 'Manager']);
-        $assoc = Role::create(['name' => 'Associate']);
-        $senior = Role::create(['name' => 'Senior Staff']);
-        $junior = Role::create(['name' => 'Junior Staff']);
+    public function userGivePermit($entity)
+    {
+        $user = $this->signIn();
+        $user->givePermissionTo('create '.$entity,'list '.$entity,'view '.$entity,
+        'update '.$entity,'delete '.$entity);
+
+        return $user;
     }
 
     public function EmployeeStore($employee = null){

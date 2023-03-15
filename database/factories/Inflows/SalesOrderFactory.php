@@ -26,6 +26,7 @@ class SalesOrderFactory extends Factory
             'inflow_status_id' => $this->faker->numberBetween(1, 4),
             'customer_id' => $this->faker->numberBetween(1, 5),
             'organization_id' => 1,
+            'category' => $this->faker->randomElement(['sales', 'services']),
         ];
     }
 

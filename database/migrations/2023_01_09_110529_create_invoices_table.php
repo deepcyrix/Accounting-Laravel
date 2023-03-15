@@ -46,7 +46,7 @@ return new class extends Migration {
             ]);
             $table->enum('collection_status', [
                 'unpaid', 'paid', 'partial'
-            ]);
+            ])->default('unpaid');
 
             $table->enum('type', ['ExVAT', 'IncVAT']);
             $table->text('public_notes')->nullable();

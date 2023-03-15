@@ -7,7 +7,7 @@ use Illuminate\Console\Command;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 
-class CreateBankBalanceEntry extends Command
+class createBalanceEntryWithDate extends Command
 {
     /**
      * The name and signature of the console command.

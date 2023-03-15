@@ -40,8 +40,10 @@ class InvoiceFactory extends Factory
             'organization_id' => 1,
             'customer_id' => $this->faker->numberBetween(1, 5),
             'status' => $this->faker->randomElement(['draft', 'submitted', 'approved', 'sent', 'cancelled']),
-            'type' => $this->faker->randomElement(['exVAT', 'incVAT']),
-            'project_id' => $this->faker->numberBetween(1, 5),
+            'type' => $this->faker->randomElement(['ExVAT', 'IncVAT']),
+            'project_id' => $this->faker->numberBetween(1, 2),
+            'collection_status' => $this->faker->randomElement(['unpaid','paid','partial']),
+            'category' => $this->faker->randomElement(['sales','service','progress-billing'])
         ];
     }
 
