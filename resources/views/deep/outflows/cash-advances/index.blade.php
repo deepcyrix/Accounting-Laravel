@@ -49,6 +49,7 @@
 @endsection
 
 @section('modals')
+@include('_partials.search-form')
 @include('_partials.batch-delete-modal', ['url' => route('deep.cash-advances.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Cash Advance'])
 @endsection

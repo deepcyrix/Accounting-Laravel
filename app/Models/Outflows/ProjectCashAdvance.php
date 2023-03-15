@@ -2,9 +2,9 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
-use App\Models\MediaFile;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -37,7 +37,6 @@ class ProjectCashAdvance extends Model
         'variance_value',
         'uploaded_date',
         'approved_date',
-        'approved_date',
         'approved_by',
         'released_by',
         'validated_by',
@@ -45,6 +44,33 @@ class ProjectCashAdvance extends Model
     ];
 
     protected $searchableFields = ['*'];
+    public $sortable = [
+        'organization_id',
+        'payment_request_id',
+        'status',
+        'budget_amt',
+        'actual_amt',
+        'purpose',
+        'code',
+        'project_id',
+        'creator_id',
+        'requestor',
+        'request_date',
+        'drafted_date',
+        'submitted_date',
+        'variance',
+        'variance_value',
+        'uploaded_date',
+        'approved_date',
+        'approved_by',
+        'released_by',
+        'validated_by',
+        'liquidated_by',
+        'uuid',
+        'attachment',
+        'created_at',
+        'updated_at',
+    ];
 
     protected $table = 'project_cash_advances';
 
@@ -61,15 +87,15 @@ class ProjectCashAdvance extends Model
         return $this->attachments()->whereType('ff')->first() ? true : false;
     }
 
-    public function getEntryAttribute()
+    public function getCashAdvanceEntryAttribute()
     {
         return $this->code . '<' . $this->requestor . '>: ' . $this->purpose;
     }
 
-    // public function getUuidAttribute()
-    // {
-    //     return $this->attachments()->whereType('ff')->first()->uuid;
-    // }
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid;
+    }
 
     public function scopeOrganizationWide($query)
     {

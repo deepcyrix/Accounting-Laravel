@@ -3,6 +3,7 @@
 @section('title', 'Project Cash Advance Details')
 
 @section('vendor-styles')
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/dropdown-tree.css') }}">
 @endsection
 
 @section('page-styles')
@@ -20,7 +21,9 @@
       <div class="col-lg-9 mb-3">
         <!-- statuses -->
         <div class="row m-0 p-0">
-          @include('_partials.activity-steps', ['steps' => $steps, 'ca' => $pca])
+          <div class="col-12 text-center">
+            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $pca])
+          </div>
         </div>
         <!-- /statuses -->
         <div class="card card-lg">
@@ -183,13 +186,40 @@
                 <div class="col-1"></div>
                 <div class="col-10">
                   <div class="card-table table-responsive">
-                    <table class="table table-bordered table-vcenter" style="border-color:black;">
+                      <ol>
+                        @foreach($pca->liquidations as $lq)
+                        <li>
+                          <strong>Budget Item:</strong> {{ $lq->budget_item }}<br>
+                          <strong>Purpose:</strong> {{ $lq->purpose }}<br>
+                          <strong>Supplier:</strong> {{ $lq->supplier }}<br>
+                          <strong>Date:</strong> {{ date('d-m-Y', strtotime($lq->date)) }}<br>
+                          <strong>Budget Amount:</strong> {{ monefy($lq->budget_amt) }}<br>
+                          <strong>Actual Amount:</strong> {{ monefy($lq->actual_amt) }}<br>
+                          <strong>(Over)/Under Budget:</strong>
+                          @if($lq->variance_value < 0)
+                            <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
+                          @elseif($lq->variance_value > 0)
+                            <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
+                          @else
+                            -
+                          @endif
+                          <br>
+                          <strong>Ref No:</strong> {{ $lq->ref_no }}<br>
+                          <strong>File ID:</strong> SD{{ $lq->code }}<br>
+                          <strong>File:</strong>
+                          @if(is_null($lq->attachment))
+                            -
+                          @else
+                            <a href="{{ route('deep.liquidations.retrieve', $lq->uuid) }}" target="_blank"><i class="ti ti-file-download"></i></a>
+                          @endif
+                        </li>
+                        @endforeach
+                      </ol>
+
+                      {{-- <table class="table table-bordered table-vcenter" style="border-color:black;">
                       <thead>
                         <tr>
-                          {{-- <th>ID</th> --}}
-                          <th style="background: #fff; color: #206bc4;">Budget Item</th>
-                          <th style="background: #fff; color: #206bc4;">Purpose</th>
-                          <th style="background: #fff; color: #206bc4;">Supplier</th>
+                            <th style="background: #fff; color: #206bc4;">Budget Item, Purpose, and Supplier</th>
                           <th style="background: #fff; color: #206bc4;">Date</th>
                           <th style="background: #fff; color: #206bc4;">Budget Amount</th>
                           <th style="background: #fff; color: #206bc4;">Actual Amount</th>
@@ -202,10 +232,7 @@
                       <tbody>
                         @foreach($pca->liquidations as $lq)
                         <tr>
-                          {{-- <td>{{ $lq->id }}</td> --}}
-                          <td>{{ $lq->budget_item }}</td>
-                          <td>{{ $lq->purpose }}</td>
-                          <td>{{ $lq->supplier }}</td>
+                            <td>{{ $lq->budget_item }}, {{ $lq->purpose }}, {{ $lq->supplier }}</td>
                           <td>{{ date('d-m-Y', strtotime($lq->date)) }}</td>
                           <td>{{ monefy($lq->budget_amt) }}</td>
                           <td>{{ monefy($lq->actual_amt) }}</td>
@@ -235,7 +262,7 @@
                 </div>
                 <div class="col-1"></div>
               </div>
-              @if($pca->status == 'validated' || $pca->status == 'liquidated')
+                @if($pca->reimbursemnt || $pca->cashReturn)
               <div class="row mt-3 pagebreak">
                 <div class="col-3">
                 </div>
@@ -285,13 +312,15 @@
               <div class="row mt-3 mb-3">
                 <div class="col-1"></div>
                 <div class="col-10">
-                @foreach($pca->liquidations as $lq)
-                  @if(!is_null($lq->attachment))
-                    <h3>CA{{ $pca->code }}.{{ $pca->liquidations()->count() > 0? 'LQ'.$pca->code:'' }}.SD{{ $lq->code }}</h3>
-                    <img src="{{ route('deep.project-liquidations.retrieve', $lq->uuid) }}">
+                  @foreach($pca->liquidations as $lq)
+                    @if(!is_null($lq->attachments()->count() > 0))
+                      <h3>PCA{{ $pca->code }}.{{ $pca->liquidations()->count() > 0? 'LQ'.$pca->code:'' }}.SD{{ $lq->code }}</h3>
                     @if(!$loop->last)
                     <hr class="mb-3 mt-1">
                     @endif
+                      @foreach($lq->attachments as $atmt)
+                      <img src="{{ route('deep.media-files.retrieveImg', $atmt->uuid) }}">
+                    @endforeach
                   @endif
                 @endforeach
                 </div>
@@ -302,12 +331,12 @@
               <div class="row mb-3 no-print">
                 <div class="col-1"></div>
                 <div class="col-10">
-                  No Official Liquidation Form associated with this cash advance entry..
+                  {{-- No Official Liquidation Form associated with this project cash advance entry.. --}}
                 </div>
                 <div class="col-1"></div>
               </div>
             @endif
-            <div class="row mb-3">
+            <div class="row mb-3 mt-4">
               <div class="col-1"></div>
               <div class="col-10">
                 <table class="table table-borderless">
@@ -316,7 +345,7 @@
                       <table>
                         <tr>
                           <td>
-                            <label class="form-label">Prepared By:</label>
+                            <label class="form-label mb-4">Prepared By:</label>
                             <strong>{{ $pca->creator->full_name }}</strong>
                           </td>
                         </tr>
@@ -326,10 +355,10 @@
                       <table>
                         <tr>
                           <td>
-                            <label class="form-label">Approved By: </label>
-                            @if($pca->approved_date)
-                            <strong>{{ $pca->approver->full_name }}</strong>
-                            @endif
+                            <label class="form-label mb-4">Approved By: </label>
+                            {{-- @if($pca->approved_date) --}}
+                            <strong>{{ $pca->approved_by ?? '' }}</strong>
+                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -338,10 +367,8 @@
                       <table>
                         <tr>
                           <td>
-                            <label class="form-label">Released By: </label>
-                            @if($pca->released_date)
-                            <strong>{{ $pca->releaser->full_name }}</strong>
-                            @endif
+                            <label class="form-label mb-4">Released By: </label>
+                            <strong>{{ $pca->released_by ?? '' }}</strong>
                           </td>
                         </tr>
                       </table>
@@ -350,10 +377,8 @@
                       <table>
                         <tr>
                           <td>
-                            <label class="form-label">Validated By: </label>
-                            @if($pca->validated_date)
-                            <strong>{{ $pca->validator->full_name }}</strong>
-                            @endif
+                            <label class="form-label mb-4">Validated By: </label>
+                            <strong>{{ $pca->validated_by ?? '' }}</strong>
                           </td>
                         </tr>
                       </table>
@@ -362,10 +387,8 @@
                       <table>
                         <tr>
                           <td>
-                            <label class="form-label">Liquidated By: </label>
-                            @if($pca->liquidated_date)
-                            <strong>{{ $pca->liquidator->full_name }}</strong>
-                            @endif
+                            <label class="form-label mb-4">Liquidated By: </label>
+                            <strong>{{ $pca->liquidated_by ?? '' }}</strong>
                           </td>
                         </tr>
                       </table>
@@ -380,43 +403,126 @@
       </div>
       
       <div class="col-lg-3">
-        <!-- status CTA switcher -->
-        {{-- @switch($pca->status)
-          @case($pca->status)
-            @include('deep.outflows._particles.pca-'.$pca->status, ['ca' => $pca])
-            @break
-        @endswitch --}}
+        @if($pca->status == 'draft')
+          @include('_particles.outflows-cta.ca-draft', ['side' => 'deep'])
+        @endif
 
-        {{-- @if($pca->payment_request_id)
-          @include('deep.outflows._particles.related-prf', ['pr' => $pca->paymentRequest])
+        @if($pca->status == 'liquidated')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <label class="form-label">For CALF Closing Requirements</label>
+              @include('_particles.span-check', ['log' => 'Payment Request exists'])
+              @if($pca->reimbursement || $pca->cashReturn)
+                @include('_particles.span-check', ['log' => 'Cash Return/Reimbursement exists'])
+              @else
+                @include('_particles.span-x', ['log' => 'Cash Return/Reimbursement does not exist'])
+              @endif
+            </div>
+          </div>
+        @endif
+
+        @if($pca->status == 'liquidated' && $pca->paymentRequest && $pca->paymentRequest->status == 'approved' && $pca->liquidations->whereNotNull('actual_amt')->count() > 0)
+          @if($pca->reimbursement || $pca->cashReturn)
+            @include('_particles.approve-entry', [
+              'url' => route('deep.project-cash-advances.approve', $cipher)
+            ])
+          @endif
+        @else
+          @if($pca->status == 'uploaded')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <label class="form-label">For Liquidation Requirements</label>
+                @if($pca->paymentRequest)
+                  @include('_particles.span-check', ['log' => 'Payment Request exists'])
+                  @if($pca->paymentRequest->status != 'approved')
+                    @include('_particles.span-x', ['log' => 'Payment Request is not yet closed'])
+                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $pca])
+                  @else
+                    @include('_particles.span-check', ['log' => 'Payment Request is closed'])
+                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $pca])
+                  @endif
+                @else
+                  @include('_particles.span-x', ['log' => 'Payment Request does not exist'])
+                @endif
+              </div>
+            </div>
+          @endif
+        @endif
+
+        @if($pca->payment_request_id)
+          @include('_particles.related-prf', [
+            'side' => 'deep',
+            'pr' => $pca->paymentRequest
+          ])
+        @else
+          @if($pca->status == 'uploaded')
+            @include('_particles.create-prf', ['side' => 'deep'])
+          @endif
+        @endif
+
+        @if($pca->status == 'submitted')
+          @include('_particles.upload-file', [
+            'url' => route('deep.project-cash-advances.upload', $cipher),
+            'entity' => 'Project Cash Advance'
+          ])
+        @endif
+
+        @if($pca->status == 'liquidated')
+          {{-- @if($pca->reimbursement || $pca->cashReturn)
+            @include('_particles.approve-entry', [
+              'url' => route('deep.project-cash-advances.approve', vaultin($pca->code))
+            ])
+          @else
         @endif --}}
+          @include('_partials.cash-end', ['ca' => $pca, 'side' => 'deep'])
+        @endif
+
+        @if($pca->status == 'uploaded')
+          @if($pca->creator_id == auser()->id)
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="d-grid gap-2">
+                  @if($pca->paymentRequest && $pca->paymentRequest->status == 'approved')
+                  <a id="attach-liquidation-link" href="{{ route('deep.project-cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  </a>
+                  @else
+                  @endif
+                </div>
+              </div>
+            </div>
+          @endif
+        @endif
+
+        @if($pca->hasFormFile())
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <span class="text-center">
+                    <a href="{{ route('deep.media-files.retrieve', $pca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  </span>
+              </div>
+            </div>
+          </div>
+        @endif
+
+        @include('_particles.attach-tags')
 
         @if($pca->status != 'draft')
           @include('_particles.print-doc')
         @endif
 
-        <!--Start of Activity Log -->
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
             @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Project Cash Advance'])
           </div>
         </div>
-        <!--End of Activity Log -->
-
-        {{-- <h3>Document Activity</h3> --}}
-        {{-- <div class="card">
-          <div class="card-body">
-            @include('deep.outflows._partials.pca-activity', ['pca' => $pca])
-          </div>
-        </div> --}}
       </div>
     </div>
   </div>
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>

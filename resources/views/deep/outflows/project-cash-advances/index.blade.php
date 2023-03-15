@@ -14,8 +14,8 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      @include('_particles.pca-multi-new')
-      <a href="{{ route('deep.project-cash-advances.archives') }}" class="btn btn-outline-primary">
+      @include('_particles.pca-multi-new', ['side' => 'deep'])
+      <a href="{{ route('deep.project-cash-advances.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
@@ -40,7 +40,6 @@
 @include('_partials.batch-delete-modal', ['url' => route('deep.project-cash-advances.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Project Cash Advance'])
 @endsection
-
 
 @section('offcanvas')
 <div class="offcanvas offcanvas-end" tabindex="-1" id="filtercanvas" aria-labelledby="offcanvasEndLabel">
@@ -72,13 +71,11 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 @endsection
 
 @section('page-scripts')
-@include('_partials.validation-js')
 @include('_partials.checkbox-js')
 @include('_partials.ajax-table-js')
 @include('_partials.search-js')
