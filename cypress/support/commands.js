@@ -29,11 +29,3 @@ import 'cypress-file-upload';
  */
 Cypress.Commands.add('deeplogin', () => cy.request('/_testing/login-deep'));
 Cypress.Commands.add('portallogin', () => cy.request('/_testing/login-portal'));
-
-/**
- * Create model factory:
- * ex: baseUrl/_testing/create?model=User
- */
-Cypress.Commands.add('create', model => {
-    return cy.request('/_testing/create?model=' + model).its('body');
-});

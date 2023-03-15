@@ -18,7 +18,6 @@ return new class extends Migration
             $table->unsignedBigInteger('organization_id');
             $table->string('code')->unique()->index();
             $table->string('description');
-            $table->date('expected_date');
             $table->decimal('expected_amt', 10, 2)->default(0);
             $table->decimal('actual_amt', 10, 2)->nullable();
             
@@ -26,8 +25,10 @@ return new class extends Migration
                 'active', 'received'
             ]);  //received: Actual Received amount in banks, then notes and then attachment
             //add attachment to mediafile on model
+            $table->date('expected_date')->nullable();
+            $table->date('range_date')->nullable();
             $table->enum('frequency',[
-                'daily', 'weekly', 'monthly', 'quarterly', 'yearly'
+                'onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly'
             ])->nullable();
 
             $table->dateTime('received_date')->nullable();

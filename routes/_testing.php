@@ -15,9 +15,3 @@ Route::get('/login-portal', function () {
     $user = \App\Models\User::find(2);
     Auth::login($user);
 });
-
-Route::get('/create', function () {
-    $modelClass = 'App\Models\\' . request('model');
-
-    return $modelClass::factory()->create();
-});

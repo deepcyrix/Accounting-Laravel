@@ -19,7 +19,6 @@ return new class extends Migration {
             $table->string('requestor')->nullable();
             $table->string('purpose')->nullable();
             $table->date('request_date');
-            $table->date('approx_date');
             $table->string('payee');
             $table->decimal('total_amt', 10, 2)->default(0);
             $table->unsignedBigInteger('project_id')->nullable();
@@ -27,8 +26,10 @@ return new class extends Migration {
                 'status',
                 ['draft', 'submitted', 'uploaded', 'requested', 'approved']
             );
+            $table->date('approx_date')->nullable();
+            $table->date('range_date')->nullable();
             $table->enum('frequency',[
-                'daily', 'weekly', 'monthly', 'quarterly', 'yearly'
+                'onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly'
             ])->nullable();
             $table->dateTime('drafted_date')->nullable();
             $table->dateTime('submitted_date')->nullable();

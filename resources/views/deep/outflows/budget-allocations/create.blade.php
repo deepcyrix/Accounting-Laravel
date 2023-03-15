@@ -4,6 +4,8 @@
 
 @section('vendor-styles')
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
 @endsection
 
 @section('page-styles')
@@ -82,6 +84,20 @@
                         </td>
                       </tr>
                       <tr>
+                        <td class="col-4 trlabel ps-2">Frequency:</td>
+                        <td class="col-8 p-2">
+                          <select class="basic tblr-input-round" name="frequency" id="freq-type">
+                            <option></option>
+                            <option value="onetime" selected>Onetime</option>
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="yearly">Yearly</option>
+                          </select>
+                        </td>
+                      </tr>
+                      <tr id="approx-tr">
                         <td class="col-4 trlabel ps-2">Approximate Date:</td>
                         <td class="col-8 p-1">
                           <input type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required value="{{ date('Y-m-d') }}">
@@ -92,17 +108,15 @@
                           @enderror
                         </td>
                       </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Frequency:</td>
-                        <td class="col-8 p-2">
-                          <select class="basic tblr-input-round" name="frequency" id="freq-type">
-                            <option></option>
-                            <option value="daily">Daily</option>
-                            <option value="weekly">Weekly</option>
-                            <option value="monthly">Monthly</option>
-                            <option value="quarterly">Quarterly</option>
-                            <option value="yearly">Yearly</option>
-                          </select>
+                      <tr id="period-tr" style="display: none;">
+                        <td class="col-4 trlabel ps-2">Applicable Period:</td>
+                        <td class="col-8 p-1">
+                          <input type="text" id="reportrange" class="form-control @error('range_date') is-invalid @enderror" name="range_date" required value="{{ date('Y-m-d') }}">
+                          @error('range_date')
+                            <span class="invalid-feedback" role="alert">
+                              <strong>{{ $message }}</strong>
+                            </span>
+                          @enderror
                         </td>
                       </tr>
                       <tr>
@@ -253,8 +267,10 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+  <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
 @endsection
 
 @section('page-scripts')
@@ -295,6 +311,23 @@
       }
     }
   }
+</script>
+
+<script>
+  $(document).on('change', '#freq-type', function(){
+    var frequency = $('#freq-type').val();
+    if(frequency == 'onetime'){
+      $('#approx-tr').show();
+      $('#period-tr').hide();
+      $("#approx-tr").prop('required',true);
+      $("#period-tr").prop('required',false);
+    } else {
+      $('#approx-tr').hide();
+      $('#period-tr').show();
+      $("#approx-tr").prop('required',false);
+      $("#period-tr").prop('required',true);
+    }
+  })
 </script>
 
 <script type="text/javascript">
