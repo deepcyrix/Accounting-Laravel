@@ -28,7 +28,7 @@ return new class extends Migration {
                 ['draft', 'submitted', 'uploaded', 'requested', 'approved']
             );
             $table->enum('frequency',[
-                'daily', 'monthly', 'quarterly', 'yearly'
+                'daily', 'weekly', 'monthly', 'quarterly', 'yearly'
             ])->nullable();
             $table->dateTime('drafted_date')->nullable();
             $table->dateTime('submitted_date')->nullable();
