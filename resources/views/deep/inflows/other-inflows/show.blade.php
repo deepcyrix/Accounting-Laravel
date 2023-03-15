@@ -65,12 +65,22 @@
                           {{ $ot->description }}
                         </td>
                       </tr>
+                      @if($ot->frequency == 'onetime')
                       <tr>
                         <td class="col-4 trlabel ps-2">Expected Date:</td>
                         <td class="col-8 p-1">
-                          {{ date('Y-m-d', strtotime($ot->expected_date)) }}
+                          {{ date('F d, Y', strtotime($ot->expected_date)) }}
                         </td>
                       </tr>
+                      @else
+                      <tr>
+                        <td class="col-4 trlabel ps-2">Applicable Period:</td>
+                        <td class="col-8 p-1">
+                          {{ date('F d, Y', strtotime($ot->start_date)) }} -
+                          {{ date('F d, Y', strtotime($ot->end_date)) }}
+                        </td>
+                      </tr>
+                      @endif
                       <tr>
                         <td class="col-4 trlabel ps-2">Expected Amount:</td>
                         <td class="col-8 p-1">
@@ -80,7 +90,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Frequency:</td>
                         <td class="col-8 p-1">
-                          {{ $ot->frequency }}
+                          {{ ucfirst($ot->frequency) }}
                         </td>
                       </tr>
                       <tr>

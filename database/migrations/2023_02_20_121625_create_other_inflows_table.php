@@ -26,10 +26,11 @@ return new class extends Migration
             ]);  //received: Actual Received amount in banks, then notes and then attachment
             //add attachment to mediafile on model
             $table->date('expected_date')->nullable();
-            $table->date('range_date')->nullable();
+            $table->date('start_date')->nullable();
+            $table->date('end_date')->nullable();
             $table->enum('frequency',[
                 'onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly'
-            ])->nullable();
+            ])->default('onetime');
 
             $table->dateTime('received_date')->nullable();
             $table->text('notes')->nullable();

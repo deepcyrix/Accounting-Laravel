@@ -9,6 +9,7 @@
           <th class="dtheader">@sortablelink('status')</th>
           <th class="dtheader">@sortablelink('description','Description')</th>
           <th class="dtheader">@sortablelink('expected_date','Expected Date')</th>
+          <th class="dtheader">Applicable Period</th>
           <th class="dtheader">@sortablelink('expected_amt', 'Expected Amount')</th>
           <th class="dtheader">@sortablelink('actual_amt', 'Actual Amount')</th>
           <th class="dtheader text-end">@sortablelink('received_date','Received Date')</th>
@@ -39,7 +40,15 @@
           </td>
           <td>{{ $record->description }}</td>
           <td class="text-center">
-            {{  date('Y-m-d', strtotime($record->expected_date))  }}
+            {{ $record->expected_date? date('F d, Y', strtotime($record->expected_date)):'-'}}
+          </td>
+          <td class="text-center">
+            @if($record->start_date)
+            {{  date('F d, Y', strtotime($record->start_date)) }} - 
+            {{  date('F d, Y', strtotime($record->end_date)) }}
+            @else
+            -
+            @endif
           </td>
           <td style="max-width: 300px;" class="text-center">{{ accting_format($record->expected_amt) }}</td>
           <td style="max-width: 300px;" class="text-center">{{ accting_format($record->actual_amt) }}</td>

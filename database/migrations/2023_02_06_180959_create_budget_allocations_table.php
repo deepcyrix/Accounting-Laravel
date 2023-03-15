@@ -27,10 +27,11 @@ return new class extends Migration {
                 ['draft', 'submitted', 'uploaded', 'requested', 'approved']
             );
             $table->date('approx_date')->nullable();
-            $table->date('range_date')->nullable();
+            $table->date('start_date')->nullable();
+            $table->date('end_date')->nullable();
             $table->enum('frequency',[
                 'onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly'
-            ])->nullable();
+            ])->default('onetime');
             $table->dateTime('drafted_date')->nullable();
             $table->dateTime('submitted_date')->nullable();
             $table->dateTime('uploaded_date')->nullable();
