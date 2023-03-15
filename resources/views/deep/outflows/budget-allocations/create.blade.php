@@ -93,7 +93,20 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Purpose of Request:</td>
+                        <td class="col-4 trlabel ps-2">Frequency:</td>
+                        <td class="col-8 p-2">
+                          <select class="basic tblr-input-round" name="frequency" id="freq-type">
+                            <option></option>
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="yearly">Yearly</option>
+                          </select>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="col-4 trlabel ps-2">Purpose:</td>
                         <td class="col-8 ps-2" id="ca_purpose_readonly" style="display:none;">
                           {{-- <input type="hidden" name="purpose_hidden" id="purpose_readonly"> --}}
                           <span id="purpose_readonly_span"></span>
@@ -246,6 +259,13 @@
 
 @section('page-scripts')
 @include('_partials.format-currency-js')
+<script>
+  $("#freq-type").select2({
+    placeholder: "Select Frequency",
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
+</script>
 <script type="text/javascript">
   $(".projselect").select2({
     dropdownAutoWidth: true,

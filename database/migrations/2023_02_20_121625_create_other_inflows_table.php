@@ -21,12 +21,14 @@ return new class extends Migration
             $table->date('expected_date');
             $table->decimal('expected_amt', 10, 2)->default(0);
             $table->decimal('actual_amt', 10, 2)->nullable();
-            $table->string('frequency');
             
             $table->enum('status', [
                 'active', 'received'
             ]);  //received: Actual Received amount in banks, then notes and then attachment
             //add attachment to mediafile on model
+            $table->enum('frequency',[
+                'daily', 'weekly', 'monthly', 'quarterly', 'yearly'
+            ])->nullable();
 
             $table->dateTime('received_date')->nullable();
             $table->text('notes')->nullable();

@@ -154,10 +154,17 @@
           ])
         </div>
 				<div class="mb-3">
-          <label class="form-label required">Frequency</label>
-          <input type="text" class="form-control" name="frequency" required>
+          <label class="form-label">Frequency</label>
+          <select class="basic tblr-input-round" name="frequency" id="freq-type">
+            <option></option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="quarterly">Quarterly</option>
+            <option value="yearly">Yearly</option>
+          </select>
           @include('_particles.validation', [
-            'invalid' => 'enter frequency'
+            'invalid' => 'select frequency'
           ])
         </div>
 				{{-- <div class="mb-3">
@@ -279,6 +286,13 @@
 </script>
 <script type="text/javascript">
   $("#project_id").select2({
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
+</script>
+<script>
+  $("#freq-type").select2({
+    placeholder: "Select Frequency",
     dropdownAutoWidth: true,
     width: '100%'
   });

@@ -84,6 +84,7 @@ class BudgetAllocationController extends Controller
             $ba->request_date = $request->request_date;
             $ba->approx_date = $request->approx_date;
             $ba->payee = $request->payee;
+            $ba->frequency = $request->frequency;
             $ba->total_amt = $request->total_amt_breakdown_inp;
             $ba->project_id = $project->id;
             $ba->creator_id = auser()->id;
