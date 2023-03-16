@@ -80,7 +80,7 @@
             @if(!$ba->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $ba->id }}" data-bs-toggle="offcanvas" href="#add-ca" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" href="{{ route('deep.budget-allocations.edit', vaultin($ba->code)) }}"><i class="ti ti-edit"></i>
               </a>
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.budget-allocations.destroy', $ba->id) }}"><i class="ti ti-trash"></i>
               </a>
