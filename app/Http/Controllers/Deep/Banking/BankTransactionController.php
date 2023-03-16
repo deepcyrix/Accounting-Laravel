@@ -145,15 +145,26 @@ class BankTransactionController extends Controller
 
         $bt->update($validated);
         if (request()->hasFile('source_doc')) {
-            if ($bt->source_doc && Storage::disk('source_docs')->exists($bt->source_doc)) {
-                Storage::disk('source_docs')->delete($bt->source_doc);
+            foreach ($request->file('source_doc') as $file) {
+                $uuid = Str::uuid();
+                $btsd = $bt->attachments()->whereType('ff')->first();
+                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
+                    Storage::disk('attachments')->delete($btsd->attachment);
+                }
+                //$file = request()->file('source_doc');
+                $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('attachments', $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'ff',
+                ]);
+                $bt->source_doc = $path;
+                $bt->attachments()->save($media);
             }
-            $file = request()->file('source_doc');
-            $filename = str_replace(' ', '_', $bt->id) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-            $path = $filename;
-            request()->source_doc->storeAs('source_docs', $path);
-            $bt->source_doc = $path;
-            $bt->save();
+            
         }
 
         return redirect()->route('deep.bank-transactions.index')->with('success', 'Successfully Updated Bank Transaction');
@@ -232,6 +243,7 @@ class BankTransactionController extends Controller
                 $dataItem['confirmed_beb'] = $bankTran->confirmedBeb();
                 $dataItem['with_bank_statement'] = $bankTran->hasBankStatement();
                 $dataItem['created_at'] = $bankTran->created_at->diffForHumans();
+                $dataItem['vaultInCode'] = $bankTran->vaultInCode;
                 $data[] = $dataItem;
             }
         }
