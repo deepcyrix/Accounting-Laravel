@@ -18,11 +18,12 @@ describe('other inflows', () => {
 
     cy.get('#project_id').select('1', { force: true });
     cy.get('.row > :nth-child(2) > .form-control').type('Description Here');
-    cy.get(':nth-child(3) > .form-control').type('2022-11-20');
-    cy.get(':nth-child(4) > .form-control').type(exp_amount);
-    cy.get(':nth-child(5) > .form-control').type(act_amount);
-    cy.get(':nth-child(6) > .form-control').type(212);
-    cy.get(':nth-child(7) > .form-control').type("Optional note");
+    cy.get('#freq-type').select('onetime', { force: true });
+    cy.get(':nth-child(4) > .form-control').type('2022-11-20');
+    cy.get('input[name="expected_amt"]').type(exp_amount);
+    cy.get('input[name="actual_amt"]').type(act_amount);
+    // cy.get('input[name="expected_amt"]').type(212);
+    cy.get('textarea[name="notes"]').type("Optional note");
 
     cy.get('form#offcanvas-form').submit();
 
@@ -38,18 +39,19 @@ describe('other inflows', () => {
     cy.get('.text-center > .empty')
       .should('not.exist'); //not empty table
 
-      cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > .me-1 > .ti').click();
+      cy.get(':nth-child(1) > :nth-child(12) > .text-nowrap > .me-1 > .ti').click();
 
     const exp_amount = Math.floor(Math.random() * 600) + 1
     const act_amount = Math.floor(Math.random() * 600) + 1
 
     cy.get('#project_id').select('2', { force: true });
     cy.get('.row > :nth-child(2) > .form-control').clear().type('edited Description Here');
-    cy.get(':nth-child(3) > .form-control').clear().type('2022-11-25');
-    cy.get(':nth-child(4) > .form-control').clear().type(exp_amount);
-    cy.get(':nth-child(5) > .form-control').clear().type(act_amount);
-    cy.get(':nth-child(6) > .form-control').clear().type(215);
-    cy.get(':nth-child(7) > .form-control').clear().type("edited Optional note");
+    cy.get('#freq-type').select('onetime', { force: true });
+    cy.get(':nth-child(4) > .form-control').clear().type('2022-11-25');
+    cy.get('input[name="expected_amt"]').clear().type(exp_amount);
+    cy.get('input[name="actual_amt"]').clear().type(act_amount);
+    //cy.get(':nth-child(6) > .form-control').clear().type(215);
+    cy.get('textarea[name="notes"]').clear().type("edited Optional note");
 
 
     cy.get('form#offcanvas-form').submit();
@@ -121,7 +123,7 @@ describe('other inflows', () => {
 
   it('deletes an other inflows entry', () => {
     cy.visit('/deep/inflows/other-inflows');
-    cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+    cy.get(':nth-child(1) > :nth-child(12) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
@@ -140,15 +142,15 @@ describe('other inflows', () => {
     
     // cy.create("App\\Models\\Inflows\\OtherInflow");
 
-    // cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
-    // cy.contains('Are you sure?')
-    // cy.get('#entity-delete-form > .btn').click();
-    // cy.get('.toast-success')
-    //   .should('exist')
-    //   .and('contain', 'Other Inflow entry deleted!');
-    //cy.visit('/deep/inflows/other-inflows/archives');
+    cy.get(':nth-child(1) > :nth-child(12) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+    cy.contains('Are you sure?')
+    cy.get('#entity-delete-form > .btn').click();
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Other Inflow entry deleted!');
+
     cy.get('.ti-archive').click();
-    cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > .restore-record > .ti').click();
+    cy.get(':nth-child(1) > :nth-child(12) > .text-nowrap > .restore-record > .ti').click();
     cy.contains('Do you really want to restore the selected entry?');
     cy.get('#entity-restore-form > .btn').click();
     cy.get('.toast-success')
@@ -166,7 +168,7 @@ describe('other inflows', () => {
     //   .and('contain', 'Other Inflow entry deleted!');
     //cy.visit('/deep/inflows/other-inflows/archives');
     cy.get('.ti-archive').click();
-    cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > .delete-record > .ti').click();
+    cy.get(':nth-child(1) > :nth-child(12) > .text-nowrap > .delete-record > .ti').click();
     cy.contains('Do you really want to remove this Other Inflow?');
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
