@@ -40,7 +40,7 @@ class UserFactory extends Factory
             'bio' => $this->faker->text(255),
             'last_seen' => $this->faker->dateTime,
             'type' => 'clientend',
-            'client_id' => 1,
+            'active_organization_id' => 1,
             'is_active' => $this->faker->boolean,
         ];
     }
