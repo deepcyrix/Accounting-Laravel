@@ -16,7 +16,7 @@ use DB;
 use Illuminate\Http\Request;
 use Str;
 
-class SalesOrderController extends OrderController
+class JobOrderController extends OrderController
 {
     public function index(Request $request)
     {
