@@ -48,7 +48,7 @@ class AcknowledementReceiptControllerTest extends TestCase
             ->make()
             ->toArray();
 
-        $response = $this->post(route('deep.acknowledgement-receipts.index'), $data);
+        $response = $this->post(route('deep.acknowledgement-receipts.store'), $data);
 
         $receipt = AcknowledgementReceipt::latest('id')->first();
         //assert that it gets the latest data first
