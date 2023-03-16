@@ -247,7 +247,7 @@ class OtherInflowController extends Controller
 
         $ot = OtherInflow::whereCode(vaultout($cipher))->firstOrFail();
         if ($ot) {
-            $ot->received_date = date('Y-m-d H:i:s');
+            $ot->received_date = date('Y-m-d');
             $ot->status = 'received';
 
             $uuid = Str::uuid();
