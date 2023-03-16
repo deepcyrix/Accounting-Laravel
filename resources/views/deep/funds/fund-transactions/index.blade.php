@@ -910,8 +910,8 @@ function load_table(xfund_account_id, xyear) {
           orderable: false,
           render: function (data, type, full, meta) {
             return (
-              `<span class="text-nowrap"><a class="me-1 edit-record" href=""
-               data-id="' + full['code'] + '"><i class="ti ti-edit"></i></a>
+              `<span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addFundTrans"
+              data-id="` + full['vaultInCode'] + `"><i class="ti ti-edit"></i></a>
               <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('deep.fund-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
                   <ul class="dropdown-menu dropdown-menu-end">
@@ -1166,18 +1166,31 @@ $(document).on('change', '#sel_year', function() {
     var id = $(this).data('id');
     var url = route('deep.fund-transactions.update',id);
     $('#update-form').attr('action',url);
+    $('#update-form').find('input[name=_method]').val('PATCH');
     //Fetch the json data
     $.get(route('deep.fund-transactions.edit', id), function (data) {
       $('input[name="date"]').val(data.formattedDate);
       $('textarea[name="desc"]').val(data.desc);
-      $('input[name="withdrawal"]').val(data.withdrawal);
-      $('input[name="deposit"]').val(data.deposit);
       $('input[name="balance"]').val(data.balance);
       $('textarea[name="remarks"]').val(data.remarks);
       $('input[name="vat_input"]').val(data.vat_input);
       $('input[name="vat_output"]').val(data.vat_output);
       // $('#bank_account_id').val([data.bank_account_id]);
       // $('#bank_account_id').trigger('change');
+
+      if(data.withdrawal){
+        toggleWithdrawal();
+        $('#addFundTransLabel').text('Edit Withdrawal Transaction');
+        $('input[name="withdrawal"]').val(data.withdrawal);
+        $('input[name="deposit"]').val('');
+      }
+      if(data.deposit){
+        toggleDeposit();
+        $('#addFundTransLabel').text('Edit Deposit Transaction');
+        $('input[name="deposit"]').val(data.deposit);
+        $('input[name="withdrawal"]').val('');
+      }
+
     });
   });
 </script>

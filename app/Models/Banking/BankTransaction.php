@@ -52,11 +52,16 @@ class BankTransaction extends Model
         'date' => 'date',
     ];
 
-    protected $appends = ['formattedDate'];
+    protected $appends = ['formattedDate','vaultInCode'];
 
     public function getFormattedDateAttribute()
     {
         return date('Y-m-d', strtotime($this->date));
+    }
+
+    public function getVaultInCodeAttribute()
+    {
+        return vaultin($this->code);
     }
 
     public function hasBankStatement()
