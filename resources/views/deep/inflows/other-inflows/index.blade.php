@@ -325,11 +325,4 @@
     width: '100%'
   });
 </script>
-<script>
-  $("#freq-type").select2({
-    placeholder: "Select Frequency",
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
 @endsection

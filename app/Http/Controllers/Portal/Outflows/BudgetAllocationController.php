@@ -82,8 +82,21 @@ class BudgetAllocationController extends Controller
             $ba->requestor = $request->requestor;
             $ba->purpose = $request->purpose;
             $ba->request_date = $request->request_date;
-            $ba->approx_date = $request->approx_date;
+            
             $ba->payee = $request->payee;
+            $ba->frequency = $request->frequency;
+
+            if($request->frequency == 'onetime'){
+            $ba->approx_date = $request->approx_date;
+            } else {
+                $ranges = explode(' - ', $request->range_date);
+                $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+                $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+
+                $ba->start_date = $startdate;
+                $ba->end_date = $enddate;
+            }
+
             $ba->total_amt = $request->total_amt_breakdown_inp;
             $ba->project_id = $project->id;
             $ba->creator_id = auser()->id;
