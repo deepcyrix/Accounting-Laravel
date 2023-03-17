@@ -544,23 +544,6 @@
 			    </div>
 			  </div>
 			</div>
-			{{-- <div class="col-lg-3 no-print">
-				<div class="card pb-0 mb-3 border-0">
-					<div class="card-body">
-						<div class="form-group mb-4">
-							<label class="form-label">Select date:</label>
-	          	 <div id="reportrange" class="form-control pull-left" >
-		            <i class="fa fa-calendar"></i>&nbsp;
-		            <span></span> <i class="fa fa-caret-down"></i>
-		          </div>
-	          </div>
-	          <a href="#" class="btn btn-outline-info w-100 mb-2">
-              <i class="ti ti-report icon"></i> Generate Report
-            </a>
-            <button onclick="docprint();" class="btn btn-primary w-100"><i class="ti ti-printer icon"></i> <span>Print Document</span></button>
-					</div>
-				</div>
-			</div> --}}
 		</div>
 	</div>
 @endsection
