@@ -176,7 +176,7 @@
 									    </thead>
 									    <tbody>
 									      <tr>        
-									        <th class="vheader-label">Cash Position</th>
+									        <th class="vheader-label">Cash Position/ <i>(Running Balance)</i> </th>
 				              		<td data-column="rcf-totals">7,676,429,691.62</td>
 									      </tr>
 									      <tr>            
