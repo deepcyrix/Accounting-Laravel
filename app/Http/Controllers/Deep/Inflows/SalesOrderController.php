@@ -36,13 +36,11 @@ class SalesOrderController extends OrderController
 
         $salesOrders = setSessionDateRangePaginate($request, 'salesOrders', $salesOrders, 'date');
 
-        $statuses = InflowStatus::salesOrderStatus()->get();
-
         if ($request->ajax()) {
             return view('deep.inflows.sales-orders.table', compact('salesOrders'));
         }
 
-        return view('deep.inflows.sales-orders.index', compact('breadcrumbs', 'salesOrders', 'statuses'));
+        return view('deep.inflows.sales-orders.index', compact('breadcrumbs', 'salesOrders'));
     }
 
     public function create()
@@ -115,9 +113,8 @@ class SalesOrderController extends OrderController
         ];
 
         $customers = Customer::organizationWide()->get();
-        $statuses = InflowStatus::salesOrderStatus()->get();
 
-        return view('deep.inflows.sales-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers', 'statuses'));
+        return view('deep.inflows.sales-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers'));
     }
 
     public function update(SalesOrderUpdateRequest $request, $cipher)
@@ -176,11 +173,19 @@ class SalesOrderController extends OrderController
                 ['name'=>   'Sales Order Entry details'],
             ];
 
+            $statuses = [
+                'Draft',
+                'Sent to client',
+                'Approved by client',
+                'With sales invoice',
+                'Sales order fulfilled'
+            ];
+
             $activities = Activity::where('subject_type', SalesOrder::class)
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view('deep.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'activities'));
+            return view('deep.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
         } else {
             return redirect()->route('deep.invoices.index')
                 ->with('danger', 'Invalid Sales Order entry..');

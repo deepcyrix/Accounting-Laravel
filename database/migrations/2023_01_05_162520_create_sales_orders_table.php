@@ -25,6 +25,7 @@ return new class extends Migration {
             $table->string('attachment')->nullable();
 
             $table->enum('category', ['sales', 'services']);
+            $table->unsignedBigInteger('creator_id');
 
             $table->index('code');
 

@@ -26,7 +26,7 @@ class SalesOrderUpdateRequest extends FormRequest
         return [
             'date' => 'required|date',
             'total_amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
-            'inflow_status_id' => 'required|exists:inflow_statuses,id',
+            'status' => 'required|in:draft,sent',
             'customer_id' => 'required|exists:customers,id',
             'so_lines' => 'required|json',
         ];

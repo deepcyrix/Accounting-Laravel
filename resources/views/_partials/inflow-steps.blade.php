@@ -1,0 +1,24 @@
+<div class="card mb-3">
+  <div class="card-body p-0">
+    <div class="text-center">
+      <div class="steps mt-4 mb-3">
+        @foreach($statuses as $status)
+          @php
+            $mstat = $model->statuses->where('status', $status);
+            $currentStatus = $model->currentStatus->status;
+          @endphp
+          @if($mstat->count())
+            <span href="#" class="step-item active" data-bs-toggle="tooltip" title="{{ $mstat->first()->created_at->format('M d, Y h:i A') }}">
+              @if($currentStatus == $status)
+                <i class="ti ti-confetti icon"></i>
+              @endif
+               {{ ucwords($status) }}
+            </span>
+          @else
+            <span href="#" class="step-item" data-bs-toggle="tooltip" title="">{{ ucwords($status) }}</span>
+          @endif
+        @endforeach
+      </div>
+    </div>
+  </div>
+</div>

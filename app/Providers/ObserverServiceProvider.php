@@ -38,7 +38,7 @@ class ObserverServiceProvider extends ServiceProvider
     {
         /** @var \Illuminate\Database\Eloquent\Model[] $MODELS */
         $models = [
-            SalesOrder::class,
+            // SalesOrder::class,
             Invoice::class,
             AcknowledgementReceipt::class,
             OtherInflow::class,

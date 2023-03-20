@@ -13,6 +13,7 @@ class OrderController extends Controller
     protected function storeOrder($order, $request)
     {
         $order->organization_id = auser()->active_organization_id;
+        $order->creator_id = auser()->id;
         $order->date = $request->date;
         $order->amount = $request->total_amount;
         $order->customer_id = $request->customer_id;
@@ -21,9 +22,11 @@ class OrderController extends Controller
         $orderStatus = new SalesOrderStatus();
         $orderStatus->sales_order_id = $order->id;
         if($request->status == 'draft'){
+            tracelog($order, 'drafted');
             $orderStatus->status = 'Draft';
             $orderStatus->note = 'Sales Order draft created';
         } else {
+            tracelog($order, 'sent to client for review');
             $orderStatus->status = 'Sent to client';
             $orderStatus->note = 'Sales Order sent to client for review';
         }
@@ -52,23 +55,18 @@ class OrderController extends Controller
         $order->customer_id = $request->customer_id;
         $order->save();
 
+        $orderStatus = new SalesOrderStatus();
+        $orderStatus->sales_order_id = $order->id;
         if($request->status == 'draft'){
-            DB::table('sales_order_statuses')->insert([
-                'sales_order_id' => $order->id,
-                'status' => 'Draft',
-                'note' => 'Sales Order draft created',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            tracelog($order, 'updated draft');
+            $orderStatus->status = 'Draft';
+            $orderStatus->note = 'Sales Order draft updated';
         } else {
-            DB::table('sales_order_statuses')->insert([
-                'sales_order_id' => $order->id,
-                'status' => 'Sent to client',
-                'note' => 'Sales Order sent to client for review',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            tracelog($order, 'sent to client for review');
+            $orderStatus->status = 'Sent to client';
+            $orderStatus->note = 'Sales Order sent to client for review';
         }
+        $orderStatus->save();
 
         $orderItems = json_decode($request->so_lines);
         $count = count($orderItems);
@@ -77,7 +75,7 @@ class OrderController extends Controller
                 $soi = SalesOrderItem::updateOrCreate(
                     ['id'=> $si->id ?? ''], //Where clause conditions here
                     [
-                        'sales_order_id' => $so->id,
+                        'sales_order_id' => $order->id,
                         'item'=> $si->item,
                         'description'=> $si->description,
                         'qty'=>$si->quantity,

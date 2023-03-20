@@ -90,20 +90,23 @@ class InflowObserver
             ->log('uploaded');
     }
 
-    /**
-     * Handle the model "submitted" event.
-     * This is a custom event set in model.
-     *
-     * @param $model
-     * @return void
-     */
-    public function submitted(Model $model)
-    {
-        //dd($model);
-        activity()
-            ->performedOn($model)
-            ->useLog($model->getTable())
-            ->causedBy(auser()->id)
-            ->log('submitted');
-    }
+    // public function drafted(Model $model)
+    // {
+    //     //dd($model);
+    //     activity()
+    //         ->performedOn($model)
+    //         ->useLog($model->getTable())
+    //         ->causedBy(auser()->id)
+    //         ->log('drafted');
+    // }
+
+    // public function sent(Model $model)
+    // {
+    //     //dd($model);
+    //     activity()
+    //         ->performedOn($model)
+    //         ->useLog($model->getTable())
+    //         ->causedBy(auser()->id)
+    //         ->log('sent to client');
+    // }
 }

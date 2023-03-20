@@ -89,6 +89,13 @@
   <div class="container-xl">
     <div class="row">
       <div class="col-lg-9">
+        <!-- statuses -->
+        <div class="row m-0 p-0">
+          <div class="col-12 text-center">
+            @include('_partials.inflow-steps', ['statuses' => $statuses, 'model' => $so])
+          </div>
+        </div>
+        <!-- /statuses -->
         <div class="card card-lg" id="form-printable">
           <div class="show-print card-body">
             <div class="row">
@@ -234,10 +241,37 @@
         </div>
       </div>
       <div class="col-lg-3">
-        @if($so->currentStatus->status == 'drafting')
+        @switch($so->currentStatus->status)
+          @case('Draft')
+            @include('_particles.inflows-cta.so-draft', [
+              'so' => $so,
+              'side' => 'deep',
+              'cipher' => $cipher,
+            ])
+            @break
+          @case('Sent to client')
+            @break
+          @case('Approved by client')
+            @break
+          @case('With sales invoice')
+            @break
+          @case('Sales order fulfilled')
+            @break
+          @default
+            @break
+        @endswitch
+
+
+        @if($so->currentStatus->status == 'draft')
+          @include('_particles.inflows-cta.so-draft', [
+          ])
           <x-cardBorder.draft url="{{ route('deep.sales-orders.edit', vaultin($so->code)) }}"
             submit="{{ route('deep.sales-orders.submit', vaultin($so->code)) }}">
           </x-cardBorder.draft>
+        @endif
+
+        @if($so->currentStatus->status == 'drafting')
+          
         @endif
       {{-- <div class="col-lg-3">
         <div class="card border-0 mb-3">
