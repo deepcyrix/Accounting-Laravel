@@ -98,4 +98,16 @@ class RollingCashController extends Controller
 
         return view('deep.reports.rolling-cash-forecast', compact('org', 'bankBalances', 'invoices', 'otherInflows', 'paymentRequests', 'budgetAllocations', 'bankBalanceAmt', 'invoiceBalanceAmt', 'otherInflowAmt', 'availableCashAmt', 'paymentRequestAmt', 'budgetAllocationAmt', 'forecastAmt'));
     }
+
+    public function viewing(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Reports'],
+            ['name'=>'Rolling Cash Flow Forecast Report for ' . $org->name],
+        ];
+
+        return view('deep.reports.forda-screenshots.rcff-daily', compact('breadcrumbs'));
+    }
 }
