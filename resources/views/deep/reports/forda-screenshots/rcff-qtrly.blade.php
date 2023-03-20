@@ -26,7 +26,7 @@
 			    </div>
 			    <div class="card-body my-4 mx-3">
 				    <div class="report-header-details mt-5">
-				    	<img src="{{ asset('doi/assets/branding/solarnrg-logo.jpg') }}" height="60px"/>
+				    	<img src="{{ asset('doi/assets/branding/grande-logo.png') }}" height="80px"/>
 				    	<h3 class="report-title">Cash Position Report &<br /> Rolling Cash Flow Forecast (Quarterly)</h3>
 				    	<span class="report-date-title mb-3">As of March 09 - December 29, 2023</span>
 				    </div>
