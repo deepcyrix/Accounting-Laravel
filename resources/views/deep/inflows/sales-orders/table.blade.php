@@ -22,18 +22,21 @@
             <a href="{{ route('deep.sales-orders.show', vaultin($so->code)) }}">{{ $so->code }}</a>
           </td>
           <td>
-            @switch($so->inflowStatus->name)
-              @case('drafting')
+            @switch($so->currentStatus->status)
+              @case('Draft')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
-              @case('done')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Done</span>
+              @case('Sent to client')
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sent to client</span>
                 @break
-              @case('sent')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Sent</span>
+              @case('Approved by client')
+                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Approved by client</span>
                 @break
-              @case('cancelled')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Cancelled</span>
+              @case('With sales invoice')
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">With sales invoice</span>
+                @break
+              @case('Sales order fulfilled')
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Sales order fulfilled</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>

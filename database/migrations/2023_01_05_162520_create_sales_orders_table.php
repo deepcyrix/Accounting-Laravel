@@ -18,13 +18,14 @@ return new class extends Migration {
             $table->string('code')->unique();
             $table->date('date');
             $table->decimal('amount', 10, 2)->default(0);
-            $table->unsignedBigInteger('inflow_status_id');
+            // $table->unsignedBigInteger('inflow_status_id');
             $table->unsignedBigInteger('customer_id');
             $table->dateTime('uploaded_date')->nullable();
             $table->uuid('uuid')->nullable();
             $table->string('attachment')->nullable();
 
             $table->enum('category', ['sales', 'services']);
+
             $table->index('code');
 
             $table->timestamps();

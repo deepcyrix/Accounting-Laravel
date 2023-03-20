@@ -129,7 +129,7 @@
                   </div>
                   <div class="mb-2">
                     <span class="me-1">Status:</span>
-                    <span class="fw-semibold">{{ ucfirst($so->inflowStatus->name) }}</span>
+                    <span class="fw-semibold">{{ $so->currentStatus->status }}</span>
                   </div>
                 </div>
               </div>
@@ -158,7 +158,7 @@
                         <td class="col-3 trlabel ps-2 no-bb">Status:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <span class="ms-1">
-                            {{ ucfirst($so->inflowStatus->name) }}
+                            {{ ucfirst($so->currentStatus->status) }}
                           </span>
                         </td>
                       </tr>
@@ -234,7 +234,7 @@
         </div>
       </div>
       <div class="col-lg-3">
-        @if($so->inflowStatus->name == 'drafting')
+        @if($so->currentStatus->status == 'drafting')
           <x-cardBorder.draft url="{{ route('deep.sales-orders.edit', vaultin($so->code)) }}"
             submit="{{ route('deep.sales-orders.submit', vaultin($so->code)) }}">
           </x-cardBorder.draft>
@@ -249,12 +249,12 @@
             </div>
           </div>
         </div> --}}
-        @if($so->inflowStatus->name == 'sent')
+        @if($so->currentStatus->status == 'sent')
           <x-cardBorder.sent url="{{ route('deep.sales-orders.upload', vaultin($so->code)) }}"
             message="Sales Order">
           </x-cardBorder.sent>
         @endif
-        @if($so->inflowStatus->name == 'done')
+        @if($so->currentStatus->status == 'done')
           <x-cardBorder.done url="{{ route('deep.sales-orders.submit', vaultin($so->code)) }}"
             message="Attach File">
           </x-cardBorder.done>
