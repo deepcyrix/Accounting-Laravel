@@ -16,15 +16,36 @@
         {
           "dropend": false,
           "url": "/deep/inflows/sales-orders",
-          "name": "Job Orders",
+          "name": "Sales Orders",
           "slug": "deep.sales-orders.index",
           "icon": "feather"
         },
         {
           "dropend": false,
-          "url": "/deep/inflows/invoices",
-          "name": "Invoices",
-          "slug": "deep.invoices.index",
+          "url": "/deep/inflows/job-orders",
+          "name": "Job Orders",
+          "slug": "deep.job-orders.index",
+          "icon": "feather"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/sales-invoices",
+          "name": "Sales Invoices",
+          "slug": "deep.sales-invoices.index",
+          "icon": "file-invoice"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/service-invoices",
+          "name": "Service Invoices",
+          "slug": "deep.service-invoices.index",
+          "icon": "file-invoice"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/inflows/progress-billing-invoices",
+          "name": "Progress Billing Invoice",
+          "slug": "deep.progress-billing-invoices.index",
           "icon": "file-invoice"
         },
         {
@@ -115,6 +136,34 @@
           "url": "/deep/banking/bank-transactions",
           "name": "Bank Transactions",
           "slug": "deep.bank-transactions.index",
+          "icon": "report-money"
+        }
+      ]
+    },
+    {
+      "type": "dropdown",
+      "name": "Funds",
+      "icon": "cash",
+      "submenu": [
+        {
+          "dropend": false,
+          "url": "/deep/funds/custodians",
+          "name": "Custodians",
+          "slug": "deep.custodians.index",
+          "icon": "flag"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/funds/fund-accounts",
+          "name": "Fund Accounts",
+          "slug": "deep.fund-accounts.index",
+          "icon": "cash-banknote"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/funds/fund-transactions",
+          "name": "Fund Transactions",
+          "slug": "deep.fund-transactions.index",
           "icon": "report-money"
         }
       ]

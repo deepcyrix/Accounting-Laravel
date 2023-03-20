@@ -7,6 +7,7 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
 use App\Observers\InflowObserver;
+use App\Observers\FundObserver;
 use Illuminate\Support\ServiceProvider;
 
 class ObserverServiceProvider extends ServiceProvider
@@ -29,6 +30,8 @@ class ObserverServiceProvider extends ServiceProvider
     public function boot()
     {
         self::registerInflowObserver();
+        self::registerFundObserver();
+        //More Observers here
     }
 
     private static function registerInflowObserver()
@@ -44,6 +47,21 @@ class ObserverServiceProvider extends ServiceProvider
 
         foreach ($models as $model) {
             $model::observe(InflowObserver::class);
+        }
+    }
+
+    private static function registerFundObserver()
+    {
+        /** @var \Illuminate\Database\Eloquent\Model[] $MODELS */
+        $models = [
+            \App\Models\Funds\Custodian::class,
+            \App\Models\Funds\FundAccount::class,
+            \App\Models\Funds\FundTransaction::class,
+            // ...... more models here
+        ];
+
+        foreach ($models as $model) {
+            $model::observe(FundObserver::class);
         }
     }
 }

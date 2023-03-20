@@ -6,8 +6,19 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
+    Route::get('/bank-accounts/{id}/balance-today', [BankAccountController::class, 'fetchBalance'])->name('bank-accounts.fetchBalance');
+    Route::get('/bank-accounts/{id}/balance/{day}', [BankAccountController::class, 'fetchDateBalance'])->name('bank-accounts.fetchDateBalance');
+    Route::get('/bank-accounts/{id}/statement/{day}', [BankAccountController::class, 'fetchStatement'])->name('bank-accounts.fetchStatement');
+    Route::post('/bank-account/update-beginning', [BankAccountController::class, 'updateBeginning'])->name('bank-accounts.updateBeginning');
+    Route::post('bank-transactions-confirm', [BankAccountController::class, 'confirm'])->name('bank-accounts.confirm');
+    Route::post('bank-transactions-unconfirm', [BankAccountController::class, 'unconfirm'])->name('bank-accounts.unconfirm');
     Route::post('/bank-accounts/batch-delete', [BankAccountController::class, 'batchDelete'])->name('bank-accounts.batchDelete');
     Route::resource('bank-accounts', BankAccountController::class);
+
+    Route::post('bank-transactions-upload/multiple/{id}', [BankTransactionController::class, 'multipleUpload'])->name('bank-transactions.multipleUpload');
+    Route::post('bank-transactions-upload/{id}', [BankTransactionController::class, 'uploadStatement'])->name('bank-transactions.uploadStatement');
+    Route::post('bank-transactions-upload/fetch/statement', [BankTransactionController::class, 'fetchBankStatement'])->name('bank-transactions.fetchBankStatement');
+    Route::post('bank-transactions-fetch', [BankTransactionController::class, 'fetch'])->name('bank-transactions.fetch');
     Route::post('/bank-transactions/batch-delete', [BankTransactionController::class, 'batchDelete'])->name('bank-transactions.batchDelete');
     Route::resource('bank-transactions', BankTransactionController::class);
 });

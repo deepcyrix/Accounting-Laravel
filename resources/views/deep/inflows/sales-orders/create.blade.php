@@ -8,8 +8,6 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 @include('_partials.solarform-style')
 @endsection
@@ -34,7 +32,7 @@
               <div class="col">
               </div>
               <div class="col-6 text-center">
-                <h1 style="font-weight:800">JOB ORDER FORM</h1>
+                <h1 style="font-weight:800">SALES ORDER FORM</h1>
               </div>
               <div class="col">
               </div>
@@ -67,17 +65,7 @@
                           @enderror
                         </td>
                       </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Status:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <select id="status-select" class="customerselect" name="inflow_status_id" required>
-                            <option value="" disabled selected>--Select--</option>
-                            @foreach($statuses as $status)
-                              <option value="{{ $status->id }}">{{ ucfirst($status->name) }}</option>
-                            @endforeach
-                          </select>
-                        </td>
-                      </tr>
+                      <input type="hidden" id="so-status" name="status" value="draft">
                       <tr>
                         <td class="col-3"></td>
                         <td class="col-9"></td>
@@ -183,7 +171,8 @@
           <div class="card-body row m-1">
             <div class="col-12">
               <div class="d-grid gap-2">
-                <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Save Sales Order" data-bs-placement="top">Save</span></button>
+                <button class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Save as Draft</span></button>
+                <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
                 <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
               </div>
             </div>
@@ -197,8 +186,6 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
-  <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
@@ -245,11 +232,11 @@ var ItemTotal = function() {
   self.addLine = function() { self.lines.push(new ItemLine()) };
   self.removeLine = function(line) { self.lines.remove(line) };
 
-  self.submitForm = function() {
+  self.draftForm = function() {
     if(self.grandTotal() > 0){
       Swal.fire({
-        title: "Are you sure to submit form?",
-        text: "Selected approver shall be notified..",
+        title: "Are you sure to submit form as draft?",
+        text: "Confirm to proceed..",
         icon: "question",
         showCancelButton: true,
         confirmButtonText: "Yes, submit!",
@@ -257,6 +244,29 @@ var ItemTotal = function() {
         reverseButtons: true,
         }).then(function(result) {
         if (result.value) {
+          $('#so-status').val('draft');
+          $("#so-form")[0].submit();
+        } else if (result.dismiss === "cancel") {
+        }
+      });
+    } else {
+      toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+    }
+  }
+
+  self.submitForm = function() {
+    if(self.grandTotal() > 0){
+      Swal.fire({
+        title: "Are you sure to submit form?",
+        text: "Confirm to proceed..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes, submit!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+        }).then(function(result) {
+        if (result.value) {
+          $('#so-status').val('sent');
           $("#so-form")[0].submit();
         } else if (result.dismiss === "cancel") {
         }

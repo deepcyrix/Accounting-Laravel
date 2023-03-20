@@ -410,7 +410,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-confirm-form" action="{{ route('deep.bank-accounts.unconfirm') }}" method="POST">
+          <form id="modal-unconfirm-form" action="{{ route('deep.bank-accounts.unconfirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_datex">
             <input type="hidden" name="bank_account_id" id="bank_account_idxx">
@@ -814,7 +814,7 @@ function load_table(xbank_account_id, xyear) {
                         '</div>';
 
           var afterConfirm = '<div class="mx-3">' +
-                        '<a href="" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
+                        '<a href="#" data-beb_date="' + group + '" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
                           '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
                         '</a>' +
                       '</div>';
@@ -910,8 +910,8 @@ function load_table(xbank_account_id, xyear) {
           orderable: false,
           render: function (data, type, full, meta) {
             return (
-              `<span class="text-nowrap"><a class="me-1 edit-record" href=""
-               data-id="' + full['code'] + '"><i class="ti ti-edit"></i></a>
+              `<span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addBankTrans"
+               data-id="` + full['vaultInCode'] + `"><i class="ti ti-edit"></i></a>
               <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('deep.bank-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
                   <ul class="dropdown-menu dropdown-menu-end">
@@ -1101,6 +1101,18 @@ $(document).on('change', '#sel_year', function() {
   });
 </script>
 
+<script type="text/javascript">
+  $('#modal-unconfirm-beb').on('show.bs.modal', function(e) {
+    var link = $(e.relatedTarget),
+      bebdate = link.data('beb_date'),
+      modal = $(this);
+      modal.find('#beb_datex').val(bebdate);
+      modal.find('#bank_account_idxx').val($('#rec_bank_account').val());
+      console.log(bebdate + ' ' + $('#rec_bank_account').val());
+    // $('#modal-confirm-beb-form').attr('action', url);
+  });
+</script>
+
 <script>
   $(document).on('click', '.store-record', function () {
     var url = route('deep.bank-transactions.store');
@@ -1127,6 +1139,7 @@ $(document).on('change', '#sel_year', function() {
         bank_account_id: $('#bank_account_idx').val()
       },
       success: function(response) {
+        $('#modal-confirm-beb').modal('hide');
         toastr.success(response.msg, 'Success!', { "progressBar": true });
         $('#dt-bank-trans').DataTable().destroy();
         load_table($('#rec_bank_account').val(), $('#sel_year').val());
@@ -1141,7 +1154,7 @@ $(document).on('change', '#sel_year', function() {
 <script type="text/javascript">
   $(document).on('click', '#modal-unconfirm-btn', function () {
     $.ajax({
-      url: $('#modal-unconfirm-beb').attr('action'),
+      url: $('#modal-unconfirm-form').attr('action'),
       type: 'POST',
       data: {
         _token: $('meta[name="csrf-token"]').attr('content'),
@@ -1149,7 +1162,7 @@ $(document).on('change', '#sel_year', function() {
         bank_account_id: $('#bank_account_idxx').val()
       },
       success: function(response) {
-        dd(response);
+        $('#modal-unconfirm-beb').modal('hide');
         toastr.success(response.msg, 'Success!', { "progressBar": true });
         $('#dt-bank-trans').DataTable().destroy();
         load_table($('#rec_bank_account').val(), $('#sel_year').val());
@@ -1166,16 +1179,30 @@ $(document).on('change', '#sel_year', function() {
     var id = $(this).data('id');
     var url = route('deep.bank-transactions.update',id);
     $('#update-form').attr('action',url);
+    $('#update-form').find('input[name=_method]').val('PATCH');
     //Fetch the json data
     $.get(route('deep.bank-transactions.edit', id), function (data) {
       $('input[name="date"]').val(data.formattedDate);
       $('textarea[name="desc"]').val(data.desc);
-      $('input[name="withdrawal"]').val(data.withdrawal);
-      $('input[name="deposit"]').val(data.deposit);
+      
+      
       $('input[name="balance"]').val(data.balance);
       $('textarea[name="remarks"]').val(data.remarks);
       $('input[name="vat_input"]').val(data.vat_input);
       $('input[name="vat_output"]').val(data.vat_output);
+      $('input[name="reference"]').val(data.reference);
+      if(data.withdrawal){
+        toggleWithdrawal();
+        $('input[name="withdrawal"]').val(data.withdrawal);
+        $('#addBankTransLabel').text('Edit Withdrawal Transaction');
+        $('input[name="deposit"]').val('');
+      }
+      if(data.deposit){
+        toggleDeposit();
+        $('input[name="deposit"]').val(data.deposit);
+        $('#addBankTransLabel').text('Edit Deposit Transaction');
+        $('input[name="withdrawal"]').val('');
+      }
       // $('#bank_account_id').val([data.bank_account_id]);
       // $('#bank_account_id').trigger('change');
     });

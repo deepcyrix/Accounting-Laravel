@@ -25,8 +25,8 @@ return new class extends Migration {
 
             $table->unsignedBigInteger('invoice_period_id')->nullable();
             $table->text('notes')->nullable();
-            $table->double('qty')->nullable();
-            $table->double('subtotal')->nullable();
+            $table->decimal('qty', 10, 2)->default(0);
+            $table->decimal('subtotal', 10, 2)-> nullable();
 
             $table->timestamps();
             $table->softDeletes();

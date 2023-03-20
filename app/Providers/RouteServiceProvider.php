@@ -59,6 +59,9 @@ class RouteServiceProvider extends ServiceProvider
                 ->group(base_path('routes/deep-banking.php'));
 
             Route::middleware('web')
+                ->group(base_path('routes/deep-funds.php'));
+
+            Route::middleware('web')
                 ->group(base_path('routes/deep-inflows.php'));
 
             Route::middleware('web')
@@ -72,6 +75,9 @@ class RouteServiceProvider extends ServiceProvider
 
             Route::middleware('web')
                 ->group(base_path('routes/portal-banking.php'));
+
+            Route::middleware('web')
+                ->group(base_path('routes/portal-funds.php'));
 
             Route::middleware('web')
                 ->group(base_path('routes/portal-outflows.php'));

@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.4/css/dataTables.bootstrap5.min.css">
 <link href="https://cdn.datatables.net/rowgroup/1.0.2/css/rowGroup.dataTables.min.css" rel="stylesheet" type="text/css" />
 <link rel="stylesheet" href="https://unpkg.com/@tabler/core@1.0.0-beta10/dist/css/tabler-flags.min.css">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/vendors/dropzone/dropzone.min.css')}}">
+<link rel="stylesheet" href="{{ asset('doi/css/styles/interface/plugins/sweetalert2.min.css')}}">
 @endsection
 
 @section('page-styles')
@@ -103,43 +105,47 @@
 @endsection
 
 @section('header-actions')
-<div class="col-auto ms-auto">
+  <div class="col-auto ms-auto">
     <div class="btn-list">
       <div class="col-12 mb-3" id="filter-zone">
       {{-- <div class="card"> --}}
-        <form action="{{-- {{ route('portal.bank-trans') }} --}}" method="GET">
+        <form id="selform" action="{{-- {{ route('portal.bank-trans') }} --}}" method="GET">
         @csrf
           {{-- <div class="card-body"> --}}
             <div class="row">
               <div class="col-5 me-0">
                 <div class="form-floating">
-                  <select class="form-select filter-select" name="filter_bank_account" id="floatingSelect" aria-label="Select Bank Account">
+                  <input type="hidden" name="rec_bank_account" id="rec_bank_account" value="{{ $latestAcct->id }}">
+                  <select class="form-select filter-select" name="bank_account_id" id="sel_bank_account" aria-label="Select Bank Account">
                     <option value="" selected disabled>--</option>
                     @foreach($bankAccounts as $bankAcct)
-                    <option value="{{ $bankAcct->id }}" {{ $latestAcct->code == $bankAcct->code? 'selected':'' }}>{{ $bankAcct->bank_filter }}</option>
+                    <option data-filter="{{$bankAcct->bank_filter}}" value="{{ $bankAcct->id }}" {{ $latestAcct->id == $bankAcct->id? 'selected':'' }}>{{ $bankAcct->bank_filter }}</option>
                     @endforeach
                   </select>
-                  <label for="floating-input">Bank Account</label>
+                  <label for="sel_bank_account">Bank Account</label>
                 </div>
               </div>
               <div class="col-2 me-0">
                 <div class="form-floating">
-                  <select class="form-select select2" name="filter_year" id="floatingSelect" aria-label="Select Year">
+                  <select class="form-select select2" name="year" id="sel_year" aria-label="Select Year">
                     <option>--</option>
-                    <option value="2023" {{ date('Y') == 2023? 'selected':'' }}>2023</option>
-                    <option value="2022" {{ date('Y') == 2022? 'selected':'' }}>2022</option>
-                    <option value="2021">2021</option>
-                    <option value="2020">2020</option>
-                    <option value="2019">2019</option>
-                    <option value="2018">2018</option>
+                    <option value="2026" {{ $year == 2026? 'selected':'' }}>2026</option>
+                    <option value="2025" {{ $year == 2025? 'selected':'' }}>2025</option>
+                    <option value="2024" {{ $year == 2024? 'selected':'' }}>2024</option>
+                    <option value="2023" {{ $year == 2023? 'selected':'' }}>2023</option>
+                    <option value="2022" {{ $year == 2022? 'selected':'' }}>2022</option>
+                    <option value="2021" {{ $year == 2021? 'selected':'' }}>2021</option>
+                    <option value="2020" {{ $year == 2020? 'selected':'' }}>2020</option>
+                    <option value="2019" {{ $year == 2019? 'selected':'' }}>2019</option>
+                    <option value="2018" {{ $year == 2018? 'selected':'' }}>2018</option>
                   </select>
-                  <label for="floating-input">Year</label>
+                  <label for="sel_year">Year</label>
                 </div>
               </div>
               <div class="col-5">
                 <div class="form-floating">
-                  <input type="text" name="daterange" class="form-control daterange" id="floating-input" autocomplete="off">
-                  <label for="floating-input">Transaction Date</label>
+                  <input type="text" name="sel_txn_daterange" class="form-control daterange" id="sel_txn_daterange" autocomplete="off">
+                  <label for="sel_txn_daterange">Transaction Date</label>
                 </div>
               </div>
             </div>
@@ -161,64 +167,16 @@
       {{-- </div> --}}
     </div>
     </div>
-  </div>  
+  </div>     
 @endsection
 
 @section('content')
 <div class="container-fluid">
   <div class="row">
 
-    <div class="col-12 mb-3" id="filter-zone">
-      <div class="card">
-        <form action="{{-- {{ route('portal.bank-trans') }} --}}" method="GET">
-        @csrf
-          <div class="card-body px-3">
-            <div class="row">
-              <div class="col-4">
-                <div class="form-floating">
-                  <select class="form-select filter-select" name="filter_bank_account" id="filter_bank_id" aria-label="Select Bank Account">
-                    <option value="" selected disabled>--</option>
-                    @foreach($bankAccounts as $bankAcct)
-                    <option>{{ $bankAcct->bank_filter }}</option>
-                    @endforeach
-                  </select>
-                  <label for="filter_bank_id">Bank Account</label>
-                </div>
-              </div>
-              <div class="col-4">
-                <div class="form-floating mb-3">
-                  <select class="form-select select2" name="filter_year" id="filter_year" aria-label="Select Year">
-                    <option>--</option>
-                    <option>2022</option>
-                    <option>2021</option>
-                  </select>
-                  <label for="filter_year">Year</label>
-                </div>
-              </div>
-              <div class="col-4">
-                <div class="form-floating mb-3">
-                  <input type="text" name="daterange" class="form-control daterange" id="filter_date" autocomplete="off">
-                  <label for="filter_date">Transaction Date</label>
-                </div>
-              </div>
-            </div>
-            <div class="row align-items-center">
-              <div class="col">
-                <h3><i class="ti ti-filter"></i> Bank Transaction Filter</h3>
-              </div>
-              <div class="col-auto">
-                <button type="reset" class="btn btn-secondary">
-                  Reset
-                </button>
-                <button type="submit" class="btn btn-primary">
-                  Generate
-                </button>
-              </div>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
+    
+
+    
 
    <!-- ========================================================================
       // ==
@@ -252,18 +210,19 @@
       // == WITH BEGINNING BAL
       // ==
       // ======================================================================== -->   
-
+    {{-- @if($latestAcct->hasBeginningEntry()) --}}
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
-            <div class="fw-bold" style="font-size: 0.89rem"><span class="text-blue">Beginning Balance:</span> <span class="text-azure">Feb 16 2023</span></div>
-            <div id="beg_bal" class="fs-3 ms-auto me-2">{{monefy(33728.94)}}</div>
-            <a class="fs-3 edit-bal" href=""><i class="ti ti-edit"></i></a>
+            <div class="fw-bold" style="font-size: 0.89rem"><span class="text-blue">Running Balance:</span> <span class="text-azure">{{ date('M d, Y') }}</span></div>
+            <div id="beg_bal" class="fs-3 ms-auto me-2">{{ $latestAcct->currency->symbol }}{{ format2dec($latestAcct->current_balance) }}</div>
+            <a class="fs-3 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb"><i class="ti ti-edit"></i></a>
           </div>
         </div>
       </div>
     </div>
+    {{-- @endif --}}
     <!-- ========================================================================
       // == END
       // ======================================================================== -->
@@ -278,12 +237,12 @@
           </div>
         </div>
       </div>
-    </div>
+    </div>  
 
     <div class="col-sm-12 mb-3">
       <div class="card">
         <div class="card-body">
-          <table id="dt-bank-transactions" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+          <table id="dt-bank-trans" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
             <thead>
               <tr>
                 <th id="checksort-rem" class="w-1" style="background: #fff; color: #206bc4;">
@@ -311,7 +270,6 @@
         </div>
       </div>
     </div>
-    <!-- Left Side End -->
   </div>
 </div>
 @endsection
@@ -326,11 +284,12 @@
     <form action="" id="update-form" method="POST" enctype="multipart/form-data">
       @csrf
       @method('PATCH')
-      <input type="hidden" name="organization_id" value="{{ auser()->active_organization_id }}">
+      <input type="hidden" name="bank_account_id" value="{{ $latestAcct->id }}">
     <div>
+      <input type="hidden" name="txntype" id="txntype">
       <div class="mb-3">
         <label class="form-label">Bank Code</label>
-        <input type="text" class="form-control" name="bank_code" placeholder="Bank Code" value="BDO4335PHP0000015" disabled="">
+        <h4 class="bank_filter">{{ $latestAcct->bank_filter }}</h4>
       </div>
       <div class="mb-3">
         <label class="form-label required">Transaction Date</label>
@@ -345,37 +304,37 @@
         <label class="form-label required">Description</label>
          <textarea class="form-control" name="desc" rows="2" placeholder="Description"></textarea>
       </div>
-      <div class="mb-3">
-        <label class="form-label">Withdrawal</label>
-        <input type="number" class="form-control" name="withdrawal" placeholder="Withdrawal">
+      <div class="mb-3" id="withdrawal-div" style="display: none;">
+        <label class="form-label required">Withdrawal</label>
+        <input type="number" id="withdrawal-field" step="0.1" class="form-control" name="withdrawal" placeholder="Withdrawal">
       </div>
-      <div class="mb-3">
-        <label class="form-label">Deposit</label>
-        <input type="number" class="form-control" name="deposit" placeholder="Deposit">
+      <div class="mb-3" id="deposit-div" style="display: none;">
+        <label class="form-label required">Deposit</label>
+        <input type="number" id="deposit-field" step="0.1" class="form-control" name="deposit" placeholder="Deposit">
       </div>
       <div class="mb-3">
         <label class="form-label required">Balance</label>
-        <input type="number" class="form-control" name="balance" placeholder="Balance">
+        <input type="number" step="0.1" class="form-control" name="balance" placeholder="Balance">
       </div>
       <div class="mb-3">
         <label class="form-label">Remarks</label>
          <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
       </div>
-        {{-- <div class="mb-3">
+      <div class="mb-3">
         <label class="form-label">Reference ID</label>
-        <input type="text" class="form-control" name="ref_id" placeholder="Reference ID">
-        </div> --}}
+        <input type="text" class="form-control" name="reference" placeholder="Reference ID">
+      </div>
       <div class="mb-3">
         <label class="form-label">Source Document</label>
-          <input type="file" class="form-control" name="source_doc">
+          <input type="file" class="form-control" name="source_doc[]" multiple max="5">
       </div>
       <div class="mb-3">
         <label class="form-label">VAT Input</label>
-        <input type="number" class="form-control" name="vat_input" placeholder="VAT Input">
+        <input type="number" step="0.1" class="form-control" name="vat_input" placeholder="VAT Input">
       </div>
       <div class="mb-5">
         <label class="form-label">VAT Output</label>
-        <input type="number" class="form-control" name="vat_output" placeholder="VAT Output">
+        <input type="number" step="0.1" class="form-control" name="vat_output" placeholder="VAT Output">
       </div>
       {{-- <div class="mb-5">
         <label class="form-check form-switch">
@@ -398,8 +357,9 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('deep.bank-transactions.batchDelete')])
+@include('_partials.batch-delete-modal', ['url' => route('portal.bank-transactions.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Bank Transaction'])
+
 <div class="modal modal-blur fade" id="modal-confirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
     <div class="modal-content">
@@ -412,21 +372,30 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <div class="row">
-            <div class="col-auto"><a href="#" class="btn w-100" data-bs-dismiss="modal">
-                Cancel
-              </a></div>
-            <div class="col"><a href="#" class="btn btn-success w-100" data-bs-dismiss="modal">
-              Yes, I confirm all entries
-              </a></div>
-          </div>
+          <form id="modal-confirm-form" action="{{ route('portal.bank-accounts.confirm') }}" method="POST">
+            @csrf
+            <input type="hidden" name="beb_date" id="beb_date">
+            <input type="hidden" name="bank_account_id" id="bank_account_idx">
+            <div class="row">
+              <div class="col-auto">
+                <a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a>
+             </div>
+              <div class="col">
+                <button type="button" id="modal-confirm-btn" class="btn btn-success w-100">
+                Yes, I confirm all entries
+                </button>
+              </div>
+            </div>
+          </form>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<div class="modal modal-blur fade" id="modal-undo-confirm" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal modal-blur fade" id="modal-unconfirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
     <div class="modal-content">
       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -441,17 +410,23 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <div class="row">
-            <div class="col-auto">
-              <a href="#" class="btn" data-bs-dismiss="modal">
-                Cancel
-              </a>
+          <form id="modal-confirm-form" action="{{ route('portal.bank-accounts.unconfirm') }}" method="POST">
+            @csrf
+            <input type="hidden" name="beb_date" id="beb_datex">
+            <input type="hidden" name="bank_account_id" id="bank_account_idxx">
+            <div class="row">
+              <div class="col-auto">
+                <a href="#" class="btn" data-bs-dismiss="modal">
+                  Cancel
+                </a>
+              </div>
+              <div class="col">
+                <button type="button" id="modal-unconfirm-btn" class="btn btn-success w-100">
+                  Yes, undo confirmation
+                </button>
+              </div>
             </div>
-            <div class="col">
-              <a href="#" class="btn btn-warning w-100" data-bs-dismiss="modal">
-              Yes, undo confirmation </a>
-            </div>
-          </div>
+          </form>
         </div>
       </div>
     </div>
@@ -466,6 +441,16 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
+
+        <!-- ========================================================================
+        // == LOADER
+        // ======================================================================== -->
+        <div class="text-center none" id="loader">
+          <div class="spinner-grow text-blue" role="status"></div>
+        </div> 
+        <!-- ========================================================================
+        // == END LOADER
+        // ======================================================================== -->
 
         <!-- ========================================================================
         // == EMPTY STATE - No files uploaded yet
@@ -485,8 +470,13 @@
 
         <!-- ========================================================================
         // == WITH FILES LIST
-        // ======================================================================== -->       
-        {{-- <div class="scroll-track-visible ms-3">      
+        // ======================================================================== --> 
+            
+        <div class="scroll-track-visible ms-3" id="bank-statement-list">
+          
+          {{-- <div class="group group-start">
+            <h4>06-May-00</h4>
+          </div>      
           <div class="mb-2">
             <a href="" id="bs-file-item" target="_blank">
               <i class="ti ti-file-text me-2"></i>OCT_BDO-Bank-Statements
@@ -501,14 +491,211 @@
             <a href="" id="bs-file-item" target="_blank">
               <i class="ti ti-file-text me-2"></i>DEC_BDO-Bank-Statements
             </a>
-          </div>
-        </div> --}}
+          </div> --}}
+        </div>
         <!-- ========================================================================
         // == END WITH FILES LIST
         // ======================================================================== -->
       </div>
       <div class="modal-footer">
         <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal modal-blur fade" id="modal-editbb" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Set Beginning Balance</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ route('portal.bank-accounts.updateBeginning') }}" method="POST">
+        @csrf
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Bank Code</label>
+            <input type="hidden" name="bank_account_id" value="{{ vaultin($latestAcct->id) }}">
+            <h4 class="bank_filter">{{ $latestAcct->bank_filter }}</h4>
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">Balance Date</label>
+            <div class="row mx-1">
+                <input type="date" class="form-control
+                @error('date') is-invalid @enderror" 
+                name="date" 
+                required value="{{ date('Y-m-d') }}">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">Balance ({{ $latestAcct->currency->iso_code }})</label>
+            <input type="number" id="modal-bb-balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="{{ $latestAcct->current_balance }}">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Upload Bank Statement -->
+<div class="modal fade scroll-out align-top" id="uploadFile" tabindex="-1" role="dialog" aria-labelledby="overlayInviteUsersLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable short">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="overlayInviteUsersLabel"><i class="ti ti-user-plus icon"></i> Upload Bank Statement</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="scroll-track-visible">
+          <h4>Uploading on Date: <span id="group_datex"></span> </h4>
+          <form class="needs-validation upload-file" 
+          id="upload-bank" novalidate action="" method="POST"
+          enctype="multipart/form-data">
+            <input type="text" name="code" id="cipher_code" hidden>
+            <input type="text" name="group_date" id="group_date" hidden>
+            <div class="row">
+              <div class="col-12 mb-3">
+                <label class="form-label required">Bank Statement File</label>
+                <div class="dropzone" id="myDropzone"></div>
+              </div>
+              <div class="row">
+                {{-- <div class="col-md-6 mb-3">
+                  <label class="form-label">Date</label>
+                  <input type="date" class="form-control" name="date" id="mdate" required>
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter date
+                  </div>
+                </div> --}}
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference</label>
+                  <input type="text" class="form-control" name="ref" id="mref" placeholder="Reference">
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter reference
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Description</label>
+                  <input type="text" class="form-control" name="description" id="mdescription" placeholder="Description">
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter description
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Remarks</label>
+                  <input type="text" class="form-control" name="remarks" id="mremarks" placeholder="Remarks">
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter remarks
+                  </div>
+                </div>
+              </div>
+            </div>
+            {{-- <div class="row">
+              <label class="form-label required">Bank Statement File</label>
+              <div class="dropzone" id="myDropzone"></div>
+            </div> --}}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" id="submit-all" class="btn btn-primary submit-all">Upload</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================================================================
+  DATE PERIOD UPLOAD BANK STATEMENT
+========================================================================-->
+
+<div class="modal fade scroll-out align-top" id="datePeriod" tabindex="-1" role="dialog" aria-labelledby="overlayInviteUsersLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable short">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="overlayInviteUsersLabel"><i class="ti ti-user-plus icon"></i> Upload Bank Statement</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="scroll-track-visible">
+          <form class="needs-validation upload-file" 
+          id="date-period-form" novalidate action="" method="POST"
+          enctype="multipart/form-data">
+            <input type="text" name="code" class="cipher_code" hidden>
+            <div class="row">
+              <div class="col-12 mb-3">
+                <label class="form-label required">Bank Statement File</label>
+                <div class="dropzone" id="myDropzone2"></div>
+              </div>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Date</label>
+                  <input type="text" name="group_date" class="form-control daterange" id="group_date2" autocomplete="off" required>
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter date
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Reference</label>
+                  <input type="text" class="form-control" name="ref" id="mref2" placeholder="Reference">
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter reference
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Description</label>
+                  <input type="text" class="form-control" name="description" id="mdescription2" placeholder="Description">
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter description
+                  </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Remarks</label>
+                  <input type="text" class="form-control" name="remarks" id="mremarks2" placeholder="Remarks">
+                  <div class="valid-feedback">
+                    Looks good!
+                  </div>
+                  <div class="invalid-feedback">
+                    Please enter remarks
+                  </div>
+                </div>
+              </div>
+            </div>
+            {{-- <div class="row">
+              <label class="form-label required">Bank Statement File</label>
+              <div class="dropzone" id="myDropzone"></div>
+            </div> --}}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" id="submit-all" class="btn btn-primary submit-all">Upload</button>
+        </form>
       </div>
     </div>
   </div>
@@ -525,6 +712,7 @@
 <script src="https://cdn.datatables.net/rowgroup/1.0.2/js/dataTables.rowGroup.min.js"></script>
 <script src="https://cdn.datatables.net/plug-ins/1.12.1/sorting/natural.js"></script>
 <script src="https://cdn.datatables.net/fixedcolumns/4.2.1/js/dataTables.fixedColumns.min.js"></script>
+<script src="{{asset('doi/js/vendors/dropzone/dropzone.min.js')}}"></script>
 {{-- <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script> --}}
 @endsection
 
@@ -555,8 +743,15 @@
   });
 </script>
 <script>
-$(document).ready( function () {
-  var table = $('.zero-configuration').DataTable( {
+$(document).ready(function(){
+  xbank_account_id = $('#rec_bank_account').val();
+  xyear = $('#sel_year').val();
+  $('#dt-bank-trans').DataTable().destroy();
+  load_table(xbank_account_id, xyear);
+});
+function load_table(xbank_account_id, xyear) {
+  // $('[data-toggle="tooltip"]').tooltip();
+  var table = $('#dt-bank-trans').removeAttr('width').DataTable( {
      //  processing: true,
      //  serverSide: true,
      //  ajax: 'asset('doi/json/dt-ra.json'',
@@ -564,10 +759,14 @@ $(document).ready( function () {
       // url: '{{ asset('doi/json/bank-transactions.json') }}',
       url:"{{ route('portal.bank-transactions.fetch') }}",
       type:"POST",
-      data:{_token:"{{ csrf_token() }}"},
+      data:{
+        _token:"{{ csrf_token() }}",
+        xbank_account_id: xbank_account_id,
+        xyear: xyear,
+      },
       dataType: "json",
       },
-      order: [[2, 'asc']],
+      order: [[2, 'asc'], [12, 'desc']],
       columns: [
         { "data": "id" },
         { "data": "code" },
@@ -590,53 +789,71 @@ $(document).ready( function () {
       },
       // autoWidth: false,
       rowGroup: {
-        startRender: function ( rows, group ) {
-          return $('<tr>')
-            // ========================================================================
-            // ==
-            // == Empty Upload and For confirmation
-            // ==
-            // ========================================================================
-            .append( `<td colspan="14" style="background-color:#d9e7f3">
-                        <div class="d-flex">
-                          <div class="text-blue">` +group+ `</div>
-                          <label id="upload-bs" class="ms-auto">
-                            <input id="input-upload-bs" type="file" style="display:none" />
-                            <a id="upload_link" class="text-muted">
-                              <i class="ti ti-upload"></i>  Upload Bank Statement
-                            </a>
-                          </label>
-                          <div class="mx-3">
-                            <a href="" id="confirm-beb" class="text-yellow" data-bs-toggle="modal" data-bs-target="#modal-confirm-beb">
-                              <i class="ti ti-circle-dashed"></i>  Confirm BEB
-                            </a>
-                          </div>
-                        </div>
-                      </td>` )
-            // ========================================================================
-            // ==
-            // == Confirmed BEB and Attached Bank Statement State
-            // ==
-            // ========================================================================
+        startRender: function (rows, group) {
+          var bankStatementAttached = false;//hasStatement(group);
+          var confirmedBEB = false; //hasConfirmedBeb(group);
+          var bankAcctId = $('#sel_bank_account').val();
+          
+          rows.every(function () {
+            var data = this.data();
 
-            // .append( `<td colspan="11" style="background-color:#d9e7f3;color:var(--tblr-blue);">
-            //             <div class="d-flex">
-            //               <div>` +group+ `</div>
-            //               <div class="ms-auto">
-            //                 <a id="view-bs">
-            //                   <i class="ti ti-file-invoice"></i>  View Bank Statement
-            //                 </a>
-            //               </div>
-            //               <div class="mx-3">
-            //                 <a href="" id="confirm-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-undo-confirm">
-            //                   <i class="ti ti-circle-check"></i>  Confirmed BEB
-            //                 </a>
-            //               </div>
-            //             </div>
-            //           </td>` )
-            .append( '</tr>' );
+            if(data.with_bank_statement){
+              bankStatementAttached = true;
+            }
+
+            if (data.confirmed_beb) {
+              confirmedBEB = true;
+            }
+            return true;
+          });
+
+          var beforeConfirm = '<div class="mx-3">' +
+                          '<a data-beb_date="' + group + '" id="confirm-beb" class="text-yellow" data-bs-toggle="modal" data-bs-target="#modal-confirm-beb">' +
+                            '<i class="ti ti-circle-dashed"></i>  Confirm BEB' +
+                          '</a>' +
+                        '</div>';
+
+          var afterConfirm = '<div class="mx-3">' +
+                        '<a href="" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
+                          '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
+                        '</a>' +
+                      '</div>';
+          
+          var html = '<tr><td colspan="14" style="background-color:#d9e7f3">' +
+                      '<div class="d-flex">' +
+                        '<div>' + group + '</div>';
+
+          if (bankStatementAttached) {
+            html += '<div class="ms-auto">' +
+                  '<a id="view-bs">' +
+                    '<i class="ti ti-file-invoice"></i>  View Bank Statement' +
+                  '</a>' +
+                '</div>';
+                    
+            if (confirmedBEB) {
+              html += afterConfirm;
+            } else {
+              html += beforeConfirm;
+            }
+          } else {
+            html += '<label id="upload-bs" class="ms-auto">' +
+                      '<input id="input-upload-bs" type="file" style="display:none" />' +
+                      '<a data-id="'+ bankAcctId +'" data-group="' + group + '" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadBank">' +
+                        '<i class="ti ti-upload"></i>  Upload Bank Statement' +
+                      '</a></label>';
+              if (confirmedBEB) {
+                html += afterConfirm;
+              } else {
+                html += beforeConfirm;
+              }
+          }
+          html += '</div>';
+          html += '</td></tr>';
+          return $(html).get(0);
         },
-        dataSrc: 'date'
+        dataSrc: 'date',
+        sort: true, // enable sorting
+        endRender: null
       },
       dom: '<"row"<"col-12 col-md-4 d-flex justify-content-start"l<"ms-1 filtre">><"col-12 col-md-2"><"col-12 col-md-6 d-flex justify-content-end"<"me-1"f><"toolbar">>>t<"row"<"col-12 col-md-6"i><"col-12 col-md-6"p>>',
       pageLength: 50,
@@ -695,7 +912,7 @@ $(document).ready( function () {
             return (
               `<span class="text-nowrap"><a class="me-1 edit-record" href=""
                data-id="' + full['code'] + '"><i class="ti ti-edit"></i></a>
-              <a class="delete-record me-1" href="javascript:void(0);" data-id="full['id'] '"><i class="ti ti-trash"></i></a></span>
+              <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('portal.bank-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
                   <ul class="dropdown-menu dropdown-menu-end">
                     <li><a class="dropdown-item" href=""><i class="ti ti-eye me-1"></i>View Details</a></li>
@@ -724,12 +941,13 @@ $(document).ready( function () {
               </div>
               <p class="empty-title">No data found</p>
               <p class="empty-subtitle text-muted">
-                Click on <span class="text-primary"><i class="ti ti-plus"></i> Create</span> button to add Bank Transactions.
+                Click on <span class="text-primary"><i class="ti ti-plus"></i> Create Entry</span> button to add Bank Transactions.
               </p>
             </div>`,
       },
       lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]]
   });
+  
 
     var filtre = `
     <ul class="list-inline mb-0">
@@ -739,54 +957,128 @@ $(document).ready( function () {
           </button>
       </li>
       <li class="list-inline-item mx-0">
-        <a class="btn btn-outline-primary" href="{{-- route('portal.reports.calf-xlsx') --}}">
+        <a class="btn btn-outline-primary" href="`+ route('portal.reports.transactions-xlsx') +`">
           <i class="ti ti-database-export me-1"></i> Export
         </a>
       </li>
     </ul>
     `;
+    var bankAcctId = $('#sel_bank_account').val();
     var tool = `
     <ul class="list-inline mb-0">
         <li class="list-inline-item mx-0">
-          <a class="btn btn-outline-primary store-record" data-bs-toggle="offcanvas" href="#addBankTrans" role="button" aria-controls="#addBankTrans">
-            <i class="ti ti-plus"></i> Create
-          </a>
+          <div class="dropdown">
+            <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+              <i class="ti ti-plus me-1"></i> Create Entry
+            </button>
+            <div class="dropdown-menu dropdown-menu-end">
+              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleDeposit()" role="button" aria-controls="#addBankTrans">
+                <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
+              </a>
+              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addBankTrans">
+                <i class="ti ti-chart-arrows me-2"></i> Withdrawal
+              </a>
+            </div>
+          </div>
         </li>
         <li class="list-inline-item mx-0">
-            <div class="dropdown">
-              <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-                <i class="ti ti-command me-1"></i> Bulk Actions
-              </button>
-              <div class="dropdown-menu dropdown-menu-end">
-                  <a class="dropdown-item" data-bs-target="#bulk-delete" data-bs-toggle="modal">
-                    <i class="ti ti-trash me-2"></i> Delete Selected
-                  </a>
-                  <a
-                      class="dropdown-item"
-                      data-bs-target="#bulk-export"
-                      data-bs-toggle="modal"
-                      id="export_btn"
-                      >
-                      <i class="ti ti-file-export me-2"></i> Export as xlxs
-                  </a>
-                  <a
-                      class="dropdown-item"
-                      data-bs-target="#bulk-export-to-pdf"
-                      data-bs-toggle="modal"
-                      id="export_to_pdf_btn"
-                      >
-                      <i class="ti ti-file-export me-2"></i> Export as PDF
-                  </a>
-              </div>
-              </siv>
-          </li>
+          <div class="dropdown">
+            <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+              <i class="ti ti-command me-1"></i> Bulk Actions
+            </button>
+            <div class="dropdown-menu dropdown-menu-end">
+              <a class="dropdown-item" data-bs-target="#bulk-delete" data-bs-toggle="modal">
+                <i class="ti ti-trash me-2"></i> Delete Selected
+              </a>
+              <a
+                class="dropdown-item"
+                data-bs-target="#datePeriod"
+                data-bs-toggle="modal"
+                data-id="`+ bankAcctId +`"
+                id="datePeriod_btn"
+                >
+                <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
+              </a>
+              <a
+                class="dropdown-item"
+                data-bs-target="#bulk-export"
+                data-bs-toggle="modal"
+                id="export_btn"
+                >
+                <i class="ti ti-file-export me-2"></i> Export as xlxs
+              </a>
+              <a
+                class="dropdown-item"
+                data-bs-target="#bulk-export-to-pdf"
+                data-bs-toggle="modal"
+                id="export_to_pdf_btn"
+                >
+                <i class="ti ti-file-export me-2"></i> Export as PDF
+              </a>
+            </div>
+          </div>
+        </li>
       </ul>`;
       $("div.toolbar").html(tool);
       $("div.filtre").html(filtre);
       $('div.dataTables_filter input').removeClass('form-control-sm');
       $('div.dataTables_length select').removeClass('form-control-sm form-select-sm');
       $('div.dataTables_filter').addClass('dtables-length');
+};
+</script>
+<script type="text/javascript">
+// var fieldx = $('#sel_bank_account, #sel_year'); //#sel_txn_daterange
+$(document).on('change', '#sel_bank_account', function() {
+    $('#rec_bank_account').val($('#sel_bank_account').val());
+    xbank_account_id = $('#rec_bank_account').val();
+    xyear = $('#sel_year').val();
+
+    $('#dt-bank-trans').DataTable().destroy();
+    load_table(xbank_account_id, xyear);
+
+    // hidden input in form
+    $('input[name=bank_account_id]').val($('#sel_bank_account').val());
+
+    //Change Bank Filter in create
+    var dropdown = document.getElementById("sel_bank_account");
+    var selectedOption = dropdown.options[dropdown.selectedIndex];
+    var customAttributeValue = selectedOption.dataset.filter;
+    $('.bank_filter').html(customAttributeValue);
+
+    fetchActiveBalance(xbank_account_id);
 });
+$(document).on('change', '#sel_year', function() {
+    $('#rec_bank_account').val($('#sel_bank_account').val());
+    xbank_account_id = $('#rec_bank_account').val();
+    xyear = $('#sel_year').val();
+
+    $('#dt-bank-trans').DataTable().destroy();
+    load_table(xbank_account_id, xyear);
+
+    // hidden input in form
+    $('input[name=bank_account_id]').val($('#sel_bank_account').val());
+
+    //Change Bank Filter in create
+    var dropdown = document.getElementById("sel_bank_account");
+    var selectedOption = dropdown.options[dropdown.selectedIndex];
+    var customAttributeValue = selectedOption.dataset.filter;
+    $('.bank_filter').html(customAttributeValue);
+
+    fetchActiveBalance(xbank_account_id);
+});
+</script>
+<script type="text/javascript">
+  function fetchActiveBalance(acct_id){
+    $.get(route('portal.bank-accounts.fetchBalance', acct_id), function (data) {
+      // console.log(data);
+      var formatter = new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: data[1].iso_code,
+      });
+      $('#modal-bb-balance').val(data[0].balance);
+      $('#beg_bal').text(formatter.format(data[0].balance));
+    });
+  }
 </script>
 <script type="text/javascript">
   $(function(){
@@ -796,18 +1088,34 @@ $(document).ready( function () {
     });
   });
 </script>
-{{-- <script type="text/javascript">
-$("td.form-check-input").click(function () {
-    $('.selected').removeClass('selected');
-    $(this).find("td").addClass("selected");
-});
-$('.checkAll').change(function(e){
-    $(".form-check-input").prop("checked", this.checked);
-});
-</script> --}}
+
+<script type="text/javascript">
+  $('#modal-confirm-beb').on('show.bs.modal', function(e) {
+    var link = $(e.relatedTarget),
+      bebdate = link.data('beb_date'),
+      modal = $(this);
+      modal.find('#beb_date').val(bebdate);
+      modal.find('#bank_account_idx').val($('#rec_bank_account').val());
+      console.log(bebdate + ' ' + $('#rec_bank_account').val());
+    // $('#modal-confirm-beb-form').attr('action', url);
+  });
+</script>
+
+<script type="text/javascript">
+  $('#modal-unconfirm-beb').on('show.bs.modal', function(e) {
+    var link = $(e.relatedTarget),
+      bebdate = link.data('beb_date'),
+      modal = $(this);
+      modal.find('#beb_datex').val(bebdate);
+      modal.find('#bank_account_idxx').val($('#rec_bank_account').val());
+      console.log(bebdate + ' ' + $('#rec_bank_account').val());
+    // $('#modal-confirm-beb-form').attr('action', url);
+  });
+</script>
+
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('deep.bank-transactions.store');
+    var url = route('portal.bank-transactions.store');
     $('input[name="_method"]').val('POST'); //Remove PATCH method
     $('#update-form').attr('action',url);
 
@@ -817,6 +1125,52 @@ $('.checkAll').change(function(e){
       .val('')
       .prop('checked', false)
       .prop('selected', false);
+  });
+</script>
+
+<script type="text/javascript">
+  $(document).on('click', '#modal-confirm-btn', function () {
+    $.ajax({
+      url: $('#modal-confirm-form').attr('action'),
+      type: 'POST',
+      data: {
+        _token: $('meta[name="csrf-token"]').attr('content'),
+        beb_date: $('#beb_date').val(),
+        bank_account_id: $('#bank_account_idx').val()
+      },
+      success: function(response) {
+        $('#modal-confirm-beb').modal('hide');
+        toastr.success(response.msg, 'Success!', { "progressBar": true });
+        $('#dt-bank-trans').DataTable().destroy();
+        load_table($('#rec_bank_account').val(), $('#sel_year').val());
+      },
+      error: function(jqXHR, textStatus, errorThrown) {
+        toastr.error('Error with confirming bank ending balance..', 'Error!', { "progressBar": true });
+      }
+    });
+  });
+</script>
+
+<script type="text/javascript">
+  $(document).on('click', '#modal-unconfirm-btn', function () {
+    $.ajax({
+      url: $('#modal-unconfirm-form').attr('action'),
+      type: 'POST',
+      data: {
+        _token: $('meta[name="csrf-token"]').attr('content'),
+        beb_date: $('#beb_datex').val(),
+        bank_account_id: $('#bank_account_idxx').val()
+      },
+      success: function(response) {
+        $('#modal-unconfirm-beb').modal('hide');
+        toastr.success(response.msg, 'Success!', { "progressBar": true });
+        $('#dt-bank-trans').DataTable().destroy();
+        load_table($('#rec_bank_account').val(), $('#sel_year').val());
+      },
+      error: function(jqXHR, textStatus, errorThrown) {
+        toastr.error('Error with removing bank ending balance..', 'Error!', { "progressBar": true });
+      }
+    });
   });
 </script>
 
@@ -835,8 +1189,203 @@ $('.checkAll').change(function(e){
       $('textarea[name="remarks"]').val(data.remarks);
       $('input[name="vat_input"]').val(data.vat_input);
       $('input[name="vat_output"]').val(data.vat_output);
-      $('#bank_account_id').val([data.bank_account_id]);
-      $('#bank_account_id').trigger('change');
+      // $('#bank_account_id').val([data.bank_account_id]);
+      // $('#bank_account_id').trigger('change');
+    });
+  });
+</script>
+<script type="text/javascript">
+  function toggleWithdrawal(){
+    $('#withdrawal-div').show();
+    $('#deposit-div').hide();
+    $('#addBankTransLabel').text('Add Withdrawal Transaction');
+    $('#txntype').val('withdrawal');
+    $("#withdrawal-field").prop('required',true);
+    $("#deposit-field").prop('required',false);
+  }
+
+  function toggleDeposit(){
+    $('#withdrawal-div').hide();
+    $('#deposit-div').show();
+    $('#addBankTransLabel').text('Add Deposit Transaction');
+    $('#txntype').val('deposit');
+    $("#withdrawal-field").prop('required',false);
+    $("#deposit-field").prop('required',true);
+  }
+</script>
+<script>
+  $(document).on('click','#uploadBank',function(e){
+    $('#cipher_code').val($(this).data('id'));
+    $('#group_date').val($(this).data('group'));
+    $('#group_datex').html($(this).data('group'));
+    let bank_id = $('#cipher_code').val();
+    myDropzone.options.url = route('portal.bank-transactions.uploadStatement', bank_id);
+  });
+</script>
+<script>
+  $(document).on('click','#datePeriod_btn',function(e){
+    $('.cipher_code').val($(this).data('id'));
+    let bank_id = $('.cipher_code').val();
+    myDropzone2.options.url = route('portal.bank-transactions.multipleUpload', bank_id);
+    
+  });
+</script>
+<script>
+  var myDropzoneOptions = {
+    url: "#", // This will be the url where the action attribute
+    autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data 
+    addRemoveLinks: true, // This include the remove button
+    parallelUploads: 1,
+    maxFiles: 1,
+    maxFilesize: 5, // MB
+    paramName: "entity_upload_file", // this will be the parameter name of the dropzone
+    headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" }, // generate another csrf_token as this is another url
+    init: function(){
+      var dzClosure = this;
+      //every upload of file will create a form
+      this.on("addedfile", file => {
+        if(file.size > (1024 * 1024 * 5)) // not more than 5mb and will remove the files
+        {
+          $('#uploadFile').modal('hide');
+          Swal.fire({
+            title: "Error Occured",
+            text: "Please upload less than 5MB",
+            icon: "error",
+            confirmButtonText: "Ok, I Understand!",
+            reverseButtons: true,
+          });
+          this.removeAllFiles(true); 
+        }
+      });
+      $(".submit-all").click(function (e) {
+        e.preventDefault();
+        dzClosure.processQueue();
+      });
+      this.on('maxfilesexceeded',file=>{
+        $('#uploadFile').modal('hide');
+        Swal.fire({
+          title: "Error Occured",
+          text: "Max File to upload Exceeded only 1 file only please",
+          icon: "error",
+          confirmButtonText: "Ok, I Understand!",
+          reverseButtons: true,
+        });
+        //resets the dropzone
+        this.removeAllFiles(true);
+      });
+      //Gets triggered when submitted.
+      dzClosure.on('sending', function(file, xhr, formData){
+        //this will be sent in controllers along with the file
+        let ref = document.getElementById('mref').value;
+        let description = document.getElementById('mdescription').value;
+        let remarks = document.getElementById('mremarks').value;
+        let group_date = document.getElementById('group_date').value;
+        formData.append('ref', ref);
+        formData.append('description', description);
+        formData.append('remarks', remarks);
+        formData.append('group_date', group_date);
+
+        let ref2 = document.getElementById('mref2').value;
+        let description2 = document.getElementById('mdescription2').value;
+        let remarks2 = document.getElementById('mremarks2').value;
+        let group_date2 = document.getElementById('group_date2').value;
+        formData.append('ref2', ref2);
+        formData.append('description2', description2);
+        formData.append('remarks2', remarks2);
+        formData.append('group_date2', group_date2);
+      });
+      this.on("success", function (file, response) {
+        this.removeAllFiles(true);
+        toastr.success('Successfully Uploaded Bank Statement', 'Success!', { "progressBar": true });
+        $('#uploadFile').modal('hide');
+        $(':input','#upload-bank')
+        .not(':button, :submit, :reset, :hidden')
+        .val('')
+        .prop('checked', false)
+        .prop('selected', false);
+        
+        $('#datePeriod').modal('hide');
+        $(':input','#date-period-form')
+        .not(':button, :submit, :reset, :hidden')
+        .val('')
+        .prop('checked', false)
+        .prop('selected', false);
+
+        xbank_account_id = $('#rec_bank_account').val();
+        xyear = $('#sel_year').val();
+
+        $('#dt-bank-trans').DataTable().destroy();
+        load_table(xbank_account_id, xyear);
+      });
+    }
+  };
+  //let id = $('#cipher_code').val();
+  var myDropzone = new Dropzone("div#myDropzone", myDropzoneOptions);
+  var myDropzone2 = new Dropzone("div#myDropzone2", myDropzoneOptions);
+    
+  Dropzone.autoDiscover = false;
+</script>
+
+<script>
+  $(document).on('click','#view-bs-files', function(e){
+    e.preventDefault();
+    bank_account_id = $('#rec_bank_account').val();
+    var htmlList ='';
+    $.ajax({
+      url: route('portal.bank-transactions.fetchBankStatement'),
+      type: "POST",
+      data:{
+        bank_account_id: bank_account_id,
+      },
+      dataType:"json",
+      beforeSend: function () 
+      { 
+        $('#loader').show();
+        $('#bank-statement-list')[0].innerHTML = '';
+      },
+      success: function (response) {
+        if(response.grouped.length != 0){
+          for (var key in response.grouped) {
+            // output the key
+            //console.log(key);
+            htmlList += `<div class="group group-start">
+                          <h4>`+ key +`</h4>
+                        </div>`
+            // loop through the nested array
+            response.grouped[key].forEach(function(item) {
+              // output the filename property
+              //console.log(item.filename);
+              htmlList += `<div class="mb-2">
+                            <a href="" id="bs-file-item" target="_blank">
+                              <i class="ti ti-file-text me-2"></i>
+                              `+ item.filename +`
+                            </a>
+                          </div>`
+            });
+          }
+          $('#bank-statement-list')[0].innerHTML = htmlList;
+        }
+        else{
+          $('#bank-statement-list')[0].innerHTML =
+                `<div class="empty">
+                  <div class="mb-4">
+                    <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
+                  </div>
+                  <p class="empty-title">No attachments found</p>
+                  <p class="empty-subtitle text-muted">
+                    No bank statement files are uploaded yet for this bank.
+                  </p>
+                </div>`;
+        }
+        
+      },
+      complete: function ()
+      { 
+        $('#loader').hide();
+      },
+      error: function(data){
+        console.log('Error');
+      }
     });
   });
 </script>

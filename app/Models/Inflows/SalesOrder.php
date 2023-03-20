@@ -23,7 +23,6 @@ class SalesOrder extends Model
         'code',
         'date',
         'amount',
-        'inflow_status_id',
         'customer_id',
         'attachment',
         'uploaded_date',
@@ -32,14 +31,13 @@ class SalesOrder extends Model
 
     protected $searchableFields = [
         'customer.name',
-        'inflowStatus.name',
+        'statuses.status',
     ];
     protected $sortable = [
         'organization_id',
         'code',
         'date',
         'amount',
-        'inflow_status_id',
         'customer_id',
         'attachment',
         'uploaded_date',
@@ -60,9 +58,14 @@ class SalesOrder extends Model
         return $query->where('organization_id', auser()->active_organization_id);
     }
 
-    public function inflowStatus()
+    public function statuses()
     {
-        return $this->belongsTo(InflowStatus::class);
+        return $this->hasMany(SalesOrderStatus::class);
+    }
+
+    public function currentStatus()
+    {
+        return $this->hasOne(SalesOrderStatus::class)->latest();
     }
 
     public function salesOrderItems()

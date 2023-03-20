@@ -18,13 +18,13 @@ return new class extends Migration {
             $table->string('code')->unique()->index();
             $table->date('date');
             $table->string('desc');
-            $table->double('withdrawal')->nullable();
-            $table->double('deposit')->nullable();
-            $table->double('vat_input')->nullable();
-            $table->double('vat_output')->nullable();
+            $table->decimal('withdrawal', 10, 2)->nullable();
+            $table->decimal('deposit', 10, 2)->nullable();
+            $table->decimal('vat_input', 10, 2)->nullable();
+            $table->decimal('vat_output', 10, 2)->nullable();
+            $table->decimal('balance', 10, 2)->default(0);
             $table->string('reference')->nullable();
             $table->string('remarks')->nullable();
-            $table->double('balance');
             $table->string('source_doc')->nullable();
             $table->foreignId('bank_account_id')->constrained('bank_accounts')
                     ->onUpdate('cascade')

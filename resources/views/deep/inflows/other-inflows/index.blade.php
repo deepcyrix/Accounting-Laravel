@@ -132,13 +132,37 @@
             'invalid' => 'enter description'
           ])
         </div>
+
         <div class="mb-3">
+          <label class="form-label">Frequency</label>
+          <select class="basic tblr-input-round" name="frequency" id="freq-type">
+            <option></option>
+            <option value="onetime">Onetime</option>
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+            <option value="quarterly">Quarterly</option>
+            <option value="yearly">Yearly</option>
+          </select>
+          @include('_particles.validation', [
+            'invalid' => 'select frequency'
+          ])
+        </div>
+        <div id="expected-div" class="mb-3">
           <label class="form-label required">Expected Date</label>
           <input type="date" class="form-control" name="expected_date" required>
           @include('_particles.validation', [
             'invalid' => 'enter expected date'
           ])
         </div>
+        <div id="period-div" class="mb-3" style="display: none;">
+          <label class="form-label required">Applicable Period</label>
+          <input id="reportrange" type="text" class="form-control" name="range_date">
+          @include('_particles.validation', [
+            'invalid' => 'select applicable period'
+            ])
+        </div>
+
 				<div class="mb-3">
           <label class="form-label required">Expected Amount</label>
           <input type="number" class="form-control" name="expected_amt" required>
@@ -151,13 +175,6 @@
           <input type="number" class="form-control" name="actual_amt">
           @include('_particles.validation', [
             'invalid' => 'enter actual amount'
-          ])
-        </div>
-				<div class="mb-3">
-          <label class="form-label required">Frequency</label>
-          <input type="text" class="form-control" name="frequency" required>
-          @include('_particles.validation', [
-            'invalid' => 'enter frequency'
           ])
         </div>
 				{{-- <div class="mb-3">
@@ -199,7 +216,8 @@
 @section('vendor-scripts')
 <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+  <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
 @endsection
 
 @section('page-scripts')
@@ -209,32 +227,29 @@
 @include('_partials.search-js')
 @include('_partials.batch-delete-js')
 @include('_partials.delete-js')
-<script type="text/javascript">
-  $(function() {
-    @if(emptyFlag(request()->daterange))
-      momentStart = moment().startOf('month');
-      momentEnd = moment().endOf('month');
-    @else
-      momentStart = moment('{{ session()->get('startdate') }}').format('MM/DD/YYYY hh:mm:ss');
-      momentEnd = moment('{{ session()->get('enddate') }}').format('MM/DD/YYYY hh:mm:ss');
-    @endif
-    $('.daterange').daterangepicker({
-      ranges: {
-        'Today': [moment(), moment()],
-        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-        'This Month': [moment().startOf('month'), moment().endOf('month')],
-        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-      },
-      alwaysShowCalendars: true,
-      startDate: moment(momentStart, "MM/DD/YYYY hh:mm:ss"),
-      endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss")
-    },
-    function(start, end, label) {
-      console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
-    });
+@include('_partials.calendar-js')
+<script>
+  $("#freq-type").select2({
+    placeholder: "Select Frequency",
+    dropdownAutoWidth: true,
+    width: '100%'
   });
+</script>
+<script>
+  $(document).on('change', '#freq-type', function(){
+    var frequency = $('#freq-type').val();
+    if(frequency == 'onetime'){
+      $('#expected-div').show();
+      $('#period-div').hide();
+      $("#expected-div").prop('required',true);
+      $("#period-div").prop('required',false);
+    } else {
+      $('#expected-div').hide();
+      $('#period-div').show();
+      $("#expected-div").prop('required',false);
+      $("#period-div").prop('required',true);
+    }
+  })
 </script>
 <script>
   $(document).on('click', '.store-record', function () {
@@ -270,9 +285,36 @@
       offcanvas.find('textarea[name="description"]').val(data.description);
       offcanvas.find('input[name="expected_amt"]').val(data.expected_amt);
       offcanvas.find('input[name="actual_amt"]').val(data.actual_amt);
-      offcanvas.find('input[name="frequency"]').val(data.frequency);
       offcanvas.find('textarea[name="notes"]').val(data.notes);
-      offcanvas.find('input[name="expected_date"]').val(data.formattedExpDate);
+      offcanvas.find('#freq-type').val(data.frequency).trigger('change');
+      if(data.frequency == 'onetime'){
+        $('#expected-div').show();
+        $('#period-div').hide();
+        $("#expected-div").prop('required',true);
+        $("#period-div").prop('required',false);
+        offcanvas.find('input[name="expected_date"]').val(data.formattedExpDate);
+      } else {
+        $('#expected-div').hide();
+        $('#period-div').show();
+        $("#expected-div").prop('required',false);
+        $("#period-div").prop('required',true);
+
+        var startdate = new Date(data.start_date);
+        var formattedStartDate = startdate.toLocaleDateString('en-US', {
+          month: '2-digit',
+          day: '2-digit',
+          year: 'numeric'
+        });
+
+        var enddate = new Date(data.end_date);
+        var formattedEndDate = enddate.toLocaleDateString('en-US', {
+          month: '2-digit',
+          day: '2-digit',
+          year: 'numeric'
+        });
+
+        offcanvas.find('input[name="range_date"]').val(formattedStartDate + ' - ' + formattedEndDate);
+      }
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });

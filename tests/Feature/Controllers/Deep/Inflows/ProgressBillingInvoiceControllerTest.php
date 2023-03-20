@@ -1,0 +1,284 @@
+<?php
+
+namespace Tests\Feature\Controllers\Deep\Inflows;
+
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\ServiceItem;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Http\Testing\File;
+use Illuminate\Http\Testing\FileFactory;
+use Tests\TestCase;
+
+
+class ProgressBillingInvoiceControllerTest extends TestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // $this->actingAs(
+        //     so::factory()->create(['email' => 'admin@admin.com'])
+        // );
+
+        $this->signIn();
+        $this->seed(\Database\Seeders\ProjectSeeder::class);
+        $this->seed(\Database\Seeders\CustomerSeeder::class);
+        $this->seed(\Database\Seeders\ServiceItemsTableSeeder::class);
+        $this->seed(\Database\Seeders\InvoicePeriodsTableSeeder::class);
+
+        $this->withoutExceptionHandling();
+    }
+
+    public function test_displays_index_view_with_progress_billing_invoices()
+    {
+        $invoices = Invoice::factory()
+            ->count(5)
+            ->create(['collection_status'=> 'unpaid','category' => 'progress-billing']);
+
+        $response = $this->get(route('deep.progress-billing-invoices.index')); //make sure the route is correct
+
+        $response
+            ->assertOk()
+            ->assertViewIs('deep.inflows.progress-billing-invoices.index') //Make sure the file is located correctly
+            ->assertViewHas('invoices');
+    }
+
+    public function test_stores_the_progress_billing_invoice_Exvat()
+    {
+        $qty = $this->faker->randomNumber(2);
+        $unit_cost = $this->faker->randomNumber(5);
+        $amount = $unit_cost * $qty;
+        $vat = $amount * 0.12;
+        $invLines = [[
+            'item' => 'item',
+            'description' => 'description',
+            'quantity' => $qty,
+            'unit_cost' => $unit_cost,
+            'subtotal' => $amount,
+            'breakdowns' => [[
+                'brk_desc' => 'Description',
+                'brk_qty' => $qty
+            ]]
+        ]];
+        $downpayments = [[
+            'dwn_desc' => 'description',
+            'dwn_amt' => 200,
+            'dwn_percent' => 3
+        ]];
+        $data = Invoice::factory()
+            ->make([
+                'category' => 'progress-billing',
+                'type' => 'ExVAT',
+                'invStatus'=> 'submitted',
+                'invLines' => json_encode($invLines),
+                'vat' => $vat,
+                'totalDue' => $amount,
+                'downpayments' => json_encode($downpayments)
+            ])
+            ->toArray();
+
+        $response = $this->post(route('deep.progress-billing-invoices.storeEx'), $data);
+
+        $inv = Invoice::latest('id')->first();
+        //assert that it gets the latest data first
+        $this->assertDatabaseHas('invoices',['code'=> $inv->code]);
+
+    }
+
+    public function test_updates_the_progress_billing_invoice_Exvat()
+    {
+        $qty = $this->faker->randomNumber(2);
+        $unit_cost = $this->faker->randomNumber(5);
+        $amount = $unit_cost * $qty;
+        $vat = $amount * 0.12;
+        $invLines = [[
+            'item' => 'item',
+            'description' => 'description',
+            'quantity' => $qty,
+            'unit_cost' => $unit_cost,
+            'subtotal' => $amount,
+            'breakdowns' => [[
+                'brk_desc' => 'Description',
+                'brk_qty' => $qty
+            ]]
+        ]];
+        $downpayments = [[
+            'dwn_desc' => 'description',
+            'dwn_amt' => 200,
+            'dwn_percent' => 3
+        ]];
+        $inv = Invoice::factory()->create();
+        $data = [
+            'inv_date' => $this->faker->date,
+            'due_date' => $this->faker->date,
+            'vatable' => $this->faker->randomNumber(3),
+            'vatz' => $this->faker->randomNumber(2),
+            'vatx' => $this->faker->randomNumber(2),
+            'customer_id' => $this->faker->numberBetween(1, 5),
+            'category' => 'progress-billing',
+            'type' => 'ExVAT',
+            'invStatus'=> 'submitted',
+            'invLines' => json_encode($invLines),
+            'vat' => $vat,
+            'totalDue' => $amount,
+            'downpayments' => json_encode($downpayments),
+            'subtotal' => $amount,
+            'total' => $amount
+        ];
+
+        $response = $this->patch(route('deep.progress-billing-invoices.updateEx', $inv), $data);
+
+        $data['id'] = $inv->id;
+
+        $this->assertDatabaseHas('invoices', ['id'=>$data['id']]);
+
+        $response->assertRedirect(route('deep.progress-billing-invoices.index'));
+    }
+
+    public function test_stores_the_progress_billing_invoice_Incvat()
+    {
+        $qty = $this->faker->randomNumber(2);
+        $unit_cost = $this->faker->randomNumber(5);
+        $amount = $unit_cost * $qty;
+        $vat = $amount * 0.12;
+        $invLines = [[
+            'quantity' => $qty,
+            'subtotal' => $amount,
+            'item'=> ServiceItem::inRandomOrder()->first(),
+            'invoice_period_id'=>$this->faker->numberBetween(1, 5),
+        ]];
+        $data = Invoice::factory()
+            ->make([
+                'category' => 'progress-billing',
+                'type' => 'IncVAT',
+                'invStatus'=> 'submitted',
+                'invLines' => json_encode($invLines),
+                'vat' => $vat
+            ])
+            ->toArray();
+
+        $response = $this->post(route('deep.progress-billing-invoices.storeInc'), $data);
+
+        $inv = Invoice::latest('id')->first();
+        //assert that it gets the latest data first
+        $this->assertDatabaseHas('invoices',['code'=> $inv->code]);
+
+    }
+    public function test_updates_the_progress_billing_invoice_Incvat()
+    {
+        $qty = $this->faker->randomNumber(2);
+        $unit_cost = $this->faker->randomNumber(5);
+        $amount = $unit_cost * $qty;
+        $vat = $amount * 0.12;
+        $invLines = [[
+            'quantity' => $qty,
+            'subtotal' => $amount,
+            'item'=> ServiceItem::inRandomOrder()->first(),
+            'invoice_period_id'=>$this->faker->numberBetween(1, 5),
+        ]];
+        $inv = Invoice::factory()->create();
+        $data = [
+            'inv_date' => $this->faker->date,
+            'due_date' => $this->faker->date,
+            'vatable' => $this->faker->randomNumber(3),
+            'vatz' => $this->faker->randomNumber(2),
+            'vatx' => $this->faker->randomNumber(2),
+            'customer_id' => $this->faker->numberBetween(1, 5),
+            'category' => 'progress-billing',
+            'type' => 'IncVAT',
+            'invStatus'=> 'submitted',
+            'invLines' => json_encode($invLines),
+            'vat' => $vat,
+            'subtotal' => $amount,
+            'total' => $amount
+        ];
+
+        $response = $this->patch(route('deep.progress-billing-invoices.updateInc', $inv), $data);
+
+        $data['id'] = $inv->id;
+
+        $this->assertDatabaseHas('invoices', ['id'=>$data['id']]);
+
+        $response->assertRedirect(route('deep.progress-billing-invoices.index'));
+    }
+
+    public function test_soft_deletes_the_progress_billing_invoice()
+    {
+        $so = Invoice::factory()->create();
+
+        $response = $this->delete(route('deep.progress-billing-invoices.destroy', $so));
+
+        $response->assertRedirect(route('deep.progress-billing-invoices.index'));
+        //This is for soft delete
+        $this->assertSoftDeleted('invoices',['id'=>$so->id]);
+    }
+
+    public function test_restore_the_progress_billing_invoice()
+    {
+        $so = Invoice::factory()->create();
+
+        $response = $this->delete(route('deep.progress-billing-invoices.destroy', $so));
+
+        $response->assertRedirect(route('deep.progress-billing-invoices.index'));
+        //This is for soft delete
+        $this->assertSoftDeleted('invoices',['id'=>$so->id]);
+
+        //Check if it can view the archives first
+        $response = $this->get(route('deep.progress-billing-invoices.archives'));
+        $response
+            ->assertOk()
+            ->assertViewIs('deep.inflows.progress-billing-invoices.archives');
+
+        $response = $this->get(route('deep.progress-billing-invoices.restore',$so->id));
+
+        $response->assertRedirect(route('deep.progress-billing-invoices.archives'));
+        //This is for normal delete
+        $this->assertDatabaseHas('invoices',['id'=>$so->id, 'deleted_at'=>null]);
+    }
+
+    public function test_force_deletes_the_progress_billing_invoice()
+    {
+        $so = Invoice::factory()->create();
+
+        $response = $this->delete(route('deep.progress-billing-invoices.destroy', $so));
+
+        $response->assertRedirect(route('deep.progress-billing-invoices.index'));
+        //This is for soft delete
+        $this->assertSoftDeleted('invoices',['id'=>$so->id]);
+
+        //Check if it can view the archives first
+        $response = $this->get(route('deep.progress-billing-invoices.archives'));
+        $response
+            ->assertOk()
+            ->assertViewIs('deep.inflows.progress-billing-invoices.archives');
+
+        $response = $this->delete(route('deep.progress-billing-invoices.forceDelete',$so->id));
+
+        $response->assertRedirect(route('deep.progress-billing-invoices.archives'));
+        //This is for normal delete
+        $this->assertModelMissing($so);
+    }
+
+    public function test_upload_main_file_on_progress_billing_invoices()
+    {
+        // Create a test file
+        //$file = File::create('test.pdf', 100, 'application/pdf');
+        $so = Invoice::factory()
+            ->create(['category' => 'progress-billing']);
+
+        // Create a file upload object
+        $fileFactory = new FileFactory();
+        //$fileUpload = $fileFactory->create($file->getPathname(), $file->getClientOriginalName(), $file->getClientMimeType(), $file->getSize(), null, true);
+        $pdfFile = $fileFactory->create('test.pdf', 100, 'application/pdf');
+
+        $data = [
+            'attachment' => $pdfFile
+        ];
+
+        $response = $this->post(route('deep.progress-billing-invoices.upload',vaultin($so->code)), $data);
+        //$this->assertFileExists(storage_path('app/invoices/'. $so->organization->code .'/'. $so->mediaFiles()->first()->name));
+        //$response->assertRedirect(route('deep.progress-billing-orders.show',vaultin($so->code)));
+    }
+}
+

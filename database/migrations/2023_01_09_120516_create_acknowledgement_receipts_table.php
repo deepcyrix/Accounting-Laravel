@@ -17,7 +17,7 @@ return new class extends Migration {
             $table->string('code')->unique();
             $table->unsignedBigInteger('organization_id');
             $table->string('received_from');
-            $table->double('amount');
+            $table->decimal('amount', 10, 2)->default(0);
             $table->unsignedBigInteger('bank_id')->nullable();
             $table->string('branch')->nullable();
             $table->string('reference')->nullable();

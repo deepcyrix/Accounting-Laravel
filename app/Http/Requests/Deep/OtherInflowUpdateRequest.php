@@ -25,10 +25,11 @@ class OtherInflowUpdateRequest extends FormRequest
     {
         return [
             'description' => 'required|string|max:255',
-            'expected_date' => 'required|date',
             'expected_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'actual_amt' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
-            'frequency' => 'required',
+            'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
+            'expected_date' => 'required_if:frequency,onetime|date',
+            'range_date' => 'required_if:frequency,!=onetime|string',
             'received_date' => 'nullable|date',
             'notes' => 'nullable|string|max:255',
             'project_id' => 'required|exists:projects,id'

@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Job Order Details')
+@section('title', 'Sales Order Details')
 
 @section('vendor-styles')
 @endsection
@@ -99,8 +99,8 @@
                   </div>
                   <div class="col col-print-4 my-2">
                       <div>TIN 010-088-875</div>
-                      <div>https://deepofficegroup.com</div>
-                      <div>p.esquivel@deepofficegroup.com</div>
+                      <div>https://portalofficegroup.com</div>
+                      <div>p.esquivel@portalofficegroup.com</div>
                       <div>+632 683 7565</div>
                   </div>
                   <div class="col col-print-4 my-2">
@@ -121,7 +121,7 @@
                   <p class="mb-1">{{ $so->customer->name }}</p>
                 </div>
                 <div class="invoice-info px-4" style="float:right">
-                  <span class="fw-bold" style="font-size: 2rem">JOB ORDER FORM</span>
+                  <span class="fw-bold" style="font-size: 2rem">SALES ORDER FORM</span>
                   
                   <div class="mb-2">
                     <span class="me-1">Date:</span>
@@ -174,7 +174,7 @@
                 <div class="col-3">
                 </div>
                 <div class="col-6 text-center">
-                  <h2 style="fw-bold">JOB ORDER ITEMS</h2>
+                  <h2 style="fw-bold">SALES ORDER ITEMS</h2>
                 </div>
                 <div class="col-3">
                 </div>
@@ -263,7 +263,7 @@
           <div class="card-body row">
             <div class="col">
               <div class="form-label">Multiple Upload</div>
-              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
+              <a href="{{ route('portal.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
                 class="btn btn-primary">Upload</a>
             </div>
           </div>

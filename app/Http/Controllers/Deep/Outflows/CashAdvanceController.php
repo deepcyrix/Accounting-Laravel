@@ -26,33 +26,17 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['name' => 'Cash Advance for ' . $org->name],
+            ['name' => 'Cash Advances for ' . $org->name],
         ];
 
         $search = $request->get('search', '');
         $cashAdvances = CashAdvance::organizationWide()
             ->sortable()
             ->search($search)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->latest();
         
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $cashAdvances = CashAdvance::organizationWide()
-                ->search($search)
-                ->sortable()
-                ->whereBetween('request_date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
-
-        $request->session()->put('cashAdvances', $cashAdvances);
+        $cashAdvances = setSessionDateRangePaginate($request, 'cashAdvances', $cashAdvances, 'request_date');
+        
         if ($request->ajax()) {
             return view('deep.outflows.cash-advances.table', compact('cashAdvances'));
         }
@@ -209,7 +193,7 @@ class CashAdvanceController extends Controller
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advance'],
+                ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
                 ['name'=>   'Cash Advance Entry details'],
             ];
 
@@ -245,7 +229,7 @@ class CashAdvanceController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advance'],
+            ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
             ['name'=> 'Edit Cash Advance Entry for ' . $organization->name],
         ];
 

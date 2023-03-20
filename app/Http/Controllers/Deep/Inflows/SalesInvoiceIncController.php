@@ -1,0 +1,179 @@
+<?php
+
+namespace App\Http\Controllers\Deep\Inflows;
+
+use App\Http\Controllers\Core\InvoiceController;
+use App\Http\Requests\Deep\InvoiceIncStoreRequest;
+use App\Http\Requests\Deep\InvoiceIncUpdateRequest;
+//use App\Models\Address;
+use App\Models\Activity;
+use App\Models\Customer;
+use App\Models\Perspective;
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\InvoiceItem;
+use App\Models\Inflows\InvoicePeriod;
+use App\Models\Inflows\ServiceItem;
+use App\Models\Project;
+use App\Models\User;
+use DB;
+use Illuminate\Http\Request;
+use Str;
+
+class SalesInvoiceIncController extends InvoiceController
+{
+    public function create()
+    {
+        $this->authorize('create', Invoice::class);
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('deep.sales-invoices.index'), 'name'=>'Sales Invoices'],
+            ['name'=> 'Create VAT Inclusive Sales Invoice for ' . $org->name],
+        ];
+
+        $invoicePeriods = InvoicePeriod::all();
+        $num = Invoice::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+        $invoiceNum = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        $projects = Project::organizationWide()->get();
+        $serviceItems = ServiceItem::organizationWide()->incVat()->get();
+        $customers = Customer::organizationWide()->get();
+        //$address = Address::clientAddress()->first();
+
+        return view(
+            'deep.inflows.sales-invoices.createInc',
+            compact(
+                'breadcrumbs',
+                'org',
+                'customers',
+                'serviceItems',
+                'invoicePeriods',
+                'invoiceNum',
+                'projects'
+            )
+        );
+    }
+
+    public function store(InvoiceIncStoreRequest $request)
+    {
+        $this->authorize('create', Invoice::class);
+        $isValidJson = Str::isJson($request->invLines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Sales Invoice items contain invalid format.');
+        }
+
+        DB::beginTransaction();
+        try {
+            $inv = new Invoice();
+            $inv->category = 'sales';
+            $this->storeInvoiceInc($inv, $request);
+            DB::commit();
+
+            return redirect()->route('deep.sales-invoices.showInc', vaultin($inv->code))
+                ->with('success', 'VAT Inclusive invoice saved!');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('deep.sales-invoices.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function show(Request $request, $cipher)
+    {
+        $org = auser()->organization;
+        $decipher = vaultout($cipher);
+        $invoice = Invoice::where('code', $decipher)->first();
+        $this->authorize('view', $invoice, Invoice::class);
+
+        if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
+            $breadcrumbs = [
+                ['link'=> '/', 'name'=>'Home'],
+                ['name'=> 'Documents'],
+                ['link'=> route('deep.sales-invoices.index'), 'name'=>'Sales Invoices'],
+                ['name'=>   'Sales Invoice Entry details'],
+            ];
+
+            $perspectives = Perspective::all();
+            // foreach($perspectives as $perspective){
+            //     dd(json_encode($perspective->categories));
+            //     foreach($perspective->categories as $cat){
+            //         dd($cat->descendants);
+            //     }
+            // }
+            $activities = Activity::where('subject_type', Invoice::class)
+                ->where('subject_id', $invoice->id)
+                ->get();
+
+            return view('deep.inflows.sales-invoices.showInc', compact('breadcrumbs', 'org', 'invoice', 'activities'));
+        } else {
+            return redirect()->route('deep.sales-invoices.index')
+                ->with('danger', 'Invalid invoice entry..');
+        }
+    }
+
+    public function edit($cipher)
+    {
+        $org = auser()->organization;
+        $inv = Invoice::with('invoiceItems.serviceItem')
+            ->with('invoiceItems.invoicePeriod')
+            ->whereCode(vaultout($cipher))
+            ->first();
+        $this->authorize('update', $inv, Invoice::class);
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('deep.sales-invoices.index'), 'name'=>'Sales Invoices'],
+            ['name'=> 'Edit Sales Invoice Entry for ' . $org->name . ' #' . $inv->code],
+        ];
+
+        $invoicePeriods = InvoicePeriod::all();
+        $num = Invoice::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+        $invoiceNum = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        $projects = Project::organizationWide()->get();
+        $serviceItems = ServiceItem::organizationWide()->incVat()->get();
+        $customers = Customer::organizationWide()->get();
+
+        return view(
+            'deep.inflows.sales-invoices.editInc',
+            compact(
+                'breadcrumbs',
+                'org',
+                'inv',
+                'customers',
+                'serviceItems',
+                'invoicePeriods',
+                'invoiceNum',
+                'projects'
+            )
+        );
+    }
+
+    public function update(InvoiceIncUpdateRequest $request, $cipher)
+    {
+        $isValidJson = Str::isJson($request->invLines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Sales Invoice items contain invalid format.');
+        }
+
+        DB::beginTransaction();
+        try {
+            $decipher = vaultout($cipher);
+            $inv = Invoice::organizationWide()->whereCode($decipher)->first();
+            $this->authorize('update', $inv, Invoice::class);
+            $inv->category = 'sales';
+            $this->updateInvoiceInc($inv, $request);
+            DB::commit();
+
+            return redirect()->route('deep.sales-invoices.showInc', vaultin($inv->code))
+                ->with('success', 'VAT Inclusive invoice saved!');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('deep.sales-invoices.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+}

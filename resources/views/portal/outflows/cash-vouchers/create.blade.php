@@ -156,7 +156,10 @@
       </div>
       <div class="col-lg-3">
         @if($pr)
-          @include('_particles.related-prf', ['pr' => $pr])
+          @include('_particles.related-prf', [
+            'side' => 'portal',
+            'pr' => $pr
+          ])
         @endif
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -312,7 +315,7 @@
       if(total_amt > 0){
         Swal.fire({
           title: "Are you sure to submit form?",
-          text: "Selected approver shall be notified..",
+          text: "Confirm to proceed..",
           icon: "question",
           showCancelButton: true,
           confirmButtonText: "Yes, submit!",

@@ -16,17 +16,21 @@ return new class extends Migration
         Schema::create('other_inflows', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('organization_id');
-            $table->string('code')->unique();
+            $table->string('code')->unique()->index();
             $table->string('description');
-            $table->date('expected_date');
             $table->decimal('expected_amt', 10, 2)->default(0);
-            $table->decimal('actual_amt', 10, 2)->nullable()
-            $table->string('frequency');
+            $table->decimal('actual_amt', 10, 2)->nullable();
             
             $table->enum('status', [
                 'active', 'received'
             ]);  //received: Actual Received amount in banks, then notes and then attachment
             //add attachment to mediafile on model
+            $table->date('expected_date')->nullable();
+            $table->date('start_date')->nullable();
+            $table->date('end_date')->nullable();
+            $table->enum('frequency',[
+                'onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly'
+            ])->default('onetime');
 
             $table->dateTime('received_date')->nullable();
             $table->text('notes')->nullable();

@@ -9,7 +9,7 @@
             <span class="form-check-label">Print With Liquidation</span>
           </label> --}}
         </div>
-        <button onclick="docprint();" class="btn btn-primary"><i class="ti ti-printer icon"></i> <span>Print Document</span></button>
+        <button onclick="docprint();" id="doc-printer-btn" class="btn btn-primary"><i class="ti ti-printer icon"></i> <span>Print Document</span></button>
       </div>
     </div>
   </div>

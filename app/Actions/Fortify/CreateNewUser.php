@@ -50,7 +50,7 @@ class CreateNewUser implements CreatesNewUsers
             'last_name' => $input['last_name'],
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
-            'client_id' => $invite->client_id,
+            'organization_id' => $invite->organization_id,
             'confirmation_code' => md5(uniqid(mt_rand(), true)),
             'confirmed' => true,
         ]);
@@ -60,7 +60,7 @@ class CreateNewUser implements CreatesNewUsers
         $user->save();
         $user->assignRole($invite->role);
 
-        if ($invite->client_id) {
+        if ($invite->organization_id) {
             $user->type = 'clientend';
             $user->save();
             // $client = Client::find($invite->client_id);

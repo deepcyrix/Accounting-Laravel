@@ -19,7 +19,7 @@ return new class extends Migration {
             $table->string('code')->unique()->nullable();
             // $table->uuid('uuid')->nullable();
             $table->string('name', 80);
-            $table->double('amt');
+            $table->decimal('amt', 10, 2)->default(0);
             // $table->string('attachment')->nullable();
             $table->string('purpose')->nullable();
 

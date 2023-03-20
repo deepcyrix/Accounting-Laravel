@@ -8,7 +8,10 @@
           <th class="dtheader">@sortablelink('status','Status')<x-sorter/></th>
           <th class="dtheader">@sortablelink('requestor','Requested By')<x-sorter/></th>
           <th class="dtheader">@sortablelink('purpose','Purpose')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('request_date','Requested Date')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('frequency')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('approx_date','Approximate Date')<x-sorter/></th>
+          <th class="dtheader text-center">Applicable Period</th>
+          <th class="dtheader">@sortablelink('request_date','Request Date')<x-sorter/></th>
           <th class="dtheader">@sortablelink('total_amt','Total Breakdown (PHP)')<x-sorter/></th>
           <th class="dtheader">@sortablelink('project_id','Project')<x-sorter/></th>
           <th class="dtheader text-center">Created At</th>
@@ -17,15 +20,15 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($allocations as $pr)
+        @forelse ($allocations as $ba)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $pr->id }}">
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $ba->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('deep.budget-allocations.show', vaultin($pr->code)) }}">{{ $pr->code }}</a>
+            <a href="{{ route('deep.budget-allocations.show', vaultin($ba->code)) }}">{{ $ba->code }}</a>
           </td>
           <td>
-            @switch($pr->status)
+            @switch($ba->status)
               @case('draft')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
@@ -43,29 +46,43 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($pr->requestor) }}
+            {{ ucwords($ba->requestor) }}
           </td>
           <td>
-            {{ substr($pr->purpose, 0, 20).'...' }}
+            {{ substr($ba->purpose, 0, 20).'...' }}
           </td>
           <td>
-            {{ $pr->request_date }}
+            {{ ucfirst($ba->frequency) }}
+          </td>
+          <td class="text-center">
+            {{ $ba->approx_date? date('M d, Y', strtotime($ba->approx_date)):'-'}}
+          </td>
+          <td class="text-center">
+            @if($ba->start_date)
+            {{  date('M d, Y', strtotime($ba->start_date)) }} - 
+            {{  date('M d, Y', strtotime($ba->end_date)) }}
+            @else
+            -
+            @endif
+          </td>
+          <td>
+            {{ $ba->request_date }}
           </td>
           <td class="text-end">
-            {{ accting_format($pr->total_amt) }}
+            {{ accting_format($ba->total_amt) }}
           </td>
           <td>
-            {{ $pr->project->name }}
+            {{ $ba->project->name }}
           </td>
-          <td class="text-center">{{ $pr->created_at->diffForHumans() }}</td>
-          <td class="text-center">{{ $pr->creator->full_name }}</td>
+          <td class="text-center">{{ $ba->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $ba->creator->full_name }}</td>
           <td class="text-center">
-            @if(!$pr->deleted_at)
+            @if(!$ba->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $pr->id }}" data-bs-toggle="offcanvas" href="#add-ca" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" href="{{ route('deep.budget-allocations.edit', vaultin($ba->code)) }}"><i class="ti ti-edit"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.budget-allocations.destroy', $pr->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.budget-allocations.destroy', $ba->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -73,7 +90,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('deep.budget-allocations.show', vaultin($pr->code)) }}">
+                <a class="dropdown-item" href=" {{ route('deep.budget-allocations.show', vaultin($ba->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
@@ -83,13 +100,13 @@
             <!--Start of Archive Actions -->
             <span class="text-nowrap">
               <a class="me-1 delete-record" href="javascript:void(0);"
-                data-url="{{ route('deep.budget-allocations.forceDelete', $pr->id) }}" 
+                data-url="{{ route('deep.budget-allocations.forceDelete', $ba->id) }}" 
                 data-bs-toggle="modal" data-bs-target="#entity-delete"
                 data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                 <i class="ti ti-trash icon"></i>
               </a>
               <a class="me-1 restore-record" href="javascript:void(0);"
-                data-url="{{ route('deep.budget-allocations.restore', $pr->id) }}" 
+                data-url="{{ route('deep.budget-allocations.restore', $ba->id) }}" 
                 data-bs-toggle="modal" data-bs-target="#entity-restore"
                 data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                 <i class="ti ti-repeat icon"></i>
@@ -101,7 +118,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="13" class="text-center">
+          <td colspan="14" class="text-center">
             <div class="empty">
               <div class="mb-3">
                 <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>

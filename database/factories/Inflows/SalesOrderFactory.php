@@ -3,6 +3,7 @@
 namespace Database\Factories\Inflows;
 
 use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\SalesOrderItem;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -25,6 +26,26 @@ class SalesOrderFactory extends Factory
             'inflow_status_id' => $this->faker->numberBetween(1, 4),
             'customer_id' => $this->faker->numberBetween(1, 5),
             'organization_id' => 1,
+            'category' => $this->faker->randomElement(['sales', 'services']),
         ];
+    }
+
+    public function configure()
+    {
+        return $this->afterCreating(function (SalesOrder $so) {
+            $qty = 20;
+            $unit_cost = $this->faker->randomNumber(5);
+            $amount = $unit_cost * $qty;
+            $so->salesOrderItems()->save(
+                SalesOrderItem::create([
+                    'sales_order_id' => $so->id,
+                    'item' => 'item',
+                    'description' => 'description',
+                    'qty' => $qty,
+                    'unit_cost' => $unit_cost,
+                    'amount' => $amount
+                ])
+            );
+        });
     }
 }

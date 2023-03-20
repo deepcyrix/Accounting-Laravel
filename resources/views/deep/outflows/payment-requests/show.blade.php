@@ -67,7 +67,7 @@
                         <td class="col-4 trlabel ps-2">Related CALF Entry:</td>
                         <td class="col-8 ps-2">
                           <input type="hidden" name="cash_advance_id" value="{{ $pr->cashAdvance->id }}">
-                          <a href="{{ route('deep.cash-advances.show', $pr->cashAdvance->code) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance->code }}</a>
+                          <a id="cash-advance-link" href="{{ route('deep.cash-advances.show', vaultin($pr->cashAdvance->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance->code }}</a>
                         </td>
                       </tr>
                       @endif
@@ -150,7 +150,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Required Payment Date:</td>
                         <td class="col-8 ps-2">
-                          <span>{{ date('M d, Y', strtotime($pr->needed_date)) }}</span>
+                          <span>{{ date('M d, Y', strtotime($pr->req_payment_date)) }}</span>
                         </td>
                       </tr>
                       <tr>
@@ -603,16 +603,16 @@
           </div>
         @endif
 
-        @if($pr->mop == 'wt' && !$pr->hasWtFile())
+        @if($pr->mop == 'wt' && $pr->status == 'uploaded' && !$pr->hasWtFile())
           @include('_particles.upload-file', [
-            'url' => route('deep.payment-requests.uploadwt', vaultin($pr->code)),
+            'url' => route('deep.payment-requests.uploadwt', $cipher),
             'entity' => 'Bank/Wire Transfer Document'
           ])
         @endif
 
         @if($pr->status == 'submitted')
           @include('_particles.upload-file', [
-            'url' => route('deep.payment-requests.upload', vaultin($pr->code)),
+            'url' => route('deep.payment-requests.upload', $cipher),
             'entity' => 'Payment Request'
           ])
         @endif
@@ -623,7 +623,7 @@
               <div class="card-body row m-1">
                 <div class="d-grid gap-2">
                   @if($pr->paymentRequest && $ca->paymentRequest->status == 'approved')
-                  <a href="{{ route('deep.cash-advances.liquidize', vaultin($pr->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pr->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  <a href="{{ route('deep.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pr->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else
                   @endif

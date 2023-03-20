@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Portal;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -24,13 +24,12 @@ class BankAccountStoreRequest extends FormRequest
     public function rules()
     {
         return [
-            'organization_id' => 'required|exists:mysql2.organizations,id',
             'bank_id' => 'required|exists:mysql2.banks,id',
             'account_type_id' => 'required|exists:account_types,id',
             'currency_id' => 'required|exists:mysql2.currencies,id',
-            'account_number' => 'required|max:255',
-            'label' => 'nullable|max:255|string',
-            'beginning_balance' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'account_number' => 'required|min:4|max:40',
+            'routing_number' => 'nullable|min:4|max:40',
+            'label' => 'nullable|min:3|max:20|string',
         ];
     }
 }

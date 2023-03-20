@@ -44,9 +44,9 @@ return new class extends Migration {
             $table->enum('status', [
                 'draft', 'submitted', 'approved', 'sent', 'cancelled'
             ]);
-            $table->enum('payment_status', [
+            $table->enum('collection_status', [
                 'unpaid', 'paid', 'partial'
-            ]);
+            ])->default('unpaid');
 
             $table->enum('type', ['ExVAT', 'IncVAT']);
             $table->text('public_notes')->nullable();
@@ -61,6 +61,7 @@ return new class extends Migration {
             $table->uuid('uuid')->nullable();
             $table->string('attachment')->nullable();
 
+            $table->enum('category', ['sales', 'service', 'progress-billing']);
             $table->index('code');
             $table->timestamps();
             $table->softDeletes();

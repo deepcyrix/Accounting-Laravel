@@ -16,7 +16,7 @@ return new class extends Migration {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('organization_id');
             $table->string('name');
-            $table->double('amount');
+            $table->decimal('amount', 10, 2)->default(0);
             $table->enum('kind', [
                 'exvat', 'incvat',
             ]);

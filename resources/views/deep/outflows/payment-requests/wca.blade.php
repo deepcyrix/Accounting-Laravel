@@ -147,8 +147,8 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Payment Required Date:</td>
                         <td class="col-8 p-1">
-                          <input type="date" class="form-control @error('needed_date') is-invalid @enderror" name="needed_date" size="40" required value="{{ date('Y-m-d') }}">
-                          @error('needed_date')
+                          <input type="date" class="form-control @error('req_payment_date') is-invalid @enderror" name="req_payment_date" size="40" required value="{{ date('Y-m-d') }}">
+                          @error('req_payment_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
                             </span>
@@ -195,7 +195,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Special Instructions:<br><i class="trnorm">(add bank details, etc.)</i></td>
                         <td class="col-8 p-1">
-                          <textarea class="form-control" data-bs-toggle="autosize" name="instructions" placeholder="Write special instructions here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                          <textarea class="form-control" data-bs-toggle="autosize" id="spec_ins" name="instructions" placeholder="Write special instructions here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
                         </td>
                       </tr>
                       <tr>
@@ -322,7 +322,7 @@
     $('#prf-submit').click(function() {
       Swal.fire({
         title: "Are you sure to submit form?",
-        text: "Selected approver shall be notified..",
+        text: "Confirm to proceed..",
         icon: "question",
         showCancelButton: true,
         confirmButtonText: "Yes, submit!",

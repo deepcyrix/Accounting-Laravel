@@ -40,7 +40,7 @@ class UserTest extends TestCase
             'email' => $otherUser->email
         ];
 
-        $response = $this->json('patch', 'admin/users/'.$user->id, $attributes);
+        $response = $this->json('put', 'user/profile-information', $attributes);
 
         $response->assertStatus(422);
         $response->assertJsonValidationErrors('email');

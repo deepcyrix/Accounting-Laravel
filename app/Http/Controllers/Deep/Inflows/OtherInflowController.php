@@ -91,11 +91,22 @@ class OtherInflowController extends Controller
             $ot = new OtherInflow();
             $ot->organization_id = $org->id;
             $ot->description = $request->description;
-            $ot->expected_date = $request->expected_date;
+
             $ot->expected_amt = $request->expected_amt;
             $ot->actual_amt = $request->actual_amt;
             $ot->frequency = $request->frequency;
-            // $ot->received_date = $request->received_date;
+
+            if($request->frequency == 'onetime'){
+                $ot->expected_date = $request->expected_date;
+            } else {
+                $ranges = explode(' - ', $request->range_date);
+                $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+                $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+
+                $ot->start_date = $startdate;
+                $ot->end_date = $enddate;
+            }
+
             $ot->notes = $request->notes;
             $ot->project_id = $request->project_id;
             $ot->status = 'active';
@@ -176,11 +187,22 @@ class OtherInflowController extends Controller
             $ot = OtherInflow::where('code',vaultout($cipher))->first();
             $ot->organization_id = $org->id;
             $ot->description = $request->description;
-            $ot->expected_date = $request->expected_date;
+
             $ot->expected_amt = $request->expected_amt;
             $ot->actual_amt = $request->actual_amt;
             $ot->frequency = $request->frequency;
-            // $ot->received_date = $request->received_date;
+
+            if($request->frequency == 'onetime'){
+                $ot->expected_date = $request->expected_date;
+            } else {
+                $ranges = explode(' - ', $request->range_date);
+                $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+                $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+
+                $ot->start_date = $startdate;
+                $ot->end_date = $enddate;
+            }
+
             $ot->notes = $request->notes;
             $ot->project_id = $request->project_id;
             $ot->creator_id = auser()->id;
@@ -225,7 +247,7 @@ class OtherInflowController extends Controller
 
         $ot = OtherInflow::whereCode(vaultout($cipher))->firstOrFail();
         if ($ot) {
-            $ot->received_date = date('Y-m-d H:i:s');
+            $ot->received_date = date('Y-m-d');
             $ot->status = 'received';
 
             $uuid = Str::uuid();

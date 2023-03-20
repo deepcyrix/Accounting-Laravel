@@ -34,7 +34,7 @@
               <div class="col">
               </div>
               <div class="col-6 text-center">
-                <h1 style="font-weight:800">JOB ORDER FORM</h1>
+                <h1 style="font-weight:800">SALES ORDER FORM</h1>
               </div>
               <div class="col">
               </div>
@@ -249,7 +249,7 @@ var ItemTotal = function() {
     if(self.grandTotal() > 0){
       Swal.fire({
         title: "Are you sure to submit form?",
-        text: "Selected approver shall be notified..",
+        text: "Confirm to proceed..",
         icon: "question",
         showCancelButton: true,
         confirmButtonText: "Yes, submit!",

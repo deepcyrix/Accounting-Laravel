@@ -34,7 +34,6 @@
             </div>
             <div class="col-5"></div>
             <div class="col-3">
-              {{-- <img id="client_logo" src="{{ route('deep.logo.retrieve', $org->uuid) }}" width="238px" height="35px"> --}}
               <img id="client_logo" src="{{ getPrimeFile($org->logo) }}" style='height: 100%; width: 100%; object-fit: contain'>
             </div>
           </div>
@@ -73,6 +72,12 @@
                       <td class="col-4 trlabel ps-2">Request Date:</td>
                       <td class="col-8 p-1">
                         <span>{{ date('M d, Y', strtotime($allocation->request_date)) }}</span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td class="col-4 trlabel ps-2">Approximate Date:</td>
+                      <td class="col-8 p-1">
+                        <span>{{ date('M d, Y', strtotime($allocation->approx_date)) }}</span>
                       </td>
                     </tr>
                     <tr>

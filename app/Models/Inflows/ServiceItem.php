@@ -12,7 +12,7 @@ class ServiceItem extends Model
     use HasFactory;
     use Searchable;
 
-    protected $fillable = ['client_id', 'name', 'amount', 'vat_type', 'description'];
+    protected $fillable = ['organization_id', 'name', 'amount', 'vat_type', 'description'];
 
     protected $searchableFields = ['*'];
 

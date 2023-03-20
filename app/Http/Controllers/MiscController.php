@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Timezone;
 use App\Models\User;
+use App\Models\Inflows\ServiceItem;
 use Illuminate\Http\Request;
 
 class MiscController extends Controller
@@ -33,5 +34,11 @@ class MiscController extends Controller
         return response()->json([
             'data' => $users,
         ]);
+    }
+
+    public function getServiceItems()
+    {
+        $serviceItems = ServiceItem::organizationWide()->incVat()->get();
+        return response()->json($serviceItems);
     }
 }

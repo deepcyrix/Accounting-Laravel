@@ -36,25 +36,9 @@ class PaymentRequestController extends Controller
         $search = $request->get('search', '');
         $paymentRequests = PaymentRequest::organizationWide()
             ->search($search)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->latest();
 
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $paymentRequests = PaymentRequest::organizationWide()
-                ->search($search)
-                ->sortable()
-                ->whereBetween('needed_date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
-        $request->session()->put('paymentRequests', $paymentRequests);
+        $paymentRequests = setSessionDateRangePaginate($request, 'paymentRequests', $paymentRequests, 'needed_date');
 
         if ($request->ajax()) {
             return view('portal.outflows.payment-requests.table', compact('paymentRequests'));
@@ -121,7 +105,7 @@ class PaymentRequestController extends Controller
             $pr->mop = $request->mop;
             $pr->type = $request->request_type;
             $pr->status = $request->status;
-            $pr->needed_date = $request->needed_date;
+            $pr->req_payment_date = $request->req_payment_date;
             $pr->instructions = $request->instructions;
             $pr->payee = $request->payee;
             $pr->tax_code_id = $request->tax_code_id;
@@ -366,7 +350,7 @@ class PaymentRequestController extends Controller
         $pr->type = $request->request_type;
         $pr->purpose = $request->purpose;
         $pr->status = $request->status;
-        $pr->needed_date = $request->needed_date;
+        $pr->req_payment_date = $request->req_payment_date;
         $pr->instructions = $request->instructions;
         $pr->payee = $request->payee;
         $pr->project = $request->project;
@@ -463,7 +447,7 @@ class PaymentRequestController extends Controller
                     ->log('uploaded');
             }
 
-            return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Payment Request offline file has been uploaded.');
+            return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Payment Request form file has been uploaded.');
         } catch (\Exception $e) {
             DB::rollback();
 

@@ -322,7 +322,7 @@
                                     </div>
                                     <div class="col-3">
                                       <div class="form-floating mb-3">
-                                        <input type="date" class="form-control lq_date @error('lq_date') is-invalid @enderror" name="lq_date" value="{{ date('Y-m-d', strtotime($lq->date)) ?? date('Y-m-d') }}" autocomplete="off">
+                                        <input type="date" class="form-control lq_date @error('lq_date') is-invalid @enderror" name="lq_date" value="{{ $lq->date? date('Y-m-d', strtotime($lq->date)): date('Y-m-d') }}" autocomplete="off">
                                         <label for="lq_date">Date <x-req /></label>
                                         @error('lq_date')
                                             <span class="invalid-feedback" role="alert">
@@ -338,7 +338,7 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             ₱
                                           </span>
-                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="{{ format2Dec($lq->budget_amt) }}" autocomplete="off" readonly>
+                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="{{ $lq->budget_amt }}" autocomplete="off" readonly>
                                         <label for="lq_budget_amt">Budget Amount <x-req /></label>
                                         @error('lq_budget_amt')
                                             <span class="invalid-feedback" role="alert">
@@ -352,7 +352,7 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             ₱
                                           </span>
-                                        <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="{{ format2Dec($lq->actual_amt) ?? '0.00' }}" name="lq_actual_amt" autocomplete="off">
+                                        <input type="number" class="form-control lq_actual_amt @error('lq_actual_amt') is-invalid @enderror" value="{{ $lq->actual_amt ?? '0.00' }}" name="lq_actual_amt" autocomplete="off">
                                         <label for="lq_actual_amt">Actual Amount <x-req /></label>
                                         @error('lq_actual_amt')
                                             <span class="invalid-feedback" role="alert">
@@ -537,7 +537,7 @@
       if(totalActual > 0){
           Swal.fire({
             title: "Are you sure to submit form?",
-            text: "Selected approver shall be notified..",
+            text: "Confirm to proceed..",
             icon: "question",
             showCancelButton: true,
             confirmButtonText: "Yes, submit!",

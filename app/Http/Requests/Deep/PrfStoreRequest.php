@@ -38,7 +38,7 @@ class PrfStoreRequest extends FormRequest
             'total_amt_breakdown_inp' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/',
 
             'request_date' => 'required|date',
-            'needed_date' => 'required|date',
+            'req_payment_date' => 'required|date',
             'payee' => 'required|string',
             'pr_item_group' => 'required_if:request_type,re,ip|array|min:1',
             'pr_item_group.*.expense_item' => 'required_if:request_type,re,ip|string',

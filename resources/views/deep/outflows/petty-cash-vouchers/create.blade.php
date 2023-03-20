@@ -6,8 +6,6 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
@@ -170,7 +168,10 @@
       </div>
       <div class="col-lg-3">
         @if($pr)
-          @include('_particles.related-prf', ['pr' => $pr])
+          @include('_particles.related-prf', [
+            'side' => 'deep',
+            'pr' => $pr
+          ])
         @endif
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -212,12 +213,10 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
-<script src="{{ asset ('doi/js/scripts/forms/form-elements.js')}}"></script>
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
       $(".cvitem-repeater").repeater({
@@ -327,7 +326,7 @@
       if(total_amt > 0){
         Swal.fire({
           title: "Are you sure to submit form?",
-          text: "File will be available for printing..",
+          text: "Confirm to proceed..",
           icon: "question",
           showCancelButton: true,
           confirmButtonText: "Yes, submit!",

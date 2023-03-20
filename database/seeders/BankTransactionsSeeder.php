@@ -20,6 +20,7 @@ class BankTransactionsSeeder extends Seeder
             foreach ($bankAccountIds as $bankAccountId) {
                 $balance = rand(10000, 1000000);
                 $balance1 = [
+                    'organization_id' => 1,
                     'bank_account_id' => $bankAccountId,
                     'date' => $date->toDateString(),
                     'balance' => $balance,
@@ -29,6 +30,7 @@ class BankTransactionsSeeder extends Seeder
                     'updated_at' => Carbon::now(),
                 ];
                 $balance2 = [
+                    'organization_id' => 1,
                     'bank_account_id' => $bankAccountId,
                     'date' => $date->toDateString(),
                     'balance' => $balance,
@@ -38,6 +40,7 @@ class BankTransactionsSeeder extends Seeder
                     'updated_at' => Carbon::now(),
                 ];
                 $balance3 = [
+                    'organization_id' => 1,
                     'bank_account_id' => $bankAccountId,
                     'date' => $date->toDateString(),
                     'balance' => $balance,

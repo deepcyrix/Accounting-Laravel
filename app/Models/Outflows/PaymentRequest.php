@@ -27,7 +27,7 @@ class PaymentRequest extends Model
         'type',
         'mop',
         'purpose',
-        'needed_date',
+        'req_payment_date',
         'payee',
         'total_amt',
         'project_id',
@@ -46,7 +46,7 @@ class PaymentRequest extends Model
     protected $table = 'payment_requests';
 
     protected $casts = [
-        // 'needed_date' => 'date',
+        // 'req_payment_date' => 'date',
         'request_date' => 'datetime',
         'drafted_date' => 'datetime',
         'submitted_date' => 'datetime',

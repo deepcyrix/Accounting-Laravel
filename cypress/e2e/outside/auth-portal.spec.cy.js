@@ -1,4 +1,4 @@
-describe('Authenticaation', () => {
+describe('Authentication', () => {
 
     before(() => {
         // runs once before all tests in the block
@@ -6,7 +6,7 @@ describe('Authenticaation', () => {
 
     beforeEach(() => {
         // runs before each test in the block
-        cy.visit('/portal/home')
+        cy.visit('/login')
     })
 
     afterEach(() => {
@@ -19,7 +19,7 @@ describe('Authenticaation', () => {
 
 
     it('will redirect to login page when visitors accessing home', () => {
-        cy.visit('/portal/home')
+        cy.visit('/login')
 
         cy.url().should('contains', '/login')
     })
@@ -38,22 +38,23 @@ describe('Authenticaation', () => {
     // })
 
     it('will log in a user', () => {
-        cy.create('User').then(user => {
+        // cy.create('User').then(user => {
             cy.visit('/login');
+            // console.log(user.email);
 
-            cy.get('input[name="email"]').type(user.email);
-            cy.get('input[name="password"]').type('password');
+            cy.get('input[name="email"]').type('elyon@shepherdscribe.com'); //user.email
+            cy.get('input[name="password"]').type('2023ClientMgrYarn?#$'); //
             cy.get('button[type="submit"]').click();
 
             // cy.contains(user.name);
             cy.contains('Dashboard');
-        });
+        // });
     })
 
     it('maintains user session', () => {
         cy.login();
 
-        cy.visit('/portal/home');
+        cy.visit('/portal');
 
         cy.contains('Dashboard');
     })

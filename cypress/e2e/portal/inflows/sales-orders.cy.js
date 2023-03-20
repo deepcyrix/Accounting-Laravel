@@ -1,12 +1,12 @@
 describe('sales orders', () => {
 
   it('displays list of sales orders', () => {
-    cy.login();
+    cy.portallogin();
     cy.visit('/portal/inflows/sales-orders');
   });
 
   it('can create new sales order', () => {
-    cy.login();
+    cy.portallogin();
     cy.visit('/portal/inflows/sales-orders/create');
     cy.log('--- Force select ---')
     cy.get('#customer-select').select('Deven Lowe', { force: true });

@@ -9,6 +9,7 @@ use App\Http\Controllers\Deep\OrganizationUserController;
 use App\Http\Controllers\Deep\PerspectiveController;
 use App\Http\Controllers\Deep\PlatformController;
 use App\Http\Controllers\Deep\UserController;
+use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -64,6 +65,12 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::get('/reports/receipts-xlsx', [ExcelController::class, 'generateReceipts'])->name('reports.receipts-xlsx');
 
     Route::get('/reports/bank-trans-xlsx', [ExcelController::class, 'generateBankTrans'])->name('reports.transactions-xlsx');
+
+    //Multiple Upload
+    Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
+    Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
+    Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
+    Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
 
     Route::group(['prefix'=>'settings', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'settings.'], function () {
         Route::resource('perspectives', PerspectiveController::class);

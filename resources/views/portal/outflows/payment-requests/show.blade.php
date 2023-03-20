@@ -8,8 +8,6 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/uploader.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
@@ -152,7 +150,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Required Payment Date:</td>
                         <td class="col-8 ps-2">
-                          <span>{{ date('M d, Y', strtotime($pr->needed_date)) }}</span>
+                          <span>{{ date('M d, Y', strtotime($pr->req_payment_date)) }}</span>
                         </td>
                       </tr>
                       <tr>
@@ -308,13 +306,13 @@
               <div class="col-1"></div>
               <div class="col-10">
               @foreach($pr->paymentRequestItems as $pri)
-                @if(!is_null($pri->attachment))
+                {{-- @if(!is_null($pri->attachment)) --}}
                   <h3>PRF No. {{ $pr->code }}.SD{{ $pri->code }}</h3>
-                  <img src="{{ route('core.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
+                  <img src="{{ route('portal.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
                   @if(!$loop->last)
                   <hr class="mb-3 mt-1">
                   @endif
-                @endif
+                {{-- @endif --}}
               @endforeach
               </div>
               <div class="col-1"></div>
@@ -464,6 +462,15 @@
           @include('portal.outflows._particles.related-pca', ['pca' => $pr->projectCashAdvance])
         @endif --}}
 
+        @if($pr->status == 'draft')
+          @include('_particles.cta-draft', [
+            'edit_url' => route('portal.payment-requests.edit', $cipher),
+            'submit_url' => route('portal.payment-requests.submit', $cipher),
+            'entity' => 'Payment Request',
+            'entry' => $pr
+          ])
+        @endif
+
         @if($pr->status == 'uploaded')
           @if($pr->tax_code_id)
             <div class="card border-0 mb-3">
@@ -596,16 +603,16 @@
           </div>
         @endif
 
-        @if($pr->mop == 'wt' && !$pr->hasWtFile())
+        @if($pr->mop == 'wt' && $pr->status == 'uploaded' && !$pr->hasWtFile())
           @include('_particles.upload-file', [
-            'url' => route('portal.payment-requests.uploadwt', vaultin($pr->code)),
+            'url' => route('portal.payment-requests.uploadwt', $cipher),
             'entity' => 'Bank/Wire Transfer Document'
           ])
         @endif
 
         @if($pr->status == 'submitted')
           @include('_particles.upload-file', [
-            'url' => route('portal.payment-requests.upload', vaultin($pr->code)),
+            'url' => route('portal.payment-requests.upload', $cipher),
             'entity' => 'Payment Request'
           ])
         @endif
@@ -616,7 +623,7 @@
               <div class="card-body row m-1">
                 <div class="d-grid gap-2">
                   @if($pr->paymentRequest && $ca->paymentRequest->status == 'approved')
-                  <a href="{{ route('portal.cash-advances.liquidize', vaultin($pr->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pr->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  <a href="{{ route('portal.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pr->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else
                   @endif
@@ -654,7 +661,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>

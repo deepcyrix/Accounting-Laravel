@@ -8,10 +8,10 @@ use App\Http\Requests\Deep\ProjectAdvanceStoreRequest;
 use App\Http\Requests\Deep\ProjectAdvanceUpdateRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
-use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Project;
+use App\Models\Outflows\PaymentRequest;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
@@ -34,26 +34,10 @@ class ProjectCashAdvanceController extends Controller
         $projectCashAdvances = ProjectCashAdvance::organizationWide()
             ->sortable()
             ->search($search)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->latest();
 
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $projectCashAdvances = ProjectCashAdvance::organizationWide()
-                ->search($search)
-                ->sortable()
-                ->whereBetween('request_date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
+        $projectCashAdvances = setSessionDateRangePaginate($request, 'projectCashAdvances', $projectCashAdvances, 'request_date');
 
-        $request->session()->put('projectCashAdvances', $projectCashAdvances);
         if ($request->ajax()) {
             return view('deep.outflows.project-cash-advances.table', compact('projectCashAdvances'));
         }
@@ -161,7 +145,7 @@ class ProjectCashAdvanceController extends Controller
             if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
                 if (!$project) {
-                    return redirect()->route('deep.payment-requests.index')
+                    return redirect()->route('deep.project-cash-advances.index')
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
@@ -179,7 +163,7 @@ class ProjectCashAdvanceController extends Controller
             $ca->status = $request->status;
             $ca->budget_amt = $request->budget_amt;
             $ca->purpose = $request->purpose;
-            $pr->project_id = $project->id;
+            $ca->project_id = $project->id;
             $ca->approved_by = $request->approved_by;
             $ca->released_by = $request->released_by;
             $ca->validated_by = $request->validated_by;
@@ -218,7 +202,7 @@ class ProjectCashAdvanceController extends Controller
 
             $status_msg = [
                 'draft' => 'Project Cash Advance entry saved as draft!',
-                'submitted' => 'Project Cash Advance entry saved and is set for printing!',
+                'submitted' => 'Project Cash Advance entry saved for printing!',
             ];
 
             return redirect()->route('deep.project-cash-advances.show', vaultin($ca->code))->withSuccess($status_msg[$request->status]);
@@ -246,11 +230,11 @@ class ProjectCashAdvanceController extends Controller
             $paymentRequests = PaymentRequest::organizationWide()->get();
 
             $steps = [
-                ['status' => 'draft', 'date' => humanify($ca->drafted_date), 'display' => 'Draft'],
-                ['status' => 'submitted', 'date' => humanify($ca->submitted_date), 'display' => 'For Printing'],
-                ['status' => 'uploaded', 'date' => humanify($ca->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
-                ['status' => 'liquidated', 'date' => humanify($ca->liquidated_date), 'display' => 'With Liquidations'],
-                ['status' => 'approved', 'date' => humanify($ca->approved_date), 'display' => 'Closed'],
+                ['status' => 'draft', 'date' => humanify($pca->drafted_date), 'display' => 'Draft'],
+                ['status' => 'submitted', 'date' => humanify($pca->submitted_date), 'display' => 'For Printing'],
+                ['status' => 'uploaded', 'date' => humanify($pca->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
+                ['status' => 'liquidated', 'date' => humanify($pca->liquidated_date), 'display' => 'With Liquidations'],
+                ['status' => 'approved', 'date' => humanify($pca->approved_date), 'display' => 'Closed'],
             ];
 
             $activities = Activity::where('subject_type', ProjectCashAdvance::class)

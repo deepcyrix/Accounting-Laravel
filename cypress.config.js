@@ -1,14 +1,15 @@
 const { defineConfig } = require("cypress");
 
 module.exports = defineConfig({
+  projectId: "tkfq2r",
   chromeWebSecurity: false,
   retries: 2,
   defaultCommandTimeout: 5000,
-  watchForFileChanges: true,
+  watchForFileChanges: false,
   e2e: {
     setupNodeEvents(on, config) {
       // implement node event listeners here
     },
-    baseUrl: 'https://primecc.test',
+    baseUrl: 'https://solarflow.test',
   },
 });

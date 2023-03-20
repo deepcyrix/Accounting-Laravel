@@ -52,11 +52,16 @@ class BankTransaction extends Model
         'date' => 'date',
     ];
 
-    protected $appends = ['formattedDate'];
+    protected $appends = ['formattedDate','vaultInCode'];
 
     public function getFormattedDateAttribute()
     {
         return date('Y-m-d', strtotime($this->date));
+    }
+
+    public function getVaultInCodeAttribute()
+    {
+        return vaultin($this->code);
     }
 
     public function hasBankStatement()
@@ -67,8 +72,8 @@ class BankTransaction extends Model
 
     public function confirmedBeb()
     {
-        $bx = BankBalance::accountWide($this->bank_account_id)->where('date', $this->date)->whereStatus('confirmed')->count();
-        return $bx > 0? true:false;
+        $bx = BankBalance::accountWide($this->bank_account_id)->where('date', $this->date)->latest()->first();
+        return $bx->status == 'confirmed'? true:false;
     }
 
     public function hasSourceDoc()

@@ -25,8 +25,8 @@ return new class extends Migration {
                     'approved',
                 ]);
             $table->unsignedBigInteger('project_id')->nullable();
-            $table->double('budget_amt');
-            $table->double('actual_amt')->nullable();
+            $table->decimal('budget_amt', 10, 2)->default(0);
+            $table->decimal('actual_amt', 10, 2)->nullable();
             $table->string('purpose')->nullable();
             $table->string('code')->unique();
             $table->unsignedBigInteger('creator_id');
@@ -37,7 +37,7 @@ return new class extends Migration {
             $table->dateTime('uploaded_date')->nullable();
             $table->dateTime('approved_date')->nullable();
             $table->enum('variance', ['over', 'under'])->nullable();
-            $table->double('variance_value')->nullable();
+            $table->decimal('variance_value', 10, 2)->nullable();
 
             $table->string('approved_by')->nullable();
             $table->string('released_by')->nullable();

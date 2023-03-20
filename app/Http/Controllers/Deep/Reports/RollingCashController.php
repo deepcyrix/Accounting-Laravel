@@ -2,6 +2,10 @@
 
 namespace App\Http\Controllers\Deep\Reports;
 
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\OtherInflow;
+use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\BudgetAllocation;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -14,11 +18,13 @@ class RollingCashController extends Controller
         $org = auser()->organization;
 
         $latestBalances = DB::table('bank_balances as bb1')
+            ->where('organization_id', auser()->active_organization_id)
             ->selectRaw('MAX(bb1.date) as latest_date, bb1.bank_account_id')
             ->where('bb1.status', '=', 'confirmed')
             ->groupBy('bb1.bank_account_id');
 
         $bankBalances = DB::table('bank_balances as bb2')
+            ->where('organization_id', auser()->active_organization_id)
             ->joinSub($latestBalances, 'latest_balances', function ($join) {
                 $join->on('bb2.bank_account_id', '=', 'latest_balances.bank_account_id')
                      ->on('bb2.date', '=', 'latest_balances.latest_date');
@@ -34,12 +40,14 @@ class RollingCashController extends Controller
             $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
 
             $latestBalances = DB::table('bank_balances as bb1')
+                ->where('organization_id', auser()->active_organization_id)
                 ->selectRaw('MAX(bb1.date) as latest_date, bb1.bank_account_id')
                 ->where('bb1.status', '=', 'confirmed')
                 ->whereBetween('bb1.date', [$startDate, $endDate])
                 ->groupBy('bb1.bank_account_id');
 
             $bankBalances = DB::table('bank_balances as bb2')
+                ->where('organization_id', auser()->active_organization_id)
                 ->joinSub($latestBalances, 'latest_balances', function ($join) {
                     $join->on('bb2.bank_account_id', '=', 'latest_balances.bank_account_id')
                             ->on('bb2.date', '=', 'latest_balances.latest_date');
@@ -51,36 +59,36 @@ class RollingCashController extends Controller
                 ->get();
         }
 
-        $invoices = DB::table('invoices')
-            ->whereIn('payment_status', ['unpaid', 'partial'])
+        $invoices = Invoice::organizationWide()
+            ->whereIn('collection_status', ['unpaid', 'partial'])
             ->where(function ($query) {
                 $query->where('due_date', '<=', now()->format('Y-m-d'))
                     ->orWhere('due_date', '>', now()->format('Y-m-d'));
             })->get();
 
-        $otherInflows = DB::table('other_inflows')
+        $otherInflows = OtherInflow::organizationWide()
             ->where('status', 'active')
             ->where(function ($query) {
                 $query->where('expected_date', '<=', now()->format('Y-m-d'))
                     ->orWhere('expected_date', '>', now()->format('Y-m-d'));
             })->get();
 
-        $paymentRequests = DB::table('payment_requests')
+        $paymentRequests = PaymentRequest::organizationWide()
             ->where(function($query) {
-                $query->where('request_date', '<=', date('Y-m-d'))
+                $query->where('req_payment_date', '<=', date('Y-m-d'))
                     ->whereIn('status', ['release', 'approved']);
             })->get();
 
-        $budgetAllocations = DB::table('budget_allocations')
+        $budgetAllocations = BudgetAllocation::organizationWide()
             ->where(function($query) {
-                $query->where('request_date', '<=', date('Y-m-d'))
+                $query->where('approx_date', '<=', date('Y-m-d'))
                     ->whereIn('status', ['uploaded', 'submitted']);
             })->get();
 
         $bankBalanceAmt = $bankBalances->sum('balance');
         $invoiceBalanceAmt = $invoices->sum('balance');
         $otherInflowAmt = $otherInflows->sum('expected_amt');
-        $availableCashAmt = floatval($invoices->sum('balance')) + floatval($otherInflows->sum('expected_amt'));
+        $availableCashAmt = floatval($bankBalanceAmt) + floatval($invoiceBalanceAmt) + floatval($otherInflowAmt);
         $paymentRequestAmt = $paymentRequests->sum('total_amt');
         $budgetAllocationAmt = $budgetAllocations->sum('total_amt');
         $disbursementAmt = floatval($paymentRequestAmt) + floatval($budgetAllocationAmt);

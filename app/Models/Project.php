@@ -18,7 +18,7 @@ class Project extends Model
         'name',
         'start',
         'due',
-        'client_id',
+        'organization_id',
         'remarks',
     ];
 

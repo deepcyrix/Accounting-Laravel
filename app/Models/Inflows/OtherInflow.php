@@ -65,6 +65,12 @@ class OtherInflow extends Model
     {
         return date('Y-m-d', strtotime($this->expected_date));
     }
+
+    public function getFormattedRngDateAttribute()
+    {
+        return date('m/d/Y', strtotime($this->start_date)) . ' - ' . date('m/d/Y', strtotime($this->end_date));
+    }
+
     public function getFormattedRecDateAttribute()
     {
         return date('Y-m-d', strtotime($this->received_date));

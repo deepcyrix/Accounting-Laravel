@@ -314,7 +314,7 @@
                       <hr class="mb-3 mt-1">
                       @endif
                       @foreach($lq->attachments as $atmt)
-                      <img src="{{ route('core.media-files.retrieveImg', $atmt->uuid) }}">
+                      <img src="{{ route('deep.media-files.retrieveImg', $atmt->uuid) }}">
                     @endforeach
                     @endif
                   @endforeach
@@ -445,7 +445,10 @@
         @endif
 
         @if($ca->payment_request_id)
-          @include('_particles.related-prf', ['pr' => $ca->paymentRequest])
+          @include('_particles.related-prf', [
+            'side' => 'deep',
+            'pr' => $ca->paymentRequest
+          ])
         @else
           @if($ca->status == 'uploaded')
             @include('_particles.create-prf', ['side' => 'deep'])
@@ -475,7 +478,7 @@
               <div class="card-body row m-1">
                 <div class="d-grid gap-2">
                   @if($ca->paymentRequest && $ca->paymentRequest->status == 'approved')
-                  <a href="{{ route('deep.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  <a id="attach-liquidation-link" href="{{ route('deep.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else
                   @endif
@@ -490,7 +493,7 @@
             <div class="card-body row m-1">
               <div class="d-grid gap-2">
                 <span class="text-center">
-                    <a href="{{ route('core.media-files.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                    <a href="{{ route('deep.media-files.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
                   </span>
               </div>
             </div>
@@ -515,7 +518,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>

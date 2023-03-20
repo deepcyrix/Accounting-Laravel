@@ -180,13 +180,40 @@
                   <div class="col-1"></div>
                   <div class="col-10">
                     <div class="card-table table-responsive">
-                      <table class="table table-bordered table-vcenter" style="border-color:black;">
+                      <ol>
+                        @foreach($ca->liquidations as $lq)
+                        <li>
+                          <strong>Budget Item:</strong> {{ $lq->budget_item }}<br>
+                          <strong>Purpose:</strong> {{ $lq->purpose }}<br>
+                          <strong>Supplier:</strong> {{ $lq->supplier }}<br>
+                          <strong>Date:</strong> {{ date('d-m-Y', strtotime($lq->date)) }}<br>
+                          <strong>Budget Amount:</strong> {{ monefy($lq->budget_amt) }}<br>
+                          <strong>Actual Amount:</strong> {{ monefy($lq->actual_amt) }}<br>
+                          <strong>(Over)/Under Budget:</strong>
+                          @if($lq->variance_value < 0)
+                            <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
+                          @elseif($lq->variance_value > 0)
+                            <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
+                          @else
+                            -
+                          @endif
+                          <br>
+                          <strong>Ref No:</strong> {{ $lq->ref_no }}<br>
+                          <strong>File ID:</strong> SD{{ $lq->code }}<br>
+                          <strong>File:</strong>
+                          @if(is_null($lq->attachment))
+                            -
+                          @else
+                            <a href="{{ route('portal.liquidations.retrieve', $lq->uuid) }}" target="_blank"><i class="ti ti-file-download"></i></a>
+                          @endif
+                        </li>
+                        @endforeach
+                      </ol>
+
+                      {{-- <table class="table table-bordered table-vcenter" style="border-color:black;">
                         <thead>
                           <tr>
-                            {{-- <th>ID</th> --}}
-                            <th style="background: #fff; color: #206bc4;">Budget Item</th>
-                            <th style="background: #fff; color: #206bc4;">Purpose</th>
-                            <th style="background: #fff; color: #206bc4;">Supplier</th>
+                            <th style="background: #fff; color: #206bc4;">Budget Item, Purpose, and Supplier</th>
                             <th style="background: #fff; color: #206bc4;">Date</th>
                             <th style="background: #fff; color: #206bc4;">Budget Amount</th>
                             <th style="background: #fff; color: #206bc4;">Actual Amount</th>
@@ -199,10 +226,7 @@
                         <tbody>
                           @foreach($ca->liquidations as $lq)
                           <tr>
-                            {{-- <td>{{ $lq->id }}</td> --}}
-                            <td>{{ $lq->budget_item }}</td>
-                            <td>{{ $lq->purpose }}</td>
-                            <td>{{ $lq->supplier }}</td>
+                            <td>{{ $lq->budget_item }}, {{ $lq->purpose }}, {{ $lq->supplier }}</td>
                             <td>{{ date('d-m-Y', strtotime($lq->date)) }}</td>
                             <td>{{ monefy($lq->budget_amt) }}</td>
                             <td>{{ monefy($lq->actual_amt) }}</td>
@@ -227,7 +251,8 @@
                           </tr>
                           @endforeach
                         </tbody>
-                      </table>
+                      </table> --}}
+
                     </div>
                   </div>
                   <div class="col-1"></div>
@@ -289,7 +314,7 @@
                       <hr class="mb-3 mt-1">
                       @endif
                       @foreach($lq->attachments as $atmt)
-                      <img src="{{ route('core.media-files.retrieveImg', $atmt->uuid) }}">
+                      <img src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}">
                     @endforeach
                     @endif
                   @endforeach
@@ -374,7 +399,7 @@
       
       <div class="col-lg-3">
         @if($ca->status == 'draft')
-          @include('_particles.outflows-cta.ca-draft')
+          @include('_particles.outflows-cta.ca-draft', ['side' => 'portal'])
         @endif
 
         @if($ca->status == 'liquidated')
@@ -420,10 +445,13 @@
         @endif
 
         @if($ca->payment_request_id)
-          @include('_particles.related-prf', ['pr' => $ca->paymentRequest])
+          @include('_particles.related-prf', [
+            'side' => 'portal',
+            'pr' => $ca->paymentRequest
+          ])
         @else
           @if($ca->status == 'uploaded')
-            @include('_particles.create-prf')
+            @include('_particles.create-prf', ['side' => 'portal'])
           @endif
         @endif
 
@@ -441,10 +469,8 @@
             ])
           @else
           @endif --}}
-          @include('_partials.cash-end', ['ca' => $ca])
+          @include('_partials.cash-end', ['ca' => $ca, 'side' => 'portal'])
         @endif
-
-        {{-- @include('_particles.attach-tags') --}}
 
         @if($ca->status == 'uploaded')
           @if($ca->creator_id == auser()->id)
@@ -452,7 +478,7 @@
               <div class="card-body row m-1">
                 <div class="d-grid gap-2">
                   @if($ca->paymentRequest && $ca->paymentRequest->status == 'approved')
-                  <a href="{{ route('portal.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  <a id="attach-liquidation-link" href="{{ route('portal.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else
                   @endif
@@ -467,7 +493,7 @@
             <div class="card-body row m-1">
               <div class="d-grid gap-2">
                 <span class="text-center">
-                    <a href="{{ route('core.media-files.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                    <a href="{{ route('portal.media-files.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
                   </span>
               </div>
             </div>

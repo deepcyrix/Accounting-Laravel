@@ -4,7 +4,7 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code', 'PCAID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code', 'CAID')<x-sorter/></th>
           <th class="dtheader">@sortablelink('status')<x-sorter/></th>
           <th class="dtheader">@sortablelink('requestor', 'Requested By')<x-sorter/></th>
           <th class="dtheader">Purpose</th>
@@ -12,11 +12,11 @@
           <th class="dtheader">Actual Amount (PHP)</th>
           <th class="dtheader">(over)/under budget</th>
           <th class="dtheader">@sortablelink('payment_request_id', 'PRFID')<x-sorter/></th>
-          <th class="dtheader">Project</th>
           <th class="dtheader">@sortablelink('request_date', 'Request Date')<x-sorter/></th>
+          <th class="dtheader">Project</th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')<x-sorter/></th>
-          <th class="dtheader text-end">Actions</th>
+          <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -33,13 +33,16 @@
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
               @case('submitted')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">For Printing</span>
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Ready For Printing</span>
                 @break
               @case('uploaded')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Uploaded</span>
+                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">With Uploaded PDF</span>
+                @break
+              @case('liquidated')
+                <span class="mt-2 badge badge-outline text-cyan text-capitalize fw-normal fs-6 mb-2">With Liquidations</span>
                 @break
               @case('approved')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved</span>
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved/Closed</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
@@ -58,25 +61,29 @@
           <td class="text-end">
             {{ accting_format($pca->actual_amt) }}
           </td>
-          <td>
+          <td class="text-end">
             @if($pca->variance_value < 0)
-              <span class="text-danger"><i class="ti ti-arrow-narrow-down me-1"></i>{{ $pca->variance_value }}</span>
+              <span class="text-danger"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($pca->variance_value) }}</span>
             @elseif($pca->variance_value > 0)
-              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>{{ $pca->variance_value }}</span>
+              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($pca->variance_value) }}</span>
             @else
               -
             @endif
           </td>
           <td>
+            @if($pca->paymentRequest)
             <strong>
-              {{-- <a target="_blank" href="{{ route('deep.payment-requests.show', $pca->prid) }}">{{ $pca->prid }}</a> --}}
+              <a target="_blank" href="{{ route('deep.payment-requests.show', vaultin($pca->paymentRequest->code)) }}">{{ $pca->paymentRequest->code }}</a>
             </strong>
-          </td>
-          <td>
-            {{ $pca->project }}
+            @else
+            -
+            @endif
           </td>
           <td>
             {{ $pca->request_date }}
+          </td>
+          <td>
+            {{ $pca->project? $pca->project->name:'-' }}
           </td>
           <td class="text-center">{{ $pca->created_at->diffForHumans() }}</td>
           <td class="text-center">{{ $pca->creator_id == auser()->id? 'You': $pca->creator->full_name }}</td>

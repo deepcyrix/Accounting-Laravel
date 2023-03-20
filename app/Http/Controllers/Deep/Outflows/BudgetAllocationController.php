@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Deep\Outflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\AllocationStoreRequest;
+use App\Http\Requests\Deep\AllocationUpdateRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
 use App\Models\Outflows\AllocationItem;
@@ -31,27 +32,10 @@ class BudgetAllocationController extends Controller
         $allocations = BudgetAllocation::organizationWide()
             ->sortable()
             ->search($search)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
-        
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $allocations = BudgetAllocation::organizationWide()
-                ->sortable()
-                ->search($search)
-                ->whereBetween('request_date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
-    
+            ->latest();
 
-        $request->session()->put('allocations', $allocations);
+        $allocations = setSessionDateRangePaginate($request, 'allocations', $allocations, 'request_date');
+        
         if ($request->ajax()) {
             return view('deep.outflows.budget-allocations.table', compact('allocations'));
         }
@@ -99,7 +83,21 @@ class BudgetAllocationController extends Controller
             $ba->requestor = $request->requestor;
             $ba->purpose = $request->purpose;
             $ba->request_date = $request->request_date;
+            
             $ba->payee = $request->payee;
+            $ba->frequency = $request->frequency;
+
+            if($request->frequency == 'onetime'){
+                $ba->approx_date = $request->approx_date;
+            } else {
+                $ranges = explode(' - ', $request->range_date);
+                $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+                $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+
+                $ba->start_date = $startdate;
+                $ba->end_date = $enddate;
+            }
+
             $ba->total_amt = $request->total_amt_breakdown_inp;
             $ba->project_id = $project->id;
             $ba->creator_id = auser()->id;
@@ -144,7 +142,7 @@ class BudgetAllocationController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('deep.budget-allocations.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()->route('deep.budget-allocations.index')->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -390,5 +388,127 @@ class BudgetAllocationController extends Controller
 
         return redirect()->route('deep.budget-allocations.archives')
             ->with('success', 'Selected entries have been restored!');
+    }
+
+    public function edit($cipher)
+    {
+        $org = auser()->organization;
+        $ba = BudgetAllocation::with('allocationItems')->whereCode(vaultout($cipher))->first();
+
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('deep.budget-allocations.index'), 'name'=>'Budget Allocation'],
+            ['name'=> 'Edit Budget Allocation Entry for ' . $org->name . ' #' . $ba->code],
+        ];
+
+        $projects = Project::all();
+
+        return view('deep.outflows.budget-allocations.edit', 
+        compact('breadcrumbs', 'org', 'projects','ba'));
+    }
+
+    public function update(AllocationUpdateRequest $request, $cipher)
+    {
+        $isValidJson = Str::isJson($request->item_group);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Budget allocations items contain invalid format.');
+        }
+
+        $org = auser()->organization;
+        $validated = $request->validated();
+        DB::beginTransaction();
+        try {
+            if (is_numeric($request->project)) {
+                $project = Project::find($request->project);
+                if (!$project) {
+                    return redirect()->route('deep.budget-allocations.index')
+                        ->withDanger('Invalid Project ID received');
+                }
+            } else {
+                $project = Project::create([
+                    'name' => $request->project,
+                ]);
+            }
+            $decipher = vaultout($cipher);
+            $ba = BudgetAllocation::organizationWide()
+                ->whereCode($decipher)->first();
+            $ba->organization_id = $org->id;
+            $ba->requestor = $request->requestor;
+            $ba->purpose = $request->purpose;
+            $ba->request_date = $request->request_date;
+            
+            $ba->payee = $request->payee;
+            $ba->frequency = $request->frequency;
+
+            if($request->frequency == 'onetime'){
+                $ba->approx_date = $request->approx_date;
+            } else {
+                $ranges = explode(' - ', $request->range_date);
+                $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+                $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+
+                $ba->start_date = $startdate;
+                $ba->end_date = $enddate;
+            }
+
+            $ba->total_amt = $request->total_amt_breakdown_inp;
+            $ba->project_id = $project->id;
+            $ba->creator_id = auser()->id;
+            $ba->notes = $request->notes;
+            $ba->status = $request->status;
+            $ba->save();
+
+            $items = json_decode($request->item_group);
+            $count = count($items);
+            if ($count > 0) {
+                foreach ($items as $item) {
+                    $soi = AllocationItem::updateOrCreate(
+                        ['id' => $item->id],
+                        [
+                            'budget_allocation_id' => $ba->id,
+                            'budget_item' => $item->budget_item,
+                            'budget_amt' => $item->budget_amt,
+                            'organization_id' => $org->id
+                        ]
+                    );
+                }
+            }
+            DB::commit();
+
+            if ($ba->status == 'draft') {
+                activity()
+                    ->performedOn($ba)
+                    ->useLog('ba')
+                    ->causedBy(auser()->id)
+                    ->log('drafted');
+            } else {
+                activity()
+                    ->performedOn($ba)
+                    ->useLog('ba')
+                    ->causedBy(auser()->id)
+                    ->log('submitted');
+            }
+
+            $status_msg = [
+                'draft' => 'Budget Allocation form saved as draft!',
+                'submitted' => 'Budget Allocation form saved for printing!',
+            ];
+
+            return redirect()->route('deep.budget-allocations.index')->withSuccess($status_msg[$request->status]);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('deep.budget-allocations.index')->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+    
+    public function removeItem($id)
+    {
+        $item = AllocationItem::find($id);
+        $item->delete();
+
+        return response()->json('success');
     }
 }

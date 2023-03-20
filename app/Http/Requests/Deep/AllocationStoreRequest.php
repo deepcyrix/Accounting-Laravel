@@ -32,7 +32,9 @@ class AllocationStoreRequest extends FormRequest
             'request_date' => 'required|date',
             'payee' => 'required|string',
             'notes' => 'nullable|string',
-
+            'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
+            'approx_date' => 'required_if:frequency,onetime|date',
+            'range_date' => 'required_if:frequency,!=onetime|string',
             'pr_item_group.*.budget_item' => 'required|string',
             'pr_item_group.*.budget_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
         ];

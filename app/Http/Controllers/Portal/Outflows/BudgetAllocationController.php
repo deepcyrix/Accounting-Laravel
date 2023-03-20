@@ -31,27 +31,10 @@ class BudgetAllocationController extends Controller
         $allocations = BudgetAllocation::organizationWide()
             ->sortable()
             ->search($search)
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
+            ->latest();
         
-        if ($request->has('daterange')) {
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            $request->session()->put('startdate', $startdate->startOfDay());
-            $request->session()->put('enddate', $enddate->endOfDay());
-            $allocations = BudgetAllocation::organizationWide()
-                ->sortable()
-                ->search($search)
-                ->whereBetween('request_date', [$startdate, $enddate])
-                ->latest()
-                ->paginate(10)
-                ->withQueryString();
-        }
-    
-
-        $request->session()->put('allocations', $allocations);
+        $allocations = setSessionDateRangePaginate($request, 'allocations', $allocations, 'request_date');
+        
         if ($request->ajax()) {
             return view('portal.outflows.budget-allocations.table', compact('allocations'));
         }
@@ -99,7 +82,21 @@ class BudgetAllocationController extends Controller
             $ba->requestor = $request->requestor;
             $ba->purpose = $request->purpose;
             $ba->request_date = $request->request_date;
+            
             $ba->payee = $request->payee;
+            $ba->frequency = $request->frequency;
+
+            if($request->frequency == 'onetime'){
+            $ba->approx_date = $request->approx_date;
+            } else {
+                $ranges = explode(' - ', $request->range_date);
+                $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+                $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+
+                $ba->start_date = $startdate;
+                $ba->end_date = $enddate;
+            }
+
             $ba->total_amt = $request->total_amt_breakdown_inp;
             $ba->project_id = $project->id;
             $ba->creator_id = auser()->id;
