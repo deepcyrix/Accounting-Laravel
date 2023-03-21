@@ -89,6 +89,13 @@
   <div class="container-xl">
     <div class="row">
       <div class="col-lg-9">
+        <!-- statuses -->
+        <div class="row m-0 p-0">
+          <div class="col-12 text-center">
+            @include('_partials.inflow-steps', ['statuses' => $statuses, 'model' => $so])
+          </div>
+        </div>
+        <!-- /statuses -->
         <div class="card card-lg" id="form-printable">
           <div class="show-print card-body">
             <div class="row">
@@ -99,8 +106,8 @@
                   </div>
                   <div class="col col-print-4 my-2">
                       <div>TIN 010-088-875</div>
-                      <div>https://portalofficegroup.com</div>
-                      <div>p.esquivel@portalofficegroup.com</div>
+                      <div>https://deepofficegroup.com</div>
+                      <div>p.esquivel@deepofficegroup.com</div>
                       <div>+632 683 7565</div>
                   </div>
                   <div class="col col-print-4 my-2">
@@ -129,7 +136,7 @@
                   </div>
                   <div class="mb-2">
                     <span class="me-1">Status:</span>
-                    <span class="fw-semibold">{{ ucfirst($so->inflowStatus->name) }}</span>
+                    <span class="fw-semibold">{{ $so->currentStatus->status }}</span>
                   </div>
                 </div>
               </div>
@@ -158,7 +165,7 @@
                         <td class="col-3 trlabel ps-2 no-bb">Status:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <span class="ms-1">
-                            {{ ucfirst($so->inflowStatus->name) }}
+                            {{ ucfirst($so->currentStatus->status) }}
                           </span>
                         </td>
                       </tr>
@@ -234,27 +241,54 @@
         </div>
       </div>
       <div class="col-lg-3">
-        @if($so->inflowStatus->name == 'drafting')
+        @switch($so->currentStatus->status)
+          @case('Draft')
+            @include('_particles.inflows-cta.so-draft', [
+              'so' => $so,
+              'side' => 'portal',
+              'cipher' => $cipher,
+            ])
+            @break
+          @case('Sent to client')
+            @break
+          @case('Approved by client')
+            @break
+          @case('With sales invoice')
+            @break
+          @case('Sales order fulfilled')
+            @break
+          @default
+            @break
+        @endswitch
+
+
+        @if($so->currentStatus->status == 'draft')
+          @include('_particles.inflows-cta.so-draft', [
+          ])
           <x-cardBorder.draft url="{{ route('portal.sales-orders.edit', vaultin($so->code)) }}"
             submit="{{ route('portal.sales-orders.submit', vaultin($so->code)) }}">
           </x-cardBorder.draft>
+        @endif
+
+        @if($so->currentStatus->status == 'drafting')
+          
         @endif
       {{-- <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">
               <div class="d-grid gap-2">
-                <a href="{{ route('portal.sales-orders.edit', vaultin($so->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Job Order</span></a>
+                <a href="{{ route('portal.sales-orders.edit', vaultin($so->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Sales Order</span></a>
               </div>
             </div>
           </div>
         </div> --}}
-        @if($so->inflowStatus->name == 'sent')
+        @if($so->currentStatus->status == 'sent')
           <x-cardBorder.sent url="{{ route('portal.sales-orders.upload', vaultin($so->code)) }}"
-            message="Job Order">
+            message="Sales Order">
           </x-cardBorder.sent>
         @endif
-        @if($so->inflowStatus->name == 'done')
+        @if($so->currentStatus->status == 'done')
           <x-cardBorder.done url="{{ route('portal.sales-orders.submit', vaultin($so->code)) }}"
             message="Attach File">
           </x-cardBorder.done>
@@ -263,7 +297,7 @@
           <div class="card-body row">
             <div class="col">
               <div class="form-label">Multiple Upload</div>
-              <a href="{{ route('portal.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
+              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
                 class="btn btn-primary">Upload</a>
             </div>
           </div>

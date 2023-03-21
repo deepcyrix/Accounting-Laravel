@@ -17,13 +17,24 @@ class OtherInflowFactory extends Factory
      */
     public function definition()
     {
-        
+        $frequency = $this->faker->randomElement(['onetime','daily','weekly','monthly','quarterly','yearly']);
+        if($frequency == 'onetime'){
+            $expected_date = $this->faker->date;
+            $startDate = null;
+            $endDate = null;
+        } else {
+
+            $startDate = $this->faker->dateTimeBetween('-1 month', 'now');
+            $endDate = $this->faker->dateTimeBetween($startDate, '+1 month');
+        }
         return [
             'description' => $this->faker->text(10),
             'expected_date' => $this->faker->date,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
             'expected_amt' => $this->faker->randomNumber(3),
             'actual_amt' => $this->faker->randomNumber(3),
-            'frequency' => $this->faker->randomElement(['onetime','daily','weekly','monthly','quarterly','yearly']),
+            'frequency' => $frequency,
             'status' => $this->faker->randomElement(['received', 'active']),
             'received_date' => $this->faker->date,
             'notes' => $this->faker->text(10),

@@ -41,10 +41,25 @@ class OtherInflowsControllerTest extends TestCase
 
     public function test_stores_the_other_inflow()
     {
-        $data = OtherInflow::factory()
-            ->make(['frequency' => 'onetime']) //needs improvement on other frequency
-            ->toArray();
+        $frequency = $this->faker->randomElement(['onetime','daily','weekly','monthly','quarterly','yearly']);
+        if($frequency == 'onetime'){
+            $expected_date = $this->faker->date;
+            $range_date = null;
+        } else {
+            $startDate = $this->faker->dateTimeBetween('-1 month', 'now');
+            $endDate = $this->faker->dateTimeBetween($startDate, '+1 month');
+            $arr = array($startDate->format('m/d/Y'), $endDate->format('m/d/Y'));
+            $range_date = implode(' - ', $arr);
+        }
 
+        $data = OtherInflow::factory()
+            ->make([
+                'frequency' => $frequency,
+                'range_date' => $range_date,
+                'start_date' => null,
+                'end_date' => null
+                ]) //needs improvement on other frequency
+            ->toArray();
         $response = $this->post(route('deep.other-inflows.store'), $data);
 
         $ot = OtherInflow::latest('id')->first();
@@ -57,7 +72,10 @@ class OtherInflowsControllerTest extends TestCase
     {
         $ot = OtherInflow::factory()->create();
         $data = OtherInflow::factory()
-        ->make()
+        ->make([
+            'start_date' => null,
+            'end_date' => null
+        ])
         ->toArray();
 
         $response = $this->put(route('deep.other-inflows.update', vaultin($ot->code)), $data);

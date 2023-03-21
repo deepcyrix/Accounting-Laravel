@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Portal\Inflows;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Core\OrderController;
 use App\Http\Requests\Portal\SalesOrderStoreRequest;
 use App\Http\Requests\Portal\SalesOrderUpdateRequest;
 use App\Models\Activity;
@@ -10,13 +10,14 @@ use App\Models\Customer;
 use App\Models\Inflows\InflowStatus;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
+use App\Models\Inflows\SalesOrderStatus;
 use App\Models\MediaFile;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 use Str;
 
-class SalesOrderController extends Controller
+class SalesOrderController extends OrderController
 {
     public function index(Request $request)
     {
@@ -57,7 +58,6 @@ class SalesOrderController extends Controller
         ];
 
         $customers = Customer::organizationWide()->get();
-        $statuses = InflowStatus::salesOrderStatus()->get();
 
         // return view('portal.inflows.sales-orders.create', compact('breadcrumbs', 'client', 'customers', 'statuses'));
         return view('portal.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'statuses', 'customers'));
@@ -75,34 +75,10 @@ class SalesOrderController extends Controller
 
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
             $so = new SalesOrder();
-            $so->organization_id = $org->id;
-            $so->date = $request->date;
-            $so->amount = $request->total_amount;
-            $so->inflow_status_id = $request->inflow_status_id;
-            $so->customer_id = $request->customer_id;
-            $so->save();
-
-            $orderItems = json_decode($request->so_lines);
-            $count = count($orderItems);
-            if ($count > 0) {
-                foreach ($orderItems as $si) {
-                    $soi = new SalesOrderItem();
-                    $soi->sales_order_id = $so->id;
-                    $soi->item = $si->item;
-                    $soi->description = $si->description;
-                    $soi->qty = $si->quantity;
-                    // $soi->unit_type = $si->unit_type;
-                    $soi->unit_cost = $si->unit_cost;
-                    $soi->amount = $si->subtotal;
-                    $soi->save();
-                }
-            }
+            $so->category = 'sales';
+            $this->storeOrder($so, $request);
             DB::commit();
-
-            // return redirect()->route('portal.sales-orders.show', vaultin($so->code))
-            //     ->with('success', 'Sales Order entry saved!');
             return redirect()->route('portal.sales-orders.show', vaultin($so->code))
                 ->with('success', 'Sales Order entry saved!');
         } catch (\Exception $e) {
@@ -140,7 +116,6 @@ class SalesOrderController extends Controller
         ];
 
         $customers = Customer::organizationWide()->get();
-        $statuses = InflowStatus::salesOrderStatus()->get();
 
         return view('portal.inflows.sales-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers', 'statuses'));
     }
@@ -148,42 +123,19 @@ class SalesOrderController extends Controller
     public function update(SalesOrderUpdateRequest $request, $cipher)
     {
         $isValidJson = Str::isJson($request->so_lines);
-
         if (!$isValidJson) {
             return redirect()->back()
                 ->with('danger', 'Sales order items contain invalid format.');
         }
 
         DB::beginTransaction();
-
         try {
-            $org = auser()->organization;
             $decipher = vaultout($cipher);
-            $so = SalesOrder::organizationWide()->where('code', $decipher)->first();
+            $so = SalesOrder::organizationWide()
+                ->whereCode($decipher)->first();
             $this->authorize('update', $so, SalesOrder::class);
-            $so->date = $request->date;
-            $so->amount = $request->total_amount;
-            $so->inflow_status_id = $request->inflow_status_id;
-            $so->customer_id = $request->customer_id;
-            $so->save();
-
-            $orderItems = json_decode($request->so_lines);
-            $count = count($orderItems);
-            if ($count > 0) {
-                foreach ($orderItems as $si) {
-                    $soi = SalesOrderItem::updateOrCreate(
-                        ['id'=> $si->id ?? ''], //Where clause conditions here
-                        [
-                            'sales_order_id' => $so->id,
-                            'item'=> $si->item,
-                            'description'=> $si->description,
-                            'qty'=>$si->quantity,
-                            'unit_cost'=> $si->unit_cost,
-                            'amount'=> $si->subtotal,
-                        ] // Columns that will be updated/created here
-                    );
-                }
-            }
+            $so->category = 'sales';
+            $this->updateOrder($so, $request);
             DB::commit();
 
             activity()
@@ -193,7 +145,7 @@ class SalesOrderController extends Controller
                     ->log('updated');
 
             return redirect()->route('portal.sales-orders.show', vaultin($so->code))
-                ->with('success', 'Sales Order entry saved!');
+                ->with('success', 'Sales Order entry updated!');
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -225,11 +177,19 @@ class SalesOrderController extends Controller
                 ['name'=>   'Sales Order Entry details'],
             ];
 
+            $statuses = [
+                'Draft',
+                'Sent to client',
+                'Approved by client',
+                'With sales invoice',
+                'Sales order fulfilled'
+            ];
+
             $activities = Activity::where('subject_type', SalesOrder::class)
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view('portal.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'activities'));
+            return view('portal.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'activities','statuses','cipher'));
         } else {
             return redirect()->route('portal.sales-orders.index')
                 ->with('danger', 'Invalid Sales Order entry..');
@@ -260,9 +220,16 @@ class SalesOrderController extends Controller
     {
         $so = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
         if ($so) {
-            $so->inflow_status_id = 3;
-            $so->saveQuietly();
-            $so->submitted();
+            // $so->inflow_status_id = 3;
+            // $so->saveQuietly();
+            // $so->submitted();
+
+            $orderStatus = new SalesOrderStatus();
+            $orderStatus->sales_order_id = $so->id;
+            tracelog($so, 'sent to client for review');
+            $orderStatus->status = 'Sent to client';
+            $orderStatus->note = 'Sales Order sent to client for review';
+            $orderStatus->save();
 
             // notify approver here
             // $recipient = User::find($request->approver);

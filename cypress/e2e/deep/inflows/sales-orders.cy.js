@@ -17,7 +17,7 @@ describe('sales orders', () => {
     cy.get('#customer-select').select('1', { force: true });
 
     cy.get('[name="date"]').type('2023-03-08')
-    cy.get('#status-select').select('1', { force: true });
+    // cy.get('#status-select').select('1', { force: true });
     
     const lines = []
     for (let i = 0; i < 2; i++) {

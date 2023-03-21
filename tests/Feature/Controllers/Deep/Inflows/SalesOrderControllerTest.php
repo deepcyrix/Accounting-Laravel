@@ -61,7 +61,8 @@ class SalesOrderControllerTest extends TestCase
             ->make([
                 'category' => 'sales',
                 'total_amount' => $amount,
-                'so_lines' => json_encode($so_lines)
+                'so_lines' => json_encode($so_lines),
+                'status'=> $this->faker->randomElement(['draft','sent'])
             ])
             ->toArray();
 
@@ -89,18 +90,18 @@ class SalesOrderControllerTest extends TestCase
         ]];
 
         $data = [
-            'inflow_status_id' => $this->faker->numberBetween(1, 4),
             'date' => $this->faker->date,
             'total_amount' => $amount,
             'customer_id' => $this->faker->numberBetween(1, 5),
-            'so_lines' => json_encode($so_lines)
+            'so_lines' => json_encode($so_lines),
+            'status'=> $this->faker->randomElement(['draft','sent'])
         ];
 
         $response = $this->put(route('deep.sales-orders.update', $so), $data);
 
-        $data['inflow_status_id'] = $so->inflow_status_id;
+        $data['id'] = $so->id;
 
-        $this->assertDatabaseHas('sales_orders', ['inflow_status_id'=> $data['inflow_status_id']]);
+        $this->assertDatabaseHas('sales_orders', ['id'=> $data['id']]);
 
         $response->assertRedirect(route('deep.sales-orders.index'));
     }

@@ -41,7 +41,7 @@ class JobOrderControllerTest extends TestCase
             ->assertViewHas('jobOrders');
     }
 
-    public function test_stores_the_sales_orders()
+    public function test_stores_the_job_orders()
     {
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
@@ -60,7 +60,8 @@ class JobOrderControllerTest extends TestCase
             ->make([
                 'category' => 'services',
                 'total_amount' => $amount,
-                'so_lines' => json_encode($so_lines)
+                'so_lines' => json_encode($so_lines),
+                'status'=> $this->faker->randomElement(['draft','sent'])
             ])
             ->toArray();
 
@@ -88,18 +89,18 @@ class JobOrderControllerTest extends TestCase
         ]];
 
         $data = [
-            'inflow_status_id' => $this->faker->numberBetween(1, 4),
             'date' => $this->faker->date,
             'total_amount' => $amount,
             'customer_id' => $this->faker->numberBetween(1, 5),
-            'so_lines' => json_encode($so_lines)
+            'so_lines' => json_encode($so_lines),
+            'status'=> $this->faker->randomElement(['draft','sent'])
         ];
 
         $response = $this->put(route('deep.job-orders.update', $so), $data);
 
-        $data['inflow_status_id'] = $so->inflow_status_id;
+        $data['id'] = $so->id;
 
-        $this->assertDatabaseHas('sales_orders', ['inflow_status_id'=> $data['inflow_status_id']]);
+        $this->assertDatabaseHas('sales_orders', ['id'=> $data['id']]);
 
         $response->assertRedirect(route('deep.job-orders.index'));
     }
