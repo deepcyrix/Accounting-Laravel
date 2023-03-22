@@ -173,7 +173,7 @@ class BankTransactionController extends Controller
     public function destroy($id)
     {
         BankTransaction::find($id)->delete();
-        return redirect()->back()->with('success', 'Successfully Deleted Bank Transaction');
+        return redirect()->route('deep.bank-transactions.index')->with('success', 'Successfully Deleted Bank Transaction');
     }
 
     public function batchDelete(Request $request)
