@@ -42,6 +42,190 @@
 	<div class="container-fluid">
 		<div class="row">
 
+			
+      <div class="card px-0 mb-3">
+			  <div class="table-responsive">
+			    <table class="table card-table table-vcenter text-nowrap datatable">
+			      <thead>
+			        <tr>
+			        	<th class="dtheader"></th>
+			          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
+			          <th class="dtheader">ID</th>
+			          <th class="dtheader">Invoice Date</th>
+			          <th class="dtheader">Project/Client</th>
+			          <th class="dtheader">Payee</th>
+			          <th class="dtheader">Total</th>
+			          <th class="dtheader text-center">Tags</th>
+			        </tr>
+			      </thead>
+			      <tbody id="entitybody"> 
+			        <tr data-bs-toggle="collapse" data-bs-target="#demo1" class="accordion-item">
+			        	<td class="w-1">
+      						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
+    						</td>
+			          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+			          </td>
+			          <td class="text-primary"><a href="">230117000001</a></td>
+			          <td>Jul 03, 2022</td>
+			          <td>Supplier 1</td>
+			          <td>Scarlet Snow Reyes</td>
+			          <td class="text-end pe-2">₱270.00</td>
+			          <td class="text-center">
+			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
+
+			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sample</span>
+
+			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Tag</span>
+			          </td>
+			        </tr>
+			        <tr>
+			        	<td colspan="12" class="hiddenRow">
+			        	<div class="accordion-collapse collapse show" id="demo1">
+				        	<table class="table accordion-body">
+				        		<thead>
+				        			<tr>
+					        			<th>Item</th>
+					        			<th>Desc</th>
+					        			<th>Quantity</th>
+					        			<th>Unit Cost</th>
+				        				<th>Amount</th>
+				        				<th>{{-- Tags --}}</th>
+				        			</tr>
+				        		</thead>
+				        		<tbody>
+				        			<tr>
+				        				<td>Line Item 1</td>
+				        				<td>This is just a sample description</td>
+				        				<td>2</td>
+				        				<td>50.00</td>
+				        				<td>100.00</td>
+				        				<td><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span></td>
+				        			</tr>
+				        			<tr>
+				        				<td>Line Item 1</td>
+				        				<td>This is just a sample description</td>
+				        				<td>1</td>
+				        				<td>110.00</td>
+				        				<td>110.00</td>
+				        				<td></td>
+				        			</tr>
+				        			<tr>
+				        				<td>Line Item 1</td>
+				        				<td>This is just a sample description</td>
+				        				<td>3</td>
+				        				<td>20.00</td>
+				        				<td>60.00</td>
+				        				<td></td>
+				        			</tr>
+				        		</tbody>
+				        	</table>
+				        </div></td>
+			        </tr>
+			        {{-- <tr>
+			          <td colspan="13" class="text-center">
+			            <div class="empty">
+			              <div class="mb-3">
+			                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
+			              </div>
+			              <p class="empty-title">No results found</p>
+			              <p class="empty-subtitle text-muted">
+			                Try adjusting your search or filter to find what you're looking for.
+			              </p>
+			            </div>
+			          </td>
+			        </tr> --}}
+			      </tbody>
+			    </table>
+		    </div>
+		   {{--  <div class="px-3">
+		      
+		    </div> --}}
+			</div>
+
+			<table class="table">
+			  <thead>
+			    <tr>
+			      <th>Invoice ID</th>
+			      <th>Date</th>
+			      <th>Payee</th>
+			      <th>Description</th>
+			      <th>Total Amount</th>
+			    </tr>
+			  </thead>
+			  <tbody>
+			    <tr class="collapsible">
+			      <td>001</td>
+			      <td>2022-01-01</td>
+			      <td>John Doe</td>
+			      <td>Website Development</td>
+			      <td>$1,000.00</td>
+			    </tr>
+			    <tr class="content">
+			      <td colspan="5">
+			        <table>
+			          <thead>
+			            <tr>
+			              <th>Item</th>
+			              <th>Description</th>
+			              <th>Amount</th>
+			            </tr>
+			          </thead>
+			          <tbody>
+			            <tr>
+			              <td>Design</td>
+			              <td>Design and layout of website</td>
+			              <td>$500.00</td>
+			            </tr>
+			            <tr>
+			              <td>Development</td>
+			              <td>Building and coding of website</td>
+			              <td>$500.00</td>
+			            </tr>
+			          </tbody>
+			        </table>
+			      </td>
+			    </tr>
+			    <tr class="collapsible">
+			      <td>002</td>
+			      <td>2022-02-15</td>
+			      <td>Jane Smith</td>
+			      <td>Marketing Campaign</td>
+			      <td>$2,500.00</td>
+			    </tr>
+			    <tr class="content">
+			      <td colspan="5">
+			        <table>
+			          <thead>
+			            <tr>
+			              <th>Item</th>
+			              <th>Description</th>
+			              <th>Amount</th>
+			            </tr>
+			          </thead>
+			          <tbody>
+			            <tr>
+			              <td>Advertisement</td>
+			              <td>Ad space in local newspaper</td>
+			              <td>$1,000.00</td>
+			            </tr>
+			            <tr>
+			              <td>Email Campaign</td>
+			              <td>Email marketing campaign to potential customers</td>
+			              <td>$1,200.00</td>
+			            </tr>
+			            <tr>
+			              <td>Social Media</td>
+			              <td>Creation and management of social media pages</td>
+			              <td>$300.00</td>
+			            </tr>
+			          </tbody>
+			        </table>
+			      </td>
+			    </tr>
+			  </tbody>
+			</table>
+
+
 
 			<!--div class="card px-0 mb-3">
 			  <div class="table-responsive">

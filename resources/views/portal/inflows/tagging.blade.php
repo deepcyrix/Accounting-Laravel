@@ -123,18 +123,8 @@
         <a href="#" class="btn btn-outline-primary">
           Open items
         </a>
-        
-        {{-- <select id="select-key-person" class="avatarselect-placeholder-clear" name="avatar" multiple>
-          <option></option>
-          <option value="000m">Mallory Hulme</option>
-          <option value="002m">Dunn Slane</option>
-          <option value="003m">Emmy Levet</option>
-          <option value="000f">Maryjo Lebarree</option>
-          <option value="001f">Kellie Skingley</option>
-          <option value="002f">Christabel Charlwood</option>
-          <option value="003f">Lorry Mion</option>
-        </select> --}}
       </div>
+
 			<div class="card px-0 mb-3">
 			  <div class="table-responsive">
 			    <table class="table card-table table-vcenter text-nowrap datatable">
@@ -142,10 +132,11 @@
 			        <tr>
 			        	<th class="dtheader"></th>
 			          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
-			          <th class="dtheader">SOID</th>
-			          <th class="dtheader">Date</th>
-			          <th class="dtheader" colspan="2">Customer</th>
-			          <th class="dtheader">Amount</th>
+			          <th class="dtheader">ID</th>
+			          <th class="dtheader">Invoice Date</th>
+			          <th class="dtheader">Project/Client</th>
+			          <th class="dtheader">Payee</th>
+			          <th class="dtheader">Total</th>
 			          <th class="dtheader text-center">Tags</th>
 			        </tr>
 			      </thead>
@@ -157,7 +148,8 @@
 			          </td>
 			          <td class="text-primary"><a href="">230117000001</a></td>
 			          <td>Jul 03, 2022</td>
-			          <td colspan="2">Scarlet Snow Reyes</td>
+			          <td>Supplier 1</td>
+			          <td>Scarlet Snow Reyes</td>
 			          <td class="text-end pe-2">₱270.00</td>
 			          <td class="text-center">
 			           {{--  <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
