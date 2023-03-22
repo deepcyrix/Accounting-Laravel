@@ -250,10 +250,42 @@
             ])
             @break
           @case('Sent to client')
+            @if($so->hasFormFile())
+              <div class="card border-0 mb-3">
+                <div class="card-body row m-1">
+                  <form action="{{ route('deep.sales-orders.approve', $cipher) }}" method="POST">
+                    @csrf
+                    <div class="d-grid gap-2">
+                      <button type="submit" id="approve-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            @else
+              @include('_particles.upload-file', [
+                'url' => route('deep.sales-orders.upload', $cipher),
+                'entity' => 'Sales Order'
+              ])
+            @endif
             @break
           @case('Approved by client')
+            @include('_particles.create-invoice', [
+              'url' => route('deep.sales-invoices.create'),
+              'entity' => 'Sales Invoice',
+              'cipher' => $cipher
+            ])
             @break
           @case('With sales invoice')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <form action="{{ route('deep.sales-orders.fulfill', $cipher) }}" method="POST">
+                  @csrf
+                  <div class="d-grid gap-2">
+                    <button type="submit" id="fulfill-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as fulfilled</button>
+                  </div>
+                </form>
+              </div>
+            </div>
             @break
           @case('Sales order fulfilled')
             @break
@@ -261,33 +293,23 @@
             @break
         @endswitch
 
-
-        @if($so->currentStatus->status == 'draft')
-          @include('_particles.inflows-cta.so-draft', [
-          ])
-          <x-cardBorder.draft url="{{ route('deep.sales-orders.edit', vaultin($so->code)) }}"
-            submit="{{ route('deep.sales-orders.submit', vaultin($so->code)) }}">
-          </x-cardBorder.draft>
-        @endif
-
-        @if($so->currentStatus->status == 'drafting')
-          
-        @endif
-      {{-- <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <a href="{{ route('deep.sales-orders.edit', vaultin($so->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Sales Order</span></a>
+        @if($so->invoice)
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="col-12">
+                <div class="fs-3">Related Sales Invoice No.:</div>
+                <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', vaultin($so->invoice->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
+                  < {{ $so->invoice->customer->name }} >: {{ monefy($so->invoice->balance) }}
+                </div>
               </div>
             </div>
           </div>
-        </div> --}}
-        @if($so->currentStatus->status == 'sent')
-          <x-cardBorder.sent url="{{ route('deep.sales-orders.upload', vaultin($so->code)) }}"
-            message="Sales Order">
-          </x-cardBorder.sent>
         @endif
+
+        @if($so->currentStatus->status != 'Draft')
+          @include('_particles.print-doc')
+        @endif
+
         @if($so->currentStatus->status == 'done')
           <x-cardBorder.done url="{{ route('deep.sales-orders.submit', vaultin($so->code)) }}"
             message="Attach File">
@@ -299,22 +321,6 @@
               <div class="form-label">Multiple Upload</div>
               <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
                 class="btn btn-primary">Upload</a>
-            </div>
-          </div>
-        </div>
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">Print Options</div>
-                  {{-- <label class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" id="print-wlq" checked>
-                    <span class="form-check-label">Print With Liquidation</span>
-                  </label> --}}
-                </div>
-                <button onclick="docprint();" class="btn btn-primary"><i class="ti ti-printer icon"></i> <span>Print Document</span></button>
-              </div>
             </div>
           </div>
         </div>

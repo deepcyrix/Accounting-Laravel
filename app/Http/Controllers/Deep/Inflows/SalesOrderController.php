@@ -7,7 +7,7 @@ use App\Http\Requests\Deep\SalesOrderStoreRequest;
 use App\Http\Requests\Deep\SalesOrderUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
-use App\Models\Inflows\InflowStatus;
+use App\Models\Inflows\SalesOrderStatus;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
 use App\Models\MediaFile;
@@ -55,9 +55,7 @@ class SalesOrderController extends OrderController
         ];
 
         $customers = Customer::organizationWide()->get();
-        $statuses = InflowStatus::salesOrderStatus()->get();
-
-        return view('deep.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'statuses', 'customers'));
+        return view('deep.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'customers'));
     }
 
     public function store(SalesOrderStoreRequest $request)
@@ -141,22 +139,13 @@ class SalesOrderController extends OrderController
                     ->causedBy(auser()->id)
                     ->log('updated');
 
-            return redirect()->route('deep.sales-orders.show', vaultin($so->code))
-                ->with('success', 'Sales Order entry updated!');
+            return redirect()->route('deep.sales-orders.show', vaultin($so->code))->with('success', 'Sales Order entry updated!');
         } catch (\Exception $e) {
             DB::rollback();
 
             return redirect()->route('deep.sales-orders.index')
                 ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
-    }
-
-    public function removeItem($id)
-    {
-        $item = SalesOrderItem::find($id);
-        $item->delete();
-
-        return response()->json('success');
     }
 
     public function show(Request $request, $cipher)
@@ -178,7 +167,7 @@ class SalesOrderController extends OrderController
                 'Sent to client',
                 'Approved by client',
                 'With sales invoice',
-                'Sales order fulfilled'
+                'Fulfilled'
             ];
 
             $activities = Activity::where('subject_type', SalesOrder::class)
@@ -190,66 +179,6 @@ class SalesOrderController extends OrderController
             return redirect()->route('deep.invoices.index')
                 ->with('danger', 'Invalid Sales Order entry..');
         }
-    }
-
-    public function batchDelete(Request $request)
-    {
-        $this->authorize('delete-any', SalesOrder::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
-        $bulkids = explode(',', $request->bulkids);
-        $salesOrders = SalesOrder::find($bulkids);
-        foreach ($salesOrders as $so) {
-            $so->salesOrderItems()->delete();
-            $so->delete();
-        }
-
-        return redirect()->route('deep.sales-orders.index')
-            ->with('success', 'Selected entries have been deleted!');
-    }
-
-    public function submit($cipher)
-    {
-        $so = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
-        if ($so) {
-            $so->inflow_status_id = 3;
-            $so->saveQuietly();
-            $so->submitted();
-        }
-
-        return redirect()->route('deep.sales-orders.show', vaultin($so->code))->withSuccess('Sales Order Entry has been submitted for printing.');
-    }
-
-    public function upload(Request $request, $cipher)
-    {
-        $request->validate([
-            'attachment' => 'required|file',
-        ]);
-
-        $so = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
-        if ($so) {
-            $uuid = Str::uuid();
-            if (request()->hasFile('attachment')) {
-                $file = request()->file('attachment');
-                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-                $path = $filename;
-                $path = $file->storeAs('sales-orders/' . $so->organization->code, $path);
-                $media = new MediaFile([
-                    'name' => $filename,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                ]);
-                $so->mediaFiles()->save($media);
-            }
-            $so->uploaded();
-        }
-
-        return redirect()->route('deep.sales-orders.show', $cipher)->withSuccess('Sales Order offline file has been uploaded.');
     }
 
     public function archives(Request $request)
@@ -277,73 +206,5 @@ class SalesOrderController extends OrderController
         }
 
         return view('deep.inflows.sales-orders.archives', compact('breadcrumbs', 'salesOrders'));
-    }
-
-    public function forceDelete($id)
-    {
-        $salesOrder = SalesOrder::organizationWide()
-            ->withTrashed()
-            ->where('id', $id)->first();
-        $this->authorize('delete', $salesOrder, SalesOrder::class);
-        foreach($salesOrder->salesOrderItems() as $so) {
-            $so->withTrashed()->forceDelete();
-        }
-        $salesOrder->forceDelete();
-
-        return redirect()->route('deep.sales-orders.archives')
-                ->with('success', 'Sales Order entry deleted!');
-    }
-
-    public function batchForceDelete(Request $request)
-    {
-        $this->authorize('delete-any', SalesOrder::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
-        $bulkids = explode(',', $request->bulkids);
-        $salesOrders = SalesOrder::withTrashed()->find($bulkids);
-        foreach ($salesOrders as $so) {
-            $so->salesOrderItems()->forceDelete();
-            $so->forceDelete();
-        }
-
-        return redirect()->route('deep.sales-orders.archives')
-            ->with('success', 'Selected entries have been deleted!');
-    }
-
-    public function restore($id)
-    {
-        $so = SalesOrder::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore', $so, SalesOrder::class);
-        $so->withoutEvents(function () use ($so) {
-            $so->restore();
-        });
-
-        session()->flash('success', 'Sales Order entry has been restored successfully!');
-
-        return redirect()->route('deep.sales-orders.archives');
-    }
-
-    public function batchRestore(Request $request)
-    {
-        $this->authorize('restore-any', SalesOrder::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
-        $bulkids = explode(',', $request->bulkids);
-        $salesOrders = SalesOrder::withTrashed()->find($bulkids);
-        foreach ($salesOrders as $so) {
-            $so->salesOrderItems()->restore();
-            $so->restore();
-        }
-
-        return redirect()->route('deep.sales-orders.archives')
-            ->with('success', 'Selected entries have been restored!');
     }
 }

@@ -73,7 +73,7 @@ class BankTransaction extends Model
     public function confirmedBeb()
     {
         $bx = BankBalance::accountWide($this->bank_account_id)->where('date', $this->date)->latest()->first();
-        return $bx->status == 'confirmed'? true:false;
+        return $bx? ($bx->status == 'confirmed'? true:false):false;
     }
 
     public function hasSourceDoc()

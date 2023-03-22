@@ -13,6 +13,11 @@ function auser()
     return auth()->user();
 }
 
+function userSide()
+{
+    return auser()->type == 'deepend'? 'deep':'portal';
+}
+
 function hasBankBalance($date)
 {
     $balance = BankBalance::where('date', $date)->count();

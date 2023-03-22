@@ -53,6 +53,11 @@ class SalesOrder extends Model
 
     // protected $observables = ['uploaded', 'submitted'];
 
+    public function hasFormFile()
+    {
+        return $this->attachments()->whereType('ff')->first() ? true : false;
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
@@ -61,6 +66,11 @@ class SalesOrder extends Model
     public function statuses()
     {
         return $this->hasMany(SalesOrderStatus::class);
+    }
+
+    public function invoice()
+    {
+        return $this->hasOne(Invoice::class)->latest();
     }
 
     public function currentStatus()
@@ -78,7 +88,7 @@ class SalesOrder extends Model
         return $this->belongsTo(Customer::class);
     }
 
-    public function mediaFiles()
+    public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
     }
@@ -104,10 +114,10 @@ class SalesOrder extends Model
     //     $this->fireModelEvent('uploaded');
     // }
 
-    // public function submitted()
-    // {
-    //     $this->fireModelEvent('submitted');
-    // }
+    public function submitted()
+    {
+        $this->fireModelEvent('submitted');
+    }
     /**End Custom Events here */
 
     public static function boot()

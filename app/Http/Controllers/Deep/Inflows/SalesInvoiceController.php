@@ -2,15 +2,21 @@
 
 namespace App\Http\Controllers\Deep\Inflows;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Core\InvoiceController;
+use App\Http\Requests\Deep\InvoiceStoreRequest;
+use App\Http\Requests\Deep\InvoiceUpdateRequest;
+use App\Models\Activity;
 use App\Models\Customer;
+use App\Models\Project;
 use App\Models\Inflows\Invoice;
+use App\Models\Inflows\SalesOrder;
 use App\Models\MediaFile;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use DB;
 use Str;
 
-class SalesInvoiceController extends Controller
+class SalesInvoiceController extends InvoiceController
 {
     public function index(Request $request)
     {
@@ -37,6 +43,97 @@ class SalesInvoiceController extends Controller
         }
 
         return view('deep.inflows.sales-invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers'));
+    }
+
+    public function create(Request $request)
+    {
+        $this->authorize('create', Invoice::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link' => route('deep.sales-invoices.index'), 'name'=>'Sales Invoices'],
+            ['name'=>'Create Sales Invoice for ' . $organization->name],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
+        $orders = SalesOrder::organizationWide()->get();
+
+        if ($request->has('soid')) {
+            $soid_cipher = $request->soid;
+            $order = SalesOrder::whereCode(vaultout($soid_cipher))->first();
+            $invoice = Invoice::where('sales_order_id', $order->id)->first();
+
+            if($invoice){
+                return redirect()->route(userSide(). '.sales-invoices.show', $soid_cipher)->withDanger('Cannot create sales invoice for this sales order entry.');
+            } else {
+                if($order->currentStatus->status == 'Approved by client'){
+                    return view(userSide(). '.inflows.sales-invoices.create-wso', compact('breadcrumbs', 'soid_cipher', 'order', 'organization', 'customers', 'projects'));
+                } else {
+                    return redirect()->back()->withDanger('Cannot create sales invoice for this sales order entry.');
+                }
+            }
+        }
+
+        return view(userSide(). '.inflows.sales-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'customers', 'projects'));
+    }
+
+    public function store(InvoiceStoreRequest $request)
+    {
+        $this->authorize('create', Invoice::class);
+        $isValidJson = Str::isJson($request->invLines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Sales Invoice items contain invalid format.');
+        }
+
+        $isValidJson = Str::isJson($request->downpayments);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Downpayment items contain invalid format.');
+        }
+
+        DB::beginTransaction();
+        try {
+            $organization = auser()->organization;
+            $invoice = new Invoice();
+            $invoice->category = 'sales';
+            $this->storeInvoice($invoice, $request);
+            DB::commit();
+
+            return redirect()->route('deep.sales-invoices.show', vaultin($invoice->code))->with('success', 'VAT Exclusive invoice saved!');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('deep.sales-invoices.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function show(Request $request, $cipher)
+    {
+        $organization = auser()->organization;
+        $decipher = vaultout($cipher);
+        $invoice = Invoice::where('code', $decipher)->first();
+        $this->authorize('view', $invoice, Invoice::class);
+
+        if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
+            $breadcrumbs = [
+                ['link'=> '/', 'name'=>'Home'],
+                ['name'=> 'Documents'],
+                ['link'=> route('deep.sales-invoices.index'), 'name'=>'Sales Invoices'],
+                ['name'=>   'Exclusive Sales Invoice Entry details'],
+            ];
+            $activities = Activity::where('subject_type', Invoice::class)
+                ->where('subject_id', $invoice->id)
+                ->get();
+
+            return view('deep.inflows.sales-invoices.show', compact('breadcrumbs', 'organization', 'invoice', 'activities'));
+        } else {
+            return redirect()->route('deep.sales-invoices.index')
+                ->with('danger', 'Invalid invoice entry..');
+        }
     }
 
     public function destroy($id)
@@ -91,27 +188,7 @@ class SalesInvoiceController extends Controller
             'attachment' => 'required|file',
         ]);
 
-        $inv = Invoice::whereCode(vaultout($cipher))->firstOrFail();
-        if ($inv) {
-            $inv->status = 'approved';
-            $inv->uploaded_date = date('Y-m-d H:i:s');
-
-            $uuid = Str::uuid();
-            if (request()->hasFile('attachment')) {
-                $file = request()->file('attachment');
-                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-                $path = $filename;
-                $path = $file->storeAs('invoices/' . $inv->organization->code, $path, 's3');
-                $media = new MediaFile([
-                    'name' => $filename,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                ]);
-                $inv->mediaFiles()->save($media);
-            }
-            $inv->saveQuietly();
-            $inv->uploaded();
-        }
+        
         if ($inv->type == 'ExVAT') {
             return redirect()->route('deep.sales-invoices.showEx', $cipher)->withSuccess('Sales Invoice offline file has been uploaded.');
         }

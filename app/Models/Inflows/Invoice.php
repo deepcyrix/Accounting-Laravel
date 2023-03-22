@@ -98,6 +98,21 @@ class Invoice extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    public function salesOrder()
+    {
+        return $this->belongsTo(SalesOrder::class);
+    }
+
+    public function statuses()
+    {
+        return $this->hasMany(InvoiceStatus::class);
+    }
+
+    public function currentStatus()
+    {
+        return $this->hasOne(InvoiceStatus::class)->latest();
+    }
+
     public function customer()
     {
         return $this->belongsTo(Customer::class);
@@ -123,7 +138,7 @@ class Invoice extends Model
         return $this->belongsTo(Project::class);
     }
 
-    public function mediaFiles()
+    public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
     }

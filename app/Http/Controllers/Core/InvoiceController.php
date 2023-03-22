@@ -3,14 +3,99 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Models\MediaFile;
 use App\Models\Inflows\Downpayment;
 use App\Models\Inflows\Invoice;
+use App\Models\Inflows\InvoiceStatus;
 use App\Models\Inflows\InvoiceItem;
 use App\Models\Inflows\ItemBreakdown;
+use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\SalesOrderStatus;
 use Illuminate\Http\Request;
+use DB;
+use Str;
 
 class InvoiceController extends Controller
 {
+    protected function storeInvoice($inv, $request)
+    {
+        $order = SalesOrder::whereCode(vaultout($request->sales_order_id))->firstOrFail();
+        if ($order) {
+            $inv->sales_order_id = $order->id;
+
+            $orderStatus = new SalesOrderStatus();
+            $orderStatus->sales_order_id = $order->id;
+            tracelog($order, 'marked with sales invoices created');
+            $orderStatus->status = 'With sales invoice';
+            $orderStatus->note = 'Sales Order has been marked with sales invoices created';
+            $orderStatus->save();
+        }
+
+        $inv->organization_id = auser()->active_organization_id;
+        $inv->inv_date = $request->inv_date;
+        $inv->due_date = $request->due_date;
+        $inv->customer_id = $request->customer_id;
+        $inv->status = $request->invStatus;
+        $inv->type = 'ExVAT';
+        $inv->project_id = $request->project_id;
+
+        $inv->subtotal = $request->subtotal;
+        $inv->vat = $request->vat;
+        $inv->total = $request->total;
+        $inv->balance = $request->totalDue;
+
+        $inv->private_notes = $request->private_notes;
+        $inv->public_notes = $request->public_notes;
+        $inv->save();
+
+        $invItems = json_decode($request->invLines);
+        $count = count($invItems);
+        if ($count > 0) {
+            foreach ($invItems as $invs) {
+                $invi = new InvoiceItem();
+                $invi->invoice_id = $inv->id;
+                $invi->item = $invs->item;
+                $invi->description = $invs->description;
+                $invi->qty = $invs->quantity;
+                $invi->unit_cost = $invs->unit_cost;
+                $invi->subtotal = $invs->subtotal;
+                $invi->save();
+                foreach ($invs->breakdowns as $brk) {
+                    $bri = new ItemBreakdown();
+                    $bri->invoice_item_id = $invi->id;
+                    $bri->description = $brk->brk_desc;
+                    $bri->qty = $brk->brk_qty;
+                    $bri->save();
+                }
+            }
+        }
+
+        $downitems = json_decode($request->downpayments);
+        $count = count($downitems);
+        if ($count > 0) {
+            $totalDown = 0;
+            foreach ($downitems as $di) {
+                $dwn = new Downpayment();
+                $dwn->invoice_id = $inv->id;
+                $dwn->description = $di->dwn_desc;
+                $dwn->amount = $di->dwn_amt;
+                $dwn->amt_percentage = $di->dwn_percent;
+                $dwn->save();
+                $totalDown += $di->dwn_amt;
+            }
+            $inv->ptd = $totalDown;
+            $inv->save();
+        }
+
+        if ($inv->status == 'draft') {
+            $inv->drafted_date = date('Y-m-d H:i:s');
+            $inv->save();
+        } else {
+            $inv->submitted_date = date('Y-m-d H:i:s');
+            $inv->save();
+        }
+    }
+
     protected function storeInvoiceEx($inv, $request)
     {
         $inv->organization_id = auser()->active_organization_id;
@@ -267,6 +352,51 @@ class InvoiceController extends Controller
             //     ->causedBy(auser()->id)
             //     ->log('submitted');
         }
+    }
+
+    protected function uploadForm($cipher)
+    {
+        $invoice = Invoice::whereCode(vaultout($cipher))->firstOrFail();
+        if ($invoice) {
+            $uuid = Str::uuid();
+            if (request()->hasFile('entity_upload_file')) {
+                $file = request()->file('entity_upload_file');
+                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('invoices/' . $invoice->organization->code, $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                ]);
+                $invoice->attachments()->save($media);
+            }
+            tracelog($invoice, 'uploaded form file');
+        }
+    }
+
+    public function submit($cipher)
+    {
+        $invoice = Invoice::whereCode(vaultout($cipher))->firstOrFail();
+        if ($invoice) {
+            $orderStatus = new InvoiceStatus();
+            $orderStatus->sales_order_id = $order->id;
+            tracelog($order, 'sent to client for review');
+            $orderStatus->status = 'Sent to client';
+            $orderStatus->note = 'Sales Order sent to client for review';
+            $orderStatus->save();
+        }
+
+        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Sales Order Entry has been marked as sent to client.');
+    }
+
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file',
+        ]);
+        $this->uploadForm($cipher);
+        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Sales Order form file has been uploaded.');
     }
 
     public function removeItem($id)
