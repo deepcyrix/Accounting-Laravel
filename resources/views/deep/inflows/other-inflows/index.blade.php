@@ -150,14 +150,14 @@
         </div>
         <div id="expected-div" class="mb-3">
           <label class="form-label required">Expected Date</label>
-          <input type="date" class="form-control" name="expected_date" required>
+          <input type="date" class="form-control" name="expected_date" required="true">
           @include('_particles.validation', [
             'invalid' => 'enter expected date'
           ])
         </div>
         <div id="period-div" class="mb-3" style="display: none;">
           <label class="form-label required">Applicable Period</label>
-          <input id="reportrange" type="text" class="form-control" name="range_date">
+          <input id="reportrange" type="text" class="form-control" name="range_date" required="false">
           @include('_particles.validation', [
             'invalid' => 'select applicable period'
             ])
@@ -241,13 +241,13 @@
     if(frequency == 'onetime'){
       $('#expected-div').show();
       $('#period-div').hide();
-      $("#expected-div").prop('required',true);
-      $("#period-div").prop('required',false);
+      $("input[name='expected_date']").prop('required',true);
+      $("input[name='range_date']").prop('required',false);
     } else {
       $('#expected-div').hide();
       $('#period-div').show();
-      $("#expected-div").prop('required',false);
-      $("#period-div").prop('required',true);
+      $("input[name='expected_date']").prop('required',false);
+      $("input[name='range_date']").prop('required',true);
     }
   })
 </script>
@@ -290,14 +290,14 @@
       if(data.frequency == 'onetime'){
         $('#expected-div').show();
         $('#period-div').hide();
-        $("#expected-div").prop('required',true);
-        $("#period-div").prop('required',false);
+        $("input[name='expected_date']").prop('required',true);
+        $("input[name='range_date']").prop('required',false);
         offcanvas.find('input[name="expected_date"]').val(data.formattedExpDate);
       } else {
         $('#expected-div').hide();
         $('#period-div').show();
-        $("#expected-div").prop('required',false);
-        $("#period-div").prop('required',true);
+        $("input[name='expected_date']").prop('required',false);
+        $("input[name='range_date']").prop('required',true);
 
         var startdate = new Date(data.start_date);
         var formattedStartDate = startdate.toLocaleDateString('en-US', {

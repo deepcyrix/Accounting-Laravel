@@ -28,8 +28,8 @@ class OtherInflowStoreRequest extends FormRequest
             'expected_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'actual_amt' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'frequency' => 'nullable|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
-            'expected_date' => 'required_if:frequency,onetime|date',
-            'range_date' => 'required_if:frequency,!=onetime|string',
+            'expected_date' => 'nullable|required_if:frequency,onetime|date',
+            'range_date' => 'nullable|required_if:frequency,!=onetime|string',
             'received_date' => 'nullable|date',
             'notes' => 'nullable|string|max:255',
             'project_id' => 'required|exists:projects,id'
