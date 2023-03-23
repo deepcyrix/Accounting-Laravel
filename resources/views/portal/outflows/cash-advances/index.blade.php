@@ -41,7 +41,7 @@
 
 @section('content')
 <div class="container-fluid">
-  @widget('ca_widget')
+  {{-- @widget('ca_widget') --}}
   <div id="tag_container">
     @include('portal.outflows.cash-advances.table')
   </div>
