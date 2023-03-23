@@ -254,7 +254,6 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 
@@ -285,47 +284,6 @@
     width: '100%'
   });
 </script>
-<script type="text/javascript" defer>
-  $('#sof-reset').click(function(event) {
-    event.preventDefault();
-    Swal.fire({
-      title: "Are you sure to reset form?",
-      text: "You will lose unsaved changes..",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "Yes, reset!",
-      cancelButtonText: "No, cancel!",
-      reverseButtons: true,
-      }).then(function(result) {
-      if (result.value) {
-        toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-        $("#so-form")[0].reset();
-      } else if (result.dismiss === "cancel") {
-      }
-    });
-  });
-  $('#sof-submit').click(function() {
-    var total_amt = parseFloat($('#total_amount').val());
-    if(total_amt > 0){
-      Swal.fire({
-        title: "Are you sure to submit form?",
-        text: "Confirm to proceed..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, submit!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          $("#so-form")[0].submit();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
-    } else {
-      toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
-    }
-  });
-</script>
 
 <script type="text/javascript">
 function formatCurrency(value) {
@@ -339,7 +297,7 @@ function formatCurrency(value) {
 var ItemLine = function(soItem) {
   var self = this;
 
-  // self.url = route('portal.sales-orders.removeItem',soItem.id);
+  // self.url = route('deep.sales-orders.removeItem',soItem.id);
   self.id = ko.observable(soItem? soItem.id : '');
   self.item = ko.observable(soItem? soItem.item:'');
   self.description = ko.observable(soItem? soItem.description:'');
@@ -418,6 +376,25 @@ var ItemTotal = function() {
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
+    }
+
+    self.resetForm = function(event){
+      event.preventDefault();
+      Swal.fire({
+        title: "Are you sure to reset form?",
+        text: "You will lose unsaved changes..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes, reset!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+        }).then(function(result) {
+        if (result.value) {
+          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+          $("#so-form")[0].reset();
+        } else if (result.dismiss === "cancel") {
+        }
+      });
     }
 
     self.addLine = function() { self.lines.push(new ItemLine(this)) };

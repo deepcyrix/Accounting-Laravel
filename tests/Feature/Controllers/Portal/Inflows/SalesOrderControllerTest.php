@@ -53,7 +53,8 @@ class SalesOrderControllerTest extends TestCase
             'description' => $this->faker->text(10),
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
-            'subtotal' => $amount
+            'subtotal' => $amount,
+            'category' => 'sales'
         ]];
 
         $data = SalesOrder::factory()
@@ -75,7 +76,7 @@ class SalesOrderControllerTest extends TestCase
 
     public function test_updates_the_sales_order()
     {
-        $so = SalesOrder::factory()->create();
+        $so = SalesOrder::factory()->create(['category' => 'sales']);
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
         $amount = $unit_cost * $qty;
@@ -107,7 +108,7 @@ class SalesOrderControllerTest extends TestCase
 
     public function test_soft_deletes_the_sales_order()
     {
-        $so = SalesOrder::factory()->create();
+        $so = SalesOrder::factory()->create(['category' => 'sales']);
 
         $response = $this->delete(route('portal.sales-orders.destroy', $so));
 
@@ -118,7 +119,7 @@ class SalesOrderControllerTest extends TestCase
 
     public function test_restore_the_sales_order()
     {
-        $so = SalesOrder::factory()->create();
+        $so = SalesOrder::factory()->create(['category' => 'sales']);
 
         $response = $this->delete(route('portal.sales-orders.destroy', $so));
 
@@ -141,7 +142,7 @@ class SalesOrderControllerTest extends TestCase
 
     public function test_force_deletes_the_sales_order()
     {
-        $so = SalesOrder::factory()->create();
+        $so = SalesOrder::factory()->create(['category' => 'sales']);
 
         $response = $this->delete(route('portal.sales-orders.destroy', $so));
 
@@ -175,11 +176,11 @@ class SalesOrderControllerTest extends TestCase
         $pdfFile = $fileFactory->create('test.pdf', 100, 'application/pdf');
 
         $data = [
-            'attachment' => $pdfFile
+            'entity_upload_file' => $pdfFile
         ];
 
         $response = $this->post(route('portal.sales-orders.upload',vaultin($so->code)), $data);
-        $this->assertFileExists(storage_path('app/sales-orders/'. $so->organization->code .'/'. $so->mediaFiles()->first()->name));
+        $this->assertFileExists(storage_path('app/sales-orders/'. $so->organization->code .'/'. $so->attachments()->first()->name));
         //$response->assertRedirect(route('portal.sales-orders.show',vaultin($so->code)));
     }
 

@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\Project;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\SalesOrderStatus;
 use App\Models\MediaFile;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -99,6 +100,16 @@ class SalesInvoiceController extends InvoiceController
             $organization = auser()->organization;
             $invoice = new Invoice();
             $invoice->category = 'sales';
+            $order = SalesOrder::whereCode(vaultout($request->sales_order_id))->firstOrFail();
+            if ($order) {
+                $invoice->sales_order_id = $order->id;
+                $orderStatus = new SalesOrderStatus();
+                $orderStatus->sales_order_id = $order->id;
+                tracelog($order, 'marked with sales invoices created');
+                $orderStatus->status = 'With sales invoice';
+                $orderStatus->note = 'Sales Order has been marked with sales invoices created';
+                $orderStatus->save();
+            }
             $this->storeInvoice($invoice, $request);
             DB::commit();
 

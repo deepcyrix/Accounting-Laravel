@@ -70,7 +70,9 @@ describe('sales orders', () => {
     cy.get(':nth-child(3) > :nth-child(4) > .input-icon > .form-control').type(70);
     cy.contains(formatCurrency(10 * 70));
 
-    cy.get('form#so-form').submit();
+    //cy.get('form#so-form').submit();
+    cy.get('.d-grid > .btn-outline-primary').click();
+    cy.get('.swal2-confirm').click();
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Sales Order entry updated!');
@@ -91,17 +93,17 @@ describe('sales orders', () => {
     cy.get('table') // select the table
     .should('exist') // assert that the table exists
     .find('tr') // select all the rows in the table
-    .filter(':contains("Draft")') // filter the rows to only those that contain the text "Draft"
+    .filter(':contains("Sent to client")') // filter the rows to only those that contain the text "Draft"
     .first() // select the first row that matches the filter
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
-        .should('contain', 'Draft'); // assert that the cell contains the text "Draft"
+        .should('contain', 'Sent to client'); // assert that the cell contains the text "Draft"
       cy.get('td:nth-child(1)').get('.text-primary > a').click();
     });
 
     cy.contains('Sales Order Entry details');
-    cy.get('form > .d-grid > .btn').click();
-    cy.contains('Sales Order Approved File');
+    // cy.get('form > .d-grid > .btn').click();
+    // cy.contains('Sales Order Approved File');
     cy.fixture('example_pdf.pdf').then((fileContent) => {
       cy.get('#file-uploader').attachFile({
         fileContent: fileContent,
@@ -111,11 +113,11 @@ describe('sales orders', () => {
     });
     // cy.get('input[type=file]').selectFile('example_pdf.pdf');
     
-    cy.get('form#caUploadForm').submit();
+    cy.get('form#entityUploadForm').submit();
 
     cy.get('.toast-success')
       .should('exist')
-      .and('contain', 'Sales Order offline file has been uploaded.');
+      .and('contain', 'Sales Order form file has been uploaded.');
   });
 
   it('can submit sales order main file', () => {
@@ -124,11 +126,11 @@ describe('sales orders', () => {
     cy.get('table') // select the table
     .should('exist') // assert that the table exists
     .find('tr') // select all the rows in the table
-    .filter(':contains("Done")') // filter the rows to only those that contain the text "Done"
+    .filter(':contains("Draft")') // filter the rows to only those that contain the text "Done"
     .first() // select the first row that matches the filter
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
-        .should('contain', 'Done'); // assert that the cell contains the text "Done"
+        .should('contain', 'Draft'); // assert that the cell contains the text "Done"
       cy.get('td:nth-child(1)').get('.text-primary > a').click();
     });
 

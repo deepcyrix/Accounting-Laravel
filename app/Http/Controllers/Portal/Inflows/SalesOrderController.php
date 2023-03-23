@@ -37,13 +37,11 @@ class SalesOrderController extends OrderController
 
         $salesOrders = setSessionDateRangePaginate($request, 'salesOrders', $salesOrders, 'date');
 
-        $statuses = InflowStatus::salesOrderStatus()->get();
-
         if ($request->ajax()) {
             return view('portal.inflows.sales-orders.table', compact('salesOrders'));
         }
 
-        return view('portal.inflows.sales-orders.index', compact('breadcrumbs', 'salesOrders', 'statuses'));
+        return view('portal.inflows.sales-orders.index', compact('breadcrumbs', 'salesOrders'));
     }
 
     public function create()
@@ -60,7 +58,7 @@ class SalesOrderController extends OrderController
         $customers = Customer::organizationWide()->get();
 
         // return view('portal.inflows.sales-orders.create', compact('breadcrumbs', 'client', 'customers', 'statuses'));
-        return view('portal.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'statuses', 'customers'));
+        return view('portal.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'customers'));
     }
 
     public function store(SalesOrderStoreRequest $request)
@@ -117,7 +115,8 @@ class SalesOrderController extends OrderController
 
         $customers = Customer::organizationWide()->get();
 
-        return view('portal.inflows.sales-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers', 'statuses'));
+        return view('portal.inflows.sales-orders.edit', 
+        compact('breadcrumbs', 'org', 'so', 'customers'));
     }
 
     public function update(SalesOrderUpdateRequest $request, $cipher)
@@ -134,7 +133,6 @@ class SalesOrderController extends OrderController
             $so = SalesOrder::organizationWide()
                 ->whereCode($decipher)->first();
             $this->authorize('update', $so, SalesOrder::class);
-            $so->category = 'sales';
             $this->updateOrder($so, $request);
             DB::commit();
 
@@ -144,12 +142,11 @@ class SalesOrderController extends OrderController
                     ->causedBy(auser()->id)
                     ->log('updated');
 
-            return redirect()->route('portal.sales-orders.show', vaultin($so->code))
-                ->with('success', 'Sales Order entry updated!');
+            return redirect()->route(userSide().'.sales-orders.show', vaultin($so->code))->with('success', 'Sales Order entry updated!');
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.sales-orders.index')
+            return redirect()->route(userSide().'.sales-orders.index')
                 ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
@@ -166,14 +163,13 @@ class SalesOrderController extends OrderController
     {
         $org = auser()->organization;
         $decipher = vaultout($cipher);
-        $so = SalesOrder::where('code', $decipher)->first();
+        $so = SalesOrder::whereCode($decipher)->first();
         $this->authorize('view', $so, SalesOrder::class);
-
         if ($so && $so->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('portal.sales-orders.index'), 'name'=>'Sales Orders'],
+                ['link'=> route(userSide().'.sales-orders.index'), 'name'=>'Sales Orders'],
                 ['name'=>   'Sales Order Entry details'],
             ];
 
@@ -182,16 +178,16 @@ class SalesOrderController extends OrderController
                 'Sent to client',
                 'Approved by client',
                 'With sales invoice',
-                'Sales order fulfilled'
+                'Fulfilled'
             ];
 
             $activities = Activity::where('subject_type', SalesOrder::class)
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view('portal.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'activities','statuses','cipher'));
+            return view(userSide().'.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
         } else {
-            return redirect()->route('portal.sales-orders.index')
+            return redirect()->route(userSide().'.sales-invoices.index')
                 ->with('danger', 'Invalid Sales Order entry..');
         }
     }
@@ -218,75 +214,60 @@ class SalesOrderController extends OrderController
 
     public function submit($cipher)
     {
-        $so = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
-        if ($so) {
-            // $so->inflow_status_id = 3;
-            // $so->saveQuietly();
-            // $so->submitted();
-
+        $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
+        if ($order) {
             $orderStatus = new SalesOrderStatus();
-            $orderStatus->sales_order_id = $so->id;
-            tracelog($so, 'sent to client for review');
+            $orderStatus->sales_order_id = $order->id;
+            tracelog($order, 'sent to client for review');
             $orderStatus->status = 'Sent to client';
             $orderStatus->note = 'Sales Order sent to client for review';
             $orderStatus->save();
-
-            // notify approver here
-            // $recipient = User::find($request->approver);
-            // $details = [
-            //     'full_name' => $recipient->full_name,
-            //     'code' => $ca->code,
-            // ];
-            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-            // Notification::send(auser(), new CashAdvanceSubmittedNotification($ca));
-            // Notification::send($recipient, new CashAdvanceForApprovalNotification($ca));
         }
 
-        return redirect()->route('portal.sales-orders.show', vaultin($so->code))->withSuccess('Sales Order Entry has been submitted for printing.');
+        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Sales Order Entry has been marked as sent to client.');
     }
 
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'attachment' => 'required|file',
+            'entity_upload_file' => 'required|file',
         ]);
-
-        $so = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
-        if ($so) {
-            // $so->inflow_status_id = 2;
-            // $so->uploaded_date = date('Y-m-d H:i:s');
-
-            $uuid = Str::uuid();
-            //$so->uuid = $uuid;
-            if (request()->hasFile('attachment')) {
-                $file = request()->file('attachment');
-                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-                $path = $filename;
-                $path = $file->storeAs('sales-orders/' . $so->organization->code, $path);
-                $media = new MediaFile([
-                    'name' => $filename,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                ]);
-                $so->mediaFiles()->save($media);
-                //$so->attachment = $path;
-            }
-            $so->uploaded();
-
-            // notify approver here
-            // $recipient = User::find($request->approver);
-            // $details = [
-            //     'full_name' => $recipient->full_name,
-            //     'code' => $so->code,
-            // ];
-            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-            // Notification::send(auser(), new CashAdvanceSubmittedNotification($so));
-            // Notification::send($recipient, new CashAdvanceForApprovalNotification($so));
-        }
-
-        return redirect()->route('portal.sales-orders.show', $cipher)->withSuccess('Sales Order offline file has been uploaded.');
+        $this->uploadForm($cipher);
+        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Sales Order form file has been uploaded.');
     }
+
+    public function approve($cipher)
+    {
+        $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
+        if ($order) {
+            $orderStatus = new SalesOrderStatus();
+            $orderStatus->sales_order_id = $order->id;
+            tracelog($order, 'marked approved by client');
+            $orderStatus->status = 'Approved by client';
+            $orderStatus->note = 'Sales Order has been marked approved by client';
+            $orderStatus->save();
+            
+            return redirect()->route(userSide().'.sales-orders.show', $cipher)
+            ->withSuccess('Sales Order Entry has been marked approved by client.');
+        }
+    }
+
+    public function fulfill($cipher)
+    {
+        $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
+        if ($order) {
+            $orderStatus = new SalesOrderStatus();
+            $orderStatus->sales_order_id = $order->id;
+            tracelog($order, 'marked as fulfilled');
+            $orderStatus->status = 'Fulfilled';
+            $orderStatus->note = 'Sales Order has been marked as fulfilled';
+            $orderStatus->save();
+
+            return redirect()->route(userSide().'.sales-orders.show', $cipher)
+                ->withSuccess('Sales Order Entry has been marked as fulfilled.');
+        }
+    }
+
 
     public function archives(Request $request)
     {
