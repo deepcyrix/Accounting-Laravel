@@ -26,12 +26,12 @@
 			    </div>
 			    <div class="card-body my-4 mx-3">
 				    <div class="report-header-details mt-5">
-				    	<img src="{{ asset('doi/assets/branding/grande-logo.png') }}" height="80px"/>
+				    	<img src="{{ asset('doi/assets/branding/solarnrg-logo.jpg') }}" height="60px"/>
 				    	<h3 class="report-title">Cash Position Report &<br /> Rolling Cash Flow Forecast (Quarterly)</h3>
-				    	<span class="report-date-title mb-3">As of March 09 - December 29, 2023</span>
+				    	<span class="report-date-title mb-3">As of March 23 - December 29, 2023</span>
 				    </div>
 
-				    <section id="cash-pos-report" class="mt-5">
+				    <section id="cash-pos-report" class="mt-4">
 				    	<h3>1. Cash Position Report</h3>
 
 			    		<div class="row justify-content-center">
@@ -204,8 +204,8 @@
 			              <td>INV#0000001</td>
 			              <td>Solar Panel</td>
 			              <td class="py-0">
-			              	<span class="date">Feb 8, 2023</span>
-			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">21 Days Past Due</a></div>
+			              	<span class="date">Feb 15, 2023</span>
+			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">26 Days Past Due</a></div>
 			              </td>
 			              <td>75,893.01</td>
 	            			</td>
@@ -216,8 +216,8 @@
 			              <td>INV#0000002</td>
 			              <td>Inspection</td>
 			              <td class="py-0">
-			              	<span class="date">Feb 8, 2023</span>
-			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">21 Days Past Due</a></div>
+			              	<span class="date">Feb 15, 2023</span>
+			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">26 Days Past Due</a></div>
 			              </td>
 			              <td>75,000.00</td>
 			            </tr>
@@ -227,8 +227,8 @@
 			              <td>INV#0000003</td>
 			              <td>Troubleshooting</td>
 			              <td class="py-0">
-			              	<span class="date">Feb 15, 2023</span>
-			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">16 Days Past Due</a></div>
+			              	<span class="date">Feb 27, 2023</span>
+			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">18 Days Past Due</a></div>
 			              </td>
 			              <td>250,000.00</td>
 			            </tr>
@@ -238,8 +238,8 @@
 			              <td>INV#0000004</td>
 			              <td>Replacement of Parts</td>
 			              <td class="py-0">
-			              	<span class="date">Feb 15, 2023</span>
-			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">16 Days Past Due</a></div>
+			              	<span class="date">Feb 27, 2023</span>
+			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">18 Days Past Due</a></div>
 			              </td>
 			              <td>200,000.00</td>
 			            </tr>
@@ -248,7 +248,7 @@
 			              <td>Bid Bernabe</td>
 			              <td>INV#0000005</td>
 			              <td>Cleaning</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>100,000.00</td>
 			            </tr>
 			            <tr>        
@@ -256,7 +256,7 @@
 			              <td>Conrad Sembrandt</td>
 			              <td>INV#0000006</td>
 			              <td>Inverter</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>50,000.00</td>
 			            </tr>
 			          </tbody>
@@ -288,7 +288,7 @@
 			              <td>IAX Integration Corp.</td>
 			              <td>Loans Receivables</td>
 			              <td>AVC Loans Due Date</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>99,111.49</td>
 	            			</td>
 			            </tr>
@@ -338,8 +338,8 @@
 			              <td>PRF#0000001</td>
 			              <td>Marketing Expenses</td>
 			              <td class="py-0">
-			              	<span class="date">Feb 9, 2023</span>
-			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">21 Days Past Due</a></div>
+			              	<span class="date">Feb 15, 2023</span>
+			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">26 Days Past Due</a></div>
 			              </td>
 			              <td>685,121.45</td>
 	            			</td>
@@ -349,7 +349,7 @@
 			              <td>Alyssa De Guzman</td>
 			              <td>PRF#0000001</td>
 			              <td>Equipment and Maintenance Costs</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 24, 2023</span></td>
 			              <td>3,000,000.00</td>
 			            </tr>
 			            <tr>
@@ -357,7 +357,7 @@
 			              <td>Serbiano Rosales</td>
 			              <td>PRF#0000003</td>
 			              <td>Insurance Premiums</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 24, 2023</span></td>
 			              <td>2,000,000.00</td>
 			            </tr>
 			            <tr>
@@ -365,7 +365,7 @@
 			              <td>Jane Alanis Smith</td>
 			              <td>PRF#0000004</td>
 			              <td>Macbook</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 24, 2023</span></td>
 			              <td>2,000,000.00</td>
 			            </tr>
 			            <tr>        
@@ -373,7 +373,7 @@
 			              <td>Bid Bernabe</td>
 			              <td>PRF#0000005</td>
 			              <td>Insurance Premiums</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 28, 2023</span></td>
 			              <td>1,000,000.00</td>
 			            </tr>
 			            <tr>        
@@ -381,7 +381,7 @@
 			              <td>Conrad Sembrandt</td>
 			              <td>PRF#0000006</td>
 			              <td>Ethyl Alcohol Purchase</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 28, 2023</span></td>
 			              <td>500,000.00</td>
 			            </tr>
 			            <tr>        
@@ -389,7 +389,7 @@
 			              <td>Conrad Sembrandt</td>
 			              <td>PRF#0000006</td>
 			              <td>Paper One Bond Paper Purchase</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 30, 2023</span></td>
 			              <td>500,000.00</td>
 			            </tr>
 			          </tbody>

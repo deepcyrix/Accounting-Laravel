@@ -22,7 +22,7 @@
 	        <span class="input-group-text">
 	          <span class="subheader">Period:</span>
 	        </span>
-	        <select class="form-select">
+	        <select id="select-period" class="form-select">
             <option value="1">Daily</option>
             <option value="2">Weekly</option>
             <option value="3">Monthly</option>
@@ -34,12 +34,12 @@
           <span class="input-icon-addon">
             <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><rect x="4" y="5" width="16" height="16" rx="2" /><line x1="16" y1="3" x2="16" y2="7" /><line x1="8" y1="3" x2="8" y2="7" /><line x1="4" y1="11" x2="20" y2="11" /><line x1="11" y1="15" x2="12" y2="15" /><line x1="12" y1="15" x2="12" y2="18" /></svg>
           </span>
-	      	<input type="text" name="reportDate" class="form-control pull-right" value="Mar 09, 2023" />
+	      	<input id="report-date" type="text" name="reportDate" class="form-control pull-right" value="Mar 09, 2023" />
         </div>
-	      <a href="#" class="btn btn-outline-info mb-2">
+	      <a href="#" id="generate-btn" class="btn btn-outline-info mb-2">
 	      	<i class="ti ti-report icon"></i> Generate
 	    	</a>
-    		<button onclick="docprint();" class="btn btn-primary"><i class="ti ti-printer icon"></i><span>Print</span></button>
+    		<button id="print-btn" onclick="docprint();" class="btn btn-primary"><i class="ti ti-printer icon"></i><span>Print</span></button>
   	</div>
   </div>
 @endsection
@@ -55,12 +55,12 @@
 			    <div class="card-body my-4 mx-3">
 			    	
 				    <div class="report-header-details mt-5">
-				    	<img src="{{ asset('doi/assets/branding/grande-logo.png') }}" height="80px"/>
+				    	<img src="{{ asset('doi/assets/branding/solarnrg-logo.jpg') }}" height="60px"/>
 				    	<h3 class="report-title">Cash Position Report &<br /> Rolling Cash Flow Forecast (Daily)</h3>
-				    	<span class="report-date-title mb-3">As of March 09 - March 15, 2023</span>
+				    	<span class="report-date-title mb-3">As of March 23 - March 29, 2023</span>
 				    </div>
 
-				    <section id="cash-pos-report" class="mt-5">
+				    <section id="cash-pos-report" class="mt-4">
 				    	<h3>1. Cash Position Report</h3>
 			    		<div class="row justify-content-center">
 			    			<div class="col-auto">
@@ -115,11 +115,11 @@
 								    <thead>
 								      <tr>
 								        <th></th>
-								        <th>Mar 03</th>
-								        <th>Mar 06</th>
-								        <th>Mar 07</th>
-								        <th>Mar 08</th>
-								        <th>Mar 09</th>
+								        <th>Mar 17</th>
+								        <th>Mar 20</th>
+								        <th>Mar 21</th>
+								        <th>Mar 22</th>
+								        <th>Mar 23</th>
 								      </tr>
 								    </thead>
 								    <tbody>
@@ -192,11 +192,11 @@
 								    <thead>
 								      <tr>
 								        <th></th>
-								        <th>Mar 09</th>
-								        <th>Mar 10</th>
-								        <th>Mar 13</th>
-								        <th>Mar 14</th>
-								        <th>Mar 15</th>	
+								        <th>Mar 23</th>
+								        <th>Mar 24</th>
+								        <th>Mar 27</th>
+								        <th>Mar 28</th>
+								        <th>Mar 29</th>	
 								    </thead>
 								    <tbody>
 								      <tr>        
@@ -292,7 +292,7 @@
 			              <td>INV#0000001</td>
 			              <td>Solar Panel</td>
 			              <td class="py-0">
-			              	<span class="date">Feb 8, 2023</span>
+			              	<span class="date">Feb 15, 2023</span>
 			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">26 Days Past Due</a></div>
 			              </td>
 			              <td>200,000,000.00</td>
@@ -303,7 +303,7 @@
 			              <td>INV#0000002</td>
 			              <td>Inspection</td>
 			              <td class="py-0">
-			              	<span class="date">Feb 8, 2023</span>
+			              	<span class="date">Feb 15, 2023</span>
 			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">26 Days Past Due</a></div>
 			              </td>
 			              <td>50,000,000.00</td>
@@ -314,8 +314,8 @@
 			              <td>INV#0000003</td>
 			              <td>Troubleshooting</td>
 			              <td class="py-0">
-			              	<span class="date">Feb 15, 2023</span>
-			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">21 Days Past Due</a></div>
+			              	<span class="date">Feb 27, 2023</span>
+			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">18 Days Past Due</a></div>
 			              </td>
 			              <td>100,000,000.67</td>
 			            </tr>
@@ -325,8 +325,8 @@
 			              <td>INV#0000004</td>
 			              <td>Replacement of Parts</td>
 			              <td class="py-0">
-			              	<span class="date">Feb 15, 2023</span>
-			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">21 Days Past Due</a></div>
+			              	<span class="date">Feb 27, 2023</span>
+			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">18 Days Past Due</a></div>
 			              </td>
 			              <td>30,009,200.00</td>
 			            </tr>
@@ -335,7 +335,7 @@
 			              <td>Bid Bernabe</td>
 			              <td>INV#0000005</td>
 			              <td>Cleaning</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>10,000,000.00</td>
 			            </tr>
 			            <tr>        
@@ -343,7 +343,7 @@
 			              <td>Conrad Sembrandt</td>
 			              <td>INV#0000006</td>
 			              <td>Inverter</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>4,000,000.00</td>
 			            </tr>
 			      <!------------------------- !! EMPTY STATE TABLE ROW START !! ---------------------->
@@ -380,7 +380,7 @@
 			              <td>IAX Integration Corp.</td>
 			              <td>Loans Receivables</td>
 			              <td>AVC Loans Due Date</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>40,000,000.00</td>
 	            			</td>
 			            </tr>
@@ -389,7 +389,7 @@
 			              <td>Karen Isante</td>
 			              <td>Investment Interests</td>
 			              <td>Quarterly Interests Payout</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>15,000,000.00</td>
 			            </tr>
 			            <tr>
@@ -397,7 +397,7 @@
 			              <td>Summer Romulo</td>
 			              <td>Dividends Income</td>
 			              <td>Annual Shares</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>4,324,909.21</td>
 			            </tr>
 			          </tbody>
@@ -430,7 +430,7 @@
 			              <td>PRF#0000001</td>
 			              <td>Marketing Expenses</td>
 			              <td class="py-0">
-			              	<span class="date">Feb 9, 2023</span>
+			              	<span class="date">Feb 15, 2023</span>
 			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">26 Days Past Due</a></div>
 			              </td>
 			              <td>10,000,000.00</td>
@@ -441,7 +441,7 @@
 			              <td>Alyssa De Guzman</td>
 			              <td>PRF#0000001</td>
 			              <td>Equipment and Maintenance Costs</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>25,000,000.00</td>
 			            </tr>
 			            <tr>
@@ -449,7 +449,7 @@
 			              <td>Serbiano Rosales</td>
 			              <td>PRF#0000003</td>
 			              <td>Insurance Premiums</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>5,000,000.00</td>
 			            </tr>
 			            <tr>
@@ -457,7 +457,7 @@
 			              <td>Jane Alanis Smith</td>
 			              <td>PRF#0000004</td>
 			              <td>Macbook</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>4,000,000.00</td>
 			            </tr>
 			            <tr>        
@@ -465,7 +465,7 @@
 			              <td>Bid Bernabe</td>
 			              <td>PRF#0000005</td>
 			              <td>Insurance Premiums</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>3,000,000.00</td>
 			            </tr>
 			            <tr>        
@@ -473,7 +473,7 @@
 			              <td>Conrad Sembrandt</td>
 			              <td>PRF#0000006</td>
 			              <td>Ethyl Alcohol Purchase</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>2,000,000.00</td>
 			            </tr>
 			            <tr>        
@@ -481,7 +481,7 @@
 			              <td>Conrad Sembrandt</td>
 			              <td>PRF#0000006</td>
 			              <td>Paper One Bond Paper Purchase</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>342,123.12</td>
 			            </tr>
 			          </tbody>
@@ -513,7 +513,7 @@
 			              <td>Acme Industries</td>
 			              <td>Macbook PRO</td>
 			              <td>Workstation Upgrade for Managers</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>456,789,012.00</td>
 			            </tr>
 			            <tr>
@@ -521,7 +521,7 @@
 			              <td>John Smith</td>
 			              <td>Toyota Coaster</td>
 			              <td>Transportation Upgrades</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>209,877,842.84</td>
 			            </tr>
 			            <tr>
@@ -529,7 +529,7 @@
 			              <td>Jane Doe</td>
 			              <td>New Office Lease</td>
 			              <td>New branch in Quezon City</td>
-			              <td><span class="date">Mar 09, 2023</span></td>
+			              <td><span class="date">Mar 23, 2023</span></td>
 			              <td>123,456,789.00</td>
 			            </tr>
 			          </tbody>
