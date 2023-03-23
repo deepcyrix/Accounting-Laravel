@@ -123,7 +123,7 @@ class SalesInvoiceController extends InvoiceController
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
                 ['link'=> route('deep.sales-invoices.index'), 'name'=>'Sales Invoices'],
-                ['name'=>   'Exclusive Sales Invoice Entry details'],
+                ['name'=>   'Sales Invoice Entry details'],
             ];
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)

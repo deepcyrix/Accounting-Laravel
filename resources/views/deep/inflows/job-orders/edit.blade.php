@@ -399,7 +399,7 @@ var ItemTotal = function() {
         }).then(function(result) {
           if (result.value) {
             $.ajax({
-              url: route('deep.job-orders.removeItem',line.id()),
+              url: route('deep.orders.removeItem',line.id()),
               type: 'DELETE',
               success: function(result){
                 self.lines.remove(line) 

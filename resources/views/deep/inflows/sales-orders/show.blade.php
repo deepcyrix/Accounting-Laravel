@@ -287,8 +287,6 @@
               </div>
             </div>
             @break
-          @case('Sales order fulfilled')
-            @break
           @default
             @break
         @endswitch

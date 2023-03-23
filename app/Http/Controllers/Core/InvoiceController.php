@@ -9,8 +9,6 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceStatus;
 use App\Models\Inflows\InvoiceItem;
 use App\Models\Inflows\ItemBreakdown;
-use App\Models\Inflows\SalesOrder;
-use App\Models\Inflows\SalesOrderStatus;
 use Illuminate\Http\Request;
 use DB;
 use Str;
@@ -19,18 +17,6 @@ class InvoiceController extends Controller
 {
     protected function storeInvoice($inv, $request)
     {
-        $order = SalesOrder::whereCode(vaultout($request->sales_order_id))->firstOrFail();
-        if ($order) {
-            $inv->sales_order_id = $order->id;
-
-            $orderStatus = new SalesOrderStatus();
-            $orderStatus->sales_order_id = $order->id;
-            tracelog($order, 'marked with sales invoices created');
-            $orderStatus->status = 'With sales invoice';
-            $orderStatus->note = 'Sales Order has been marked with sales invoices created';
-            $orderStatus->save();
-        }
-
         $inv->organization_id = auser()->active_organization_id;
         $inv->inv_date = $request->inv_date;
         $inv->due_date = $request->due_date;
@@ -383,11 +369,11 @@ class InvoiceController extends Controller
             $orderStatus->sales_order_id = $order->id;
             tracelog($order, 'sent to client for review');
             $orderStatus->status = 'Sent to client';
-            $orderStatus->note = 'Sales Order sent to client for review';
+            $orderStatus->note = 'Invoice sent to client for review';
             $orderStatus->save();
         }
 
-        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Sales Order Entry has been marked as sent to client.');
+        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Invoice Entry has been marked as sent to client.');
     }
 
     public function upload(Request $request, $cipher)
@@ -396,7 +382,7 @@ class InvoiceController extends Controller
             'entity_upload_file' => 'required|file',
         ]);
         $this->uploadForm($cipher);
-        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Sales Order form file has been uploaded.');
+        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Invoice form file has been uploaded.');
     }
 
     public function removeItem($id)

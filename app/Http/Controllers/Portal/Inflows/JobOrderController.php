@@ -29,7 +29,7 @@ class JobOrderController extends Controller
         ];
         $search = $request->get('search', '');
         $jobOrders = SalesOrder::organizationWide()
-            ->whereCategory('services')
+            ->whereCategory('service')
             ->search($search)
             ->sortable()
             ->latest();
@@ -75,7 +75,7 @@ class JobOrderController extends Controller
         DB::beginTransaction();
         try {
             $so = new SalesOrder();
-            $so->category = 'services';
+            $so->category = 'service';
             $so->organization_id = auser()->active_organization_id;
             $so->date = $request->date;
             $so->amount = $request->total_amount;
@@ -153,7 +153,7 @@ class JobOrderController extends Controller
             $so = SalesOrder::organizationWide()
                 ->whereCode($decipher)->first();
             $this->authorize('update', $so, SalesOrder::class);
-            $so->category = 'services';
+            $so->category = 'service';
             $so->date = $request->date;
             $so->amount = $request->total_amount;
             $so->inflow_status_id = $request->inflow_status_id;
@@ -300,7 +300,7 @@ class JobOrderController extends Controller
         $search = $request->get('search', '');
         $jobOrders = SalesOrder::organizationWide()
             ->onlyTrashed()
-            ->whereCategory('services')
+            ->whereCategory('service')
             ->search($search)
             ->sortable()
             ->latest()
