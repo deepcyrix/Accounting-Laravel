@@ -30,7 +30,7 @@ class JobOrderControllerTest extends TestCase
     {
         $jobOrders = SalesOrder::factory()
             ->count(5)
-            ->create(['category' => 'services']);
+            ->create(['category' => 'service']);
 
 
         $response = $this->get(route('deep.job-orders.index')); //make sure the route is correct
@@ -41,7 +41,7 @@ class JobOrderControllerTest extends TestCase
             ->assertViewHas('jobOrders');
     }
 
-    public function test_stores_the_sales_orders()
+    public function test_stores_the_job_orders()
     {
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
@@ -58,9 +58,10 @@ class JobOrderControllerTest extends TestCase
 
         $data = SalesOrder::factory()
             ->make([
-                'category' => 'services',
+                'category' => 'service',
                 'total_amount' => $amount,
-                'so_lines' => json_encode($so_lines)
+                'so_lines' => json_encode($so_lines),
+                'status'=> $this->faker->randomElement(['draft','sent'])
             ])
             ->toArray();
 
@@ -74,7 +75,7 @@ class JobOrderControllerTest extends TestCase
 
     public function test_updates_the_job_order()
     {
-        $so = SalesOrder::factory()->create();
+        $so = SalesOrder::factory()->create(['category' => 'service']);
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
         $amount = $unit_cost * $qty;
@@ -88,25 +89,25 @@ class JobOrderControllerTest extends TestCase
         ]];
 
         $data = [
-            'inflow_status_id' => $this->faker->numberBetween(1, 4),
             'date' => $this->faker->date,
             'total_amount' => $amount,
             'customer_id' => $this->faker->numberBetween(1, 5),
-            'so_lines' => json_encode($so_lines)
+            'so_lines' => json_encode($so_lines),
+            'status'=> $this->faker->randomElement(['draft','sent'])
         ];
 
         $response = $this->put(route('deep.job-orders.update', $so), $data);
 
-        $data['inflow_status_id'] = $so->inflow_status_id;
+        $data['id'] = $so->id;
 
-        $this->assertDatabaseHas('sales_orders', ['inflow_status_id'=> $data['inflow_status_id']]);
+        $this->assertDatabaseHas('sales_orders', ['id'=> $data['id']]);
 
         $response->assertRedirect(route('deep.job-orders.index'));
     }
 
     public function test_soft_deletes_the_job_order()
     {
-        $so = SalesOrder::factory()->create();
+        $so = SalesOrder::factory()->create(['category' => 'service']);
 
         $response = $this->delete(route('deep.job-orders.destroy', $so));
 
@@ -117,7 +118,7 @@ class JobOrderControllerTest extends TestCase
 
     public function test_restore_the_job_order()
     {
-        $so = SalesOrder::factory()->create();
+        $so = SalesOrder::factory()->create(['category' => 'service']);
 
         $response = $this->delete(route('deep.job-orders.destroy', $so));
 
@@ -140,7 +141,7 @@ class JobOrderControllerTest extends TestCase
 
     public function test_force_deletes_the_job_order()
     {
-        $so = SalesOrder::factory()->create();
+        $so = SalesOrder::factory()->create(['category' => 'service']);
 
         $response = $this->delete(route('deep.job-orders.destroy', $so));
 
@@ -166,7 +167,7 @@ class JobOrderControllerTest extends TestCase
         // Create a test file
         //$file = File::create('test.pdf', 100, 'application/pdf');
         $so = SalesOrder::factory()
-            ->create(['category' => 'services']);
+            ->create(['category' => 'service']);
 
         // Create a file upload object
         $fileFactory = new FileFactory();
@@ -174,11 +175,12 @@ class JobOrderControllerTest extends TestCase
         $pdfFile = $fileFactory->create('test.pdf', 100, 'application/pdf');
 
         $data = [
-            'attachment' => $pdfFile
+            'entity_upload_file' => $pdfFile
         ];
 
         $response = $this->post(route('deep.job-orders.upload',vaultin($so->code)), $data);
-        $this->assertFileExists(storage_path('app/job-orders/'. $so->organization->code .'/'. $so->mediaFiles()->first()->name));
+        //should be app/job-orders?
+        $this->assertFileExists(storage_path('app/sales-orders/'. $so->organization->code .'/'. $so->attachments()->first()->name));
         //$response->assertRedirect(route('deep.sales-orders.show',vaultin($so->code)));
     }
 

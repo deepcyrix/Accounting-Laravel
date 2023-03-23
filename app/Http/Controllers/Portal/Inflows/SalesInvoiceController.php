@@ -2,15 +2,23 @@
 
 namespace App\Http\Controllers\Portal\Inflows;
 
+use App\Http\Controllers\Core\InvoiceController;
+use App\Http\Requests\Portal\InvoiceStoreRequest;
+use App\Http\Requests\Portal\InvoiceUpdateRequest;
 use App\Http\Controllers\Controller;
+use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\Inflows\Invoice;
+use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\SalesOrderStatus;
 use App\Models\MediaFile;
+use App\Models\Project;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use DB;
 use Str;
 
-class SalesInvoiceController extends Controller
+class SalesInvoiceController extends InvoiceController
 {
     public function index(Request $request)
     {
@@ -38,6 +46,108 @@ class SalesInvoiceController extends Controller
 
         return view('portal.inflows.sales-invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers'));
     }
+
+    public function create(Request $request)
+    {
+        $this->authorize('create', Invoice::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link' => route('deep.sales-invoices.index'), 'name'=>'Sales Invoices'],
+            ['name'=>'Create Sales Invoice for ' . $organization->name],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
+        $orders = SalesOrder::organizationWide()->get();
+
+        if ($request->has('soid')) {
+            $soid_cipher = $request->soid;
+            $order = SalesOrder::whereCode(vaultout($soid_cipher))->first();
+            $invoice = Invoice::where('sales_order_id', $order->id)->first();
+
+            if($invoice){
+                return redirect()->route(userSide(). '.sales-invoices.show', $soid_cipher)->withDanger('Cannot create sales invoice for this sales order entry.');
+            } else {
+                if($order->currentStatus->status == 'Approved by client'){
+                    return view(userSide(). '.inflows.sales-invoices.create-wso', compact('breadcrumbs', 'soid_cipher', 'order', 'organization', 'customers', 'projects'));
+                } else {
+                    return redirect()->back()->withDanger('Cannot create sales invoice for this sales order entry.');
+                }
+            }
+        }
+
+        return view(userSide(). '.inflows.sales-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'customers', 'projects'));
+    }
+
+    public function store(InvoiceStoreRequest $request)
+    {
+        $this->authorize('create', Invoice::class);
+        $isValidJson = Str::isJson($request->invLines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Sales Invoice items contain invalid format.');
+        }
+
+        $isValidJson = Str::isJson($request->downpayments);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Downpayment items contain invalid format.');
+        }
+
+        DB::beginTransaction();
+        try {
+            $organization = auser()->organization;
+            $invoice = new Invoice();
+            $invoice->category = 'sales';
+            $order = SalesOrder::whereCode(vaultout($request->sales_order_id))->firstOrFail();
+            if ($order) {
+                $invoice->sales_order_id = $order->id;
+                $orderStatus = new SalesOrderStatus();
+                $orderStatus->sales_order_id = $order->id;
+                tracelog($order, 'marked with sales invoices created');
+                $orderStatus->status = 'With sales invoice';
+                $orderStatus->note = 'Sales Order has been marked with sales invoices created';
+                $orderStatus->save();
+            }
+            $this->storeInvoice($invoice, $request);
+            DB::commit();
+
+            return redirect()->route('portal.sales-invoices.show', vaultin($invoice->code))->with('success', 'VAT Exclusive invoice saved!');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.sales-invoices.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function show(Request $request, $cipher)
+    {
+        $organization = auser()->organization;
+        $decipher = vaultout($cipher);
+        $invoice = Invoice::where('code', $decipher)->first();
+        $this->authorize('view', $invoice, Invoice::class);
+
+        if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
+            $breadcrumbs = [
+                ['link'=> '/', 'name'=>'Home'],
+                ['name'=> 'Documents'],
+                ['link'=> route('portal.sales-invoices.index'), 'name'=>'Sales Invoices'],
+                ['name'=>   'Sales Invoice Entry details'],
+            ];
+            $activities = Activity::where('subject_type', Invoice::class)
+                ->where('subject_id', $invoice->id)
+                ->get();
+
+            return view('portal.inflows.sales-invoices.show', compact('breadcrumbs', 'organization', 'invoice', 'activities'));
+        } else {
+            return redirect()->route('portal.sales-invoices.index')
+                ->with('danger', 'Invalid invoice entry..');
+        }
+    }
+
 
     public function destroy($id)
     {
@@ -107,7 +217,7 @@ class SalesInvoiceController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                 ]);
-                $inv->mediaFiles()->save($media);
+                $inv->attachments()->save($media);
             }
             $inv->saveQuietly();
             $inv->uploaded();

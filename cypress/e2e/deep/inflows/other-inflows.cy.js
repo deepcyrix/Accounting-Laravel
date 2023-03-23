@@ -61,6 +61,34 @@ describe('other inflows', () => {
 
   });
 
+  it('can create new other inflows (weekly)', () => {
+    cy.visit('/deep/inflows/other-inflows');
+
+    cy.get('.btn-list > .btn-primary').click();
+
+    const exp_amount = Math.floor(Math.random() * 600) + 1
+    const act_amount = Math.floor(Math.random() * 600) + 1
+
+    cy.get('#project_id').select('1', { force: true });
+    cy.get('.row > :nth-child(2) > .form-control').type('Description Here');
+    cy.get('#freq-type').select('weekly', { force: true });
+    //cy.get(':nth-child(4) > .form-control').type('2022-11-20');
+    cy.get('#reportrange').click();
+    cy.contains('Last 7 Days').click();
+    //cy.get('#reportrange').contains('Apply').click();
+    cy.get('input[name="expected_amt"]').type(exp_amount);
+    cy.get('input[name="actual_amt"]').type(act_amount);
+    // cy.get('input[name="expected_amt"]').type(212);
+    cy.get('textarea[name="notes"]').type("Optional note");
+
+    cy.get('form#offcanvas-form').submit();
+
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Other Inflow entry saved!');
+
+  });
+
   it('can show an other inflows details', () => {
     cy.visit('/deep/inflows/other-inflows');
     cy.get('.text-center > .empty')

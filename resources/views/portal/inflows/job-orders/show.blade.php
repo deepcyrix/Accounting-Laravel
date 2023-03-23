@@ -89,6 +89,13 @@
   <div class="container-xl">
     <div class="row">
       <div class="col-lg-9">
+        <!-- statuses -->
+        <div class="row m-0 p-0">
+          <div class="col-12 text-center">
+            @include('_partials.inflow-steps', ['statuses' => $statuses, 'model' => $so])
+          </div>
+        </div>
+        <!-- /statuses -->
         <div class="card card-lg" id="form-printable">
           <div class="show-print card-body">
             <div class="row">
@@ -129,7 +136,7 @@
                   </div>
                   <div class="mb-2">
                     <span class="me-1">Status:</span>
-                    <span class="fw-semibold">{{ ucfirst($so->inflowStatus->name) }}</span>
+                    <span class="fw-semibold">{{ $so->currentStatus->status }}</span>
                   </div>
                 </div>
               </div>
@@ -158,7 +165,7 @@
                         <td class="col-3 trlabel ps-2 no-bb">Status:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <span class="ms-1">
-                            {{ ucfirst($so->inflowStatus->name) }}
+                            {{ ucfirst($so->currentStatus->status) }}
                           </span>
                         </td>
                       </tr>
@@ -182,7 +189,7 @@
               <div class="row mb-3">
                 <div class="col-12">
                   <div class="card-table table-responsive">
-                    <table id="job-order-items-list" class="table table-bordered table-vcenter">
+                    <table id="sales-order-items-list" class="table table-bordered table-vcenter">
                       <thead class="bg-primary-lt">
                         <tr>
                           {{-- <th>ID</th> --}}
@@ -234,27 +241,74 @@
         </div>
       </div>
       <div class="col-lg-3">
-        @if($so->inflowStatus->name == 'drafting')
-          <x-cardBorder.draft url="{{ route('portal.job-orders.edit', vaultin($so->code)) }}"
-            submit="{{ route('portal.job-orders.submit', vaultin($so->code)) }}">
-          </x-cardBorder.draft>
-        @endif
-      {{-- <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <a href="{{ route('portal.job-orders.edit', vaultin($so->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Job Order</span></a>
+        @switch($so->currentStatus->status)
+          @case('Draft')
+            @include('_particles.inflows-cta.jo-draft', [
+              'so' => $so,
+              'side' => 'portal',
+              'cipher' => $cipher,
+            ])
+            @break
+          @case('Sent to client')
+            @if($so->hasFormFile())
+              <div class="card border-0 mb-3">
+                <div class="card-body row m-1">
+                  <form action="{{ route('portal.job-orders.approve', $cipher) }}" method="POST">
+                    @csrf
+                    <div class="d-grid gap-2">
+                      <button type="submit" id="approve-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            @else
+              @include('_particles.upload-file', [
+                'url' => route('portal.job-orders.upload', $cipher),
+                'entity' => 'Job Order'
+              ])
+            @endif
+            @break
+          @case('Approved by client')
+            @include('_particles.create-invoice', [
+              'url' => route('portal.service-invoices.create'),
+              'entity' => 'Service Invoice',
+              'cipher' => $cipher
+            ])
+            @break
+          @case('With service invoice')
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <form action="{{ route('portal.job-orders.fulfill', $cipher) }}" method="POST">
+                  @csrf
+                  <div class="d-grid gap-2">
+                    <button type="submit" id="fulfill-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as served</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            @break
+          @default
+            @break
+        @endswitch
+
+        @if($so->invoice)
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="col-12">
+                <div class="fs-3">Related Service Invoice No.:</div>
+                <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', vaultin($so->invoice->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
+                  < {{ $so->invoice->customer->name }} >: {{ monefy($so->invoice->balance) }}
+                </div>
               </div>
             </div>
           </div>
-        </div> --}}
-        @if($so->inflowStatus->name == 'sent')
-          <x-cardBorder.sent url="{{ route('portal.job-orders.upload', vaultin($so->code)) }}"
-            message="Job Order">
-          </x-cardBorder.sent>
         @endif
-        @if($so->inflowStatus->name == 'done')
+
+        @if($so->currentStatus->status != 'Draft')
+          @include('_particles.print-doc')
+        @endif
+
+        @if($so->currentStatus->status == 'done')
           <x-cardBorder.done url="{{ route('portal.job-orders.submit', vaultin($so->code)) }}"
             message="Attach File">
           </x-cardBorder.done>
@@ -263,24 +317,8 @@
           <div class="card-body row">
             <div class="col">
               <div class="form-label">Multiple Upload</div>
-              <a href="{{ route('portal.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
+              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
                 class="btn btn-primary">Upload</a>
-            </div>
-          </div>
-        </div>
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">Print Options</div>
-                  {{-- <label class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" id="print-wlq" checked>
-                    <span class="form-check-label">Print With Liquidation</span>
-                  </label> --}}
-                </div>
-                <button onclick="docprint();" class="btn btn-primary"><i class="ti ti-printer icon"></i> <span>Print Document</span></button>
-              </div>
             </div>
           </div>
         </div>
@@ -313,7 +351,7 @@
       iframe : true,
       append : null,
       prepend : null,
-      title: '{{ 'SO'.$org->code .' '.$org->name }}',
+      title: '{{ 'Job Order'.$org->code .' '.$org->name }}',
     });
   }
 </script>
