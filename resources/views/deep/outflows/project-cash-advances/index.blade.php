@@ -28,7 +28,7 @@
 
 @section('content')
 <div class="container-fluid">
-  @widget('pca_widget')
+  {{-- @widget('pca_widget') --}}
   <div id="tag_container">
     @include('deep.outflows.project-cash-advances.table')
   </div>

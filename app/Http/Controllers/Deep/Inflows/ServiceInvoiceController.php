@@ -113,7 +113,7 @@ class ServiceInvoiceController extends InvoiceController
             $this->storeInvoice($invoice, $request);
             DB::commit();
 
-            return redirect()->route('deep.service-invoices.show', vaultin($invoice->code))->with('success', 'VAT Exclusive invoice saved!');
+            return redirect()->route('deep.service-invoices.show', vaultin($invoice->code))->with('success', 'Service Invoice saved!');
         } catch (\Exception $e) {
             DB::rollback();
 

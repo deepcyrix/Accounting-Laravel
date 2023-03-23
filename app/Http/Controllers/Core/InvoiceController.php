@@ -24,6 +24,7 @@ class InvoiceController extends Controller
         $inv->status = $request->invStatus;
         $inv->type = 'ExVAT';
         $inv->project_id = $request->project_id;
+        $inv->creator_id = auser()->id;
 
         $inv->subtotal = $request->subtotal;
         $inv->vat = $request->vat;

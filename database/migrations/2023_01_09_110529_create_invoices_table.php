@@ -62,6 +62,7 @@ return new class extends Migration {
             $table->string('attachment')->nullable();
 
             $table->enum('category', ['sales', 'service', 'progress-billing']);
+            $table->unsignedBigInteger('creator_id');
             $table->index('code');
             $table->timestamps();
             $table->softDeletes();
