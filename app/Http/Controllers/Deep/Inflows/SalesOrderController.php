@@ -175,7 +175,7 @@ class SalesOrderController extends OrderController
 
             return view(userSide().'.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
         } else {
-            return redirect()->route(userSide().'.invoices.index')
+            return redirect()->route(userSide().'.sales-invoices.index')
                 ->with('danger', 'Invalid Sales Order entry..');
         }
     }

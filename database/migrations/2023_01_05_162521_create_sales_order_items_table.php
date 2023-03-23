@@ -17,10 +17,10 @@ return new class extends Migration {
             $table->unsignedBigInteger('sales_order_id');
             $table->string('item');
             $table->text('description')->nullable();
-            $table->double('qty');
+            $table->decimal('qty', 10, 2)->default(0);
             $table->string('unit_type')->nullable();
-            $table->double('unit_cost');
-            $table->double('amount');
+            $table->decimal('unit_cost', 10, 2)-> nullable();
+            $table->decimal('amount', 10, 2)-> nullable();
 
             $table->timestamps();
             $table->softDeletes();

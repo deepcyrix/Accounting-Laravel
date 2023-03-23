@@ -175,7 +175,7 @@ class JobOrderController extends OrderController
 
             return view(userSide().'.inflows.job-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
         } else {
-            return redirect()->route(userSide().'.invoices.index')
+            return redirect()->route(userSide().'.service-invoices.index')
                 ->with('danger', 'Invalid Job Order entry..');
         }
     }

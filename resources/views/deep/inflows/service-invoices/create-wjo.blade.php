@@ -392,13 +392,13 @@ var DownLine = function(){
   self.dwn_percent = ko.observable(parseFloat(0));
   self.dwn_amt = ko.observable(parseFloat(0));
 }
-  
-var ItemLine = function() {
+
+var ItemLine = function(orderItem) {
   var self = this;
-  self.item = ko.observable();
-  self.description = ko.observable();
-  self.quantity = ko.observable(1);
-  self.unit_cost = ko.observable(1.0);
+  self.item = ko.observable(orderItem ? orderItem.item : '');
+  self.description = ko.observable(orderItem ? orderItem.description : '');
+  self.quantity = ko.observable(orderItem? orderItem.qty : 1);
+  self.unit_cost = ko.observable(orderItem? orderItem.unit_cost : 1.0);
   self.subtotal = ko.pureComputed(function() {
     return self.quantity() * self.unit_cost();
   });
@@ -407,12 +407,16 @@ var ItemLine = function() {
 
 var ItemTotal = function() {
   var self = this;
+
+  var order_items = @json($order->salesOrderItems);
+  var mappedLines = $.map(order_items, function(item) { return new ItemLine(item) });
+  
   self.invItems = ko.observable();
   self.invDowns = ko.observable();
   self.invStatus = ko.observable();
   self.approver = ko.observable();
   self.downlines = ko.observableArray([new DownLine()]);
-  self.lines = ko.observableArray([new ItemLine()]);
+  self.lines = ko.observableArray(mappedLines);
   self.grandSubtotal = ko.pureComputed(function() {
         var total = 0;
         $.each(self.lines(), function() { total += this.subtotal() });
