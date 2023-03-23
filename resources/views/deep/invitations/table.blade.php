@@ -31,7 +31,7 @@
           <td>
             @php
               $rolex = explode(', ', $inv->roles);
-              $roles = \Spatie\Permission\Models\Role::wherein('id', $rolex)->pluck('name');
+              $roles = App\Models\Role::wherein('id', $rolex)->pluck('name');
             @endphp
             @foreach($roles as $role)
               <span class="badge bg-primary text-capitalize fw-normal fs-6 mb-2">
