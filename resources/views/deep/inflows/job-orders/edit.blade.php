@@ -133,17 +133,7 @@
                           @enderror
                         </td>
                       </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Status:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <select id="status-select" class="customerselect" name="inflow_status_id" required>
-                            <option value="" disabled selected>--Select--</option>
-                            @foreach($statuses as $status)
-                              <option value="{{ $status->id }}" {{ $status->id == $so->inflow_status_id? 'selected':'' }}>{{ ucfirst($status->name) }}</option>
-                            @endforeach
-                          </select>
-                        </td>
-                      </tr>
+                      <input type="hidden" id="so-status" name="status" value="{{ $so->currentStatus->status }}">
                       <tr>
                         <td class="col-3"></td>
                         <td class="col-9"></td>
@@ -249,8 +239,9 @@
           <div class="card-body row m-1">
             <div class="col-12">
               <div class="d-grid gap-2">
-                <button id="sof-submit" class="btn btn-outline-primary"><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Save Job Order" data-bs-placement="top">Update</span></button>
-                <button id="sof-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
+                <button class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Update Draft</span></button>
+                <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
+                <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
               </div>
             </div>
           </div>
@@ -292,47 +283,6 @@
   $(".customerselect").select2({
     dropdownAutoWidth: true,
     width: '100%'
-  });
-</script>
-<script type="text/javascript" defer>
-  $('#sof-reset').click(function(event) {
-    event.preventDefault();
-    Swal.fire({
-      title: "Are you sure to reset form?",
-      text: "You will lose unsaved changes..",
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonText: "Yes, reset!",
-      cancelButtonText: "No, cancel!",
-      reverseButtons: true,
-      }).then(function(result) {
-      if (result.value) {
-        toastr.success('Form Reset!', 'Success!', { "progressBar": true });
-        $("#so-form")[0].reset();
-      } else if (result.dismiss === "cancel") {
-      }
-    });
-  });
-  $('#sof-submit').click(function() {
-    var total_amt = parseFloat($('#total_amount').val());
-    if(total_amt > 0){
-      Swal.fire({
-        title: "Are you sure to submit form?",
-        text: "Confirm to proceed..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, submit!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-        if (result.value) {
-          $("#so-form")[0].submit();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
-    } else {
-      toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
-    }
   });
 </script>
 
@@ -384,6 +334,69 @@ var ItemTotal = function() {
         self.soItems(JSON.stringify(dataToSave));
         return total;
     });
+
+    self.draftForm = function() {
+      if(self.grandTotal() > 0){
+        Swal.fire({
+          title: "Are you sure to submit form as draft?",
+          text: "Confirm to proceed..",
+          icon: "question",
+          showCancelButton: true,
+          confirmButtonText: "Yes, submit!",
+          cancelButtonText: "No, cancel!",
+          reverseButtons: true,
+          }).then(function(result) {
+          if (result.value) {
+            $('#so-status').val('draft');
+            $("#so-form")[0].submit();
+          } else if (result.dismiss === "cancel") {
+          }
+        });
+      } else {
+        toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+      }
+    }
+
+    self.submitForm = function() {
+      if(self.grandTotal() > 0){
+        Swal.fire({
+          title: "Are you sure to submit form?",
+          text: "Confirm to proceed..",
+          icon: "question",
+          showCancelButton: true,
+          confirmButtonText: "Yes, submit!",
+          cancelButtonText: "No, cancel!",
+          reverseButtons: true,
+          }).then(function(result) {
+          if (result.value) {
+            $('#so-status').val('sent');
+            $("#so-form")[0].submit();
+          } else if (result.dismiss === "cancel") {
+          }
+        });
+      } else {
+        toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
+      }
+    }
+
+    self.resetForm = function(event){
+      event.preventDefault();
+      Swal.fire({
+        title: "Are you sure to reset form?",
+        text: "You will lose unsaved changes..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes, reset!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+        }).then(function(result) {
+        if (result.value) {
+          toastr.success('Form Reset!', 'Success!', { "progressBar": true });
+          $("#so-form")[0].reset();
+        } else if (result.dismiss === "cancel") {
+        }
+      });
+    }
 
     self.addLine = function() { self.lines.push(new ItemLine(this)) };
     self.removeLine = function(line) {

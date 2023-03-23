@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Core\InvoiceController;
+use App\Http\Controllers\Core\OrderController;
 use App\Http\Controllers\Portal\Inflows\AcknowledgementReceiptController;
 use App\Http\Controllers\Portal\Inflows\SalesInvoiceController;
 use App\Http\Controllers\Portal\Inflows\SalesInvoiceExController;
@@ -18,6 +19,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
+
+    Route::controller(OrderController::class)->prefix('orders')
+        ->name('orders.')->group(function () {
+        Route::delete('remove-item/{item}', 'removeItem')->name('removeItem');
+    });
 
     Route::controller(SalesOrderController::class)->prefix('sales-orders')
         ->name('sales-orders.')->group(function () {
@@ -39,15 +45,16 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
 
     Route::controller(JobOrderController::class)->prefix('job-orders')
         ->name('job-orders.')->group(function () {
-        Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         Route::delete('remove-item/{item}', 'removeItem')->name('removeItem');
         Route::post('{cipher}/submit', 'submit')->name('submit');
         Route::post('{cipher}/upload', 'upload')->name('upload');
         Route::post('{cipher}/approve', 'approve')->name('approve');
+        Route::post('{cipher}/fulfill', 'fulfill')->name('fulfill');
+
         Route::get('archives', 'archives')->name('archives');
+        Route::get('restore/{id}', 'restore')->name('restore');
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
-        Route::get('restore/{id}', 'restore')->name('restore');
         Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
     });
@@ -101,7 +108,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
     Route::post('/service-invoices/batch-force-delete', [ServiceInvoiceController::class, 'batchForceDelete'])->name('service-invoices.batchForceDelete');
     Route::post('/service-invoices/batch-restore', [ServiceInvoiceController::class, 'batchRestore'])->name('service-invoices.batchRestore');
 
-    Route::resource('service-invoices', ServiceInvoiceController::class)->only(['index', 'destroy']);
+    Route::resource('service-invoices', ServiceInvoiceController::class);
     //AJAX Invoice
     Route::delete('/service-invoices/vat-exclusive/removeItem/{id}', [InvoiceController::class, 'removeItem'])->name('service-invoices.removeItem');
     Route::delete('/service-invoices/vat-exclusive/removeBreak/{id}', [InvoiceController::class, 'removeBreak'])->name('service-invoices.removeBreak');

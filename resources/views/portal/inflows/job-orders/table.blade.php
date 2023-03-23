@@ -4,7 +4,7 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code','SOID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code','JOID')<x-sorter/></th>
           <th class="dtheader">@sortablelink('inflow_status_id','Status')<x-sorter/></th>
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
           <th class="dtheader text-end">@sortablelink('amount', 'Amount(PHP)')<x-sorter/></th>
@@ -14,48 +14,51 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($jobOrders as $so)
+        @forelse ($jobOrders as $jo)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $so->id }}">
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $jo->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.job-orders.show', vaultin($so->code)) }}">{{ $so->code }}</a>
+            <a href="{{ route('portal.job-orders.show', vaultin($jo->code)) }}">{{ $jo->code }}</a>
           </td>
           <td>
-            @switch($so->inflowStatus->name)
-              @case('drafting')
+            @switch($jo->currentStatus->status)
+              @case('Draft')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
-              @case('done')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Done</span>
+              @case('Sent to client')
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sent to client</span>
                 @break
-              @case('sent')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Sent</span>
+              @case('Approved by client')
+                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Approved by client</span>
                 @break
-              @case('cancelled')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Cancelled</span>
+              @case('With service invoice')
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">With service invoice</span>
+                @break
+              @case('Served')
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Job order served</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
             @endswitch
           </td>
           <td>
-            {{ ucwords($so->customer->name) }}
+            {{ ucwords($jo->customer->name) }}
           </td>
           <td style="max-width: 300px;" class="text-end">
-            {{ accting_format($so->amount) }}
+            {{ accting_format($jo->amount) }}
           </td>
           <td class="text-center">
-            {{  date('Y-m-d', strtotime($so->date))  }}
+            {{  date('Y-m-d', strtotime($jo->date))  }}
           </td>
-          <td class="text-center">{{ $so->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $jo->created_at->diffForHumans() }}</td>
           <td class="text-center">
-            @if(!$so->deleted_at)
+            @if(!$jo->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $so->id }}" href="{{route('portal.job-orders.edit',vaultin($so->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" data-id="{{ $jo->id }}" href="{{route('portal.job-orders.edit',vaultin($jo->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.job-orders.destroy', $so->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.job-orders.destroy', $jo->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -63,7 +66,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('portal.job-orders.show', $so->code) }}">
+                <a class="dropdown-item" href=" {{ route('portal.job-orders.show', $jo->code) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
@@ -73,13 +76,13 @@
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.job-orders.forceDelete', $so->id) }}" 
+                  data-url="{{ route('portal.job-orders.forceDelete', $jo->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash icon"></i>
                 </a>
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.job-orders.restore', $so->id) }}" 
+                  data-url="{{ route('portal.job-orders.restore', $jo->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat icon"></i>

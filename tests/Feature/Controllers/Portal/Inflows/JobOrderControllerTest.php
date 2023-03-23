@@ -30,7 +30,7 @@ class JobOrderControllerTest extends TestCase
     {
         $jobOrders = SalesOrder::factory()
             ->count(5)
-            ->create(['category' => 'services']);
+            ->create(['category' => 'service']);
 
 
         $response = $this->get(route('portal.job-orders.index')); //make sure the route is correct
@@ -58,7 +58,7 @@ class JobOrderControllerTest extends TestCase
 
         $data = SalesOrder::factory()
             ->make([
-                'category' => 'services',
+                'category' => 'service',
                 'total_amount' => $amount,
                 'so_lines' => json_encode($so_lines),
                 'status'=> $this->faker->randomElement(['draft','sent'])
@@ -75,7 +75,7 @@ class JobOrderControllerTest extends TestCase
 
     public function test_updates_the_job_order()
     {
-        $so = SalesOrder::factory()->create();
+        $so = SalesOrder::factory()->create(['category' => 'service']);
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
         $amount = $unit_cost * $qty;
@@ -107,7 +107,7 @@ class JobOrderControllerTest extends TestCase
 
     public function test_soft_deletes_the_job_order()
     {
-        $so = SalesOrder::factory()->create();
+        $so = SalesOrder::factory()->create(['category' => 'service']);
 
         $response = $this->delete(route('portal.job-orders.destroy', $so));
 
@@ -118,7 +118,7 @@ class JobOrderControllerTest extends TestCase
 
     public function test_restore_the_job_order()
     {
-        $so = SalesOrder::factory()->create();
+        $so = SalesOrder::factory()->create(['category' => 'service']);
 
         $response = $this->delete(route('portal.job-orders.destroy', $so));
 
@@ -141,7 +141,7 @@ class JobOrderControllerTest extends TestCase
 
     public function test_force_deletes_the_job_order()
     {
-        $so = SalesOrder::factory()->create();
+        $so = SalesOrder::factory()->create(['category' => 'service']);
 
         $response = $this->delete(route('portal.job-orders.destroy', $so));
 
@@ -167,7 +167,7 @@ class JobOrderControllerTest extends TestCase
         // Create a test file
         //$file = File::create('test.pdf', 100, 'application/pdf');
         $so = SalesOrder::factory()
-            ->create(['category' => 'services']);
+            ->create(['category' => 'service']);
 
         // Create a file upload object
         $fileFactory = new FileFactory();
@@ -175,11 +175,11 @@ class JobOrderControllerTest extends TestCase
         $pdfFile = $fileFactory->create('test.pdf', 100, 'application/pdf');
 
         $data = [
-            'attachment' => $pdfFile
+            'entity_upload_file' => $pdfFile
         ];
 
         $response = $this->post(route('portal.job-orders.upload',vaultin($so->code)), $data);
-        $this->assertFileExists(storage_path('app/job-orders/'. $so->organization->code .'/'. $so->mediaFiles()->first()->name));
+        $this->assertFileExists(storage_path('app/sales-orders/'. $so->organization->code .'/'. $so->attachments()->first()->name));
         //$response->assertRedirect(route('portal.sales-orders.show',vaultin($so->code)));
     }
 
