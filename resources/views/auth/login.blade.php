@@ -13,10 +13,10 @@
         <div class="app-title">
           <h1>Cash Flow <br /> Management System</h1>
           <p>Maximize Your Surplus Potential  </p>
-      {{-- <p>Drive Your Way to Cash Flow Surplus </p> --}}
-          {{-- <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, 
-            <br /> sed do eiusmod tempor incididunt ut labore
-          </p> --}}
+        {{-- <p>Drive Your Way to Cash Flow Surplus </p> --}}
+        {{-- <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, 
+          <br /> sed do eiusmod tempor incididunt ut labore
+        </p> --}}
         </div>
       </div>
     </div>

@@ -4,15 +4,19 @@
       height: 100vh;
      /* background: linear-gradient(153deg, rgba(17,110,168,0.75) 0%, rgba(164,232,255,0.75) 41%, rgba(0,15,91,0.75) 100%),
         url('/doi/images/backgrounds/office.jpg') no-repeat 0 0 / cover;*/
-
+/*final output */
       background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
         url('/doi/images/backgrounds/office.jpg') no-repeat 0 0 / cover;
 
-      /*background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
-        url('/doi/images/backgrounds/cashflow-2.jpeg') no-repeat right bottom / cover;*/
+
+        /*background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
+          url('/doi/images/backgrounds/cashflow-2.jpeg') no-repeat right bottom / cover;*/
+
+     /* background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
+        url('/doi/assets/backgrounds/cashflow-11.jpeg') no-repeat left center / cover;*/
 
       /*background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
-        url('/doi/images/backgrounds/cashflow-3.jpeg') no-repeat 0 0 / cover;*/
+        url('/doi/assets/backgrounds/cashflow-8.jpg') no-repeat 0 0 / cover;*/
 
 
       /*background: linear-gradient(153deg, rgba(0,191,254,0.75) 40%, rgba(0,15,91,0.76) 100%),

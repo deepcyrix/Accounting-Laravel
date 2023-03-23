@@ -168,6 +168,7 @@ section.scheds:last-of-type {
 @media print {
   div.pagebreak { page-break-after: always; }
  	.card-body { padding: 0 50px !important; }
+ 	section.scheds {page-break-inside: avoid; }
 	section#rolling-cff-report {
 		margin-top: 1rem !important;
 	} 
@@ -178,7 +179,7 @@ section.scheds:last-of-type {
 		margin: 0 0 1.5cm 0;
 	}
 	@page {
-		size: legal landscape;
+		size: A4 landscape;
 		padding: 1.5cm 0 1.5cm 0;
 		margin-left: 0;
     @bottom-center {
@@ -191,6 +192,7 @@ section.scheds:last-of-type {
     orphans: 30;
     widows: 30;
   }
+  
   /* #form-printable {
     font-size: 0.77rem;
   }
