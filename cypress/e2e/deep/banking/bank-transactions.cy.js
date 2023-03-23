@@ -38,7 +38,7 @@ describe('bank transactions latest bank account', () => {
     cy.visit('/deep/banking/bank-transactions');
   });
 
-  it('can create new bank transactions(withdraw)', () => {
+  it('can create new bank transactions(withdraw) with 0 beginning balance', () => {
     cy.visit('/deep/banking/bank-transactions');
 
     cy.get(':nth-child(1) > .dropdown > .btn').click();
@@ -61,17 +61,17 @@ describe('bank transactions latest bank account', () => {
 
    cy.get('form#update-form').submit();
 
-    cy.get('.toast-success')
+    cy.get('.toast-error')
       .should('exist')
-      .and('contain', 'Successfully Created Bank Transaction');
+      .and('contain', 'Cannot create withdraw entry when ending balance has 0.00.');
 
   });
 
   it('can edit an bank transactions entry', () => {
     cy.visit('/deep/banking/bank-transactions');
 
-    cy.intercept('/deep/banking/bank-transactions/fetch').as('myAjaxRequest')
-    
+    cy.intercept('/deep/banking/bank-transactions/fetch')
+
     cy.get('.text-center > .empty')
       .should('not.exist'); //not empty table
 
