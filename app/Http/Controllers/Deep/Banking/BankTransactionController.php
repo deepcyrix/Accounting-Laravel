@@ -76,16 +76,16 @@ class BankTransactionController extends Controller
             return redirect()->back()
             ->withDanger('Cannot create withdraw entry when ending balance has 0.00.');
         }
-        // else if($latest_bb && $request->txntype == 'deposit'){
-        //     $latest_bb->balance = $request->balance;
-        //     $latest_bb->date = $request->date;
-        //     $latest_bb->status = 'confirmed';
-        //     $latest_bb->save();
-        // }
-        else if($latest_bb->date > Carbon::parse($request->date)){
+        else if($latest_bb && $request->txntype == 'deposit'){
+            $latest_bb->balance = $request->balance;
+            $latest_bb->date = $request->date;
+            $latest_bb->status = 'confirmed';
+            $latest_bb->save();
+        }
+        else if(Carbon::parse($latest_bb->date) > Carbon::parse($request->date)){
             //dd('success');
             return redirect()->back()
-            ->withDanger('Cannot create entry when ');
+            ->withDanger('Cannot create entry when entered date overlaps the latest bank balance date');
         }
         
         

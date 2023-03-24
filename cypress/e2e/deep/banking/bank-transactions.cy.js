@@ -38,7 +38,7 @@ describe('bank transactions latest bank account', () => {
     cy.visit('/deep/banking/bank-transactions');
   });
 
-  it('can create new bank transactions(withdraw) with 0 beginning balance', () => {
+  it('cannot create new bank transactions(withdraw) with 0 beginning balance', () => {
     cy.visit('/deep/banking/bank-transactions');
 
     cy.get(':nth-child(1) > .dropdown > .btn').click();
@@ -67,10 +67,40 @@ describe('bank transactions latest bank account', () => {
 
   });
 
+  it('can create new bank transactions(deposit) with 0 beginning balance', () => {
+    cy.visit('/deep/banking/bank-transactions');
+
+    cy.get(':nth-child(1) > .dropdown > .btn').click();
+    cy.get('[onclick="toggleDeposit()"]').click();
+    
+    const today = new Date().toISOString().slice(0, 10);
+    const withdraw = Math.floor(Math.random() * 10000) + 1
+    const balance = Math.floor(Math.random() * 10000) + 1
+    const vat_input = Math.floor(Math.random() * 30) + 1
+    const vat_output = Math.floor(Math.random() * 30) + 1
+
+    cy.get('#date').type(today);
+    cy.get('textarea[name="desc"]').type('Description');
+    cy.get('input[name="deposit"]').type(withdraw);
+    cy.get('#balance').type(balance);
+    cy.get('textarea[name="remarks"]').type('Remarks');
+    cy.get('input[name="reference"]').type('Reference');
+    cy.get('input[name="vat_input"]').type(vat_input);
+    cy.get('input[name="vat_output"]').type(vat_output);
+
+
+   cy.get('form#update-form').submit();
+
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Successfully Created Bank Transaction');
+
+  });
+
   it('can edit an bank transactions entry', () => {
     cy.visit('/deep/banking/bank-transactions');
 
-    cy.intercept('/deep/banking/bank-transactions/fetch')
+    cy.wait(10000);
 
     cy.get('.text-center > .empty')
       .should('not.exist'); //not empty table
@@ -82,19 +112,20 @@ describe('bank transactions latest bank account', () => {
     .filter(':contains("Description")') // filter the rows to only those that contain the text "ExVAT"
     .first() // select the first row that matches the filter
     .within(() => { // interact with the cells within the row
-      cy.get('td:nth-child(2)') // select the second cell in the row
+      cy.get('td:nth-child(4)') // select the second cell in the row
         .should('contain', 'Description'); // assert that the cell contains the text "ExVAT"
-      cy.get('td:nth-child(14) .text-nowrap > .me-1 > .ti').click();
+      cy.get('.edit-record > .ti').first().click();
     });
 
+    const today = new Date().toISOString().slice(0, 10);
     const withdraw = Math.floor(Math.random() * 10000) + 1
     const balance = Math.floor(Math.random() * 10000) + 1
     const vat_input = Math.floor(Math.random() * 30) + 1
     const vat_output = Math.floor(Math.random() * 30) + 1
 
-    cy.get('#date').clear().type('2023-03-08');
+    cy.get('#date').clear().type(today);
     cy.get('textarea[name="desc"]').clear().type('Description Edited');
-    cy.get('input[name="withdrawal"]').clear().type(withdraw);
+    cy.get('input[name="deposit"]').clear().type(withdraw);
     cy.get('#balance').clear().type(balance);
     cy.get('textarea[name="remarks"]').clear().type('Remarks Edited');
     cy.get('input[name="reference"]').clear().type('Reference Edited');

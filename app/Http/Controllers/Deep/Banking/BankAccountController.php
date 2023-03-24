@@ -169,7 +169,7 @@ class BankAccountController extends Controller
     public function fetchBalance($id)
     {
         $ba = BankAccount::find($id);
-        $bb = BankBalance::accountWide($ba->id)->todate()->confirmed()->latest()->first();
+        $bb = BankBalance::accountWide($ba->id)->todate()->confirmed()->latest()->first() ?? ['balance'=> 0.00];
         $currency = $ba->currency;
         return response()->json([$bb, $currency]);
     }
