@@ -70,9 +70,10 @@ class BankTransactionController extends Controller
 
         $latest_bb = BankBalance::accountWide($bankAcctId)
             ->where('remarks', 'beginning balance')->first();
-        if(!$latest_bb){
+        
+        if($latest_bb->balance == 0 && $request->txntype == 'withdrawal'){
             return redirect()->back()
-            ->withDanger('Cannot create entry when ending balance has no beginning balance.');
+            ->withDanger('Cannot create withdraw entry when ending balance has 0.00.');
         }
 
         // $bt_cnt = BankTransaction::accountWide($bankAcctId)->count();

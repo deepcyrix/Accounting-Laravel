@@ -74,7 +74,9 @@ class BankAccountController extends Controller
             ]);
         }
 
-        return redirect()->route('deep.bank-accounts.index')
+        // return redirect()->route('deep.bank-accounts.index')
+        //     ->withSuccess('Successfully Created Bank Account');
+        return redirect()->route('deep.bank-transactions.index')
             ->withSuccess('Successfully Created Bank Account');
     }
 
