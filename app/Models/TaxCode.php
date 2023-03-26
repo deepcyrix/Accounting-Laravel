@@ -18,6 +18,6 @@ class TaxCode extends Model
 
     public function getAtcEntryAttribute()
     {
-        return $this->code . ': ' . $this->rate;
+        return $this->code . ': ' . $this->rate.'%';
     }
 }

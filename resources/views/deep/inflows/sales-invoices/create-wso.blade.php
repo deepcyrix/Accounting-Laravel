@@ -94,6 +94,17 @@
                         @endforeach
                       </select>
                     </dd>
+                    <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                      <span class="fw-normal">ATC:</span>
+                    </dt>
+                    <dd class="col-sm-6 d-flex justify-content-md-end">
+                      <select name="project_id" class="form-control">
+                        <option selected disabled></option>
+                        @foreach($taxcodes as $taxcode)
+                          <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
+                        @endforeach
+                      </select>
+                    </dd>
                   </dl>
                 </div>
               </div>

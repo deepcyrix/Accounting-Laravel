@@ -8,6 +8,7 @@ use App\Http\Requests\Deep\InvoiceUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\Project;
+use App\Models\TaxCode;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderStatus;
@@ -60,6 +61,7 @@ class SalesInvoiceController extends InvoiceController
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
+        $taxcodes = Taxcode::all();
 
         if ($request->has('soid')) {
             $soid_cipher = $request->soid;
@@ -70,14 +72,14 @@ class SalesInvoiceController extends InvoiceController
                 return redirect()->route(userSide(). '.sales-invoices.show', $soid_cipher)->withDanger('Cannot create sales invoice for this sales order entry.');
             } else {
                 if($order->currentStatus->status == 'Approved by client'){
-                    return view(userSide(). '.inflows.sales-invoices.create-wso', compact('breadcrumbs', 'soid_cipher', 'order', 'organization', 'customers', 'projects'));
+                    return view(userSide(). '.inflows.sales-invoices.create-wso', compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'customers', 'projects'));
                 } else {
                     return redirect()->back()->withDanger('Cannot create sales invoice for this sales order entry.');
                 }
             }
         }
 
-        return view(userSide(). '.inflows.sales-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'customers', 'projects'));
+        return view(userSide(). '.inflows.sales-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects'));
     }
 
     public function store(InvoiceStoreRequest $request)
