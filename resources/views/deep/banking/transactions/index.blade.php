@@ -216,7 +216,11 @@
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
             <div class="fw-bold" style="font-size: 0.89rem"><span class="text-blue">Running Balance:</span> <span class="text-azure">{{ date('M d, Y') }}</span></div>
-            <div id="beg_bal" class="fs-3 ms-auto me-2">{{ $latestAcct->currency->symbol }}{{ format2dec($latestAcct->current_balance) }}</div>
+            <div id="beg_bal" class="fs-3 ms-auto me-2">
+              {{ $latestAcct->currency->symbol }}
+              <span id="current_bal">{{ format2dec($latestAcct->current_balance) }}
+              </span>
+            </div>
             <a class="fs-3 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb"><i class="ti ti-edit"></i></a>
           </div>
         </div>
@@ -297,6 +301,7 @@
             <input type="date" class="form-control
             @error('date') is-invalid @enderror" 
             name="date" 
+            id="date"
             required value="{{ date('Y-m-d') }}">
         </div>
       </div>
@@ -314,7 +319,7 @@
       </div>
       <div class="mb-3">
         <label class="form-label required">Balance</label>
-        <input type="number" step="0.1" class="form-control" name="balance" placeholder="Balance">
+        <input type="number" step="0.1" id="balance" class="form-control" name="balance" placeholder="Balance">
       </div>
       <div class="mb-3">
         <label class="form-label">Remarks</label>
@@ -964,6 +969,7 @@ function load_table(xbank_account_id, xyear) {
     </ul>
     `;
     var bankAcctId = $('#sel_bank_account').val();
+    var currentBalance = $('#current_bal').text();
     var tool = `
     <ul class="list-inline mb-0">
         <li class="list-inline-item mx-0">
@@ -975,7 +981,7 @@ function load_table(xbank_account_id, xyear) {
               <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleDeposit()" role="button" aria-controls="#addBankTrans">
                 <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
               </a>
-              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addBankTrans">
+              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addBankTrans" id="withdrawal-link">
                 <i class="ti ti-chart-arrows me-2"></i> Withdrawal
               </a>
             </div>
@@ -1019,6 +1025,11 @@ function load_table(xbank_account_id, xyear) {
           </div>
         </li>
       </ul>`;
+      // Check if the current balance is 0.00
+      if (currentBalance == 0.00) {
+        // Disable the withdrawal link
+        $('#withdrawal-link').prop('disabled');
+      }
       $("div.toolbar").html(tool);
       $("div.filtre").html(filtre);
       $('div.dataTables_filter input').removeClass('form-control-sm');

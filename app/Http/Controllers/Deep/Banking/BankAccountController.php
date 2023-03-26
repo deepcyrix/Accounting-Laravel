@@ -74,7 +74,9 @@ class BankAccountController extends Controller
             ]);
         }
 
-        return redirect()->back()
+        // return redirect()->route('deep.bank-accounts.index')
+        //     ->withSuccess('Successfully Created Bank Account');
+        return redirect()->route('deep.bank-transactions.index')
             ->withSuccess('Successfully Created Bank Account');
     }
 
@@ -92,7 +94,7 @@ class BankAccountController extends Controller
         $ba->currency_id = $request->currency_id;
         $ba->save();
 
-        return redirect()->back()
+        return redirect()->route('deep.bank-accounts.index')
             ->withSuccess('Successfully Updated Bank Account');
     }
 
@@ -100,7 +102,7 @@ class BankAccountController extends Controller
     {
         BankAccount::find($id)->delete();
 
-        return redirect()->back()
+        return redirect()->route('deep.bank-accounts.index')
             ->withSuccess('Successfully Deleted Bank Account');
     }
 
@@ -167,7 +169,7 @@ class BankAccountController extends Controller
     public function fetchBalance($id)
     {
         $ba = BankAccount::find($id);
-        $bb = BankBalance::accountWide($ba->id)->todate()->confirmed()->latest()->first();
+        $bb = BankBalance::accountWide($ba->id)->todate()->confirmed()->latest()->first() ?? ['balance'=> 0.00];
         $currency = $ba->currency;
         return response()->json([$bb, $currency]);
     }

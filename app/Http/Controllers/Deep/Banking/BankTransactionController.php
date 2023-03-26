@@ -70,9 +70,39 @@ class BankTransactionController extends Controller
 
         $latest_bb = BankBalance::accountWide($bankAcctId)
             ->where('remarks', 'beginning balance')->first();
-        if(!$latest_bb){
+        //dd($latest_bb->date >= Carbon::parse($request->date));
+
+        if($latest_bb->balance == 0 && $request->txntype == 'withdrawal'){
             return redirect()->back()
-            ->withDanger('Cannot create entry when ending balance has no beginning balance.');
+            ->withDanger('Cannot create withdraw entry when ending balance has 0.00.');
+        }
+        // else if($latest_bb && $request->txntype == 'deposit'){
+        //     $latest_bb->balance = $request->balance;
+        //     $latest_bb->date = $request->date;
+        //     $latest_bb->status = 'confirmed';
+        //     $latest_bb->save();
+        // }
+        else if(Carbon::parse($latest_bb->date) > Carbon::parse($request->date)){
+            //dd('success');
+            return redirect()->back()
+            ->withDanger('Cannot create entry when entered date overlaps the latest bank balance date');
+        }
+        
+        
+
+        $previousBalance = BankBalance::where('bank_account_id', $bankAcctId)
+                ->where('date', $request->date)
+                ->value('balance');
+        
+        if($previousBalance === null){
+            BankBalance::create([
+                'organization_id' => $org->id,
+                'bank_account_id' => $bankAcctId,
+                'date' => $request->date,
+                'balance' => $request->balance,
+                'status' => 'running',
+                'remarks' => 'Running Balance'
+            ]);
         }
 
         // $bt_cnt = BankTransaction::accountWide($bankAcctId)->count();
@@ -173,7 +203,7 @@ class BankTransactionController extends Controller
     public function destroy($id)
     {
         BankTransaction::find($id)->delete();
-        return redirect()->back()->with('success', 'Successfully Deleted Bank Transaction');
+        return redirect()->route('deep.bank-transactions.index')->with('success', 'Successfully Deleted Bank Transaction');
     }
 
     public function batchDelete(Request $request)
