@@ -3,6 +3,7 @@
 use App\Http\Controllers\Core\InvoiceController;
 use App\Http\Controllers\Core\OrderController;
 use App\Http\Controllers\Deep\Inflows\AcknowledgementReceiptController;
+use App\Http\Controllers\Deep\Inflows\CollectionHistoryController;
 use App\Http\Controllers\Deep\Inflows\SalesInvoiceController;
 use App\Http\Controllers\Deep\Inflows\SalesInvoiceExController;
 use App\Http\Controllers\Deep\Inflows\SalesInvoiceIncController;
@@ -56,6 +57,13 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
     });
     Route::resource('job-orders', JobOrderController::class);
+
+    // Route::controller(CollectionHistoryController::class)->prefix('collection-histories')
+    //     ->name('collection-histories.')->group(function () {
+    //     Route::delete('remove-item/{item}', 'removeItem')->name('removeItem');
+    // });
+
+    Route::resource('collection-histories', CollectionHistoryController::class);
 
     Route::controller(SalesInvoiceController::class)->prefix('sales-invoices')
         ->name('sales-invoices.')->group(function () {

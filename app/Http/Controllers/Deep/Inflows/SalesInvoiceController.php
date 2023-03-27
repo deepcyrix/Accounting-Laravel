@@ -10,6 +10,7 @@ use App\Models\Customer;
 use App\Models\Project;
 use App\Models\TaxCode;
 use App\Models\Inflows\Invoice;
+use App\Models\Inflows\InvoiceStatus;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderStatus;
 use App\Models\MediaFile;
@@ -138,11 +139,19 @@ class SalesInvoiceController extends InvoiceController
                 ['link'=> route('deep.sales-invoices.index'), 'name'=>'Sales Invoices'],
                 ['name'=>   'Sales Invoice Entry details'],
             ];
+
+            $statuses = [
+                'Draft',
+                'Sent to client',
+                'Partially collected',
+                'Fully collected'
+            ];
+
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)
                 ->get();
 
-            return view('deep.inflows.sales-invoices.show', compact('breadcrumbs', 'organization', 'invoice', 'activities'));
+            return view('deep.inflows.sales-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities'));
         } else {
             return redirect()->route('deep.sales-invoices.index')
                 ->with('danger', 'Invalid invoice entry..');
@@ -181,33 +190,26 @@ class SalesInvoiceController extends InvoiceController
 
     public function submit($cipher)
     {
-        $inv = Invoice::whereCode(vaultout($cipher))->firstOrFail();
-        if ($inv) {
-            $inv->status = 'submitted';
-            $inv->saveQuietly();
-            $inv->submitted();
+        $invoice = Invoice::whereCode(vaultout($cipher))->firstOrFail();
+        if ($invoice) {
+            $invStatus = new InvoiceStatus();
+            $invStatus->invoice_id = $invoice->id;
+            tracelog($invoice, 'sent to client for review');
+            $invStatus->status = 'Sent to client';
+            $invStatus->note = 'Sales Invoice sent to client for review';
+            $invStatus->save();
         }
-        if ($inv->type == 'ExVAT') {
-            return redirect()->route('deep.sales-invoices.showEx', vaultin($inv->code))->withSuccess('Sales Invoice Entry has been submitted for printing.');
-        }
-        if ($inv->type == 'IncVAT') {
-            return redirect()->route('deep.sales-invoices.showInc', vaultin($inv->code))->withSuccess('Sales Invoice Entry has been submitted for printing.');
-        }
+
+        return redirect()->route(userSide().'.sales-invoices.show', $cipher)->withSuccess('Sales Invoice has been marked as sent to client.');
     }
 
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'attachment' => 'required|file',
+            'entity_upload_file' => 'required|file',
         ]);
-
-        
-        if ($inv->type == 'ExVAT') {
-            return redirect()->route('deep.sales-invoices.showEx', $cipher)->withSuccess('Sales Invoice offline file has been uploaded.');
-        }
-        if ($inv->type == 'IncVAT') {
-            return redirect()->route('deep.sales-invoices.showInc', $cipher)->withSuccess('Sales Invoice offline file has been uploaded.');
-        }
+        $this->uploadForm($cipher);
+        return redirect()->route(userSide().'.sales-invoices.show', $cipher)->withSuccess('Sales Invoice form file has been uploaded.');
     }
 
     public function archives(Request $request)

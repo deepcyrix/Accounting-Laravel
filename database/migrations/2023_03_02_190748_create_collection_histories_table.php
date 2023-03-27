@@ -15,9 +15,13 @@ return new class extends Migration
     {
         Schema::create('collection_histories', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('invoice_id')
+                ->constrained('invoices')
+                ->onUpdate('cascade')
+                ->onDelete('cascade');
             $table->date('date');
             $table->decimal('amount', 10, 2)->default(0);
-            $table->string('reference')->nullable();
+            $table->string('reference')->unique();
             $table->string('remarks')->nullable();
             $table->timestamps();
         });

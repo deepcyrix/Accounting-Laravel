@@ -6,8 +6,6 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <style type="text/css">
@@ -218,7 +216,6 @@
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="invStatus" data-bind='value: invStatus'>
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
-                      <input type="hidden" name="approver_id" id="approver_inp">
                       <input type="hidden" name="downpayments" data-bind='value: invDowns'>
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
                       <span class="w-px-100">Total Amount ex.VAT</span>
@@ -295,56 +292,10 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
-<script>
-  // Example starter JavaScript for disabling form submissions if there are invalid fields
- (function () {
-   'use strict'
-   // Fetch all the forms we want to apply custom Bootstrap validation styles to
-   var forms = document.querySelectorAll('.needs-validation');
-   // Loop over them and prevent submission
-   Array.prototype.slice.call(forms)
-     .forEach(function (form) {
-       form.addEventListener('submit', function (event) {
-         if (!form.checkValidity()) {
-           event.preventDefault();
-           event.stopPropagation();
-         }
- 
-         form.classList.add('was-validated')
-       }, false);
-     });
- })()
- </script>
-<script type="text/javascript">
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-</script>
+@include('_partials.validation-js')
 <script type="text/javascript">
   $(".customerselect").select2({
     dropdownAutoWidth: true,
@@ -536,8 +487,7 @@ var ItemTotal = function() {
               }
             });
             self.invDowns(JSON.stringify(downs));
-            $('#approver_inp').val(self.approver());
-            self.invStatus('submitted');
+            self.invStatus('sent');
             $("#invoice-form")[0].submit();
           } else if (result.dismiss === "cancel") {
           }

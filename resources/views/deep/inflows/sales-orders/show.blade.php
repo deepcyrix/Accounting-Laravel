@@ -245,7 +245,6 @@
           @case('Draft')
             @include('_particles.inflows-cta.so-draft', [
               'so' => $so,
-              'side' => 'deep',
               'cipher' => $cipher,
             ])
             @break

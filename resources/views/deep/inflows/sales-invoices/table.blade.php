@@ -24,7 +24,7 @@
             <a href="{{ route('deep.sales-invoices.show',vaultin($item->code)) }}">{{ $item->code }}</a>
           </td>
           <td class="text-start">
-            @switch($item->status)
+            @switch($item->currentStatus->status)
               @case('submitted')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Submitted</span>
                 @break

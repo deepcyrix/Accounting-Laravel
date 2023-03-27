@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
 use App\Models\MediaFile;
+use App\Models\Project;
 use App\Models\Inflows\Downpayment;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceStatus;
@@ -21,9 +22,18 @@ class InvoiceController extends Controller
         $inv->inv_date = $request->inv_date;
         $inv->due_date = $request->due_date;
         $inv->customer_id = $request->customer_id;
-        // $inv->status = $request->invStatus;
-        // $inv->type = 'ExVAT';
-        $inv->project_id = $request->project_id;
+        
+        $project = Project::find($request->project_id);
+        if($project){
+            $inv->project_id = $project->id;
+        } else {
+            $project = Project::create([
+                'name' => $request->project_id
+            ]);
+            $inv->project_id = $project->id;
+        }
+
+        $inv->tax_code_id = $request->tax_code_id;
         $inv->creator_id = auser()->id;
 
         $inv->subtotal = $request->subtotal;
@@ -37,7 +47,7 @@ class InvoiceController extends Controller
 
         $invStatus = new InvoiceStatus();
         $invStatus->invoice_id = $inv->id;
-        if($inv->status == 'draft'){
+        if($request->invStatus == 'draft'){
             tracelog($inv, 'drafted');
             $invStatus->status = 'Draft';
             $invStatus->note = 'Invoice draft created';
@@ -60,12 +70,15 @@ class InvoiceController extends Controller
                 $invi->unit_cost = $invs->unit_cost;
                 $invi->subtotal = $invs->subtotal;
                 $invi->save();
-                foreach ($invs->breakdowns as $brk) {
-                    $bri = new ItemBreakdown();
-                    $bri->invoice_item_id = $invi->id;
-                    $bri->description = $brk->brk_desc;
-                    $bri->qty = $brk->brk_qty;
-                    $bri->save();
+                $countBrk = count($invs->breakdowns);
+                if($countBrk > 0){
+                    foreach ($invs->breakdowns as $brk) {
+                        $bri = new ItemBreakdown();
+                        $bri->invoice_item_id = $invi->id;
+                        $bri->description = $brk->brk_desc;
+                        $bri->qty = $brk->brk_qty;
+                        $bri->save();
+                    }
                 }
             }
         }
@@ -360,6 +373,7 @@ class InvoiceController extends Controller
                     'name' => $filename,
                     'uuid' => $uuid,
                     'attachment' => $path,
+                    'type' => 'ff',
                 ]);
                 $invoice->attachments()->save($media);
             }
@@ -382,14 +396,6 @@ class InvoiceController extends Controller
         return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Invoice Entry has been marked as sent to client.');
     }
 
-    public function upload(Request $request, $cipher)
-    {
-        $request->validate([
-            'entity_upload_file' => 'required|file',
-        ]);
-        $this->uploadForm($cipher);
-        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Invoice form file has been uploaded.');
-    }
 
     public function removeItem($id)
     {

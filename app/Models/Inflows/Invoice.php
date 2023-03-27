@@ -41,10 +41,6 @@ class Invoice extends Model
         'public_notes',
         'private_notes',
         'project_id',
-        'drafted_date',
-        'submitted_date',
-        'approver_id',
-        'approved_date',
         'attachment',
         'uploaded_date',
         'uuid',
@@ -73,10 +69,6 @@ class Invoice extends Model
         'public_notes',
         'private_notes',
         'project_id',
-        'drafted_date',
-        'submitted_date',
-        'approver_id',
-        'approved_date',
         'attachment',
         'uploaded_date',
         'uuid',
@@ -85,13 +77,15 @@ class Invoice extends Model
     protected $casts = [
         'inv_date' => 'date',
         'due_date' => 'date',
-        'drafted_date' => 'datetime',
-        'submitted_date' => 'datetime',
-        'approved_date' => 'datetime',
         'uploaded_date' => 'datetime',
     ];
 
-    protected $observables = ['uploaded', 'submitted'];
+    // protected $observables = ['uploaded', 'submitted'];
+
+    public function hasFormFile()
+    {
+        return $this->attachments()->whereType('ff')->first() ? true : false;
+    }
 
     public function organization()
     {
@@ -116,6 +110,11 @@ class Invoice extends Model
     public function customer()
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    public function histories()
+    {
+        return $this->hasMany(CollectionHistory::class);
     }
 
     public function invoiceItems()
