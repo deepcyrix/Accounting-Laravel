@@ -72,7 +72,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-px-150">
-                        <input type="date" name="inv_date" class="form-control" value="{{ date("Y-m-d") }}" />
+                        <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
@@ -80,14 +80,14 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-px-150">
-                        <input type="date" name="due_date" value="{{ date( "Y-m-d", strtotime( "+5 days" ) ) }}" class="form-control" />
+                        <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                       </div>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="fw-normal">Project:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <select name="project_id" class="form-control">
+                      <select name="project_id" class="projectselect form-control">
                         <option selected disabled></option>
                         @foreach($projects as $project)
                           <option value="{{ $project->id }}">{{ $project->name }}</option>
@@ -98,7 +98,7 @@
                       <span class="fw-normal">ATC:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <select name="project_id" class="form-control">
+                      <select name="tax_code_id" class="atcselect form-control">
                         <option selected disabled></option>
                         @foreach($taxcodes as $taxcode)
                           <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
@@ -280,38 +280,10 @@
       <div class="card border-0 mb-3 ms-2">
         <div class="card-body row m-1">
           <div class="col-12">
-            {{-- <div class="col-12 mb-2">
-              <label class="form-label">Select Approver</label>
-              <select id="approver-select" data-bind="value: approver" name="approver_id" class="approverselect">
-                <option value="" disabled selected>--Select--</option>
-                @foreach($organization->users as $user)
-                  <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
-                @endforeach
-              </select>
-            </div> --}}
             <div class="d-grid gap-2">
-              <button data-bind='click: submitForm' class="btn btn-outline-yellow mb-1"><i class="ti ti-send icon"></i> Submit For Approval</button>
-            </div>
-            <div class="d-grid gap-2">
-              <hr class="m-0">
-              <button data-bind='click: draftForm' class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="top">Save As Draft</span></button>
+              <button class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Save as Draft</span></button>
+              <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
               <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="card border-0 mb-3 ms-2">
-        <div class="card-body row m-1">
-          <div class="col-12">
-            <div class="d-grid gap-2">
-              <div class="mt-1">
-                <div class="form-label">Print Options</div>
-                {{-- <label class="form-check form-switch">
-                  <input class="form-check-input" type="checkbox" id="print-wlq" checked>
-                  <span class="form-check-label">Print With Liquidation</span>
-                </label> --}}
-              </div>
-              <button onclick="docprint();" class="btn btn-primary"><i class="ti ti-printer icon"></i> <span>Print Document</span></button>
             </div>
           </div>
         </div>
@@ -376,7 +348,19 @@
 <script type="text/javascript">
   $(".customerselect").select2({
     dropdownAutoWidth: true,
-    width: '100%'
+    width: '100%',
+    placeholder: "Select Customer"
+  });
+  $(".projectselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Project",
+    tags: true
+  });
+  $(".atcselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select ATC"
   });
 </script>
 <script type="text/javascript">
