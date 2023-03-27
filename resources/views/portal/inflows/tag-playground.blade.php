@@ -1166,6 +1166,181 @@
 			    </tbody>
 			  </table>
 			</div> --}}
+
+			
+	
+      <div class="card px-0 mb-3">
+			  <div class="table-responsive">
+			    <table id="tbl-mainHeader" class="table card-table table-vcenter text-nowrap datatable">
+			      <thead>
+			        <tr>
+			        	<th class="dtheader"></th>
+			          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
+			          <th class="dtheader">ID</th>
+			          <th class="dtheader">Invoice Date</th>
+			          <th class="dtheader">Project/Client</th>
+			          <th class="dtheader">Payee</th>
+			          <th class="dtheader pe-2" style="width:5rem">Total</th>
+			          <th class="dtheader text-center" style="width:8rem">Tags</th>
+			        </tr>
+			      </thead>
+			      <tbody id="invoice-1"> 
+				        <tr data-bs-toggle="collapse" data-bs-target="#demo1" class="accordion-item">
+				        	<td class="w-1">
+	      						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
+	    						</td>
+				          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+				          </td>
+				          <td class="text-primary"><a href="">230117000001</a></td>
+				          <td>Jul 03, 2022</td>
+				          <td>Supplier 1</td>
+				          <td>Scarlet Snow Reyes</td>
+				          <td class="text-end pe-3">₱ 200,000,000,000,000,000,000,000.00</td>
+				          <td class="text-center">
+				            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
+
+				            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sample</span>
+
+				            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Tag</span>
+				          </td>
+				        </tr>
+				        <tr>
+				        	<td colspan="12" class="hiddenRow">
+					        	<div class="accordion-collapse collapse show" id="demo1">
+						        	<table id="tbl-subdetails" class="table accordion-body">
+						        		<thead>
+						        			<tr>
+						        				<th></th>
+							        			<th>Item</th>
+							        			<th>Desc</th>
+							        			<th>Quantity</th>
+							        			<th>Unit Cost</th>
+						        				<th>Amount</th>
+						        				<th>{{-- Tags --}}</th>
+						        			</tr>
+						        		</thead>
+						        		<tbody class="subdetails">
+						        			<tr>
+					          				<td class="checkbox-row" style="width:10px">
+					          					<input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+					          				</td>
+						        				<td>Line Item 1</td>
+						        				<td>This is just a sample description</td>
+						        				<td>2</td>
+						        				<td>50.00</td>
+						        				<td>100.00</td>
+						        				<td><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span></td>
+						        			</tr>
+						        			<tr>
+					          				<td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+					          				</td>
+						        				<td>Line Item 1</td>
+						        				<td>This is just a sample description</td>
+						        				<td>1</td>
+						        				<td>110.00</td>
+						        				<td>110.00</td>
+						        				<td></td>
+						        			</tr>
+						        			<tr>
+									          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+									          </td>
+						        				<td>Line Item 1</td>
+						        				<td>This is just a sample description</td>
+						        				<td>3</td>
+						        				<td>20.00</td>
+						        				<td>60.00</td>
+						        				<td></td>
+						        			</tr>
+						        		</tbody>
+						        	</table>
+						        </div>
+						      </td>
+				        </tr>
+				    {{-- </tbody>
+				    <tbody id="invoice-2"> --}}
+			        <tr data-bs-toggle="collapse" data-bs-target="#demo2" class="accordion-item">
+			        	<td class="w-1">
+      						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
+    						</td>
+			          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+			          </td>
+			          <td class="text-primary"><a href="">230117000001</a></td>
+			          <td>Jul 03, 2022</td>
+			          <td>Supplier 1</td>
+			          <td>Scarlet Snow Reyes</td>
+			          <td class="text-end pe-3">₱270.00</td>
+			          <td class="text-center">
+			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
+
+			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sample</span>
+
+			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Tag</span>
+			          </td>
+			        </tr>
+			        <tr>
+			        	<td colspan="12" class="hiddenRow">
+			        	<div class="accordion-collapse collapse" id="demo2">
+				        	<table class="table accordion-body">
+				        		<thead>
+				        			<tr>
+				        				<th></th>
+					        			<th>Item</th>
+					        			<th>Desc</th>
+					        			<th>Quantity</th>
+					        			<th>Unit Cost</th>
+				        				<th style="width:5rem">Amount</th>
+				        				<th style="width:8rem">{{-- Tags --}}</th>
+				        			</tr>
+				        		</thead>
+				        		<tbody>
+				        			<tr>
+				        				<td>Line Item 1</td>
+				        				<td>This is just a sample description</td>
+				        				<td>2</td>
+				        				<td>50.00</td>
+				        				<td>100.00</td>
+				        				<td><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span></td>
+				        			</tr>
+				        			<tr>
+				        				<td>Line Item 1</td>
+				        				<td>This is just a sample description</td>
+				        				<td>1</td>
+				        				<td>110.00</td>
+				        				<td>110.00</td>
+				        				<td></td>
+				        			</tr>
+				        			<tr>
+				        				<td>Line Item 1</td>
+				        				<td>This is just a sample description</td>
+				        				<td>3</td>
+				        				<td>20.00</td>
+				        				<td>60.00</td>
+				        				<td></td>
+				        			</tr>
+				        		</tbody>
+				        	</table>
+				        </div></td>
+			        </tr>
+			        {{-- <tr>
+			          <td colspan="13" class="text-center">
+			            <div class="empty">
+			              <div class="mb-3">
+			                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
+			              </div>
+			              <p class="empty-title">No results found</p>
+			              <p class="empty-subtitle text-muted">
+			                Try adjusting your search or filter to find what you're looking for.
+			              </p>
+			            </div>
+			          </td>
+			        </tr> --}}
+			      </tbody>
+			    </table>
+		    </div>
+		   {{--  <div class="px-3">
+		      
+		    </div> --}}
+			</div>	
 		</div>
 	</div>
 
