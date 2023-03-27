@@ -42,8 +42,7 @@
 	<div class="container-fluid">
 		<div class="row">
 
-			
-      <div class="card px-0 mb-3">
+			<div class="card px-0 mb-3">
 			  <div class="table-responsive">
 			    <table class="table card-table table-vcenter text-nowrap datatable">
 			      <thead>
@@ -59,6 +58,202 @@
 			        </tr>
 			      </thead>
 			      <tbody id="entitybody"> 
+			        <tr {{-- data-bs-toggle="collapse" data-bs-target="#SO1" class="accordion-item" --}}>
+			        	<td class="w-1">
+      						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
+      					</td>
+			          <td>
+			          	<input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+			          </td>
+			          <td class="text-primary"><a href="">230117000001</a></td>
+			          <td>Jul 03, 2022</td>
+			          <td>Supplier 1</td>
+			          <td>Scarlet Snow Reyes</td>
+			          <td class="text-end pe-2">₱270.00</td>
+			          <td class="text-center">
+			          </td>
+			        </tr>
+			      </tbody>
+			      <tbody>
+			      	<tr class="accordion-body">
+				      	<tr>
+				      		<td colspan="6">
+					      		<table class="w-100">
+					      			<thead>
+						        		<th></th>
+						        		<th></th>
+						        		<th>Item</th>
+					        			<th>Description</th>
+					        			<th>Quantity</th>
+					        			<th>Unit Cost</th>
+					        			{{-- <th>Amount</th> --}}
+					      			</thead>
+					      			<tbody>
+					      				<tr>
+							        		<td></td>
+							        		<td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value=""></td>
+							        		<td>Line Item 0</td>
+					        				<td>This is just a description</td>
+					        				<td>1</td>
+					        				<td>110.00</td>
+								        </tr>
+					      			</tbody>
+					      		</table>
+					      	</td>
+				        	<td class="text-end pe-2">₱110.00</td>
+				        	<td class="text-center"><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Cash</span></td>
+				        </tr>
+				      </tr>
+				      
+			      </tbody>
+			    </table>
+			  </div>
+			</div>
+
+			<div class="card px-0 mb-3">
+			  <div class="table-responsive">
+			    <table class="table card-table table-vcenter text-nowrap datatable">
+			      <thead>
+			        <tr>
+			        	<th class="dtheader"></th>
+			          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
+			          <th class="dtheader">ID</th>
+			          <th class="dtheader">Invoice Date</th>
+			          <th class="dtheader">Project/Client</th>
+			          <th class="dtheader">Payee</th>
+			          <th class="dtheader">Total</th>
+			          <th class="dtheader text-center">Tags</th>
+			        </tr>
+			      </thead>
+			      <tbody id="entitybody"> 
+			        <tr data-bs-toggle="collapse" data-bs-target="#SO1" class="accordion-item">
+			        	<td class="w-1">
+      						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
+			          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+			          </td>
+			          <td class="text-primary"><a href="">230117000001</a></td>
+			          <td>Jul 03, 2022</td>
+			          <td>Supplier 1</td>
+			          <td>Scarlet Snow Reyes</td>
+			          <td class="text-end pe-2">₱270.00</td>
+			          <td class="text-center">
+			           {{--  <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
+
+			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sample</span>
+
+			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Tag</span> --}}
+			          </td>
+			        </tr>
+			      </tbody>
+			      <tbody class="accordion-collapse collapse show" id="SO1">
+		        	<tr class="accordion-body">
+				      	<tr colspan="4">
+			        		<th></th>
+			        		<th></th>
+			        		<th>Item</th>
+		        			<th>Description</th>
+		        			<th>Quantity</th>
+		        			<th>Unit Cost</th>
+				        	<th></th>
+				        	<th></th>
+				        </tr>
+				        <tr>
+			        		<td></td>
+			        		<td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value=""></td>
+			        		<td>Line Item 0</td>
+	        				<td>This is just a description</td>
+	        				<td>1</td>
+	        				<td>110.00</td>
+				        	<td class="text-end pe-2">₱110.00</td>
+				        	<td class="text-center"><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Cash</span></td>
+				        </tr>
+				        <tr>
+			        		<td></td>
+			        		<td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value=""></td>
+			        		<td>Line Item 2</td>
+	        				<td>This is just a another description</td>
+	        				<td>2</td>
+	        				<td>50.00</td>
+				        	<td class="text-end pe-2">₱100.00</td>
+				        	<td class="text-center"><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Cash</span></td>
+				        </tr>
+				        <tr>
+			        		<td></td>
+			        		<td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value=""></td>
+			        		<td>Line Item 1</td>
+	        				<td>This is just a sample description</td>
+	        				<td>3</td>
+	        				<td>20.00</td>
+				        	<td class="text-end pe-2">₱60.00</td>
+				        	<td class="text-center"><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Online Sales</span></td>
+				        </tr>
+				      </tr>
+			      </tbody>
+
+			      <tbody id="entitybody"> 
+			        <tr data-bs-toggle="collapse" data-bs-target="#SO2" class="accordion-item">
+			        	<td class="w-1">
+      						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
+			          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+			          </td>
+			          <td class="text-primary"><a href="">230117000001</a></td>
+			          <td>Jul 03, 2022</td>
+			          <td colspan="2">Scarlet Snow Reyes</td>
+			          <td class="text-end pe-2">₱270.00</td>
+			          <td class="text-center">
+			            {{-- <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sample</span>
+
+			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Tag</span> --}}
+			          </td>
+			        </tr>
+			      </tbody>
+			      <tbody class="accordion-collapse collapse show" id="SO2">
+			        	<tr class="accordion-body">
+					      	<tr>
+				        		<th></th>
+				        		<th></th>
+				        		<th>Item</th>
+			        			<th>Desc</th>
+			        			<th>Quantity</th>
+			        			<th>Unit Cost</th>
+					        	<th></th>
+					        	<th></th>
+					        </tr>
+					        <tr>
+				        		<td></td>
+				        		<td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value=""></td>
+				        		<td>Line Item 1</td>
+		        				<td>This is just a sample description</td>
+		        				<td>2</td>
+		        				<td>50.00</td>
+					        	<td class="text-end pe-2">100.00</td>
+					        	<td class="text-center">
+			            <a href="#" data-bs-toggle="modal" data-bs-target="#remove-tag">
+      							<span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Gift Card</span>
+						      </a>{{-- <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span> --}}</td>
+					        </tr>
+					      </tr>
+			      </tbody>
+			    </table>
+		    </div>
+			</div>
+		
+      <div class="card px-0 mb-3">
+			  <div class="table-responsive">
+			    <table class="table card-table table-vcenter text-nowrap datatable">
+			      <thead>
+			        <tr>
+			        	<th class="dtheader"></th>
+			          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
+			          <th class="dtheader">ID</th>
+			          <th class="dtheader">Invoice Date</th>
+			          <th class="dtheader">Project/Client</th>
+			          <th class="dtheader">Payee</th>
+			          <th class="dtheader pe-2" style="width:5rem">Total</th>
+			          <th class="dtheader text-center" style="width:8rem">Tags</th>
+			        </tr>
+			      </thead>
+			      <tbody id="entitybody"> 
 			        <tr data-bs-toggle="collapse" data-bs-target="#demo1" class="accordion-item">
 			        	<td class="w-1">
       						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
@@ -69,7 +264,7 @@
 			          <td>Jul 03, 2022</td>
 			          <td>Supplier 1</td>
 			          <td>Scarlet Snow Reyes</td>
-			          <td class="text-end pe-2">₱270.00</td>
+			          <td class="text-end pe-3">₱270.00</td>
 			          <td class="text-center">
 			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
 
@@ -88,8 +283,8 @@
 					        			<th>Desc</th>
 					        			<th>Quantity</th>
 					        			<th>Unit Cost</th>
-				        				<th>Amount</th>
-				        				<th>{{-- Tags --}}</th>
+				        				<th style="width:5rem">Amount</th>
+				        				<th style="width:8rem">{{-- Tags --}}</th>
 				        			</tr>
 				        		</thead>
 				        		<tbody>
@@ -140,7 +335,7 @@
 		   {{--  <div class="px-3">
 		      
 		    </div> --}}
-			</div>
+			</div>		
 
 			<table class="table">
 			  <thead>
