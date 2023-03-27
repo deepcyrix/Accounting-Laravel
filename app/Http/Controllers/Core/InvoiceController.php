@@ -21,8 +21,8 @@ class InvoiceController extends Controller
         $inv->inv_date = $request->inv_date;
         $inv->due_date = $request->due_date;
         $inv->customer_id = $request->customer_id;
-        $inv->status = $request->invStatus;
-        $inv->type = 'ExVAT';
+        // $inv->status = $request->invStatus;
+        // $inv->type = 'ExVAT';
         $inv->project_id = $request->project_id;
         $inv->creator_id = auser()->id;
 
@@ -34,6 +34,19 @@ class InvoiceController extends Controller
         $inv->private_notes = $request->private_notes;
         $inv->public_notes = $request->public_notes;
         $inv->save();
+
+        $invStatus = new InvoiceStatus();
+        $invStatus->invoice_id = $inv->id;
+        if($inv->status == 'draft'){
+            tracelog($inv, 'drafted');
+            $invStatus->status = 'Draft';
+            $invStatus->note = 'Invoice draft created';
+        } else {
+            tracelog($inv, 'sent to client for review');
+            $invStatus->status = 'Sent to client';
+            $invStatus->note = 'Invoice sent to client for review';
+        }
+        $invStatus->save();
 
         $invItems = json_decode($request->invLines);
         $count = count($invItems);
@@ -71,14 +84,6 @@ class InvoiceController extends Controller
                 $totalDown += $di->dwn_amt;
             }
             $inv->ptd = $totalDown;
-            $inv->save();
-        }
-
-        if ($inv->status == 'draft') {
-            $inv->drafted_date = date('Y-m-d H:i:s');
-            $inv->save();
-        } else {
-            $inv->submitted_date = date('Y-m-d H:i:s');
             $inv->save();
         }
     }

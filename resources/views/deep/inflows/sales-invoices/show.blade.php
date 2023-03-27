@@ -202,7 +202,7 @@
           </div>
         </div>
       </div> --}}
-      @if($invoice->status == 'draft')
+     {{--  @if($invoice->status == 'draft')
         <x-cardBorder.draft url="{{ route('deep.sales-invoices.editEx', vaultin($invoice->code)) }}"
           submit="{{ route('deep.sales-invoices.submit', vaultin($invoice->code)) }}">
         </x-cardBorder.draft>
@@ -216,7 +216,7 @@
         <x-cardBorder.done url="{{ route('deep.sales-invoices.submit', vaultin($invoice->code)) }}"
           message="Attach File">
         </x-cardBorder.done>
-      @endif
+      @endif --}}
       <div class="card border-0 mb-3">
         <div class="card-body row">
           <div class="col">
