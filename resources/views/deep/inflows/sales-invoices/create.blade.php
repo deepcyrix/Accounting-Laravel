@@ -523,7 +523,7 @@ var ItemTotal = function() {
   self.removeLine = function(line) { self.lines.remove(line) };
 
   self.draftForm = function() {
-      if(self.grandSubtotal() > 0){
+      if(self.grandTotal() > 0){
         Swal.fire({
           title: "Are you sure to submit form?",
           text: "Confirm to proceed..",
@@ -553,7 +553,7 @@ var ItemTotal = function() {
     }
 
     self.submitForm = function() {
-      if(self.grandSubtotal() > 0){
+      if(self.grandTotal() > 0){
         Swal.fire({
           title: "Are you sure to submit form?",
           text: "Confirm to proceed..",
