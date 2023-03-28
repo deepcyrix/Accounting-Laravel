@@ -143,6 +143,20 @@
                           <strong>{{ $message }}</strong>
                         </span>
                       @enderror
+                      <table>
+                        <tbody>
+                          <tr>
+                            <td>
+                              <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
+                                <option value="" selected disabled>Select VAT Type</option>
+                                <option value="VATable">VATable</option>
+                                <option value="VAT Zero_Rated">Zero Rated</option>
+                                <option value="VAT Exempt">VAT Exempt</option>
+                              </select>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
                     </td>
                     <td>
                       <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
@@ -216,10 +230,25 @@
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="invStatus" data-bind='value: invStatus'>
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
-                      <input type="hidden" name="downpayments" data-bind='value: invDowns'>
+                      {{-- <input type="hidden" name="downpayments" data-bind='value: invDowns'> --}}
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
                       <span class="w-px-100">Total Amount ex.VAT</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                      <input type="hidden" name="vatable" data-bind='value: vaTable()'>
+                      <span class="w-px-100">VATable</span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(vaTable())'></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                      <input type="hidden" name="vatz" data-bind='value: zeroRated()'>
+                      <span class="w-px-100">VAT Zero Rated</span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(zeroRated())'></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                      <input type="hidden" name="vatx" data-bind='value: vatExempt()'>
+                      <span class="w-px-100">VAT Exempt</span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(vatExempt())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
@@ -235,18 +264,19 @@
                     <input type="hidden" data-bind="value: percentTotal()">
                     <div data-bind="foreach: downlines">
                       <div class="d-flex justify-content-end mb-2">
-                        <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
+                        {{-- <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
                         {{-- <input type="number" placeholder="%" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:20%" /> --}}
-                        <div class="input-group" style="width:30%">
+                        {{-- <div class="input-group" style="width:30%">
                           <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' max="100" maxlength="3" placeholder="%" step="0.1" />
                           <span class="">%</span>
-                        </div>
+                        </div> --}}
+                        <div class="d-inline">ETW</div>
                         {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(parseFloat($root.grandTotal()) * parseFloat((dwn_percent/100)))'></span> --}}
                         <input type="number" placeholder="amount" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" />
-                        <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
+                        {{-- <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a> --}}
                       </div>
                     </div>
-                    <a href='#' data-bind='click: $root.addDownline'>Add Downpayment</a>
+                    {{-- <a href='#' data-bind='click: $root.addDownline'>Add Downpayment</a> --}}
                     
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
@@ -349,6 +379,36 @@ var ItemLine = function(orderItem) {
     return self.quantity() * self.unit_cost();
   });
   self.breakdowns = ko.observableArray([new ItemBreakdown()]);
+  self.vat_type = ko.observable();
+  self.vatableTotal = ko.computed(function() {
+      var rtn = 0;
+      if(self.vat_type() == 'VATable'){
+        rtn = self.unit_cost() * self.quantity() * (100/112);
+      }
+      return rtn;
+  });
+  self.vatExempt = ko.computed(function() {
+    var rtn = 0;
+    if(self.vat_type() == 'VAT Exempt'){
+      rtn = self.unit_cost() * self.quantity();
+    }
+    return rtn;
+  });
+
+  self.zeroRated = ko.computed(function() {
+    var rtn = 0;
+    if(self.vat_type() == 'VAT Zero_Rated'){
+      rtn = self.unit_cost() * self.quantity();
+    }
+    return rtn;
+  });
+  self.vatTotal = ko.computed(function() {
+      var rtn = 0;
+      if(self.vat_type() == 'VATable'){
+        rtn = self.unit_cost() * self.quantity() * (12/112);
+      }
+      return rtn;
+    });
 };
 
 var ItemTotal = function() {
@@ -358,7 +418,7 @@ var ItemTotal = function() {
   var mappedLines = $.map(order_items, function(item) { return new ItemLine(item) });
 
   self.invItems = ko.observable();
-  self.invDowns = ko.observable();
+  // self.invDowns = ko.observable();
   self.invStatus = ko.observable();
   self.approver = ko.observable();
   self.downlines = ko.observableArray([new DownLine()]);
@@ -376,21 +436,51 @@ var ItemTotal = function() {
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),
             subtotal: line.subtotal(),
+            vat_type: line.vat_type(),
             breakdowns: brkdowns
           }
         });
         self.invItems(JSON.stringify(dataToSave));
         return total;
     });
+  self.vaTable = ko.pureComputed(function() {
+      var vat = 0;
+      $.each(self.lines(), function() { vat += this.vatableTotal()});
+      return vat.toFixed(2);
+  });
+  self.zeroRated = ko.pureComputed(function() {
+      var vat = 0;
+      $.each(self.lines(), function() { vat += this.zeroRated()});
+      return vat.toFixed(2);
+  });
+  self.vatExempt = ko.pureComputed(function() {
+      var vat = 0;
+      $.each(self.lines(), function() { vat += this.vatExempt()});
+      return vat.toFixed(2);
+  });
 
   self.grandVatTotal = ko.pureComputed(function() {
-    var rtn = self.grandSubtotal() * 0.12;
-    return rtn.toFixed(2);
+    // var rtn = self.grandSubtotal() * 0.12;
+    // return rtn.toFixed(2);
+    var vat = 0;
+    $.each(self.lines(), function() { vat += this.vatTotal()});
+    return vat.toFixed(2);
   });
 
   self.grandTotal = ko.pureComputed(function() {
-    var rtn = parseFloat(self.grandSubtotal()) + parseFloat(self.grandVatTotal());
-    return rtn.toFixed(2);
+    // var rtn = parseFloat(self.grandSubtotal()) + parseFloat(self.grandVatTotal());
+    // return rtn.toFixed(2);
+      var vat = 0;
+      var vatx = 0;
+      var vatr = 0;
+      $.each(self.lines(), function() { 
+        vat += this.vatableTotal()
+        vatx += this.zeroRated()
+        vatr += this.vatExempt()
+      });
+      var rtn = parseFloat(vat) + parseFloat(vatr) + parseFloat(vatx) 
+      + parseFloat(self.grandVatTotal());
+      return rtn.toFixed(2);var vat = 0;
   });
 
   self.amtDueTotal = ko.pureComputed(function() {
@@ -456,7 +546,7 @@ var ItemTotal = function() {
                 dwn_amt: down.dwn_amt(),
               }
             });
-            self.invDowns(JSON.stringify(downs));
+            // self.invDowns(JSON.stringify(downs));
             self.invStatus('draft');
             $("#invoice-form")[0].submit();
           } else if (result.dismiss === "cancel") {
@@ -486,7 +576,7 @@ var ItemTotal = function() {
                 dwn_amt: down.dwn_amt(),
               }
             });
-            self.invDowns(JSON.stringify(downs));
+            // self.invDowns(JSON.stringify(downs));
             self.invStatus('sent');
             $("#invoice-form")[0].submit();
           } else if (result.dismiss === "cancel") {

@@ -18,6 +18,7 @@ class InvoiceItem extends Model
         'service_item_id',
         'invoice_period_id',
         'notes',
+        'vat_type',
         'qty',
         'item',
         'description',

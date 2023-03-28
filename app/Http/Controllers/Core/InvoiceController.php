@@ -37,6 +37,9 @@ class InvoiceController extends Controller
         $inv->creator_id = auser()->id;
 
         $inv->subtotal = $request->subtotal;
+        $inv->vatable = $request->vatable;
+        $inv->vatx = $request->vatx;
+        $inv->vatz = $request->vatz;
         $inv->vat = $request->vat;
         $inv->total = $request->total;
         $inv->balance = $request->totalDue;
@@ -59,7 +62,7 @@ class InvoiceController extends Controller
         $invStatus->save();
 
         $invItems = json_decode($request->invLines);
-        $count = count($invItems);
+        $count =  $invItems ? count($invItems) : 0;
         if ($count > 0) {
             foreach ($invItems as $invs) {
                 $invi = new InvoiceItem();
@@ -69,6 +72,7 @@ class InvoiceController extends Controller
                 $invi->qty = $invs->quantity;
                 $invi->unit_cost = $invs->unit_cost;
                 $invi->subtotal = $invs->subtotal;
+                $invi->vat_type = $invs->vat_type;
                 $invi->save();
                 $countBrk = count($invs->breakdowns);
                 if($countBrk > 0){
@@ -84,7 +88,7 @@ class InvoiceController extends Controller
         }
 
         $downitems = json_decode($request->downpayments);
-        $count = count($downitems);
+        $count = $downitems ? count($downitems) : 0;
         if ($count > 0) {
             $totalDown = 0;
             foreach ($downitems as $di) {
@@ -99,6 +103,82 @@ class InvoiceController extends Controller
             $inv->ptd = $totalDown;
             $inv->save();
         }
+    }
+
+    protected function updateInvoice($inv, $request)
+    {
+        $inv->organization_id = auser()->active_organization_id;
+        $inv->inv_date = $request->inv_date;
+        $inv->due_date = $request->due_date;
+        $inv->customer_id = $request->customer_id;
+        
+        $project = Project::find($request->project_id);
+        if($project){
+            $inv->project_id = $project->id;
+        } else {
+            $project = Project::create([
+                'name' => $request->project_id
+            ]);
+            $inv->project_id = $project->id;
+        }
+
+        $inv->tax_code_id = $request->tax_code_id;
+        $inv->creator_id = auser()->id;
+
+        $inv->subtotal = $request->subtotal;
+        $inv->vatable = $request->vatable;
+        $inv->vatx = $request->vatx;
+        $inv->vatz = $request->vatz;
+        $inv->vat = $request->vat;
+        $inv->total = $request->total;
+        $inv->balance = $request->totalDue;
+
+        $inv->private_notes = $request->private_notes;
+        $inv->public_notes = $request->public_notes;
+        $inv->save();
+
+        $invStatus = new InvoiceStatus();
+        $invStatus->invoice_id = $inv->id;
+        if($request->invStatus == 'draft'){
+            tracelog($inv, 'drafted');
+            $invStatus->status = 'Draft';
+            $invStatus->note = 'Invoice draft updated';
+        } else {
+            tracelog($inv, 'sent to client for review');
+            $invStatus->status = 'Sent to client';
+            $invStatus->note = 'Invoice sent to client for review';
+        }
+        $invStatus->save();
+
+        $invItems = json_decode($request->invLines);
+        $count = count($invItems);
+        if ($count > 0) {
+            foreach ($invItems as $invs) {
+                $invi = InvoiceItem::updateOrCreate(
+                    ['id' => $invs->id ?? ''],
+                    [
+                        'invoice_id' => $inv->id,
+                        'item' => $invs->item,
+                        'description' => $invs->description,
+                        'qty' => $invs->quantity,
+                        'unit_cost' => $invs->unit_cost,
+                        'subtotal' => $invs->subtotal,
+                        'vat_type' => $invs->vat_type
+                    ]
+                );
+                foreach ($invs->breakdowns as $brk) {
+                    $bri = ItemBreakdown::updateOrCreate(
+                        ['id' => $brk->id ?? ''],
+                        [
+                            'invoice_item_id' => $invi->id,
+                            'description' => $brk->brk_desc,
+                            'qty' => $brk->brk_qty,
+                        ]
+                    );
+                }
+            }
+        }
+
     }
 
     protected function storeInvoiceEx($inv, $request)

@@ -92,18 +92,19 @@ class SalesInvoiceController extends InvoiceController
                 ->with('danger', 'Sales Invoice items contain invalid format.');
         }
 
-        $isValidJson = Str::isJson($request->downpayments);
-        if (!$isValidJson) {
-            return redirect()->back()
-                ->with('danger', 'Downpayment items contain invalid format.');
-        }
+        // $isValidJson = Str::isJson($request->downpayments);
+        // if (!$isValidJson) {
+        //     return redirect()->back()
+        //         ->with('danger', 'Downpayment items contain invalid format.');
+        // }
 
         DB::beginTransaction();
         try {
             $organization = auser()->organization;
             $invoice = new Invoice();
             $invoice->category = 'sales';
-            $order = SalesOrder::whereCode(vaultout($request->sales_order_id))->firstOrFail();
+            $id = isset($request->sales_order_id) ? vaultout($request->sales_order_id) : null;
+            $order = SalesOrder::where('code',$id)->first();
             if ($order) {
                 $invoice->sales_order_id = $order->id;
                 $orderStatus = new SalesOrderStatus();
@@ -114,6 +115,65 @@ class SalesInvoiceController extends InvoiceController
                 $orderStatus->save();
             }
             $this->storeInvoice($invoice, $request);
+            DB::commit();
+
+            return redirect()->route('deep.sales-invoices.show', vaultin($invoice->code))->with('success', 'Sales Invoice saved!');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('deep.sales-invoices.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function edit($cipher)
+    {
+        $organization = auser()->organization;
+        $inv = Invoice::with('invoiceItems.itemBreakdowns')->whereCode(vaultout($cipher))->first();
+        $this->authorize('update', $inv, Invoice::class);
+
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link' => route('deep.sales-invoices.index'), 'name'=>'Sales Invoices'],
+            ['name'=>'Update Sales Invoice for ' . $organization->name],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
+        $orders = SalesOrder::organizationWide()->get();
+        $taxcodes = Taxcode::all();
+
+        return view(userSide(). '.inflows.sales-invoices.edit', 
+        compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects','inv'));
+
+    }
+
+    public function update(InvoiceUpdateRequest $request, $cipher)
+    {
+        $isValidJson = Str::isJson($request->invLines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Sales Invoice items contain invalid format.');
+        }
+
+        DB::beginTransaction();
+        try {
+            $organization = auser()->organization;
+            $invoice = Invoice::where('code',vaultout($cipher))->first();
+            $invoice->category = 'sales';
+            $id = isset($request->sales_order_id) ? vaultout($request->sales_order_id) : null;
+            $order = SalesOrder::where('code',$id)->first();
+            if ($order) {
+                $invoice->sales_order_id = $order->id;
+                $orderStatus = new SalesOrderStatus();
+                $orderStatus->sales_order_id = $order->id;
+                tracelog($order, 'marked with sales invoices created');
+                $orderStatus->status = 'With sales invoice';
+                $orderStatus->note = 'Sales Order has been marked with sales invoices created';
+                $orderStatus->save();
+            }
+            $this->updateInvoice($invoice, $request);
             DB::commit();
 
             return redirect()->route('deep.sales-invoices.show', vaultin($invoice->code))->with('success', 'Sales Invoice saved!');
