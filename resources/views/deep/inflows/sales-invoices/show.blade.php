@@ -106,6 +106,7 @@
                 <th class="text-center">Quantity</th>
                 <th class="text-end">ExVAT Amount</th>
                 <th class="text-end">Subtotal</th>
+                <th class="text-end">VAT Type</th>
               </tr>
             </thead>
             <tbody>
@@ -116,6 +117,7 @@
                   <td class="text-center">{{ $invi->qty }}</td>
                   <td class="text-end">{{ monefy($invi->unit_cost) }}</td>
                   <td class="text-end">{{ monefy($invi->subtotal) }}</td>
+                  <td class="text-end">{{ $invi->vat_type }}</td>
                 </tr>
                 {{-- {{ dd($invi->itemBreakdowns) }} --}}
                 @if($invi->itemBreakdowns()->count() > 0)
@@ -143,11 +145,17 @@
           </div>
           <div class="pe-5 text-end" style="font-weight:500">
             <p class="mb-2">Amount Ex.VAT:</p>
+            <p class="mb-2">VATable</p>
+            <p class="mb-2">VAT Zero Rate</p>
+            <p class="mb-2">VAT Exempt</p>
             <p class="mb-2">VAT:</p>
             {{-- <p class="mb-2">Total Amount Incl.VAT:</p> --}}
           </div>
           <div class="px-2 text-end">
             <p class="fw-semibold mb-2">{{ monefy($invoice->subtotal) }}</p>
+            <p class="fw-semibold mb-2">{{ monefy($invoice->vatable) }}</p>
+            <p class="fw-semibold mb-2">{{ monefy($invoice->vatz) }}</p>
+            <p class="fw-semibold mb-2">{{ monefy($invoice->vatx) }}</p>
             <p class="fw-semibold mb-2">{{ monefy($invoice->vat) }}</p>
             {{-- <p class="fw-semibold mb-2">{{ monefy($invoice->total) }}</p> --}}
             <hr class="mt-0 mb-0">
