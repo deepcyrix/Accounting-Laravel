@@ -156,7 +156,7 @@
 				          <td>Jul 03, 2022</td>
 				          <td>Supplier 1</td>
 				          <td>Scarlet Snow Reyes</td>
-				          <td class="text-end pe-3">₱ 200,000,000,000,000,000,000,000.00</td>
+				          <td class="text-end pe-3">₱ 270.00{{-- 200,000,000,000,000,000,000,000.00 --}}</td>
 				          <td class="text-center">
 				            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
 
@@ -167,7 +167,7 @@
 				        </tr>
 				        <tr>
 				        	<td colspan="12" class="hiddenRow">
-					        	<div class="accordion-collapse collapse show" id="demo1">
+					        	<div class="accordion-collapse collapse" id="demo1">
 						        	<table id="tbl-subdetails" class="table accordion-body">
 						        		<thead>
 						        			<tr>
@@ -217,8 +217,8 @@
 						        </div>
 						      </td>
 				        </tr>
-				    {{-- </tbody>
-				    <tbody id="invoice-2"> --}}
+				    </tbody>
+				    <tbody id="invoice-2">
 			        <tr data-bs-toggle="collapse" data-bs-target="#demo2" class="accordion-item">
 			        	<td class="w-1">
       						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
@@ -241,6 +241,84 @@
 			        <tr>
 			        	<td colspan="12" class="hiddenRow">
 			        	<div class="accordion-collapse collapse" id="demo2">
+				        	<table class="table accordion-body">
+				        		<thead>
+				        			<tr>
+				        				<th></th>
+					        			<th>Item</th>
+					        			<th>Desc</th>
+					        			<th>Quantity</th>
+					        			<th>Unit Cost</th>
+				        				<th style="width:5rem">Amount</th>
+				        				<th style="width:8rem">{{-- Tags --}}</th>
+				        			</tr>
+				        		</thead>
+				        		<tbody>
+				        			<tr>
+				        				<td>Line Item 1</td>
+				        				<td>This is just a sample description</td>
+				        				<td>2</td>
+				        				<td>50.00</td>
+				        				<td>100.00</td>
+				        				<td><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span></td>
+				        			</tr>
+				        			<tr>
+				        				<td>Line Item 1</td>
+				        				<td>This is just a sample description</td>
+				        				<td>1</td>
+				        				<td>110.00</td>
+				        				<td>110.00</td>
+				        				<td></td>
+				        			</tr>
+				        			<tr>
+				        				<td>Line Item 1</td>
+				        				<td>This is just a sample description</td>
+				        				<td>3</td>
+				        				<td>20.00</td>
+				        				<td>60.00</td>
+				        				<td></td>
+				        			</tr>
+				        		</tbody>
+				        	</table>
+				        </div></td>
+			        </tr>
+			        {{-- <tr>
+			          <td colspan="13" class="text-center">
+			            <div class="empty">
+			              <div class="mb-3">
+			                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
+			              </div>
+			              <p class="empty-title">No results found</p>
+			              <p class="empty-subtitle text-muted">
+			                Try adjusting your search or filter to find what you're looking for.
+			              </p>
+			            </div>
+			          </td>
+			        </tr> --}}
+			      </tbody>
+				    <tbody id="invoice-3">
+			        <tr data-bs-toggle="collapse" data-bs-target="#demo3" class="accordion-item">
+			        	<td class="w-1">
+      						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
+    						</td>
+			          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+			          </td>
+			          <td class="text-primary"><a href="">230117000001</a></td>
+			          <td>Jul 03, 2022</td>
+			          <td>Supplier 1</td>
+			          <td>Scarlet Snow Reyes</td>
+			          <td class="text-end pe-3">₱270.00</td>
+			          <td class="text-center">
+			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span>
+
+			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sample</span>
+
+			            <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Tag</span>
+			          </td>
+			        </tr>
+			        <tr>
+			        	<td colspan="12" class="hiddenRow">
+			        	<div class="accordion-collapse collapse" id="demo3">
 				        	<table class="table accordion-body">
 				        		<thead>
 				        			<tr>
@@ -340,6 +418,15 @@
  //      width: '100%'
  //  });
   $(document).ready(function() {
+
+  	$('#demo1').on('show.bs.collapse', function () {
+		  $('#invoice-1').css('border-left', '3px solid #206bc4');
+		});
+
+  	$('#demo1').on('hide.bs.collapse', function () {
+		  $('#invoice-1').css('border-left', 'none');
+		});
+
     $('#tags-input').select2({
     	placeholder: "Filter",
     	// templateResult: formatResult,
