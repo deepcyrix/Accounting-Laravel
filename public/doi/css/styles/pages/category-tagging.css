@@ -1,6 +1,6 @@
-/*#demo1 {
-	padding: 00.5rem 0.8rem 0.5rem 3.5rem;
-}*/
+#demo1 {
+	padding: 0.5rem 0.8rem 0.5rem 3.5rem;
+}
 /*.subdetails tr th:nth-child(2),
 .subdetails tr td.checkbox-row {
 	width: 1rem !important;
