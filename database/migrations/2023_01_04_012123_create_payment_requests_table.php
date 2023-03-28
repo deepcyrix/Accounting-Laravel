@@ -15,7 +15,8 @@ return new class extends Migration {
         Schema::create('payment_requests', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('organization_id');
-            $table->string('code', 15)->unique();
+
+            $table->string('code')->unique()->index();
             $table->string('requestor')->nullable();
             $table->enum('type', ['ca', 'pca', 're', 'ip']);
             $table->enum('mop', ['chv', 'wt', 'cav', 'pcv']);
@@ -41,8 +42,6 @@ return new class extends Migration {
             $table->string('approved_by')->nullable();
             $table->string('validated_by')->nullable();
             $table->unsignedBigInteger('tax_code_id')->nullable();
-
-            $table->index('code');
 
             $table->timestamps();
             $table->softDeletes();

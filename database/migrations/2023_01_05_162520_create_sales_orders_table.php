@@ -15,10 +15,10 @@ return new class extends Migration {
         Schema::create('sales_orders', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('organization_id');
-            $table->string('code')->unique();
+            $table->string('code')->unique()->index();
             $table->date('date');
             $table->decimal('amount', 10, 2)->default(0);
-            // $table->unsignedBigInteger('inflow_status_id');
+            
             $table->unsignedBigInteger('customer_id');
             $table->dateTime('uploaded_date')->nullable();
             $table->uuid('uuid')->nullable();
@@ -26,8 +26,6 @@ return new class extends Migration {
 
             $table->enum('category', ['sales', 'service']);
             $table->unsignedBigInteger('creator_id');
-
-            $table->index('code');
 
             $table->timestamps();
             $table->softDeletes();

@@ -17,7 +17,7 @@ return new class extends Migration {
             $table->unsignedBigInteger('invoice_id');
             //for progress billing
             $table->string('item')->nullable();
-            $table->string('description')->nullable();
+            $table->text('description')->nullable();
             $table->string('unit_cost')->nullable();
 
             //for service item based
@@ -28,6 +28,13 @@ return new class extends Migration {
             $table->text('notes')->nullable();
             $table->decimal('qty', 10, 2)->default(0);
             $table->decimal('subtotal', 10, 2)-> nullable();
+
+            $table
+                ->foreign('invoice_id')
+                ->references('id')
+                ->on('invoices')
+                ->onUpdate('CASCADE')
+                ->onDelete('CASCADE');
 
             $table->timestamps();
             $table->softDeletes();

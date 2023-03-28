@@ -14,7 +14,7 @@ return new class extends Migration {
     {
         Schema::create('invoices', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->string('code')->unique();
+            $table->string('code')->unique()->index();
 
             $table->unsignedBigInteger('organization_id');
             $table->unsignedBigInteger('customer_id');
@@ -53,10 +53,6 @@ return new class extends Migration {
             $table->text('public_notes')->nullable();
             $table->text('private_notes')->nullable();
            
-            $table->uuid('uuid')->nullable();
-            $table->string('attachment')->nullable();
-
-            $table->index('code');
             $table->timestamps();
             $table->softDeletes();
         });

@@ -28,7 +28,7 @@ return new class extends Migration {
             $table->decimal('budget_amt', 10, 2)->default(0);
             $table->decimal('actual_amt', 10, 2)->nullable();
             $table->string('purpose')->nullable();
-            $table->string('code')->unique();
+            $table->string('code')->unique()->index();
             $table->unsignedBigInteger('creator_id');
             $table->string('requestor');
             $table->date('request_date')->nullable();
@@ -46,8 +46,6 @@ return new class extends Migration {
             $table->string('released_by')->nullable();
             $table->string('validated_by')->nullable();
             $table->string('liquidated_by')->nullable();
-
-            $table->index('code');
 
             $table->timestamps();
             $table->softDeletes();

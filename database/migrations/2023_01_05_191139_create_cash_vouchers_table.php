@@ -14,7 +14,7 @@ return new class extends Migration {
     {
         Schema::create('cash_vouchers', function (Blueprint $table) {
             $table->id();
-            $table->string('code', 15)->unique();
+            $table->string('code')->unique()->index();
             $table->date('date');
             $table
                 ->enum('status', ['draft', 'submitted', 'uploaded', 'approved'])
@@ -35,8 +35,6 @@ return new class extends Migration {
 
             $table->uuid('uuid')->nullable();
             $table->string('attachment')->nullable();
-
-            $table->index('code');
 
             $table->timestamps();
             $table->softDeletes();

@@ -16,7 +16,7 @@ return new class extends Migration {
             $table->id();
             $table->unsignedBigInteger('organization_id');
             $table->unsignedBigInteger('project_cash_advance_id');
-            $table->string('code')->unique()->nullable();
+            $table->string('code')->unique()->index();
             $table->string('supplier')->nullable();
             $table->date('date')->nullable();
             $table->decimal('budget_amt', 10, 2)->default(0);

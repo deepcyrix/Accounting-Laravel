@@ -16,7 +16,7 @@ return new class extends Migration {
             $table->id();
             $table->unsignedBigInteger('organization_id');
             $table->unsignedBigInteger('petty_cash_voucher_id');
-            $table->string('code')->unique()->nullable();
+            $table->string('code')->unique()->index();
             $table->string('name');
             $table->decimal('amt', 10, 2)->default(0);
             $table->uuid('uuid')->nullable();

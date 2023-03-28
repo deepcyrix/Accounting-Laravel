@@ -14,7 +14,7 @@ return new class extends Migration {
     {
         Schema::create('petty_cash_vouchers', function (Blueprint $table) {
             $table->id();
-            $table->string('code', 15)->unique();
+            $table->string('code')->unique()->index();
             $table->date('date')->nullable();
             $table->unsignedBigInteger('organization_id');
             $table->decimal('total_amt', 10, 2)->default(0);
@@ -30,8 +30,6 @@ return new class extends Migration {
             $table->dateTime('uploaded_date')->nullable();
             $table->dateTime('approved_date')->nullable();
             $table->text('review_notes')->nullable();
-
-            $table->index('code');
 
             $table->timestamps();
             $table->softDeletes();

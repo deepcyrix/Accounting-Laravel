@@ -15,13 +15,11 @@ return new class extends Migration {
         Schema::create('customers', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('organization_id');
-            $table->string('code')->unique();
+            $table->string('code')->unique()->index();
             $table->string('name');
+            $table->string('email')->nullable();
+            $table->string('tin')->nullable();
             $table->boolean('is_active')->default(1);
-            // $table->unsignedBigInteger('segment_id');
-
-            $table->index('code');
-
             $table->timestamps();
             $table->softDeletes();
         });

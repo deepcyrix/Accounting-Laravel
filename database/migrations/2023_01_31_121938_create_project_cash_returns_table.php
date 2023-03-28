@@ -13,16 +13,15 @@ return new class extends Migration {
     public function up()
     {
         Schema::create('project_cash_returns', function (Blueprint $table) {
-            $table->id();
+            $table->bigIncrements('id');
+            $table->string('code')->unique()->index();
 
-            $table->string('code')->unique();
             $table->unsignedBigInteger('project_cash_advance_id');
-            $table->double('cash_returned');
+            $table->decimal('cash_returned', 10, 2)->default(0);
             $table->string('received_by');
             $table->dateTime('returned_date');
             $table->enum('variance', ['over', 'under'])->nullable();
-            $table->double('variance_value')->nullable();
-            $table->index('code');
+            $table->decimal('variance_value', 10, 2)->default(0);
             $table
                 ->foreign('project_cash_advance_id')
                 ->references('id')

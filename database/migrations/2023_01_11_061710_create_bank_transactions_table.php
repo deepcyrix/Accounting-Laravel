@@ -15,6 +15,8 @@ return new class extends Migration {
         Schema::create('bank_transactions', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('organization_id');
+            $table->unsignedBigInteger('invoice_id')->nullable();
+            $table->unsignedBigInteger('payment_request_id')->nullable();
             $table->string('code')->unique()->index();
             $table->date('date');
             $table->string('desc');

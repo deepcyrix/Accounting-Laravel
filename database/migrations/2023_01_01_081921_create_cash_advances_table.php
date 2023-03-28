@@ -16,6 +16,7 @@ return new class extends Migration {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('organization_id');
             $table->unsignedBigInteger('payment_request_id')->nullable();
+            $table->unsignedBigInteger('creator_id');
             $table
                 ->enum('status', [
                     'draft',
@@ -26,10 +27,10 @@ return new class extends Migration {
                 ]);
             $table->unsignedBigInteger('project_id')->nullable();
             $table->decimal('budget_amt', 10, 2)->default(0);
-            $table->decimal('actual_amt', 10, 2)->nullable();
+            $table->decimal('actual_amt', 10, 2)->default(0);
             $table->string('purpose')->nullable();
-            $table->string('code')->unique();
-            $table->unsignedBigInteger('creator_id');
+            $table->string('code')->unique()->index();
+            
             $table->string('requestor');
             $table->date('request_date')->nullable();
             $table->dateTime('drafted_date')->nullable();
@@ -43,8 +44,6 @@ return new class extends Migration {
             $table->string('released_by')->nullable();
             $table->string('validated_by')->nullable();
             $table->string('liquidated_by')->nullable();
-
-            $table->index('code');
 
             $table->timestamps();
             $table->softDeletes();

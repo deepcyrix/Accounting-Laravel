@@ -14,14 +14,12 @@ return new class extends Migration {
     {
         Schema::create('projects', function (Blueprint $table) {
             $table->bigIncrements('id');
-            $table->string('code', 15)->unique();
+            $table->string('code')->unique()->index();
             $table->string('name');
             $table->date('start')->nullable();
             $table->date('due')->nullable();
             $table->unsignedBigInteger('organization_id');
             $table->text('remarks')->nullable();
-
-            $table->index('code');
 
             $table->timestamps();
             $table->softDeletes();
