@@ -268,11 +268,16 @@
                     <input type="hidden" data-bind="value: percentTotal()">
                     <div class="d-flex justify-content-start mb-2">
                       <div class="d-inline">Select ATC</div>
-                      <select name="tax_code_id" class="atcselect form-control">
-                        <option selected disabled></option>
+                      <select name="tax_code_id" class="atcselect form-control" 
+                      data-bind="options:taxcodes, 
+                      optionsText: 'atc_entry',
+                      optionsCaption: 'Select..', 
+                      optionsValue: 'id',
+                      value:atcPercent">
+                        {{-- <option selected disabled></option>
                         @foreach($taxcodes as $taxcode)
                           <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
-                        @endforeach
+                        @endforeach --}}
                       </select>
                     </div>
                     <div data-bind="foreach: downlines">
@@ -286,8 +291,8 @@
 
                         <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div>
                         {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span> --}}
-                        {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(parseFloat($root.grandTotal()) * parseFloat((dwn_percent/100)))'></span> --}}
-                        <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" />
+                        <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
+                        {{-- <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" /> --}}
                         {{-- <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a> --}}
                       </div>
                     </div>
@@ -361,15 +366,16 @@
     placeholder: "Select ATC"
   });
 </script>
-<script>
+{{-- <script>
   $(document).on('change', '.atcselect', function(){
     var atc = $('.atcselect option:selected').text();
     $('#inv-atc').text(atc);
     const num = parseInt(atc.split(": ")[1]);
+    console.log(num,num/100);
     var ewtamt = $('#subtotalSales').val() * (num / 100);
     $('#ewt_amt').val(ewtamt);
   });
-</script>
+</script> --}}
 <script type="text/javascript">
 function decimaly(value) {
   return value.toFixed(2);
@@ -396,7 +402,7 @@ var DownLine = function(){
   self.dwn_percent = ko.observable(parseFloat(0));
   self.dwn_amt = ko.observable(parseFloat(0));
 }
-  
+
 var ItemLine = function() {
   var self = this;
   self.item = ko.observable();
@@ -438,6 +444,7 @@ var ItemLine = function() {
       return rtn;
     });
 };
+var taxcodes = @json($taxcodes);
 
 var ItemTotal = function() {
   var self = this;
@@ -500,7 +507,16 @@ var ItemTotal = function() {
 
   self.lessEwt = ko.pureComputed(function (){
     var rtn = self.subtotalSales();
-    return rtn.toFixed(2);
+    num = self.atcPercent();
+    var atc = $('.atcselect option:selected').text();
+    const numx = parseInt(atc.split(": ")[1]);
+    if(numx){
+      less = rtn * ( numx /100); 
+    }
+    else{
+      less = 0;
+    }
+    return less;
   });
 
   self.grandTotal = ko.pureComputed(function() {
@@ -530,7 +546,7 @@ var ItemTotal = function() {
       var rtn = parseFloat(self.grandTotal()) - parseFloat(total);
       return rtn.toFixed(2);
     } else {
-      return self.grandTotal();
+      return self.grandTotal() - parseFloat(self.lessEwt());
     }
   });
 

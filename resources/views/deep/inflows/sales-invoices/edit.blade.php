@@ -8,8 +8,6 @@
 @section('page-styles')
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -97,20 +95,17 @@
                         @endforeach
                       </select>
                     </dd>
-                    <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                    {{-- <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="fw-normal">ATC:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <select name="tax_code_id" class="atcselect form-control">
                         <option selected disabled></option>
                         @foreach($taxcodes as $taxcode)
-                          <option value="{{ $taxcode->id }}"
-                            {{ $taxcode->id == $inv->tax_code_id? 'selected':'' }}>
-                            {{ $taxcode->atc_entry }}
-                          </option>
+                          <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
                         @endforeach
                       </select>
-                    </dd>
+                    </dd> --}}
                   </dl>
                 </div>
               </div>
@@ -141,7 +136,7 @@
                       <th style="background: #fff; color: #206bc4;">Item</th>
                       <th style="background: #fff; color: #206bc4;">Description</th>
                       <th style="background: #fff; color: #206bc4;">Quantity</th>
-                      <th style="background: #fff; color: #206bc4;">VAT Exclusive Amount</th>
+                      <th style="background: #fff; color: #206bc4;">Amount</th>
                       <th style="background: #fff; color: #206bc4;">Subtotal</th>
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
@@ -244,12 +239,12 @@
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
                       {{-- <input type="hidden" name="downpayments" data-bind='value: invDowns'> --}}
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
-                      <span class="w-px-100">Total Amount ex.VAT</span>
+                      <span class="w-px-100">Total Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vatable" data-bind='value: vaTable()'>
-                      <span class="w-px-100">VATable</span>
+                      <span class="w-px-100">VAT Sales</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(vaTable())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
@@ -263,6 +258,11 @@
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(vatExempt())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
+                      <input type="hidden" name="subtotalSales" id="subtotalSales" data-bind='value: subtotalSales()'>
+                      <span class="w-px-100">Subtotal Sales</span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(subtotalSales())'></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
                       <span class="w-px-100">VAT</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandVatTotal())'></span>
@@ -270,10 +270,24 @@
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between mb-3">
                       <input type="hidden" name="total" data-bind='value: grandTotal()'>
-                      <span class="w-px-100"><strong>Total Amount incl.VAT</strong></span>
+                      <span class="w-px-100"><strong>Total Amount Due for Non withholding Tax Agent</strong></span>
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
                     </div>
                     <input type="hidden" data-bind="value: percentTotal()">
+                    <div class="d-flex justify-content-start mb-2">
+                      <div class="d-inline">Select ATC</div>
+                      <select name="tax_code_id" class="atcselect form-control" 
+                      data-bind="options:taxcodesx, 
+                      optionsText: 'atc_entry',
+                      optionsCaption: 'Select..', 
+                      optionsValue: 'id',
+                      value:atcPercent">
+                        {{-- <option selected disabled></option>
+                        @foreach($taxcodes as $taxcode)
+                          <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
+                        @endforeach --}}
+                      </select>
+                    </div>
                     <div data-bind="foreach: downlines">
                       <div class="d-flex justify-content-end mb-2">
                         {{-- <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
@@ -282,9 +296,11 @@
                           <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' max="100" maxlength="3" placeholder="%" step="0.1" />
                           <span class="">%</span>
                         </div> --}}
-                        <div class="d-inline">ETW</div>
-                        {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(parseFloat($root.grandTotal()) * parseFloat((dwn_percent/100)))'></span> --}}
-                        <input type="number" placeholder="amount" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" />
+
+                        <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div>
+                        {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span> --}}
+                        <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
+                        {{-- <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" /> --}}
                         {{-- <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a> --}}
                       </div>
                     </div>
@@ -293,7 +309,7 @@
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
                       <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
-                      <span class="w-px-100"><strong>Total Amount Due</strong></span>
+                      <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
                   </div>
@@ -319,38 +335,10 @@
       <div class="card border-0 mb-3 ms-2">
         <div class="card-body row m-1">
           <div class="col-12">
-            {{-- <div class="col-12 mb-2">
-              <label class="form-label">Select Approver</label>
-              <select id="approver-select" data-bind="value: approver" name="approver_id" class="approverselect">
-                <option value="" disabled selected>--Select--</option>
-                @foreach($org->users as $user)
-                  <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
-                @endforeach
-              </select>
-            </div> --}}
             <div class="d-grid gap-2">
-              <button data-bind='click: submitForm' class="btn btn-outline-yellow mb-1"><i class="ti ti-send icon"></i> Update</button>
-            </div>
-            <div class="d-grid gap-2">
-              <hr class="m-0">
-              <button data-bind='click: draftForm' class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="top">Update Draft</span></button>
+              <button class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Update Draft</span></button>
+              <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Update and Send to Client</span></button>
               <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="card border-0 mb-3 ms-2">
-        <div class="card-body row m-1">
-          <div class="col-12">
-            <div class="d-grid gap-2">
-              <div class="mt-1">
-                <div class="form-label">Print Options</div>
-                {{-- <label class="form-check form-switch">
-                  <input class="form-check-input" type="checkbox" id="print-wlq" checked>
-                  <span class="form-check-label">Print With Liquidation</span>
-                </label> --}}
-              </div>
-              <button onclick="docprint();" class="btn btn-primary"><i class="ti ti-printer icon"></i> <span>Print Document</span></button>
             </div>
           </div>
         </div>
@@ -369,56 +357,22 @@
 @endsection
 
 @section('page-scripts')
-<script>
-  // Example starter JavaScript for disabling form submissions if there are invalid fields
- (function () {
-   'use strict'
-   // Fetch all the forms we want to apply custom Bootstrap validation styles to
-   var forms = document.querySelectorAll('.needs-validation');
-   // Loop over them and prevent submission
-   Array.prototype.slice.call(forms)
-     .forEach(function (form) {
-       form.addEventListener('submit', function (event) {
-         if (!form.checkValidity()) {
-           event.preventDefault();
-           event.stopPropagation();
-         }
- 
-         form.classList.add('was-validated')
-       }, false);
-     });
- })()
- </script>
-<script type="text/javascript">
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-</script>
 <script type="text/javascript">
   $(".customerselect").select2({
     dropdownAutoWidth: true,
     width: '100%'
+  });
+  
+  $(".projectselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Project",
+    tags: true
+  });
+  $(".atcselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select ATC"
   });
 </script>
 <script type="text/javascript">
@@ -501,6 +455,7 @@ var ItemLine = function(invItem) {
   });
 };
 
+
 var ItemTotal = function() {
   var self = this;
 
@@ -508,10 +463,13 @@ var ItemTotal = function() {
   var inv_downs = @json($inv->downpayments);
   var mappedLine = $.map(inv_items, function(item) { return new ItemLine(item) });
   var mappedDown = $.map(inv_downs, function(item) { return new DownLine(item) });
+  var taxcodes = @json($taxcodes);
+  self.taxcodesx = ko.observableArray(taxcodes);
 
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
   self.approver = ko.observable();
+  self.atcPercent = ko.observable({{$inv->tax_code_id}});
   self.downlines = ko.observableArray(mappedDown);
   self.lines = ko.observableArray(mappedLine);
   self.grandSubtotal = ko.pureComputed(function() {
@@ -560,20 +518,38 @@ var ItemTotal = function() {
     return vat.toFixed(2);
   });
 
+  //subtotal sales
+  self.subtotalSales = ko.pureComputed(function() {
+    var rtn = parseFloat(self.vaTable()) + parseFloat(self.zeroRated()) 
+      + parseFloat(self.vatExempt());
+    return rtn.toFixed(2);
+  });
+
+  self.lessEwt = ko.pureComputed(function (){
+    var rtn = self.subtotalSales();
+    num = self.atcPercent();
+    var atc = $('.atcselect option:selected').text();
+    const numx = parseInt(atc.split(": ")[1]);
+    less = rtn * ( numx /100); 
+    return less ?? 0;
+  });
+
   self.grandTotal = ko.pureComputed(function() {
     // var rtn = parseFloat(self.grandSubtotal()) + parseFloat(self.grandVatTotal());
     // return rtn.toFixed(2);
-      var vat = 0;
-      var vatx = 0;
-      var vatr = 0;
-      $.each(self.lines(), function() { 
-        vat += this.vatableTotal()
-        vatx += this.zeroRated()
-        vatr += this.vatExempt()
-      });
-      var rtn = parseFloat(vat) + parseFloat(vatr) + parseFloat(vatx) 
-      + parseFloat(self.grandVatTotal());
-      return rtn.toFixed(2);var vat = 0;
+      // var vat = 0;
+      // var vatx = 0;
+      // var vatr = 0;
+      // $.each(self.lines(), function() { 
+      //   vat += this.vatableTotal()
+      //   vatx += this.zeroRated()
+      //   vatr += this.vatExempt()
+      // });
+      // var rtn = parseFloat(vat) + parseFloat(vatr) + parseFloat(vatx) 
+      // + parseFloat(self.grandVatTotal());
+      // return rtn.toFixed(2);var vat = 0;
+    rtn = parseFloat(self.grandSubtotal());
+    return rtn.toFixed(2);
   });
 
   self.amtDueTotal = ko.pureComputed(function() {
