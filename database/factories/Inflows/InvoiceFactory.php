@@ -4,6 +4,7 @@ namespace Database\Factories\Inflows;
 
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceItem;
+use App\Models\Inflows\InvoiceStatus;
 use App\Models\Inflows\ItemBreakdown;
 use App\Models\Inflows\Downpayment;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -39,8 +40,8 @@ class InvoiceFactory extends Factory
             'private_notes' => $this->faker->text,
             'organization_id' => 1,
             'customer_id' => $this->faker->numberBetween(1, 5),
-            'status' => $this->faker->randomElement(['draft', 'submitted', 'approved', 'sent', 'cancelled']),
-            'type' => $this->faker->randomElement(['ExVAT', 'IncVAT']),
+            //'status' => $this->faker->randomElement(['draft', 'submitted', 'approved', 'sent', 'cancelled']),
+            //'type' => $this->faker->randomElement(['ExVAT', 'IncVAT']),
             'project_id' => $this->faker->numberBetween(1, 2),
             'collection_status' => $this->faker->randomElement(['unpaid','paid','partial']),
             'category' => $this->faker->randomElement(['sales','service','progress-billing'])
@@ -50,10 +51,25 @@ class InvoiceFactory extends Factory
     public function configure()
     {
         return $this->afterCreating(function (Invoice $inv) {
+            $stats = $this->faker->randomElement(['draft','sent']);
+            $invStatus = new InvoiceStatus();
+            $invStatus->invoice_id = $inv->id;
+            if($stats == 'draft'){
+                //tracelog($inv, 'drafted');
+                $invStatus->status = 'Draft';
+                $invStatus->note = 'Invoice draft created';
+            } else {
+                //tracelog($inv, 'sent to client for review');
+                $invStatus->status = 'Sent to client';
+                $invStatus->note = 'Invoice sent to client for review';
+            }
+            $invStatus->save();
+
+
             $qty = 20;
             $unit_cost = $this->faker->randomNumber(5);
             $amount = $unit_cost * $qty;
-            if($inv->type == 'exVAT'){
+            if($inv->category != 'progress-billing'){
                 $invItem = InvoiceItem::create([
                     'invoice_id' => $inv->id,
                     'item' => 'item',
@@ -61,14 +77,15 @@ class InvoiceFactory extends Factory
                     'qty' => $qty,
                     'unit_cost' => $unit_cost,
                     'subtotal' => $amount,
+                    'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated'])
                 ]);
 
-                Downpayment::create([
-                    'invoice_id' => $inv->id,
-                    'description' => 'description',
-                    'amount' => 200,
-                    'amt_percentage' => 3
-                ]);
+                // Downpayment::create([
+                //     'invoice_id' => $inv->id,
+                //     'description' => 'description',
+                //     'amount' => 200,
+                //     'amt_percentage' => 3
+                // ]);
 
                 $invItem->itemBreakdowns()->save(
                     ItemBreakdown::create([
