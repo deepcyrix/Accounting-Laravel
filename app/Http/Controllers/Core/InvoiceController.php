@@ -77,11 +77,21 @@ class InvoiceController extends Controller
                 $countBrk = count($invs->breakdowns);
                 if($countBrk > 0){
                     foreach ($invs->breakdowns as $brk) {
-                        $bri = new ItemBreakdown();
-                        $bri->invoice_item_id = $invi->id;
-                        $bri->description = $brk->brk_desc;
-                        $bri->qty = $brk->brk_qty;
-                        $bri->save();
+                        if(isset($brk->brk_desc, $brk->brk_qty)){
+                            $bri = new ItemBreakdown();
+                            $bri->invoice_item_id = $invi->id;
+                            $bri->description = $brk->brk_desc;
+                            $bri->qty = $brk->brk_qty;
+                            $bri->save();
+                        }
+                        //suppose to cancel the whole process
+                        // else{
+                            
+                        //     return redirect()->back()
+                        //     ->with('danger', 'item breakdowns contain invalid format.')
+                        //     ->withInput();
+                        // }
+                        
                     }
                 }
             }

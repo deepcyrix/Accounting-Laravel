@@ -321,6 +321,8 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  {{-- knockout validation extension remove if problem occurs --}}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
 @endsection
 
 @section('page-scripts')
@@ -357,8 +359,10 @@ function formatCurrency(value) {
 
 var ItemBreakdown = function(){
   var self = this;
-  self.brk_desc = ko.observable();
-  self.brk_qty = ko.observable();
+  //Extend and validation belong to validation extension
+  self.brk_desc = ko.observable().extend({ required: true });
+  self.brk_qty = ko.observable().extend({ required: true });
+  self.errors = ko.validation.group(self);
 }
 
 var DownLine = function(){
@@ -522,31 +526,48 @@ var ItemTotal = function() {
   self.addLine = function() { self.lines.push(new ItemLine()) };
   self.removeLine = function(line) { self.lines.remove(line) };
 
+  //Getting all the validation errors
+  self.errors = ko.pureComputed(function() {
+        var dataToSave = $.map(self.lines(), function(line) {
+          var brkdowns = $.map(line.breakdowns(), function(brkline) {
+            return brkline.errors().length 
+          });
+          return brkdowns
+        })
+        return dataToSave;
+      })
+
   self.draftForm = function() {
       if(self.grandTotal() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
+        if (self.errors().every(function(value) { return value === 0 })) {
+          Swal.fire({
+            title: "Are you sure to submit form?",
+            text: "Confirm to proceed..",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, submit!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true,
           }).then(function(result) {
-          if (result.value) {
-            var downs = $.map(self.downlines(), function(down) {
-              return {
-                dwn_desc: down.dwn_desc(),
-                dwn_percent: down.dwn_percent(),
-                dwn_amt: down.dwn_amt(),
-              }
-            });
-            // self.invDowns(JSON.stringify(downs));
-            self.invStatus('draft');
-            $("#invoice-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+            if (result.value) {
+              var downs = $.map(self.downlines(), function(down) {
+                return {
+                  dwn_desc: down.dwn_desc(),
+                  dwn_percent: down.dwn_percent(),
+                  dwn_amt: down.dwn_amt(),
+                }
+              });
+              // self.invDowns(JSON.stringify(downs));
+              self.invStatus('draft');
+              $("#invoice-form").submit();
+            } else if (result.dismiss === "cancel") {
+            }
+          });
+        }
+        else {
+          toastr.error('Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+        }
+        
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
@@ -554,29 +575,34 @@ var ItemTotal = function() {
 
     self.submitForm = function() {
       if(self.grandTotal() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            var downs = $.map(self.downlines(), function(down) {
-              return {
-                dwn_desc: down.dwn_desc(),
-                dwn_percent: down.dwn_percent(),
-                dwn_amt: down.dwn_amt(),
-              }
-            });
-            // self.invDowns(JSON.stringify(downs));
-            self.invStatus('sent');
-            $("#invoice-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        if (self.errors().every(function(value) { return value === 0 })) {
+          Swal.fire({
+            title: "Are you sure to submit form?",
+            text: "Confirm to proceed..",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, submit!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true,
+            }).then(function(result) {
+            if (result.value) {
+              var downs = $.map(self.downlines(), function(down) {
+                return {
+                  dwn_desc: down.dwn_desc(),
+                  dwn_percent: down.dwn_percent(),
+                  dwn_amt: down.dwn_amt(),
+                }
+              });
+              // self.invDowns(JSON.stringify(downs));
+              self.invStatus('sent');
+              $("#invoice-form")[0].submit();
+            } else if (result.dismiss === "cancel") {
+            }
+          });
+      }
+      else {
+        toastr.error('Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+      }
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
@@ -600,7 +626,7 @@ var ItemTotal = function() {
       });
     }
 };
-
+//ItemBreakdown.errors = ko.validation.group(ItemBreakdown);  
 ko.applyBindings(new ItemTotal());
 </script>
 @endsection
