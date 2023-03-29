@@ -104,9 +104,8 @@
                 <th>Item</th>
                 <th>Description</th>
                 <th class="text-center">Quantity</th>
-                <th class="text-end">ExVAT Amount</th>
+                <th class="text-end">Amount</th>
                 <th class="text-end">Subtotal</th>
-                <th class="text-end">VAT Type</th>
               </tr>
             </thead>
             <tbody>
@@ -114,18 +113,18 @@
                 <tr>
                   <td>{{ $invi->item }}</td>
                   <td>{{ $invi->description }}</td>
-                  <td class="text-center">{{ $invi->qty }}</td>
+                  <td class="text-center">{{ numerify($invi->qty) }}</td>
                   <td class="text-end">{{ monefy($invi->unit_cost) }}</td>
                   <td class="text-end">{{ monefy($invi->subtotal) }}</td>
-                  <td class="text-end">{{ $invi->vat_type }}</td>
+                  {{-- <td class="text-end">{{ $invi->vat_type }}</td> --}}
                 </tr>
                 {{-- {{ dd($invi->itemBreakdowns) }} --}}
                 @if($invi->itemBreakdowns()->count() > 0)
                   @foreach($invi->itemBreakdowns as $bd)
                   <tr>
                     <td></td>
-                    <td class="pt-1 pb-0">{{ $bd->description }}</td>
-                    <td class="pt-1 pb-0 text-center">{{ $bd->qty }}</td>
+                    <td class="pt-1 pb-0"><i>{{ $bd->description }}</i></td>
+                    <td class="pt-1 pb-0 text-center"><i>{{ numerify($bd->qty) }}<i></td>
                     <td></td>
                     <td></td>
                   </tr>
@@ -145,7 +144,7 @@
           </div>
           <div class="pe-5 text-end" style="font-weight:500">
             <p class="mb-2">Amount Ex.VAT:</p>
-            <p class="mb-2">VATable</p>
+            <p class="mb-2">VAT Sales</p>
             <p class="mb-2">VAT Zero Rate</p>
             <p class="mb-2">VAT Exempt</p>
             <p class="mb-2">VAT:</p>

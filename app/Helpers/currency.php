@@ -19,6 +19,11 @@ function accting_format($amount)
     return decimy($amount);
 }
 
+function numerify($number)
+{
+    return number_format($number, 0, '.', '');
+}
+
 function decimy($val)
 {
     return number_format((float) $val, 2, '.', ',');

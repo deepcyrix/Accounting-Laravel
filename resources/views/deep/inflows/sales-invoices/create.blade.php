@@ -366,16 +366,6 @@
     placeholder: "Select ATC"
   });
 </script>
-{{-- <script>
-  $(document).on('change', '.atcselect', function(){
-    var atc = $('.atcselect option:selected').text();
-    $('#inv-atc').text(atc);
-    const num = parseInt(atc.split(": ")[1]);
-    console.log(num,num/100);
-    var ewtamt = $('#subtotalSales').val() * (num / 100);
-    $('#ewt_amt').val(ewtamt);
-  });
-</script> --}}
 <script type="text/javascript">
 function decimaly(value) {
   return value.toFixed(2);
