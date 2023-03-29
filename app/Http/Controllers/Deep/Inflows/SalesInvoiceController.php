@@ -207,6 +207,10 @@ class SalesInvoiceController extends InvoiceController
                 'Fully collected'
             ];
 
+            if($invoice->tax_code_id){
+                array_push($statuses, 'Tax certificate on-hand');
+            }
+
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)
                 ->get();
@@ -270,6 +274,26 @@ class SalesInvoiceController extends InvoiceController
         ]);
         $this->uploadForm($cipher);
         return redirect()->route(userSide().'.sales-invoices.show', $cipher)->withSuccess('Sales Invoice form file has been uploaded.');
+    }
+
+    public function uploadCert(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file',
+        ]);
+        $this->uploadForm($cipher, 0, 'EWT 2307 Tax certificate file');
+
+        $invoice = Invoice::whereCode(vaultout($cipher))->firstOrFail();
+        if ($invoice) {
+            $invStatus = new InvoiceStatus();
+            $invStatus->invoice_id = $invoice->id;
+            tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
+            $invStatus->status = 'Tax certificate on-hand';
+            $invStatus->note = 'EWT 2307 Tax certificate file has been uploaded to invoice';
+            $invStatus->save();
+        }
+
+        return redirect()->route(userSide().'.sales-invoices.show', $cipher)->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
     }
 
     public function archives(Request $request)

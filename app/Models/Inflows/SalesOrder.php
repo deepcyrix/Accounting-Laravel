@@ -75,7 +75,7 @@ class SalesOrder extends Model
 
     public function currentStatus()
     {
-        return $this->hasOne(SalesOrderStatus::class)->latest();
+        return $this->hasOne(SalesOrderStatus::class)->latest('id');
     }
 
     public function salesOrderItems()

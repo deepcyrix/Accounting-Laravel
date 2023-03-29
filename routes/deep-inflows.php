@@ -76,6 +76,8 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
         //Process
         Route::post('/{cipher}/submit', [SalesInvoiceController::class, 'submit'])->name('submit');
         Route::post('/{cipher}/upload', [SalesInvoiceController::class, 'upload'])->name('upload');
+        Route::post('/{cipher}/uploadCert', [SalesInvoiceController::class, 'uploadCert'])->name('uploadCert');
+
         //AJAX Invoice
         Route::delete('/vat-exclusive/removeItem/{id}', [InvoiceController::class, 'removeItem'])->name('removeItem');
         Route::delete('/vat-exclusive/removeBreak/{id}', [InvoiceController::class, 'removeBreak'])->name('removeBreak');

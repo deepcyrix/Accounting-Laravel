@@ -252,6 +252,10 @@
           </div>
           @break
         @case('Fully collected')
+          @include('_particles.upload-file', [
+              'url' => route('deep.sales-invoices.uploadCert', $cipher),
+              'entity' => 'Tax Certificate'
+            ])
           @break
         @default
           @break
@@ -265,6 +269,26 @@
           'order' => $invoice->salesOrder
         ])
       @endif
+
+      <div class="card border-0 mb-3">
+        <div class="card-body row m-1">
+          <div class="d-grid gap-2">
+            <div class="mt-1">
+              <div class="form-label">List of Files</div>
+            </div>
+            <span class="text-center">
+                @if($invoice->hasFormFile())
+                  <a href="{{ route('deep.media-files.retrieve', $invoice->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                @endif
+                @if($invoice->hasEwtFile())
+                  <br/>
+                  <a href="{{ route('deep.media-files.retrieve', $invoice->ewt_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded EWT File</a>
+                @endif
+              </span>
+          </div>
+        </div>
+      </div>
+      
 
       @if($invoice->currentStatus->status != 'Draft')
       <div class="card border-0 mb-3">

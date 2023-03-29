@@ -21,7 +21,11 @@ function accting_format($amount)
 
 function numerify($number)
 {
-    return number_format($number, 0, '.', '');
+    if (strpos($number, ".00") !== false) {
+        return substr($number, 0, -3);
+    } else {
+        return $number;
+    }
 }
 
 function decimy($val)

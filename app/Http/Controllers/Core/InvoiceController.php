@@ -449,7 +449,7 @@ class InvoiceController extends Controller
         }
     }
 
-    protected function uploadForm($cipher)
+    protected function uploadForm($cipher, $isForm = true, $remarks = null)
     {
         $invoice = Invoice::whereCode(vaultout($cipher))->firstOrFail();
         if ($invoice) {
@@ -463,7 +463,8 @@ class InvoiceController extends Controller
                     'name' => $filename,
                     'uuid' => $uuid,
                     'attachment' => $path,
-                    'type' => 'ff',
+                    'type' => $isForm? 'ff':'sf',
+                    'remarks' => $remarks
                 ]);
                 $invoice->attachments()->save($media);
             }

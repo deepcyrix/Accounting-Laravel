@@ -87,6 +87,21 @@ class Invoice extends Model
         return $this->attachments()->whereType('ff')->first() ? true : false;
     }
 
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid;
+    }
+
+    public function hasEwtFile()
+    {
+        return $this->attachments()->where('remarks', 'LIKE', '%Tax certificate%')->first() ? true : false;
+    }
+
+    public function getEwtUuidAttribute()
+    {
+        return $this->attachments()->where('remarks', 'LIKE', '%Tax certificate%')->first()->uuid;
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);
@@ -104,7 +119,7 @@ class Invoice extends Model
 
     public function currentStatus()
     {
-        return $this->hasOne(InvoiceStatus::class)->latest();
+        return $this->hasOne(InvoiceStatus::class)->latest('id');
     }
 
     public function customer()
