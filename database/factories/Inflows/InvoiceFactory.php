@@ -69,7 +69,7 @@ class InvoiceFactory extends Factory
             $qty = 20;
             $unit_cost = $this->faker->randomNumber(5);
             $amount = $unit_cost * $qty;
-            if($inv->type == 'exVAT'){
+            if($inv->category != 'progress-billing'){
                 $invItem = InvoiceItem::create([
                     'invoice_id' => $inv->id,
                     'item' => 'item',
@@ -77,14 +77,15 @@ class InvoiceFactory extends Factory
                     'qty' => $qty,
                     'unit_cost' => $unit_cost,
                     'subtotal' => $amount,
+                    'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated'])
                 ]);
 
-                Downpayment::create([
-                    'invoice_id' => $inv->id,
-                    'description' => 'description',
-                    'amount' => 200,
-                    'amt_percentage' => 3
-                ]);
+                // Downpayment::create([
+                //     'invoice_id' => $inv->id,
+                //     'description' => 'description',
+                //     'amount' => 200,
+                //     'amt_percentage' => 3
+                // ]);
 
                 $invItem->itemBreakdowns()->save(
                     ItemBreakdown::create([

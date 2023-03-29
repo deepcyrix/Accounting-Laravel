@@ -45,7 +45,7 @@ class SalesInvoiceControllerTest extends TestCase
             ->assertViewHas('invoices');
     }
 
-    public function test_stores_the_sales_invoice_Exvat()
+    public function test_stores_the_sales_invoice_draft()
     {
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
@@ -57,29 +57,30 @@ class SalesInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
+            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
                 'brk_qty' => $qty
             ]]
         ]];
-        $downpayments = [[
-            'dwn_desc' => 'description',
-            'dwn_amt' => 200,
-            'dwn_percent' => 3
-        ]];
+        // $downpayments = [[
+        //     'dwn_desc' => 'description',
+        //     'dwn_amt' => 200,
+        //     'dwn_percent' => 3
+        // ]];
         $data = Invoice::factory()
             ->make([
                 'category' => 'sales',
-                'type' => 'ExVAT',
-                'invStatus'=> 'submitted',
+                //'type' => 'ExVAT',
+                'invStatus'=> 'draft',
                 'invLines' => json_encode($invLines),
                 'vat' => $vat,
                 'totalDue' => $amount,
-                'downpayments' => json_encode($downpayments)
+                //'downpayments' => json_encode($downpayments)
             ])
             ->toArray();
 
-        $response = $this->post(route('deep.sales-invoices.storeEx'), $data);
+        $response = $this->post(route('deep.sales-invoices.store'), $data);
 
         $inv = Invoice::latest('id')->first();
         //assert that it gets the latest data first
@@ -87,8 +88,9 @@ class SalesInvoiceControllerTest extends TestCase
 
     }
 
-    public function test_updates_the_sales_invoice_Exvat()
+    public function test_updates_the_sales_invoice_draft()
     {
+        $user = $this->signIn();
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
         $amount = $unit_cost * $qty;
@@ -99,16 +101,17 @@ class SalesInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
+            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
                 'brk_qty' => $qty
             ]]
         ]];
-        $downpayments = [[
-            'dwn_desc' => 'description',
-            'dwn_amt' => 200,
-            'dwn_percent' => 3
-        ]];
+        // $downpayments = [[
+        //     'dwn_desc' => 'description',
+        //     'dwn_amt' => 200,
+        //     'dwn_percent' => 3
+        // ]];
         $inv = Invoice::factory()->create();
         $data = [
             'inv_date' => $this->faker->date,
@@ -118,17 +121,18 @@ class SalesInvoiceControllerTest extends TestCase
             'vatx' => $this->faker->randomNumber(2),
             'customer_id' => $this->faker->numberBetween(1, 5),
             'category' => 'sales',
-            'type' => 'ExVAT',
+            //'type' => 'ExVAT',
             'invStatus'=> 'submitted',
             'invLines' => json_encode($invLines),
             'vat' => $vat,
             'totalDue' => $amount,
-            'downpayments' => json_encode($downpayments),
+            //'downpayments' => json_encode($downpayments),
             'subtotal' => $amount,
-            'total' => $amount
+            'total' => $amount,
+            'creator_id'=>$user->id
         ];
 
-        $response = $this->patch(route('deep.sales-invoices.updateEx', $inv), $data);
+        $response = $this->patch(route('deep.sales-invoices.update', $inv), $data);
 
         $data['id'] = $inv->id;
 
