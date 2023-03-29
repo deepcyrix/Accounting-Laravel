@@ -32,9 +32,10 @@ class SalesInvoiceControllerTest extends TestCase
 
     public function test_displays_index_view_with_sales_invoices()
     {
+        $user = $this->signIn();
         $invoices = Invoice::factory()
             ->count(5)
-            ->create(['collection_status'=> 'unpaid','category' => 'sales']);
+            ->create(['collection_status'=> 'unpaid','category' => 'sales','creator_id'=>$user->id]);
 
         $response = $this->get(route('deep.sales-invoices.index')); //make sure the route is correct
 
