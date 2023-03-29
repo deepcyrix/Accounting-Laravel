@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Deep\Reports;
 
+use App\Models\Banking\BankBalance;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\PaymentRequest;
@@ -15,49 +16,30 @@ class RollingCashController extends Controller
 {
     public function index(Request $request)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Rolling Cash Flow Forecast Report for '.$organization->name],
+        ];
 
-        $latestBalances = DB::table('bank_balances as bb1')
-            ->where('organization_id', auser()->active_organization_id)
-            ->selectRaw('MAX(bb1.date) as latest_date, bb1.bank_account_id')
-            ->where('bb1.status', '=', 'confirmed')
-            ->groupBy('bb1.bank_account_id');
+        $workingDays = collect();
+        $today = Carbon::today();
 
-        $bankBalances = DB::table('bank_balances as bb2')
-            ->where('organization_id', auser()->active_organization_id)
-            ->joinSub($latestBalances, 'latest_balances', function ($join) {
-                $join->on('bb2.bank_account_id', '=', 'latest_balances.bank_account_id')
-                     ->on('bb2.date', '=', 'latest_balances.latest_date');
-            })
-            ->where('bb2.status', '=', 'confirmed')
-            ->orderBy('bb2.balance', 'desc')
-            ->select('bb2.*')
+        while ($workingDays->count() < 5) {
+            if ($today->isWeekday()) {
+                $workingDays->push($today->copy());
+            }
+            $today->subDay();
+        }
+
+        $bankBalances = BankBalance::organizationWide()
+            ->whereIn('date', $workingDays)
+            ->where('organization_id', '=', $organization->id)
+            ->where('status', '=', 'confirmed')
+            ->orderBy('date', 'asc')
             ->get();
 
-        if(request()->has('daterange')){
-            $ranges = explode(' - ', $request->daterange);
-            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-
-            $latestBalances = DB::table('bank_balances as bb1')
-                ->where('organization_id', auser()->active_organization_id)
-                ->selectRaw('MAX(bb1.date) as latest_date, bb1.bank_account_id')
-                ->where('bb1.status', '=', 'confirmed')
-                ->whereBetween('bb1.date', [$startDate, $endDate])
-                ->groupBy('bb1.bank_account_id');
-
-            $bankBalances = DB::table('bank_balances as bb2')
-                ->where('organization_id', auser()->active_organization_id)
-                ->joinSub($latestBalances, 'latest_balances', function ($join) {
-                    $join->on('bb2.bank_account_id', '=', 'latest_balances.bank_account_id')
-                            ->on('bb2.date', '=', 'latest_balances.latest_date');
-                })
-                ->where('bb2.status', '=', 'confirmed')
-                ->whereBetween('bb2.date', [$startDate, $endDate])
-                ->orderBy('bb2.balance', 'desc')
-                ->select('bb2.*')
-                ->get();
-        }
 
         $invoices = Invoice::organizationWide()
             ->whereIn('collection_status', ['unpaid', 'partial'])
@@ -96,7 +78,7 @@ class RollingCashController extends Controller
 
         // dd($paymentRequests, $budgetAllocations);
 
-        return view('deep.reports.rolling-cash-forecast', compact('org', 'bankBalances', 'invoices', 'otherInflows', 'paymentRequests', 'budgetAllocations', 'bankBalanceAmt', 'invoiceBalanceAmt', 'otherInflowAmt', 'availableCashAmt', 'paymentRequestAmt', 'budgetAllocationAmt', 'forecastAmt'));
+        return view('deep.reports.rolling-cash.daily', compact('breadcrumbs', 'workingDays', 'organization', 'bankBalances', 'invoices', 'otherInflows', 'paymentRequests', 'budgetAllocations', 'bankBalanceAmt', 'invoiceBalanceAmt', 'otherInflowAmt', 'availableCashAmt', 'paymentRequestAmt', 'budgetAllocationAmt', 'forecastAmt'));
     }
 
     public function viewing(Request $request)
