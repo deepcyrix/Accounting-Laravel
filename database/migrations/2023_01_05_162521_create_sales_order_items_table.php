@@ -23,7 +23,7 @@ return new class extends Migration {
             $table->decimal('amount', 10, 2)-> nullable();
 
              $table
-                ->foreignId('sales_order_id')
+                ->foreign('sales_order_id')
                 ->references('id')
                 ->on('sales_orders')
                 ->onUpdate('CASCADE')
