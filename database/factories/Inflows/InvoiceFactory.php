@@ -2,6 +2,7 @@
 
 namespace Database\Factories\Inflows;
 
+use App\Models\StatusFlag;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceItem;
 use App\Models\Inflows\InvoiceStatus;
@@ -52,16 +53,18 @@ class InvoiceFactory extends Factory
     {
         return $this->afterCreating(function (Invoice $inv) {
             $stats = $this->faker->randomElement(['draft','sent']);
-            $invStatus = new InvoiceStatus();
-            $invStatus->invoice_id = $inv->id;
             if($stats == 'draft'){
-                //tracelog($inv, 'drafted');
-                $invStatus->status = 'Draft';
-                $invStatus->note = 'Invoice draft created';
+                $status = new StatusFlag([
+                    'name' => 'Draft',
+                    'remarks' => 'Invoice draft created',
+                ]);
+                $inv->statusFlags()->save($status);
             } else {
-                //tracelog($inv, 'sent to client for review');
-                $invStatus->status = 'Sent to client';
-                $invStatus->note = 'Invoice sent to client for review';
+                $status = new StatusFlag([
+                    'name' => 'Sent to client',
+                    'remarks' => 'Invoice sent to client for review',
+                ]);
+                $inv->statusFlags()->save($status);
             }
             $invStatus->save();
 

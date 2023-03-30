@@ -283,7 +283,7 @@
                                   <select size="3" name="tax_code_id" class="calfselect" id="taxcode-selector">
                                     <option value="" disabled selected>--Select--</option>
                                     @foreach($taxCodes as $atc)
-                                      <option value="{{ $atc->id }}">{{ $atc->code_entry }}</option>
+                                      <option value="{{ $atc->id }}">{{ $atc->atc_entry }}</option>
                                     @endforeach
                                   </select>
                                 </div>

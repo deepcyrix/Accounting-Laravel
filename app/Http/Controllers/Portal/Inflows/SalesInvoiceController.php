@@ -70,7 +70,7 @@ class SalesInvoiceController extends InvoiceController
             if($invoice){
                 return redirect()->route(userSide(). '.sales-invoices.show', $soid_cipher)->withDanger('Cannot create sales invoice for this sales order entry.');
             } else {
-                if($order->currentStatus->status == 'Approved by client'){
+                if($order->currentStatus()->name == 'Approved by client'){
                     return view(userSide(). '.inflows.sales-invoices.create-wso', compact('breadcrumbs', 'soid_cipher', 'order', 'organization', 'customers', 'projects'));
                 } else {
                     return redirect()->back()->withDanger('Cannot create sales invoice for this sales order entry.');

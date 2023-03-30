@@ -7,6 +7,7 @@ use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
 use App\Models\Inflows\SalesOrderStatus;
 use App\Models\MediaFile;
+use App\Models\StatusFlag;
 use DB;
 use Illuminate\Http\Request;
 use Str;
@@ -22,18 +23,21 @@ class OrderController extends Controller
         $order->customer_id = $request->customer_id;
         $order->save();
 
-        $orderStatus = new SalesOrderStatus();
-        $orderStatus->sales_order_id = $order->id;
         if($request->status == 'draft'){
+            $status = new StatusFlag([
+                'name' => 'Draft',
+                'remarks' => 'Sales Order draft created',
+            ]);
+            $order->statusFlags()->save($status);
             tracelog($order, 'drafted');
-            $orderStatus->status = 'Draft';
-            $orderStatus->note = 'Sales Order draft created';
         } else {
+            $status = new StatusFlag([
+                'name' => 'Sent to client',
+                'remarks' => 'Sales Order sent to client for review',
+            ]);
+            $order->statusFlags()->save($status);
             tracelog($order, 'sent to client for review');
-            $orderStatus->status = 'Sent to client';
-            $orderStatus->note = 'Sales Order sent to client for review';
         }
-        $orderStatus->save();
 
         $orderItems = json_decode($request->so_lines);
         $count = count($orderItems);
@@ -58,16 +62,20 @@ class OrderController extends Controller
         $order->customer_id = $request->customer_id;
         $order->save();
 
-        $orderStatus = new SalesOrderStatus();
-        $orderStatus->sales_order_id = $order->id;
         if($request->status == 'draft'){
-            tracelog($order, 'draft updated');
-            $orderStatus->status = 'Draft';
-            $orderStatus->note = 'Sales Order draft updated';
-        } else {
+            $status = new StatusFlag([
+                'name' => 'Draft',
+                'remarks' => 'Sales Order draft updated',
+            ]);
+            $order->statusFlags()->save($status);
             tracelog($order, 'sent to client for review');
-            $orderStatus->status = 'Sent to client';
-            $orderStatus->note = 'Sales Order sent to client for review';
+        } else {
+            $status = new StatusFlag([
+                'name' => 'Sent to client',
+                'remarks' => 'Sales Order sent to client for review',
+            ]);
+            $order->statusFlags()->save($status);
+            tracelog($order, 'sent to client for review');
         }
         $orderStatus->save();
 

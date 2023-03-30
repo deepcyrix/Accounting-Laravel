@@ -69,7 +69,7 @@ class ServiceInvoiceController extends InvoiceController
             if($invoice){
                 return redirect()->route(userSide(). '.service-invoices.show', $soid_cipher)->withDanger('Cannot create service invoice for this service order entry.');
             } else {
-                if($order->currentStatus->status == 'Approved by client'){
+                if($order->currentStatus()->name == 'Approved by client'){
                     return view(userSide(). '.inflows.service-invoices.create-wjo', compact('breadcrumbs', 'soid_cipher', 'order', 'organization', 'customers', 'projects'));
                 } else {
                     return redirect()->back()->withDanger('Cannot create service invoice for this service order entry.');

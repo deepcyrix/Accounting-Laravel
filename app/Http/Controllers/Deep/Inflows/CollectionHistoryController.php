@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Deep\Inflows;
 
+use App\Models\StatusFlag;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\InvoiceStatus;
 use App\Models\Inflows\CollectionHistory;
@@ -37,12 +38,12 @@ class CollectionHistoryController extends Controller
                 'balance' => $balanceLeft,
             ]);
 
-            $invStatus = new InvoiceStatus();
-            $invStatus->invoice_id = $invoice->id;
+            $status = new StatusFlag([
+                'name' => 'Partially collected',
+                'remarks' => 'Invoice was set to partially collected with reference ID '. $ch->reference
+            ]);
+            $invoice->statusFlags()->save($status);
             tracelog($invoice, 'set to partially collected');
-            $invStatus->status = 'Partially collected';
-            $invStatus->note = 'Invoice was set to partially collected with reference ID '. $ch->reference;
-            $invStatus->save();
 
             if($balanceLeft <= 0){
                 $invoice->update([
@@ -50,12 +51,12 @@ class CollectionHistoryController extends Controller
                     'balance' => 0,
                 ]);
 
-                $invStatus = new InvoiceStatus();
-                $invStatus->invoice_id = $invoice->id;
+                $status = new StatusFlag([
+                    'name' => 'Fully collected',
+                    'remarks' => 'Invoice was set to fully collected'
+                ]);
+                $invoice->statusFlags()->save($status);
                 tracelog($invoice, 'set to fully collected');
-                $invStatus->status = 'Fully collected';
-                $invStatus->note = 'Invoice was set to fully collected';
-                $invStatus->save();
             }
 
             return redirect()->route(userSide().'.'.$request->inv_type.'.show', $request->cipher)

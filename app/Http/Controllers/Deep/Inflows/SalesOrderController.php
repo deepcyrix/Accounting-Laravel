@@ -11,6 +11,7 @@ use App\Models\Inflows\SalesOrderStatus;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
 use App\Models\MediaFile;
+use App\Models\StatusFlag;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
@@ -151,7 +152,8 @@ class SalesOrderController extends OrderController
     {
         $org = auser()->organization;
         $decipher = vaultout($cipher);
-        $so = SalesOrder::whereCode($decipher)->first();
+        $so = SalesOrder::whereCode($decipher)->with('statusFlags')->first();
+
         $this->authorize('view', $so, SalesOrder::class);
         if ($so && $so->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -272,12 +274,12 @@ class SalesOrderController extends OrderController
     {
         $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
         if ($order) {
-            $orderStatus = new SalesOrderStatus();
-            $orderStatus->sales_order_id = $order->id;
+            $status = new StatusFlag([
+                'name' => 'Sent to client',
+                'remarks' => 'Sales Order sent to client for review'
+            ]);
+            $order->statusFlags()->save($status);
             tracelog($order, 'sent to client for review');
-            $orderStatus->status = 'Sent to client';
-            $orderStatus->note = 'Sales Order sent to client for review';
-            $orderStatus->save();
         }
 
         return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Sales Order Entry has been marked as sent to client.');
@@ -296,12 +298,12 @@ class SalesOrderController extends OrderController
     {
         $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
         if ($order) {
-            $orderStatus = new SalesOrderStatus();
-            $orderStatus->sales_order_id = $order->id;
+            $status = new StatusFlag([
+                'name' => 'Approved by client',
+                'remarks' => 'Sales Order has been marked approved by client'
+            ]);
+            $order->statusFlags()->save($status);
             tracelog($order, 'marked approved by client');
-            $orderStatus->status = 'Approved by client';
-            $orderStatus->note = 'Sales Order has been marked approved by client';
-            $orderStatus->save();
             
             return redirect()->route(userSide().'.sales-orders.show', $cipher)
             ->withSuccess('Sales Order Entry has been marked approved by client.');
@@ -312,12 +314,12 @@ class SalesOrderController extends OrderController
     {
         $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
         if ($order) {
-            $orderStatus = new SalesOrderStatus();
-            $orderStatus->sales_order_id = $order->id;
+            $status = new StatusFlag([
+                'name' => 'Fulfilled',
+                'remarks' => 'Sales Order has been marked as fulfilled'
+            ]);
+            $order->statusFlags()->save($status);
             tracelog($order, 'marked as fulfilled');
-            $orderStatus->status = 'Fulfilled';
-            $orderStatus->note = 'Sales Order has been marked as fulfilled';
-            $orderStatus->save();
 
             return redirect()->route(userSide().'.sales-orders.show', $cipher)
                 ->withSuccess('Sales Order Entry has been marked as fulfilled.');

@@ -10,10 +10,9 @@ use App\Models\Customer;
 use App\Models\Project;
 use App\Models\TaxCode;
 use App\Models\Inflows\Invoice;
-use App\Models\Inflows\InvoiceStatus;
 use App\Models\Inflows\SalesOrder;
-use App\Models\Inflows\SalesOrderStatus;
 use App\Models\MediaFile;
+use App\Models\StatusFlag;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use DB;
@@ -72,7 +71,7 @@ class SalesInvoiceController extends InvoiceController
             if($invoice){
                 return redirect()->route(userSide(). '.sales-invoices.show', $soid_cipher)->withDanger('Cannot create sales invoice for this sales order entry.');
             } else {
-                if($order->currentStatus->status == 'Approved by client'){
+                if($order->currentStatus()->name == 'Approved by client'){
                     return view(userSide(). '.inflows.sales-invoices.create-wso', compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'customers', 'projects'));
                 } else {
                     return redirect()->back()->withDanger('Cannot create sales invoice for this sales order entry.');
@@ -107,12 +106,12 @@ class SalesInvoiceController extends InvoiceController
             $order = SalesOrder::where('code',$id)->first();
             if ($order) {
                 $invoice->sales_order_id = $order->id;
-                $orderStatus = new SalesOrderStatus();
-                $orderStatus->sales_order_id = $order->id;
-                tracelog($order, 'marked with sales invoices created');
-                $orderStatus->status = 'With sales invoice';
-                $orderStatus->note = 'Sales Order has been marked with sales invoices created';
-                $orderStatus->save();
+                $status = new StatusFlag([
+                    'name' => 'With sales invoice',
+                    'remarks' => 'Sales Order has been marked with sales invoices created'
+                ]);
+                $order->statusFlags()->save($status);
+                tracelog($order, 'marked with sales invoice created');
             }
             $this->storeInvoice($invoice, $request);
             DB::commit();
@@ -166,12 +165,12 @@ class SalesInvoiceController extends InvoiceController
             $order = SalesOrder::where('code',$id)->first();
             if ($order) {
                 $invoice->sales_order_id = $order->id;
-                $orderStatus = new SalesOrderStatus();
-                $orderStatus->sales_order_id = $order->id;
-                tracelog($order, 'marked with sales invoices created');
-                $orderStatus->status = 'With sales invoice';
-                $orderStatus->note = 'Sales Order has been marked with sales invoices created';
-                $orderStatus->save();
+                $status = new StatusFlag([
+                    'name' => 'With sales invoice',
+                    'remarks' => 'Sales Order has been marked with sales invoices updated',
+                ]);
+                $order->statusFlags()->save($status);
+                tracelog($order, 'marked with sales invoice updated');
             }
             $this->updateInvoice($invoice, $request);
             DB::commit();
@@ -256,15 +255,16 @@ class SalesInvoiceController extends InvoiceController
     {
         $invoice = Invoice::whereCode(vaultout($cipher))->firstOrFail();
         if ($invoice) {
-            $invStatus = new InvoiceStatus();
-            $invStatus->invoice_id = $invoice->id;
+            $status = new StatusFlag([
+                'name' => 'Sent to client',
+                'remarks' => 'Sales Invoice sent to client for review',
+            ]);
+            $invoice->statusFlags()->save($status);
             tracelog($invoice, 'sent to client for review');
-            $invStatus->status = 'Sent to client';
-            $invStatus->note = 'Sales Invoice sent to client for review';
-            $invStatus->save();
         }
 
-        return redirect()->route(userSide().'.sales-invoices.show', $cipher)->withSuccess('Sales Invoice has been marked as sent to client.');
+        return redirect()->route(userSide().'.sales-invoices.show', $cipher)
+            ->withSuccess('Sales Invoice has been marked as sent to client.');
     }
 
     public function upload(Request $request, $cipher)
@@ -273,7 +273,9 @@ class SalesInvoiceController extends InvoiceController
             'entity_upload_file' => 'required|file',
         ]);
         $this->uploadForm($cipher);
-        return redirect()->route(userSide().'.sales-invoices.show', $cipher)->withSuccess('Sales Invoice form file has been uploaded.');
+
+        return redirect()->route(userSide().'.sales-invoices.show', $cipher)
+            ->withSuccess('Sales Invoice form file has been uploaded.');
     }
 
     public function uploadCert(Request $request, $cipher)
@@ -285,15 +287,16 @@ class SalesInvoiceController extends InvoiceController
 
         $invoice = Invoice::whereCode(vaultout($cipher))->firstOrFail();
         if ($invoice) {
-            $invStatus = new InvoiceStatus();
-            $invStatus->invoice_id = $invoice->id;
+            $status = new StatusFlag([
+                'name' => 'Tax certificate on-hand',
+                'remarks' => 'EWT 2307 Tax certificate file has been uploaded to invoice',
+            ]);
+            $invoice->statusFlags()->save($status);
             tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
-            $invStatus->status = 'Tax certificate on-hand';
-            $invStatus->note = 'EWT 2307 Tax certificate file has been uploaded to invoice';
-            $invStatus->save();
         }
 
-        return redirect()->route(userSide().'.sales-invoices.show', $cipher)->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
+        return redirect()->route(userSide().'.sales-invoices.show', $cipher)
+            ->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
     }
 
     public function archives(Request $request)
