@@ -308,7 +308,7 @@
                     
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
+                      <input type="hidden" name="totalDue" data-bind='value: decimaly(amtDueTotal())' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
@@ -387,12 +387,29 @@ function formatCurrency(value) {
   return formatter.format(value);
 }
 
+//Register Custom Validation
+ko.validation.rules['notGreater'] = {
+    validator: function (val, params) {
+      if(isNaN(val)){
+        val = 0;
+      }
+      return parseFloat(val) <= parseInt(params);
+    },
+    message: 'The field must not be greater than quantity'
+};
+ko.validation.registerExtenders();
+
+ko.validation.init({
+  messagesOnModified: true,
+  insertMessages: false,
+})
+
 var ItemBreakdown = function(item){
   var self = this;
 
   self.id = ko.observable(item ? item.id : '');
-  self.brk_desc = ko.observable(item ? item.description : '').extend({ required: true });
-  self.brk_qty = ko.observable(item ? item.qty : '').extend({ required: true });
+  self.brk_desc = ko.observable(item ? item.description : '').extend({ required: {message: 'Description Breakdown is required '} });
+  self.brk_qty = ko.observable(item ? item.qty : '').extend({ required: {message:'Quantity Breakdown is required '} });
   self.errors = ko.validation.group(self);
 }
 
@@ -423,6 +440,20 @@ var ItemLine = function(invItem) {
   else{
     self.breakdowns = ko.observableArray([new ItemBreakdown()]);
   }
+  // Subscribe to changes in the quantity value and update the breakdowns
+  self.total_breakdown = ko.pureComputed(function(){
+    var vat = 0;
+    $.each(self.breakdowns(), function() { vat += parseFloat(this.brk_qty())});
+    return vat
+  }).extend({
+    notGreater: { 
+      params: self.quantity,
+      message: 'Quantity Breakdown must not be greater than quantity '
+    }
+  }).extend({validatable: true});
+  
+  self.errors = ko.validation.group(self);
+  
   self.vat_type = ko.observable(invItem ? invItem.vat_type : '');
   self.vatableTotal = ko.computed(function() {
       var rtn = 0;
@@ -663,18 +694,27 @@ var ItemTotal = function() {
   };
   //Getting all the validation errors
   self.errors = ko.pureComputed(function() {
-      var dataToSave = $.map(self.lines(), function(line) {
-        var brkdowns = $.map(line.breakdowns(), function(brkline) {
-          return brkline.errors().length 
-        });
-        return brkdowns
-      })
-      return dataToSave;
+    var dataToSave = $.map(self.lines(), function(line) {
+      var brkdowns = $.map(line.breakdowns(), function(brkline) {
+        var length = brkline.errors().length + line.errors().length;
+        var messages = brkline.errors().concat(line.errors());
+        return {
+          length: length,
+          messages: messages
+        } 
+      });
+      return brkdowns
     })
+    return dataToSave;
+  })
 
   self.draftForm = function() {
+    var errorMessages = self.errors().map(function(error) {
+      return error['messages'];
+    });
+    var uniqueMessages = [...new Set(errorMessages.flat())];
       if(self.grandTotal() > 0){
-        if (self.errors().every(function(value) { return value === 0 })) {
+        if (self.errors().every(function(value) { return value['length'] === 0 })) {
           Swal.fire({
             title: "Are you sure to submit form?",
             text: "Confirm to proceed..",
@@ -700,7 +740,7 @@ var ItemTotal = function() {
           });
         }
         else {
-          toastr.error('Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+          toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
@@ -708,8 +748,12 @@ var ItemTotal = function() {
     }
 
     self.submitForm = function() {
+      var errorMessages = self.errors().map(function(error) {
+        return error['messages'];
+      });
+      var uniqueMessages = [...new Set(errorMessages.flat())];
       if(self.grandTotal() > 0){
-        if (self.errors().every(function(value) { return value === 0 })) {
+        if (self.errors().every(function(value) { return value['length'] === 0 })) {
           Swal.fire({
             title: "Are you sure to submit form?",
             text: "Confirm to proceed..",
@@ -735,7 +779,7 @@ var ItemTotal = function() {
           });
         } 
         else {
-          toastr.error('Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+          toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
