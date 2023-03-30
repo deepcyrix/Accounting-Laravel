@@ -2,15 +2,24 @@
 
 namespace App\Http\Controllers\Deep\Inflows;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Core\InvoiceController;
+use App\Http\Requests\Deep\InvoiceStoreRequest;
+use App\Http\Requests\Deep\InvoiceUpdateRequest;
+use App\Models\Activity;
 use App\Models\Customer;
+use App\Models\Project;
+use App\Models\TaxCode;
 use App\Models\Inflows\Invoice;
+use App\Models\Inflows\InvoiceStatus;
+use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\SalesOrderStatus;
 use App\Models\MediaFile;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use DB;
 use Str;
 
-class ProgressInvoiceController extends Controller
+class ProgressInvoiceController extends InvoiceController
 {
     public function index(Request $request)
     {
@@ -37,6 +46,136 @@ class ProgressInvoiceController extends Controller
         }
 
         return view('deep.inflows.progress-billing-invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers'));
+    }
+
+    public function create(Request $request)
+    {
+        $this->authorize('create', Invoice::class);
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link' => route('deep.progress-billing-invoices.index'), 'name'=>'Progress Billing Invoices'],
+            ['name'=>'Create Progress Billing Invoice for ' . $organization->name],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
+        $orders = SalesOrder::organizationWide()->get();
+        $taxcodes = Taxcode::all();
+
+        return view(userSide(). '.inflows.progress-billing-invoices.create', compact('breadcrumbs', 'organization', 'orders','taxcodes' , 'customers', 'projects'));
+    }
+
+    public function store(InvoiceStoreRequest $request)
+    {
+        $this->authorize('create', Invoice::class);
+        $isValidJson = Str::isJson($request->invLines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Progress Billing Invoice items contain invalid format.');
+        }
+
+        DB::beginTransaction();
+        try {
+            $organization = auser()->organization;
+            $invoice = new Invoice();
+            $invoice->category = 'progress-billing';
+            $this->storeInvoice($invoice, $request);
+            DB::commit();
+
+            return redirect()->route('deep.progress-billing-invoices.show', vaultin($invoice->code))->with('success', 'Progress Billing Invoice saved!');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('deep.progress-billing-invoices.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function edit($cipher)
+    {
+        $organization = auser()->organization;
+        $inv = Invoice::with('invoiceItems.itemBreakdowns')->whereCode(vaultout($cipher))->first();
+        $this->authorize('update', $inv, Invoice::class);
+
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link' => route('deep.progress-billing-invoices.index'), 'name'=>'Progress-Billing Invoices'],
+            ['name'=>'Update Progress Billing Invoice for ' . $organization->name],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
+        $orders = SalesOrder::organizationWide()->get();
+        $taxcodes = Taxcode::all();
+
+        return view(userSide(). '.inflows.progress-billing-invoices.edit', 
+        compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects','inv'));
+
+    }
+
+    public function update(InvoiceUpdateRequest $request, $cipher)
+    {
+        $isValidJson = Str::isJson($request->invLines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Progress Billing Invoice items contain invalid format.');
+        }
+
+        DB::beginTransaction();
+        try {
+            $organization = auser()->organization;
+            $invoice = Invoice::where('code',vaultout($cipher))->first();
+            $invoice->category = 'progress-billing';
+
+            $this->updateInvoice($invoice, $request);
+            DB::commit();
+
+            return redirect()->route('deep.progress-billing-invoices.show', vaultin($invoice->code))->with('success', 'Service Invoice saved!');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('deep.progress-billing-invoices.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function show(Request $request, $cipher)
+    {
+        $organization = auser()->organization;
+        $decipher = vaultout($cipher);
+        $invoice = Invoice::where('code', $decipher)->first();
+        $this->authorize('view', $invoice, Invoice::class);
+
+        if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
+            $breadcrumbs = [
+                ['link'=> '/', 'name'=>'Home'],
+                ['name'=> 'Documents'],
+                ['link'=> route('deep.progress-billing-invoices.index'), 'name'=>'Progress Billing Invoices'],
+                ['name'=>   'Progress Billing Invoice Entry details'],
+            ];
+
+            $statuses = [
+                'Draft',
+                'Sent to client',
+                'Partially collected',
+                'Fully collected'
+            ];
+
+            if($invoice->tax_code_id){
+                array_push($statuses, 'Tax certificate on-hand');
+            }
+            $activities = Activity::where('subject_type', Invoice::class)
+                ->where('subject_id', $invoice->id)
+                ->get();
+
+            return view('deep.inflows.progress-billing-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities'));
+        } else {
+            return redirect()->route('deep.progress-billing-invoices.index')
+                ->with('danger', 'Invalid invoice entry..');
+        }
     }
 
     public function destroy($id)
@@ -71,53 +210,46 @@ class ProgressInvoiceController extends Controller
 
     public function submit($cipher)
     {
-        $inv = Invoice::whereCode(vaultout($cipher))->firstOrFail();
-        if ($inv) {
-            $inv->status = 'submitted';
-            $inv->saveQuietly();
-            $inv->submitted();
+        $invoice = Invoice::whereCode(vaultout($cipher))->firstOrFail();
+        if ($invoice) {
+            $invStatus = new InvoiceStatus();
+            $invStatus->invoice_id = $invoice->id;
+            tracelog($invoice, 'sent to client for review');
+            $invStatus->status = 'Sent to client';
+            $invStatus->note = 'Progress Billing Invoice sent to client for review';
+            $invStatus->save();
         }
-        if ($inv->type == 'ExVAT') {
-            return redirect()->route('deep.progress-billing-invoices.showEx', vaultin($inv->code))->withSuccess('Progress Billing Invoice Entry has been submitted for printing.');
-        }
-        if ($inv->type == 'IncVAT') {
-            return redirect()->route('deep.progress-billing-invoices.showInc', vaultin($inv->code))->withSuccess('Progress Billing Invoice Entry has been submitted for printing.');
-        }
+
+        return redirect()->route(userSide().'.progress-billing-invoices.show', $cipher)->withSuccess('Progress Billing Invoice has been marked as sent to client.');
     }
 
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'attachment' => 'required|file',
+            'entity_upload_file' => 'required|file',
         ]);
+        $this->uploadForm($cipher);
+        return redirect()->route(userSide().'.progress-billing-invoices.show', $cipher)->withSuccess('Progress Billing Invoice form file has been uploaded.');
+    }
 
-        $inv = Invoice::whereCode(vaultout($cipher))->firstOrFail();
-        if ($inv) {
-            $inv->status = 'approved';
-            $inv->uploaded_date = date('Y-m-d H:i:s');
+    public function uploadCert(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file',
+        ]);
+        $this->uploadForm($cipher, 0, 'EWT 2307 Tax certificate file');
 
-            $uuid = Str::uuid();
-            if (request()->hasFile('attachment')) {
-                $file = request()->file('attachment');
-                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-                $path = $filename;
-                $path = $file->storeAs('invoices/' . $inv->organization->code, $path, 's3');
-                $media = new MediaFile([
-                    'name' => $filename,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                ]);
-                $inv->mediaFiles()->save($media);
-            }
-            $inv->saveQuietly();
-            $inv->uploaded();
+        $invoice = Invoice::whereCode(vaultout($cipher))->firstOrFail();
+        if ($invoice) {
+            $invStatus = new InvoiceStatus();
+            $invStatus->invoice_id = $invoice->id;
+            tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
+            $invStatus->status = 'Tax certificate on-hand';
+            $invStatus->note = 'EWT 2307 Tax certificate file has been uploaded to invoice';
+            $invStatus->save();
         }
-        if ($inv->type == 'ExVAT') {
-            return redirect()->route('deep.progress-billing-invoices.showEx', $cipher)->withSuccess('Progress Billing Invoice offline file has been uploaded.');
-        }
-        if ($inv->type == 'IncVAT') {
-            return redirect()->route('deep.progress-billing-invoices.showInc', $cipher)->withSuccess('Progress Billing Invoice offline file has been uploaded.');
-        }
+
+        return redirect()->route(userSide().'.progress-billing-invoices.show', $cipher)->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
     }
 
     public function archives(Request $request)

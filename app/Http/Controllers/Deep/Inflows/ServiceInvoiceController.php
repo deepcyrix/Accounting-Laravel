@@ -253,11 +253,11 @@ class ServiceInvoiceController extends InvoiceController
             $invStatus->invoice_id = $invoice->id;
             tracelog($invoice, 'sent to client for review');
             $invStatus->status = 'Sent to client';
-            $invStatus->note = 'Sales Invoice sent to client for review';
+            $invStatus->note = 'Service Invoice sent to client for review';
             $invStatus->save();
         }
 
-        return redirect()->route(userSide().'.sales-invoices.show', $cipher)->withSuccess('Sales Invoice has been marked as sent to client.');
+        return redirect()->route(userSide().'.sales-invoices.show', $cipher)->withSuccess('Service Invoice has been marked as sent to client.');
     }
 
     public function upload(Request $request, $cipher)
