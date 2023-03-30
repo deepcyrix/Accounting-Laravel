@@ -133,7 +133,7 @@
                           @enderror
                         </td>
                       </tr>
-                      <input type="hidden" id="so-status" name="status" value="{{ $so->currentStatus->status }}">
+                      <input type="hidden" id="so-status" name="status" value="{{ $so->currentStatus()->name }}">
                       <tr>
                         <td class="col-3"></td>
                         <td class="col-9"></td>

@@ -4,8 +4,8 @@
       <div class="steps mt-4 mb-3">
         @foreach($statuses as $status)
           @php
-            $mstat = $model->statuses->where('status', $status);
-            $currentStatus = $model->currentStatus->status;
+            $mstat = $model->statusFlags->where('name', $status);
+            $currentStatus = $model->currentStatus()->name;
           @endphp
           @if($mstat->count())
             <span href="#" class="step-item {{ $currentStatus == $status? 'active':'' }}" data-bs-toggle="tooltip" title="{{ $mstat->first()->created_at->format('M d, Y h:i A') }}">

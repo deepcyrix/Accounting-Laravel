@@ -136,7 +136,7 @@
                   </div>
                   <div class="mb-2">
                     <span class="me-1">Status:</span>
-                    <span class="fw-semibold">{{ $so->currentStatus->status }}</span>
+                    <span class="fw-semibold">{{ $so->currentStatus()->name }}</span>
                   </div>
                 </div>
               </div>
@@ -165,7 +165,7 @@
                         <td class="col-3 trlabel ps-2 no-bb">Status:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <span class="ms-1">
-                            {{ ucfirst($so->currentStatus->status) }}
+                            {{ ucfirst($so->currentStatus()->name) }}
                           </span>
                         </td>
                       </tr>
@@ -241,7 +241,7 @@
         </div>
       </div>
       <div class="col-lg-3">
-        @switch($so->currentStatus->status)
+        @switch($so->currentStatus()->name)
           @case('Draft')
             @include('_particles.inflows-cta.jo-draft', [
               'so' => $so,
@@ -304,11 +304,11 @@
           </div>
         @endif
 
-        @if($so->currentStatus->status != 'Draft')
+        @if($so->currentStatus()->name != 'Draft')
           @include('_particles.print-doc')
         @endif
 
-        @if($so->currentStatus->status == 'done')
+        @if($so->currentStatus()->name == 'done')
           <x-cardBorder.done url="{{ route('portal.job-orders.submit', vaultin($so->code)) }}"
             message="Attach File">
           </x-cardBorder.done>

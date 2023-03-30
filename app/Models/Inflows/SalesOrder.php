@@ -5,6 +5,7 @@ namespace App\Models\Inflows;
 use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Organization;
+use App\Models\StatusFlag;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -31,7 +32,7 @@ class SalesOrder extends Model
 
     protected $searchableFields = [
         'customer.name',
-        'statuses.status',
+        // 'statusFlags.name',
     ];
     protected $sortable = [
         'organization_id',
@@ -63,19 +64,19 @@ class SalesOrder extends Model
         return $query->where('organization_id', auser()->active_organization_id);
     }
 
-    public function statuses()
-    {
-        return $this->hasMany(SalesOrderStatus::class);
-    }
-
     public function invoice()
     {
         return $this->hasOne(Invoice::class)->latest();
     }
 
+    public function statusFlags()
+    {
+        return $this->morphMany(StatusFlag::class, 'flaggable');
+    }
+
     public function currentStatus()
     {
-        return $this->hasOne(SalesOrderStatus::class)->latest('id');
+        return $this->statusFlags()->latest('id')->first();
     }
 
     public function salesOrderItems()

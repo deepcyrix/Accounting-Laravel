@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\StatusFlag;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -112,14 +113,14 @@ class Invoice extends Model
         return $this->belongsTo(SalesOrder::class);
     }
 
-    public function statuses()
+    public function statusFlags()
     {
-        return $this->hasMany(InvoiceStatus::class);
+        return $this->morphMany(StatusFlag::class, 'flaggable');
     }
 
     public function currentStatus()
     {
-        return $this->hasOne(InvoiceStatus::class)->latest('id');
+        return $this->statusFlags()->latest('id')->first();
     }
 
     public function customer()

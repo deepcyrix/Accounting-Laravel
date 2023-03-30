@@ -3,7 +3,7 @@
     <div class="col-12">
       <div class="fs-3">Related Order:</div>
       <div class="fs-3"><a id="related-prf-link" href="{{ $url }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $order->code }}</a><br>
-        < {{ $order->customer->name }} >: {{ $order->currentStatus->status }}
+        < {{ $order->customer->name }} >: {{ $order->currentStatus()->name }}
       </div>
     </div>
   </div>

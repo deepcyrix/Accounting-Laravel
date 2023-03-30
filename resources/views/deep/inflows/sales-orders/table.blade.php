@@ -22,7 +22,7 @@
             <a href="{{ route('deep.sales-orders.show', vaultin($so->code)) }}">{{ $so->code }}</a>
           </td>
           <td>
-            @switch($so->currentStatus->status)
+            @switch($so->currentStatus()->name)
               @case('Draft')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break

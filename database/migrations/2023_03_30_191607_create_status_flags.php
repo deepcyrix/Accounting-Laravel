@@ -13,15 +13,12 @@ return new class extends Migration
      */
     public function up()
     {
-        Schema::create('sales_order_statuses', function (Blueprint $table) {
+        Schema::create('status_flags', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('sales_order_id');
-            $table->string('status');
-            $table->text('note')->nullable();
+            $table->string('name');
+            $table->text('remarks')->nullable();
+            $table->nullableMorphs('flaggable');
             $table->timestamps();
-
-            $table->foreign('sales_order_id')->references('id')
-                ->on('sales_orders')->onDelete('cascade');
         });
     }
 
@@ -32,6 +29,6 @@ return new class extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('sales_order_statuses');
+        Schema::dropIfExists('status_flags');
     }
 };
