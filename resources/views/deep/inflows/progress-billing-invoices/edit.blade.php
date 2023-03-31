@@ -237,7 +237,7 @@
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="invStatus" data-bind='value: invStatus'>
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
-                      {{-- <input type="hidden" name="downpayments" data-bind='value: invDowns'> --}}
+                      <input type="hidden" name="downpayments" data-bind='value: invDowns'>
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
                       <span class="w-px-100">Total Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
@@ -274,37 +274,32 @@
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
                     </div>
                     <input type="hidden" data-bind="value: percentTotal()">
-                    <div class="d-flex justify-content-start mb-2">
+                    {{-- <div class="d-flex justify-content-start mb-2">
                       <div class="d-inline">Select ATC</div>
                       <select name="tax_code_id" class="atcselect form-control" 
-                      data-bind="options:taxcodesx, 
+                      data-bind="options:taxcodes, 
                       optionsText: 'atc_entry',
                       optionsCaption: 'Select..', 
                       optionsValue: 'id',
                       value:atcPercent">
-                        {{-- <option selected disabled></option>
-                        @foreach($taxcodes as $taxcode)
-                          <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
-                        @endforeach --}}
                       </select>
-                    </div>
+                    </div> --}}
                     <div data-bind="foreach: downlines">
                       <div class="d-flex justify-content-end mb-2">
-                        {{-- <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
-                        {{-- <input type="number" placeholder="%" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:20%" /> --}}
-                        {{-- <div class="input-group" style="width:30%">
+                        <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
+                        <div class="input-group" style="width:30%">
                           <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' max="100" maxlength="3" placeholder="%" step="0.1" />
                           <span class="">%</span>
-                        </div> --}}
+                        </div>
 
-                        <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div>
+                        {{-- <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div> --}}
                         {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span> --}}
-                        <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
-                        {{-- <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" /> --}}
-                        {{-- <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a> --}}
+                        {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span> --}}
+                        <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" />
+                        <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
                       </div>
                     </div>
-                    {{-- <a href='#' data-bind='click: $root.addDownline'>Add Downpayment</a> --}}
+                    <a href='#' data-bind='click: $root.addDownline'>Add Downpayment</a>
                     
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
@@ -499,6 +494,7 @@ var ItemTotal = function() {
 
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
+  self.invDowns = ko.observable();
   self.approver = ko.observable();
   self.atcPercent = ko.observable({{$inv->tax_code_id}});
   self.downlines = ko.observableArray(mappedDown);
@@ -732,7 +728,7 @@ var ItemTotal = function() {
                   dwn_amt: down.dwn_amt(),
                 }
               });
-              // self.invDowns(JSON.stringify(downs));
+              self.invDowns(JSON.stringify(downs));
               self.invStatus('draft');
               $("#invoice-form")[0].submit();
             } else if (result.dismiss === "cancel") {
@@ -771,7 +767,7 @@ var ItemTotal = function() {
                   dwn_amt: down.dwn_amt(),
                 }
               });
-              // self.invDowns(JSON.stringify(downs));
+              self.invDowns(JSON.stringify(downs));
               self.invStatus('sent');
               $("#invoice-form")[0].submit();
             } else if (result.dismiss === "cancel") {

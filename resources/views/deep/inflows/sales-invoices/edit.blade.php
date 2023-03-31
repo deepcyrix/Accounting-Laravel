@@ -592,7 +592,7 @@ var ItemTotal = function() {
       var rtn = parseFloat(self.grandTotal()) - parseFloat(total);
       return rtn.toFixed(2);
     } else {
-      return self.grandTotal();
+      return self.grandTotal() - parseFloat(self.lessEwt());
     }
   });
 
