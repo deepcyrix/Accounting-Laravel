@@ -6,8 +6,6 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <style type="text/css">
@@ -150,7 +148,7 @@
                             <td>
                               <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
                                 <option value="" selected disabled>Select VAT Type</option>
-                                <option value="VATable">VATable</option>
+                                <option value="VATable">VAT Sales</option>
                                 <option value="VAT Zero_Rated">Zero Rated</option>
                                 <option value="VAT Exempt">VAT Exempt</option>
                               </select>
@@ -274,7 +272,7 @@
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
                     </div>
                     <input type="hidden" data-bind="value: percentTotal()">
-                    {{-- <div class="d-flex justify-content-start mb-2">
+                    <div class="d-flex justify-content-start mb-2">
                       <div class="d-inline">Select ATC</div>
                       <select name="tax_code_id" class="atcselect form-control" 
                       data-bind="options:taxcodes, 
@@ -283,7 +281,12 @@
                       optionsValue: 'id',
                       value:atcPercent">
                       </select>
-                    </div> --}}
+                    </div>
+                    <div class="d-flex justify-content-end mb-2">
+                      <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div>
+                      <input type="hidden" name="ewt" data-bind='value: $root.lessEwt()'>
+                      <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
+                    </div>
                     <div data-bind="foreach: downlines">
                       <div class="d-flex justify-content-end mb-2">
                         <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
@@ -345,15 +348,17 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+  {{-- knockout validation extension remove if problem occurs --}}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
 @endsection
 
 @section('page-scripts')
+@include('_partials.validation-js')
 <script type="text/javascript">
   $(".customerselect").select2({
     dropdownAutoWidth: true,
-    width: '100%'
+    width: '100%',
+    placeholder: "Select Customer"
   });
   $(".projectselect").select2({
     dropdownAutoWidth: true,
@@ -424,7 +429,7 @@ var DownLine = function(){
   self.dwn_percent = ko.observable(parseFloat(0));
   self.dwn_amt = ko.observable(parseFloat(0));
 }
-  
+
 var ItemLine = function() {
   var self = this;
   self.item = ko.observable();
@@ -480,7 +485,6 @@ var ItemLine = function() {
       return rtn;
     });
 };
-
 var taxcodes = @json($taxcodes);
 
 var ItemTotal = function() {
@@ -511,7 +515,6 @@ var ItemTotal = function() {
         self.invItems(JSON.stringify(dataToSave));
         return total;
     });
-
   self.vaTable = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatableTotal()});

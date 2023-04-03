@@ -38,6 +38,12 @@ class InvoiceController extends Controller
         $inv->creator_id = auser()->id;
 
         $inv->subtotal = $request->subtotal;
+        $inv->subtotal_sales = $request->subtotalSales;
+        
+        if($request->tax_code_id){
+            $inv->ewt = $request->ewt;
+            $inv->total_lewt = $request->totalDue;
+        }
         $inv->vatable = $request->vatable;
         $inv->vatx = $request->vatx;
         $inv->vatz = $request->vatz;

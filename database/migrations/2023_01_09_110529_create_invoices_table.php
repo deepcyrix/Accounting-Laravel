@@ -34,16 +34,18 @@ return new class extends Migration {
             $table->decimal('vatable', 10, 2)->default(0);
             $table->decimal('vatz', 10, 2)->default(0);
             $table->decimal('vatx', 10, 2)->default(0);
-            $table->decimal('wth', 10, 2)->default(0);
 
             //progress billing
             $table->decimal('ptd', 10, 2)->default(0);
             $table->decimal('balance', 10, 2)->default(0); //totaldue
 
             //common
-            $table->decimal('vat', 10, 2)->default(0);
             $table->decimal('subtotal', 10, 2)->default(0);
+            $table->decimal('vat', 10, 2)->default(0);
             $table->decimal('total', 10, 2)->default(0);
+            $table->decimal('ewt', 10, 2)->default(0);
+            $table->decimal('subtotal_sales', 10, 2)->default(0);
+            $table->decimal('total_lewt', 10, 2)->default(0);
 
             $table->enum('category', ['sales', 'service', 'progress-billing']);
             $table->enum('collection_status', [

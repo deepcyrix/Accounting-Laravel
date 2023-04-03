@@ -7,6 +7,7 @@ use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\StatusFlag;
+use App\Models\TaxCode;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -34,6 +35,7 @@ class Invoice extends Model
         'vatx',
         'wth',
         'subtotal',
+        'subtotal_sales',
         'total',
         'partial_payment',
         'ptd',
@@ -62,6 +64,7 @@ class Invoice extends Model
         'vatx',
         'wth',
         'subtotal',
+        'subtotal_sales',
         'total',
         'partial_payment',
         'ptd',
@@ -111,6 +114,11 @@ class Invoice extends Model
     public function salesOrder()
     {
         return $this->belongsTo(SalesOrder::class);
+    }
+
+    public function TaxCode()
+    {
+        return $this->belongsTo(TaxCode::class);
     }
 
     public function statusFlags()
