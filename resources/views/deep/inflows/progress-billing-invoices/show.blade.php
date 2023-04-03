@@ -205,7 +205,7 @@
     </div>
 
     <div class="col-3">
-      @switch($invoice->currentStatus->status)
+      @switch($invoice->currentStatus()->name)
         @case('Draft')
           @include('_particles.inflows-cta.progress-billing-draft', [
             'invoice' => $invoice,
@@ -290,7 +290,7 @@
       </div>
       
 
-      @if($invoice->currentStatus->status != 'Draft')
+      @if($invoice->currentStatus()->name != 'Draft')
       <div class="card border-0 mb-3">
         <div class="card-body row m-1">
           <div class="col-12">

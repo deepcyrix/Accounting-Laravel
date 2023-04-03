@@ -196,6 +196,26 @@ class InvoiceController extends Controller
             }
         }
 
+        $downitems = json_decode($request->downpayments);
+        $count = $downitems ? count($downitems) : 0;
+        if ($count > 0) {
+            $totalDown = 0;
+            foreach ($downitems as $di) {
+                $dwn = Downpayment::updateOrCreate(
+                    ['id'=> $di->id ?? ''],
+                    [
+                        'invoice_id'=> $inv->id,
+                        'description'=> $di->dwn_desc,
+                        'amount'=> $di->dwn_amt,
+                        'amt_percentage'=> $di->dwn_percent,
+                    ]
+                );
+                $totalDown += $di->dwn_amt;
+            }
+            $inv->ptd = $totalDown;
+            $inv->save();
+        }
+
     }
 
     protected function uploadForm($cipher, $isForm = true, $remarks = null)

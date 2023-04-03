@@ -10,10 +10,10 @@ use App\Models\Customer;
 use App\Models\Project;
 use App\Models\TaxCode;
 use App\Models\Inflows\Invoice;
-use App\Models\Inflows\InvoiceStatus;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderStatus;
 use App\Models\MediaFile;
+use App\Models\StatusFlag;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use DB;
@@ -249,17 +249,17 @@ class ServiceInvoiceController extends InvoiceController
     {
         $invoice = Invoice::whereCode(vaultout($cipher))->firstOrFail();
         if ($invoice) {
-            $invStatus = new InvoiceStatus();
-            $invStatus->invoice_id = $invoice->id;
+            $status = new StatusFlag([
+                'name' => 'Sent to client',
+                'remarks' => 'Service Invoice sent to client for review',
+            ]);
+            $invoice->statusFlags()->save($status);
             tracelog($invoice, 'sent to client for review');
-            $invStatus->status = 'Sent to client';
-            $invStatus->note = 'Service Invoice sent to client for review';
-            $invStatus->save();
         }
 
-        return redirect()->route(userSide().'.sales-invoices.show', $cipher)->withSuccess('Service Invoice has been marked as sent to client.');
+        return redirect()->route(userSide().'.service-invoices.show', $cipher)
+        ->withSuccess('Service Invoice has been marked as sent to client.');
     }
-
     public function upload(Request $request, $cipher)
     {
         $request->validate([
@@ -277,12 +277,12 @@ class ServiceInvoiceController extends InvoiceController
 
         $invoice = Invoice::whereCode(vaultout($cipher))->firstOrFail();
         if ($invoice) {
-            $invStatus = new InvoiceStatus();
-            $invStatus->invoice_id = $invoice->id;
+            $status = new StatusFlag([
+                'name' => 'Tax certificate on-hand',
+                'remarks' => 'EWT 2307 Tax certificate file has been uploaded to invoice',
+            ]);
+            $invoice->statusFlags()->save($status);
             tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
-            $invStatus->status = 'Tax certificate on-hand';
-            $invStatus->note = 'EWT 2307 Tax certificate file has been uploaded to invoice';
-            $invStatus->save();
         }
 
         return redirect()->route(userSide().'.service-invoices.show', $cipher)->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
