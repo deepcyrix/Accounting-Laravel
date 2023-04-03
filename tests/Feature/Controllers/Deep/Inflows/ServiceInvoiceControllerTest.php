@@ -31,9 +31,10 @@ class ServiceInvoiceControllerTest extends TestCase
 
     public function test_displays_index_view_with_service_invoices()
     {
+        $user = $this->signIn();
         $invoices = Invoice::factory()
             ->count(5)
-            ->create(['collection_status'=> 'unpaid','category' => 'service']);
+            ->create(['collection_status'=> 'unpaid','category' => 'service','creator_id'=>$user->id]);
 
         $response = $this->get(route('deep.service-invoices.index')); //make sure the route is correct
 
@@ -43,7 +44,7 @@ class ServiceInvoiceControllerTest extends TestCase
             ->assertViewHas('invoices');
     }
 
-    public function test_stores_the_service_invoice_Exvat()
+    public function test_stores_the_service_invoice_draft()
     {
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
@@ -55,29 +56,30 @@ class ServiceInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
+            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
                 'brk_qty' => $qty
             ]]
         ]];
-        $downpayments = [[
-            'dwn_desc' => 'description',
-            'dwn_amt' => 200,
-            'dwn_percent' => 3
-        ]];
+        // $downpayments = [[
+        //     'dwn_desc' => 'description',
+        //     'dwn_amt' => 200,
+        //     'dwn_percent' => 3
+        // ]];
         $data = Invoice::factory()
             ->make([
                 'category' => 'service',
-                'type' => 'ExVAT',
-                'invStatus'=> 'submitted',
+                // 'type' => 'ExVAT',
+                'invStatus'=> 'draft',
                 'invLines' => json_encode($invLines),
                 'vat' => $vat,
                 'totalDue' => $amount,
-                'downpayments' => json_encode($downpayments)
+                // 'downpayments' => json_encode($downpayments)
             ])
             ->toArray();
 
-        $response = $this->post(route('deep.service-invoices.storeEx'), $data);
+        $response = $this->post(route('deep.service-invoices.store'), $data);
 
         $inv = Invoice::latest('id')->first();
         //assert that it gets the latest data first
@@ -85,8 +87,9 @@ class ServiceInvoiceControllerTest extends TestCase
 
     }
 
-    public function test_updates_the_service_invoice_Exvat()
+    public function test_updates_the_service_invoice_draft()
     {
+        $user = $this->signIn();
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
         $amount = $unit_cost * $qty;
@@ -97,17 +100,18 @@ class ServiceInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
+            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
                 'brk_qty' => $qty
             ]]
         ]];
-        $downpayments = [[
-            'dwn_desc' => 'description',
-            'dwn_amt' => 200,
-            'dwn_percent' => 3
-        ]];
-        $inv = Invoice::factory()->create();
+        // $downpayments = [[
+        //     'dwn_desc' => 'description',
+        //     'dwn_amt' => 200,
+        //     'dwn_percent' => 3
+        // ]];
+        $inv = Invoice::factory()->create(['creator_id' => $user->id]);
         $data = [
             'inv_date' => $this->faker->date,
             'due_date' => $this->faker->date,
@@ -116,17 +120,17 @@ class ServiceInvoiceControllerTest extends TestCase
             'vatx' => $this->faker->randomNumber(2),
             'customer_id' => $this->faker->numberBetween(1, 5),
             'category' => 'service',
-            'type' => 'ExVAT',
-            'invStatus'=> 'submitted',
+            // 'type' => 'ExVAT',
+            'invStatus'=> 'draft',
             'invLines' => json_encode($invLines),
             'vat' => $vat,
             'totalDue' => $amount,
-            'downpayments' => json_encode($downpayments),
+            // 'downpayments' => json_encode($downpayments),
             'subtotal' => $amount,
             'total' => $amount
         ];
 
-        $response = $this->patch(route('deep.service-invoices.updateEx', $inv), $data);
+        $response = $this->patch(route('deep.service-invoices.update', $inv), $data);
 
         $data['id'] = $inv->id;
 
@@ -135,48 +139,62 @@ class ServiceInvoiceControllerTest extends TestCase
         $response->assertRedirect(route('deep.service-invoices.index'));
     }
 
-    public function test_stores_the_service_invoice_Incvat()
+    public function test_stores_the_service_invoice_submit()
     {
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
         $amount = $unit_cost * $qty;
         $vat = $amount * 0.12;
         $invLines = [[
+            'item' => 'item',
+            'description' => 'description',
             'quantity' => $qty,
+            'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'item'=> ServiceItem::inRandomOrder()->first(),
-            'invoice_period_id'=>$this->faker->numberBetween(1, 5),
+            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'breakdowns' => [[
+                'brk_desc' => 'Description',
+                'brk_qty' => $qty
+            ]]
         ]];
         $data = Invoice::factory()
             ->make([
                 'category' => 'service',
-                'type' => 'IncVAT',
-                'invStatus'=> 'submitted',
+                // 'type' => 'IncVAT',
+                'invStatus'=> 'sent',
                 'invLines' => json_encode($invLines),
-                'vat' => $vat
+                'vat' => $vat,
+                'totalDue' => $amount,
             ])
             ->toArray();
 
-        $response = $this->post(route('deep.service-invoices.storeInc'), $data);
+        $response = $this->post(route('deep.service-invoices.store'), $data);
 
         $inv = Invoice::latest('id')->first();
         //assert that it gets the latest data first
         $this->assertDatabaseHas('invoices',['code'=> $inv->code]);
 
     }
-    public function test_updates_the_service_invoice_Incvat()
+    public function test_updates_the_service_invoice_submit()
     {
+        $user = $this->signIn();
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
         $amount = $unit_cost * $qty;
         $vat = $amount * 0.12;
         $invLines = [[
+            'item' => 'item',
+            'description' => 'description',
             'quantity' => $qty,
+            'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'item'=> ServiceItem::inRandomOrder()->first(),
-            'invoice_period_id'=>$this->faker->numberBetween(1, 5),
+            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'breakdowns' => [[
+                'brk_desc' => 'Description',
+                'brk_qty' => $qty
+            ]]
         ]];
-        $inv = Invoice::factory()->create();
+        $inv = Invoice::factory()->create(['creator_id' => $user->id]);
         $data = [
             'inv_date' => $this->faker->date,
             'due_date' => $this->faker->date,
@@ -185,15 +203,16 @@ class ServiceInvoiceControllerTest extends TestCase
             'vatx' => $this->faker->randomNumber(2),
             'customer_id' => $this->faker->numberBetween(1, 5),
             'category' => 'service',
-            'type' => 'IncVAT',
-            'invStatus'=> 'submitted',
+            // 'type' => 'IncVAT',
+            'invStatus'=> 'sent',
             'invLines' => json_encode($invLines),
             'vat' => $vat,
             'subtotal' => $amount,
-            'total' => $amount
+            'total' => $amount,
+            'totalDue' => $amount,
         ];
 
-        $response = $this->patch(route('deep.service-invoices.updateInc', $inv), $data);
+        $response = $this->patch(route('deep.service-invoices.update', $inv), $data);
 
         $data['id'] = $inv->id;
 
@@ -204,7 +223,9 @@ class ServiceInvoiceControllerTest extends TestCase
 
     public function test_soft_deletes_the_service_invoice()
     {
-        $so = Invoice::factory()->create();
+        $user = $this->signIn();
+        $so = Invoice::factory()
+            ->create(['category' => 'service','creator_id' => $user->id]);
 
         $response = $this->delete(route('deep.service-invoices.destroy', $so));
 
@@ -215,7 +236,9 @@ class ServiceInvoiceControllerTest extends TestCase
 
     public function test_restore_the_service_invoice()
     {
-        $so = Invoice::factory()->create();
+        $user = $this->signIn();
+        $so = Invoice::factory()
+            ->create(['category' => 'service','creator_id' => $user->id]);
 
         $response = $this->delete(route('deep.service-invoices.destroy', $so));
 
@@ -238,7 +261,9 @@ class ServiceInvoiceControllerTest extends TestCase
 
     public function test_force_deletes_the_service_invoice()
     {
-        $so = Invoice::factory()->create();
+        $user = $this->signIn();
+        $so = Invoice::factory()
+        ->create(['category' => 'service','creator_id' => $user->id]);
 
         $response = $this->delete(route('deep.service-invoices.destroy', $so));
 
@@ -263,8 +288,9 @@ class ServiceInvoiceControllerTest extends TestCase
     {
         // Create a test file
         //$file = File::create('test.pdf', 100, 'application/pdf');
+        $user = $this->signIn();
         $so = Invoice::factory()
-            ->create(['category' => 'service']);
+            ->create(['category' => 'service','creator_id' => $user->id]);
 
         // Create a file upload object
         $fileFactory = new FileFactory();
@@ -272,7 +298,7 @@ class ServiceInvoiceControllerTest extends TestCase
         $pdfFile = $fileFactory->create('test.pdf', 100, 'application/pdf');
 
         $data = [
-            'attachment' => $pdfFile
+            'entity_upload_file' => $pdfFile
         ];
 
         $response = $this->post(route('deep.service-invoices.upload',vaultin($so->code)), $data);
