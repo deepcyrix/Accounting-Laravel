@@ -31,7 +31,7 @@ class InvoiceStoreRequest extends FormRequest
             'project_id' => 'nullable|exists:projects,id',
             'private_notes' => 'nullable|min:3|max:1000',
             'public_notes' => 'nullable|min:3|max:1000',
-            'invStatus' => 'required|string|in:draft,submitted',
+            'invStatus' => 'required|string|in:draft,sent',
             'invLines' => 'required|json',
             'downpayments' => 'nullable|json',
             // 'approver_id' => 'required_if:invStatus,submitted|numeric|exists:users,id',
