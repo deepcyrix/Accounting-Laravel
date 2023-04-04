@@ -6,8 +6,6 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <style type="text/css">
@@ -151,7 +149,7 @@
                             <td>
                               <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
                                 <option value="" selected disabled>Select VAT Type</option>
-                                <option value="VATable">VATable</option>
+                                <option value="VATable">VAT Sales</option>
                                 <option value="VAT Zero_Rated">Zero Rated</option>
                                 <option value="VAT Exempt">VAT Exempt</option>
                               </select>
@@ -283,30 +281,13 @@
                       optionsCaption: 'Select..', 
                       optionsValue: 'id',
                       value:atcPercent">
-                        {{-- <option selected disabled></option>
-                        @foreach($taxcodes as $taxcode)
-                          <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
-                        @endforeach --}}
                       </select>
                     </div>
-                    <div data-bind="foreach: downlines">
-                      <div class="d-flex justify-content-end mb-2">
-                        {{-- <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
-                        {{-- <input type="number" placeholder="%" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:20%" /> --}}
-                        {{-- <div class="input-group" style="width:30%">
-                          <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' max="100" maxlength="3" placeholder="%" step="0.1" />
-                          <span class="">%</span>
-                        </div> --}}
-
-                        <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div>
-                        {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span> --}}
-                        <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
-                        {{-- <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" /> --}}
-                        {{-- <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a> --}}
-                      </div>
+                    <div class="d-flex justify-content-end mb-2">
+                      <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div>
+                      <input type="hidden" name="ewt" data-bind='value: $root.lessEwt()'>
+                      <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
                     </div>
-                    {{-- <a href='#' data-bind='click: $root.addDownline'>Add Downpayment</a> --}}
-                    
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
                       <input type="hidden" name="totalDue" data-bind='value: decimaly(amtDueTotal())' required>
@@ -351,15 +332,17 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+  {{-- knockout validation extension remove if problem occurs --}}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
 @endsection
 
 @section('page-scripts')
+@include('_partials.validation-js')
 <script type="text/javascript">
   $(".customerselect").select2({
     dropdownAutoWidth: true,
-    width: '100%'
+    width: '100%',
+    placeholder: "Select Customer"
   });
   $(".projectselect").select2({
     dropdownAutoWidth: true,
@@ -430,7 +413,7 @@ var DownLine = function(){
   self.dwn_percent = ko.observable(parseFloat(0));
   self.dwn_amt = ko.observable(parseFloat(0));
 }
-
+  
 var ItemLine = function(orderItem) {
   var self = this;
   self.item = ko.observable(orderItem ? orderItem.item : '');
@@ -486,7 +469,6 @@ var ItemLine = function(orderItem) {
       return rtn;
     });
 };
-
 var taxcodes = @json($taxcodes);
 
 var ItemTotal = function() {
@@ -494,7 +476,7 @@ var ItemTotal = function() {
 
   var order_items = @json($order->salesOrderItems);
   var mappedLines = $.map(order_items, function(item) { return new ItemLine(item) });
-  
+
   self.invItems = ko.observable();
   // self.invDowns = ko.observable();
   self.invStatus = ko.observable();
@@ -521,7 +503,6 @@ var ItemTotal = function() {
         self.invItems(JSON.stringify(dataToSave));
         return total;
     });
-
   self.vaTable = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatableTotal()});
@@ -580,8 +561,7 @@ var ItemTotal = function() {
       // });
       // var rtn = parseFloat(vat) + parseFloat(vatr) + parseFloat(vatx) 
       // + parseFloat(self.grandVatTotal());
-      // return rtn.toFixed(2);
-      //var vat = 0;
+      // return rtn.toFixed(2);var vat = 0;
     rtn = parseFloat(self.grandSubtotal());
     return rtn.toFixed(2);
   });
@@ -630,21 +610,21 @@ var ItemTotal = function() {
   self.addLine = function() { self.lines.push(new ItemLine()) };
   self.removeLine = function(line) { self.lines.remove(line) };
 
-   //Getting all the validation errors
+  //Getting all the validation errors
   self.errors = ko.pureComputed(function() {
-    var dataToSave = $.map(self.lines(), function(line) {
-      var brkdowns = $.map(line.breakdowns(), function(brkline) {
-        var length = brkline.errors().length + line.errors().length;
-        var messages = brkline.errors().concat(line.errors());
-        return {
-          length: length,
-          messages: messages
-        } 
-      });
-      return brkdowns
-    })
-    return dataToSave;
-  })
+        var dataToSave = $.map(self.lines(), function(line) {
+          var brkdowns = $.map(line.breakdowns(), function(brkline) {
+            var length = brkline.errors().length + line.errors().length;
+            var messages = brkline.errors().concat(line.errors());
+            return {
+              length: length,
+              messages: messages
+            } 
+          });
+          return brkdowns
+        })
+        return dataToSave;
+      })
 
   self.draftForm = function() {
       var errorMessages = self.errors().map(function(error) {

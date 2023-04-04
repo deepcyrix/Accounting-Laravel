@@ -76,7 +76,8 @@ class SalesInvoiceControllerTest extends TestCase
                 'invLines' => json_encode($invLines),
                 'vat' => $vat,
                 'totalDue' => $amount,
-                //'downpayments' => json_encode($downpayments)
+                //'downpayments' => json_encode($downpayments),
+                'subtotalSales' => $amount
             ])
             ->toArray();
 
@@ -112,7 +113,9 @@ class SalesInvoiceControllerTest extends TestCase
         //     'dwn_amt' => 200,
         //     'dwn_percent' => 3
         // ]];
-        $inv = Invoice::factory()->create();
+        $inv = Invoice::factory()->create([
+            'creator_id'=> $user->id
+        ]);
         $data = [
             'inv_date' => $this->faker->date,
             'due_date' => $this->faker->date,
@@ -122,14 +125,13 @@ class SalesInvoiceControllerTest extends TestCase
             'customer_id' => $this->faker->numberBetween(1, 5),
             'category' => 'sales',
             //'type' => 'ExVAT',
-            'invStatus'=> 'submitted',
+            'invStatus'=> 'draft',
             'invLines' => json_encode($invLines),
             'vat' => $vat,
             'totalDue' => $amount,
             //'downpayments' => json_encode($downpayments),
             'subtotal' => $amount,
             'total' => $amount,
-            'creator_id'=>$user->id
         ];
 
         $response = $this->patch(route('deep.sales-invoices.update', $inv), $data);
@@ -141,29 +143,37 @@ class SalesInvoiceControllerTest extends TestCase
         $response->assertRedirect(route('deep.sales-invoices.index'));
     }
 
-    public function test_stores_the_sales_invoice_Incvat()
+    public function test_stores_the_sales_invoice_submit()
     {
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
         $amount = $unit_cost * $qty;
         $vat = $amount * 0.12;
         $invLines = [[
+            'item' => 'item',
+            'description' => 'description',
             'quantity' => $qty,
+            'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'item'=> ServiceItem::inRandomOrder()->first(),
-            'invoice_period_id'=>$this->faker->numberBetween(1, 5),
+            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'breakdowns' => [[
+                'brk_desc' => 'Description',
+                'brk_qty' => $qty
+            ]]
         ]];
         $data = Invoice::factory()
             ->make([
                 'category' => 'sales',
-                'type' => 'IncVAT',
-                'invStatus'=> 'submitted',
+                //'type' => 'IncVAT',
+                'invStatus'=> 'sent',
                 'invLines' => json_encode($invLines),
-                'vat' => $vat
+                'vat' => $vat,
+                'totalDue' => $amount,
+                'subtotalSales' => $amount
             ])
             ->toArray();
 
-        $response = $this->post(route('deep.sales-invoices.storeInc'), $data);
+        $response = $this->post(route('deep.sales-invoices.store'), $data);
 
         $inv = Invoice::latest('id')->first();
         //assert that it gets the latest data first
@@ -172,17 +182,26 @@ class SalesInvoiceControllerTest extends TestCase
     }
     public function test_updates_the_sales_invoice_Incvat()
     {
+        $user = $this->signIn();
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
         $amount = $unit_cost * $qty;
         $vat = $amount * 0.12;
         $invLines = [[
+            'item' => 'item',
+            'description' => 'description',
             'quantity' => $qty,
+            'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'item'=> ServiceItem::inRandomOrder()->first(),
-            'invoice_period_id'=>$this->faker->numberBetween(1, 5),
+            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'breakdowns' => [[
+                'brk_desc' => 'Description',
+                'brk_qty' => $qty
+            ]]
         ]];
-        $inv = Invoice::factory()->create();
+        $inv = Invoice::factory()->create([
+            'creator_id' => $user->id
+        ]);
         $data = [
             'inv_date' => $this->faker->date,
             'due_date' => $this->faker->date,
@@ -192,14 +211,15 @@ class SalesInvoiceControllerTest extends TestCase
             'customer_id' => $this->faker->numberBetween(1, 5),
             'category' => 'sales',
             'type' => 'IncVAT',
-            'invStatus'=> 'submitted',
+            'invStatus'=> 'sent',
             'invLines' => json_encode($invLines),
             'vat' => $vat,
             'subtotal' => $amount,
-            'total' => $amount
+            'total' => $amount,
+            'totalDue' => $amount,
         ];
 
-        $response = $this->patch(route('deep.sales-invoices.updateInc', $inv), $data);
+        $response = $this->patch(route('deep.sales-invoices.update', $inv), $data);
 
         $data['id'] = $inv->id;
 
@@ -210,7 +230,11 @@ class SalesInvoiceControllerTest extends TestCase
 
     public function test_soft_deletes_the_sales_invoice()
     {
-        $so = Invoice::factory()->create();
+        $user = $this->signIn();
+        $so = Invoice::factory()->create([
+            'creator_id' => $user->id,
+            'category' => 'sales'
+        ]);
 
         $response = $this->delete(route('deep.sales-invoices.destroy', $so));
 
@@ -221,7 +245,11 @@ class SalesInvoiceControllerTest extends TestCase
 
     public function test_restore_the_sales_invoice()
     {
-        $so = Invoice::factory()->create();
+        $user = $this->signIn();
+        $so = Invoice::factory()->create([
+            'creator_id' => $user->id,
+            'category' => 'sales'
+        ]);
 
         $response = $this->delete(route('deep.sales-invoices.destroy', $so));
 
@@ -244,7 +272,11 @@ class SalesInvoiceControllerTest extends TestCase
 
     public function test_force_deletes_the_sales_invoice()
     {
-        $so = Invoice::factory()->create();
+        $user = $this->signIn();
+        $so = Invoice::factory()->create([
+            'creator_id' => $user->id,
+            'category' => 'sales'
+        ]);
 
         $response = $this->delete(route('deep.sales-invoices.destroy', $so));
 
@@ -269,8 +301,11 @@ class SalesInvoiceControllerTest extends TestCase
     {
         // Create a test file
         //$file = File::create('test.pdf', 100, 'application/pdf');
-        $so = Invoice::factory()
-            ->create(['category' => 'sales']);
+        $user = $this->signIn();
+        $so = Invoice::factory()->create([
+            'creator_id' => $user->id,
+            'category' => 'sales'
+        ]);
 
         // Create a file upload object
         $fileFactory = new FileFactory();
@@ -278,7 +313,7 @@ class SalesInvoiceControllerTest extends TestCase
         $pdfFile = $fileFactory->create('test.pdf', 100, 'application/pdf');
 
         $data = [
-            'attachment' => $pdfFile
+            'entity_upload_file' => $pdfFile
         ];
 
         $response = $this->post(route('deep.sales-invoices.upload',vaultin($so->code)), $data);

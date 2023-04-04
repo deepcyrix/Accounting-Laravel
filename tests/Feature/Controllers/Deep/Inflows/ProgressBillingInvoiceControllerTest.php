@@ -32,9 +32,10 @@ class ProgressBillingInvoiceControllerTest extends TestCase
 
     public function test_displays_index_view_with_progress_billing_invoices()
     {
+        $user = $this->signIn();
         $invoices = Invoice::factory()
             ->count(5)
-            ->create(['collection_status'=> 'unpaid','category' => 'progress-billing']);
+            ->create(['collection_status'=> 'unpaid','category' => 'progress-billing','creator_id'=>$user->id]);
 
         $response = $this->get(route('deep.progress-billing-invoices.index')); //make sure the route is correct
 
@@ -44,7 +45,7 @@ class ProgressBillingInvoiceControllerTest extends TestCase
             ->assertViewHas('invoices');
     }
 
-    public function test_stores_the_progress_billing_invoice_Exvat()
+    public function test_stores_the_progress_billing_invoice_draft()
     {
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
@@ -56,6 +57,7 @@ class ProgressBillingInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
+            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
                 'brk_qty' => $qty
@@ -69,16 +71,17 @@ class ProgressBillingInvoiceControllerTest extends TestCase
         $data = Invoice::factory()
             ->make([
                 'category' => 'progress-billing',
-                'type' => 'ExVAT',
-                'invStatus'=> 'submitted',
+                // 'type' => 'ExVAT',
+                'invStatus'=> 'draft',
                 'invLines' => json_encode($invLines),
                 'vat' => $vat,
                 'totalDue' => $amount,
-                'downpayments' => json_encode($downpayments)
+                'downpayments' => json_encode($downpayments),
+                'subtotalSales' => $amount
             ])
             ->toArray();
 
-        $response = $this->post(route('deep.progress-billing-invoices.storeEx'), $data);
+        $response = $this->post(route('deep.progress-billing-invoices.store'), $data);
 
         $inv = Invoice::latest('id')->first();
         //assert that it gets the latest data first
@@ -86,8 +89,9 @@ class ProgressBillingInvoiceControllerTest extends TestCase
 
     }
 
-    public function test_updates_the_progress_billing_invoice_Exvat()
+    public function test_updates_the_progress_billing_invoice_draft()
     {
+        $user = $this->signIn();
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
         $amount = $unit_cost * $qty;
@@ -98,6 +102,7 @@ class ProgressBillingInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
+            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
                 'brk_qty' => $qty
@@ -108,7 +113,7 @@ class ProgressBillingInvoiceControllerTest extends TestCase
             'dwn_amt' => 200,
             'dwn_percent' => 3
         ]];
-        $inv = Invoice::factory()->create();
+        $inv = Invoice::factory()->create(['creator_id'=>$user->id]);
         $data = [
             'inv_date' => $this->faker->date,
             'due_date' => $this->faker->date,
@@ -118,7 +123,7 @@ class ProgressBillingInvoiceControllerTest extends TestCase
             'customer_id' => $this->faker->numberBetween(1, 5),
             'category' => 'progress-billing',
             'type' => 'ExVAT',
-            'invStatus'=> 'submitted',
+            'invStatus'=> 'draft',
             'invLines' => json_encode($invLines),
             'vat' => $vat,
             'totalDue' => $amount,
@@ -127,7 +132,7 @@ class ProgressBillingInvoiceControllerTest extends TestCase
             'total' => $amount
         ];
 
-        $response = $this->patch(route('deep.progress-billing-invoices.updateEx', $inv), $data);
+        $response = $this->patch(route('deep.progress-billing-invoices.update', $inv), $data);
 
         $data['id'] = $inv->id;
 
@@ -136,48 +141,74 @@ class ProgressBillingInvoiceControllerTest extends TestCase
         $response->assertRedirect(route('deep.progress-billing-invoices.index'));
     }
 
-    public function test_stores_the_progress_billing_invoice_Incvat()
+    public function test_stores_the_progress_billing_invoice_submit()
     {
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
         $amount = $unit_cost * $qty;
         $vat = $amount * 0.12;
         $invLines = [[
+            'item' => 'item',
+            'description' => 'description',
             'quantity' => $qty,
+            'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'item'=> ServiceItem::inRandomOrder()->first(),
-            'invoice_period_id'=>$this->faker->numberBetween(1, 5),
+            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'breakdowns' => [[
+                'brk_desc' => 'Description',
+                'brk_qty' => $qty
+            ]]
+        ]];
+        $downpayments = [[
+            'dwn_desc' => 'description',
+            'dwn_amt' => 200,
+            'dwn_percent' => 3
         ]];
         $data = Invoice::factory()
             ->make([
                 'category' => 'progress-billing',
-                'type' => 'IncVAT',
-                'invStatus'=> 'submitted',
+                // 'type' => 'IncVAT',
+                'invStatus'=> 'sent',
                 'invLines' => json_encode($invLines),
-                'vat' => $vat
+                'vat' => $vat,
+                'totalDue' => $amount,
+                'downpayments' => json_encode($downpayments),
+                'subtotalSales' => $amount
             ])
             ->toArray();
 
-        $response = $this->post(route('deep.progress-billing-invoices.storeInc'), $data);
+        $response = $this->post(route('deep.progress-billing-invoices.store'), $data);
 
         $inv = Invoice::latest('id')->first();
         //assert that it gets the latest data first
         $this->assertDatabaseHas('invoices',['code'=> $inv->code]);
 
     }
-    public function test_updates_the_progress_billing_invoice_Incvat()
+    public function test_updates_the_progress_billing_invoice_submit()
     {
+        $user = $this->signIn();
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
         $amount = $unit_cost * $qty;
         $vat = $amount * 0.12;
         $invLines = [[
+            'item' => 'item',
+            'description' => 'description',
             'quantity' => $qty,
+            'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'item'=> ServiceItem::inRandomOrder()->first(),
-            'invoice_period_id'=>$this->faker->numberBetween(1, 5),
+            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'breakdowns' => [[
+                'brk_desc' => 'Description',
+                'brk_qty' => $qty
+            ]]
         ]];
-        $inv = Invoice::factory()->create();
+        $downpayments = [[
+            'dwn_desc' => 'description',
+            'dwn_amt' => 200,
+            'dwn_percent' => 3
+        ]];
+        $inv = Invoice::factory()->create(['creator_id' => $user->id]);
         $data = [
             'inv_date' => $this->faker->date,
             'due_date' => $this->faker->date,
@@ -186,15 +217,17 @@ class ProgressBillingInvoiceControllerTest extends TestCase
             'vatx' => $this->faker->randomNumber(2),
             'customer_id' => $this->faker->numberBetween(1, 5),
             'category' => 'progress-billing',
-            'type' => 'IncVAT',
-            'invStatus'=> 'submitted',
+            // 'type' => 'IncVAT',
+            'invStatus'=> 'sent',
             'invLines' => json_encode($invLines),
             'vat' => $vat,
             'subtotal' => $amount,
-            'total' => $amount
+            'total' => $amount,
+            'totalDue' => $amount,
+                'downpayments' => json_encode($downpayments),
         ];
 
-        $response = $this->patch(route('deep.progress-billing-invoices.updateInc', $inv), $data);
+        $response = $this->patch(route('deep.progress-billing-invoices.update', $inv), $data);
 
         $data['id'] = $inv->id;
 
@@ -205,7 +238,9 @@ class ProgressBillingInvoiceControllerTest extends TestCase
 
     public function test_soft_deletes_the_progress_billing_invoice()
     {
-        $so = Invoice::factory()->create();
+        $user = $this->signIn();
+        $so = Invoice::factory()
+            ->create(['category' => 'progress-billing','creator_id' => $user->id]);
 
         $response = $this->delete(route('deep.progress-billing-invoices.destroy', $so));
 
@@ -216,7 +251,9 @@ class ProgressBillingInvoiceControllerTest extends TestCase
 
     public function test_restore_the_progress_billing_invoice()
     {
-        $so = Invoice::factory()->create();
+        $user = $this->signIn();
+        $so = Invoice::factory()
+            ->create(['category' => 'progress-billing','creator_id' => $user->id]);
 
         $response = $this->delete(route('deep.progress-billing-invoices.destroy', $so));
 
@@ -239,7 +276,9 @@ class ProgressBillingInvoiceControllerTest extends TestCase
 
     public function test_force_deletes_the_progress_billing_invoice()
     {
-        $so = Invoice::factory()->create();
+        $user = $this->signIn();
+        $so = Invoice::factory()
+            ->create(['category' => 'progress-billing','creator_id' => $user->id]);
 
         $response = $this->delete(route('deep.progress-billing-invoices.destroy', $so));
 
@@ -264,8 +303,9 @@ class ProgressBillingInvoiceControllerTest extends TestCase
     {
         // Create a test file
         //$file = File::create('test.pdf', 100, 'application/pdf');
+        $user = $this->signIn();
         $so = Invoice::factory()
-            ->create(['category' => 'progress-billing']);
+            ->create(['category' => 'progress-billing','creator_id' => $user->id]);
 
         // Create a file upload object
         $fileFactory = new FileFactory();
@@ -273,7 +313,7 @@ class ProgressBillingInvoiceControllerTest extends TestCase
         $pdfFile = $fileFactory->create('test.pdf', 100, 'application/pdf');
 
         $data = [
-            'attachment' => $pdfFile
+            'entity_upload_file' => $pdfFile
         ];
 
         $response = $this->post(route('deep.progress-billing-invoices.upload',vaultin($so->code)), $data);

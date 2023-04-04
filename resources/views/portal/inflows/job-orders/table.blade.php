@@ -22,7 +22,7 @@
             <a href="{{ route('portal.job-orders.show', vaultin($jo->code)) }}">{{ $jo->code }}</a>
           </td>
           <td>
-            @switch($jo->currentStatus->status)
+            @switch($jo->currentStatus()->name)
               @case('Draft')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break

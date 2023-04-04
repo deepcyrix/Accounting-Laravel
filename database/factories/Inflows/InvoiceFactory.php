@@ -33,7 +33,7 @@ class InvoiceFactory extends Factory
             'vatable' => $this->faker->randomNumber(3),
             'vatz' => $this->faker->randomNumber(2),
             'vatx' => $this->faker->randomNumber(2),
-            'wth' => $this->faker->randomNumber(2),
+            // 'wth' => $this->faker->randomNumber(2),
             'subtotal' => $this->faker->randomNumber(2),
             'total' => $this->faker->randomNumber(2),
             'ptd' => $this->faker->randomNumber(2),
@@ -45,7 +45,8 @@ class InvoiceFactory extends Factory
             //'type' => $this->faker->randomElement(['ExVAT', 'IncVAT']),
             'project_id' => $this->faker->numberBetween(1, 2),
             'collection_status' => $this->faker->randomElement(['unpaid','paid','partial']),
-            'category' => $this->faker->randomElement(['sales','service','progress-billing'])
+            'category' => $this->faker->randomElement(['sales','service','progress-billing']),
+            'subtotal_sales' => $this->faker->randomNumber(4)
         ];
     }
 
@@ -66,7 +67,7 @@ class InvoiceFactory extends Factory
                 ]);
                 $inv->statusFlags()->save($status);
             }
-            $invStatus->save();
+            //$invStatus->save();
 
 
             $qty = 20;
