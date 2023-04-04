@@ -6,8 +6,6 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <style type="text/css">
@@ -72,7 +70,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-px-150">
-                        <input type="date" name="inv_date" class="form-control" value="{{ date("Y-m-d") }}" />
+                        <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
@@ -80,20 +78,31 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-px-150">
-                        <input type="date" name="due_date" value="{{ date( "Y-m-d", strtotime( "+5 days" ) ) }}" class="form-control" />
+                        <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                       </div>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="fw-normal">Project:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <select name="project_id" class="form-control">
+                      <select name="project_id" class="projectselect form-control">
                         <option selected disabled></option>
                         @foreach($projects as $project)
                           <option value="{{ $project->id }}">{{ $project->name }}</option>
                         @endforeach
                       </select>
                     </dd>
+                    {{-- <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                      <span class="fw-normal">ATC:</span>
+                    </dt>
+                    <dd class="col-sm-6 d-flex justify-content-md-end">
+                      <select name="tax_code_id" class="atcselect form-control">
+                        <option selected disabled></option>
+                        @foreach($taxcodes as $taxcode)
+                          <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
+                        @endforeach
+                      </select>
+                    </dd> --}}
                   </dl>
                 </div>
               </div>
@@ -121,7 +130,7 @@
                       <th style="background: #fff; color: #206bc4;">Item</th>
                       <th style="background: #fff; color: #206bc4;">Description</th>
                       <th style="background: #fff; color: #206bc4;">Quantity</th>
-                      <th style="background: #fff; color: #206bc4;">VAT Exclusive Amount</th>
+                      <th style="background: #fff; color: #206bc4;">Amount</th>
                       <th style="background: #fff; color: #206bc4;">Subtotal</th>
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
@@ -134,6 +143,20 @@
                           <strong>{{ $message }}</strong>
                         </span>
                       @enderror
+                      <table>
+                        <tbody>
+                          <tr>
+                            <td>
+                              <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
+                                <option value="" selected disabled>Select VAT Type</option>
+                                <option value="VATable">VAT Sales</option>
+                                <option value="VAT Zero_Rated">Zero Rated</option>
+                                <option value="VAT Exempt">VAT Exempt</option>
+                              </select>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
                     </td>
                     <td>
                       <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
@@ -145,8 +168,14 @@
                       <table>
                         <tbody data-bind="foreach: breakdowns">
                             <tr>
-                              <td><input placeholder="description" data-bind='value: brk_desc' class="form-control form-control-sm d-inline" style="width: 100%" /></td>
-                              <td><input type="number" placeholder="quantity" data-bind='value: brk_qty' class="form-control form-control-sm d-inline" style="width: 100%" /></td>
+                              <td>
+                                <input placeholder="description" data-bind='value: brk_desc' 
+                                class="form-control form-control-sm d-inline" style="width: 100%" />
+                              </td>
+                              <td>
+                                <input type="number" placeholder="quantity" data-bind='value: brk_qty' 
+                                class="form-control form-control-sm d-inline" style="width: 100%" />
+                              </td>
                               <td class="text-center">
                                 <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
                               </td>
@@ -207,11 +236,30 @@
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="invStatus" data-bind='value: invStatus'>
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
-                      <input type="hidden" name="approver_id" id="approver_inp">
-                      <input type="hidden" name="downpayments" data-bind='value: invDowns'>
+                      {{-- <input type="hidden" name="downpayments" data-bind='value: invDowns'> --}}
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
-                      <span class="w-px-100">Total Amount ex.VAT</span>
+                      <span class="w-px-100">Total Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                      <input type="hidden" name="vatable" data-bind='value: vaTable()'>
+                      <span class="w-px-100">VAT Sales</span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(vaTable())'></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                      <input type="hidden" name="vatz" data-bind='value: zeroRated()'>
+                      <span class="w-px-100">VAT Zero Rated</span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(zeroRated())'></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                      <input type="hidden" name="vatx" data-bind='value: vatExempt()'>
+                      <span class="w-px-100">VAT Exempt</span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(vatExempt())'></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                      <input type="hidden" name="subtotalSales" id="subtotalSales" data-bind='value: subtotalSales()'>
+                      <span class="w-px-100">Subtotal Sales</span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(subtotalSales())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
@@ -221,29 +269,29 @@
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between mb-3">
                       <input type="hidden" name="total" data-bind='value: grandTotal()'>
-                      <span class="w-px-100"><strong>Total Amount incl.VAT</strong></span>
+                      <span class="w-px-100"><strong>Total Amount Due for Non withholding Tax Agent</strong></span>
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
                     </div>
                     <input type="hidden" data-bind="value: percentTotal()">
-                    <div data-bind="foreach: downlines">
-                      <div class="d-flex justify-content-end mb-2">
-                        <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
-                        {{-- <input type="number" placeholder="%" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:20%" /> --}}
-                        <div class="input-group" style="width:30%">
-                          <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' max="100" maxlength="3" placeholder="%" step="0.1" />
-                          <span class="">%</span>
-                        </div>
-                        {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(parseFloat($root.grandTotal()) * parseFloat((dwn_percent/100)))'></span> --}}
-                        <input type="number" placeholder="amount" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" />
-                        <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
-                      </div>
+                    <div class="d-flex justify-content-start mb-2">
+                      <div class="d-inline">Select ATC</div>
+                      <select name="tax_code_id" class="atcselect form-control" 
+                      data-bind="options:taxcodes, 
+                      optionsText: 'atc_entry',
+                      optionsCaption: 'Select..', 
+                      optionsValue: 'id',
+                      value:atcPercent">
+                      </select>
                     </div>
-                    <a href='#' data-bind='click: $root.addDownline'>Add Downpayment</a>
-                    
+                    <div class="d-flex justify-content-end mb-2">
+                      <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div>
+                      <input type="hidden" name="ewt" data-bind='value: $root.lessEwt()'>
+                      <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
+                    </div>
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
-                      <span class="w-px-100"><strong>Total Amount Due</strong></span>
+                      <input type="hidden" name="totalDue" data-bind='value: decimaly(amtDueTotal())' required>
+                      <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
                   </div>
@@ -269,38 +317,10 @@
       <div class="card border-0 mb-3 ms-2">
         <div class="card-body row m-1">
           <div class="col-12">
-            {{-- <div class="col-12 mb-2">
-              <label class="form-label">Select Approver</label>
-              <select id="approver-select" data-bind="value: approver" name="approver_id" class="approverselect">
-                <option value="" disabled selected>--Select--</option>
-                @foreach($organization->users as $user)
-                  <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
-                @endforeach
-              </select>
-            </div> --}}
             <div class="d-grid gap-2">
-              <button data-bind='click: submitForm' class="btn btn-outline-yellow mb-1"><i class="ti ti-send icon"></i> Submit For Approval</button>
-            </div>
-            <div class="d-grid gap-2">
-              <hr class="m-0">
-              <button data-bind='click: draftForm' class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="top">Save As Draft</span></button>
+              <button class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Save as Draft</span></button>
+              <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
               <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="card border-0 mb-3 ms-2">
-        <div class="card-body row m-1">
-          <div class="col-12">
-            <div class="d-grid gap-2">
-              <div class="mt-1">
-                <div class="form-label">Print Options</div>
-                {{-- <label class="form-check form-switch">
-                  <input class="form-check-input" type="checkbox" id="print-wlq" checked>
-                  <span class="form-check-label">Print With Liquidation</span>
-                </label> --}}
-              </div>
-              <button onclick="docprint();" class="btn btn-primary"><i class="ti ti-printer icon"></i> <span>Print Document</span></button>
             </div>
           </div>
         </div>
@@ -312,60 +332,28 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+  {{-- knockout validation extension remove if problem occurs --}}
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
 @endsection
 
 @section('page-scripts')
-<script>
-  // Example starter JavaScript for disabling form submissions if there are invalid fields
- (function () {
-   'use strict'
-   // Fetch all the forms we want to apply custom Bootstrap validation styles to
-   var forms = document.querySelectorAll('.needs-validation');
-   // Loop over them and prevent submission
-   Array.prototype.slice.call(forms)
-     .forEach(function (form) {
-       form.addEventListener('submit', function (event) {
-         if (!form.checkValidity()) {
-           event.preventDefault();
-           event.stopPropagation();
-         }
- 
-         form.classList.add('was-validated')
-       }, false);
-     });
- })()
- </script>
-<script type="text/javascript">
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-</script>
+@include('_partials.validation-js')
 <script type="text/javascript">
   $(".customerselect").select2({
     dropdownAutoWidth: true,
-    width: '100%'
+    width: '100%',
+    placeholder: "Select Customer"
+  });
+  $(".projectselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Project",
+    tags: true
+  });
+  $(".atcselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select ATC"
   });
 </script>
 <script type="text/javascript">
@@ -380,10 +368,43 @@ function formatCurrency(value) {
   return formatter.format(value);
 }
 
+//Register Custom Validation
+ko.validation.rules['notGreater'] = {
+    validator: function (val, params) {
+      if(isNaN(val)){
+        val = 0;
+      }
+      return parseFloat(val) <= parseInt(params);
+    },
+    message: 'The field must not be greater than quantity'
+};
+ko.validation.registerExtenders();
+
+ko.validation.init({
+  messagesOnModified: true,
+  insertMessages: false,
+})
+
 var ItemBreakdown = function(){
   var self = this;
-  self.brk_desc = ko.observable();
-  self.brk_qty = ko.observable();
+  //self.itemLine = ko.observable(itemLine);
+  //Extend and validation belong to validation extension
+  self.brk_desc = ko.observable().extend({ required: {message: 'Description Breakdown is required '} });
+  //self.brk_qty = ko.observable().extend({ required: true });
+  // self.itemLine.subscribe(function(newValue) {
+  //   console.log(self.itemLine(),newValue);
+    
+  // });
+  self.brk_qty = ko.observable().extend({ 
+    required: {message:'Quantity Breakdown is required '} , 
+    // notGreater: { 
+    //   params:self.itemLine(),
+    //   message: 'Quantity Breakdown must not be greater than quantity'
+    // }
+  });
+  
+
+  self.errors = ko.validation.group(self);
 }
 
 var DownLine = function(){
@@ -403,7 +424,52 @@ var ItemLine = function(orderItem) {
     return self.quantity() * self.unit_cost();
   });
   self.breakdowns = ko.observableArray([new ItemBreakdown()]);
+  // Subscribe to changes in the quantity value and update the breakdowns
+  self.total_breakdown = ko.pureComputed(function(){
+    var vat = 0;
+    $.each(self.breakdowns(), function() { vat += parseFloat(this.brk_qty())});
+    return vat
+  }).extend({
+    notGreater: { 
+      params: self.quantity,
+      message: 'Quantity Breakdown must not be greater than quantity '
+    }
+  }).extend({validatable: true});
+  
+  self.errors = ko.validation.group(self);
+  
+  self.vat_type = ko.observable();
+  self.vatableTotal = ko.computed(function() {
+      var rtn = 0;
+      if(self.vat_type() == 'VATable'){
+        rtn = self.unit_cost() * self.quantity() * (100/112);
+      }
+      return rtn;
+  });
+  self.vatExempt = ko.computed(function() {
+    var rtn = 0;
+    if(self.vat_type() == 'VAT Exempt'){
+      rtn = self.unit_cost() * self.quantity();
+    }
+    return rtn;
+  });
+
+  self.zeroRated = ko.computed(function() {
+    var rtn = 0;
+    if(self.vat_type() == 'VAT Zero_Rated'){
+      rtn = self.unit_cost() * self.quantity();
+    }
+    return rtn;
+  });
+  self.vatTotal = ko.computed(function() {
+      var rtn = 0;
+      if(self.vat_type() == 'VATable'){
+        rtn = self.unit_cost() * self.quantity() * (12/112);
+      }
+      return rtn;
+    });
 };
+var taxcodes = @json($taxcodes);
 
 var ItemTotal = function() {
   var self = this;
@@ -412,9 +478,9 @@ var ItemTotal = function() {
   var mappedLines = $.map(order_items, function(item) { return new ItemLine(item) });
 
   self.invItems = ko.observable();
-  self.invDowns = ko.observable();
+  // self.invDowns = ko.observable();
   self.invStatus = ko.observable();
-  self.approver = ko.observable();
+  self.atcPercent = ko.observable();
   self.downlines = ko.observableArray([new DownLine()]);
   self.lines = ko.observableArray(mappedLines);
   self.grandSubtotal = ko.pureComputed(function() {
@@ -430,20 +496,73 @@ var ItemTotal = function() {
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),
             subtotal: line.subtotal(),
+            vat_type: line.vat_type(),
             breakdowns: brkdowns
           }
         });
         self.invItems(JSON.stringify(dataToSave));
         return total;
     });
+  self.vaTable = ko.pureComputed(function() {
+      var vat = 0;
+      $.each(self.lines(), function() { vat += this.vatableTotal()});
+      return vat.toFixed(2);
+  });
+  self.zeroRated = ko.pureComputed(function() {
+      var vat = 0;
+      $.each(self.lines(), function() { vat += this.zeroRated()});
+      return vat.toFixed(2);
+  });
+  self.vatExempt = ko.pureComputed(function() {
+      var vat = 0;
+      $.each(self.lines(), function() { vat += this.vatExempt()});
+      return vat.toFixed(2);
+  });
 
   self.grandVatTotal = ko.pureComputed(function() {
-    var rtn = self.grandSubtotal() * 0.12;
+    // var rtn = self.grandSubtotal() * 0.12;
+    // return rtn.toFixed(2);
+    var vat = 0;
+    $.each(self.lines(), function() { vat += this.vatTotal()});
+    return vat.toFixed(2);
+  });
+
+  //subtotal sales
+  self.subtotalSales = ko.pureComputed(function() {
+    var rtn = parseFloat(self.vaTable()) + parseFloat(self.zeroRated()) 
+      + parseFloat(self.vatExempt());
     return rtn.toFixed(2);
   });
 
+  self.lessEwt = ko.pureComputed(function (){
+    var rtn = self.subtotalSales();
+    num = self.atcPercent();
+    var atc = $('.atcselect option:selected').text();
+    const numx = parseInt(atc.split(": ")[1]);
+    if(numx){
+      less = rtn * ( numx /100); 
+    }
+    else{
+      less = 0;
+    }
+    return less;
+  });
+
   self.grandTotal = ko.pureComputed(function() {
-    var rtn = parseFloat(self.grandSubtotal()) + parseFloat(self.grandVatTotal());
+    // var rtn = parseFloat(self.grandSubtotal()) + parseFloat(self.grandVatTotal());
+    // return rtn.toFixed(2);
+      // var vat = 0;
+      // var vatx = 0;
+      // var vatr = 0;
+      // $.each(self.lines(), function() { 
+      //   vat += this.vatableTotal()
+      //   vatx += this.zeroRated()
+      //   vatr += this.vatExempt()
+      // });
+      // var rtn = parseFloat(vat) + parseFloat(vatr) + parseFloat(vatx) 
+      // + parseFloat(self.grandVatTotal());
+      // return rtn.toFixed(2);var vat = 0;
+    rtn = parseFloat(self.grandSubtotal());
     return rtn.toFixed(2);
   });
 
@@ -456,7 +575,7 @@ var ItemTotal = function() {
       var rtn = parseFloat(self.grandTotal()) - parseFloat(total);
       return rtn.toFixed(2);
     } else {
-      return self.grandTotal();
+      return self.grandTotal() - parseFloat(self.lessEwt());
     }
   });
 
@@ -491,62 +610,96 @@ var ItemTotal = function() {
   self.addLine = function() { self.lines.push(new ItemLine()) };
   self.removeLine = function(line) { self.lines.remove(line) };
 
+  //Getting all the validation errors
+  self.errors = ko.pureComputed(function() {
+        var dataToSave = $.map(self.lines(), function(line) {
+          var brkdowns = $.map(line.breakdowns(), function(brkline) {
+            var length = brkline.errors().length + line.errors().length;
+            var messages = brkline.errors().concat(line.errors());
+            return {
+              length: length,
+              messages: messages
+            } 
+          });
+          return brkdowns
+        })
+        return dataToSave;
+      })
+
   self.draftForm = function() {
-      if(self.grandSubtotal() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
+      var errorMessages = self.errors().map(function(error) {
+        return error['messages'];
+      });
+      var uniqueMessages = [...new Set(errorMessages.flat())];
+      if(self.grandTotal() > 0){
+        if (self.errors().every(function(value) { return value['length'] === 0 })) {
+          Swal.fire({
+            title: "Are you sure to submit form?",
+            text: "Confirm to proceed..",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, submit!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true,
           }).then(function(result) {
-          if (result.value) {
-            var downs = $.map(self.downlines(), function(down) {
-              return {
-                dwn_desc: down.dwn_desc(),
-                dwn_percent: down.dwn_percent(),
-                dwn_amt: down.dwn_amt(),
-              }
-            });
-            self.invDowns(JSON.stringify(downs));
-            self.invStatus('draft');
-            $("#invoice-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+            if (result.value) {
+              var downs = $.map(self.downlines(), function(down) {
+                return {
+                  dwn_desc: down.dwn_desc(),
+                  dwn_percent: down.dwn_percent(),
+                  dwn_amt: down.dwn_amt(),
+                }
+              });
+              // self.invDowns(JSON.stringify(downs));
+              self.invStatus('draft');
+              $("#invoice-form").submit();
+            } else if (result.dismiss === "cancel") {
+            }
+          });
+        }
+        else {
+          toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+        }
+        
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
     }
 
     self.submitForm = function() {
-      if(self.grandSubtotal() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            var downs = $.map(self.downlines(), function(down) {
-              return {
-                dwn_desc: down.dwn_desc(),
-                dwn_percent: down.dwn_percent(),
-                dwn_amt: down.dwn_amt(),
-              }
-            });
-            self.invDowns(JSON.stringify(downs));
-            $('#approver_inp').val(self.approver());
-            self.invStatus('submitted');
-            $("#invoice-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+      var errorMessages = self.errors().map(function(error) {
+        return error['messages'];
+      });
+      var uniqueMessages = [...new Set(errorMessages.flat())];
+      if(self.grandTotal() > 0){
+        if (self.errors().every(function(value) { return value['length'] === 0 })) {
+          Swal.fire({
+            title: "Are you sure to submit form?",
+            text: "Confirm to proceed..",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, submit!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true,
+            }).then(function(result) {
+            if (result.value) {
+              var downs = $.map(self.downlines(), function(down) {
+                return {
+                  dwn_desc: down.dwn_desc(),
+                  dwn_percent: down.dwn_percent(),
+                  dwn_amt: down.dwn_amt(),
+                }
+              });
+              // self.invDowns(JSON.stringify(downs));
+              self.invStatus('sent');
+              $("#invoice-form")[0].submit();
+            } else if (result.dismiss === "cancel") {
+            }
+          });
+      }
+      else {
+        toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+      }
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
