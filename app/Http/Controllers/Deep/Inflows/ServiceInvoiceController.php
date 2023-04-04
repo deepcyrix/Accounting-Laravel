@@ -72,7 +72,7 @@ class ServiceInvoiceController extends InvoiceController
             if($invoice){
                 return redirect()->route(userSide(). '.service-invoices.show', $soid_cipher)->withDanger('Cannot create service invoice for this service order entry.');
             } else {
-                if($order->currentStatus()->status == 'Approved by client'){
+                if($order->currentStatus()->name == 'Approved by client'){
                     return view(userSide(). '.inflows.service-invoices.create-wjo', compact('breadcrumbs', 'soid_cipher', 'order','taxcodes', 'organization', 'customers', 'projects'));
                 } else {
                     return redirect()->back()->withDanger('Cannot create service invoice for this service order entry.');
@@ -101,12 +101,12 @@ class ServiceInvoiceController extends InvoiceController
             $order = SalesOrder::where('code',$id)->first();
             if ($order) {
                 $invoice->sales_order_id = $order->id;
-                $orderStatus = new SalesOrderStatus();
-                $orderStatus->sales_order_id = $order->id;
-                tracelog($order, 'marked with service invoices created');
-                $orderStatus->status = 'With service invoice';
-                $orderStatus->note = 'Job Order has been marked with service invoices created';
-                $orderStatus->save();
+                $status = new StatusFlag([
+                    'name' => 'With service invoice',
+                    'remarks' => 'Job Order has been marked with service invoices created'
+                ]);
+                $order->statusFlags()->save($status);
+                tracelog($order, 'marked with service invoice created');
             }
             $this->storeInvoice($invoice, $request);
             DB::commit();
@@ -160,12 +160,12 @@ class ServiceInvoiceController extends InvoiceController
             $order = SalesOrder::where('code',$id)->first();
             if ($order) {
                 $invoice->sales_order_id = $order->id;
-                $orderStatus = new SalesOrderStatus();
-                $orderStatus->sales_order_id = $order->id;
-                tracelog($order, 'marked with service invoices created');
-                $orderStatus->status = 'With service invoice';
-                $orderStatus->note = 'Job Order has been marked with service invoices created';
-                $orderStatus->save();
+                $status = new StatusFlag([
+                    'name' => 'With service invoice',
+                    'remarks' => 'Job Order has been marked with service invoices updated',
+                ]);
+                $order->statusFlags()->save($status);
+                tracelog($order, 'marked with service invoice updated');
             }
             $this->updateInvoice($invoice, $request);
             DB::commit();

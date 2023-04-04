@@ -11,6 +11,7 @@ use App\Models\Inflows\SalesOrderStatus;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
 use App\Models\MediaFile;
+use App\Models\StatusFlag;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
@@ -272,12 +273,12 @@ class JobOrderController extends OrderController
     {
         $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
         if ($order) {
-            $orderStatus = new SalesOrderStatus();
-            $orderStatus->sales_order_id = $order->id;
+            $status = new StatusFlag([
+                'name' => 'Sent to client',
+                'remarks' => 'Job Order sent to client for review'
+            ]);
+            $order->statusFlags()->save($status);
             tracelog($order, 'sent to client for review');
-            $orderStatus->status = 'Sent to client';
-            $orderStatus->note = 'Job Order sent to client for review';
-            $orderStatus->save();
         }
 
         return redirect()->route(userSide().'.job-orders.show', $cipher)->withSuccess('Job Order Entry has been marked as sent to client.');
@@ -296,12 +297,12 @@ class JobOrderController extends OrderController
     {
         $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
         if ($order) {
-            $orderStatus = new SalesOrderStatus();
-            $orderStatus->sales_order_id = $order->id;
+            $status = new StatusFlag([
+                'name' => 'Approved by client',
+                'remarks' => 'Job Order has been marked approved by client'
+            ]);
+            $order->statusFlags()->save($status);
             tracelog($order, 'marked approved by client');
-            $orderStatus->status = 'Approved by client';
-            $orderStatus->note = 'Job Order has been marked approved by client';
-            $orderStatus->save();
             
             return redirect()->route(userSide().'.job-orders.show', $cipher)
             ->withSuccess('Job Order Entry has been marked approved by client.');
@@ -312,12 +313,12 @@ class JobOrderController extends OrderController
     {
         $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
         if ($order) {
-            $orderStatus = new SalesOrderStatus();
-            $orderStatus->sales_order_id = $order->id;
-            tracelog($order, 'marked as served');
-            $orderStatus->status = 'Served';
-            $orderStatus->note = 'Job Order has been marked as served';
-            $orderStatus->save();
+            $status = new StatusFlag([
+                'name' => 'Fulfilled',
+                'remarks' => 'Job Order has been marked as fulfilled'
+            ]);
+            $order->statusFlags()->save($status);
+            tracelog($order, 'marked as fulfilled');
 
             return redirect()->route(userSide().'.job-orders.show', $cipher)
                 ->withSuccess('Job Order Entry has been marked as served.');
