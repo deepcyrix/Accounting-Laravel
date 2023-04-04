@@ -76,6 +76,7 @@ class ServiceInvoiceControllerTest extends TestCase
                 'vat' => $vat,
                 'totalDue' => $amount,
                 // 'downpayments' => json_encode($downpayments)
+                'subtotalSales' => $amount
             ])
             ->toArray();
 
@@ -165,6 +166,7 @@ class ServiceInvoiceControllerTest extends TestCase
                 'invLines' => json_encode($invLines),
                 'vat' => $vat,
                 'totalDue' => $amount,
+                'subtotalSales' => $amount
             ])
             ->toArray();
 

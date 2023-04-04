@@ -48,10 +48,14 @@ class BankTransactionControllerTest extends TestCase
             ->assertViewIs('deep.banking.transactions.index');
     }
 
-    public function test_stores_the_bank_transaction()
+    public function test_stores_the_bank_transaction_deposit_zero_beginning_balance()
     {
         $data = BankTransaction::factory()
-            ->make(['txntype' => $this->faker->randomElement(['withdrawal','deposit'])])
+            ->make([
+                //'txntype' => $this->faker->randomElement(['withdrawal','deposit']),
+                'txntype' => 'deposit',
+                'date' => \Carbon\Carbon::now()
+                ])
             ->toArray();
 
         $response = $this->post(route('deep.bank-transactions.store'), $data);

@@ -76,7 +76,8 @@ class ProgressBillingInvoiceControllerTest extends TestCase
                 'invLines' => json_encode($invLines),
                 'vat' => $vat,
                 'totalDue' => $amount,
-                'downpayments' => json_encode($downpayments)
+                'downpayments' => json_encode($downpayments),
+                'subtotalSales' => $amount
             ])
             ->toArray();
 
@@ -172,6 +173,7 @@ class ProgressBillingInvoiceControllerTest extends TestCase
                 'vat' => $vat,
                 'totalDue' => $amount,
                 'downpayments' => json_encode($downpayments),
+                'subtotalSales' => $amount
             ])
             ->toArray();
 
