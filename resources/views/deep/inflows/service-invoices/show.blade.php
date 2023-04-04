@@ -174,17 +174,18 @@
         <div id="invoice-breakdown" class="d-flex pt-2 px-4">
           <div class="align-items-stretch pt-4 ps-4 me-auto">
           </div>
+          @if($invoice->tax_code_id)
           <div class="pe-5 text-end" style="font-weight:500">
-            @if($invoice->tax_code_id)
             <p class="mb-2">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->taxCode->atc_entry }}</strong>)</p>
-            @endif
           </div>
+            @endif
+          @if($invoice->tax_code_id)
           <div class="px-2 text-end">
-            @if($invoice->tax_code_id)
             <p class="fw-semibold mb-2">{{ monefy($invoice->ewt) }}</p>
+          </div>
             @endif
           </div>
-        </div>
+        @if($invoice->tax_code_id)
         <div id="invoice-total" class="d-flex px-4">
           <div id="invoice-total" class="border-top ms-auto px-2 py-1 fw-bold" style="background:rgba(32, 107, 196, 0.05) !important;font-size:0.9rem">
             <div class="d-flex">
@@ -197,6 +198,7 @@
             </div>
           </div>
         </div>
+        @endif
         <div id="invoice-balance" class="d-flex pt-2 px-4">
           <div class="ms-auto pe-5 text-end" style="font-weight:500">
             <p class="mb-2">Paid to Date:</p>

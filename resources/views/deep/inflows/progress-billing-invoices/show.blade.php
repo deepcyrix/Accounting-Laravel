@@ -143,28 +143,27 @@
             <span>Thanks for your business</span> --}}
           </div>
           <div class="pe-5 text-end" style="font-weight:500">
-            <p class="mb-2">Amount Ex.VAT:</p>
+            <p class="mb-2">Total Amount</p>
             <p class="mb-2">VAT Sales</p>
-            <p class="mb-2">VAT Zero Rate</p>
+            <p class="mb-2">VAT Zero Rated</p>
             <p class="mb-2">VAT Exempt</p>
-            <p class="mb-2">VAT:</p>
-            {{-- <p class="mb-2">Total Amount Incl.VAT:</p> --}}
+            <p class="mb-2">Subtotal Sales</p>
+            <p class="mb-2">VAT</p>
           </div>
           <div class="px-2 text-end">
-            <p class="fw-semibold mb-2">{{ monefy($invoice->subtotal) }}</p>
+            <p class="fw-semibold mb-2">{{ monefy($invoice->total) }}</p>
             <p class="fw-semibold mb-2">{{ monefy($invoice->vatable) }}</p>
             <p class="fw-semibold mb-2">{{ monefy($invoice->vatz) }}</p>
             <p class="fw-semibold mb-2">{{ monefy($invoice->vatx) }}</p>
+            <p class="fw-semibold mb-2">{{ monefy($invoice->subtotal_sales) }}</p>
             <p class="fw-semibold mb-2">{{ monefy($invoice->vat) }}</p>
-            {{-- <p class="fw-semibold mb-2">{{ monefy($invoice->total) }}</p> --}}
-            <hr class="mt-0 mb-0">
           </div>
         </div>
         <div id="invoice-total" class="d-flex px-4">
-          <div id="invoice-total" class="border-top ms-auto px-2 py-1 fw-bold" style="background:rgba(32, 107, 196, 0.05) !important;font-size:0.9rem">
+          <div id="invoice-total" class="ms-auto px-2 py-1 fw-bold" style="background:rgba(32, 107, 196, 0.05) !important;font-size:0.9rem">
             <div class="d-flex">
               <div class="ps-2 pe-2 text-end">                 
-                <p class="mb-0">Total Amount Incl.VAT:</p>
+                <p class="mb-0">Total Amount Due for Non withholding Tax Agent:</p>
               </div>
               <div class="text-end">
                 <p class="fw-semibold mb-0"><span>{{ monefy($invoice->total) }}</span></p>
@@ -172,17 +171,34 @@
             </div>
           </div>
         </div>
+        <div id="invoice-breakdown" class="d-flex pt-2 px-4">
+          <div class="align-items-stretch pt-4 ps-4 me-auto">
+          </div>
+          @if($invoice->tax_code_id)
+          <div class="pe-5 text-end" style="font-weight:500">
+            <p class="mb-2">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->taxCode->atc_entry }}</strong>)</p>
+          </div>
+          @endif
+          @if($invoice->tax_code_id)
+          <div class="px-2 text-end">
+            <p class="fw-semibold mb-2">{{ monefy($invoice->ewt) }}</p>
+          </div>
+          @endif
+        </div>
+        @if($invoice->tax_code_id)
         <div id="invoice-total" class="d-flex px-4">
-          <div id="invoice-total" class="border-top ms-auto px-2 py-1 fw-bold">
+          <div id="invoice-total" class="border-top ms-auto px-2 py-1 fw-bold" style="background:rgba(32, 107, 196, 0.05) !important;font-size:0.9rem">
             <div class="d-flex">
+              <div class="ps-2 pe-2 text-end">                 
+                <p class="mb-0">Total Amount Due For Withholding Tax Agent:</p>
+              </div>
               <div class="text-end">
-                <p class="fw-semibold mb-0">
-                  <span>{{ monefy($invoice->total) }}</span>
-                </p>
+                <p class="fw-semibold mb-0"><span>{{ monefy($invoice->total_lewt) }}</span></p>
               </div>
             </div>
           </div>
         </div>
+        @endif
         <div id="invoice-balance" class="d-flex pt-2 px-4">
           <div class="ms-auto pe-5 text-end" style="font-weight:500">
             <p class="mb-2">Paid to Date:</p>
@@ -191,6 +207,22 @@
           <div class="px-2 text-end">
             <p class="fw-semibold mb-2">{{ monefy($invoice->ptd ?? 0) }}</p>
             <p class="fw-semibold mb-2">{{ monefy($invoice->balance ?? 0) }}</p>
+          </div>
+        </div>
+        <div id="invoice-balance" class="d-flex pt-2 px-4">
+          <div class="border-top ms-auto pe-5 text-end" style="font-weight:500">
+            @if($invoice->downpayments->count() > 0)
+              @foreach($invoice->downpayments as $dp)
+                <p class="mb-2">{{ $dp->description.': '.$dp->amt_percentage }}%</p>
+              @endforeach
+            @endif
+          </div>
+          <div class="border-top px-2 text-end">
+            @if($invoice->downpayments->count() > 0)
+              @foreach($invoice->downpayments as $dp)
+                <p class="fw-semibold mb-2">{{ monefy($dp->amount ?? 0) }}</p>
+              @endforeach
+            @endif
           </div>
         </div>
         <div class="card-body">
@@ -262,13 +294,6 @@
       @endswitch
 
       {{-- add cta that will send to customer's email, add email to customer primecc structure --}}
-
-      @if($invoice->sales_order_id)
-        @include('_particles.related-order', [
-          'url' => route('deep.job-orders.show', vaultin($invoice->salesOrder->code)),
-          'order' => $invoice->salesOrder
-        ])
-      @endif
 
       <div class="card border-0 mb-3">
         <div class="card-body row m-1">
