@@ -21,7 +21,6 @@ class SalesOrderControllerTest extends TestCase
         // );
 
         $this->signIn();
-        $this->seed(\Database\Seeders\InflowStatusSeeder::class);
         $this->seed(\Database\Seeders\CustomerSeeder::class);
 
         $this->withoutExceptionHandling();

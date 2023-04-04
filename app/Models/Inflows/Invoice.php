@@ -199,7 +199,7 @@ class Invoice extends Model
             }
         });
         static::forceDeleted(function ($model) {
-            $model->mediaFiles()->delete();
+            $model->attachments()->delete();
         });
         //observer for model after restoring will also restore the child related data
         static::restoring(function ($model) {

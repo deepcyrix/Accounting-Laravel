@@ -66,7 +66,7 @@ class InvoiceFactory extends Factory
                 ]);
                 $inv->statusFlags()->save($status);
             }
-            $invStatus->save();
+            //$invStatus->save();
 
 
             $qty = 20;

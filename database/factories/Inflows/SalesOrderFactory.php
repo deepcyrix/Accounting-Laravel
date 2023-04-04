@@ -4,7 +4,8 @@ namespace Database\Factories\Inflows;
 
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
-use App\Models\Inflows\SalesOrderStatus;
+// use App\Models\Inflows\SalesOrderStatus;
+use App\Models\StatusFlag;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -51,18 +52,21 @@ class SalesOrderFactory extends Factory
 
             $status = $this->faker->randomElement(['draft','sent']);
 
-            $orderStatus = new SalesOrderStatus();
-            $orderStatus->sales_order_id = $so->id;
             if($status == 'draft'){
+                $status = new StatusFlag([
+                    'name' => 'Draft',
+                    'remarks' => 'Sales Order draft created',
+                ]);
+                $so->statusFlags()->save($status);
                 tracelog($so, 'drafted');
-                $orderStatus->status = 'Draft';
-                $orderStatus->note = 'Sales Order draft created';
             } else {
+                $status = new StatusFlag([
+                    'name' => 'Sent to client',
+                    'remarks' => 'Sales Order sent to client for review',
+                ]);
+                $so->statusFlags()->save($status);
                 tracelog($so, 'sent to client for review');
-                $orderStatus->status = 'Sent to client';
-                $orderStatus->note = 'Sales Order sent to client for review';
             }
-            $orderStatus->save();
         });
     }
 }
