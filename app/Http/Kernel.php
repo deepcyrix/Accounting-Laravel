@@ -98,5 +98,6 @@ class Kernel extends HttpKernel
         'role' => \Spatie\Permission\Middlewares\RoleMiddleware::class,
         'type' => \App\Http\Middleware\CheckTypeUser::class,
         'testing' => \App\Http\Middleware\TestingRoutes::class,
+        'check.status' => \App\Http\Middleware\CheckStatusMiddleware::class,
     ];
 }

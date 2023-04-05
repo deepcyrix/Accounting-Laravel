@@ -481,6 +481,7 @@ var ItemLine = function(invItem) {
   });
 };
 
+var taxcodes = @json($taxcodes);
 
 var ItemTotal = function() {
   var self = this;
@@ -557,8 +558,13 @@ var ItemTotal = function() {
     num = self.atcPercent();
     var atc = $('.atcselect option:selected').text();
     const numx = parseInt(atc.split(": ")[1]);
-    less = rtn * ( numx /100); 
-    return less ?? 0;
+    if(numx){
+      less = rtn * ( numx /100); 
+    }
+    else{
+      less = 0;
+    }
+    return less;
   });
 
   self.grandTotal = ko.pureComputed(function() {
