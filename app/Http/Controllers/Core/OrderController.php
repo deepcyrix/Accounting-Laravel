@@ -74,7 +74,6 @@ class OrderController extends Controller
             $order->statusFlags()->save($status);
             tracelog($order, 'sent to client for review');
         }
-        $orderStatus->save();
 
         $orderItems = json_decode($request->so_lines);
         $count = count($orderItems);

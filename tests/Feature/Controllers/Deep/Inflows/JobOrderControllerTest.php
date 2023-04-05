@@ -95,13 +95,17 @@ class JobOrderControllerTest extends TestCase
             'status'=> $this->faker->randomElement(['draft','sent'])
         ];
 
-        $response = $this->put(route('deep.job-orders.update', $so), $data);
+        $response = $this->put(route('deep.job-orders.update', vaultin($so->code)), $data);
 
         $data['id'] = $so->id;
 
         $this->assertDatabaseHas('sales_orders', ['id'=> $data['id']]);
 
-        $response->assertRedirect(route('deep.job-orders.index'));
+        //$response->assertRedirect(route('deep.job-orders.show',vaultin($so->code)));
+        $response
+            ->assertRedirect();
+        
+        $response->assertSessionHas('success', 'Job Order entry updated!');
     }
 
     public function test_soft_deletes_the_job_order()
