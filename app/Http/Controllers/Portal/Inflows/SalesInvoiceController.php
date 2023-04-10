@@ -5,14 +5,14 @@ namespace App\Http\Controllers\Portal\Inflows;
 use App\Http\Controllers\Core\InvoiceController;
 use App\Http\Requests\Portal\InvoiceStoreRequest;
 use App\Http\Requests\Portal\InvoiceUpdateRequest;
-use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\Customer;
+use App\Models\Project;
+use App\Models\TaxCode;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\SalesOrder;
-use App\Models\Inflows\SalesOrderStatus;
 use App\Models\MediaFile;
-use App\Models\Project;
+use App\Models\StatusFlag;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use DB;
@@ -54,13 +54,14 @@ class SalesInvoiceController extends InvoiceController
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['link' => route('deep.sales-invoices.index'), 'name'=>'Sales Invoices'],
+            ['link' => route('portal.sales-invoices.index'), 'name'=>'Sales Invoices'],
             ['name'=>'Create Sales Invoice for ' . $organization->name],
         ];
 
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
+        $taxcodes = Taxcode::all();
 
         if ($request->has('soid')) {
             $soid_cipher = $request->soid;
@@ -71,14 +72,14 @@ class SalesInvoiceController extends InvoiceController
                 return redirect()->route(userSide(). '.sales-invoices.show', $soid_cipher)->withDanger('Cannot create sales invoice for this sales order entry.');
             } else {
                 if($order->currentStatus()->name == 'Approved by client'){
-                    return view(userSide(). '.inflows.sales-invoices.create-wso', compact('breadcrumbs', 'soid_cipher', 'order', 'organization', 'customers', 'projects'));
+                    return view(userSide(). '.inflows.sales-invoices.create-wso', compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'customers', 'projects'));
                 } else {
                     return redirect()->back()->withDanger('Cannot create sales invoice for this sales order entry.');
                 }
             }
         }
 
-        return view(userSide(). '.inflows.sales-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'customers', 'projects'));
+        return view(userSide(). '.inflows.sales-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects'));
     }
 
     public function store(InvoiceStoreRequest $request)
@@ -90,31 +91,91 @@ class SalesInvoiceController extends InvoiceController
                 ->with('danger', 'Sales Invoice items contain invalid format.');
         }
 
-        $isValidJson = Str::isJson($request->downpayments);
-        if (!$isValidJson) {
-            return redirect()->back()
-                ->with('danger', 'Downpayment items contain invalid format.');
-        }
+        // $isValidJson = Str::isJson($request->downpayments);
+        // if (!$isValidJson) {
+        //     return redirect()->back()
+        //         ->with('danger', 'Downpayment items contain invalid format.');
+        // }
 
         DB::beginTransaction();
         try {
             $organization = auser()->organization;
             $invoice = new Invoice();
             $invoice->category = 'sales';
-            $order = SalesOrder::whereCode(vaultout($request->sales_order_id))->firstOrFail();
+            $id = isset($request->sales_order_id) ? vaultout($request->sales_order_id) : null;
+            $order = SalesOrder::where('code',$id)->first();
             if ($order) {
                 $invoice->sales_order_id = $order->id;
-                $orderStatus = new SalesOrderStatus();
-                $orderStatus->sales_order_id = $order->id;
-                tracelog($order, 'marked with sales invoices created');
-                $orderStatus->status = 'With sales invoice';
-                $orderStatus->note = 'Sales Order has been marked with sales invoices created';
-                $orderStatus->save();
+                $status = new StatusFlag([
+                    'name' => 'With sales invoice',
+                    'remarks' => 'Sales Order has been marked with sales invoices created'
+                ]);
+                $order->statusFlags()->save($status);
+                tracelog($order, 'marked with sales invoice created');
             }
             $this->storeInvoice($invoice, $request);
             DB::commit();
 
-            return redirect()->route('portal.sales-invoices.show', vaultin($invoice->code))->with('success', 'VAT Exclusive invoice saved!');
+            return redirect()->route('portal.sales-invoices.show', vaultin($invoice->code))->with('success', 'Sales Invoice saved!');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.sales-invoices.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function edit($cipher)
+    {
+        $organization = auser()->organization;
+        $inv = Invoice::with('invoiceItems.itemBreakdowns')->whereCode(vaultout($cipher))->first();
+        $this->authorize('update', $inv, Invoice::class);
+
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link' => route('portal.sales-invoices.index'), 'name'=>'Sales Invoices'],
+            ['name'=>'Update Sales Invoice for ' . $organization->name],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
+        $orders = SalesOrder::organizationWide()->get();
+        $taxcodes = Taxcode::all();
+
+        return view(userSide(). '.inflows.sales-invoices.edit', 
+        compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects','inv'));
+
+    }
+
+    public function update(InvoiceUpdateRequest $request, $cipher)
+    {
+        $isValidJson = Str::isJson($request->invLines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Sales Invoice items contain invalid format.');
+        }
+
+        DB::beginTransaction();
+        try {
+            $organization = auser()->organization;
+            $invoice = Invoice::where('code',vaultout($cipher))->first();
+            $invoice->category = 'sales';
+            $id = isset($request->sales_order_id) ? vaultout($request->sales_order_id) : null;
+            $order = SalesOrder::where('code',$id)->first();
+            if ($order) {
+                $invoice->sales_order_id = $order->id;
+                $status = new StatusFlag([
+                    'name' => 'With sales invoice',
+                    'remarks' => 'Sales Order has been marked with sales invoices updated',
+                ]);
+                $order->statusFlags()->save($status);
+                tracelog($order, 'marked with sales invoice updated');
+            }
+            $this->updateInvoice($invoice, $request);
+            DB::commit();
+
+            return redirect()->route('portal.sales-invoices.show', vaultin($invoice->code))->with('success', 'Sales Invoice saved!');
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -137,13 +198,25 @@ class SalesInvoiceController extends InvoiceController
                 ['link'=> route('portal.sales-invoices.index'), 'name'=>'Sales Invoices'],
                 ['name'=>   'Sales Invoice Entry details'],
             ];
+
+            $statuses = [
+                'Draft',
+                'Sent to client',
+                'Partially collected',
+                'Fully collected'
+            ];
+
+            if($invoice->tax_code_id){
+                array_push($statuses, 'Tax certificate on-hand');
+            }
+
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)
                 ->get();
 
-            return view('portal.inflows.sales-invoices.show', compact('breadcrumbs', 'organization', 'invoice', 'activities'));
+            return view('portal.inflows.sales-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities'));
         } else {
-            return redirect()->route('portal.sales-invoices.index')
+            return redirect()->route('porta,.sales-invoices.index')
                 ->with('danger', 'Invalid invoice entry..');
         }
     }
@@ -181,53 +254,50 @@ class SalesInvoiceController extends InvoiceController
 
     public function submit($cipher)
     {
-        $inv = Invoice::whereCode(vaultout($cipher))->firstOrFail();
-        if ($inv) {
-            $inv->status = 'submitted';
-            $inv->saveQuietly();
-            $inv->submitted();
+        $invoice = Invoice::whereCode(vaultout($cipher))->firstOrFail();
+        if ($invoice) {
+            $status = new StatusFlag([
+                'name' => 'Sent to client',
+                'remarks' => 'Sales Invoice sent to client for review',
+            ]);
+            $invoice->statusFlags()->save($status);
+            tracelog($invoice, 'sent to client for review');
         }
-        if ($inv->type == 'ExVAT') {
-            return redirect()->route('portal.sales-invoices.showEx', vaultin($inv->code))->withSuccess('Sales Invoice Entry has been submitted for printing.');
-        }
-        if ($inv->type == 'IncVAT') {
-            return redirect()->route('portal.sales-invoices.showInc', vaultin($inv->code))->withSuccess('Sales Invoice Entry has been submitted for printing.');
-        }
+
+        return redirect()->route(userSide().'.sales-invoices.show', $cipher)
+            ->withSuccess('Sales Invoice has been marked as sent to client.');
     }
 
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'attachment' => 'required|file',
+            'entity_upload_file' => 'required|file',
         ]);
+        $this->uploadForm($cipher);
 
-        $inv = Invoice::whereCode(vaultout($cipher))->firstOrFail();
-        if ($inv) {
-            $inv->status = 'approved';
-            $inv->uploaded_date = date('Y-m-d H:i:s');
+        return redirect()->route(userSide().'.sales-invoices.show', $cipher)
+            ->withSuccess('Sales Invoice form file has been uploaded.');
+    }
 
-            $uuid = Str::uuid();
-            if (request()->hasFile('attachment')) {
-                $file = request()->file('attachment');
-                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-                $path = $filename;
-                $path = $file->storeAs('invoices/' . $inv->organization->code, $path, 's3');
-                $media = new MediaFile([
-                    'name' => $filename,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                ]);
-                $inv->attachments()->save($media);
-            }
-            $inv->saveQuietly();
-            $inv->uploaded();
+    public function uploadCert(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file',
+        ]);
+        $this->uploadForm($cipher, 0, 'EWT 2307 Tax certificate file');
+
+        $invoice = Invoice::whereCode(vaultout($cipher))->firstOrFail();
+        if ($invoice) {
+            $status = new StatusFlag([
+                'name' => 'Tax certificate on-hand',
+                'remarks' => 'EWT 2307 Tax certificate file has been uploaded to invoice',
+            ]);
+            $invoice->statusFlags()->save($status);
+            tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
         }
-        if ($inv->type == 'ExVAT') {
-            return redirect()->route('portal.sales-invoices.showEx', $cipher)->withSuccess('Sales Invoice offline file has been uploaded.');
-        }
-        if ($inv->type == 'IncVAT') {
-            return redirect()->route('portal.sales-invoices.showInc', $cipher)->withSuccess('Sales Invoice offline file has been uploaded.');
-        }
+
+        return redirect()->route(userSide().'.sales-invoices.show', $cipher)
+            ->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
     }
 
     public function archives(Request $request)

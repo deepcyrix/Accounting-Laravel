@@ -274,7 +274,7 @@
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
                     </div>
                     <input type="hidden" data-bind="value: percentTotal()">
-                    {{-- <div class="d-flex justify-content-start mb-2">
+                    <div class="d-flex justify-content-start mb-2">
                       <div class="d-inline">Select ATC</div>
                       <select name="tax_code_id" class="atcselect form-control" 
                       data-bind="options:taxcodes, 
@@ -283,23 +283,24 @@
                       optionsValue: 'id',
                       value:atcPercent">
                       </select>
-                    </div> --}}
+                    </div>
+                    <div class="d-flex justify-content-end mb-2">
+                      <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div>
+                      <input type="hidden" name="ewt" data-bind='value: $root.lessEwt()'>
+                      <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
+                    </div>
                     <div data-bind="foreach: downlines">
                       <div class="d-flex justify-content-end mb-2">
                         <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
                         <div class="input-group" style="width:30%">
                           <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' max="100" maxlength="3" placeholder="%" step="0.1" />
-                          <span class="">%</span>
+                          <span class="me-1">%</span>
                         </div>
-
-                        {{-- <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div> --}}
-                        {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span> --}}
-                        {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span> --}}
                         <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" />
                         <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
                       </div>
                     </div>
-                    <a href='#' data-bind='click: $root.addDownline'>Add Downpayment</a>
+                    <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a>
                     
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
@@ -481,6 +482,7 @@ var ItemLine = function(invItem) {
   });
 };
 
+var taxcodes = @json($taxcodes);
 
 var ItemTotal = function() {
   var self = this;
@@ -557,8 +559,13 @@ var ItemTotal = function() {
     num = self.atcPercent();
     var atc = $('.atcselect option:selected').text();
     const numx = parseInt(atc.split(": ")[1]);
-    less = rtn * ( numx /100); 
-    return less ?? 0;
+    if(numx){
+      less = rtn * ( numx /100); 
+    }
+    else{
+      less = 0;
+    }
+    return less;
   });
 
   self.grandTotal = ko.pureComputed(function() {

@@ -24,18 +24,21 @@
             <a href="{{ route('deep.progress-billing-invoices.show',vaultin($item->code)) }}">{{ $item->code }}</a>
           </td>
           <td class="text-start">
-            @switch($item->status)
-              @case('submitted')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Submitted</span>
+            @switch($item->currentStatus()->name)
+              @case('Draft')
+                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
-              @case('approved')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved</span>
+              @case('Sent to client')
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sent to client</span>
                 @break
-              @case('sent')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Sent</span>
+              @case('Partially collected')
+                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Partially collected</span>
                 @break
-              @case('cancelled')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Cancelled</span>
+              @case('Fully collected')
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Fully collected</span>
+                @break
+              @case('Tax certificate on-hand')
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Tax certificate on-hand</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">Draft</span>

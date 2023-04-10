@@ -21,21 +21,24 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ $item->type == 'ExVAT' ? route('portal.sales-invoices.showEx',vaultin($item->code)) : route('portal.sales-invoices.showInc',vaultin($item->code))}}">{{ $item->code }}</a>
+            <a href="{{ route('portal.sales-invoices.show',vaultin($item->code)) }}">{{ $item->code }}</a>
           </td>
           <td class="text-start">
-            @switch($item->status)
-              @case('submitted')
-                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Submitted</span>
+            @switch($item->currentStatus()->name)
+              @case('Draft')
+                <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
-              @case('approved')
-                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved</span>
+              @case('Sent to client')
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sent to client</span>
                 @break
-              @case('sent')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Sent</span>
+              @case('Partially collected')
+                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Partially collected</span>
                 @break
-              @case('cancelled')
-                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Cancelled</span>
+              @case('Fully collected')
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Fully collected</span>
+                @break
+              @case('Tax certificate on-hand')
+                <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">Tax certificate on-hand</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">Draft</span>
@@ -72,7 +75,7 @@
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $item->id }}" 
                 href="
-                {{ $item->type == 'ExVAT' ? route('portal.sales-invoices.editEx',vaultin($item->code)) : route('portal.sales-invoices.editInc',vaultin($item->code))}}
+                {{ route('portal.sales-invoices.edit',vaultin($item->code)) }}
                 " 
                 role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
@@ -84,7 +87,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href="{{ $item->type == 'ExVAT' ? route('portal.sales-invoices.showEx',vaultin($item->code)) : route('portal.sales-invoices.showInc',vaultin($item->code))}}">{{ $item->code }}">
+                <a class="dropdown-item" href="{{ route('portal.sales-invoices.show',vaultin($item->code)) }}">{{ $item->code }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>

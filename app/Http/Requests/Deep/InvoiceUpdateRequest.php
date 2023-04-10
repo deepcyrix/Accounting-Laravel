@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Deep;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Rules\InvoiceItemJsonRule;
 
 class InvoiceUpdateRequest extends FormRequest
 {
@@ -32,7 +33,7 @@ class InvoiceUpdateRequest extends FormRequest
             'private_notes' => 'nullable|min:3|max:1000',
             'public_notes' => 'nullable|min:3|max:1000',
             'invStatus' => 'required|string|in:draft,sent',
-            'invLines' => 'required|json',
+            'invLines' => ['required', new InvoiceItemJsonRule],
             'downpayments' => 'nullable|json',
             // 'approver_id' => 'required_if:invStatus,submitted|numeric|exists:users,id',
             'subtotal' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',

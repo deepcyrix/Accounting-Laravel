@@ -83,8 +83,11 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
         Route::delete('/vat-exclusive/removeItem/{id}', [InvoiceController::class, 'removeItem'])->name('removeItem');
         Route::delete('/vat-exclusive/removeBreak/{id}', [InvoiceController::class, 'removeBreak'])->name('removeBreak');
         Route::delete('/vat-exclusive/removeDown/{id}', [InvoiceController::class, 'removeDown'])->name('removeDown');
+        
+        //on sales_invoice implemented yet for checking
+        Route::get('/{code}/edit','edit')->name('edit')->middleware('check.status');
     });
-    Route::resource('sales-invoices', SalesInvoiceController::class);
+    Route::resource('sales-invoices', SalesInvoiceController::class)->except('edit');
 
     Route::controller(ServiceInvoiceController::class)->prefix('service-invoices')
         ->name('service-invoices.')->group(function () {

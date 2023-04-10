@@ -11,6 +11,7 @@ use App\Models\Inflows\SalesOrderStatus;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
 use App\Models\MediaFile;
+use App\Models\StatusFlag;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
@@ -94,7 +95,7 @@ class JobOrderController extends OrderController
         }
         $salesOrder->delete();
 
-        return redirect()->route('portal.job-orders.index')
+        return redirect()->route(userSide().'.job-orders.index')
                 ->with('success', 'Job Order entry deleted!');
     }
 
@@ -147,14 +148,6 @@ class JobOrderController extends OrderController
         }
     }
 
-    public function removeItem($id)
-    {
-        $item = SalesOrderItem::find($id);
-        $item->delete();
-
-        return response()->json('success');
-    }
-
     public function show(Request $request, $cipher)
     {
         $org = auser()->organization;
@@ -204,91 +197,8 @@ class JobOrderController extends OrderController
             $so->delete();
         }
 
-        return redirect()->route('portal.job-orders.index')
+        return redirect()->route(userSide().'.job-orders.index')
             ->with('success', 'Selected entries have been deleted!');
-    }
-
-    public function submit($cipher)
-    {
-        $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
-        if ($order) {
-            $orderStatus = new SalesOrderStatus();
-            $orderStatus->sales_order_id = $order->id;
-            tracelog($order, 'sent to client for review');
-            $orderStatus->status = 'Sent to client';
-            $orderStatus->note = 'Job Order sent to client for review';
-            $orderStatus->save();
-        }
-
-        return redirect()->route(userSide().'.job-orders.show', $cipher)->withSuccess('Job Order Entry has been marked as sent to client.');
-    }
-
-    public function upload(Request $request, $cipher)
-    {
-        $request->validate([
-            'entity_upload_file' => 'required|file',
-        ]);
-        $this->uploadForm($cipher);
-        return redirect()->route(userSide().'.job-orders.show', $cipher)->withSuccess('Job Order form file has been uploaded.');
-    }
-
-    public function approve($cipher)
-    {
-        $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
-        if ($order) {
-            $orderStatus = new SalesOrderStatus();
-            $orderStatus->sales_order_id = $order->id;
-            tracelog($order, 'marked approved by client');
-            $orderStatus->status = 'Approved by client';
-            $orderStatus->note = 'Job Order has been marked approved by client';
-            $orderStatus->save();
-            
-            return redirect()->route(userSide().'.job-orders.show', $cipher)
-            ->withSuccess('Job Order Entry has been marked approved by client.');
-        }
-    }
-
-    public function fulfill($cipher)
-    {
-        $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
-        if ($order) {
-            $orderStatus = new SalesOrderStatus();
-            $orderStatus->sales_order_id = $order->id;
-            tracelog($order, 'marked as served');
-            $orderStatus->status = 'Served';
-            $orderStatus->note = 'Job Order has been marked as served';
-            $orderStatus->save();
-
-            return redirect()->route(userSide().'.job-orders.show', $cipher)
-                ->withSuccess('Job Order Entry has been marked as served.');
-        }
-    }
-    
-
-    public function archives(Request $request)
-    {
-        $org = auser()->organization;
-        $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
-            ['link'=> route('portal.job-orders.index'), 'name'=>'Job Orders'],
-            ['name'=>'Job Orders Archives for ' . $org->name],
-        ];
-        $search = $request->get('search', '');
-        $jobOrders = SalesOrder::organizationWide()
-            ->onlyTrashed()
-            ->whereCategory('service')
-            ->search($search)
-            ->sortable()
-            ->latest()
-            ->paginate(10)
-            ->withQueryString();
-
-        if ($request->ajax()) {
-            return view('portal.inflows.job-orders.table', compact('jobOrders'));
-        }
-
-        return view('portal.inflows.job-orders.archives', compact('breadcrumbs', 'jobOrders'));
     }
 
     public function forceDelete($id)
@@ -302,7 +212,7 @@ class JobOrderController extends OrderController
         }
         $salesOrder->forceDelete();
 
-        return redirect()->route('portal.job-orders.archives')
+        return redirect()->route(userSide().'.job-orders.archives')
                 ->with('success', 'Job Order entry deleted!');
     }
 
@@ -322,7 +232,7 @@ class JobOrderController extends OrderController
             $so->forceDelete();
         }
 
-        return redirect()->route('portal.job-orders.archives')
+        return redirect()->route(userSide().'.job-orders.archives')
             ->with('success', 'Selected entries have been deleted!');
     }
 
@@ -336,7 +246,7 @@ class JobOrderController extends OrderController
 
         session()->flash('success', 'Job Order entry has been restored successfully!');
 
-        return redirect()->route('portal.job-orders.archives');
+        return redirect()->route(userSide().'.job-orders.archives');
     }
 
     public function batchRestore(Request $request)
@@ -355,7 +265,90 @@ class JobOrderController extends OrderController
             $so->restore();
         }
 
-        return redirect()->route('portal.job-orders.archives')
+        return redirect()->route(userSide().'.job-orders.archives')
             ->with('success', 'Selected entries have been restored!');
+    }
+
+    public function submit($cipher)
+    {
+        $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
+        if ($order) {
+            $status = new StatusFlag([
+                'name' => 'Sent to client',
+                'remarks' => 'Job Order sent to client for review'
+            ]);
+            $order->statusFlags()->save($status);
+            tracelog($order, 'sent to client for review');
+        }
+
+        return redirect()->route(userSide().'.job-orders.show', $cipher)->withSuccess('Job Order Entry has been marked as sent to client.');
+    }
+
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file',
+        ]);
+        $this->uploadForm($cipher);
+        return redirect()->route(userSide().'.job-orders.show', $cipher)->withSuccess('Job Order form file has been uploaded.');
+    }
+
+    public function approve($cipher)
+    {
+        $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
+        if ($order) {
+            $status = new StatusFlag([
+                'name' => 'Approved by client',
+                'remarks' => 'Job Order has been marked approved by client'
+            ]);
+            $order->statusFlags()->save($status);
+            tracelog($order, 'marked approved by client');
+            
+            return redirect()->route(userSide().'.job-orders.show', $cipher)
+            ->withSuccess('Job Order Entry has been marked approved by client.');
+        }
+    }
+
+    public function fulfill($cipher)
+    {
+        $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
+        if ($order) {
+            $status = new StatusFlag([
+                'name' => 'Fulfilled',
+                'remarks' => 'Job Order has been marked as fulfilled'
+            ]);
+            $order->statusFlags()->save($status);
+            tracelog($order, 'marked as fulfilled');
+
+            return redirect()->route(userSide().'.job-orders.show', $cipher)
+                ->withSuccess('Job Order Entry has been marked as served.');
+        }
+    }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route(userSide().'.job-orders.index'), 'name'=>'Job Orders'],
+            ['name'=>'Job Orders Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $jobOrders = SalesOrder::organizationWide()
+            ->onlyTrashed()
+            ->whereCategory('service')
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view(userSide().'.inflows.job-orders.table', compact('jobOrders'));
+        }
+
+        return view(userSide().'.inflows.job-orders.archives', compact('breadcrumbs', 'jobOrders'));
     }
 }

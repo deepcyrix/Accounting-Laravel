@@ -501,7 +501,7 @@ var ItemTotal = function() {
   self.invStatus = ko.observable();
   self.approver = ko.observable();
   self.atcPercent = ko.observable({{$inv->tax_code_id}});
-  self.downlines = ko.observableArray(mappedDown);
+  self.downlines = ko.observableArray([new DownLine()]);
   self.lines = ko.observableArray(mappedLine);
   self.grandSubtotal = ko.pureComputed(function() {
         var total = 0;
@@ -561,8 +561,13 @@ var ItemTotal = function() {
     num = self.atcPercent();
     var atc = $('.atcselect option:selected').text();
     const numx = parseInt(atc.split(": ")[1]);
-    less = rtn * ( numx /100); 
-    return less ?? 0;
+    if(numx){
+      less = rtn * ( numx /100); 
+    }
+    else{
+      less = 0;
+    }
+    return less;
   });
 
   self.grandTotal = ko.pureComputed(function() {

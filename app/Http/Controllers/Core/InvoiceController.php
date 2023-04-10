@@ -163,7 +163,7 @@ class InvoiceController extends Controller
                 'remarks' => 'Invoice draft updated',
             ]);
             $inv->statusFlags()->save($status);
-            tracelog($inv, 'drafted');
+            tracelog($inv, 'draft updated');
         } else {
             $status = new StatusFlag([
                 'name' => 'Sent to client',
