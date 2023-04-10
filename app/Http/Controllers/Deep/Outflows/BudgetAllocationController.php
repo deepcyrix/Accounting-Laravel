@@ -7,6 +7,7 @@ use App\Http\Requests\Deep\AllocationStoreRequest;
 use App\Http\Requests\Deep\AllocationUpdateRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
+use App\Models\Vendor;
 use App\Models\Outflows\AllocationItem;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Project;
@@ -54,9 +55,10 @@ class BudgetAllocationController extends Controller
             ['name'=> 'Create Budget Allocation Entry for ' . $org->name],
         ];
 
+        $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
 
-        return view('deep.outflows.budget-allocations.create', compact('breadcrumbs', 'org', 'projects'));
+        return view('deep.outflows.budget-allocations.create', compact('breadcrumbs', 'org', 'payees', 'projects'));
     }
 
     public function store(AllocationStoreRequest $request)
@@ -83,8 +85,7 @@ class BudgetAllocationController extends Controller
             $ba->requestor = $request->requestor;
             $ba->purpose = $request->purpose;
             $ba->request_date = $request->request_date;
-            
-            $ba->payee = $request->payee;
+            $ba->payee_id = getPayee($request->payee);
             $ba->frequency = $request->frequency;
 
             if($request->frequency == 'onetime'){
@@ -439,7 +440,7 @@ class BudgetAllocationController extends Controller
             $ba->purpose = $request->purpose;
             $ba->request_date = $request->request_date;
             
-            $ba->payee = $request->payee;
+            $ba->payee_id = getPayee($request->payee);
             $ba->frequency = $request->frequency;
 
             if($request->frequency == 'onetime'){

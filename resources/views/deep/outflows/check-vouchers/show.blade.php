@@ -53,7 +53,7 @@
                   <div class="row mb-2">
                     <label class="form-label col-3 my-auto text-uppercase">Payee: </label>
                     <div class="col">
-                      <strong>{{ strtoupper($cv->payee) }}</strong>
+                      <strong>{{ strtoupper($cv->payee->name) }}</strong>
                     </div>
                   </div>
                 </div>

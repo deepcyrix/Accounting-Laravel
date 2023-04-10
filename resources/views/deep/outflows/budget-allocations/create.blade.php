@@ -135,12 +135,12 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 p-2">
-                          <input id="payee" type="text" class="form-control @error('payee') is-invalid @enderror" name="payee" value="{{ old('payee') }}" placeholder="Enter payee name.." required>
-                          @error('payee')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          <select class="form-control payeeselect" name="payee" id="payee-select">
+                            <option selected disabled>Select Payee</option>
+                            @foreach($payees as $payee)
+                              <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->name }}</option>
+                            @endforeach
+                          </select>
                         </td>
                       </tr>
                       <tr>
@@ -274,6 +274,11 @@
 @section('page-scripts')
 @include('_partials.format-currency-js')
 <script>
+  $(".payeeselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    tags: true
+  });
   $("#freq-type").select2({
     placeholder: "Select Frequency",
     dropdownAutoWidth: true,

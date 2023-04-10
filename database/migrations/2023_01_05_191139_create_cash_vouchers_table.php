@@ -22,7 +22,7 @@ return new class extends Migration {
             $table->text('address')->nullable();
             $table->unsignedBigInteger('payment_request_id')->nullable();
             $table->unsignedBigInteger('organization_id');
-            $table->string('payee');
+            $table->unsignedBigInteger('payee_id');
             $table->decimal('total_amt', 10, 2)->default(0);
             $table->string('receiver')->nullable();
 

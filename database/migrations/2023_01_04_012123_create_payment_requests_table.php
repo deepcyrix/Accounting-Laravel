@@ -15,6 +15,10 @@ return new class extends Migration {
         Schema::create('payment_requests', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('organization_id');
+            $table->unsignedBigInteger('payee_id');
+            $table->unsignedBigInteger('project_id')->nullable();
+            $table->unsignedBigInteger('tax_code_id')->nullable();
+            $table->unsignedBigInteger('creator_id');
 
             $table->string('code')->unique()->index();
             $table->string('requestor')->nullable();
@@ -23,15 +27,15 @@ return new class extends Migration {
             $table->string('purpose')->nullable();
             $table->date('request_date');
             $table->date('req_payment_date')->nullable();
-            $table->string('payee');
+            
             $table->decimal('total_amt', 10, 2)->default(0);
-            $table->unsignedBigInteger('project_id')->nullable();
+            
             $table->text('instructions')->nullable();
             $table->enum(
                 'status',
                 ['draft', 'submitted', 'uploaded', 'released', 'approved']
             );
-            $table->unsignedBigInteger('creator_id');
+            
             $table->dateTime('drafted_date')->nullable();
             $table->dateTime('submitted_date')->nullable();
             $table->dateTime('uploaded_date')->nullable();
@@ -41,7 +45,6 @@ return new class extends Migration {
 
             $table->string('approved_by')->nullable();
             $table->string('validated_by')->nullable();
-            $table->unsignedBigInteger('tax_code_id')->nullable();
 
             $table->timestamps();
             $table->softDeletes();

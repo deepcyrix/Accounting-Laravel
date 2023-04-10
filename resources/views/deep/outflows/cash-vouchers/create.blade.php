@@ -6,8 +6,6 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 @include('_partials.voucher-style')
@@ -44,7 +42,12 @@
                   <div class="form-group row">
                     <label class="form-label col-3">Paid to</label>
                     <div class="col">
-                      <input type="text" name="payee" class="form-control form-control-sm">
+                      <select class="form-control payeeselect" name="payee" id="payee-select">
+                          <option selected disabled>Select Payee</option>
+                          @foreach($payees as $payee)
+                            <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->name }}</option>
+                          @endforeach
+                        </select>
                     </div>
                   </div>
                   <div class="form-group row">
@@ -234,6 +237,11 @@
     }
   </script>
   <script type="text/javascript">
+    $(".payeeselect").select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+      tags: true
+    });
     // Select2 Client with Logo
     $(".approverselect").select2({
       templateResult: formatResult,

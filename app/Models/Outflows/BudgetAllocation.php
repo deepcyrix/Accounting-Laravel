@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\Vendor;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -67,6 +68,11 @@ class BudgetAllocation extends Model
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function payee()
+    {
+        return $this->belongsTo(Vendor::class, 'payee_id');
     }
 
     public function project()

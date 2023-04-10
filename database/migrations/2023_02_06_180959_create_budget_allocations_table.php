@@ -15,13 +15,17 @@ return new class extends Migration {
         Schema::create('budget_allocations', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('organization_id');
+            $table->unsignedBigInteger('creator_id');
+            $table->unsignedBigInteger('project_id')->nullable();
+            $table->unsignedBigInteger('payee_id');
+
             $table->string('code')->unique()->index();
             $table->string('requestor')->nullable();
             $table->string('purpose')->nullable();
             $table->date('request_date');
-            $table->string('payee');
+            
             $table->decimal('total_amt', 10, 2)->default(0);
-            $table->unsignedBigInteger('project_id')->nullable();
+            
             $table->enum(
                 'status',
                 ['draft', 'submitted', 'uploaded', 'requested', 'approved']
@@ -37,7 +41,7 @@ return new class extends Migration {
             $table->dateTime('uploaded_date')->nullable();
             $table->dateTime('requested_date')->nullable();
             $table->dateTime('approved_date')->nullable();
-            $table->unsignedBigInteger('creator_id');
+            
             $table->text('notes')->nullable();
 
             $table->index('code');

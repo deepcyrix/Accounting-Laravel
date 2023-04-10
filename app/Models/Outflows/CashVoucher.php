@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Models\MediaFile;
 use App\Models\Organization;
+use App\Models\Vendor;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -23,7 +24,7 @@ class CashVoucher extends Model
         'address',
         'payment_request_id',
         'organization_id',
-        'payee',
+        'payee_id',
         'total_amt',
         'receiver',
         'tax_code_id',
@@ -58,17 +59,22 @@ class CashVoucher extends Model
 
     public function getVoucherEntryAttribute()
     {
-        return $this->code . '<' . $this->payee . '>: ' . monefy($this->total_amt);
+        return $this->code . '<' . $this->payee->name . '>: ' . monefy($this->total_amt);
     }
 
     public function getVoucherDetailAttribute()
     {
-        return '<' . $this->payee . '>: ' . monefy($this->total_amt);
+        return '<' . $this->payee->name . '>: ' . monefy($this->total_amt);
     }
 
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function payee()
+    {
+        return $this->belongsTo(Vendor::class, 'payee_id');
     }
 
     public function organization()

@@ -76,7 +76,7 @@ class CheckVoucherController extends Controller
             $cv->creator_id = auser()->id;
             $cv->date = $request->request_date;
             $cv->status = $request->status;
-            $cv->payee = $request->payee;
+            $cv->payee_id = getPayee($request->payee);
             $cv->bank_id = $request->bank_id;
             $cv->check_num = $request->check_num;
             $cv->check_date = $request->check_date;
@@ -99,21 +99,11 @@ class CheckVoucherController extends Controller
             if ($cv->status == 'draft') {
                 $cv->drafted_date = date('Y-m-d H:i:s');
                 $cv->save();
-
-                activity()
-                ->performedOn($cv)
-                ->useLog('chv')
-                ->causedBy(auser()->id)
-                ->log('draft');
+                tracelog($cv, 'draft');
             } else {
                 $cv->submitted_date = date('Y-m-d H:i:s');
                 $cv->save();
-
-                activity()
-                    ->performedOn($cv)
-                    ->useLog('chv')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
+                tracelog($cv, 'submitted');
             }
 
             DB::commit();
@@ -205,12 +195,7 @@ class CheckVoucherController extends Controller
                 $cv->attachments()->save($media);
             }
             $cv->save();
-
-            activity()
-                ->performedOn($cv)
-                ->useLog('chv')
-                ->causedBy(auser()->id)
-                ->log('uploaded');
+            tracelog($cv, 'uploaded');
         }
 
         return redirect()->route('portal.check-vouchers.show', $cipher)->withSuccess('Check Voucher form file has been uploaded.');
@@ -223,11 +208,7 @@ class CheckVoucherController extends Controller
             $cv->status = 'approved';
             $cv->approved_date = date('Y-m-d H:i:s');
             $cv->save();
-            activity()
-                ->performedOn($cv)
-                ->useLog('chv')
-                ->causedBy(auser()->id)
-                ->log('approved');
+            tracelog($cv, 'approved');
         }
 
         return redirect()->route('portal.check-vouchers.show', $cipher)->withSuccess('Check Voucher entry has been approved.');
@@ -254,12 +235,7 @@ class CheckVoucherController extends Controller
                 $cv->checkItems()->delete();
             }
             $cv->delete();
-
-            activity()
-                ->performedOn($cv)
-                ->useLog('chv')
-                ->causedBy(auser()->id)
-                ->log('batch deleted');
+            tracelog($cv, 'batch deleted');
         }
 
         return redirect()->route('portal.check-vouchers.index')

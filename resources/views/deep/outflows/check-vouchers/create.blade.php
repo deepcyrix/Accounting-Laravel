@@ -55,7 +55,13 @@
                     <div class="row mb-2">
                       <label class="form-label col-3 my-auto text-uppercase">Payee</label>
                       <div class="col">
-                        <input type="text" name="payee" class="form-control form-control-lg">
+                        {{-- <input type="text" name="payee" class="form-control form-control-lg"> --}}
+                        <select class="form-control payeeselect" name="payee" id="payee-select">
+                          <option selected disabled>Select Payee</option>
+                          @foreach($payees as $payee)
+                            <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->name }}</option>
+                          @endforeach
+                        </select>
                       </div>
                     </div>
                   </div>
@@ -262,6 +268,11 @@
     $(".bankselect").select2({
       dropdownAutoWidth: true,
       width: '100%'
+    });
+    $(".payeeselect").select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+      tags: true
     });
     // Select2 Client with Logo
     $(".approverselect").select2({

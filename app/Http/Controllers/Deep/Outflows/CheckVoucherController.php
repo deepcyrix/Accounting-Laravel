@@ -7,6 +7,7 @@ use App\Http\Requests\Deep\CheckVoucherStoreRequest;
 use App\Models\Activity;
 use App\Models\Bank;
 use App\Models\MediaFile;
+use App\Models\Vendor;
 use App\Models\Outflows\CheckItem;
 use App\Models\Outflows\CheckVoucher;
 use App\Models\Outflows\PaymentRequest;
@@ -51,6 +52,8 @@ class CheckVoucherController extends Controller
             ['name'=> 'Create Check Voucher Entry for ' . $org->name],
         ];
 
+        $payees = Vendor::organizationWide()->get();
+
         $pr = null;
         $prid = null;
         if ($request->prid) {
@@ -60,7 +63,7 @@ class CheckVoucherController extends Controller
 
         $banks = Bank::all();
 
-        return view('deep.outflows.check-vouchers.create', compact('banks', 'breadcrumbs', 'org', 'prid', 'pr'));
+        return view('deep.outflows.check-vouchers.create', compact('banks', 'breadcrumbs', 'org', 'payees', 'prid', 'pr'));
     }
 
     public function store(CheckVoucherStoreRequest $request)
@@ -76,7 +79,7 @@ class CheckVoucherController extends Controller
             $cv->creator_id = auser()->id;
             $cv->date = $request->request_date;
             $cv->status = $request->status;
-            $cv->payee = $request->payee;
+            $cv->payee_id = getPayee($request->payee);
             $cv->bank_id = $request->bank_id;
             $cv->check_num = $request->check_num;
             $cv->check_date = $request->check_date;

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\PcvStoreRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
+use App\Models\Vendor;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashItem;
 use App\Models\Outflows\PettyCashVoucher;
@@ -51,6 +52,8 @@ class PettyCashVoucherController extends Controller
             ['name'=> 'Create Petty Cash Voucher Entry for ' . $org->name],
         ];
 
+        $payees = Vendor::organizationWide()->get();
+
         $pr = null;
         $prid = null;
         if ($request->prid) {
@@ -58,7 +61,7 @@ class PettyCashVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        return view('deep.outflows.petty-cash-vouchers.create', compact('breadcrumbs', 'org', 'prid', 'pr'));
+        return view('deep.outflows.petty-cash-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr'));
     }
 
     public function store(PcvStoreRequest $request)
@@ -74,7 +77,7 @@ class PettyCashVoucherController extends Controller
             $pcv->creator_id = auser()->id;
             $pcv->date = $request->request_date;
             $pcv->payor = $request->payor;
-            $pcv->payee = $request->payee;
+            $pcv->payee_id = getPayee($request->payee);
             $pcv->total_amt = $request->total_amt;
             $pcv->status = $request->status;
             $pcv->save();

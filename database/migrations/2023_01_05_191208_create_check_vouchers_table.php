@@ -18,7 +18,7 @@ return new class extends Migration {
             $table->unsignedBigInteger('organization_id');
             $table->string('code')->unique()->index();
             $table->date('date');
-            $table->string('payee');
+            $table->unsignedBigInteger('payee_id');
             $table->unsignedBigInteger('bank_id');
             $table->string('check_num', 25);
             $table->date('check_date')->nullable();

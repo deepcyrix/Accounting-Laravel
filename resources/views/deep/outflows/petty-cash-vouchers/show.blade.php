@@ -59,7 +59,7 @@
                   <div class="form-group row">
                     <label class="form-label col-3 ms-2">To:</label>
                     <div class="col">
-                      <strong>{{ strtoupper($cv->payee) }}</strong>
+                      <strong>{{ strtoupper($cv->payee->name) }}</strong>
                     </div>
                   </div>
               </div>

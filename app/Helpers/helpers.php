@@ -94,6 +94,47 @@ function vatBadge($val)
     return $arr[$val];
 }
 
+function determineName($name)
+{
+    $full_name = $name;
+
+    $last_name_prefixes = array('dela', 'delos', 'de', 'del', 'la', 'las', 'los', 'y', 'mac', 'mc', 'fitz');
+    $last_name_suffixes = array('jr', 'sr', 'ii', 'iii', 'iv');
+
+    $words = explode(' ', $full_name);
+    $first_name = '';
+    $last_name = '';
+    $last_name_parts = array();
+
+    for ($i = count($words) - 1; $i >= 0; $i--) {
+        $word = $words[$i];
+        $normalized_word = strtolower($word);
+        if (in_array($normalized_word, $last_name_suffixes)) {
+            $last_name_parts[] = $word;
+        } elseif (in_array($normalized_word, $last_name_prefixes)) {
+            array_unshift($last_name_parts, $word);
+        } else {
+            if ($last_name == '') {
+                $last_name = $word;
+            } else {
+                $first_name = ($first_name == '' ? $word : $word . ' ' . $first_name);
+            }
+        }
+    }
+
+    // Assemble last name with prefixes and suffixes
+    if (!empty($last_name_parts)) {
+        $last_name_parts[] = $last_name;
+        $last_name = implode(' ', $last_name_parts);
+    }
+
+    $result = [];
+    array_push($result, $first_name);
+    array_push($result, $last_name);
+
+    return $result;
+}
+
 function getMime($path)
 {
     $mime = substr($path, strrpos($path, '/') + 1);

@@ -6,8 +6,6 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 @include('_partials.solarform-style')
 @endsection
@@ -26,7 +24,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                <img id="org_logo" src="{{ getPrimeFile($org->logo) }}">
               </div>
             </div>
             <div class="row">
@@ -158,12 +156,12 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 p-2">
-                          <input id="payee" type="text" class="form-control @error('payee') is-invalid @enderror" name="payee" value="{{ old('payee') }}" size="40" placeholder="Enter payee name.." required>
-                          @error('payee')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          <select class="form-control payeeselect" name="payee" id="payee-select">
+                            <option selected disabled>Select Payee</option>
+                            @foreach($payees as $payee)
+                              <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->name }}</option>
+                            @endforeach
+                          </select>
                         </td>
                       </tr>
                       <tr>
@@ -255,7 +253,6 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
@@ -270,6 +267,11 @@
   $(".calfselect").select2({
     dropdownAutoWidth: true,
     width: '100%'
+  });
+  $(".payeeselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    tags: true
   });
   // Select2 Client with Logo
   $(".approverselect").select2({

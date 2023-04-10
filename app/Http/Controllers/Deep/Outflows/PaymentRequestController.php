@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\PrfStoreRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
+use App\Models\Vendor;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
@@ -57,6 +58,7 @@ class PaymentRequestController extends Controller
             ['name'=>'Create PRF for ' . $org->name],
         ];
 
+        $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
         if ($request->has('caid')) {
             $ca = CashAdvance::whereCode(vaultout($request->caid))->first();
@@ -64,7 +66,7 @@ class PaymentRequestController extends Controller
                 if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
 
-                    return view('deep.outflows.payment-requests.wca', compact('breadcrumbs', 'caid', 'ca', 'org', 'projects'));
+                    return view('deep.outflows.payment-requests.wca', compact('breadcrumbs', 'payees', 'caid', 'ca', 'org', 'projects'));
                 } else {
                     return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this cash advance entry.');
                 }
@@ -80,7 +82,7 @@ class PaymentRequestController extends Controller
                     $pcaid = $request->pcaid;
                 }
 
-                return view('deep.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'pca', 'org', 'projects'));
+                return view('deep.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
             } else {
                 return redirect()->route('deep.project-payment-requests.show', $request->pcaid)->withDanger('Cannot create payment request for this project cash advance entry.');
             }
@@ -90,7 +92,7 @@ class PaymentRequestController extends Controller
         $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
         $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
 
-        return view('deep.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects'));
+        return view('deep.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'payees', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects'));
     }
 
     public function store(PrfStoreRequest $request)
@@ -107,7 +109,7 @@ class PaymentRequestController extends Controller
             $pr->status = $request->status;
             $pr->req_payment_date = $request->req_payment_date;
             $pr->instructions = $request->instructions;
-            $pr->payee = $request->payee;
+            $pr->payee_id = getPayee($request->payee);
             $pr->tax_code_id = $request->tax_code_id;
             $pr->save();
 

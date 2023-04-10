@@ -73,7 +73,7 @@ class PettyCashVoucherController extends Controller
             $pcv->creator_id = auser()->id;
             $pcv->date = $request->request_date;
             $pcv->payor = $request->payor;
-            $pcv->payee = $request->payee;
+            $cv->payee_id = getPayee($request->payee);
             $pcv->total_amt = $request->total_amt;
             $pcv->status = $request->status;
             $pcv->save();

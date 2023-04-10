@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\CashVoucherStoreRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
+use App\Models\Vendor;
 use App\Models\Outflows\CashItem;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\PaymentRequest;
@@ -50,6 +51,8 @@ class CashVoucherController extends Controller
             ['name'=> 'Create Cash Voucher Entry for ' . $org->name],
         ];
 
+        $payees = Vendor::organizationWide()->get();
+
         $pr = null;
         $prid = null;
         if ($request->prid) {
@@ -57,7 +60,7 @@ class CashVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        return view('deep.outflows.cash-vouchers.create', compact('breadcrumbs', 'org', 'prid', 'pr'));
+        return view('deep.outflows.cash-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr'));
     }
 
     public function store(CashVoucherStoreRequest $request)
@@ -74,7 +77,7 @@ class CashVoucherController extends Controller
             $cv->date = $request->request_date;
             $cv->receiver = $request->receiver;
             $cv->address = $request->address;
-            $cv->payee = $request->payee;
+            $cv->payee_id = getPayee($request->payee);
             $cv->total_amt = $request->total_amt;
             $cv->status = $request->status;
             $cv->save();

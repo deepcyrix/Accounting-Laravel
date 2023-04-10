@@ -4,6 +4,7 @@ namespace App\Models\Outflows;
 
 use App\Models\MediaFile;
 use App\Models\Organization;
+use App\Models\Vendor;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -22,7 +23,7 @@ class PettyCashVoucher extends Model
         'organization_id',
         'total_amt',
         'status',
-        'payer',
+        'payee_id',
         'payment_request_id',
         'creator_id',
         'drafted_date',
@@ -55,12 +56,12 @@ class PettyCashVoucher extends Model
 
     public function getVoucherEntryAttribute()
     {
-        return $this->code . '<' . $this->payer . '>: ' . $this->total_amt;
+        return $this->code . '<' . $this->payee->name . '>: ' . $this->total_amt;
     }
 
     public function getVoucherDetailAttribute()
     {
-        return '<' . $this->payer . '>: ' . $this->total_amt;
+        return '<' . $this->payee->name . '>: ' . $this->total_amt;
     }
 
     public function scopeOrganizationWide($query)
@@ -71,6 +72,11 @@ class PettyCashVoucher extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function payee()
+    {
+        return $this->belongsTo(Vendor::class, 'payee_id');
     }
 
     public function paymentRequest()

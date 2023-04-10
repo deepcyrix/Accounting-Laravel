@@ -21,7 +21,7 @@ return new class extends Migration {
             $table
                 ->enum('status', ['draft', 'submitted', 'uploaded', 'approved'])
                 ->default('draft');
-            $table->string('payee');
+            $table->unsignedBigInteger('payee_id');
             $table->string('payor');
             $table->unsignedBigInteger('payment_request_id')->nullable();
             $table->unsignedBigInteger('creator_id');
