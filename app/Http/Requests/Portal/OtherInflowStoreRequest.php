@@ -31,7 +31,7 @@ class OtherInflowStoreRequest extends FormRequest
             'frequency' => 'required',
             'received_date' => 'nullable|date',
             'notes' => 'nullable|string|max:255',
-            'project_id' => 'required|exists:projects,id'
+            'project_id' => 'required|exists:projects,id',
         ];
     }
 }

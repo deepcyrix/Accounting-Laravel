@@ -2,10 +2,9 @@
 
 namespace App\Console\Commands;
 
-use Carbon\Carbon;
-use Illuminate\Console\Command;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
+use Illuminate\Console\Command;
 
 class createBalanceEntryWithDate extends Command
 {

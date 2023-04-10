@@ -11,7 +11,7 @@ class BankAccountsTableSeeder extends Seeder
     public function run()
     {
         $faker = Factory::create();
-        
+
         for ($i = 1; $i <= 10; $i++) {
             DB::table('bank_accounts')->insert([
                 'organization_id' => 1,
@@ -22,7 +22,7 @@ class BankAccountsTableSeeder extends Seeder
                 'currency_id' => 111,
                 'label' => $faker->optional()->word,
                 'created_at' => now(),
-                'updated_at' => now()
+                'updated_at' => now(),
             ]);
         }
     }

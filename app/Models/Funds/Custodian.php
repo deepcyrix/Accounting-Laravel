@@ -19,7 +19,7 @@ class Custodian extends Model
         'name',
         'position',
         'email',
-        'contact_num'
+        'contact_num',
     ];
 
     protected $searchableFields = ['*'];
@@ -28,7 +28,7 @@ class Custodian extends Model
         'name',
         'position',
         'email',
-        'contact_num'
+        'contact_num',
     ];
 
     public function organization()

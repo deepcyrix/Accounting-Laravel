@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Portal\Funds;
 
 use App\Http\Controllers\Controller;
-use App\Models\Funds\FundTransaction;
-use App\Models\Funds\FundAccount;
-use App\Models\Funds\FundBalance;
 use App\Http\Requests\Portal\FundTransactionStoreRequest;
-use Illuminate\Http\Request;
+use App\Models\Funds\FundAccount;
+use App\Models\Funds\FundTransaction;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class FundTransactionController extends Controller
 {
@@ -22,12 +21,12 @@ class FundTransactionController extends Controller
         ];
 
         $latestAcct = FundAccount::organizationWide()->latest()->first();
-        if(!$latestAcct){
+        if (!$latestAcct) {
             return redirect()->route('portal.fund-accounts.index')
             ->with('info', 'Please create Fund Account first..');
         }
 
-        if($request->has('fund_account_id')){
+        if ($request->has('fund_account_id')) {
             $latestAcct = FundAccount::find(vaultout($request->fund_account_id));
         }
 
@@ -56,7 +55,6 @@ class FundTransactionController extends Controller
         //     return redirect()->back()
         //     ->withDanger('Cannot create entry when ending balance has no beginning balance.');
         // }
-
 
         $ft = new FundTransaction();
         $ft->organization_id = auser()->active_organization_id;
@@ -91,8 +89,8 @@ class FundTransactionController extends Controller
                 $ft->source_doc = $path;
                 $ft->attachments()->save($media);
             }
-            
         }
+
         return redirect()->route('portal.fund-transactions.index')
             ->withSuccess('Successfully Created Fund Transaction');
     }
@@ -100,6 +98,7 @@ class FundTransactionController extends Controller
     public function destroy($id)
     {
         FundTransaction::find($id)->delete();
+
         return redirect()->route('portal.fund-transactions.index')->with('success', 'Successfully Deleted Fund Transaction');
     }
 
@@ -159,8 +158,8 @@ class FundTransactionController extends Controller
                 $dataItem['code'] = $fundTran->code;
                 $dataItem['date'] = date('d-M-y', strtotime($fundTran->date));
                 $dataItem['desc'] = $fundTran->desc;
-                $dataItem['withdrawal'] = emptyFlag($fundTran->withdrawal)? null: format2Dec($fundTran->withdrawal);
-                $dataItem['deposit'] = emptyFlag($fundTran->deposit)? null: format2Dec($fundTran->deposit);
+                $dataItem['withdrawal'] = emptyFlag($fundTran->withdrawal) ? null : format2Dec($fundTran->withdrawal);
+                $dataItem['deposit'] = emptyFlag($fundTran->deposit) ? null : format2Dec($fundTran->deposit);
                 $dataItem['balance'] = format2Dec($fundTran->balance);
                 $dataItem['remarks'] = $fundTran->remarks;
                 $dataItem['fund_account_id'] = $fundTran->fund_account_id;

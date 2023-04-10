@@ -2,11 +2,11 @@
 
 namespace App\Models\Inflows;
 
-use App\Models\User;
 use App\Models\MediaFile;
-use App\Models\Project;
 use App\Models\Organization;
+use App\Models\Project;
 use App\Models\Scopes\Searchable;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -59,7 +59,7 @@ class OtherInflow extends Model
         'received_date' => 'datetime',
     ];
 
-    protected $appends = ['formattedExpDate','formattedRecDate'];
+    protected $appends = ['formattedExpDate', 'formattedRecDate'];
 
     public function getFormattedExpDateAttribute()
     {
@@ -100,6 +100,7 @@ class OtherInflow extends Model
     {
         return $this->belongsTo(Organization::class);
     }
+
     /**Start Custom Events here */
     public function uploaded()
     {

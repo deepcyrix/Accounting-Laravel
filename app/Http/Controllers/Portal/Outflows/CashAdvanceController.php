@@ -11,7 +11,6 @@ use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentRequest;
-use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 use Storage;
@@ -34,9 +33,9 @@ class CashAdvanceController extends Controller
             ->sortable()
             ->search($search)
             ->latest();
-        
+
         $cashAdvances = setSessionDateRangePaginate($request, 'cashAdvances', $cashAdvances, 'request_date');
-        
+
         if ($request->ajax()) {
             return view('portal.outflows.cash-advances.table', compact('cashAdvances'));
         }

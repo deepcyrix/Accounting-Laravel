@@ -28,7 +28,7 @@ class CustomerFactory extends Factory
             'middle_name' => $this->faker->optional($weight = 0.5, $default = null)->lastName,
             'last_name' => $this->faker->lastName,
             'tin' => $this->faker->optional($weight = 0.5, $default = null)->numerify('#########'),
-            'is_active' => $this->faker->boolean(80)
+            'is_active' => $this->faker->boolean(80),
         ];
     }
 }

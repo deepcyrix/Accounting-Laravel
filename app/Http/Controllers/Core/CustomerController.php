@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Core;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerStoreRequest;
 use App\Http\Requests\CustomerUpdateRequest;
-use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Organization;
 use Illuminate\Http\Request;

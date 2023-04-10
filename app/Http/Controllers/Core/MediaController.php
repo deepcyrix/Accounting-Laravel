@@ -28,7 +28,7 @@ class MediaController extends Controller
             ['name' => 'Documents'],
             ['name' => $folder],
             ['name' => $modelClass->organization->name],
-            ['name' => $model . ' Entry for '. $model .' #'. $modelClass->code],
+            ['name' => $model . ' Entry for ' . $model . ' #' . $modelClass->code],
         ];
 
         return view('core.uploader', compact('breadcrumbs', 'modelClass', 'folder'));

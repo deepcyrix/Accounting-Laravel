@@ -29,7 +29,7 @@ class VendorStoreRequest extends FormRequest
             'first_name' => 'required|string|max:50',
             'middle_name' => 'nullable|string|max:50',
             'last_name' => 'required|string|max:50',
-            'tin' => 'required|alpha_num|max:12'
+            'tin' => 'required|alpha_num|max:12',
         ];
     }
 }

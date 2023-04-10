@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers\Portal\Reports;
 
+use App\Http\Controllers\Controller;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
-use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\BudgetAllocation;
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Outflows\PaymentRequest;
 use Carbon\Carbon;
 use DB;
+use Illuminate\Http\Request;
 
 class RollingCashController extends Controller
 {
@@ -34,7 +34,7 @@ class RollingCashController extends Controller
             ->select('bb2.*')
             ->get();
 
-        if(request()->has('daterange')){
+        if (request()->has('daterange')) {
             $ranges = explode(' - ', $request->daterange);
             $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
             $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
@@ -74,13 +74,13 @@ class RollingCashController extends Controller
             })->get();
 
         $paymentRequests = PaymentRequest::organizationWide()
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->where('req_payment_date', '<=', date('Y-m-d'))
                     ->whereIn('status', ['release', 'approved']);
             })->get();
 
         $budgetAllocations = BudgetAllocation::organizationWide()
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->where('approx_date', '<=', date('Y-m-d'))
                     ->whereIn('status', ['uploaded', 'submitted']);
             })->get();

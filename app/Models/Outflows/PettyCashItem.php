@@ -2,10 +2,10 @@
 
 namespace App\Models\Outflows;
 
+use App\Models\MediaFile;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\MediaFile;
 
 class PettyCashItem extends Model
 {

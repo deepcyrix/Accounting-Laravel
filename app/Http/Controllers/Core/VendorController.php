@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Core;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\VendorStoreRequest;
 use App\Http\Requests\VendorUpdateRequest;
-use App\Http\Controllers\Controller;
 use App\Models\Organization;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
@@ -37,7 +37,6 @@ class VendorController extends Controller
 
         return view('core.vendors.index', compact('breadcrumbs', 'organizations', 'vendors', 'search'));
     }
-
 
     /**
      * Store a newly created resource in storage.

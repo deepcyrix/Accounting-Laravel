@@ -20,7 +20,7 @@ class FundBalance extends Model
         'date',
         'balance',
         'status',
-        'remarks'
+        'remarks',
     ];
 
     protected $searchableFields = ['*'];

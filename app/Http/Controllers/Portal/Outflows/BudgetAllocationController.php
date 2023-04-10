@@ -32,9 +32,9 @@ class BudgetAllocationController extends Controller
             ->sortable()
             ->search($search)
             ->latest();
-        
+
         $allocations = setSessionDateRangePaginate($request, 'allocations', $allocations, 'request_date');
-        
+
         if ($request->ajax()) {
             return view('portal.outflows.budget-allocations.table', compact('allocations'));
         }
@@ -82,12 +82,12 @@ class BudgetAllocationController extends Controller
             $ba->requestor = $request->requestor;
             $ba->purpose = $request->purpose;
             $ba->request_date = $request->request_date;
-            
+
             $ba->payee = $request->payee;
             $ba->frequency = $request->frequency;
 
-            if($request->frequency == 'onetime'){
-            $ba->approx_date = $request->approx_date;
+            if ($request->frequency == 'onetime') {
+                $ba->approx_date = $request->approx_date;
             } else {
                 $ranges = explode(' - ', $request->range_date);
                 $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);

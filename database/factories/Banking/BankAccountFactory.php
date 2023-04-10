@@ -40,7 +40,7 @@ class BankAccountFactory extends Factory
                 'bank_account_id' => $ba->id,
                 'date' => date('Y-m-d'),
                 'balance' => 0,
-                'remarks' => 'beginning balance'
+                'remarks' => 'beginning balance',
             ]);
         });
     }

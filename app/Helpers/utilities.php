@@ -1,12 +1,11 @@
 <?php
 
-use App\Models\Customer;
 use App\Models\Vendor;
 
 function getPayee($strName)
 {
-	$payee = Vendor::find($strName);
-    if($payee){
+    $payee = Vendor::find($strName);
+    if ($payee) {
         $payee_id = $payee->id;
     } else {
         $name = determineName($strName);
@@ -25,7 +24,7 @@ function getPayee($strName)
 function getCustomer($strName)
 {
     $customer = Vendor::find($strName);
-    if($customer){
+    if ($customer) {
         $customer_id = $customer->id;
     } else {
         $name = determineName($strName);

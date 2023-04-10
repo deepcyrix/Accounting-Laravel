@@ -9,7 +9,6 @@ use App\Models\MediaFile;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashItem;
 use App\Models\Outflows\PettyCashVoucher;
-use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 use Storage;
@@ -30,7 +29,7 @@ class PettyCashVoucherController extends Controller
         $pettyCashVouchers = PettyCashVoucher::organizationWide()
             ->search($search)
             ->latest();
-        
+
         $pettyCashVouchers = setSessionDateRangePaginate($request, 'pettyCashVouchers', $pettyCashVouchers, 'date');
 
         if ($request->ajax()) {

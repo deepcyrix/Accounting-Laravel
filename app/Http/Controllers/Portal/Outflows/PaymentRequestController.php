@@ -15,7 +15,6 @@ use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Project;
 use App\Models\TaxCode;
-use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 use Storage;
@@ -186,7 +185,7 @@ class PaymentRequestController extends Controller
                     $pr->total_amt = $request->total_amt_breakdown_inp;
                     $pr->save();
 
-                    if($request->mop == 'ip'){
+                    if ($request->mop == 'ip') {
                         activity()
                         ->performedOn($pr)
                         ->useLog('pr')
@@ -194,14 +193,14 @@ class PaymentRequestController extends Controller
                         ->log('created from invoice payment');
                     }
 
-                    if($request->mop == 'wt'){
+                    if ($request->mop == 'wt') {
                         activity()
                         ->performedOn($pr)
                         ->useLog('pr')
                         ->causedBy(auser()->id)
                         ->log('created from wire transfer');
                     }
-                    
+
                     $count = count($request->pr_item_group);
                     for ($i = 0; $i < $count; $i++) {
                         $pri = new PaymentRequestItem();
@@ -375,7 +374,7 @@ class PaymentRequestController extends Controller
                 $pri->save();
 
                 $uuid = Str::uuid();
-                
+
                 $strFile = 'pr_item_group.' . $i . '.expense_item_file';
                 if ($request->hasFile($strFile)) {
                     $file = $request->file($strFile);

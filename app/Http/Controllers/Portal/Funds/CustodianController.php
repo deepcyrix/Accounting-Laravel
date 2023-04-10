@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Portal\Funds;
 
-use App\Models\Currency;
-use App\Models\Funds\Custodian;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CustodianStoreRequest;
 use App\Http\Requests\Portal\CustodianUpdateRequest;
+use App\Models\Currency;
+use App\Models\Funds\Custodian;
 use Illuminate\Http\Request;
 
 class CustodianController extends Controller
@@ -58,10 +58,11 @@ class CustodianController extends Controller
     public function edit($id)
     {
         $ba = Custodian::find($id);
+
         return response()->json($ba);
     }
-    
-    public function update(CustodianUpdateRequest $request,$id)
+
+    public function update(CustodianUpdateRequest $request, $id)
     {
         $cd = Custodian::find($id);
 
@@ -93,12 +94,12 @@ class CustodianController extends Controller
         ]);
 
         $bulkids = explode(',', $request->bulkids);
-        $records = Custodian::whereIn('id', $bulkids)->get(); 
-        
+        $records = Custodian::whereIn('id', $bulkids)->get();
+
         foreach ($records as $record) {
             $record->deleteQuietly();
         }//deleteQuietly disable deleted event
-        
+
         return redirect()->route('portal.custodians.index')
             ->withSuccess('Selected entries have been deleted!');
     }

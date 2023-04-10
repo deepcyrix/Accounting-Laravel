@@ -7,12 +7,9 @@ use App\Http\Requests\Portal\SalesOrderStoreRequest;
 use App\Http\Requests\Portal\SalesOrderUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
-use App\Models\Inflows\SalesOrderStatus;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
-use App\Models\MediaFile;
 use App\Models\StatusFlag;
-use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 use Str;
@@ -77,6 +74,7 @@ class SalesOrderController extends OrderController
             $so->category = 'sales';
             $this->storeOrder($so, $request);
             DB::commit();
+
             return redirect()->route('portal.sales-orders.show', vaultin($so->code))
                 ->with('success', 'Sales Order entry saved!');
         } catch (\Exception $e) {
@@ -115,8 +113,10 @@ class SalesOrderController extends OrderController
 
         $customers = Customer::organizationWide()->get();
 
-        return view('portal.inflows.sales-orders.edit', 
-        compact('breadcrumbs', 'org', 'so', 'customers'));
+        return view(
+            'portal.inflows.sales-orders.edit',
+            compact('breadcrumbs', 'org', 'so', 'customers')
+        );
     }
 
     public function update(SalesOrderUpdateRequest $request, $cipher)
@@ -142,11 +142,11 @@ class SalesOrderController extends OrderController
                     ->causedBy(auser()->id)
                     ->log('updated');
 
-            return redirect()->route(userSide().'.sales-orders.show', vaultin($so->code))->with('success', 'Sales Order entry updated!');
+            return redirect()->route(userSide() . '.sales-orders.show', vaultin($so->code))->with('success', 'Sales Order entry updated!');
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route(userSide().'.sales-orders.index')
+            return redirect()->route(userSide() . '.sales-orders.index')
                 ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
@@ -169,7 +169,7 @@ class SalesOrderController extends OrderController
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route(userSide().'.sales-orders.index'), 'name'=>'Sales Orders'],
+                ['link'=> route(userSide() . '.sales-orders.index'), 'name'=>'Sales Orders'],
                 ['name'=>   'Sales Order Entry details'],
             ];
 
@@ -178,16 +178,16 @@ class SalesOrderController extends OrderController
                 'Sent to client',
                 'Approved by client',
                 'With sales invoice',
-                'Fulfilled'
+                'Fulfilled',
             ];
 
             $activities = Activity::where('subject_type', SalesOrder::class)
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view(userSide().'.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
+            return view(userSide() . '.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
         } else {
-            return redirect()->route(userSide().'.sales-invoices.index')
+            return redirect()->route(userSide() . '.sales-invoices.index')
                 ->with('danger', 'Invalid Sales Order entry..');
         }
     }
@@ -218,13 +218,13 @@ class SalesOrderController extends OrderController
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Sent to client',
-                'remarks' => 'Sales Order sent to client for review'
+                'remarks' => 'Sales Order sent to client for review',
             ]);
             $order->statusFlags()->save($status);
             tracelog($order, 'sent to client for review');
         }
 
-        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Sales Order Entry has been marked as sent to client.');
+        return redirect()->route(userSide() . '.sales-orders.show', $cipher)->withSuccess('Sales Order Entry has been marked as sent to client.');
     }
 
     public function upload(Request $request, $cipher)
@@ -233,7 +233,8 @@ class SalesOrderController extends OrderController
             'entity_upload_file' => 'required|file',
         ]);
         $this->uploadForm($cipher);
-        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Sales Order form file has been uploaded.');
+
+        return redirect()->route(userSide() . '.sales-orders.show', $cipher)->withSuccess('Sales Order form file has been uploaded.');
     }
 
     public function approve($cipher)
@@ -242,12 +243,12 @@ class SalesOrderController extends OrderController
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Approved by client',
-                'remarks' => 'Sales Order has been marked approved by client'
+                'remarks' => 'Sales Order has been marked approved by client',
             ]);
             $order->statusFlags()->save($status);
             tracelog($order, 'marked approved by client');
-            
-            return redirect()->route(userSide().'.sales-orders.show', $cipher)
+
+            return redirect()->route(userSide() . '.sales-orders.show', $cipher)
             ->withSuccess('Sales Order Entry has been marked approved by client.');
         }
     }
@@ -258,16 +259,15 @@ class SalesOrderController extends OrderController
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Fulfilled',
-                'remarks' => 'Sales Order has been marked as fulfilled'
+                'remarks' => 'Sales Order has been marked as fulfilled',
             ]);
             $order->statusFlags()->save($status);
             tracelog($order, 'marked as fulfilled');
 
-            return redirect()->route(userSide().'.sales-orders.show', $cipher)
+            return redirect()->route(userSide() . '.sales-orders.show', $cipher)
                 ->withSuccess('Sales Order Entry has been marked as fulfilled.');
         }
     }
-
 
     public function archives(Request $request)
     {

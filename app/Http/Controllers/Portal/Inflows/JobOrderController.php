@@ -7,12 +7,8 @@ use App\Http\Requests\Portal\SalesOrderStoreRequest;
 use App\Http\Requests\Portal\SalesOrderUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
-use App\Models\Inflows\SalesOrderStatus;
 use App\Models\Inflows\SalesOrder;
-use App\Models\Inflows\SalesOrderItem;
-use App\Models\MediaFile;
 use App\Models\StatusFlag;
-use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 use Str;
@@ -38,10 +34,10 @@ class JobOrderController extends OrderController
         $jobOrders = setSessionDateRangePaginate($request, 'jobOrders', $jobOrders, 'date');
 
         if ($request->ajax()) {
-            return view(userSide().'.inflows.job-orders.table', compact('jobOrders'));
+            return view(userSide() . '.inflows.job-orders.table', compact('jobOrders'));
         }
 
-        return view(userSide().'.inflows.job-orders.index', compact('breadcrumbs', 'jobOrders'));
+        return view(userSide() . '.inflows.job-orders.index', compact('breadcrumbs', 'jobOrders'));
     }
 
     public function create()
@@ -51,12 +47,13 @@ class JobOrderController extends OrderController
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route(userSide().'.job-orders.index'), 'name'=>'Job Orders'],
+            ['link'=> route(userSide() . '.job-orders.index'), 'name'=>'Job Orders'],
             ['name'=> 'Create Job Order Entry for ' . $org->name],
         ];
 
         $customers = Customer::organizationWide()->get();
-        return view(userSide().'.inflows.job-orders.create', compact('breadcrumbs', 'org', 'customers'));
+
+        return view(userSide() . '.inflows.job-orders.create', compact('breadcrumbs', 'org', 'customers'));
     }
 
     public function store(SalesOrderStoreRequest $request)
@@ -75,12 +72,13 @@ class JobOrderController extends OrderController
             $so->category = 'service';
             $this->storeOrder($so, $request);
             DB::commit();
-            return redirect()->route(userSide().'.job-orders.show', vaultin($so->code))
+
+            return redirect()->route(userSide() . '.job-orders.show', vaultin($so->code))
                 ->with('success', 'Job Order entry saved!');
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route(userSide().'.job-orders.index')
+            return redirect()->route(userSide() . '.job-orders.index')
                 ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
@@ -95,7 +93,7 @@ class JobOrderController extends OrderController
         }
         $salesOrder->delete();
 
-        return redirect()->route(userSide().'.job-orders.index')
+        return redirect()->route(userSide() . '.job-orders.index')
                 ->with('success', 'Job Order entry deleted!');
     }
 
@@ -107,13 +105,13 @@ class JobOrderController extends OrderController
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route(userSide().'.job-orders.index'), 'name'=>'Job Orders'],
+            ['link'=> route(userSide() . '.job-orders.index'), 'name'=>'Job Orders'],
             ['name'=> 'Edit Job Order Entry for ' . $org->name . ' #' . $so->code],
         ];
 
         $customers = Customer::organizationWide()->get();
 
-        return view(userSide().'.inflows.job-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers'));
+        return view(userSide() . '.inflows.job-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers'));
     }
 
     public function update(SalesOrderUpdateRequest $request, $cipher)
@@ -139,11 +137,11 @@ class JobOrderController extends OrderController
                     ->causedBy(auser()->id)
                     ->log('updated');
 
-            return redirect()->route(userSide().'.job-orders.show', vaultin($so->code))->with('success', 'Job Order entry updated!');
+            return redirect()->route(userSide() . '.job-orders.show', vaultin($so->code))->with('success', 'Job Order entry updated!');
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route(userSide().'.job-orders.index')
+            return redirect()->route(userSide() . '.job-orders.index')
                 ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
@@ -158,7 +156,7 @@ class JobOrderController extends OrderController
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route(userSide().'.job-orders.index'), 'name'=>'Job Orders'],
+                ['link'=> route(userSide() . '.job-orders.index'), 'name'=>'Job Orders'],
                 ['name'=>   'Job Order Entry details'],
             ];
 
@@ -167,16 +165,16 @@ class JobOrderController extends OrderController
                 'Sent to client',
                 'Approved by client',
                 'With service invoice',
-                'Served'
+                'Served',
             ];
 
             $activities = Activity::where('subject_type', SalesOrder::class)
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view(userSide().'.inflows.job-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
+            return view(userSide() . '.inflows.job-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
         } else {
-            return redirect()->route(userSide().'.service-invoices.index')
+            return redirect()->route(userSide() . '.service-invoices.index')
                 ->with('danger', 'Invalid Job Order entry..');
         }
     }
@@ -197,7 +195,7 @@ class JobOrderController extends OrderController
             $so->delete();
         }
 
-        return redirect()->route(userSide().'.job-orders.index')
+        return redirect()->route(userSide() . '.job-orders.index')
             ->with('success', 'Selected entries have been deleted!');
     }
 
@@ -207,12 +205,12 @@ class JobOrderController extends OrderController
             ->withTrashed()
             ->where('id', $id)->first();
         $this->authorize('delete', $salesOrder, SalesOrder::class);
-        foreach($salesOrder->salesOrderItems() as $so) {
+        foreach ($salesOrder->salesOrderItems() as $so) {
             $so->withTrashed()->forceDelete();
         }
         $salesOrder->forceDelete();
 
-        return redirect()->route(userSide().'.job-orders.archives')
+        return redirect()->route(userSide() . '.job-orders.archives')
                 ->with('success', 'Job Order entry deleted!');
     }
 
@@ -232,7 +230,7 @@ class JobOrderController extends OrderController
             $so->forceDelete();
         }
 
-        return redirect()->route(userSide().'.job-orders.archives')
+        return redirect()->route(userSide() . '.job-orders.archives')
             ->with('success', 'Selected entries have been deleted!');
     }
 
@@ -246,7 +244,7 @@ class JobOrderController extends OrderController
 
         session()->flash('success', 'Job Order entry has been restored successfully!');
 
-        return redirect()->route(userSide().'.job-orders.archives');
+        return redirect()->route(userSide() . '.job-orders.archives');
     }
 
     public function batchRestore(Request $request)
@@ -265,7 +263,7 @@ class JobOrderController extends OrderController
             $so->restore();
         }
 
-        return redirect()->route(userSide().'.job-orders.archives')
+        return redirect()->route(userSide() . '.job-orders.archives')
             ->with('success', 'Selected entries have been restored!');
     }
 
@@ -275,13 +273,13 @@ class JobOrderController extends OrderController
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Sent to client',
-                'remarks' => 'Job Order sent to client for review'
+                'remarks' => 'Job Order sent to client for review',
             ]);
             $order->statusFlags()->save($status);
             tracelog($order, 'sent to client for review');
         }
 
-        return redirect()->route(userSide().'.job-orders.show', $cipher)->withSuccess('Job Order Entry has been marked as sent to client.');
+        return redirect()->route(userSide() . '.job-orders.show', $cipher)->withSuccess('Job Order Entry has been marked as sent to client.');
     }
 
     public function upload(Request $request, $cipher)
@@ -290,7 +288,8 @@ class JobOrderController extends OrderController
             'entity_upload_file' => 'required|file',
         ]);
         $this->uploadForm($cipher);
-        return redirect()->route(userSide().'.job-orders.show', $cipher)->withSuccess('Job Order form file has been uploaded.');
+
+        return redirect()->route(userSide() . '.job-orders.show', $cipher)->withSuccess('Job Order form file has been uploaded.');
     }
 
     public function approve($cipher)
@@ -299,12 +298,12 @@ class JobOrderController extends OrderController
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Approved by client',
-                'remarks' => 'Job Order has been marked approved by client'
+                'remarks' => 'Job Order has been marked approved by client',
             ]);
             $order->statusFlags()->save($status);
             tracelog($order, 'marked approved by client');
-            
-            return redirect()->route(userSide().'.job-orders.show', $cipher)
+
+            return redirect()->route(userSide() . '.job-orders.show', $cipher)
             ->withSuccess('Job Order Entry has been marked approved by client.');
         }
     }
@@ -315,12 +314,12 @@ class JobOrderController extends OrderController
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Fulfilled',
-                'remarks' => 'Job Order has been marked as fulfilled'
+                'remarks' => 'Job Order has been marked as fulfilled',
             ]);
             $order->statusFlags()->save($status);
             tracelog($order, 'marked as fulfilled');
 
-            return redirect()->route(userSide().'.job-orders.show', $cipher)
+            return redirect()->route(userSide() . '.job-orders.show', $cipher)
                 ->withSuccess('Job Order Entry has been marked as served.');
         }
     }
@@ -331,7 +330,7 @@ class JobOrderController extends OrderController
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['link'=> route(userSide().'.job-orders.index'), 'name'=>'Job Orders'],
+            ['link'=> route(userSide() . '.job-orders.index'), 'name'=>'Job Orders'],
             ['name'=>'Job Orders Archives for ' . $org->name],
         ];
         $search = $request->get('search', '');
@@ -346,9 +345,9 @@ class JobOrderController extends OrderController
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view(userSide().'.inflows.job-orders.table', compact('jobOrders'));
+            return view(userSide() . '.inflows.job-orders.table', compact('jobOrders'));
         }
 
-        return view(userSide().'.inflows.job-orders.archives', compact('breadcrumbs', 'jobOrders'));
+        return view(userSide() . '.inflows.job-orders.archives', compact('breadcrumbs', 'jobOrders'));
     }
 }

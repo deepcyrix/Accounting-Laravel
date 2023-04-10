@@ -4,9 +4,9 @@ namespace App\Models\Outflows;
 
 use App\Models\MediaFile;
 use App\Models\Organization;
-use App\Models\Vendor;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;

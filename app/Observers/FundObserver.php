@@ -21,6 +21,7 @@ class FundObserver
             ->causedBy(auser()->id)
             ->log('updated');
     }
+
     /**
      * Handle the model "updated" event.
      *

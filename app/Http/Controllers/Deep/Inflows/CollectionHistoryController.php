@@ -2,11 +2,10 @@
 
 namespace App\Http\Controllers\Deep\Inflows;
 
-use App\Models\StatusFlag;
-use App\Models\Inflows\Invoice;
-use App\Models\Inflows\InvoiceStatus;
-use App\Models\Inflows\CollectionHistory;
 use App\Http\Controllers\Controller;
+use App\Models\Inflows\CollectionHistory;
+use App\Models\Inflows\Invoice;
+use App\Models\StatusFlag;
 use Illuminate\Http\Request;
 
 class CollectionHistoryController extends Controller
@@ -19,11 +18,11 @@ class CollectionHistoryController extends Controller
             'amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'reference' => 'required|string',
             'remarks' => 'nullable|string',
-            'inv_type' => 'string|in:sales-invoices,service-invoices,progress-billing-invoices'
+            'inv_type' => 'string|in:sales-invoices,service-invoices,progress-billing-invoices',
         ]);
 
         $invoice = Invoice::whereCode(vaultout($request->cipher))->firstOrFail();
-        if($invoice){
+        if ($invoice) {
             $ch = CollectionHistory::create([
                 'invoice_id' => $invoice->id,
                 'date' => $request->date,
@@ -40,12 +39,12 @@ class CollectionHistoryController extends Controller
 
             $status = new StatusFlag([
                 'name' => 'Partially collected',
-                'remarks' => 'Invoice was set to partially collected with reference ID '. $ch->reference
+                'remarks' => 'Invoice was set to partially collected with reference ID ' . $ch->reference,
             ]);
             $invoice->statusFlags()->save($status);
             tracelog($invoice, 'set to partially collected');
 
-            if($balanceLeft <= 0){
+            if ($balanceLeft <= 0) {
                 $invoice->update([
                     'collection_status' => 'paid',
                     'balance' => 0,
@@ -53,14 +52,14 @@ class CollectionHistoryController extends Controller
 
                 $status = new StatusFlag([
                     'name' => 'Fully collected',
-                    'remarks' => 'Invoice was set to fully collected'
+                    'remarks' => 'Invoice was set to fully collected',
                 ]);
                 $invoice->statusFlags()->save($status);
                 tracelog($invoice, 'set to fully collected');
             }
 
-            return redirect()->route(userSide().'.'.$request->inv_type.'.show', $request->cipher)
-                ->withSuccess('Collection history for invoice #'. $invoice->code .' was added successfully!');
+            return redirect()->route(userSide() . '.' . $request->inv_type . '.show', $request->cipher)
+                ->withSuccess('Collection history for invoice #' . $invoice->code . ' was added successfully!');
         }
     }
 }

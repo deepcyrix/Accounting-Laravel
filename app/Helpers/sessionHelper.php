@@ -2,7 +2,6 @@
 
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Rap2hpoutre\FastExcel\SheetCollection;
 
 function setSessionDateRangePaginate(Request $request, $key, $model, $column_name)
 {
@@ -32,27 +31,26 @@ function dateRangeSession($model, $column_name)
         $enddate = session('enddate');
         $model = $model->whereBetween($column_name, [$startdate, $enddate]);
     }
-    
+
     return $model;
 }
 
-function generatorModel($model, $header, $datas){
+function generatorModel($model, $header, $datas)
+{
     yield $header;
 
     foreach ($datas as $data) {
         yield $data;
     }
-
 }
 
-function generatorSheet($sheets){
-
+function generatorSheet($sheets)
+{
     foreach ($sheets as $name => $data) {
-        yield $name => function() use ($data) {
+        yield $name => function () use ($data) {
             foreach ($data as $row) {
                 yield $row;
             }
         };
     }
-
 }

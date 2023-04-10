@@ -11,7 +11,7 @@ class CollectionHistory extends Model
     use HasFactory;
 
     protected $fillable = [
-        'invoice_id', 'date', 'amount', 'reference', 'remarks'
+        'invoice_id', 'date', 'amount', 'reference', 'remarks',
     ];
 
     public function invoice()

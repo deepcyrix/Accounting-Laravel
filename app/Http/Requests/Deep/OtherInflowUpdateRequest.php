@@ -32,7 +32,7 @@ class OtherInflowUpdateRequest extends FormRequest
             'range_date' => 'nullable|required_if:frequency,!=onetime|string',
             'received_date' => 'nullable|date',
             'notes' => 'nullable|string|max:255',
-            'project_id' => 'required|exists:projects,id'
+            'project_id' => 'required|exists:projects,id',
         ];
     }
 }

@@ -31,22 +31,21 @@ class InvoiceItemJsonRule implements Rule
         // if (json_last_error() !== JSON_ERROR_NONE) {
         //     return false;
         // }
-    
-        foreach($datas as $data){
+
+        foreach ($datas as $data) {
             $validator = Validator::make($data, [
                 'item' => 'required',
                 'description' => 'required',
                 'vat_type' => 'required|in:VATable,VAT Zero_Rated,VAT Exempt',
-                'quantity' => 'required'
+                'quantity' => 'required',
                 // add more validation rules as needed
             ]);
-    
-            if($validator->fails()){
+
+            if ($validator->fails()) {
                 return false;
             }
         }
-        
-    
+
         return true;
     }
 

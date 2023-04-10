@@ -18,7 +18,7 @@ return new class extends Migration {
             $table->string('code')->unique()->index();
             $table->date('date');
             $table->decimal('amount', 10, 2)->default(0);
-            
+
             $table->unsignedBigInteger('customer_id');
             $table->dateTime('uploaded_date')->nullable();
             $table->uuid('uuid')->nullable();

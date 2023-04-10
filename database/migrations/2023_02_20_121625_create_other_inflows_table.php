@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      *
@@ -20,23 +19,23 @@ return new class extends Migration
             $table->string('description');
             $table->decimal('expected_amt', 10, 2)->default(0);
             $table->decimal('actual_amt', 10, 2)->nullable();
-            
+
             $table->enum('status', [
-                'active', 'received'
+                'active', 'received',
             ]);  //received: Actual Received amount in banks, then notes and then attachment
             //add attachment to mediafile on model
             $table->date('expected_date')->nullable();
             $table->date('start_date')->nullable();
             $table->date('end_date')->nullable();
-            $table->enum('frequency',[
-                'onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly'
+            $table->enum('frequency', [
+                'onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly',
             ])->default('onetime');
 
             $table->dateTime('received_date')->nullable();
             $table->text('notes')->nullable();
             $table->unsignedBigInteger('project_id');
             $table->unsignedBigInteger('creator_id');
-            
+
             $table->index('code');
 
             $table->timestamps();

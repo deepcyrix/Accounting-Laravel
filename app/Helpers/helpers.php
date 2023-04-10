@@ -1,12 +1,12 @@
 <?php
 
+use App\Models\Banking\BankBalance;
+use App\Models\Banking\BankStatement;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
-use App\Models\Banking\BankBalance;
-use App\Models\Banking\BankStatement;
 
 function auser()
 {
@@ -15,19 +15,21 @@ function auser()
 
 function userSide()
 {
-    return auser()->type == 'deepend'? 'deep':'portal';
+    return auser()->type == 'deepend' ? 'deep' : 'portal';
 }
 
 function hasBankBalance($date)
 {
     $balance = BankBalance::where('date', $date)->count();
-    return $balance > 0? true:false;
+
+    return $balance > 0 ? true : false;
 }
 
 function hasBankStatement($date)
 {
     $bs = BankStatement::where('date', $date)->count();
-    return $bs > 0? true : false;
+
+    return $bs > 0 ? true : false;
 }
 
 function getPrimeFile($url)
@@ -98,13 +100,13 @@ function determineName($name)
 {
     $full_name = $name;
 
-    $last_name_prefixes = array('dela', 'delos', 'de', 'del', 'la', 'las', 'los', 'y', 'mac', 'mc', 'fitz');
-    $last_name_suffixes = array('jr', 'sr', 'ii', 'iii', 'iv');
+    $last_name_prefixes = ['dela', 'delos', 'de', 'del', 'la', 'las', 'los', 'y', 'mac', 'mc', 'fitz'];
+    $last_name_suffixes = ['jr', 'sr', 'ii', 'iii', 'iv'];
 
     $words = explode(' ', $full_name);
     $first_name = '';
     $last_name = '';
-    $last_name_parts = array();
+    $last_name_parts = [];
 
     for ($i = count($words) - 1; $i >= 0; $i--) {
         $word = $words[$i];

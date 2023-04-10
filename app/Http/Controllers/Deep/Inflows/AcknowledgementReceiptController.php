@@ -7,7 +7,6 @@ use App\Http\Requests\Deep\AckReceiptStoreRequest;
 use  App\Models\Activity;
 use App\Models\Bank;
 use App\Models\Inflows\AcknowledgementReceipt;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Str;
 
@@ -29,7 +28,7 @@ class AcknowledgementReceiptController extends Controller
             ->search($search)
             ->sortable()
             ->latest();
-        
+
         $receipts = setSessionDateRangePaginate($request, 'receipts', $receipts, 'received_date');
 
         if ($request->ajax()) {

@@ -7,16 +7,13 @@ use App\Http\Requests\Portal\InvoiceStoreRequest;
 use App\Http\Requests\Portal\InvoiceUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
-use App\Models\Project;
-use App\Models\TaxCode;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\SalesOrder;
-use App\Models\Inflows\SalesOrderStatus;
-use App\Models\MediaFile;
+use App\Models\Project;
 use App\Models\StatusFlag;
-use Carbon\Carbon;
-use Illuminate\Http\Request;
+use App\Models\TaxCode;
 use DB;
+use Illuminate\Http\Request;
 use Str;
 
 class ServiceInvoiceController extends InvoiceController
@@ -69,18 +66,18 @@ class ServiceInvoiceController extends InvoiceController
             $order = SalesOrder::whereCode(vaultout($soid_cipher))->first();
             $invoice = Invoice::where('sales_order_id', $order->id)->first();
 
-            if($invoice){
-                return redirect()->route(userSide(). '.service-invoices.show', $soid_cipher)->withDanger('Cannot create service invoice for this service order entry.');
+            if ($invoice) {
+                return redirect()->route(userSide() . '.service-invoices.show', $soid_cipher)->withDanger('Cannot create service invoice for this service order entry.');
             } else {
-                if($order->currentStatus()->name == 'Approved by client'){
-                    return view(userSide(). '.inflows.service-invoices.create-wjo', compact('breadcrumbs', 'soid_cipher', 'order','taxcodes', 'organization', 'customers', 'projects'));
+                if ($order->currentStatus()->name == 'Approved by client') {
+                    return view(userSide() . '.inflows.service-invoices.create-wjo', compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'customers', 'projects'));
                 } else {
                     return redirect()->back()->withDanger('Cannot create service invoice for this service order entry.');
                 }
             }
         }
 
-        return view(userSide(). '.inflows.service-invoices.create', compact('breadcrumbs', 'organization', 'orders','taxcodes' , 'customers', 'projects'));
+        return view(userSide() . '.inflows.service-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects'));
     }
 
     public function store(InvoiceStoreRequest $request)
@@ -98,12 +95,12 @@ class ServiceInvoiceController extends InvoiceController
             $invoice = new Invoice();
             $invoice->category = 'service';
             $id = isset($request->sales_order_id) ? vaultout($request->sales_order_id) : null;
-            $order = SalesOrder::where('code',$id)->first();
+            $order = SalesOrder::where('code', $id)->first();
             if ($order) {
                 $invoice->sales_order_id = $order->id;
                 $status = new StatusFlag([
                     'name' => 'With service invoice',
-                    'remarks' => 'Job Order has been marked with service invoices created'
+                    'remarks' => 'Job Order has been marked with service invoices created',
                 ]);
                 $order->statusFlags()->save($status);
                 tracelog($order, 'marked with service invoice created');
@@ -138,9 +135,10 @@ class ServiceInvoiceController extends InvoiceController
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = Taxcode::all();
 
-        return view(userSide(). '.inflows.service-invoices.edit', 
-        compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects','inv'));
-
+        return view(
+            userSide() . '.inflows.service-invoices.edit',
+            compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'inv')
+        );
     }
 
     public function update(InvoiceUpdateRequest $request, $cipher)
@@ -154,10 +152,10 @@ class ServiceInvoiceController extends InvoiceController
         DB::beginTransaction();
         try {
             $organization = auser()->organization;
-            $invoice = Invoice::where('code',vaultout($cipher))->first();
+            $invoice = Invoice::where('code', vaultout($cipher))->first();
             $invoice->category = 'service';
             $id = isset($request->sales_order_id) ? vaultout($request->sales_order_id) : null;
-            $order = SalesOrder::where('code',$id)->first();
+            $order = SalesOrder::where('code', $id)->first();
             if ($order) {
                 $invoice->sales_order_id = $order->id;
                 $status = new StatusFlag([
@@ -198,10 +196,10 @@ class ServiceInvoiceController extends InvoiceController
                 'Draft',
                 'Sent to client',
                 'Partially collected',
-                'Fully collected'
+                'Fully collected',
             ];
 
-            if($invoice->tax_code_id){
+            if ($invoice->tax_code_id) {
                 array_push($statuses, 'Tax certificate on-hand');
             }
             $activities = Activity::where('subject_type', Invoice::class)
@@ -257,17 +255,20 @@ class ServiceInvoiceController extends InvoiceController
             tracelog($invoice, 'sent to client for review');
         }
 
-        return redirect()->route(userSide().'.service-invoices.show', $cipher)
+        return redirect()->route(userSide() . '.service-invoices.show', $cipher)
         ->withSuccess('Service Invoice has been marked as sent to client.');
     }
+
     public function upload(Request $request, $cipher)
     {
         $request->validate([
             'entity_upload_file' => 'required|file',
         ]);
         $this->uploadForm($cipher);
-        return redirect()->route(userSide().'.service-invoices.show', $cipher)->withSuccess('Service Invoice form file has been uploaded.');
+
+        return redirect()->route(userSide() . '.service-invoices.show', $cipher)->withSuccess('Service Invoice form file has been uploaded.');
     }
+
     public function uploadCert(Request $request, $cipher)
     {
         $request->validate([
@@ -285,7 +286,7 @@ class ServiceInvoiceController extends InvoiceController
             tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
         }
 
-        return redirect()->route(userSide().'.service-invoices.show', $cipher)->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
+        return redirect()->route(userSide() . '.service-invoices.show', $cipher)->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
     }
 
     public function archives(Request $request)

@@ -18,7 +18,7 @@ class BankBalance extends Model
         'date',
         'balance',
         'status',
-        'remarks'
+        'remarks',
     ];
 
     protected $searchableFields = ['*'];

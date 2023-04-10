@@ -23,7 +23,7 @@ return new class extends Migration {
             $table->enum('status', [
                 'beginning',
                 'running',
-                'confirmed'
+                'confirmed',
             ])->default('running');
             $table->string('remarks')->nullable();
             $table->timestamps();

@@ -19,15 +19,15 @@ return new class extends Migration {
             $table->text('description')->nullable();
             $table->decimal('qty', 10, 2)->default(0);
             $table->string('unit_type')->nullable();
-            $table->decimal('unit_cost', 10, 2)-> nullable();
-            $table->decimal('amount', 10, 2)-> nullable();
+            $table->decimal('unit_cost', 10, 2)->nullable();
+            $table->decimal('amount', 10, 2)->nullable();
 
-             $table
-                ->foreign('sales_order_id')
-                ->references('id')
-                ->on('sales_orders')
-                ->onUpdate('CASCADE')
-                ->onDelete('CASCADE');
+            $table
+               ->foreign('sales_order_id')
+               ->references('id')
+               ->on('sales_orders')
+               ->onUpdate('CASCADE')
+               ->onDelete('CASCADE');
 
             $table->timestamps();
             $table->softDeletes();

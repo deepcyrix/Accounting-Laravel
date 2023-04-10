@@ -30,7 +30,7 @@ return new class extends Migration {
             $table->decimal('actual_amt', 10, 2)->default(0);
             $table->string('purpose')->nullable();
             $table->string('code')->unique()->index();
-            
+
             $table->string('requestor');
             $table->date('request_date')->nullable();
             $table->dateTime('drafted_date')->nullable();

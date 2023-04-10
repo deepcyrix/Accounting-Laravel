@@ -199,7 +199,8 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         $first = substr($this->first_name, 0, 1);
         $last = substr($this->last_name, 0, 1);
-        return $first.''.$last;
+
+        return $first . '' . $last;
     }
 
     public function userOnlineStatus()

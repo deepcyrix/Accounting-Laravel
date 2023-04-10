@@ -29,7 +29,7 @@ class SalesOrderFactory extends Factory
             'customer_id' => $this->faker->numberBetween(1, 5),
             'organization_id' => 1,
             'category' => $this->faker->randomElement(['sales', 'services']),
-            'creator_id' => 1
+            'creator_id' => 1,
         ];
     }
 
@@ -46,13 +46,13 @@ class SalesOrderFactory extends Factory
                     'description' => 'description',
                     'qty' => $qty,
                     'unit_cost' => $unit_cost,
-                    'amount' => $amount
+                    'amount' => $amount,
                 ])
             );
 
-            $status = $this->faker->randomElement(['draft','sent']);
+            $status = $this->faker->randomElement(['draft', 'sent']);
 
-            if($status == 'draft'){
+            if ($status == 'draft') {
                 $status = new StatusFlag([
                     'name' => 'Draft',
                     'remarks' => 'Sales Order draft created',

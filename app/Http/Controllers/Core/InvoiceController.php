@@ -3,16 +3,13 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Models\Inflows\Downpayment;
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\InvoiceItem;
+use App\Models\Inflows\ItemBreakdown;
 use App\Models\MediaFile;
 use App\Models\Project;
 use App\Models\StatusFlag;
-use App\Models\Inflows\Downpayment;
-use App\Models\Inflows\Invoice;
-use App\Models\Inflows\InvoiceStatus;
-use App\Models\Inflows\InvoiceItem;
-use App\Models\Inflows\ItemBreakdown;
-use Illuminate\Http\Request;
-use DB;
 use Str;
 
 class InvoiceController extends Controller
@@ -23,13 +20,13 @@ class InvoiceController extends Controller
         $inv->inv_date = $request->inv_date;
         $inv->due_date = $request->due_date;
         $inv->customer_id = $request->customer_id;
-        
+
         $project = Project::find($request->project_id);
-        if($project){
+        if ($project) {
             $inv->project_id = $project->id;
         } else {
             $project = Project::create([
-                'name' => $request->project_id
+                'name' => $request->project_id,
             ]);
             $inv->project_id = $project->id;
         }
@@ -39,8 +36,8 @@ class InvoiceController extends Controller
 
         $inv->subtotal = $request->subtotal;
         $inv->subtotal_sales = $request->subtotalSales;
-        
-        if($request->tax_code_id){
+
+        if ($request->tax_code_id) {
             $inv->ewt = $request->ewt;
             $inv->total_lewt = $request->totalDue;
         }
@@ -55,7 +52,7 @@ class InvoiceController extends Controller
         $inv->public_notes = $request->public_notes;
         $inv->save();
 
-        if($request->invStatus == 'draft'){
+        if ($request->invStatus == 'draft') {
             $status = new StatusFlag([
                 'name' => 'Draft',
                 'remarks' => 'Invoice draft created',
@@ -72,7 +69,7 @@ class InvoiceController extends Controller
         }
 
         $invItems = json_decode($request->invLines);
-        $count =  $invItems ? count($invItems) : 0;
+        $count = $invItems ? count($invItems) : 0;
         if ($count > 0) {
             foreach ($invItems as $invs) {
                 $invi = new InvoiceItem();
@@ -85,9 +82,9 @@ class InvoiceController extends Controller
                 $invi->vat_type = $invs->vat_type;
                 $invi->save();
                 $countBrk = count($invs->breakdowns);
-                if($countBrk > 0){
+                if ($countBrk > 0) {
                     foreach ($invs->breakdowns as $brk) {
-                        if(isset($brk->brk_desc, $brk->brk_qty)){
+                        if (isset($brk->brk_desc, $brk->brk_qty)) {
                             $bri = new ItemBreakdown();
                             $bri->invoice_item_id = $invi->id;
                             $bri->description = $brk->brk_desc;
@@ -96,12 +93,11 @@ class InvoiceController extends Controller
                         }
                         //suppose to cancel the whole process
                         // else{
-                            
+
                         //     return redirect()->back()
                         //     ->with('danger', 'item breakdowns contain invalid format.')
                         //     ->withInput();
                         // }
-                        
                     }
                 }
             }
@@ -131,13 +127,13 @@ class InvoiceController extends Controller
         $inv->inv_date = $request->inv_date;
         $inv->due_date = $request->due_date;
         $inv->customer_id = $request->customer_id;
-        
+
         $project = Project::find($request->project_id);
-        if($project){
+        if ($project) {
             $inv->project_id = $project->id;
         } else {
             $project = Project::create([
-                'name' => $request->project_id
+                'name' => $request->project_id,
             ]);
             $inv->project_id = $project->id;
         }
@@ -157,7 +153,7 @@ class InvoiceController extends Controller
         $inv->public_notes = $request->public_notes;
         $inv->save();
 
-        if($request->invStatus == 'draft'){
+        if ($request->invStatus == 'draft') {
             $status = new StatusFlag([
                 'name' => 'Draft',
                 'remarks' => 'Invoice draft updated',
@@ -186,7 +182,7 @@ class InvoiceController extends Controller
                         'qty' => $invs->quantity,
                         'unit_cost' => $invs->unit_cost,
                         'subtotal' => $invs->subtotal,
-                        'vat_type' => $invs->vat_type
+                        'vat_type' => $invs->vat_type,
                     ]
                 );
                 foreach ($invs->breakdowns as $brk) {
@@ -221,7 +217,6 @@ class InvoiceController extends Controller
             $inv->ptd = $totalDown;
             $inv->save();
         }
-
     }
 
     protected function uploadForm($cipher, $isForm = true, $remarks = null)
@@ -238,8 +233,8 @@ class InvoiceController extends Controller
                     'name' => $filename,
                     'uuid' => $uuid,
                     'attachment' => $path,
-                    'type' => $isForm? 'ff':'sf',
-                    'remarks' => $remarks
+                    'type' => $isForm ? 'ff' : 'sf',
+                    'remarks' => $remarks,
                 ]);
                 $invoice->attachments()->save($media);
             }
@@ -259,9 +254,8 @@ class InvoiceController extends Controller
             tracelog($inv, 'sent to client');
         }
 
-        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Invoice Entry has been marked as sent to client.');
+        return redirect()->route(userSide() . '.sales-orders.show', $cipher)->withSuccess('Invoice Entry has been marked as sent to client.');
     }
-
 
     public function removeItem($id)
     {

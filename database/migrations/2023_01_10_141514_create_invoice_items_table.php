@@ -27,7 +27,7 @@ return new class extends Migration {
             $table->enum('vat_type', ['VATable', 'VAT Zero_Rated', 'VAT Exempt']);
             $table->text('notes')->nullable();
             $table->decimal('qty', 10, 2)->default(0);
-            $table->decimal('subtotal', 10, 2)-> nullable();
+            $table->decimal('subtotal', 10, 2)->nullable();
 
             $table
                 ->foreign('invoice_id')

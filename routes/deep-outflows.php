@@ -27,7 +27,6 @@ Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:deepend',
         Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
         Route::delete('removeItem/{id}', 'removeItem')->name('removeItem');
-    
     });
     Route::resource('budget-allocations', BudgetAllocationController::class);
 

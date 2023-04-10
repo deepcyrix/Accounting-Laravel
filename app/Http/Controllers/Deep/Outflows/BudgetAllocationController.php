@@ -7,10 +7,10 @@ use App\Http\Requests\Deep\AllocationStoreRequest;
 use App\Http\Requests\Deep\AllocationUpdateRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
-use App\Models\Vendor;
 use App\Models\Outflows\AllocationItem;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Project;
+use App\Models\Vendor;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
@@ -36,7 +36,7 @@ class BudgetAllocationController extends Controller
             ->latest();
 
         $allocations = setSessionDateRangePaginate($request, 'allocations', $allocations, 'request_date');
-        
+
         if ($request->ajax()) {
             return view('deep.outflows.budget-allocations.table', compact('allocations'));
         }
@@ -88,7 +88,7 @@ class BudgetAllocationController extends Controller
             $ba->payee_id = getPayee($request->payee);
             $ba->frequency = $request->frequency;
 
-            if($request->frequency == 'onetime'){
+            if ($request->frequency == 'onetime') {
                 $ba->approx_date = $request->approx_date;
             } else {
                 $ranges = explode(' - ', $request->range_date);
@@ -405,8 +405,10 @@ class BudgetAllocationController extends Controller
 
         $projects = Project::all();
 
-        return view('deep.outflows.budget-allocations.edit', 
-        compact('breadcrumbs', 'org', 'projects','ba'));
+        return view(
+            'deep.outflows.budget-allocations.edit',
+            compact('breadcrumbs', 'org', 'projects', 'ba')
+        );
     }
 
     public function update(AllocationUpdateRequest $request, $cipher)
@@ -439,11 +441,11 @@ class BudgetAllocationController extends Controller
             $ba->requestor = $request->requestor;
             $ba->purpose = $request->purpose;
             $ba->request_date = $request->request_date;
-            
+
             $ba->payee_id = getPayee($request->payee);
             $ba->frequency = $request->frequency;
 
-            if($request->frequency == 'onetime'){
+            if ($request->frequency == 'onetime') {
                 $ba->approx_date = $request->approx_date;
             } else {
                 $ranges = explode(' - ', $request->range_date);
@@ -471,7 +473,7 @@ class BudgetAllocationController extends Controller
                             'budget_allocation_id' => $ba->id,
                             'budget_item' => $item->budget_item,
                             'budget_amt' => $item->budget_amt,
-                            'organization_id' => $org->id
+                            'organization_id' => $org->id,
                         ]
                     );
                 }
@@ -504,7 +506,7 @@ class BudgetAllocationController extends Controller
             return redirect()->route('deep.budget-allocations.index')->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
-    
+
     public function removeItem($id)
     {
         $item = AllocationItem::find($id);

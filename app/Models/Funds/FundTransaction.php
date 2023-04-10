@@ -62,13 +62,15 @@ class FundTransaction extends Model
     public function hasBankStatement()
     {
         $bx = BankStatement::accountWide($this->fund_account_id)->dateWide($this->date)->count();
-        return $bx > 0? true:false;
+
+        return $bx > 0 ? true : false;
     }
 
     public function confirmedBeb()
     {
         $bx = FundBalance::accountWide($this->fund_account_id)->where('date', $this->date)->whereStatus('confirmed')->count();
-        return $bx > 0? true:false;
+
+        return $bx > 0 ? true : false;
     }
 
     public function hasSourceDoc()

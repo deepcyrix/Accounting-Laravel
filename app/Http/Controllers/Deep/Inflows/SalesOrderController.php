@@ -7,12 +7,8 @@ use App\Http\Requests\Deep\SalesOrderStoreRequest;
 use App\Http\Requests\Deep\SalesOrderUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
-use App\Models\Inflows\SalesOrderStatus;
 use App\Models\Inflows\SalesOrder;
-use App\Models\Inflows\SalesOrderItem;
-use App\Models\MediaFile;
 use App\Models\StatusFlag;
-use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 use Str;
@@ -38,10 +34,10 @@ class SalesOrderController extends OrderController
         $salesOrders = setSessionDateRangePaginate($request, 'salesOrders', $salesOrders, 'date');
 
         if ($request->ajax()) {
-            return view(userSide().'.inflows.sales-orders.table', compact('salesOrders'));
+            return view(userSide() . '.inflows.sales-orders.table', compact('salesOrders'));
         }
 
-        return view(userSide().'.inflows.sales-orders.index', compact('breadcrumbs', 'salesOrders'));
+        return view(userSide() . '.inflows.sales-orders.index', compact('breadcrumbs', 'salesOrders'));
     }
 
     public function create()
@@ -51,12 +47,13 @@ class SalesOrderController extends OrderController
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route(userSide().'.sales-orders.index'), 'name'=>'Sales Orders'],
+            ['link'=> route(userSide() . '.sales-orders.index'), 'name'=>'Sales Orders'],
             ['name'=> 'Create Sales Order Entry for ' . $org->name],
         ];
 
         $customers = Customer::organizationWide()->get();
-        return view(userSide().'.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'customers'));
+
+        return view(userSide() . '.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'customers'));
     }
 
     public function store(SalesOrderStoreRequest $request)
@@ -75,12 +72,13 @@ class SalesOrderController extends OrderController
             $so->category = 'sales';
             $this->storeOrder($so, $request);
             DB::commit();
-            return redirect()->route(userSide().'.sales-orders.show', vaultin($so->code))
+
+            return redirect()->route(userSide() . '.sales-orders.show', vaultin($so->code))
                 ->with('success', 'Sales Order entry saved!');
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route(userSide().'.sales-orders.index')
+            return redirect()->route(userSide() . '.sales-orders.index')
                 ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
@@ -95,7 +93,7 @@ class SalesOrderController extends OrderController
         }
         $salesOrder->delete();
 
-        return redirect()->route(userSide().'.sales-orders.index')
+        return redirect()->route(userSide() . '.sales-orders.index')
                 ->with('success', 'Sales Order entry deleted!');
     }
 
@@ -107,13 +105,13 @@ class SalesOrderController extends OrderController
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route(userSide().'.sales-orders.index'), 'name'=>'Sales Orders'],
+            ['link'=> route(userSide() . '.sales-orders.index'), 'name'=>'Sales Orders'],
             ['name'=> 'Edit Sales Order Entry for ' . $org->name . ' #' . $so->code],
         ];
 
         $customers = Customer::organizationWide()->get();
 
-        return view(userSide().'.inflows.sales-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers'));
+        return view(userSide() . '.inflows.sales-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers'));
     }
 
     public function update(SalesOrderUpdateRequest $request, $cipher)
@@ -139,11 +137,11 @@ class SalesOrderController extends OrderController
                     ->causedBy(auser()->id)
                     ->log('updated');
 
-            return redirect()->route(userSide().'.sales-orders.show', vaultin($so->code))->with('success', 'Sales Order entry updated!');
+            return redirect()->route(userSide() . '.sales-orders.show', vaultin($so->code))->with('success', 'Sales Order entry updated!');
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route(userSide().'.sales-orders.index')
+            return redirect()->route(userSide() . '.sales-orders.index')
                 ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
@@ -159,7 +157,7 @@ class SalesOrderController extends OrderController
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route(userSide().'.sales-orders.index'), 'name'=>'Sales Orders'],
+                ['link'=> route(userSide() . '.sales-orders.index'), 'name'=>'Sales Orders'],
                 ['name'=>   'Sales Order Entry details'],
             ];
 
@@ -168,16 +166,16 @@ class SalesOrderController extends OrderController
                 'Sent to client',
                 'Approved by client',
                 'With sales invoice',
-                'Fulfilled'
+                'Fulfilled',
             ];
 
             $activities = Activity::where('subject_type', SalesOrder::class)
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view(userSide().'.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
+            return view(userSide() . '.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
         } else {
-            return redirect()->route(userSide().'.sales-invoices.index')
+            return redirect()->route(userSide() . '.sales-invoices.index')
                 ->with('danger', 'Invalid Sales Order entry..');
         }
     }
@@ -198,7 +196,7 @@ class SalesOrderController extends OrderController
             $so->delete();
         }
 
-        return redirect()->route(userSide().'.sales-orders.index')
+        return redirect()->route(userSide() . '.sales-orders.index')
             ->with('success', 'Selected entries have been deleted!');
     }
 
@@ -208,12 +206,12 @@ class SalesOrderController extends OrderController
             ->withTrashed()
             ->where('id', $id)->first();
         $this->authorize('delete', $salesOrder, SalesOrder::class);
-        foreach($salesOrder->salesOrderItems() as $so) {
+        foreach ($salesOrder->salesOrderItems() as $so) {
             $so->withTrashed()->forceDelete();
         }
         $salesOrder->forceDelete();
 
-        return redirect()->route(userSide().'.sales-orders.archives')
+        return redirect()->route(userSide() . '.sales-orders.archives')
                 ->with('success', 'Sales Order entry deleted!');
     }
 
@@ -233,7 +231,7 @@ class SalesOrderController extends OrderController
             $so->forceDelete();
         }
 
-        return redirect()->route(userSide().'.sales-orders.archives')
+        return redirect()->route(userSide() . '.sales-orders.archives')
             ->with('success', 'Selected entries have been deleted!');
     }
 
@@ -247,7 +245,7 @@ class SalesOrderController extends OrderController
 
         session()->flash('success', 'Sales Order entry has been restored successfully!');
 
-        return redirect()->route(userSide().'.sales-orders.archives');
+        return redirect()->route(userSide() . '.sales-orders.archives');
     }
 
     public function batchRestore(Request $request)
@@ -266,7 +264,7 @@ class SalesOrderController extends OrderController
             $so->restore();
         }
 
-        return redirect()->route(userSide().'.sales-orders.archives')
+        return redirect()->route(userSide() . '.sales-orders.archives')
             ->with('success', 'Selected entries have been restored!');
     }
 
@@ -276,13 +274,13 @@ class SalesOrderController extends OrderController
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Sent to client',
-                'remarks' => 'Sales Order sent to client for review'
+                'remarks' => 'Sales Order sent to client for review',
             ]);
             $order->statusFlags()->save($status);
             tracelog($order, 'sent to client for review');
         }
 
-        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Sales Order Entry has been marked as sent to client.');
+        return redirect()->route(userSide() . '.sales-orders.show', $cipher)->withSuccess('Sales Order Entry has been marked as sent to client.');
     }
 
     public function upload(Request $request, $cipher)
@@ -291,7 +289,8 @@ class SalesOrderController extends OrderController
             'entity_upload_file' => 'required|file',
         ]);
         $this->uploadForm($cipher);
-        return redirect()->route(userSide().'.sales-orders.show', $cipher)->withSuccess('Sales Order form file has been uploaded.');
+
+        return redirect()->route(userSide() . '.sales-orders.show', $cipher)->withSuccess('Sales Order form file has been uploaded.');
     }
 
     public function approve($cipher)
@@ -300,12 +299,12 @@ class SalesOrderController extends OrderController
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Approved by client',
-                'remarks' => 'Sales Order has been marked approved by client'
+                'remarks' => 'Sales Order has been marked approved by client',
             ]);
             $order->statusFlags()->save($status);
             tracelog($order, 'marked approved by client');
-            
-            return redirect()->route(userSide().'.sales-orders.show', $cipher)
+
+            return redirect()->route(userSide() . '.sales-orders.show', $cipher)
             ->withSuccess('Sales Order Entry has been marked approved by client.');
         }
     }
@@ -316,12 +315,12 @@ class SalesOrderController extends OrderController
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Fulfilled',
-                'remarks' => 'Sales Order has been marked as fulfilled'
+                'remarks' => 'Sales Order has been marked as fulfilled',
             ]);
             $order->statusFlags()->save($status);
             tracelog($order, 'marked as fulfilled');
 
-            return redirect()->route(userSide().'.sales-orders.show', $cipher)
+            return redirect()->route(userSide() . '.sales-orders.show', $cipher)
                 ->withSuccess('Sales Order Entry has been marked as fulfilled.');
         }
     }
@@ -332,7 +331,7 @@ class SalesOrderController extends OrderController
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['link'=> route(userSide().'.sales-orders.index'), 'name'=>'Sales Orders'],
+            ['link'=> route(userSide() . '.sales-orders.index'), 'name'=>'Sales Orders'],
             ['name'=>'Sales Orders Archives for ' . $org->name],
         ];
         $search = $request->get('search', '');
@@ -347,9 +346,9 @@ class SalesOrderController extends OrderController
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view(userSide().'.inflows.sales-orders.table', compact('salesOrders'));
+            return view(userSide() . '.inflows.sales-orders.table', compact('salesOrders'));
         }
 
-        return view(userSide().'.inflows.sales-orders.archives', compact('breadcrumbs', 'salesOrders'));
+        return view(userSide() . '.inflows.sales-orders.archives', compact('breadcrumbs', 'salesOrders'));
     }
 }

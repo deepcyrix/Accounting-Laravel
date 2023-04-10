@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 use Str;
 
 class BankTransactionsSeeder extends Seeder
@@ -63,9 +63,9 @@ class BankTransactionsSeeder extends Seeder
         // Populate Bank Transactions
         $dates = CarbonPeriod::create(Carbon::now()->subDays(180), Carbon::now());
         foreach ($dates as $date) {
-            $prevBalance = array();
+            $prevBalance = [];
             foreach ($bankAccountIds as $bankAccountId) {
-                for($i = 1; $i <= rand(2, 5); $i++){
+                for ($i = 1; $i <= rand(2, 5); $i++) {
                     $prevBalance[$bankAccountId] = DB::table('bank_balances')
                         ->where('bank_account_id', $bankAccountId)
                         ->where('date', $date->toDateString())
@@ -90,7 +90,7 @@ class BankTransactionsSeeder extends Seeder
                         'reference' => 'Reference',
                         'remarks' => 'Remarks',
                         'balance' => $balance,
-                        'source_doc' => $bankAccountId % 2 == 0? Str::random(10) : null,
+                        'source_doc' => $bankAccountId % 2 == 0 ? Str::random(10) : null,
                         'bank_account_id' => $bankAccountId,
                         'created_at' => Carbon::now(),
                         'updated_at' => Carbon::now(),

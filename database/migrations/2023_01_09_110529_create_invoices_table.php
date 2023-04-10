@@ -49,12 +49,12 @@ return new class extends Migration {
 
             $table->enum('category', ['sales', 'service', 'progress-billing']);
             $table->enum('collection_status', [
-                'unpaid', 'paid', 'partial'
+                'unpaid', 'paid', 'partial',
             ])->default('unpaid');
 
             $table->text('public_notes')->nullable();
             $table->text('private_notes')->nullable();
-           
+
             $table->timestamps();
             $table->softDeletes();
         });

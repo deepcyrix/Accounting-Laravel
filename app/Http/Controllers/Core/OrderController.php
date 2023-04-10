@@ -5,11 +5,8 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
-use App\Models\Inflows\SalesOrderStatus;
 use App\Models\MediaFile;
 use App\Models\StatusFlag;
-use DB;
-use Illuminate\Http\Request;
 use Str;
 
 class OrderController extends Controller
@@ -23,7 +20,7 @@ class OrderController extends Controller
         $order->customer_id = $request->customer_id;
         $order->save();
 
-        if($request->status == 'draft'){
+        if ($request->status == 'draft') {
             $status = new StatusFlag([
                 'name' => 'Draft',
                 'remarks' => 'Sales Order draft created',
@@ -41,8 +38,8 @@ class OrderController extends Controller
 
         $orderItems = json_decode($request->so_lines);
         $count = count($orderItems);
-        if($count > 0){
-            foreach($orderItems as $si){
+        if ($count > 0) {
+            foreach ($orderItems as $si) {
                 $soi = new SalesOrderItem();
                 $soi->sales_order_id = $order->id;
                 $soi->item = $si->item;
@@ -62,7 +59,7 @@ class OrderController extends Controller
         $order->customer_id = $request->customer_id;
         $order->save();
 
-        if($request->status == 'draft'){
+        if ($request->status == 'draft') {
             $status = new StatusFlag([
                 'name' => 'Draft',
                 'remarks' => 'Sales Order draft updated',
@@ -124,6 +121,7 @@ class OrderController extends Controller
     {
         $item = SalesOrderItem::find($id);
         $item->delete();
+
         return response()->json('success');
     }
 }

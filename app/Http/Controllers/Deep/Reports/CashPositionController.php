@@ -2,23 +2,22 @@
 
 namespace App\Http\Controllers\Deep\Reports;
 
+use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
-use App\Models\Banking\BankTransaction;
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use Carbon\Carbon;
 use DB;
+use Illuminate\Http\Request;
 
 class CashPositionController extends Controller
 {
     public function index()
     {
         $latestAcct = BankAccount::organizationWide()->latest()->first();
-        if(!$latestAcct){
+        if (!$latestAcct) {
             return redirect()->route('deep.bank-accounts.index')
             ->with('info', 'Please create Bank Account first..');
         }
+
         return view('deep.reports.cash-position.index');
     }
 
@@ -82,12 +81,12 @@ class CashPositionController extends Controller
             ->toArray();
         $balancesPerQuarter = BankBalance::organizationWide()
             ->select(
-            'bank_account_id',
-            'date',
-            DB::raw('YEAR(date) as year'),
-            DB::raw('QUARTER(date) as quarter'),
-            DB::raw('MAX(balance) as balance')
-        )
+                'bank_account_id',
+                'date',
+                DB::raw('YEAR(date) as year'),
+                DB::raw('QUARTER(date) as quarter'),
+                DB::raw('MAX(balance) as balance')
+            )
             ->whereIn('date', $quarter_end_dates)
             ->groupBy('bank_account_id', 'year', 'quarter', 'date')
             ->get();
@@ -100,10 +99,12 @@ class CashPositionController extends Controller
     public function yearly(Request $request)
     {
         $balancesPerYear = DB::table('bank_balances')
-            ->select('bank_account_id', 
-                DB::raw('YEAR(date) as year'), 
-                DB::raw('MAX(date) as year_ending_date'), 
-                DB::raw('MAX(balance) as balance'))
+            ->select(
+                'bank_account_id',
+                DB::raw('YEAR(date) as year'),
+                DB::raw('MAX(date) as year_ending_date'),
+                DB::raw('MAX(balance) as balance')
+            )
             ->where('organization_id', auser()->active_organization_id)
             ->where('status', 'confirmed')
             ->groupBy('bank_account_id', 'year')
@@ -121,11 +122,14 @@ class CashPositionController extends Controller
         $date = now()->subDays(30)->format('Y-m-d');
         $perBankBalances = DB::table('bank_balances')
             ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select('bank_balances.bank_account_id', 'bank_balances.date', 
-                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'), 
+            ->select(
+                'bank_balances.bank_account_id',
+                'bank_balances.date',
+                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'),
                 DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'), 
-                DB::raw('SUM(bank_transactions.deposit) as deposits'))
+                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
+                DB::raw('SUM(bank_transactions.deposit) as deposits')
+            )
             ->leftJoin('bank_transactions', function ($join) {
                 $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
                      ->on('bank_transactions.date', '=', 'bank_balances.date');
@@ -144,11 +148,13 @@ class CashPositionController extends Controller
         $date = now()->subDays(30)->format('Y-m-d');
         $allBankBalances = DB::table('bank_balances')
             ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select('bank_balances.date', 
-                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'), 
+            ->select(
+                'bank_balances.date',
+                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'),
                 DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'), 
-                DB::raw('SUM(bank_transactions.deposit) as deposits'))
+                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
+                DB::raw('SUM(bank_transactions.deposit) as deposits')
+            )
             ->leftJoin('bank_transactions', function ($join) {
                 $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
                      ->on('bank_transactions.date', '=', 'bank_balances.date');
@@ -167,11 +173,14 @@ class CashPositionController extends Controller
         $date = now()->subDays(30)->format('Y-m-d');
         $allBankBalances = DB::table('bank_balances')
             ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select('bank_balances.bank_account_id', 'bank_balances.date', 
-                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'), 
+            ->select(
+                'bank_balances.bank_account_id',
+                'bank_balances.date',
+                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'),
                 DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'), 
-                DB::raw('SUM(bank_transactions.deposit) as deposits'))
+                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
+                DB::raw('SUM(bank_transactions.deposit) as deposits')
+            )
             ->leftJoin('bank_transactions', function ($join) {
                 $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
                      ->on('bank_transactions.date', '=', 'bank_balances.date');
@@ -182,8 +191,8 @@ class CashPositionController extends Controller
 
         $allBankBalancesPHP = $allBankBalances->reject(function ($item) {
             $ba = BankAccount::find($item->bank_account_id);
-            if($ba->currency->iso_code != 'PHP'){
-                return $item->bank_account_id; 
+            if ($ba->currency->iso_code != 'PHP') {
+                return $item->bank_account_id;
             }
         });
 
@@ -197,11 +206,14 @@ class CashPositionController extends Controller
         $date = now()->subDays(30)->format('Y-m-d');
         $allBankBalances = DB::table('bank_balances')
             ->where('bank_balances.organization_id', auser()->active_organization_id)
-            ->select('bank_balances.bank_account_id', 'bank_balances.date', 
-                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'), 
+            ->select(
+                'bank_balances.bank_account_id',
+                'bank_balances.date',
+                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'),
                 DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
-                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'), 
-                DB::raw('SUM(bank_transactions.deposit) as deposits'))
+                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
+                DB::raw('SUM(bank_transactions.deposit) as deposits')
+            )
             ->leftJoin('bank_transactions', function ($join) {
                 $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
                      ->on('bank_transactions.date', '=', 'bank_balances.date');
@@ -212,8 +224,8 @@ class CashPositionController extends Controller
 
         $allBankBalancesUSD = $allBankBalances->reject(function ($item) {
             $ba = BankAccount::find($item->bank_account_id);
-            if($ba->currency->iso_code != 'USD'){
-                return $item->bank_account_id; 
+            if ($ba->currency->iso_code != 'USD') {
+                return $item->bank_account_id;
             }
         });
 

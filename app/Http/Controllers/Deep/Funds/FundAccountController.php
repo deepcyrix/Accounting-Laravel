@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Deep\Funds;
 
 use App\Http\Controllers\Controller;
-use App\Models\Funds\FundAccount;
-use App\Models\Funds\FundBalance;
-use App\Models\Funds\Custodian;
-use App\Models\Currency;
 use App\Http\Requests\Deep\FundAccountStoreRequest;
 use App\Http\Requests\Deep\FundAccountUpdateRequest;
+use App\Models\Currency;
+use App\Models\Funds\Custodian;
+use App\Models\Funds\FundAccount;
+use App\Models\Funds\FundBalance;
 use Illuminate\Http\Request;
 
 class FundAccountController extends Controller
@@ -30,9 +30,9 @@ class FundAccountController extends Controller
             ->latest()
             ->paginate(10)
             ->withQueryString();
-        
+
         $currencies = Currency::select('id', 'name')->get();
-        $custodians = Custodian::select('id','name')->get();
+        $custodians = Custodian::select('id', 'name')->get();
 
         if ($request->ajax()) {
             return view('deep.funds.fund-accounts.table', compact('fundAccounts'));
@@ -40,7 +40,7 @@ class FundAccountController extends Controller
 
         return view(
             'deep.funds.fund-accounts.index',
-            compact('breadcrumbs', 'fundAccounts','currencies','custodians')
+            compact('breadcrumbs', 'fundAccounts', 'currencies', 'custodians')
         );
     }
 
@@ -59,13 +59,13 @@ class FundAccountController extends Controller
 
         $bbf = FundBalance::accountWide($fa->id)
             ->whereRemarks('beginning balance')->first();
-        if(!$bbf){
+        if (!$bbf) {
             $bb = FundBalance::create([
                 'organization_id' => $org->id,
                 'fund_account_id' => $fa->id,
                 'date' => date('Y-m-d'),
                 'balance' => 0,
-                'remarks' => 'beginning balance'
+                'remarks' => 'beginning balance',
             ]);
         }
 
@@ -76,10 +76,11 @@ class FundAccountController extends Controller
     public function edit($id)
     {
         $ba = FundAccount::find($id);
+
         return response()->json($ba);
     }
-    
-    public function update(FundAccountUpdateRequest $request,$id)
+
+    public function update(FundAccountUpdateRequest $request, $id)
     {
         $fa = FundAccount::find($id);
 
@@ -112,8 +113,8 @@ class FundAccountController extends Controller
         ]);
 
         $bulkids = explode(',', $request->bulkids);
-        $records = FundAccount::whereIn('id', $bulkids)->get(); 
-        
+        $records = FundAccount::whereIn('id', $bulkids)->get();
+
         foreach ($records as $record) {
             $record->deleteQuietly();
         }//deleteQuietly disable deleted event

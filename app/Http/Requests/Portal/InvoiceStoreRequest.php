@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Portal;
 
-use Illuminate\Foundation\Http\FormRequest;
 use App\Rules\InvoiceItemJsonRule;
+use Illuminate\Foundation\Http\FormRequest;
 
 class InvoiceStoreRequest extends FormRequest
 {

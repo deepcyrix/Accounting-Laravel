@@ -12,7 +12,6 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Project;
-use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 use Storage;
@@ -37,7 +36,7 @@ class ProjectCashAdvanceController extends Controller
             ->latest();
 
         $projectCashAdvances = setSessionDateRangePaginate($request, 'projectCashAdvances', $projectCashAdvances, 'request_date');
-        
+
         if ($request->ajax()) {
             return view('portal.outflows.project-cash-advances.table', compact('projectCashAdvances'));
         }

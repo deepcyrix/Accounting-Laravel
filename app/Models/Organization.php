@@ -14,13 +14,14 @@ class Organization extends Model
     use SoftDeletes;
 
     protected $connection = 'mysql2';
-    protected $fillable = ['uuid', 'logo', 'icon_logo', 'code', 'name', 'parent_id','industry_id'];
+    protected $fillable = ['uuid', 'logo', 'icon_logo', 'code', 'name', 'parent_id', 'industry_id'];
     protected $searchableFields = ['code', 'name', 'type', 'status', 'platforms.name', 'parent.name'];
 
     public function getPrimaryAddressAttribute()
     {
         $primary = $this->addresses()->whereType('primary')->first();
-        return $primary? $primary->entry:'No Primary Address..';
+
+        return $primary ? $primary->entry : 'No Primary Address..';
     }
 
     public function platforms()

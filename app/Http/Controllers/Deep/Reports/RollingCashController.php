@@ -2,15 +2,14 @@
 
 namespace App\Http\Controllers\Deep\Reports;
 
+use App\Http\Controllers\Controller;
 use App\Models\Banking\BankBalance;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
-use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\BudgetAllocation;
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Outflows\PaymentRequest;
 use Carbon\Carbon;
-use DB;
+use Illuminate\Http\Request;
 
 class RollingCashController extends Controller
 {
@@ -20,7 +19,7 @@ class RollingCashController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Reports'],
-            ['name' => 'Rolling Cash Flow Forecast Report for '.$organization->name],
+            ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
         ];
 
         $workingDays = collect();
@@ -40,7 +39,6 @@ class RollingCashController extends Controller
             ->orderBy('date', 'asc')
             ->get();
 
-
         $invoices = Invoice::organizationWide()
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->where(function ($query) {
@@ -56,13 +54,13 @@ class RollingCashController extends Controller
             })->get();
 
         $paymentRequests = PaymentRequest::organizationWide()
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->where('req_payment_date', '<=', date('Y-m-d'))
                     ->whereIn('status', ['release', 'approved']);
             })->get();
 
         $budgetAllocations = BudgetAllocation::organizationWide()
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->where('approx_date', '<=', date('Y-m-d'))
                     ->whereIn('status', ['uploaded', 'submitted']);
             })->get();

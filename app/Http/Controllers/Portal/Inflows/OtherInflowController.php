@@ -58,13 +58,12 @@ class OtherInflowController extends Controller
 
         $request->session()->put('otherinflows', $otherinflows);
 
-
         if ($request->ajax()) {
             return view('portal.inflows.other-inflows.table', compact('otherinflows'));
         }
         $projects = Project::organizationWide()->get();
 
-        return view('portal.inflows.other-inflows.index', compact('breadcrumbs', 'otherinflows','projects'));
+        return view('portal.inflows.other-inflows.index', compact('breadcrumbs', 'otherinflows', 'projects'));
     }
 
     /**
@@ -96,7 +95,7 @@ class OtherInflowController extends Controller
             $ot->actual_amt = $request->actual_amt;
             $ot->frequency = $request->frequency;
 
-            if($request->frequency == 'onetime'){
+            if ($request->frequency == 'onetime') {
                 $ot->expected_date = $request->expected_date;
             } else {
                 $ranges = explode(' - ', $request->range_date);
@@ -114,11 +113,12 @@ class OtherInflowController extends Controller
             $ot->save();
 
             DB::commit();
+
             return redirect()->route('portal.other-inflows.show', vaultin($ot->code))
                 ->with('success', 'Other Inflow entry saved!');
             // return redirect()->route('portal.other-inflows.index')
             //         ->with('success', 'Other Inflow entry saved!');
-        }catch (\Exception $e) {
+        } catch (\Exception $e) {
             DB::rollback();
 
             return redirect()->route('portal.other-inflows.index')
@@ -151,8 +151,10 @@ class OtherInflowController extends Controller
                 ->where('subject_id', $ot->id)
                 ->get();
 
-            return view('portal.inflows.other-inflows.show', 
-            compact('breadcrumbs', 'org', 'ot', 'activities','projects'));
+            return view(
+                'portal.inflows.other-inflows.show',
+                compact('breadcrumbs', 'org', 'ot', 'activities', 'projects')
+            );
         } else {
             return redirect()->route('portal.other-inflows.index')
                 ->with('danger', 'Invalid Other Inflow entry..');
@@ -184,7 +186,7 @@ class OtherInflowController extends Controller
         DB::beginTransaction();
         try {
             $org = auser()->organization;
-            $ot = OtherInflow::where('code',vaultout($cipher))->first();
+            $ot = OtherInflow::where('code', vaultout($cipher))->first();
             $ot->organization_id = $org->id;
             $ot->description = $request->description;
 
@@ -192,7 +194,7 @@ class OtherInflowController extends Controller
             $ot->actual_amt = $request->actual_amt;
             $ot->frequency = $request->frequency;
 
-            if($request->frequency == 'onetime'){
+            if ($request->frequency == 'onetime') {
                 $ot->expected_date = $request->expected_date;
             } else {
                 $ranges = explode(' - ', $request->range_date);
@@ -214,11 +216,12 @@ class OtherInflowController extends Controller
                     ->useLog($ot->getTable())
                     ->causedBy(auser()->id)
                     ->log('updated');
+
             return redirect()->route('portal.other-inflows.show', vaultin($ot->code))
                 ->with('success', 'Other Inflow entry Updated!');
             // return redirect()->route('portal.other-inflows.index')
             //         ->with('success', 'Other Inflow entry saved!');
-        }catch (\Exception $e) {
+        } catch (\Exception $e) {
             DB::rollback();
 
             return redirect()->route('portal.other-inflows.index')
@@ -233,7 +236,6 @@ class OtherInflowController extends Controller
             $ot->status = 'active';
             $ot->saveQuietly();
             $ot->submitted();
-
         }
 
         return redirect()->route('portal.other-inflows.show', vaultin($ot->code))->withSuccess('Other Inflow Entry has been submitted for printing.');
@@ -288,6 +290,7 @@ class OtherInflowController extends Controller
         return redirect()->route('portal.other-inflows.index')
                 ->with('success', 'Other Inflow entry deleted!');
     }
+
     public function batchDelete(Request $request)
     {
         //$this->authorize('delete-any', SalesOrder::class);
@@ -306,6 +309,7 @@ class OtherInflowController extends Controller
         return redirect()->route('portal.other-inflows.index')
             ->with('success', 'Selected entries have been deleted!');
     }
+
     public function archives(Request $request)
     {
         $org = auser()->organization;
@@ -362,6 +366,7 @@ class OtherInflowController extends Controller
         return redirect()->route('portal.other-inflows.archives')
             ->with('success', 'Selected entries have been deleted!');
     }
+
     public function restore($id)
     {
         $ot = OtherInflow::organizationWide()->withTrashed()->find($id);

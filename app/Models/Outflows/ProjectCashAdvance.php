@@ -4,8 +4,8 @@ namespace App\Models\Outflows;
 
 use App\Models\MediaFile;
 use App\Models\Organization;
-use App\Models\Scopes\Searchable;
 use App\Models\Project;
+use App\Models\Scopes\Searchable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

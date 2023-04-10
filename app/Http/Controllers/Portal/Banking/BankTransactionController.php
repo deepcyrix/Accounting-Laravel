@@ -7,9 +7,8 @@ use App\Http\Requests\Portal\BankTransactionStoreRequest;
 use App\Http\Requests\Portal\BankTransactionUpdateRequest;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
-use App\Models\Banking\BankTransaction;
 use App\Models\Banking\BankStatement;
-use App\Models\Activity;
+use App\Models\Banking\BankTransaction;
 use App\Models\MediaFile;
 use Carbon\Carbon;
 use DB;
@@ -30,12 +29,12 @@ class BankTransactionController extends Controller
         ];
 
         $latestAcct = BankAccount::organizationWide()->latest()->first();
-        if(!$latestAcct){
+        if (!$latestAcct) {
             return redirect()->route('portal.bank-accounts.index')
             ->with('info', 'Please create Bank Account first..');
         }
 
-        if($request->has('bank_account_id')){
+        if ($request->has('bank_account_id')) {
             $latestAcct = BankAccount::find(vaultout($request->bank_account_id));
         }
 
@@ -70,7 +69,7 @@ class BankTransactionController extends Controller
 
         $latest_bb = BankBalance::accountWide($bankAcctId)
             ->where('remarks', 'beginning balance')->first();
-        if(!$latest_bb){
+        if (!$latest_bb) {
             return redirect()->back()
             ->withDanger('Cannot create entry when ending balance has no beginning balance.');
         }
@@ -123,8 +122,8 @@ class BankTransactionController extends Controller
                 $bt->source_doc = $path;
                 $bt->attachments()->save($media);
             }
-            
         }
+
         return redirect()->back()
             ->withSuccess('Successfully Created Bank Transaction');
     }
@@ -162,6 +161,7 @@ class BankTransactionController extends Controller
     public function destroy($id)
     {
         BankTransaction::find($id)->delete();
+
         return redirect()->back()->with('success', 'Successfully Deleted Bank Transaction');
     }
 
@@ -221,8 +221,8 @@ class BankTransactionController extends Controller
                 $dataItem['code'] = $bankTran->code;
                 $dataItem['date'] = date('d-M-y', strtotime($bankTran->date));
                 $dataItem['desc'] = $bankTran->desc;
-                $dataItem['withdrawal'] = emptyFlag($bankTran->withdrawal)? null: format2Dec($bankTran->withdrawal);
-                $dataItem['deposit'] = emptyFlag($bankTran->deposit)? null: format2Dec($bankTran->deposit);
+                $dataItem['withdrawal'] = emptyFlag($bankTran->withdrawal) ? null : format2Dec($bankTran->withdrawal);
+                $dataItem['deposit'] = emptyFlag($bankTran->deposit) ? null : format2Dec($bankTran->deposit);
                 $dataItem['balance'] = format2Dec($bankTran->balance);
                 $dataItem['remarks'] = $bankTran->remarks;
                 $dataItem['bank_account_id'] = $bankTran->bank_account_id;
@@ -255,7 +255,7 @@ class BankTransactionController extends Controller
         }
     }
 
-    public function uploadStatement(Request $request,$id)
+    public function uploadStatement(Request $request, $id)
     {
         $request->validate([
             'entity_upload_file' => 'required|file',
@@ -264,11 +264,11 @@ class BankTransactionController extends Controller
         DB::beginTransaction();
         try {
             $group = date('Y-m-d', strtotime($request->group_date));
-            $bt = BankTransaction::where('bank_account_id',$id)
-                ->where('date',$group)
+            $bt = BankTransaction::where('bank_account_id', $id)
+                ->where('date', $group)
                 ->firstOrFail();
-            
-            if($bt){
+
+            if ($bt) {
                 $uuid = Str::uuid();
                 $bs = new BankStatement();
                 $bs->date = $group;
@@ -279,7 +279,6 @@ class BankTransactionController extends Controller
                 $bs->save();
 
                 if (request()->hasFile('entity_upload_file')) {
-
                     $file = request()->file('entity_upload_file');
                     $filename = $bt->organization->code . '/bank-transaction/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
@@ -293,7 +292,7 @@ class BankTransactionController extends Controller
                     $bs->attachments()->save($media);
                 }
                 DB::commit();
-                
+
                 return response()->json(['status'=>'success']);
             }
         } catch (\Exception $e) {
@@ -303,7 +302,7 @@ class BankTransactionController extends Controller
         }
     }
 
-    public function multipleUpload(Request $request,$id)
+    public function multipleUpload(Request $request, $id)
     {
         $request->validate([
             'entity_upload_file' => 'required|file',
@@ -315,17 +314,17 @@ class BankTransactionController extends Controller
             $ranges = explode(' - ', $request->group_date2);
             $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
             $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-            
-            $bts = BankTransaction::where('bank_account_id',1)
-                ->whereBetween('date',[$startdate->startOfDay(), $enddate->endOfDay()])
+
+            $bts = BankTransaction::where('bank_account_id', 1)
+                ->whereBetween('date', [$startdate->startOfDay(), $enddate->endOfDay()])
                 ->get()
-                ->groupBy(function($statement) {
+                ->groupBy(function ($statement) {
                     return Carbon::parse($statement->date)->format('Y-m-d');
                 });
-            
-            foreach($bts as $key => $rows){
-                foreach($rows as $bt){
-                    if($bt->hasBankStatement){
+
+            foreach ($bts as $key => $rows) {
+                foreach ($rows as $bt) {
+                    if ($bt->hasBankStatement) {
                         continue;
                     }
                 }
@@ -338,7 +337,6 @@ class BankTransactionController extends Controller
                 $bs->bank_account_id = $id;
                 $bs->save();
                 if (request()->hasFile('entity_upload_file')) {
-
                     $file = request()->file('entity_upload_file');
                     $filename = $bt->organization->code . '/bank-statement/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
@@ -351,14 +349,10 @@ class BankTransactionController extends Controller
                     ]);
                     $bs->attachments()->save($media);
                 }
-                
-                
             }
             DB::commit();
-                
+
             return response()->json(['status'=>'success']);
-            
-            
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -372,21 +366,22 @@ class BankTransactionController extends Controller
             ->whereHas('attachments')
             ->with('attachments')
             ->get()
-            ->groupBy(function($statement) {
+            ->groupBy(function ($statement) {
                 return $statement->date;
             });
-        
+
         $list = [];
         foreach ($statements as $key => $records) {
             foreach ($records as $record) {
                 foreach ($record->attachments as $media) {
                     $list[$key][] = [
-                        'filename' => $media->name
+                        'filename' => $media->name,
                     ];
                 }
             }
         }
         $grouped = collect($list);
+
         return response()->json(['grouped'=>$grouped]);
     }
 }

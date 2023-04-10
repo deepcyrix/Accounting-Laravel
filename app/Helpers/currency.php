@@ -21,7 +21,7 @@ function accting_format($amount)
 
 function numerify($number)
 {
-    if (strpos($number, ".00") !== false) {
+    if (strpos($number, '.00') !== false) {
         return substr($number, 0, -3);
     } else {
         return $number;

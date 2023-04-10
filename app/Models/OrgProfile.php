@@ -11,11 +11,11 @@ class OrgProfile extends Model
 
     protected $connection = 'mysql2';
     protected $fillable = [
-        'organization_id', 
-        'tin', 
-        'website', 
+        'organization_id',
+        'tin',
+        'website',
         'email',
-        'telephone'
+        'telephone',
     ];
 
     public function parent()

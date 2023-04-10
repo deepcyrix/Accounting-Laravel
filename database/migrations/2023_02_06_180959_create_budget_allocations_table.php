@@ -23,9 +23,9 @@ return new class extends Migration {
             $table->string('requestor')->nullable();
             $table->string('purpose')->nullable();
             $table->date('request_date');
-            
+
             $table->decimal('total_amt', 10, 2)->default(0);
-            
+
             $table->enum(
                 'status',
                 ['draft', 'submitted', 'uploaded', 'requested', 'approved']
@@ -33,15 +33,15 @@ return new class extends Migration {
             $table->date('approx_date')->nullable();
             $table->date('start_date')->nullable();
             $table->date('end_date')->nullable();
-            $table->enum('frequency',[
-                'onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly'
+            $table->enum('frequency', [
+                'onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly',
             ])->default('onetime');
             $table->dateTime('drafted_date')->nullable();
             $table->dateTime('submitted_date')->nullable();
             $table->dateTime('uploaded_date')->nullable();
             $table->dateTime('requested_date')->nullable();
             $table->dateTime('approved_date')->nullable();
-            
+
             $table->text('notes')->nullable();
 
             $table->index('code');

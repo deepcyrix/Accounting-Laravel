@@ -37,7 +37,7 @@ class BankStatement extends Model
     {
         return $query->where('date', $date);
     }
-    
+
     public function scopeAccountWide($query, $acctId)
     {
         return $query->where('bank_account_id', $acctId);

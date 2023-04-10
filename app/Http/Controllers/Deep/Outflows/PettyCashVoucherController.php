@@ -6,11 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\PcvStoreRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
-use App\Models\Vendor;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashItem;
 use App\Models\Outflows\PettyCashVoucher;
-use Carbon\Carbon;
+use App\Models\Vendor;
 use DB;
 use Illuminate\Http\Request;
 use Storage;
@@ -33,7 +32,6 @@ class PettyCashVoucherController extends Controller
             ->latest();
 
         $pettyCashVouchers = setSessionDateRangePaginate($request, 'pettyCashVouchers', $pettyCashVouchers, 'date');
-
 
         if ($request->ajax()) {
             return view('deep.outflows.petty-cash-vouchers.table', compact('pettyCashVouchers'));

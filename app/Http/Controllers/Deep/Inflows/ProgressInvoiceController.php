@@ -7,16 +7,13 @@ use App\Http\Requests\Deep\InvoiceStoreRequest;
 use App\Http\Requests\Deep\InvoiceUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
-use App\Models\Project;
-use App\Models\TaxCode;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\SalesOrder;
-use App\Models\Inflows\SalesOrderStatus;
-use App\Models\MediaFile;
+use App\Models\Project;
 use App\Models\StatusFlag;
-use Carbon\Carbon;
-use Illuminate\Http\Request;
+use App\Models\TaxCode;
 use DB;
+use Illuminate\Http\Request;
 use Str;
 
 class ProgressInvoiceController extends InvoiceController
@@ -64,7 +61,7 @@ class ProgressInvoiceController extends InvoiceController
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = Taxcode::all();
 
-        return view(userSide(). '.inflows.progress-billing-invoices.create', compact('breadcrumbs', 'organization', 'orders','taxcodes' , 'customers', 'projects'));
+        return view(userSide() . '.inflows.progress-billing-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects'));
     }
 
     public function store(InvoiceStoreRequest $request)
@@ -117,9 +114,10 @@ class ProgressInvoiceController extends InvoiceController
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = Taxcode::all();
 
-        return view(userSide(). '.inflows.progress-billing-invoices.edit', 
-        compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects','inv'));
-
+        return view(
+            userSide() . '.inflows.progress-billing-invoices.edit',
+            compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'inv')
+        );
     }
 
     public function update(InvoiceUpdateRequest $request, $cipher)
@@ -139,7 +137,7 @@ class ProgressInvoiceController extends InvoiceController
         DB::beginTransaction();
         try {
             $organization = auser()->organization;
-            $invoice = Invoice::where('code',vaultout($cipher))->first();
+            $invoice = Invoice::where('code', vaultout($cipher))->first();
             $invoice->category = 'progress-billing';
 
             $this->updateInvoice($invoice, $request);
@@ -173,10 +171,10 @@ class ProgressInvoiceController extends InvoiceController
                 'Draft',
                 'Sent to client',
                 'Partially collected',
-                'Fully collected'
+                'Fully collected',
             ];
 
-            if($invoice->tax_code_id){
+            if ($invoice->tax_code_id) {
                 array_push($statuses, 'Tax certificate on-hand');
             }
             $activities = Activity::where('subject_type', Invoice::class)
@@ -232,7 +230,7 @@ class ProgressInvoiceController extends InvoiceController
             tracelog($invoice, 'sent to client for review');
         }
 
-        return redirect()->route(userSide().'.progress-billing-invoices.show', $cipher)
+        return redirect()->route(userSide() . '.progress-billing-invoices.show', $cipher)
         ->withSuccess('Progress Billing Invoice has been marked as sent to client.');
     }
 
@@ -242,7 +240,8 @@ class ProgressInvoiceController extends InvoiceController
             'entity_upload_file' => 'required|file',
         ]);
         $this->uploadForm($cipher);
-        return redirect()->route(userSide().'.progress-billing-invoices.show', $cipher)->withSuccess('Progress Billing Invoice form file has been uploaded.');
+
+        return redirect()->route(userSide() . '.progress-billing-invoices.show', $cipher)->withSuccess('Progress Billing Invoice form file has been uploaded.');
     }
 
     public function uploadCert(Request $request, $cipher)
@@ -262,7 +261,7 @@ class ProgressInvoiceController extends InvoiceController
             tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
         }
 
-        return redirect()->route(userSide().'.progress-billing-invoices.show', $cipher)->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
+        return redirect()->route(userSide() . '.progress-billing-invoices.show', $cipher)->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
     }
 
     public function archives(Request $request)

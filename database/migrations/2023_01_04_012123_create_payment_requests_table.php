@@ -27,15 +27,15 @@ return new class extends Migration {
             $table->string('purpose')->nullable();
             $table->date('request_date');
             $table->date('req_payment_date')->nullable();
-            
+
             $table->decimal('total_amt', 10, 2)->default(0);
-            
+
             $table->text('instructions')->nullable();
             $table->enum(
                 'status',
                 ['draft', 'submitted', 'uploaded', 'released', 'approved']
             );
-            
+
             $table->dateTime('drafted_date')->nullable();
             $table->dateTime('submitted_date')->nullable();
             $table->dateTime('uploaded_date')->nullable();
