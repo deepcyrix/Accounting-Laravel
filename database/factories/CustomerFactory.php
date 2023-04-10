@@ -22,11 +22,13 @@ class CustomerFactory extends Factory
     public function definition()
     {
         return [
-            'code' => $this->faker->unique->text(255),
-            'name' => $this->faker->name,
-            'is_active' => $this->faker->boolean,
             'organization_id' => 1,
-            // 'segment_id' => \App\Models\Segment::factory(),
+            'code' => $this->faker->unique->text(255),
+            'first_name' => $this->faker->firstName,
+            'middle_name' => $this->faker->optional($weight = 0.5, $default = null)->lastName,
+            'last_name' => $this->faker->lastName,
+            'tin' => $this->faker->optional($weight = 0.5, $default = null)->numerify('#########'),
+            'is_active' => $this->faker->boolean(80)
         ];
     }
 }

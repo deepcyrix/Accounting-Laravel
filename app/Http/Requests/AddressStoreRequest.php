@@ -25,9 +25,8 @@ class AddressStoreRequest extends FormRequest
     {
         return [
             'type' => ['required', 'in:primary,billing,others'],
-            'type' => ['required', 'in:primary,billing,others'],
             'line' => ['required', 'max:255', 'string'],
-            'line' => ['nullable', 'max:255', 'string'],
+            'line2' => ['nullable', 'max:255', 'string'],
             'city' => ['nullable', 'max:255', 'string'],
             'region' => ['nullable', 'max:255', 'string'],
             'country' => ['nullable', 'max:255', 'string'],

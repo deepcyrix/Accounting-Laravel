@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\SalesOrder;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -15,20 +17,37 @@ class Customer extends Model
 
     protected $fillable = [
         'organization_id',
+        'address_id',
         'code',
-        'name',
+        'first_name',
+        'middle_name',
+        'last_name',
         'is_active',
     ];
 
     protected $searchableFields = ['*'];
-
     protected $casts = [
         'is_active' => 'boolean',
     ];
 
+    public function getNameAttribute()
+    {
+        return $this->first_name. ' '. $this->last_name;
+    }
+
     public function addresses()
     {
         return $this->morphMany(Address::class, 'addressable');
+    }
+
+    public function billingAddress()
+    {
+        return $this->addresses()->where('type', 'billing')->first();
+    }
+
+    public function primaryAddress()
+    {
+        return $this->addresses()->where('type', 'primary')->first();
     }
 
     public function scopeOrganizationWide($query)
@@ -50,11 +69,6 @@ class Customer extends Model
     {
         return $this->hasMany(Invoice::class);
     }
-
-    // public function segment()
-    // {
-    //     return $this->belongsTo(Segment::class);
-    // }
 
     public static function boot()
     {

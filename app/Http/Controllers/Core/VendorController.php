@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers\Core;
 
+use App\Http\Requests\VendorStoreRequest;
+use App\Http\Requests\VendorUpdateRequest;
 use App\Http\Controllers\Controller;
+use App\Models\Organization;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
 
@@ -26,22 +29,15 @@ class VendorController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+        $organizations = Organization::all();
+
         if ($request->ajax()) {
             return view('core.vendors.table', compact('vendors'));
         }
 
-        return view('core.vendors.index', compact('breadcrumbs', 'vendors', 'search'));
+        return view('core.vendors.index', compact('breadcrumbs', 'organizations', 'vendors', 'search'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
 
     /**
      * Store a newly created resource in storage.
@@ -49,17 +45,17 @@ class VendorController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(VendorStoreRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
+        $vendor = new Vendor();
+        $vendor->organization_id = $request->organization_id;
+        $vendor->first_name = $request->first_name;
+        $vendor->middle_name = $request->middle_name;
+        $vendor->last_name = $request->last_name;
+        $vendor->tin = $request->tin;
+        $vendor->save();
 
-        $ip = new Vendor();
-        $ip->name = $request->name;
-        $ip->save();
-
-        return redirect()->route('core.vendors.index')->with('success', 'Successfully Created Vendor');
+        return redirect()->route('core.vendors.index')->with('success', 'Successfully created vendor');
     }
 
     /**
@@ -81,9 +77,9 @@ class VendorController extends Controller
      */
     public function edit($id)
     {
-        $ip = Vendor::find($id);
+        $vendor = Vendor::find($id);
 
-        return response()->json($ip);
+        return response()->json($vendor);
     }
 
     /**
@@ -93,17 +89,17 @@ class VendorController extends Controller
      * @param  \App\Models\Vendor  $vendor
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(VendorUpdateRequest $request, $id)
     {
-        $ip = Vendor::find($id);
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-        ]);
+        $vendor = Vendor::find($id);
+        $vendor->organization_id = $request->organization_id;
+        $vendor->first_name = $request->first_name;
+        $vendor->middle_name = $request->middle_name;
+        $vendor->last_name = $request->last_name;
+        $vendor->tin = $request->tin;
+        $vendor->save();
 
-        $ip->name = $request->name;
-        $ip->save();
-
-        return redirect()->route('core.vendors.index')->with('success', 'Successfully Updated Vendor');
+        return redirect()->route('core.vendors.index')->with('success', 'Successfully updated vendor');
     }
 
     /**
@@ -114,9 +110,9 @@ class VendorController extends Controller
      */
     public function destroy($id)
     {
-        $ip = Vendor::find($id)->delete();
+        $vendor = Vendor::find($id)->delete();
 
-        return redirect()->route('core.vendors.index')->with('success', 'Successfully Deleted Vendor');
+        return redirect()->route('core.vendors.index')->with('success', 'Successfully deleted vendor');
     }
 
     public function batchDelete(Request $request)
@@ -130,8 +126,8 @@ class VendorController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $vendors = Vendor::find($bulkids);
 
-        foreach ($vendors as $ip) {
-            $ip->delete();
+        foreach ($vendors as $vendor) {
+            $vendor->delete();
         }
 
         return redirect()->route('core.vendors.index')

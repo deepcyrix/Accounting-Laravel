@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Core;
 
+use App\Http\Requests\CustomerStoreRequest;
+use App\Http\Requests\CustomerUpdateRequest;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Organization;
@@ -36,19 +38,17 @@ class CustomerController extends Controller
         return view('core.customers.index', compact('breadcrumbs', 'organizations', 'customers', 'search'));
     }
 
-    public function store(Request $request)
+    public function store(CustomerStoreRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'organization_id' => 'required|exists:mysql2.organizations,id',
-        ]);
-
         $cus = new Customer();
-        $cus->name = $request->name;
         $cus->organization_id = $request->organization_id;
+        $cus->first_name = $request->first_name;
+        $cus->middle_name = $request->middle_name;
+        $cus->last_name = $request->last_name;
+        $cus->tin = $request->tin;
         $cus->save();
 
-        return redirect()->route('core.customers.index')->with('success', 'Successfully Created Customer');
+        return redirect()->route('core.customers.index')->with('success', 'Successfully created customer');
     }
 
     /**
@@ -71,16 +71,14 @@ class CustomerController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, $id)
+    public function update(CustomerUpdateRequest $request, $id)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'organization_id' => 'required|exists:mysql2.organizations,id',
-        ]);
-
         $cus = Customer::find($id);
-        $cus->name = $request->name;
         $cus->organization_id = $request->organization_id;
+        $cus->first_name = $request->first_name;
+        $cus->middle_name = $request->middle_name;
+        $cus->last_name = $request->last_name;
+        $cus->tin = $request->tin;
         $cus->save();
 
         return redirect()->route('core.customers.index')->with('success', 'Successfully Updated Customer');
@@ -110,8 +108,8 @@ class CustomerController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $customers = Customer::find($bulkids);
 
-        foreach ($customers as $p) {
-            $p->delete();
+        foreach ($customers as $customer) {
+            $customer->delete();
         }
 
         return redirect()->route('core.customers.index')

@@ -3,8 +3,6 @@
 @section('title', 'Vendors')
 
 @section('vendor-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 @endsection
 
 @section('page-styles')
@@ -45,13 +43,58 @@
       @method('PATCH')
       <div class="row">
         <div class="mb-3">
-          <label class="form-label required">Name</label>
-          <input type="text" class="form-control" name="name" placeholder="Please Enter Name" id="validationName" required>
+          <label class="form-label">Organization</label>
+          <select id="orgselect" class="orgselect" name="organization_id" required>
+            <option value="">None</option>
+            @foreach($organizations as $record)
+              <option value="{{$record->id}}">{{$record->name}}</option>
+            @endforeach
+          </select>
           <div class="valid-feedback">
             Looks good!
           </div>
           <div class="invalid-feedback">
-            Please enter name
+            Please select Organization
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label required">First Name</label>
+          <input type="text" class="form-control" name="first_name" placeholder="Please Enter First Name" id="first_name" required>
+          <div class="valid-feedback">
+            Looks good!
+          </div>
+          <div class="invalid-feedback">
+            Please enter first name
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Middle Name</label>
+          <input type="text" class="form-control" name="middle_name" placeholder="Please Enter Middle Name" id="middle_name">
+          <div class="valid-feedback">
+            Looks good!
+          </div>
+          <div class="invalid-feedback">
+            Please enter middle name
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label required">Last Name</label>
+          <input type="text" class="form-control" name="last_name" placeholder="Please Enter Last Name" id="last_name" required>
+          <div class="valid-feedback">
+            Looks good!
+          </div>
+          <div class="invalid-feedback">
+            Please enter last name
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label required">TIN</label>
+          <input type="number" class="form-control" name="tin" placeholder="Please Enter TIN" id="tin" maxlength="12" minlength="9" required>
+          <div class="valid-feedback">
+            Looks good!
+          </div>
+          <div class="invalid-feedback">
+            Please enter TIN
           </div>
         </div>
       </div>
@@ -71,7 +114,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
@@ -99,7 +141,7 @@
     $('#form-title').text('Add Vendor');
 
     offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('POST');``
+    offcanvas.find('input[name=_method]').val('POST');
 
     //Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
@@ -121,7 +163,10 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('core.vendors.edit', mod_id), function (data) {
-      offcanvas.find('input[name="name"]').val(data.name);
+      offcanvas.find('input[name="first_name"]').val(data.first_name);
+      offcanvas.find('input[name="middle_name"]').val(data.middle_name);
+      offcanvas.find('input[name="last_name"]').val(data.last_name);
+      offcanvas.find('input[name="tin"]').val(data.tin);
       offcanvas.find('#orgselect').val(data.organization_id).trigger('change');
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });

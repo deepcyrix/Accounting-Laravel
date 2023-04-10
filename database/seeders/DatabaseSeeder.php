@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
         // $user->givePermissionTo(['list paymentrequests']);
 
         $this->call(CustomerSeeder::class);
+        $this->call(VendorSeeder::class);
         $this->call(ProjectSeeder::class);
         $this->call(InvoicePeriodsTableSeeder::class);
         $this->call(ServiceItemsTableSeeder::class);

@@ -15,20 +15,16 @@ return new class extends Migration {
         Schema::create('payment_request_items', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->unsignedBigInteger('organization_id');
-            $table->unsignedBigInteger('payment_request_id');
             $table->string('code')->unique()->nullable();
-            // $table->uuid('uuid')->nullable();
             $table->string('name', 80);
             $table->decimal('amt', 10, 2)->default(0);
-            // $table->string('attachment')->nullable();
             $table->string('purpose')->nullable();
 
+            $table->enum('vat_type', ['VATable', 'VAT Zero_Rated', 'VAT Exempt'])->nullable();
+
             $table
-                ->foreign('payment_request_id')
-                ->references('id')
-                ->on('payment_requests')
-                ->onUpdate('CASCADE')
-                ->onDelete('CASCADE');
+                ->foreignId('payment_request_id')
+                ->contrained('payment_requests');
 
             $table->timestamps();
             $table->softDeletes();

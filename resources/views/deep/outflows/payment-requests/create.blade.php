@@ -547,7 +547,7 @@
       $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
     }
   });
-  $("#rtype_conf input:radio:first").prop("checked", true).trigger("click")
+  $("#rtype_conf input:radio:eq(1)").prop("checked", true).trigger("click")
 </script>
   <script type="text/javascript">
     if ($(".pritem-repeater").length) {

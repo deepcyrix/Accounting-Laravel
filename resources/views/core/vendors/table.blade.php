@@ -4,7 +4,11 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+          <th class="dtheader">Code</th>
           <th class="dtheader">Name</th>
+          <th class="dtheader">TIN</th>
+          <th class="dtheader">Address</th>
+          <th class="dtheader">Organization</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -14,7 +18,11 @@
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
           </td>
+          <td>{{ $record->code }}</td>
           <td>{{ $record->name }}</td>
+          <td>{{ $record->tin }}</td>
+          <td>{{ $record->address_id? primaryAddress->entry:'' }}</td>
+          <td>{{ $record->organization->name }}</td>
           <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">

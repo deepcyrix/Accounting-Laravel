@@ -25,7 +25,7 @@ class AddressUpdateRequest extends FormRequest
     {
         return [
             'line' => ['required', 'max:255', 'string'],
-            'line' => ['nullable', 'max:255', 'string'],
+            'line2' => ['nullable', 'max:255', 'string'],
             'city' => ['nullable', 'max:255', 'string'],
             'region' => ['nullable', 'max:255', 'string'],
             'country' => ['nullable', 'max:255', 'string'],
