@@ -8,6 +8,7 @@ use App\Models\Project;
 use App\Models\Scopes\Searchable;
 use App\Models\TaxCode;
 use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -28,7 +29,7 @@ class PaymentRequest extends Model
         'mop',
         'purpose',
         'req_payment_date',
-        'payee',
+        'payee_id',
         'total_amt',
         'project_id',
         'instructions',
@@ -93,6 +94,11 @@ class PaymentRequest extends Model
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function payee()
+    {
+        return $this->belongsTo(Vendor::class, 'payee_id');
     }
 
     public function creator()
