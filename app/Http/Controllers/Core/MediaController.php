@@ -50,18 +50,20 @@ class MediaController extends Controller
             $file = $request->file('attachment');
             $filename = str_replace(' ', '_', $uuid) . '.' . $file->getClientOriginalExtension();
 
-            $path = '/' . auser()->id . '/' . date('Y') . '/' . date('Y.m') . '/' . $filename;
-            $request->attachment->storeAs('documents', $path);
+            // $path = '/' . auser()->id . '/' . date('Y') . '/' . date('Y.m') . '/' . $filename;
+            // $request->attachment->storeAs($model.'/', $path);
+            $path = $filename;
+            $path = $file->storeAs( $model .'/'. $modelClass->code, $path);
 
             $media = new MediaFile([
                 'name' => $request->name,
                 'uuid' => $uuid,
                 'attachment' => $path,
-                'remarks' => $request->remarks,
+                'remarks' => $request->remarks ?? '',
                 'type' => 'sf',
             ]);
 
-            $modelClass->mediaFiles()->save($media);
+            $modelClass->attachments()->save($media);
 
             return response()->json(['status'=>'success']);
         } else {

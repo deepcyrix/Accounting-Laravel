@@ -28,7 +28,7 @@
 @section('content')
 <div class="container-fluid">
   <div id="tag_container">
-    @include('portal.outflows.petty-cash-vouchers.table')
+    @include('deep.outflows.petty-cash-vouchers.table')
   </div>
 </div>
 @endsection

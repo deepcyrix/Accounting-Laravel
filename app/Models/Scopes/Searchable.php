@@ -39,7 +39,14 @@ trait Searchable
                     $query->orwhereHas($relationArray[0], function ($q) use ($relationArray, $search) {
                         $q->where($relationArray[1], 'like', "%{$search}%");
                     })->get();
-                } else {
+                } 
+                // else if(str_contains($field,',')){
+                //     $relationArray = explode(',', $field);
+                //     $query->orwhereHas($relationArray[0], function ($q) use ($relationArray, $search) {
+                //         $q->attribute($search);
+                //     })->get();
+                // }
+                else {
                     $query->orWhere($field, 'like', "%{$search}%");
                 }
             }

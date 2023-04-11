@@ -35,6 +35,11 @@ class Customer extends Model
         return $this->first_name . ' ' . $this->last_name;
     }
 
+    // public function scopeAttribute($query, $value)
+    // {
+    //     return $query->whereRaw("CONCAT(first_name, ' ', last_name) like ?", ["%{$value}%"]);
+    // }
+
     public function addresses()
     {
         return $this->morphMany(Address::class, 'addressable');

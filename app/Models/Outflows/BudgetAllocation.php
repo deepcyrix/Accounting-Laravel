@@ -50,6 +50,16 @@ class BudgetAllocation extends Model
         'organization_id',
     ];
 
+    public function hasFormFile()
+    {
+        return $this->attachments()->whereType('ff')->first() ? true : false;
+    }
+
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid;
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class, 'creator_id');

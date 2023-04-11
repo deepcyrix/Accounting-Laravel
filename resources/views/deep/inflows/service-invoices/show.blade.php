@@ -293,14 +293,23 @@
               <div class="form-label">List of Files</div>
             </div>
             <span class="text-center">
-                @if($invoice->hasFormFile())
-                  <a href="{{ route('deep.media-files.retrieve', $invoice->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                @endif
-                @if($invoice->hasEwtFile())
-                  <br/>
-                  <a href="{{ route('deep.media-files.retrieve', $invoice->ewt_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded EWT File</a>
-                @endif
-              </span>
+              @if($invoice->hasFormFile())
+                <a href="{{ route('deep.media-files.retrieve', $invoice->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+              @endif
+              @if($invoice->hasEwtFile())
+                <br/>
+                <a href="{{ route('deep.media-files.retrieve', $invoice->ewt_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded EWT File</a>
+              @endif
+              <hr>
+              <div class="form-label">Supporting Files Files</div>
+              @foreach($invoice->attachments as $file)
+              @if($file->type == 'sf')
+                <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
+                  target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
+                  <br>
+              @endif
+              @endforeach
+            </span>
           </div>
         </div>
       </div>
