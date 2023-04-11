@@ -31,7 +31,7 @@ class SalesOrder extends Model
     ];
 
     protected $searchableFields = [
-        'customer.name',
+        'customer,name',
         // 'statusFlags.name',
     ];
     protected $sortable = [

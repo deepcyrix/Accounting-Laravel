@@ -456,7 +456,7 @@
           ])
         @else
           @if($pca->status == 'uploaded')
-            @include('_particles.create-prf', ['side' => 'deep'])
+            @include('_particles.create-prf', ['side' => 'deep','ca'=>$pca])
           @endif
         @endif
 
