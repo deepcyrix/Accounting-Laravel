@@ -97,13 +97,16 @@ class SalesOrderControllerTest extends TestCase
             'category' => 'sales'
         ];
 
-        $response = $this->put(route('deep.sales-orders.update', $so), $data);
+        $response = $this->put(route('deep.sales-orders.update', vaultin($so->code)), $data);
 
         $data['id'] = $so->id;
 
         $this->assertDatabaseHas('sales_orders', ['id'=> $data['id']]);
 
-        $response->assertRedirect(route('deep.sales-orders.index'));
+        $response
+            ->assertRedirect();
+        
+        $response->assertSessionHas('success', 'Sales Order entry updated!');
     }
 
     public function test_soft_deletes_the_sales_order()

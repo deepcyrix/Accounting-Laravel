@@ -93,7 +93,7 @@ class FundAccountController extends Controller
         $fa->save(); //saveQuietly() if want to disable update event
 
         return redirect()->route('deep.fund-accounts.index')
-            ->withSuccess('Successfully Created Custodian');
+            ->withSuccess('Successfully Updated Fund Account');
     }
 
     public function destroy($id)
@@ -101,7 +101,7 @@ class FundAccountController extends Controller
         FundAccount::find($id)->deleteQuietly(); //deleteQuietly disable deleted event
 
         return redirect()->route('deep.fund-accounts.index')
-            ->withSuccess('Successfully Deleted Custodian');
+            ->withSuccess('Successfully Deleted Fund Account');
     }
 
     public function batchDelete(Request $request)

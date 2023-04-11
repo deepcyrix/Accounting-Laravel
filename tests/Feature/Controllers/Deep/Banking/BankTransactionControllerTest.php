@@ -66,6 +66,24 @@ class BankTransactionControllerTest extends TestCase
 
     }
 
+    public function test_stores_the_bank_transaction_withdraw_zero_beginning_balance()
+    {
+        $data = BankTransaction::factory()
+            ->make([
+                //'txntype' => $this->faker->randomElement(['withdrawal','deposit']),
+                'txntype' => 'withdrawal',
+                'date' => \Carbon\Carbon::now()
+                ])
+            ->toArray();
+
+        $response = $this->post(route('deep.bank-transactions.store'), $data);
+
+        //$response->assertRedirect()->assertSessionHasErrors('message');
+        //assert that it gets the latest data first
+        $response->assertSessionHas('danger', 'Cannot create withdraw entry when ending balance has 0.00.');
+
+    }
+
     public function test_updates_the_bank_transaction()
     {
         $ba = BankTransaction::factory()->create();

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\FundTransactionStoreRequest;
 use App\Http\Requests\Deep\FundTransactionUpdateRequest;
 use App\Models\Funds\FundAccount;
+use App\Models\Funds\FundBalance;
 use App\Models\Funds\FundTransaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -50,12 +51,38 @@ class FundTransactionController extends Controller
 
         $reqDate = Carbon::parse($request->date);
 
-        // $latest_bb = BankBalance::accountWide($fundAcctId)
-        //     ->where('remarks', 'beginning balance')->first();
-        // if(!$latest_bb){
-        //     return redirect()->back()
-        //     ->withDanger('Cannot create entry when ending balance has no beginning balance.');
-        // }
+        $reqDate = Carbon::parse($request->date);
+
+        $latest_bb = FundBalance::accountWide($fundAcctId)
+            ->where('remarks', 'beginning balance')->first();
+        //dd($latest_bb->date >= Carbon::parse($request->date));
+
+        if($latest_bb->balance == 0 && $request->txntype == 'withdrawal'){
+            return redirect()->back()
+            ->withDanger('Cannot create withdraw entry when ending balance has 0.00.');
+        }
+        else if(Carbon::parse($latest_bb->date) > Carbon::parse($request->date)){
+            //dd('success');
+            return redirect()->back()
+            ->withDanger('Cannot create entry when entered date overlaps the latest bank balance date');
+        }
+        
+        
+
+        $previousBalance = FundBalance::where('fund_account_id', $fundAcctId)
+                ->where('date', $request->date)
+                ->value('balance');
+        
+        if($previousBalance === null){
+            FundBalance::create([
+                'organization_id' => $org->id,
+                'fund_account_id' => $fundAcctId,
+                'date' => $request->date,
+                'balance' => $request->balance,
+                'status' => 'running',
+                'remarks' => 'Running Balance'
+            ]);
+        }
 
         $ft = new FundTransaction();
         $ft->organization_id = auser()->active_organization_id;
