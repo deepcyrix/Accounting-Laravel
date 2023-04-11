@@ -96,7 +96,7 @@ class ProjectCashAdvanceController extends Controller
             $ca = new ProjectCashAdvance();
             $ca->organization_id = $org->id;
             $ca->creator_id = auser()->id;
-            $pr->project_id = $project->id;
+            $ca->project_id = $project->id;
             $ca->request_date = $request->request_date;
             $ca->requestor = $request->requestor;
             $ca->status = $request->status;

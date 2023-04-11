@@ -638,12 +638,37 @@
             <div class="card-body row m-1">
               <div class="d-grid gap-2">
                 <span class="text-center">
-                    <a href="{{ route('core.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                  </span>
+                  <a href="{{ route('core.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  <hr>
+                  <div class="form-label">Supporting Files</div>
+                  @foreach($pr->attachments as $file)
+                    @if($file->type == 'sf')
+                      <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
+                        target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
+                        <br>
+                    @endif  
+                  @endforeach
+                </span>
               </div>
             </div>
           </div>
         @endif
+
+        <div class="card border-0 mb-3">
+          <div class="card-body row m-1">
+            <div class="col-12">
+              <div class="d-grid gap-2">
+                <div class="mt-1">
+                  <div class="form-label">Multiple Upload</div>
+                </div>
+                <a href="{{ route('core.media-files.index', 
+                ['folder'=>'Outflows','model'=> class_basename($pr),
+                'id' => vaultin($pr->code)]) }}" 
+                class="btn btn-primary">Upload</a>
+              </div>
+            </div>
+          </div>
+        </div>
 
         @if($pr->status != 'draft')
           @include('_particles.print-doc')
