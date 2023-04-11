@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\FundTransactionStoreRequest;
 use App\Http\Requests\Deep\FundTransactionUpdateRequest;
 use App\Models\Funds\FundAccount;
+use App\Models\Funds\FundBalance;
 use App\Models\Funds\FundTransaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;

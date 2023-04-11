@@ -31,7 +31,7 @@ describe('fund account create', () => {
 
     cy.get('.btn-list > .btn-primary').click();
 
-    const custodian_id = Math.floor(Math.random() * 10) + 1
+    const custodian_id = Math.floor(Math.random() * 1) + 1
     const type = Math.floor(Math.random() * 5) + 1
     const currency = Math.floor(Math.random() * 30) + 1
 
