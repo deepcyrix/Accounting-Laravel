@@ -32,6 +32,7 @@ class JobOrderController extends OrderController
             ->latest();
 
         $jobOrders = setSessionDateRangePaginate($request, 'jobOrders', $jobOrders, 'date');
+        $request->session()->put('category', 'service');
 
         if ($request->ajax()) {
             return view(userSide() . '.inflows.job-orders.table', compact('jobOrders'));

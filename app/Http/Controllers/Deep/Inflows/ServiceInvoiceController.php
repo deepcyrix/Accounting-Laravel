@@ -37,6 +37,7 @@ class ServiceInvoiceController extends InvoiceController
             ->latest();
 
         $invoices = setSessionDateRangePaginate($request, 'invoices', $invoices, 'inv_date');
+        $request->session()->put('category', 'service');
 
         if ($request->ajax()) {
             return view('deep.inflows.service-invoices.table', compact('invoices'));

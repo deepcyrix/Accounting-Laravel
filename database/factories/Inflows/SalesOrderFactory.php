@@ -36,19 +36,24 @@ class SalesOrderFactory extends Factory
     public function configure()
     {
         return $this->afterCreating(function (SalesOrder $so) {
-            $qty = 20;
-            $unit_cost = $this->faker->randomNumber(5);
-            $amount = $unit_cost * $qty;
-            $so->salesOrderItems()->save(
-                SalesOrderItem::create([
-                    'sales_order_id' => $so->id,
-                    'item' => 'item',
-                    'description' => 'description',
-                    'qty' => $qty,
-                    'unit_cost' => $unit_cost,
-                    'amount' => $amount,
-                ])
-            );
+            
+            $count = $this->faker->randomNumber(2);
+            for($i = 1; $i <= $count; $i++){
+                $qty = $this->faker->randomNumber(2);
+                $unit_cost = $this->faker->randomNumber(5);
+                $amount = $unit_cost * $qty;
+                $so->salesOrderItems()->save(
+                    SalesOrderItem::create([
+                        'sales_order_id' => $so->id,
+                        'item' => 'item',
+                        'description' => 'description',
+                        'qty' => $qty,
+                        'unit_cost' => $unit_cost,
+                        'amount' => $amount,
+                    ])
+                );
+            }
+            
 
             $status = $this->faker->randomElement(['draft', 'sent']);
 

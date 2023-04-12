@@ -25,10 +25,13 @@ class InvoiceFactory extends Factory
      */
     public function definition()
     {
+        $randomDate = $this->faker->dateTimeBetween('2019-01-01', '2023-04-31')->format('Y-m-d');
+        $dueDate = $this->faker->dateTimeInInterval($randomDate, $interval ='+5 days')->format('Y-m-d');
+
         return [
             'code' => $this->faker->unique->text(255),
-            'inv_date' => $this->faker->date,
-            'due_date' => $this->faker->date,
+            'inv_date' => $randomDate,
+            'due_date' => $dueDate,
             'vatable' => $this->faker->randomNumber(3),
             'vatz' => $this->faker->randomNumber(2),
             'vatx' => $this->faker->randomNumber(2),
@@ -68,10 +71,11 @@ class InvoiceFactory extends Factory
             }
             //$invStatus->save();
 
-            $qty = 20;
-            $unit_cost = $this->faker->randomNumber(5);
-            $amount = $unit_cost * $qty;
-            if ($inv->category != 'progress-billing') {
+            $count = $this->faker->numberBetween(1,10);
+            for($i = 1; $i <= $count; $i++){
+                $qty = $this->faker->numberBetween(10,200);
+                $unit_cost = $this->faker->randomNumber(5);
+                $amount = $unit_cost * $qty;
                 $invItem = InvoiceItem::create([
                     'invoice_id' => $inv->id,
                     'item' => 'item',
@@ -82,30 +86,41 @@ class InvoiceFactory extends Factory
                     'vat_type' => $this->faker->randomElement(['VATable', 'VAT Exempt', 'VAT Zero_Rated']),
                 ]);
 
-                // Downpayment::create([
-                //     'invoice_id' => $inv->id,
-                //     'description' => 'description',
-                //     'amount' => 200,
-                //     'amt_percentage' => 3
-                // ]);
+                $totalChildQty = 0;
+                $countx = $this->faker->randomNumber(1);
+                for($i = 1; $i <= $countx; $i++){
+                    $childQty = $this->faker->numberBetween(1, $qty - $totalChildQty);
+                    $totalChildQty += $childQty;
+                    $invItem->itemBreakdowns()->save(
+                        ItemBreakdown::create([
+                            'invoice_item_id' => $invItem->id,
+                            'description' => 'Breakdown',
+                            'qty' => $childQty,
+                        ])
+                    );
+                }
+            }
 
-                $invItem->itemBreakdowns()->save(
-                    ItemBreakdown::create([
-                        'invoice_item_id' => $invItem->id,
-                        'description' => 'Description',
-                        'qty' => 12,
-                    ])
-                );
+            if ($inv->category == 'progress-billing') {
+                $count = $this->faker->randomNumber(1);
+                for($i = 1; $i <= $count; $i++){
+                    Downpayment::create([
+                        'invoice_id' => $inv->id,
+                        'description' => 'description',
+                        'amount' => $this->faker->randomNumber(2),
+                        'amt_percentage' => $this->faker->randomNumber(1)
+                    ]);
+                }
             }
-            if ($inv->type == 'incVAT') {
-                $invItem = InvoiceItem::create([
-                    'invoice_id' => $inv->id,
-                    'qty' => $qty,
-                    'subtotal' => $amount,
-                    'service_item_id'=>$this->faker->numberBetween(1, 5),
-                    'invoice_period_id'=>$this->faker->numberBetween(1, 5),
-                ]);
-            }
+            // if ($inv->type == 'incVAT') {
+            //     $invItem = InvoiceItem::create([
+            //         'invoice_id' => $inv->id,
+            //         'qty' => $qty,
+            //         'subtotal' => $amount,
+            //         'service_item_id'=>$this->faker->numberBetween(1, 5),
+            //         'invoice_period_id'=>$this->faker->numberBetween(1, 5),
+            //     ]);
+            // }
         });
     }
 }

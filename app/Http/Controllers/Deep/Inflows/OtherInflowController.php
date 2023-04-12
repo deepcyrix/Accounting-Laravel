@@ -196,6 +196,9 @@ class OtherInflowController extends Controller
 
             if ($request->frequency == 'onetime') {
                 $ot->expected_date = $request->expected_date;
+                $ot->start_date = null;
+                $ot->end_date = null;
+
             } else {
                 $ranges = explode(' - ', $request->range_date);
                 $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
@@ -203,6 +206,7 @@ class OtherInflowController extends Controller
 
                 $ot->start_date = $startdate;
                 $ot->end_date = $enddate;
+                $ot->expected_date = null;
             }
 
             $ot->notes = $request->notes;
