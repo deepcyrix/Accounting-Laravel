@@ -18,7 +18,7 @@
           <i class="ti ti-building-bank icon"></i>
         Add Bank Account
       </a>
-      @include('_partials.drop-actions')
+      @include('_partials.drop-actions', ['xlxs' => route('deep.reports.bank-accounts-xlsx')])
     </div>
   </div>     
 @endsection

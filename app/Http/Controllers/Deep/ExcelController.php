@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Deep;
 
 use App\Http\Controllers\Controller;
+use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
@@ -995,7 +996,7 @@ class ExcelController extends Controller
         // });
 
         $list = collect([]);
-
+        $bankAccount = BankAccount::find($bank_account_id);
         $bankTrans->chunk(1000, function ($bankTrans) use (&$list) {
             //foreach ($bankTrans as $key => $records) {
             // $recordy = ['Group Date'=> $key ];
@@ -1020,7 +1021,50 @@ class ExcelController extends Controller
         });
         $year = ['Period Year:', $xyear];
         $list->push($year);
+        return (new FastExcel($list))->download($bankAccount->bank_filter.'bank-transactions-report.xlsx');
+    }
 
-        return (new FastExcel($list))->download('bank-transactions-report.xlsx');
+    public function generateBankAccounts()
+    {
+        $org = auser()->organization;
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = '2019-01-01';
+            $enddate = '2022-12-01';
+        }
+
+        $bankAccounts = BankAccount::query();
+        //$bankAccounts->where('bank_account_id', $bank_account_id);
+
+        // $bankTrans = $bankTrans->groupBy(function($statement) {
+        //     return Carbon::parse($statement->date)->format('Y-m-d');
+        // });
+
+        $list = collect([]);
+        
+        $bankAccounts->chunk(1000, function ($bankAccounts) use (&$list) {
+            //foreach ($bankTrans as $key => $records) {
+            // $recordy = ['Group Date'=> $key ];
+            // $list->push($recordy);
+            foreach ($bankAccounts as $record) {
+                $recordx = [
+                    'Bank' => $record->bank->name,
+                    'Account Number' => $record->bank_filter,
+                    'Routing Number' => $record->routing_number,
+                    'Account Type' => $record->accountType->name,
+                    'Label' => $record->label,
+                    'Currency' => $record->currency->country_symbol,
+                    'Balance' => decimy($record->current_balance),
+                ];
+                $list->push($recordx);
+            }
+            //}
+        });
+        //$year = ['Period Year:', $xyear];
+        //$list->push($year);
+        return (new FastExcel($list))->download($org->code.'-bank-accounts-report.xlsx');
     }
 }

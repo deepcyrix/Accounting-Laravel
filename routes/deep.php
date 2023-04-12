@@ -68,6 +68,7 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
         Route::get('/reports/others-xlsx', 'generateOthers')->name('others-xlsx');
 
         Route::get('/reports/bank-trans-xlsx', 'generateBankTrans')->name('transactions-xlsx');
+        Route::get('/reports/bank-accounts-xlsx', 'generateBankAccounts')->name('bank-accounts-xlsx');
     });
 
     //Multiple Upload
