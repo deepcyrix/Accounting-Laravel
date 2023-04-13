@@ -85,9 +85,18 @@ Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:deepend',
     });
     Route::resource('payment-requests', PaymentRequestController::class);
 
-    Route::post('/cash-vouchers/batch-delete', [CashVoucherController::class, 'batchDelete'])->name('cash-vouchers.batchDelete');
-    Route::post('/cash-vouchers/{cipher}/upload', [CashVoucherController::class, 'upload'])->name('cash-vouchers.upload');
-    Route::post('/cash-vouchers/{cipher}/approve', [CashVoucherController::class, 'approve'])->name('cash-vouchers.approve');
+    Route::controller(CashVoucherController::class)->prefix('cash-vouchers')
+    ->name('cash-vouchers.')->group(function () {
+        Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        Route::post('{cipher}/upload', 'upload')->name('upload');
+        Route::post('{cipher}/approve', 'approve')->name('approve');
+
+        Route::get('archives', 'archives')->name('archives');
+        Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
+        Route::get('restore/{id}', 'restore')->name('restore');
+        Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
+        Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+    });
     Route::resource('cash-vouchers', CashVoucherController::class);
 
     Route::post('/check-vouchers/batch-delete', [CheckVoucherController::class, 'batchDelete'])->name('check-vouchers.batchDelete');
