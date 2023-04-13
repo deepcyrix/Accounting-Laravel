@@ -18,6 +18,10 @@
         <i class="ti ti-plus icon"></i>
         New Check Voucher
       </a>
+      <a href="{{ route('deep.check-vouchers.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon"></i>
+        Archive
+      </a>
       @include('_partials.drop-actions', ['xlxs' => route('deep.reports.check-xlsx')])
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
@@ -34,7 +38,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.search-form')
+{{-- @include('_partials.search-form') --}}
 @include('_partials.batch-delete-modal', ['url' => route('deep.check-vouchers.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Check Voucher'])
 @endsection

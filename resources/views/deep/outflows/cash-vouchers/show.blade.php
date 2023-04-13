@@ -70,7 +70,7 @@
                 <div class="form-group row">
                   <label class="form-label col-4">Paid to:</label>
                   <div class="col">
-                    <strong>{{ strtoupper($cv->payee->name) }}</strong>
+                    <strong>{{ strtoupper($cv->payee->entry) }}</strong>
                   </div>
                 </div>
                 <div class="form-group row">

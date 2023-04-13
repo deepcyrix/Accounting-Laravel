@@ -407,7 +407,7 @@ class CashVoucherController extends Controller
             $lq->forceDelete();
         }
 
-        return redirect()->route('deep.cash-.archives')
+        return redirect()->route('deep.cash-vouchers.archives')
             ->withSuccess('Selected entries have been deleted!');
     }
 
@@ -429,7 +429,7 @@ class CashVoucherController extends Controller
 
         $bulkids = explode(',', $request->bulkids);
         $cashVouchers = CashVoucher::withTrashed()->find($bulkids);
-        foreach ($cashvouchers as $lq) {
+        foreach ($cashVouchers as $lq) {
             $lq->restore();
         }
 

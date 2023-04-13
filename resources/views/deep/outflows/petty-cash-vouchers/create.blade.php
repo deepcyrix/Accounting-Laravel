@@ -58,7 +58,7 @@
                       <select class="form-control payeeselect" name="payee" id="payee-select">
                         <option selected disabled>Select Payee</option>
                         @foreach($payees as $payee)
-                          <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->name }}</option>
+                          <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->entry }}</option>
                         @endforeach
                       </select>
                     </div>
