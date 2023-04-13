@@ -35,6 +35,7 @@
               <div class="col-3">
                 {{-- <img id="client_logo" src="{{ route('deep.logo.retrieve', $org->uuid) }}" width="238px" height="35px"> --}}
                 <img id="client_logo" src="{{ getPrimeFile($org->logo) }}" style='height: 100%; width: 100%; object-fit: contain'>
+
               </div>
             </div>
             <div class="row">

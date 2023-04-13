@@ -12,6 +12,7 @@
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
+      @include('_partials.search-form')
       <div class="dropdown">
         <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
           <i class="ti ti-command me-1"></i> Bulk Actions
@@ -31,17 +32,6 @@
 
 @section('content')
 <div class="container-fluid">
-  <div class="search-categories mb-3">
-    <form id="search-model">
-      <span class="input-icon">
-        <input id="indexSearch" type="text" class="form-control" placeholder="Search…" name="search" value="{{ $search ?? '' }}">
-        <span class="input-icon-addon me-3">
-          <!-- Download SVG icon from http://tabler-icons.io/i/search -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="10" cy="10" r="7" /><line x1="21" y1="21" x2="15" y2="15" /></svg>
-        </span>
-      </span>
-    </form>
-  </div>
   <div id="tag_container">
     @include('deep.invitations.table')
   </div>

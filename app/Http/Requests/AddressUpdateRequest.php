@@ -24,12 +24,15 @@ class AddressUpdateRequest extends FormRequest
     public function rules()
     {
         return [
+            'module' => ['required', 'string'],
+            'type' => ['required', 'in:primary,billing,others'],
+            'selentries' => 'required|array|min:1',
             'line' => ['required', 'max:255', 'string'],
-            'line2' => ['nullable', 'max:255', 'string'],
-            'city' => ['nullable', 'max:255', 'string'],
-            'region' => ['nullable', 'max:255', 'string'],
-            'country' => ['nullable', 'max:255', 'string'],
-            'zip' => ['nullable', 'max:255', 'string'],
+            'line' => ['nullable', 'max:255', 'string'],
+            'city' => ['required', 'max:255', 'string'],
+            'region' => ['required', 'max:255', 'string'],
+            'country' => ['required', 'max:255', 'string'],
+            'zip' => ['required', 'max:255', 'string'],
         ];
     }
 }

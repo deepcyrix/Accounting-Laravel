@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\TaxCodeStoreRequest;
 use App\Http\Requests\TaxCodeUpdateRequest;
 use App\Models\TaxCode;
@@ -82,14 +83,8 @@ class TaxCodeController extends Controller
             ->withSuccess('Tax Code deleted successfully!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         TaxCode::whereIn('id', $bulkids)->delete();
 

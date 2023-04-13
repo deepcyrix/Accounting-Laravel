@@ -19,6 +19,7 @@ class Customer extends Model
         'organization_id',
         'address_id',
         'code',
+        'company_name',
         'first_name',
         'middle_name',
         'last_name',
@@ -30,21 +31,25 @@ class Customer extends Model
         'is_active' => 'boolean',
     ];
 
-    public function getNameAttribute()
+    public function scopeOrganizationWide($query)
     {
-        return $this->first_name . ' ' . $this->last_name;
+        return $query->where('organization_id', auser()->active_organization_id);
     }
 
-    // public function scopeAttribute($query, $value)
-    // {
-    //     return $query->whereRaw("CONCAT(first_name, ' ', last_name) like ?", ["%{$value}%"]);
-    // }
+    public function getEntryAttribute()
+    {
+        if($this->company_name) {
+            return $this->company_name;
+        } else {
+            return $this->first_name . ' ' . $this->last_name;
+        }
+    }
 
     public function addresses()
     {
         return $this->morphMany(Address::class, 'addressable');
     }
-
+    
     public function billingAddress()
     {
         return $this->addresses()->where('type', 'billing')->first();
@@ -53,11 +58,6 @@ class Customer extends Model
     public function primaryAddress()
     {
         return $this->addresses()->where('type', 'primary')->first();
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function organization()

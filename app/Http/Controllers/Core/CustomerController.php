@@ -42,9 +42,11 @@ class CustomerController extends Controller
     {
         $cus = new Customer();
         $cus->organization_id = $request->organization_id;
+        $cus->company_name = $request->company_name;
         $cus->first_name = $request->first_name;
         $cus->middle_name = $request->middle_name;
         $cus->last_name = $request->last_name;
+        $cus->email = $request->email;
         $cus->tin = $request->tin;
         $cus->save();
 
@@ -75,9 +77,11 @@ class CustomerController extends Controller
     {
         $cus = Customer::find($id);
         $cus->organization_id = $request->organization_id;
+        $cus->company_name = $request->company_name;
         $cus->first_name = $request->first_name;
         $cus->middle_name = $request->middle_name;
         $cus->last_name = $request->last_name;
+        $cus->email = $request->email;
         $cus->tin = $request->tin;
         $cus->save();
 

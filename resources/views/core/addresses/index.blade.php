@@ -119,7 +119,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script></script>
 @endsection
 
 @section('page-scripts')

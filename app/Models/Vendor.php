@@ -17,6 +17,7 @@ class Vendor extends Model
         'organization_id',
         'address_id',
         'code',
+        'company_name',
         'first_name',
         'middle_name',
         'last_name',
@@ -28,11 +29,15 @@ class Vendor extends Model
         'is_active' => 'boolean',
     ];
 
-    public function getNameAttribute()
+    public function getEntryAttribute()
     {
+        if($this->company_name) {
+            return $this->company_name;
+        } else {
         return $this->first_name . ' ' . $this->last_name;
     }
-
+    }
+    
     public function addresses()
     {
         return $this->morphMany(Address::class, 'addressable');

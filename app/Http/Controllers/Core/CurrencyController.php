@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\CurrencyStoreRequest;
 use App\Http\Requests\CurrencyUpdateRequest;
 use App\Models\Currency;
@@ -58,7 +59,6 @@ class CurrencyController extends Controller
     public function edit($id)
     {
         $currency = Currency::find($id);
-
         return response()->json($currency);
     }
 
@@ -98,14 +98,8 @@ class CurrencyController extends Controller
             ->withSuccess('Currency deleted successfully!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         Currency::whereIn('id', $bulkids)->delete();
 

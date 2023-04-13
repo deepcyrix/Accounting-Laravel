@@ -48,26 +48,17 @@ class VendorController extends Controller
     {
         $vendor = new Vendor();
         $vendor->organization_id = $request->organization_id;
+        $vendor->company_name = $request->company_name;
         $vendor->first_name = $request->first_name;
         $vendor->middle_name = $request->middle_name;
         $vendor->last_name = $request->last_name;
+        $vendor->email = $request->email;
         $vendor->tin = $request->tin;
         $vendor->save();
 
         return redirect()->route('core.vendors.index')->with('success', 'Successfully created vendor');
     }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  \App\Models\Vendor  $vendor
-     * @return \Illuminate\Http\Response
-     */
-    public function show(Vendor $vendor)
-    {
-        //
-    }
-
+    
     /**
      * Show the form for editing the specified resource.
      *
@@ -92,9 +83,11 @@ class VendorController extends Controller
     {
         $vendor = Vendor::find($id);
         $vendor->organization_id = $request->organization_id;
+        $vendor->company_name = $request->company_name;
         $vendor->first_name = $request->first_name;
         $vendor->middle_name = $request->middle_name;
         $vendor->last_name = $request->last_name;
+        $vendor->email = $request->email;
         $vendor->tin = $request->tin;
         $vendor->save();
 

@@ -67,7 +67,7 @@ class RoleController extends Controller
         $this->authorize('update', $role);
 
         $validated = $this->validate($request, [
-            'name'=>'required|max:32|unique:mysql.2roles,name,' . $role->id,
+            'name'=>'required|max:32|unique:mysql2.roles,name,' . $role->id,
             'permissions' =>'array',
         ]);
 

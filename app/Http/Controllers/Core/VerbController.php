@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\VerbStoreRequest;
 use App\Http\Requests\VerbUpdateRequest;
 use App\Models\Verb;
@@ -57,7 +58,6 @@ class VerbController extends Controller
         $verb = Verb::find($id);
         $this->authorize('update', $verb);
 
-        $validated = $request->validated();
         $verb->name = $request->name;
         $verb->save();
 
@@ -78,14 +78,8 @@ class VerbController extends Controller
             ->withSuccess('Verb deleted successfully!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         Verb::whereIn('id', $bulkids)->delete();
 

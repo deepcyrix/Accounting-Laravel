@@ -5,7 +5,11 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AddressStoreRequest;
 use App\Http\Requests\AddressUpdateRequest;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Models\Address;
+use App\Models\Customer;
+use App\Models\Organization;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class AddressController extends Controller
@@ -19,6 +23,10 @@ class AddressController extends Controller
             ['name' => 'Addresss'],
         ];
 
+        $organizations = Organization::select('id', 'name')->get();
+        $users = User::select('id', 'first_name', 'last_name')->get();
+        $customers = Customer::select('id', 'first_name', 'last_name', 'middle_name', 'company_name')->get();
+
         $search = $request->get('search', '');
         $addresses = Address::search($search)
             ->latest()
@@ -29,14 +37,22 @@ class AddressController extends Controller
             return view('core.addresses.table', compact('addresses'));
         }
 
-        return view('core.addresses.index', compact('breadcrumbs', 'addresses', 'search'));
+        return view('core.addresses.index', compact('breadcrumbs', 'addresses', 'users', 'organizations', 'customers', 'search'));
     }
 
     public function store(AddressStoreRequest $request)
     {
         $this->authorize('create', Address::class);
 
+        $moduleName = $request->module;
+        $className = 'App\Models\\' . $moduleName;
+        if (class_exists($className)) {
+            if($request->selentries && count($request->selentries) > 0){
+                $moduleInstance = new $className();
+                foreach($request->selentries as $entry){
+                    $sentry = $moduleInstance::find($entry);
         $address = new Address();
+                    $address->type = $request->type;
         $address->line = $request->line;
         $address->line2 = $request->line2;
         $address->city = $request->city;
@@ -44,16 +60,26 @@ class AddressController extends Controller
         $address->country = $request->country;
         $address->zip = $request->zip;
         $address->save();
-
+                    $sentry->addresses()->save($address);
+                }
         return redirect()
             ->route('core.addresses.index')
             ->withSuccess('Address added successfully!');
+            } else {
+                return redirect()
+                    ->route('core.addresses.index')
+                    ->withDanger('No addressable entries!');
+            }
+        } else {
+            return redirect()
+                ->route('core.addresses.index')
+                ->withDanger('Module is not valid!');
+        }
     }
 
     public function edit($id)
     {
         $address = Address::find($id);
-
         return response()->json($address);
     }
 
@@ -88,14 +114,8 @@ class AddressController extends Controller
             ->withSuccess('Address deleted successfully!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         Address::whereIn('id', $bulkids)->delete();
 

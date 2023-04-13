@@ -18,9 +18,10 @@ return new class extends Migration {
                 ->contrained('organizations');
             $table->unsignedBigInteger('address_id')->nullable();
             $table->string('code')->unique()->index();
-            $table->string('first_name');
+            $table->string('company_name')->nullable();
+            $table->string('first_name')->nullable();
             $table->string('middle_name')->nullable();
-            $table->string('last_name');
+            $table->string('last_name')->nullable();
             $table->string('email')->nullable();
             $table->string('tin')->nullable();
             $table->boolean('is_active')->default(1);

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\TimezoneStoreRequest;
 use App\Http\Requests\TimezoneUpdateRequest;
 use App\Models\Timezone;
@@ -65,9 +66,7 @@ class TimezoneController extends Controller
         $module = Timezone::find($id);
         $this->authorize('update', $module);
 
-        $validated = $request->validated();
-        $module->name = $request->name;
-        $module->save();
+        $module->update($request->validated());
 
         return redirect()
             ->route('core.timezones.index')
@@ -86,14 +85,8 @@ class TimezoneController extends Controller
             ->withSuccess('Timezone deleted successfully!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         Timezone::whereIn('id', $bulkids)->delete();
 

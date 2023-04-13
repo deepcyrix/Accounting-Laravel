@@ -19,6 +19,7 @@ class VendorFactory extends Factory
         return [
             'organization_id' => 1,
             'code' => $this->faker->unique->text(255),
+            // 'company_name' => $this->faker->company,
             'first_name' => $this->faker->firstName,
             'middle_name' => $this->faker->optional($weight = 0.5, $default = null)->lastName,
             'last_name' => $this->faker->lastName,

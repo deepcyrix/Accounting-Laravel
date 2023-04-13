@@ -41,25 +41,35 @@
       <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
 			@csrf
       @method('PATCH')
-      <div class="row">
-        <div class="mb-3">
-          <label class="form-label">Organization</label>
-          <select id="orgselect" class="orgselect" name="organization_id" required>
-            <option value="">None</option>
-            @foreach($organizations as $record)
-              <option value="{{$record->id}}">{{$record->name}}</option>
-            @endforeach
-          </select>
-          <div class="valid-feedback">
-            Looks good!
-          </div>
-          <div class="invalid-feedback">
-            Please select Organization
-          </div>
+      <div class="mb-3">
+        <label class="form-label required">Organization</label>
+        <select id="orgselect" class="orgselect" name="organization_id" required>
+          <option value="">None</option>
+          @foreach($organizations as $record)
+            <option value="{{$record->id}}">{{$record->name}}</option>
+          @endforeach
+        </select>
+        <div class="valid-feedback">
+          Looks good!
         </div>
-        <div class="mb-3">
+        <div class="invalid-feedback">
+          Please select Organization
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label required">Company Name</label>
+        <input type="text" class="form-control" name="company_name" placeholder="Please Enter Company Name" id="company_name">
+        <div class="valid-feedback">
+          Looks good!
+        </div>
+        <div class="invalid-feedback">
+          Please enter company name
+        </div>
+      </div>
+      <div class="row">
+        <div class="mb-3 col-6">
           <label class="form-label required">First Name</label>
-          <input type="text" class="form-control" name="first_name" placeholder="Please Enter First Name" id="first_name" required>
+          <input type="text" class="form-control" name="first_name" placeholder="Please Enter First Name" id="first_name">
           <div class="valid-feedback">
             Looks good!
           </div>
@@ -67,7 +77,7 @@
             Please enter first name
           </div>
         </div>
-        <div class="mb-3">
+        <div class="mb-3 col-6">
           <label class="form-label">Middle Name</label>
           <input type="text" class="form-control" name="middle_name" placeholder="Please Enter Middle Name" id="middle_name">
           <div class="valid-feedback">
@@ -77,9 +87,11 @@
             Please enter middle name
           </div>
         </div>
-        <div class="mb-3">
+      </div>
+      <div class="row">
+        <div class="mb-3 col-6">
           <label class="form-label required">Last Name</label>
-          <input type="text" class="form-control" name="last_name" placeholder="Please Enter Last Name" id="last_name" required>
+          <input type="text" class="form-control" name="last_name" placeholder="Please Enter Last Name" id="last_name">
           <div class="valid-feedback">
             Looks good!
           </div>
@@ -87,15 +99,25 @@
             Please enter last name
           </div>
         </div>
-        <div class="mb-3">
+        <div class="mb-3 col-6">
           <label class="form-label required">TIN</label>
           <input type="number" class="form-control" name="tin" placeholder="Please Enter TIN" id="tin" maxlength="12" minlength="9" required>
           <div class="valid-feedback">
             Looks good!
           </div>
           <div class="invalid-feedback">
-            Please enter TIN
+            Please enter TIN with atleast 9 digits
           </div>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label required">Email</label>
+        <input type="email" class="form-control" name="email" placeholder="Please Enter email" id="email" required>
+        <div class="valid-feedback">
+          Looks good!
+        </div>
+        <div class="invalid-feedback">
+          Please enter email
         </div>
       </div>
     </div>
@@ -134,6 +156,30 @@
 </script>
 
 <script>
+  $('#form-submit-btn').click(function() {
+    var hasCompanyName = Boolean($('#company_name').val());
+    $('#company_name').prop('required', hasCompanyName);
+    $('#first_name').prop('required', !hasCompanyName);
+    // $('#middle_name').prop('required', !hasCompanyName);
+    $('#last_name').prop('required', !hasCompanyName);
+  });
+</script>
+
+<script>
+  const tinInput = document.getElementById('tin');
+  tinInput.addEventListener('input', () => {
+    const tinValue = tinInput.value;
+    const tinLength = tinValue.length;
+    if (tinLength > 0 && tinLength < 9) {
+      tinInput.setCustomValidity('Please enter a valid TIN with at least 9 digits.');
+    } else {
+      tinInput.setCustomValidity('');
+    }
+    tinInput.reportValidity();
+  });
+</script>
+
+<script>
   $(document).on('click', '.store-record', function () {
     var url = route('core.customers.store');
     var offcanvas = $('#offcanvas-form');
@@ -163,9 +209,11 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('core.vendors.edit', mod_id), function (data) {
+      offcanvas.find('input[name="company_name"]').val(data.company_name);
       offcanvas.find('input[name="first_name"]').val(data.first_name);
       offcanvas.find('input[name="middle_name"]').val(data.middle_name);
       offcanvas.find('input[name="last_name"]').val(data.last_name);
+      offcanvas.find('input[name="email"]').val(data.email);
       offcanvas.find('input[name="tin"]').val(data.tin);
       offcanvas.find('#orgselect').val(data.organization_id).trigger('change');
       offcanvas.find('#form-submit-btn').text('UPDATE');
