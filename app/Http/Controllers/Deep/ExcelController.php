@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Deep;
 
 use App\Http\Controllers\Controller;
+use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
+use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\CashAdvance;
@@ -32,7 +34,9 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $salesOrders = SalesOrder::query()->with('salesOrderItems');
+        $salesOrders = SalesOrder::query()
+            ->with('salesOrderItems')
+            ->where('category', session('category'));
         $salesOrders = dateRangeSession($salesOrders, 'date');
         $headers = [
                 'SOID',
@@ -54,7 +58,7 @@ class ExcelController extends Controller
                 foreach ($so->salesOrderItems as $item) {
                     $row = [
                         $so->code,
-                        $so->inflowStatus->name ?? '-',
+                        $so->currentStatus()->name ?? '-',
                         ucwords($so->customer->name) ?? '-',
                         monefy($so->amount),
                         date('Y-m-d', strtotime($so->date)),
@@ -72,7 +76,7 @@ class ExcelController extends Controller
         $list->push($date);
 
         return (new FastExcel(generatorModel($salesOrders, $headers, $list)))
-        ->download($org->code . '-sales-report.xlsx');
+        ->download($org->code . '-' .session('category') .'-orders-report.xlsx');
     }
 
     //Variant 2 is exporting of invoices under one sheet
@@ -87,73 +91,63 @@ class ExcelController extends Controller
             $startdate = Carbon::now()->startOfMonth('m-d-Y');
             $enddate = Carbon::now()->endOfMonth('m-d-Y');
         }
-
-        $invoices = session('invoices');
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = '2019-01-01';
-            $enddate = '2022-12-01';
-        }
+        
+        $invoices = Invoice::query()
+            ->with('invoiceItems')
+            ->where('category', session('category'));
+        $invoices = dateRangeSession($invoices, 'inv_date');
 
         $list = collect([]);
 
-        //dd($invoices);
-        foreach ($invoices as $record) {
-            // $records = $record->invoiceItems;
-            // $records->setCollection($record->invoiceItems->groupBy(function ($record) {
-            //     return Carbon::parse($record->invoice_id)->format('Y-m-d');
-            // }));
-            //dd($record->invoiceItems->groupBy('invoice_id'));
-            foreach ($record->invoiceItems as $row) {
-                $records = [
-                    'INVID' => $record->code,
-                    'Status' => $record->status,
-                    'Customer' => ucwords($record->customer->name),
-                    'Amount' => monefy($record->total),
-                    'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)),
-                    'Due Date'=> date('Y-m-d', strtotime($record->due_date)) ?? '-',
-                    'Item' => $row->item ?? $row->serviceItem->name,
-                    'Description'=> $row->description ?? $row->serviceItem->description,
-                    'Quantity'=> $row->qty ?? '-',
-                    'Unit Cost'=> $row->unit_cost ?? $row->serviceItem->amount,
-                    'SubTotal'=> $row->subtotal,
-                    'Type' => $record->type,
-                    'Breakdown' => '',
-                    'Breakdown Quantity'=> '',
-                    'Downpayment'=> '',
-                    'Percentage'=>'',
-                    'Downpayment Amount'=> '',
-                ];
-                $list->push($records);
-                foreach ($row->itemBreakdowns as $ib) {
-                    $record_ib = [
-                        'Breakdown' => $ib->description,
-                        'Breakdown Quantity'=> $ib->qty,
+        $invoices->chunk(1000, function ($invoices) use (&$list) {
+            foreach ($invoices as $record) {
+                foreach ($record->invoiceItems as $row) {
+                    $records = [
+                        'INVID' => $record->code,
+                        'Status' => $record->currentStatus()->name ?? '-',
+                        'Customer' => ucwords($record->customer->name),
+                        'Amount' => monefy($record->total),
+                        'Invoice Date' => date('Y-m-d', strtotime($record->inv_date)),
+                        'Due Date' =>date('Y-m-d', strtotime($record->due_date)) ?? '-',
+                        'Item' => $row->item ?? $row->serviceItem->name,
+                        'Description' => $row->description ?? $row->serviceItem->description,
+                        'Quantity' => $row->qty ?? '-',
+                        'Unit Cost' => $row->unit_cost ?? $row->serviceItem->amount,
+                        'SubTotal' => $row->subtotal,
+                        'VAT Type' => $row->vat_type,
+                        'Breakdown' => '',
+                        'Breakdown Quantity' => '',
+                        'Downpayment'=> '',
+                        'Percentage'=>'',
+                        'Downpayment Amount'=> '',
                     ];
-                    $records = array_merge($records, $record_ib);
                     $list->push($records);
-                    //$list->put('Breakdown',$dw->description);
+                    foreach ($row->itemBreakdowns as $ib) {
+                        $record_ib = [
+                            'Breakdown' => $ib->description,
+                            'Breakdown Quantity' => $ib->qty,
+                        ];
+                        $records = array_merge($records, $record_ib);
+                        $list->push($records);
+                        //$list->put('Breakdown',$dw->description);
+                    }
+                    //$list->push($records);
                 }
-                //$list->push($records);
+                foreach ($record->downpayments as $down) {
+                    $record_dw = [
+                        'Downpayment'=> $down->description,
+                        'Percentage' => $down->amt_percentage,
+                        'Downpayment Amount' => $down->amount,
+                    ];
+                    $records = array_merge($records, $record_dw);
+                    $list->push($records);
+                }
             }
-            foreach ($record->downpayments as $down) {
-                $record_dw = [
-                    'Downpayment'=> $down->description,
-                    'Percentage' => $down->amt_percentage,
-                    'Downpayment Amount' => $down->amount,
-                ];
-                $records = array_merge($records, $record_dw);
-                $list->push($records);
-            }
-        }
+        });
         $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         $list->push($date);
 
-        //dd($list);
-        return (new FastExcel($list))->download($org->code . '-invoices-report.xlsx');
+        return (new FastExcel($list))->download($org->code . '-' .session('category') .'-invoices-report.xlsx');
     }
 
     //related models are seperate by sheets
@@ -287,6 +281,47 @@ class ExcelController extends Controller
 
         //dd($list);
         //return (new FastExcel($list))->download($org->code . '-receipts-report.xlsx');
+    }
+
+    public function generateOthers()
+    {
+        $org = auser()->organization;
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = '2019-01-01';
+            $enddate = '2022-12-01';
+        }
+
+        $receipts = OtherInflow::query();
+        $receipts = dateRangeSession($receipts, 'date');
+
+        $list = collect([]);
+        $receipts->chunk(1000, function ($receipts) use (&$list) {
+            foreach ($receipts as $record) {
+                $records = [
+                    'OTID' => $record->code ?? '-',
+                    'Project' => $record->project->name ?? '-',
+                    'Status' => $record->status,
+                    'Description' => $record->description ?? '-',
+                    'Frequency' => $record->frequency ?? '-',
+                    'Expected Date' => date('Y-m-d', strtotime($record->expected_date)) ?? '-',
+                    'Applicable Period' => $record->frequency != 'onetime' ? date('M d, Y', strtotime($record->start_date)) . '-' . date('M d, Y', strtotime($record->end_date)) : '-',
+                    'Expected Amount' => $record->expected_amt ?? '-',
+                    'Actual Amount' => $record->actual_amt ?? '-',
+                    'Received Date' => date('Y-m-d', strtotime($record->received_date)),
+                ];
+                $list->push($records);
+            }
+        });
+
+        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        $list->push($date);
+
+        //dd($list);
+        return (new FastExcel($list))->download($org->code . '-other-inflows-report.xlsx');
     }
 
     public function generateCashAdvances()
@@ -961,7 +996,7 @@ class ExcelController extends Controller
         // });
 
         $list = collect([]);
-
+        $bankAccount = BankAccount::find($bank_account_id);
         $bankTrans->chunk(1000, function ($bankTrans) use (&$list) {
             //foreach ($bankTrans as $key => $records) {
             // $recordy = ['Group Date'=> $key ];
@@ -986,7 +1021,50 @@ class ExcelController extends Controller
         });
         $year = ['Period Year:', $xyear];
         $list->push($year);
+        return (new FastExcel($list))->download($bankAccount->bank_filter.'bank-transactions-report.xlsx');
+    }
 
-        return (new FastExcel($list))->download('bank-transactions-report.xlsx');
+    public function generateBankAccounts()
+    {
+        $org = auser()->organization;
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = '2019-01-01';
+            $enddate = '2022-12-01';
+        }
+
+        $bankAccounts = BankAccount::query();
+        //$bankAccounts->where('bank_account_id', $bank_account_id);
+
+        // $bankTrans = $bankTrans->groupBy(function($statement) {
+        //     return Carbon::parse($statement->date)->format('Y-m-d');
+        // });
+
+        $list = collect([]);
+        
+        $bankAccounts->chunk(1000, function ($bankAccounts) use (&$list) {
+            //foreach ($bankTrans as $key => $records) {
+            // $recordy = ['Group Date'=> $key ];
+            // $list->push($recordy);
+            foreach ($bankAccounts as $record) {
+                $recordx = [
+                    'Bank' => $record->bank->name,
+                    'Account Number' => $record->bank_filter,
+                    'Routing Number' => $record->routing_number,
+                    'Account Type' => $record->accountType->name,
+                    'Label' => $record->label,
+                    'Currency' => $record->currency->country_symbol,
+                    'Balance' => decimy($record->current_balance),
+                ];
+                $list->push($recordx);
+            }
+            //}
+        });
+        //$year = ['Period Year:', $xyear];
+        //$list->push($year);
+        return (new FastExcel($list))->download($org->code.'-bank-accounts-report.xlsx');
     }
 }

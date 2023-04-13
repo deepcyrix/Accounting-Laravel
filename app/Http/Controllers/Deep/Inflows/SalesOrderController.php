@@ -32,6 +32,7 @@ class SalesOrderController extends OrderController
             ->latest();
 
         $salesOrders = setSessionDateRangePaginate($request, 'salesOrders', $salesOrders, 'date');
+        $request->session()->put('category', 'sales');
 
         if ($request->ajax()) {
             return view(userSide() . '.inflows.sales-orders.table', compact('salesOrders'));

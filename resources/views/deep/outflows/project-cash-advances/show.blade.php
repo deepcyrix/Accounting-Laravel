@@ -404,7 +404,7 @@
       
       <div class="col-lg-3">
         @if($pca->status == 'draft')
-          @include('_particles.outflows-cta.ca-draft', ['side' => 'deep'])
+          @include('_particles.outflows-cta.ca-draft', ['side' => 'deep','ca'=> $pca])
         @endif
 
         @if($pca->status == 'liquidated')

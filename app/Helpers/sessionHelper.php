@@ -8,6 +8,7 @@ function setSessionDateRangePaginate(Request $request, $key, $model, $column_nam
     $request->session()->forget($key);
     $request->session()->forget('startdate');
     $request->session()->forget('enddate');
+    $request->session()->forget('category');
 
     if ($request->has('daterange')) {
         $ranges = explode(' - ', $request->daterange);

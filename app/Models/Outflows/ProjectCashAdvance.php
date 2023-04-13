@@ -94,7 +94,7 @@ class ProjectCashAdvance extends Model
 
     public function getUuidAttribute()
     {
-        return $this->attachments()->whereType('ff')->first()->uuid;
+        return $this->attachments()->whereType('ff')->first()->uuid ?? '';
     }
 
     public function scopeOrganizationWide($query)
