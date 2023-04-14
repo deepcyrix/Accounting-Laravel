@@ -51,4 +51,11 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
 
     Route::group(['prefix'=>'company', 'middleware'=> ['type:clientend', 'auth', 'verified', 'caffeinated'], 'as'=>'.'], function () {
     });
+
+    // Categories Tagging
+    Route::view('category-tagging', 'deep.categories-tagging.category-tagging')->name('categ-tagging');
+    Route::view('index/tagging', 'deep.categories-tagging.tagging')->name('index.tagging');
+    Route::view('tags-playground', 'deep.categories-tagging.tag-playground')->name('tag.playground');
+    Route::view('prf-print', 'portal.outflows.payment-requests.print')->name('prf.print');
+
 });

@@ -80,4 +80,11 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::group(['prefix'=>'settings', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'settings.'], function () {
         Route::resource('perspectives', PerspectiveController::class);
     });
+
+    // Categories Tagging
+    Route::view('category-tagging', 'deep.categories-tagging.category-tagging')->name('categ-tagging');
+    Route::view('index/tagging', 'deep.categories-tagging.tagging')->name('index.tagging');
+    Route::view('tags-playground', 'deep.categories-tagging.tag-playground')->name('tag.playground');
+    Route::view('prf-print', 'portal.outflows.payment-requests.print')->name('prf.print');
+
 });
