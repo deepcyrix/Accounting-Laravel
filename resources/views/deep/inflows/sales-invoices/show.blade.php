@@ -11,6 +11,9 @@
 @endsection
 
 @section('content')
+@php
+  $statuses = listStatuses('sales-invoices', $invoice);
+@endphp
 <div class="container-fluid px-4">
   <div class="row">
     <div class="col-9 text-center no-print">
@@ -20,7 +23,7 @@
       <!-- statuses -->
       <div class="row m-0 p-0">
         <div class="col-12 text-center">
-          @include('_partials.inflow-steps', ['statuses' => $statuses, 'model' => $invoice])
+          @include('_partials.steps', ['statuses' => $statuses, 'model' => $invoice])
         </div>
       </div>
       <!-- /statuses -->

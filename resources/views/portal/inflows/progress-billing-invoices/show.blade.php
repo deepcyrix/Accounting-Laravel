@@ -20,7 +20,7 @@
       <!-- statuses -->
       <div class="row m-0 p-0">
         <div class="col-12 text-center">
-          @include('_partials.inflow-steps', ['statuses' => $statuses, 'model' => $invoice])
+          @include('_partials.steps', ['statuses' => $statuses, 'model' => $invoice])
         </div>
       </div>
       <!-- /statuses -->

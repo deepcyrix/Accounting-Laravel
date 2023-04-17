@@ -89,7 +89,7 @@
                     <tr>
                       <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                       <td class="col-8 ps-2">
-                        <span>{{ $allocation->payee->name }}</span>
+                        <span>{{ $allocation->payee->entry }}</span>
                       </td>
                     </tr>
                     @switch($allocation->type)

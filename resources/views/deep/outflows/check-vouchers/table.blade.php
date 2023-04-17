@@ -42,7 +42,7 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($chv->payee->name) }}
+            {{ ucwords($chv->payee->entry) }}
           </td>
           <td class="text-end">
             {{ accting_format($chv->total_amt) }}

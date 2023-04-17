@@ -27,6 +27,18 @@ class PaymentRequestItem extends Model
 
     protected $table = 'payment_request_items';
 
+    public function getTypeAttribute()
+    {
+        $types = [
+            'vatable' => 'VAT Purchases',
+            'vatx' => 'VAT Exempt',
+            'vatz' => 'VAT Zero-Rated',
+            'nqv' => 'Not Qualified for VAT'
+        ];
+
+        return $types[$this->vat_type];
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);

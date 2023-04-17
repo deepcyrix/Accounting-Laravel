@@ -12,7 +12,6 @@
 @endsection
 
 @section('content')
-
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
@@ -191,7 +190,7 @@
                           <select class="form-control payeeselect" name="payee" id="payee-select">
                             <option selected disabled>Select Payee</option>
                             @foreach($payees as $payee)
-                              <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->name }}</option>
+                              <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->entry }}</option>
                             @endforeach
                           </select>
                         </td>
@@ -251,6 +250,7 @@
                                       <strong>{{ $message }}</strong>
                                     </span>
                                   @enderror
+                                  <input size="1" type="text" name="expense_item_purpose" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose">
                                 </div>
                               </div>
                               <div class="col-md-1 col-1">

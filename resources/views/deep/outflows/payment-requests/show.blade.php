@@ -15,26 +15,27 @@
 @endsection
 
 @section('content')
-
+@php
+  $statuses = listStatuses('prf', $pr);
+@endphp
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
         <!-- statuses -->
         <div class="row m-0 p-0 no-print">
           <div class="col-12 text-center">
-            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $pr])
+            @include('_partials.steps', ['statuses' => $statuses, 'model' => $pr])
           </div>
         </div>
         <!-- /statuses -->
-        <div class="card card-lg">
+        <div class="card card-lg" id="form-printable">
           <div class="card-body p-3">
             <div class="row">
               <div class="col-4">
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                {{-- <img id="client_logo" src="{{ route('deep.logo.retrieve', $org->uuid) }}" width="238px" height="35px"> --}}
-                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}" style='height: 100%; width: 100%; object-fit: contain'>
+                <img id="org_logo" src="{{ getPrimeFile($org->logo) }}" style='height: 100%; width: 100%; object-fit: contain'>
 
               </div>
             </div>
@@ -157,7 +158,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 ps-2">
-                          <span>{{ $pr->payee->name }}</span>
+                          <span>{{ $pr->payee->entry }}</span>
                         </td>
                       </tr>
                       @switch($pr->type)
@@ -307,7 +308,7 @@
               <div class="col-1"></div>
               <div class="col-10">
               @foreach($pr->paymentRequestItems as $pri)
-                @if(!is_null($pri->attachment))
+                @if(!is_null($pri->attachments))
                   <h3>PRF No. {{ $pr->code }}.SD{{ $pri->code }}</h3>
                   <img src="{{ route('core.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
                   @if(!$loop->last)
@@ -414,24 +415,12 @@
                         </tr>
                       </table>
                     </td>
-                    {{-- <td class="block p-2">
-                      <table>
-                        <tr>
-                          <td>
-                            <label class="form-label">Certified Correct By: </label>
-                            @if($pr->reviewed_date)
-                            <strong>{{ $pr->reviewer->full_name }}</strong>
-                            @endif
-                          </td>
-                        </tr>
-                      </table>
-                    </td> --}}
                     <td class="block p-2">
                       <table>
                         <tr>
                           <td>
-                            @if($pr->approved_date)
                             <label class="form-label">Approved By: </label>
+                            @if($pr->approved_date)
                             <strong>{{ $pr->approved_by }}</strong>
                             @endif
                           </td>
@@ -448,22 +437,8 @@
       </div>
       
       <div class="col-lg-3 no-print">
-        <!-- status CTA switcher -->
-        {{-- @switch($pr->status)
-          @case($pr->status)
-            @include('deep.outflows._particles.pr-'.$pr->status, ['pr' => $pr])
-            @break
-        @endswitch --}}
 
-        {{-- @if($pr->type == 'ca')
-          @include('deep.outflows._particles.related-ca', ['ca' => $pr->cashAdvance])
-        @endif
-
-        @if($pr->type == 'pca')
-          @include('deep.outflows._particles.related-pca', ['pca' => $pr->projectCashAdvance])
-        @endif --}}
-
-        @if($pr->status == 'draft')
+        @if($pr->currentStatus()->name == 'Draft')
           @include('_particles.cta-draft', [
             'edit_url' => route('deep.payment-requests.edit', $cipher),
             'submit_url' => route('deep.payment-requests.submit', $cipher),
@@ -472,68 +447,60 @@
           ])
         @endif
 
-        @if($pr->status == 'uploaded')
-          @if($pr->tax_code_id)
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <label class="form-label">For EWT Release Requirements</label>
-              </div>
+        @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <label class="form-label">For PRF Closing Requirements</label>
+                @switch($pr->mop)
+                  @case('cav')
+                    @if($pr->cashVoucher)
+                      @include('_particles.span-check', ['log' => 'Related Cash Voucher exists'])
+                      @if($pr->cashVoucher->status == 'approved')
+                        @include('_particles.span-check', ['log' => 'Related Cash Voucher is closed'])
+                      @else
+                        @include('_particles.span-x', ['log' => 'Related Cash Voucher is not closed'])
+                      @endif
+                    @else
+                      @include('_particles.span-x', ['log' => 'Related Cash Voucher does not exist'])
+                    @endif
+                    @break
+                  @case('chv')
+                    @if($pr->checkVoucher)
+                      @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
+                      @if($pr->checkVoucher->status != 'approved')
+                        @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
+                      @else
+                        @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
+                      @endif
+                    @else
+                      @include('_particles.span-x', ['log' => 'Related Check Voucher does not exist'])
+                    @endif
+                    @break
+                  @case('pcv')
+                    @if($pr->pettyCashVoucher)
+                      @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher exists'])
+                      @if($pr->pettyCashVoucher->status == 'closed')
+                        @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
+                      @else
+                        @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
+                      @endif
+                    @else
+                      @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher does not exist'])
+                    @endif
+                    @break
+                  @case('wt')
+                    @if($pr->hasWtFile())
+                      @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
+                    @else
+                      @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])
+                    @endif
+                    @break
+                @endswitch
             </div>
-          @else
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <label class="form-label">For PRF Closing Requirements</label>
-                  @switch($pr->mop)
-                    @case('cav')
-                      @if($pr->cashVoucher)
-                        @include('_particles.span-check', ['log' => 'Related Cash Voucher exists'])
-                        @if($pr->cashVoucher->status == 'approved')
-                          @include('_particles.span-check', ['log' => 'Related Cash Voucher is closed'])
-                        @else
-                          @include('_particles.span-x', ['log' => 'Related Cash Voucher is not closed'])
-                        @endif
-                      @else
-                        @include('_particles.span-x', ['log' => 'Related Cash Voucher does not exist'])
-                      @endif
-                      @break
-                    @case('chv')
-                      @if($pr->checkVoucher)
-                        @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
-                        @if($pr->checkVoucher->status != 'approved')
-                          @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
-                        @else
-                          @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
-                        @endif
-                      @else
-                        @include('_particles.span-x', ['log' => 'Related Check Voucher does not exist'])
-                      @endif
-                      @break
-                    @case('pcv')
-                      @if($pr->pettyCashVoucher)
-                        @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher exists'])
-                        @if($pr->pettyCashVoucher->status == 'closed')
-                          @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
-                        @else
-                          @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
-                        @endif
-                      @else
-                        @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher does not exist'])
-                      @endif
-                      @break
-                    @case('wt')
-                      @if($pr->hasWtFile())
-                        @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
-                      @else
-                        @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])
-                      @endif
-                      @break
-                  @endswitch
-              </div>
-            </div>
-          @endif
+          </div>
         @endif
 
-        @if($pr->status == 'uploaded' && $pr->hasVoucherFile())
+        @if($pr->currentStatus()->name == 'Approved/Uploaded PDF' && $pr->hasVoucherFile())
           @include('_particles.approve-entry', ['url' => route('deep.payment-requests.approve', $cipher)])
         @endif
 
@@ -546,7 +513,7 @@
                 'voucher' => $pr->cashVoucher
               ])
             @else
-              @if($pr->status == 'uploaded')
+              @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
                 @include('_particles.create-voucher', [
                   'entity' => 'Cash Voucher',
                   'url' => route('deep.cash-vouchers.create'),
@@ -563,7 +530,7 @@
                 'voucher' => $pr->checkVoucher
               ])
             @else
-              @if($pr->status == 'uploaded')
+              @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
                 @include('_particles.create-voucher', [
                   'entity' => 'Check Voucher',
                   'url' => route('deep.check-vouchers.create'),
@@ -580,7 +547,7 @@
                 'voucher' => $pr->pettyCashVoucher
               ])
             @else
-              @if($pr->status == 'uploaded')
+              @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
                 @include('_particles.create-voucher', [
                   'entity' => 'Petty Cash Voucher',
                   'url' => route('deep.petty-cash-vouchers.create'),
@@ -590,41 +557,53 @@
             @endif
             @break
           @case('wt')
-            {{-- @if($pr->hasWtFile())
-              @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
-            @else
-              @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])
-            @endif --}}
+            @if($pr->currentStatus()->name != 'Closed' && $pr->hasWtFile())
+              @include('_particles.approve-entry', ['url' => route('deep.payment-requests.approve', $cipher)])
+            @endif
             @break
         @endswitch
 
-        @if($pr->status == 'released' && $pr->tax_code_id)
-          <div class="card border-0 mb-3">
-            asdasd
-          </div>
-        @endif
-
-        @if($pr->mop == 'wt' && $pr->status == 'uploaded' && !$pr->hasWtFile())
+        @if($pr->mop == 'wt' && $pr->currentStatus()->name == 'Approved/Uploaded PDF' && !$pr->hasWtFile())
           @include('_particles.upload-file', [
             'url' => route('deep.payment-requests.uploadwt', $cipher),
             'entity' => 'Bank/Wire Transfer Document'
           ])
         @endif
 
-        @if($pr->status == 'submitted')
+        @if($pr->currentStatus()->name == 'For Printing')
           @include('_particles.upload-file', [
             'url' => route('deep.payment-requests.upload', $cipher),
             'entity' => 'Payment Request'
           ])
         @endif
 
-        @if($pr->status == 'uploaded')
+        @if($pr->currentStatus()->name == 'Document Reviewed' && $pr->paymentBreakdown->ewt_status == 'pending')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <span><strong>Tax Code:</strong> {{ $pr->taxCode->atc_entry }}</span>
+              <span><strong>EWT Amount:</strong> {{ monefy($pr->paymentBreakdown->ewt) }}</span>
+              <form action="{{ route('deep.payment-requests.release', $cipher) }}" method="POST" enctype="multipart/form-data" id="entityUploadForm">
+                @csrf
+                <div class="d-flex py-1 align-items-center">
+                  <div class="flex-fill">
+                    <div class="form-label required">Tax Certificate File</div>
+                    <input type="file" name="entity_upload_file" id="file-uploader" class="form-control" required />
+                    <span>Please upload file less than 5MB.</span>
+                  </div>
+                </div>
+                <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">UPLOAD</button>
+              </form>
+            </div>
+          </div>
+        @endif
+
+        @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
           @if($pr->creator_id == auser()->id)
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
                 <div class="d-grid gap-2">
                   @if($pr->paymentRequest && $ca->paymentRequest->status == 'approved')
-                  <a href="{{ route('deep.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pr->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  <a href="{{ route('deep.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pr->currentStatus()->name == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else
                   @endif
@@ -632,6 +611,24 @@
               </div>
             </div>
           @endif
+        @endif
+
+        @if($pr->currentStatus()->name == 'Closed')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <label class="form-label">For Doc Review Requirements</label>
+              @if($pr->paymentBreakdown)
+                @include('_particles.span-check', ['log' => 'PRF VAT Breakdown exists'])
+                @if($pr->paymentBreakdown->ewt_status == 'pending')
+                  @include('_particles.span-check', ['log' => 'PRF Tax Certificate is on-hand'])
+                @else
+                  @include('_particles.span-x', ['log' => 'PRF Tax Certificate is pending..'])
+                @endif
+              @else
+                @include('_particles.span-x', ['log' => 'PRF VAT Breakdown does not exists'])
+              @endif
+            </div>
+          </div>
         @endif
 
         @if($pr->hasFormFile())
@@ -671,7 +668,7 @@
           </div>
         </div>
 
-        @if($pr->status != 'draft')
+        @if($pr->currentStatus()->name != 'draft')
           @include('_particles.print-doc')
         @endif
 
@@ -683,6 +680,12 @@
         </div>
       </div>
     </div>
+    @if($pr->currentStatus()->name == 'Closed')
+      @include('deep.outflows.payment-requests.review')
+    @endif
+    @if($pr->currentStatus()->name == 'Document Reviewed' || $pr->currentStatus()->name == 'EWT File Uploaded')
+      @include('deep.outflows.payment-requests.review-details')
+    @endif
   </div>
 @endsection
 
@@ -690,12 +693,75 @@
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
 @endsection
 
 @section('page-scripts')
+@include('_partials.format-currency-js')
+<script type="text/javascript">
+  if($(".lqitem-repeater").length) {
+    $(".lqitem-repeater").repeater();
+  }
+</script>
 <script type="text/javascript">
   $('#wtfile').change(function() {
     $('#wtform')[0].submit();
+  });
+</script>
+<script>
+  $('.vatselect').change(function() {
+    let prtotal = {{ floatval($pr->total_amt) }};
+    let vatable = 0;
+    let vat = 0;
+    let vatx = 0;
+    let vatz = 0;
+    let nqv = 0;
+    let subvat = 0;
+    let ewtPercent = {{ $pr->tax_code_id? (floatval(str_replace("%", "", $pr->taxCode->rate)) / 100) : 0 }};
+    let ewt_amt = 0;
+    let lewt_amt = 0;
+    $('.repeater-field').each(function() {
+      const vatType = $(this).find('.vatselect').val();
+      switch(vatType){
+        case 'vatable':
+          const vatable_amount = parseFloat($(this).find('.expense_amt').val());
+          vatable += vatable_amount;
+          vatable = vatable * (100/112);
+          vat = vatable * (12/112);
+          $('#vatable').val(vatable.toFixed(2));
+          $('#vatable_span').text(formatCurrency(vatable));
+          $('#vat').val(vat.toFixed(2));
+          $('#vat_span').text(formatCurrency(vat));
+          break;
+        case 'vatx':
+          const vatx_amount = parseFloat($(this).find('.expense_amt').val());
+          vatx += vatx_amount;
+          $('#vatx').val(vatx.toFixed(2));
+          $('#vatx_span').text(formatCurrency(vatx));
+          break;
+        case 'vatz':
+          const vatz_amount = parseFloat($(this).find('.expense_amt').val());
+          vatz += vatz_amount;
+          $('#vatz').val(vatz.toFixed(2));
+          $('#vatz_span').text(formatCurrency(vatz));
+          break;
+        case 'nqv':
+          const nqv_amount = parseFloat($(this).find('.expense_amt').val());
+          nqv += nqv_amount;
+          $('#nqv').val(nqv.toFixed(2));
+          $('#nqv_span').text(formatCurrency(nqv));
+          break;
+      }
+      subvat = vatable + vatx + vatz;
+      $('#subpurchases').val(subvat.toFixed(2));
+      $('#subpurchases_span').text(formatCurrency(subvat));
+      ewt_amt = subvat * ewtPercent;
+      lewt_amt = prtotal - ewt_amt;
+      $('#ewt').val(ewt_amt.toFixed(2));
+      $('#ewt_span').text(formatCurrency(ewt_amt));
+      $('#lewt').val(lewt_amt.toFixed(2));
+      $('#lewt_span').text(formatCurrency(lewt_amt));
+    });
   });
 </script>
 <script type="text/javascript">
@@ -707,30 +773,6 @@
     dropdownAutoWidth: true,
     width: '100%'
   });
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
 </script>
 <script type="text/javascript">
   $('#btn-doc-print').click(function() {
@@ -745,7 +787,7 @@
       iframe : true,
       append : null,
       prepend : null,
-      title: '{{ 'CA'.$org->code .' '.$org->name }}',
+      title: '{{ 'PRF'.$org->code .' '.$org->name }}',
     });
   }
 </script>

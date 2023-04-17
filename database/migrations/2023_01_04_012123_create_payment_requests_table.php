@@ -31,16 +31,6 @@ return new class extends Migration {
             $table->decimal('total_amt', 10, 2)->default(0);
 
             $table->text('instructions')->nullable();
-            $table->enum(
-                'status',
-                ['draft', 'submitted', 'uploaded', 'released', 'approved']
-            );
-
-            $table->dateTime('drafted_date')->nullable();
-            $table->dateTime('submitted_date')->nullable();
-            $table->dateTime('uploaded_date')->nullable();
-            $table->dateTime('released_date')->nullable();
-            $table->dateTime('approved_date')->nullable();
             $table->text('review_notes')->nullable();
 
             $table->string('approved_by')->nullable();

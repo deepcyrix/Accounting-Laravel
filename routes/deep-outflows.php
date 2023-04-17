@@ -76,6 +76,8 @@ Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:deepend',
         Route::post('{cipher}/upload', [PaymentRequestController::class, 'upload'])->name('upload');
         Route::post('/{cipher}/uploadwt', [PaymentRequestController::class, 'uploadwt'])->name('uploadwt');
         Route::post('{cipher}/approve', [PaymentRequestController::class, 'approve'])->name('approve');
+        Route::post('{cipher}/review', [PaymentRequestController::class, 'review'])->name('review');
+        Route::post('{cipher}/release', [PaymentRequestController::class, 'release'])->name('release');
 
         Route::get('archives', [PaymentRequestController::class, 'archives'])->name('archives');
         Route::delete('force-delete/{id}', [PaymentRequestController::class, 'forceDelete'])->name('forceDelete');

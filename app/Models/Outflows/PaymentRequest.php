@@ -6,6 +6,7 @@ use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
+use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Models\User;
 use App\Models\Vendor;
@@ -35,25 +36,14 @@ class PaymentRequest extends Model
         'instructions',
         'status',
         'creator_id',
-        'request_date',
-        'drafted_date',
-        'submitted_date',
-        'uploaded_date',
-        'released_date',
-        'approved_date',
+        'request_date'
     ];
 
     protected $searchableFields = ['*'];
     protected $table = 'payment_requests';
 
     protected $casts = [
-        // 'req_payment_date' => 'date',
-        'request_date' => 'datetime',
-        'drafted_date' => 'datetime',
-        'submitted_date' => 'datetime',
-        'uploaded_date' => 'datetime',
-        'released_date' => 'datetime',
-        'approved_date' => 'datetime',
+        'request_date' => 'datetime'
     ];
 
     public function hasFormFile()
@@ -91,6 +81,21 @@ class PaymentRequest extends Model
         return $this->attachments()->whereRemarks('wt_doc')->first()->uuid;
     }
 
+    public function hasEWtFile()
+    {
+        return $this->attachments()->whereRemarks('ewt_doc')->first() ? true : false;
+    }
+
+    public function getEwtFile()
+    {
+        return $this->attachments()->whereRemarks('ewt_doc')->first();
+    }
+
+    public function getEwtUuidAttribute()
+    {
+        return $this->attachments()->whereRemarks('ewt_doc')->first()->uuid;
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
@@ -114,6 +119,21 @@ class PaymentRequest extends Model
     public function paymentRequestItems()
     {
         return $this->hasMany(PaymentRequestItem::class);
+    }
+
+    public function paymentBreakdown()
+    {
+        return $this->hasOne(PaymentBreakdown::class);
+    }
+
+    public function statusFlags()
+    {
+        return $this->morphMany(StatusFlag::class, 'flaggable');
+    }
+
+    public function currentStatus()
+    {
+        return $this->statusFlags()->latest('id')->first();
     }
 
     public function taxCode()

@@ -39,3 +39,46 @@ function getCustomer($strName)
 
     return $customer_id;
 }
+
+function listStatuses($model, $entry)
+{
+    switch($model){
+        case 'sales-orders':
+
+            break;
+        case 'sales-invoices':
+            $statuses = [
+                'Draft',
+                'Sent to client',
+                'Partially collected',
+                'Fully collected',
+            ];
+
+            if ($entry->tax_code_id) {
+                array_push($statuses, 'Tax certificate on-hand');
+            }
+            break;
+        case 'prf':
+            $statuses = [
+                'Draft',
+                'For Printing',
+                'Approved/Uploaded PDF',
+                'Closed',
+            ];
+            if ($entry->mop == 'wt') {
+                array_splice($statuses, 3, 0, 'WT File Uploaded');
+            }
+            if(auser()->type == 'deepend'){
+                array_push($statuses, 'Document Reviewed');
+                if($entry->tax_code_id){
+                    array_push($statuses, 'EWT File Uploaded');
+                }
+            }
+            break;
+
+        default:
+            $statuses = [];
+            break;
+    }
+    return $statuses;
+}

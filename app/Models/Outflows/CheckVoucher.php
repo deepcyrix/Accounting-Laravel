@@ -67,12 +67,12 @@ class CheckVoucher extends Model
 
     public function getVoucherEntryAttribute()
     {
-        return $this->code . '<' . $this->payee->name . '>: ' . $this->total_amt;
+        return $this->code . '<' . $this->payee->entry . '>: ' . $this->total_amt;
     }
 
     public function getVoucherDetailAttribute()
     {
-        return '<' . $this->payee->name . '>: ' . $this->total_amt;
+        return '<' . $this->payee->entry . '>: ' . $this->total_amt;
     }
 
     public function scopeOrganizationWide($query)

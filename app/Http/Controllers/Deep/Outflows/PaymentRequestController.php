@@ -3,17 +3,20 @@
 namespace App\Http\Controllers\Deep\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Deep\PrfReviewRequest;
 use App\Http\Requests\Deep\PrfStoreRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
+use App\Models\Outflows\PaymentBreakdown;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PaymentRequestItem;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Project;
+use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Models\Vendor;
 use DB;
@@ -105,7 +108,7 @@ class PaymentRequestController extends Controller
             $pr->request_date = $request->request_date;
             $pr->mop = $request->mop;
             $pr->type = $request->request_type;
-            $pr->status = $request->status;
+            // $pr->status = $request->status;
             $pr->req_payment_date = $request->req_payment_date;
             $pr->instructions = $request->instructions;
             $pr->payee_id = getPayee($request->payee);
@@ -128,7 +131,6 @@ class PaymentRequestController extends Controller
                 case 'ca':
                     $ca = CashAdvance::find($request->cash_advance_id);
                     $ca->payment_request_id = $pr->id;
-                    // $ca->status = 'liquidated';
                     $ca->save();
 
                     $pr->total_amt = $ca->budget_amt;
@@ -137,22 +139,8 @@ class PaymentRequestController extends Controller
                     $pr->project_id = $project->id;
                     $pr->save();
 
-                    activity()
-                    ->performedOn($pr)
-                    ->useLog('pr')
-                    ->causedBy(auser()->id)
-                    ->withProperties([
-                        'cash_advance_id' => $ca->id,
-                    ])->log('created from cash advance');
-
-                    activity()
-                    ->performedOn($ca)
-                    ->useLog('ca')
-                    ->causedBy(auser()->id)
-                    ->withProperties([
-                        'payment_request_id' => $pr->id,
-                    ])->log('linked with payment request');
-
+                    tracelog($pr, 'created from cash advance');
+                    tracelog($ca, 'linked with payment request');
                     break;
                 case 'pca':
                     $pca = ProjectCashAdvance::find($request->project_cash_advance_id);
@@ -165,20 +153,8 @@ class PaymentRequestController extends Controller
                     $pr->project_id = $project->id;
                     $pr->save();
 
-                    activity()
-                    ->performedOn($pr)
-                    ->useLog('pr')
-                    ->causedBy(auser()->id)
-                    ->log('created from invoice payment');
-
-                    activity()
-                    ->performedOn($pca)
-                    ->useLog('pca')
-                    ->causedBy(auser()->id)
-                    ->withProperties([
-                        'payment_request_id' => $pr->id,
-                    ])->log('linked with payment request');
-
+                    tracelog($pr, 'created from project cash advance');
+                    tracelog($pca, 'linked with payment request');
                     break;
                 default:
                     $pr->requestor = $request->requestor;
@@ -188,19 +164,11 @@ class PaymentRequestController extends Controller
                     $pr->save();
 
                     if ($request->mop == 'ip') {
-                        activity()
-                        ->performedOn($pr)
-                        ->useLog('pr')
-                        ->causedBy(auser()->id)
-                        ->log('created from invoice payment');
+                        tracelog($pr, 'created from invoice payment');
                     }
 
                     if ($request->mop == 'wt') {
-                        activity()
-                        ->performedOn($pr)
-                        ->useLog('pr')
-                        ->causedBy(auser()->id)
-                        ->log('created from wire transfer');
+                        tracelog($pr, 'created from wire transfer');
                     }
 
                     $count = count($request->pr_item_group);
@@ -210,16 +178,16 @@ class PaymentRequestController extends Controller
                         $pri->payment_request_id = $pr->id;
                         $pri->name = $request->pr_item_group[$i]['expense_item'];
                         $pri->amt = $request->pr_item_group[$i]['expense_item_amt'];
+                        $pri->purpose = $request->pr_item_group[$i]['expense_item_purpose'];
                         $strFile = 'pr_item_group.' . $i . '.expense_item_file';
 
                         $uuid = Str::uuid();
                         $pri->save();
-                        // $pri->uuid = $uuid;
                         if (request()->hasFile($strFile)) {
                             $file = request()->file($strFile);
                             $filename = $pri->organization->code . '/payment-request-items/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                             $path = $filename;
-                            $path = $file->storeAs('attachments', $path);
+                            $path = $file->storeAs('prf-items', $path);
                             $media = new MediaFile([
                                 'name' => $filename,
                                 'uuid' => $uuid,
@@ -232,35 +200,26 @@ class PaymentRequestController extends Controller
                     break;
             }
 
-            if ($pr->status == 'draft') {
-                $pr->drafted_date = date('Y-m-d H:i:s');
-                $pr->save();
+            if ($request->status == 'draft') {
+                $status = new StatusFlag([
+                    'name' => 'Draft',
+                    'remarks' => 'Payment Request form saved as draft',
+                ]);
+                $pr->statusFlags()->save($status);
                 DB::commit();
-
-                activity()
-                    ->performedOn($pr)
-                    ->useLog('pr')
-                    ->causedBy(auser()->id)
-                    ->log('drafted');
+                tracelog($pr, 'drafted');
+                return redirect()->route('deep.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
             } else {
-                // $recipient = User::find($request->reviewer_id);
-                $pr->submitted_date = date('Y-m-d H:i:s');
-                $pr->save();
+                $status = new StatusFlag([
+                    'name' => 'For Printing',
+                    'remarks' => 'Payment Request form saved for printing',
+                ]);
+                $pr->statusFlags()->save($status);
                 DB::commit();
+                tracelog($pr, 'saved for printing');
 
-                activity()
-                    ->performedOn($pr)
-                    ->useLog('pr')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
+                return redirect()->route('deep.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
             }
-
-            $status_msg = [
-                'draft' => 'Payment Request form saved as draft!',
-                'submitted' => 'Payment Request form saved for printing!',
-            ];
-
-            return redirect()->route('deep.payment-requests.show', vaultin($pr->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -284,23 +243,6 @@ class PaymentRequestController extends Controller
             $activities = Activity::where('subject_type', PaymentRequest::class)->where('subject_id', $pr->id)->get();
 
             $model = $pr;
-            if ($pr->tax_code_id) {
-                $steps = [
-                    ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
-                    ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Printing'],
-                    ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
-                    ['status' => 'released', 'date' => humanify($model->released_date), 'display' => 'EWT Released'],
-                    ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
-                ];
-            } else {
-                $steps = [
-                    ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
-                    ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Printing'],
-                    ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
-                    ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
-                ];
-            }
-
             $cashVouchers = CashVoucher::organizationWide()->whereStatus('approved')->get();
             $checkVouchers = CheckVoucher::organizationWide()->whereStatus('approved')->get();
             $pettyCashVouchers = PettyCashVoucher::organizationWide()->whereStatus('approved')->get();
@@ -309,7 +251,6 @@ class PaymentRequestController extends Controller
                 'breadcrumbs',
                 'org',
                 'pr',
-                'steps',
                 'cipher',
                 'activities',
                 'cashVouchers',
@@ -350,7 +291,7 @@ class PaymentRequestController extends Controller
         $pr->requestor = $request->requestor;
         $pr->type = $request->request_type;
         $pr->purpose = $request->purpose;
-        $pr->status = $request->status;
+        // $pr->status = $request->status;
         $pr->req_payment_date = $request->req_payment_date;
         $pr->instructions = $request->instructions;
         $pr->payee = $request->payee;
@@ -382,19 +323,25 @@ class PaymentRequestController extends Controller
                     $file = $request->file($strFile);
                     $filename = str_replace(' ', '_', $uuid) . '.' . $file->getorganizationOriginalExtension();
                     $path = '/' . $organization->cipher . '/' . date('Y') . '/' . date('Y.m') . '/pri/' . $filename;
-                    $request->pr_item_group[$i]['expense_item_file']->storeAs('attachments', $path);
+                    $request->pr_item_group[$i]['expense_item_file']->storeAs('prf-items', $path);
                     $pri->attachment = $path;
                 }
             }
         }
 
-        if ($pr->status == 'draft') {
-            $pr->drafted_date = date('Y-m-d H:i:s');
-            $pr->save();
+        if ($request->status == 'draft') {
+            $status = new StatusFlag([
+                'name' => 'Drafted'
+            ]);
+            $pr->statusFlags()->save($status);
+            tracelog($pr, 'drafted');
         } else {
-            $recipient = User::find($request->approver_id);
-            $pr->submitted_date = date('Y-m-d H:i:s');
-            $pr->save();
+            $status = new StatusFlag([
+                'name' => 'For Printing',
+                'remarks' => 'Payment Request form saved for printing',
+            ]);
+            $pr->statusFlags()->save($status);
+            tracelog($pr, 'saved for printing');
         }
 
         $status_msg = [
@@ -416,8 +363,6 @@ class PaymentRequestController extends Controller
         try {
             $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
-                $pr->status = 'uploaded';
-                $pr->uploaded_date = date('Y-m-d H:i:s');
 
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
@@ -441,11 +386,11 @@ class PaymentRequestController extends Controller
                 $pr->save();
                 DB::commit();
 
-                activity()
-                    ->performedOn($pr)
-                    ->useLog('pr')
-                    ->causedBy(auser()->id)
-                    ->log('uploaded');
+                $status = new StatusFlag([
+                    'name' => 'Approved/Uploaded PDF',
+                ]);
+                $pr->statusFlags()->save($status);
+                tracelog($pr, 'uploaded with form pdf');
             }
 
             return redirect()->route('deep.payment-requests.show', $cipher)->withSuccess('Payment Request form file has been uploaded.');
@@ -467,9 +412,6 @@ class PaymentRequestController extends Controller
         try {
             $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
-                $pr->status = 'uploaded';
-                $pr->uploaded_date = date('Y-m-d H:i:s');
-                $pr->save();
 
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
@@ -493,11 +435,11 @@ class PaymentRequestController extends Controller
                 }
                 DB::commit();
 
-                activity()
-                    ->performedOn($pr)
-                    ->useLog('pr')
-                    ->causedBy(auser()->id)
-                    ->log('uploaded with bank/wire transfer document');
+                $status = new StatusFlag([
+                    'name' => 'WT File Uploaded',
+                ]);
+                $pr->statusFlags()->save($status);
+                tracelog($pr, 'uploaded with bank/wire transfer document');
             }
 
             return redirect()->route('deep.payment-requests.show', $cipher)->withSuccess('Bank/Wire Transfer file has been uploaded.');
@@ -509,21 +451,106 @@ class PaymentRequestController extends Controller
         }
     }
 
+    public function release(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+            if ($pr && $pr->creator_id == auser()->id) {
+
+                $uuid = Str::uuid();
+                if (request()->hasFile('entity_upload_file')) {
+                    $prff = $pr->getEwtFile();
+                    if ($prff && Storage::disk('attachments')->exists($prff->attachment)) {
+                        Storage::disk('attachments')->delete($prff->attachment);
+                    }
+
+                    $file = request()->file('entity_upload_file');
+                    $filename = $pr->organization->code . '/payment-requests/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $path = $filename;
+                    $path = $file->storeAs('attachments', $path);
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'sf',
+                        'remarks' => 'ewt_doc',
+                    ]);
+                    $pr->attachments()->save($media);
+                }
+                DB::commit();
+
+                $status = new StatusFlag([
+                    'name' => 'EWT File Uploaded',
+                ]);
+                $pr->statusFlags()->save($status);
+                tracelog($pr, 'uploaded with EWT document');
+            }
+
+            return redirect()->route('deep.payment-requests.show', $cipher)->withSuccess('EWT file has been uploaded.');
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('deep.payment-requests.index')
+                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
     public function approve($cipher)
     {
         $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
-        if ($pr && $pr->creator_id == auser()->id) {
-            $pr->status = 'approved';
-            $pr->approved_date = date('Y-m-d H:i:s');
-            $pr->save();
-            activity()
-                ->performedOn($pr)
-                ->useLog('pr')
-                ->causedBy(auser()->id)
-                ->log('approved');
+        if ($pr) {
+            $status = new StatusFlag([
+                'name' => 'Closed',
+            ]);
+            $pr->statusFlags()->save($status);
+            tracelog($pr, 'approved and closed');
         }
 
         return redirect()->route('deep.payment-requests.show', $cipher)->withSuccess('Payment Request entry has been approved.');
+    }
+
+    public function review(PrfReviewRequest $request, $cipher)
+    {
+        $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+        if ($pr) {
+            $count = count($request->exp_item_group);
+            for ($i = 0; $i < $count; $i++) {
+                $pri = PaymentRequestItem::find($request->exp_item_group[$i]['pri_id']);
+                $pri->vat_type = $request->exp_item_group[$i]['expense_vat_type'];
+                $pri->save();
+            }
+
+            $pb = new PaymentBreakdown();
+            $pb->payment_request_id = $pr->id;
+            $pb->vatable = $request->vatable;
+            $pb->vatx = $request->vatx;
+            $pb->vatz = $request->vatz;
+            $pb->subtotal_purchases = $request->subpurchases;
+            $pb->vat = $request->vat;
+            $pb->total = $request->total;
+            $pb->nqv = $request->nqv;
+            $pb->ewt = $request->ewt;
+            $pb->total_lewt = $request->lewt_amt;
+
+            $pb->ewt_status = 'pending';
+            if($request->ewt_file){
+                $pb->ewt_status = 'received';
+            }
+            $pb->save();
+
+            $status = new StatusFlag([
+                'name' => 'Document Reviewed',
+            ]);
+            $pr->statusFlags()->save($status);
+            tracelog($pr, 'reviewed');
+        }
+
+        return redirect()->route('deep.payment-requests.show', $cipher)->withSuccess('Payment Request entry has been reviewed');
     }
 
     public function destroy($id)
@@ -546,12 +573,7 @@ class PaymentRequestController extends Controller
                 $pri->paymentRequestItems()->delete();
             }
             $pri->delete();
-
-            activity()
-                ->performedOn($pri)
-                ->useLog('pri')
-                ->causedBy(auser()->id)
-                ->log('deleted');
+            tracelog($pri, 'deleted');
         }
 
         return redirect()->route('deep.payment-requests.index')
