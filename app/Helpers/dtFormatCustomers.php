@@ -20,7 +20,7 @@ function codeFormat($customer)
                 role="button"
                 aria-controls="customerUpdate"
                 
-                data-name = "' . $customer->name . '"
+                data-name = "' . $customer->entry . '"
                 data-tin = "' . $customer->tin . '"
                 data-address = "' . $customer->address . '"
                 data-atc_id = "' . $customer->atc_id . '"

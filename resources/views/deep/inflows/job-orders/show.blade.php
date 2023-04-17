@@ -86,6 +86,9 @@
 @endsection
 
 @section('content')
+@php
+  $statuses = listStatuses('job-orders', $so);
+@endphp
   <div class="container-xl">
     <div class="row">
       <div class="col-lg-9">

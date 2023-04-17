@@ -22,23 +22,16 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
         ];
 
-        $workingDays = collect();
-        $today = Carbon::today();
-
-        while ($workingDays->count() < 5) {
-            if ($today->isWeekday()) {
-                $workingDays->push($today->copy());
-            }
-            $today->subDay();
-        }
+        $daysBefore = daysBefore();
+        $daysFromNow = daysFromNow();
 
         $bankBalances = BankBalance::organizationWide()
-            ->whereIn('date', $workingDays)
+            ->whereIn('date', $daysBefore)
             ->where('organization_id', '=', $organization->id)
             ->where('status', '=', 'confirmed')
             ->orderBy('date', 'asc')
             ->get();
-
+            
         $invoices = Invoice::organizationWide()
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->where(function ($query) {
@@ -54,9 +47,9 @@ class RollingCashController extends Controller
             })->get();
 
         $paymentRequests = PaymentRequest::organizationWide()
-            ->where(function ($query) {
-                $query->where('req_payment_date', '<=', date('Y-m-d'))
-                    ->whereIn('status', ['release', 'approved']);
+            ->where('req_payment_date', '<=', date('Y-m-d'))
+            ->whereHas('statusFlags', function($query) {
+                $query->whereIn('name', ['Approved/Uploaded PDF', 'Closed']);
             })->get();
 
         $budgetAllocations = BudgetAllocation::organizationWide()
@@ -76,7 +69,7 @@ class RollingCashController extends Controller
 
         // dd($paymentRequests, $budgetAllocations);
 
-        return view('deep.reports.rolling-cash.daily', compact('breadcrumbs', 'workingDays', 'organization', 'bankBalances', 'invoices', 'otherInflows', 'paymentRequests', 'budgetAllocations', 'bankBalanceAmt', 'invoiceBalanceAmt', 'otherInflowAmt', 'availableCashAmt', 'paymentRequestAmt', 'budgetAllocationAmt', 'forecastAmt'));
+        return view('deep.reports.rolling-cash.daily', compact('breadcrumbs', 'daysBefore', 'daysFromNow', 'organization', 'bankBalances', 'invoices', 'otherInflows', 'paymentRequests', 'budgetAllocations', 'bankBalanceAmt', 'invoiceBalanceAmt', 'otherInflowAmt', 'availableCashAmt', 'paymentRequestAmt', 'budgetAllocationAmt', 'forecastAmt'));
     }
 
     public function viewing(Request $request)

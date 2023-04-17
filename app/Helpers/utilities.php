@@ -44,19 +44,22 @@ function listStatuses($model, $entry)
 {
     switch($model){
         case 'sales-orders':
-
-            break;
-        case 'sales-invoices':
             $statuses = [
                 'Draft',
                 'Sent to client',
-                'Partially collected',
-                'Fully collected',
+                'Approved by client',
+                'With sales invoice',
+                'Fulfilled',
             ];
-
-            if ($entry->tax_code_id) {
-                array_push($statuses, 'Tax certificate on-hand');
-            }
+            break;
+        case 'job-orders':
+            $statuses = [
+                'Draft',
+                'Sent to client',
+                'Approved by client',
+                'With service invoice',
+                'Served',
+            ];
             break;
         case 'prf':
             $statuses = [
@@ -77,7 +80,16 @@ function listStatuses($model, $entry)
             break;
 
         default:
-            $statuses = [];
+            $statuses = [
+                'Draft',
+                'Sent to client',
+                'Partially collected',
+                'Fully collected',
+            ];
+
+            if ($entry->tax_code_id) {
+                array_push($statuses, 'Tax certificate on-hand');
+            }
             break;
     }
     return $statuses;

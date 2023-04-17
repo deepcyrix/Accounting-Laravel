@@ -162,19 +162,11 @@ class SalesOrderController extends OrderController
                 ['name'=>   'Sales Order Entry details'],
             ];
 
-            $statuses = [
-                'Draft',
-                'Sent to client',
-                'Approved by client',
-                'With sales invoice',
-                'Fulfilled',
-            ];
-
             $activities = Activity::where('subject_type', SalesOrder::class)
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view(userSide() . '.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
+            return view(userSide() . '.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'activities'));
         } else {
             return redirect()->route(userSide() . '.sales-invoices.index')
                 ->with('danger', 'Invalid Sales Order entry..');

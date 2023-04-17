@@ -117,7 +117,7 @@
                   <select id="customer-select" class="customerselect" name="customer_id" required>
                     <option value="" disabled selected>--Select--</option>
                     @foreach($customers as $customer)
-                      <option value="{{ $customer->id }}">{{ $customer->name }}</option>
+                      <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
                     @endforeach
                   </select>
                 </div>

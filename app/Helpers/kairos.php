@@ -28,6 +28,40 @@ function getYearEndDates($year)
     return date('Y-m-d', strtotime("$year-12-31"));
 }
 
+function daysBefore($numDays = 5) {
+    $workingDays = [];
+    $date = date('Y-m-d');
+    $workingDays[] = $date;
+    $daysCount = 0;
+    while ($daysCount < $numDays-1) { // subtract 1 to account for starting date
+        $nextDay = date('Y-m-d', strtotime($date . ' -1 day'));
+        $dayOfWeek = date('N', strtotime($nextDay)); // Get day of the week (1 = Monday, 7 = Sunday)
+        if ($dayOfWeek <= 5) { // Check if the day is a weekday (Monday to Friday)
+            $workingDays[] = $nextDay;
+            $daysCount++;
+        }
+        $date = $nextDay; // Move to the next day
+    }
+    return $workingDays;
+}
+
+function daysFromNow($numDays = 5) {
+    $workingDays = [];
+    $date = date('Y-m-d');
+    $workingDays[] = $date;
+    $daysCount = 0;
+    while ($daysCount < $numDays-1) { // subtract 1 to account for starting date
+        $nextDay = date('Y-m-d', strtotime($date . ' +1 day'));
+        $dayOfWeek = date('N', strtotime($nextDay)); // Get day of the week (1 = Monday, 7 = Sunday)
+        if ($dayOfWeek <= 5) { // Check if the day is a weekday (Monday to Friday)
+            $workingDays[] = $nextDay;
+            $daysCount++;
+        }
+        $date = $nextDay; // Move to the next day
+    }
+    return $workingDays;
+}
+
 function tracelog($model, $log)
 {
     activity()

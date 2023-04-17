@@ -98,7 +98,7 @@
                     @foreach($customers as $customer)
                     <option value="{{ $customer->id }}"
                       {{ $customer->id == $inv->customer_id? 'selected':'' }}>
-                      {{ $customer->name }}
+                      {{ $customer->entry }}
                     </option>
                     @endforeach
                   </select>

@@ -11,6 +11,9 @@
 @endsection
 
 @section('content')
+@php
+  $statuses = listStatuses('service-invoices', $invoice);
+@endphp
 <div class="container-fluid px-4">
   <div class="row">
     <div class="col-9 text-center no-print">

@@ -56,7 +56,7 @@
 				    	{{-- <img src="{{ asset('doi/assets/branding/solarnrg-logo.jpg') }}" height="60px"/> --}}
 				    	<img class="print-logo" id="client_logo" src="{{ getPrimeFile($organization->logo) }}" height="60px" />
 				    	<h3 class="report-title">Cash Position Report &<br /> Rolling Cash Flow Forecast (Daily)</h3>
-				    	<span class="report-date-title mb-3">As of {{ date('M d, Y', strtotime($workingDays[4])) }} - {{ date('M d, Y') }}</span>
+				    	<span class="report-date-title mb-3">As of {{ date('M d, Y', strtotime($daysBefore[4])) }} - {{ date('M d, Y') }}</span>
 				    </div>
 
 				    <section id="cash-pos-report" class="mt-4">

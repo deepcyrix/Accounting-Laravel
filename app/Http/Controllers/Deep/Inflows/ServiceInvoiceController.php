@@ -193,21 +193,11 @@ class ServiceInvoiceController extends InvoiceController
                 ['name'=>   'Service Invoice Entry details'],
             ];
 
-            $statuses = [
-                'Draft',
-                'Sent to client',
-                'Partially collected',
-                'Fully collected',
-            ];
-
-            if ($invoice->tax_code_id) {
-                array_push($statuses, 'Tax certificate on-hand');
-            }
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)
                 ->get();
 
-            return view('deep.inflows.service-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities'));
+            return view('deep.inflows.service-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'invoice', 'activities'));
         } else {
             return redirect()->route('deep.service-invoices.index')
                 ->with('danger', 'Invalid invoice entry..');

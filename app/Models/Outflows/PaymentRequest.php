@@ -61,6 +61,11 @@ class PaymentRequest extends Model
         return $voucherFlag;
     }
 
+    public function getStatusAttribute()
+    {
+        return $this->currentStatus()->name;
+    }
+
     public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()->uuid;
