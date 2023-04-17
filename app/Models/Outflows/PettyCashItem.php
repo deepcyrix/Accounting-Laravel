@@ -44,6 +44,10 @@ class PettyCashItem extends Model
     {
         parent::boot();
 
+        static::deleting(function ($model) {
+            $model->attachments()->delete();
+        });
+
         static::creating(function ($model) {
             $num = self::where('petty_cash_voucher_id', $model->petty_cash_voucher_id)->whereDate('created_at', '=', date('Y-m-d'))->count() + 1;
             $model->code = $model->petty_cash_voucher_id . str_pad($num, 3, '0', STR_PAD_LEFT);

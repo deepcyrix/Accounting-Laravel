@@ -118,6 +118,104 @@ class CashVoucherController extends Controller
         }
     }
 
+    public function edit(Request $request,$cipher)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('deep.cash-vouchers.index'), 'name'=>'Cash Vouchers'],
+            ['name'=> 'Edit Cash Voucher Entry for ' . $org->name],
+        ];
+
+        $payees = Vendor::organizationWide()->get();
+
+        $pr = null;
+        $prid = null;
+        if ($request->prid) {
+            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
+            $prid = $pr->id;
+        }
+
+        $cashVoucher = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+
+        if ($cashVoucher && $cashVoucher->status == 'draft' && $cashVoucher->organization_id == auser()->active_organization_id) {
+            return view('deep.outflows.cash-vouchers.edit', 
+            compact('breadcrumbs', 'org', 'payees', 'prid', 'pr','cashVoucher'));
+        } else {
+            return redirect()->back()
+                ->withDanger('Invalid action..');
+        }
+
+    }
+
+    public function update(CashVoucherStoreRequest $request, $cipher)
+    {
+        DB::beginTransaction();
+        try {
+            $org = auser()->organization;
+            $cv = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+            $cv->payment_request_id = $request->prid ?? null;
+
+            $cv->organization_id = $org->id;
+            $cv->creator_id = auser()->id;
+            $cv->date = $request->request_date;
+            $cv->receiver = $request->receiver;
+            $cv->address = $request->address;
+            $cv->payee_id = getPayee($request->payee);
+            $cv->total_amt = $request->total_amt;
+            $cv->status = $request->status;
+            $cv->save();
+
+            $count = count($request->cv_item_group);
+
+            // Get the IDs of the CashItems that are included in the request
+            $particularIds = collect($request->cv_item_group)->pluck('particular_id')->filter();
+
+            // Delete the CashItems that are not in the request
+            CashItem::where('cash_voucher_id', $cv->id)
+                ->whereNotIn('id', $particularIds)
+                ->delete();
+
+            for ($i = 0; $i < $count; $i++) {
+                $ci = CashItem::updateOrCreate(
+                    ['id' => $request->cv_item_group[$i]['particular_id'] ?? ''],
+                    [
+                        'organization_id' => $org->id,
+                        'cash_voucher_id' => $cv->id,
+                        'name' => $request->cv_item_group[$i]['particular_item'],
+                        'amt' => $request->cv_item_group[$i]['particular_amt'],
+                    ]
+                );
+            }
+
+            if ($cv->status == 'draft') {
+                $cv->drafted_date = date('Y-m-d H:i:s');
+                $cv->save();
+            } else {
+                $cv->submitted_date = date('Y-m-d H:i:s');
+                $cv->save();
+                activity()
+                    ->performedOn($cv)
+                    ->useLog('cav')
+                    ->causedBy(auser()->id)
+                    ->log('submitted');
+            }
+            DB::commit();
+            $status_msg = [
+                'draft' => 'Cash Voucher entry saved as draft!',
+                'submitted' => 'Cash Voucher entry saved and is saved for printing!',
+            ];
+
+            return redirect()->route('deep.cash-vouchers.show', vaultin($cv->code))->withSuccess($status_msg[$request->status]);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('deep.cash-vouchers.index')
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
     public function upload(Request $request, $cipher)
     {
         $request->validate([
@@ -226,6 +324,9 @@ class CashVoucherController extends Controller
     {
         $cv = CashVoucher::findOrFail($id);
         $cv->delete();
+
+        return redirect()->route('deep.cash-vouchers.index')
+                ->with('success', 'Cash Voucher entry deleted!');
     }
 
     public function batchDelete(Request $request)
@@ -253,5 +354,86 @@ class CashVoucherController extends Controller
 
         return redirect()->route('deep.cash-vouchers.index')
             ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('deep.cash-vouchers.index'), 'name'=>'Cash Vouchers'],
+            ['name'=>'Cash Voucher Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $cashVouchers = CashVoucher::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('deep.outflows.cash-vouchers.table', compact('cashVouchers'));
+        }
+
+        return view('deep.outflows.cash-vouchers.archives', compact('breadcrumbs', 'cashVouchers'));
+    }
+
+    public function forceDelete($id)
+    {
+        $cashVoucher = CashVoucher::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+
+        $cashVoucher->forceDelete();
+
+        return redirect()->route('deep.cash-vouchers.archives')
+                ->withSuccess('Cash Voucher entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $cashVouchers = CashVoucher::withTrashed()->find($bulkids);
+        foreach ($cashVouchers as $lq) {
+            $lq->forceDelete();
+        }
+
+        return redirect()->route('deep.cash-vouchers.archives')
+            ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        CashVoucher::organizationWide()->withTrashed()->find($id)->restore();
+
+        return redirect()->route('deep.cash-vouchers.archives')
+            ->withSuccess('Cash Voucher entry has been restored successfully!');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $cashVouchers = CashVoucher::withTrashed()->find($bulkids);
+        foreach ($cashVouchers as $lq) {
+            $lq->restore();
+        }
+
+        return redirect()->route('deep.cash-vouchers.archives')
+            ->withSuccess('Selected entries have been restored!');
     }
 }

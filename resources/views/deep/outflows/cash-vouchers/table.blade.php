@@ -61,23 +61,43 @@
           </td>
           <td class="text-center">{{ $cv->created_at->diffForHumans() }}</td>
           <td class="text-center">{{ $cv->creator->full_name }}</td>
-          <td class="text-center">
-            <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $cv->id }}" data-bs-toggle="offcanvas" href="#add-ca" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
-              </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.payment-requests.destroy', $cv->id) }}"><i class="ti ti-trash"></i>
-              </a>
-            </span>
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-              <i class="ti ti-dots-vertical"></i>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li>
-                <a class="dropdown-item" href=" {{ route('deep.payment-requests.show', vaultin($cv->code)) }}">
-                  <i class="ti ti-eye me-1"></i>View Details
+          <td class="text-end">
+            @if(!$cv->deleted_at)
+              <span class="text-nowrap">
+                @if($cv->status == 'draft')
+                  <a href="{{ route('deep.cash-vouchers.edit', vaultin($cv->code)) }}" class="me-1">
+                    <i class="ti ti-edit"></i>
+                  </a>
+                @endif
+                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.cash-vouchers.destroy', $cv->id) }}"><i class="ti ti-trash"></i>
                 </a>
-              </li>
-            </ul>
+              </span>
+              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <a class="dropdown-item" href=" {{ route('deep.cash-vouchers.show', vaultin($cv->code)) }}">
+                    <i class="ti ti-eye me-1"></i>View Details
+                  </a>
+                </li>
+              </ul>
+            @else
+              <span class="text-nowrap">
+                <a class="me-1 restore-record" href="javascript:void(0);"
+                  data-url="{{ route('deep.cash-vouchers.restore', $cv->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-restore"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
+                  <i class="ti ti-repeat"></i>
+                </a>
+                <a class="me-1 delete-record" href="javascript:void(0);"
+                  data-url="{{ route('deep.cash-vouchers.forceDelete', $cv->id) }}" 
+                  data-bs-toggle="modal" data-bs-target="#entity-delete"
+                  data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
+                  <i class="ti ti-trash"></i>
+                </a>
+              </span>
+            @endif
           </td>
         </tr>
         @empty

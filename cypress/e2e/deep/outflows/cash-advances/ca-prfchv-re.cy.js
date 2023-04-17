@@ -89,7 +89,7 @@ describe('PRF from CA with check voucher MOP', () => {
 
     cy.contains('New Payment Request From Cash Advance');
     cy.get('#cpid').click();
-    cy.get('#payee').type('Cyrus Dela Cruz');
+    cy.get('#payee-select').select(1, { force:true });
     cy.get('#spec_ins').type('A sample instruction for creating prf from ca..');
     cy.get('#dynamic-option').select('1', { force: true });
 
@@ -161,7 +161,7 @@ describe('PRF from CA with check voucher MOP', () => {
     cy.get('#voucher-create-btn').click();
     cy.contains('New Check Voucher');
 
-    cy.get('input[name="payee"]').type('John Doe');
+    cy.get('#payee-select').select(1, { force:true });
     cy.get('input[name="request_date"]').type('2023-03-12');
     cy.get('#bank-select').select('1', { force: true });
     cy.get('input[name="check_num"]').type('1232343221');
@@ -196,7 +196,7 @@ describe('PRF from CA with check voucher MOP', () => {
       });
     });
 
-    cy.get('#form-submit-btn').click();
+    cy.get('form#entityUploadForm').submit();
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Check Voucher form file has been uploaded');

@@ -90,7 +90,7 @@ describe('PRF from CA with wire transfer MOP', () => {
     cy.contains('New Payment Request From Cash Advance');
     cy.get('#wtid').click(); //Voucher Selection
   
-    cy.get('#payee').type('Cyrus Dela Cruz');
+    cy.get('#payee-select').select(1, { force:true });
     cy.get('#spec_ins').type('A sample instruction for creating prf from ca..');
     cy.get('#dynamic-option').select('1', { force: true });
 
@@ -122,7 +122,7 @@ describe('PRF from CA with wire transfer MOP', () => {
         mimeType: 'application/pdf'
       });
     });
-    cy.get('#form-submit-btn').click();
+    cy.get('form#entityUploadForm').submit();
 
     cy.contains('For PRF Closing Requirements');
     cy.contains('Bank/Wire Transfer file not found');

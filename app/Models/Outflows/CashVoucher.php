@@ -106,6 +106,18 @@ class CashVoucher extends Model
     {
         parent::boot();
 
+        static::deleting(function ($model) {
+            
+        });
+
+        static::forceDeleted(function ($model) {
+            $model->attachments()->delete();
+
+            foreach ($model->cashItems as $entry) {
+                $entry->delete();
+            }
+        });
+
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
             $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
