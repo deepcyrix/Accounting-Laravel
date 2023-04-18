@@ -126,6 +126,18 @@
           ])
         </div>
         <div class="mb-3">
+          <label class="form-label required">Customer</label>
+          <select class="customerselect form-select" name="customer_id" id="customer-select" required>
+            <option value="" selected disabled>Select Customer</option>
+            @foreach($customers as $customer)
+              <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
+            @endforeach
+          </select>
+          @include('_particles.validation', [
+            'invalid' => 'select customer'
+          ])
+        </div>
+        <div class="mb-3">
           <label class="form-label required">Description</label>
           <textarea class="form-control" name="description" rows="2" placeholder="Description" required></textarea>
           @include('_particles.validation', [

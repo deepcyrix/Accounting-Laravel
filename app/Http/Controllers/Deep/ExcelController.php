@@ -59,7 +59,7 @@ class ExcelController extends Controller
                     $row = [
                         $so->code,
                         $so->currentStatus()->name ?? '-',
-                        ucwords($so->customer->name) ?? '-',
+                        ucwords($so->customer->entry) ?? '-',
                         monefy($so->amount),
                         date('Y-m-d', strtotime($so->date)),
                         $item->item ?? '-',
@@ -105,7 +105,7 @@ class ExcelController extends Controller
                     $records = [
                         'INVID' => $record->code,
                         'Status' => $record->currentStatus()->name ?? '-',
-                        'Customer' => ucwords($record->customer->name),
+                        'Customer' => ucwords($record->customer->entry),
                         'Amount' => monefy($record->total),
                         'Invoice Date' => date('Y-m-d', strtotime($record->inv_date)),
                         'Due Date' =>date('Y-m-d', strtotime($record->due_date)) ?? '-',
@@ -178,7 +178,7 @@ class ExcelController extends Controller
                     $records = [
                         'INVID' => $record->code,
                         'Status' => $record->status,
-                        'Customer' => ucwords($record->customer->name),
+                        'Customer' => ucwords($record->customer->entry),
                         'Amount' => monefy($record->total),
                         'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)),
                         'Due Date'=> date('Y-m-d', strtotime($record->due_date)) ?? '-',
@@ -205,7 +205,7 @@ class ExcelController extends Controller
                     $record_dw = [
                         'INVID' => $record->code,
                         'Status' => $record->status,
-                        'Customer' => ucwords($record->customer->name),
+                        'Customer' => ucwords($record->customer->entry),
                         'Amount' => monefy($record->total),
                         'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)),
                         'Due Date'=> date('Y-m-d', strtotime($record->due_date)) ?? '-',

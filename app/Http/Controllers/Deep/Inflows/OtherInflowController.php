@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\OtherInflowStoreRequest;
 use App\Http\Requests\Deep\OtherInflowUpdateRequest;
 use App\Models\Activity;
+use App\Models\Customer;
 use App\Models\Inflows\OtherInflow;
 use App\Models\MediaFile;
 use App\Models\Project;
@@ -16,11 +17,7 @@ use Str;
 
 class OtherInflowController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
+
     public function index(Request $request)
     {
         //$this->authorize('view-any', SalesOrder::class);
@@ -31,7 +28,7 @@ class OtherInflowController extends Controller
             ['name'=>'Other Inflows for ' . $org->name],
         ];
         $search = $request->get('search', '');
-        // $customers = Customer::clientWide()->get();
+        $customers = Customer::organizationWide()->get();
         $otherinflows = OtherInflow::organizationWide()
             ->search($search)
             ->sortable()
@@ -63,25 +60,9 @@ class OtherInflowController extends Controller
         }
         $projects = Project::organizationWide()->get();
 
-        return view('deep.inflows.other-inflows.index', compact('breadcrumbs', 'otherinflows', 'projects'));
+        return view('deep.inflows.other-inflows.index', compact('breadcrumbs', 'otherinflows', 'projects', 'customers'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
     public function store(OtherInflowStoreRequest $request)
     {
         DB::beginTransaction();
@@ -108,6 +89,7 @@ class OtherInflowController extends Controller
 
             $ot->notes = $request->notes;
             $ot->project_id = $request->project_id;
+            $ot->customer_id = $request->customer_id;
             $ot->status = 'active';
             $ot->creator_id = auser()->id;
             $ot->save();
@@ -211,16 +193,13 @@ class OtherInflowController extends Controller
 
             $ot->notes = $request->notes;
             $ot->project_id = $request->project_id;
+            $ot->customer_id = $request->customer_id;
             $ot->creator_id = auser()->id;
             $ot->save();
 
             DB::commit();
-            activity()
-                    ->performedOn($ot)
-                    ->useLog($ot->getTable())
-                    ->causedBy(auser()->id)
-                    ->log('updated');
-
+            tracelog($ot, 'updated');
+            
             return redirect()->route('deep.other-inflows.show', vaultin($ot->code))
                 ->with('success', 'Other Inflow entry Updated!');
             // return redirect()->route('deep.other-inflows.index')

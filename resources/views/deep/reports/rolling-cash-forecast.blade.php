@@ -217,7 +217,7 @@
 				          	@foreach($invoices as $invoice)
 				            <tr>        
 				              <td>{{ $invoice->project->name }}</td>
-				              <td>{{ $invoice->customer->name }}</td>
+				              <td>{{ $invoice->customer->entry }}</td>
 				              <td>{{ $invoice->code }}</td>
 				              <td class="text-wrap">{{ $invoice->public_notes }}</td>
 				              <td class="py-1">

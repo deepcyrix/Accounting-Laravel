@@ -43,7 +43,7 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($jo->customer->name) }}
+            {{ ucwords($jo->customer->entry) }}
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($jo->amount) }}

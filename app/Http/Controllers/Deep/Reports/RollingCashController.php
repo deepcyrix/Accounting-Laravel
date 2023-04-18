@@ -26,6 +26,12 @@ class RollingCashController extends Controller
         $daysFromNow = daysFromNow();
 
         $bankBalances = BankBalance::organizationWide()
+            ->where('date', $daysBefore[0])
+            ->where('status', '=', 'confirmed')
+            ->orderBy('date', 'asc')
+            ->get();
+
+        $bankBalances = BankBalance::organizationWide()
             ->whereIn('date', $daysBefore)
             ->where('organization_id', '=', $organization->id)
             ->where('status', '=', 'confirmed')
@@ -34,29 +40,35 @@ class RollingCashController extends Controller
             
         $invoices = Invoice::organizationWide()
             ->whereIn('collection_status', ['unpaid', 'partial'])
-            ->where(function ($query) {
-                $query->where('due_date', '<=', now()->format('Y-m-d'))
-                    ->orWhere('due_date', '>', now()->format('Y-m-d'));
+            ->where(function ($query) use ($daysFromNow) {
+                $query->where('due_date', '<=', end($daysFromNow))
+                    ->orWhere('due_date', '>', $daysFromNow[0]);
             })->get();
+
 
         $otherInflows = OtherInflow::organizationWide()
             ->where('status', 'active')
-            ->where(function ($query) {
-                $query->where('expected_date', '<=', now()->format('Y-m-d'))
-                    ->orWhere('expected_date', '>', now()->format('Y-m-d'));
+            ->where(function ($query) use ($daysFromNow) {
+                $query->where('expected_date', '<=', end($daysFromNow))
+                    ->orWhere('expected_date', '>', $daysFromNow[0]);
             })->get();
 
         $paymentRequests = PaymentRequest::organizationWide()
-            ->where('req_payment_date', '<=', date('Y-m-d'))
+            ->where(function ($query) use ($daysFromNow) {
+                $query->where('req_payment_date', '<=', end($daysFromNow))
+                    ->orWhere('req_payment_date', '>', $daysFromNow[0]);
+            })
             ->whereHas('statusFlags', function($query) {
                 $query->whereIn('name', ['Approved/Uploaded PDF', 'Closed']);
             })->get();
 
         $budgetAllocations = BudgetAllocation::organizationWide()
-            ->where(function ($query) {
-                $query->where('approx_date', '<=', date('Y-m-d'))
-                    ->whereIn('status', ['uploaded', 'submitted']);
-            })->get();
+            ->where(function ($query) use ($daysFromNow) {
+                $query->where('approx_date', '<=', end($daysFromNow))
+                    ->orWhere('approx_date', '>', $daysFromNow[0]);
+            })
+            ->whereIn('status', ['uploaded', 'submitted'])
+            ->get();
 
         $bankBalanceAmt = $bankBalances->sum('balance');
         $invoiceBalanceAmt = $invoices->sum('balance');

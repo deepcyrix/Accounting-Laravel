@@ -36,6 +36,7 @@ class PaymentRequest extends Model
         'instructions',
         'status',
         'creator_id',
+        'payee_id',
         'request_date'
     ];
 

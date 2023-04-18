@@ -15,6 +15,8 @@ return new class extends Migration {
         Schema::create('other_inflows', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('organization_id');
+            $table->foreignId('customer_id')
+                ->constrained('customers');
             $table->string('code')->unique()->index();
             $table->string('description');
             $table->decimal('expected_amt', 10, 2)->default(0);
@@ -22,8 +24,7 @@ return new class extends Migration {
 
             $table->enum('status', [
                 'active', 'received',
-            ]);  //received: Actual Received amount in banks, then notes and then attachment
-            //add attachment to mediafile on model
+            ]); //received: Actual Received amount in banks, then notes and then attachment
             $table->date('expected_date')->nullable();
             $table->date('start_date')->nullable();
             $table->date('end_date')->nullable();

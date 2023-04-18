@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Project;
@@ -21,6 +22,7 @@ class OtherInflow extends Model
 
     protected $fillable = [
         'organization_id',
+        'customer_id',
         'code',
         'description',
         'expected_date',
@@ -36,6 +38,7 @@ class OtherInflow extends Model
 
     protected $sortable = [
         'organization_id',
+        'customer_id',
         'code',
         'description',
         'expected_date',
@@ -89,6 +92,11 @@ class OtherInflow extends Model
     public function project()
     {
         return $this->belongsTo(Project::class, 'project_id');
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class, 'customer_id');
     }
 
     public function scopeOrganizationWide($query)

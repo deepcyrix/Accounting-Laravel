@@ -45,7 +45,7 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($item->customer->name) }}
+            {{ ucwords($item->customer->entry) }}
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($item->total) }}

@@ -1,4 +1,5 @@
 <?php
+//Description: Helper functions in relation to time manipulation
 
 function humanify($date)
 {
@@ -26,6 +27,36 @@ function getQuarter($date)
 function getYearEndDates($year)
 {
     return date('Y-m-d', strtotime("$year-12-31"));
+}
+
+function isPastDue($due, $date)
+{
+    return daysPastDue($due, $date) > 0? true:false;
+}
+
+function daysPastDue($due, $date)
+{
+    // usage:
+    // $date1 = '2022-01-01';
+    // $date2 = '2023-04-18';
+    // $daysPastDue = calculateDaysPastDue($date1, $date2);
+    // echo "The second date is $daysPastDue days past due.";
+
+    $timestamp1 = strtotime($due);
+    $timestamp2 = strtotime($date);
+
+    // Calculate the difference in seconds between the two dates
+    $differenceInSeconds = $timestamp2 - $timestamp1;
+
+    // Calculate the number of days past due
+    $daysPastDue = floor($differenceInSeconds / (60 * 60 * 24));
+
+    // If the second date is not greater than the first, return 0
+    if ($daysPastDue <= 0) {
+        return 0;
+    }
+
+    return $daysPastDue;
 }
 
 function daysBefore($numDays = 5) {

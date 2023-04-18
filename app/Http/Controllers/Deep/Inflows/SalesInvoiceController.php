@@ -90,12 +90,6 @@ class SalesInvoiceController extends InvoiceController
                 ->with('danger', 'Sales Invoice items contain invalid format.');
         }
 
-        // $isValidJson = Str::isJson($request->downpayments);
-        // if (!$isValidJson) {
-        //     return redirect()->back()
-        //         ->with('danger', 'Downpayment items contain invalid format.');
-        // }
-
         DB::beginTransaction();
         try {
             $organization = auser()->organization;

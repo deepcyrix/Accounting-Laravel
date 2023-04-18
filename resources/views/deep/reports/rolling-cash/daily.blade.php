@@ -138,6 +138,9 @@
 								        <th>Total</th>
 								        @foreach($bankBalances->pluck('date')->unique() as $date)
 								        	<td class="text-end">{{ decimy($bankBalances->where('date', $date)->sum('balance')) }}</td>
+								        	@if($loop->last)
+								        	@php $lastSum = decimy($bankBalances->where('date', $date)->sum('balance')); @endphp
+								        	@endif
 								        @endforeach
 								      </tr>
 								    </tbody>
@@ -158,16 +161,14 @@
 								    <thead>
 								      <tr>
 								        <th></th>
-								        <th>Mar 23</th>
-								        <th>Mar 24</th>
-								        <th>Mar 27</th>
-								        <th>Mar 28</th>
-								        <th>Mar 29</th>	
+								        @foreach($daysFromNow as $dfn)
+           								<th>{{ date('M d', strtotime($dfn)) }}</th>
+           							@endforeach
 								    </thead>
 								    <tbody>
 								      <tr>        
 								        <th>Cash Position/<i>Running Balance</i></th>
-			              		<td>7,678,389,691.62</td>
+			              		<td>{{ $lastSum ?? '-' }}</td>
 			              		<td>7,904,489,007.09</td>
 			              		<td>7,882,271,761.61</td>
 			              		<td>7,787,474,528.98</td>
@@ -244,7 +245,7 @@
 			          <thead>
 			            <tr>
 			              <th>Project/Client Name</th>
-			              <th>Payee</th>
+			              <th>Customer</th>
 			              <th>INV#</th>
 			              <th>Desc/Purpose</th>
 			              <th>Collection Due Date</th>
@@ -252,77 +253,31 @@
 			            </tr>
 			          </thead>
 			          <tbody>
+			          	@forelse($invoices as $invoice)
 			            <tr>        
-			              <td>Customer 1</td>
-			              <td>Juan Dela Cruz</td>
-			              <td>INV#0000001</td>
-			              <td>Solar Panel</td>
+			              <td>{{ $invoice->project->name }}</td>
+			              <td>{{ $invoice->customer->entry }}</td>
+			              <td>{{ $invoice->code }}</td>
+			              <td>{{ $invoice->invoiceItems->first()->description }}</td>
 			              <td class="py-0">
-			              	<span class="date">Feb 15, 2023</span>
-			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">26 Days Past Due</a></div>
+			              	<span class="date">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
+			              	@if(isPastDue($invoice->due_date, date('Y-m-d')))
+			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($invoice->due_date, date('Y-m-d')) }} Days Past Due</a></div>
+			              	@endif
 			              </td>
-			              <td>200,000,000.00</td>
+			              <td>{{ decimy($invoice->total) }}</td>
 			            </tr>
+			            @empty
 			            <tr>            
-			              <td>Customer 2</td>
-			              <td>Alyssa De Guzman</td>
-			              <td>INV#0000002</td>
-			              <td>Inspection</td>
-			              <td class="py-0">
-			              	<span class="date">Feb 15, 2023</span>
-			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">26 Days Past Due</a></div>
-			              </td>
-			              <td>50,000,000.00</td>
-			            </tr>
-			            <tr>
-			              <td>Customer 3</td>
-			              <td>Serbiano Rosales</td>
-			              <td>INV#0000003</td>
-			              <td>Troubleshooting</td>
-			              <td class="py-0">
-			              	<span class="date">Feb 27, 2023</span>
-			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">18 Days Past Due</a></div>
-			              </td>
-			              <td>100,000,000.67</td>
-			            </tr>
-			            <tr>
-			              <td>Customer 4</td>
-			              <td>Jane Alanis Smith</td>
-			              <td>INV#0000004</td>
-			              <td>Replacement of Parts</td>
-			              <td class="py-0">
-			              	<span class="date">Feb 27, 2023</span>
-			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">18 Days Past Due</a></div>
-			              </td>
-			              <td>30,009,200.00</td>
-			            </tr>
-			            <tr>        
-			              <td>Customer 5</td>
-			              <td>Bid Bernabe</td>
-			              <td>INV#0000005</td>
-			              <td>Cleaning</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>10,000,000.00</td>
-			            </tr>
-			            <tr>        
-			              <td>Customer 6</td>
-			              <td>Conrad Sembrandt</td>
-			              <td>INV#0000006</td>
-			              <td>Inverter</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>4,000,000.00</td>
-			            </tr>
-			      <!------------------------- !! EMPTY STATE TABLE ROW START !! ---------------------->
-			            {{-- <tr>            
 			              <td colspan="6" class="no-entries text-muted">No entries to show</td>
-			            </tr> --}}
-			      <!--------------------------- EMPTY STATE TABLE ROW END ------------------------->
+			            </tr>
+			            @endforelse
 			          </tbody>
 			        </table>
 			        <div class="row ps-1 pe-2">
 			        	<div class="grand-total offset-8 col-4 d-flex">
 			        		<div>Total</div>
-			        		<div class="ms-auto">394,009,200.67</div>
+			        		<div class="ms-auto">{{ decimy($invoices->sum('total')) }}</div>
 			        	</div>
 			        </div>
 						</section>
@@ -333,7 +288,7 @@
 			          <thead>
 			            <tr>
 			              <th>Project/Client Name</th>
-			              <th>Payee</th>
+			              <th>Customer</th>
 			              <th>Particulars</th>
 			              <th>Desc/Purpose</th>
 			              <th>Approximate Due Date</th>
@@ -341,37 +296,27 @@
 			            </tr>
 			          </thead>
 			          <tbody>
+			          	@forelse($otherInflows as $othInflow)
 			            <tr>        
-			              <td>Customer 1</td>
-			              <td>IAX Integration Corp.</td>
-			              <td>Loans Receivables</td>
-			              <td>AVC Loans Due Date</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>40,000,000.00</td>
+			              <td>{{ $othInflow->project->name }}</td>
+			              <td>{{ $othInflow->customer->entry }}</td>
+			              <td>{{ $othInflow->notes }}</td>
+			              <td>{{ $othInflow->description }}</td>
+			              <td><span class="date">{{ date('M d, Y', strtotime($othInflow->expected_date)) }}</span></td>
+			              <td>{{ decimy($othInflow->expected_amt) }}</td>
 	            			</td>
 			            </tr>
+			            @empty
 			            <tr>            
-			              <td>Customer 1</td>
-			              <td>Karen Isante</td>
-			              <td>Investment Interests</td>
-			              <td>Quarterly Interests Payout</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>15,000,000.00</td>
+			              <td colspan="6" class="no-entries text-muted">No entries to show</td>
 			            </tr>
-			            <tr>
-			              <td>Customer 2</td>
-			              <td>Summer Romulo</td>
-			              <td>Dividends Income</td>
-			              <td>Annual Shares</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>4,324,909.21</td>
-			            </tr>
+			            @endforelse
 			          </tbody>
 			        </table>
 			        <div class="row ps-1 pe-2">
 			        	<div class="grand-total offset-8 col-4 d-flex">
 			        		<div>Total</div>
-			        		<div class="ms-auto">59,324,909.21</div>
+			        		<div class="ms-auto">{{ decimy($otherInflows->sum('expected_amt')) }}</div>
 			        	</div>
 			        </div>
 				    </section>
@@ -390,72 +335,32 @@
 			            </tr>
 			          </thead>
 			          <tbody>
+			          	@forelse($paymentRequests as $pr)
 			            <tr>        
-			              <td>Supplier 1</td>
-			              <td>Juan Dela Cruz</td>
-			              <td>PRF#0000001</td>
-			              <td>Marketing Expenses</td>
+			              <td>{{ $pr->project->name }}</td>
+			              <td>{{ $pr->payee->entry }}</td>
+			              <td>{{ $pr->code }}</td>
+			              <td>{{ $pr->purpose }}</td>
 			              <td class="py-0">
-			              	<span class="date">Feb 15, 2023</span>
-			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">26 Days Past Due</a></div>
+			              	<span class="date">{{ date('M d, Y', strtotime($pr->req_payment_date)) }}</span>
+			              	@if(isPastDue($pr->req_payment_date, date('Y-m-d')))
+			              	<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($pr->req_payment_date, date('Y-m-d')) }} Days Past Due</a></div>
+			              	@endif
 			              </td>
-			              <td>10,000,000.00</td>
+			              <td>{{ decimy($pr->total_amt) }}</td>
 	            			</td>
 			            </tr>
+			            @empty
 			            <tr>            
-			              <td>Supplier 2</td>
-			              <td>Alyssa De Guzman</td>
-			              <td>PRF#0000001</td>
-			              <td>Equipment and Maintenance Costs</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>25,000,000.00</td>
+			              <td colspan="6" class="no-entries text-muted">No entries to show</td>
 			            </tr>
-			            <tr>
-			              <td>Supplier 3</td>
-			              <td>Serbiano Rosales</td>
-			              <td>PRF#0000003</td>
-			              <td>Insurance Premiums</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>5,000,000.00</td>
-			            </tr>
-			            <tr>
-			              <td>Supplier 4</td>
-			              <td>Jane Alanis Smith</td>
-			              <td>PRF#0000004</td>
-			              <td>Macbook</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>4,000,000.00</td>
-			            </tr>
-			            <tr>        
-			              <td>Supplier 5</td>
-			              <td>Bid Bernabe</td>
-			              <td>PRF#0000005</td>
-			              <td>Insurance Premiums</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>3,000,000.00</td>
-			            </tr>
-			            <tr>        
-			              <td>Supplier 6</td>
-			              <td>Conrad Sembrandt</td>
-			              <td>PRF#0000006</td>
-			              <td>Ethyl Alcohol Purchase</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>2,000,000.00</td>
-			            </tr>
-			            <tr>        
-			              <td>Supplier 6</td>
-			              <td>Conrad Sembrandt</td>
-			              <td>PRF#0000006</td>
-			              <td>Paper One Bond Paper Purchase</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>342,123.12</td>
-			            </tr>
+			            @endforelse
 			          </tbody>
 			        </table>
 			        <div class="row ps-1 pe-2">
 			        	<div class="grand-total offset-8 col-4 d-flex">
 			        		<div>Total</div>
-			        		<div class="ms-auto">49,342,123.12</div>
+			        		<div class="ms-auto">{{ decimy($paymentRequests->sum('total_amt')) }}</div>
 			        	</div>
 			        </div>
 				    </section>
@@ -474,36 +379,33 @@
 			            </tr>
 			          </thead>
 			          <tbody>
+			          	@forelse($budgetAllocations as $ba)
 			            <tr>            
-			              <td>Supplier 6</td>
-			              <td>Acme Industries</td>
-			              <td>Macbook PRO</td>
-			              <td>Workstation Upgrade for Managers</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>456,789,012.00</td>
+			            	<td>{{ $ba->project->name }}</td>
+			              <td>{{ $ba->payee->entry }}</td>
+			              {{-- <td>{{ $ba->notes }}</td> --}}
+			              <td>
+			              	<ul>
+			              	@foreach($ba->allocationItems as $ai)
+			              		<li>{{ $ai->budget_item }}</li>
+			              	@endforeach
+			              	</ul>
+			              </td>
+			              <td>{{ $ba->purpose }}</td>
+			              <td><span class="date">{{ date('M d, Y', strtotime($ba->approx_date)) }}</span></td>
+			              <td>{{ decimy($ba->total_amt) }}</td>
 			            </tr>
-			            <tr>
-			              <td>Supplier 7</td>
-			              <td>John Smith</td>
-			              <td>Toyota Coaster</td>
-			              <td>Transportation Upgrades</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>209,877,842.84</td>
+			            @empty
+			            <tr>            
+			              <td colspan="6" class="no-entries text-muted">No entries to show</td>
 			            </tr>
-			            <tr>
-			              <td>Supplier 8</td>
-			              <td>Jane Doe</td>
-			              <td>New Office Lease</td>
-			              <td>New branch in Quezon City</td>
-			              <td><span class="date">Mar 23, 2023</span></td>
-			              <td>123,456,789.00</td>
-			            </tr>
+			            @endforelse
 			          </tbody>
 			        </table>
 			        <div class="row ps-1 pe-2">
 			        	<div class="grand-total offset-8 col-4 d-flex">
 			        		<div>Total</div>
-			        		<div class="ms-auto">790,123,643.84</div>
+			        		<div class="ms-auto">{{ decimy($budgetAllocations->sum('total_amt')) }}</div>
 			        	</div>
 			        </div>
 				    </section>

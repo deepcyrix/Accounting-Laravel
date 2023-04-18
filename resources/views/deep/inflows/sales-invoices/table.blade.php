@@ -8,6 +8,7 @@
           <th class="dtheader text-start">@sortablelink('status')<x-sorter/></th>
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
           <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')<x-sorter/></th>
+          <th class="dtheader text-end">@sortablelink('collection_status','Collection Status')<x-sorter/></th>
           <th class="dtheader text-center">Invoice Date</th>
           <th class="dtheader text-center">@sortablelink('due_date','Due Date')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
@@ -44,10 +45,13 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($item->customer->name) }}
+            {{ ucwords($item->customer->entry) }}
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($item->total) }}
+          </td>
+          <td class="text-center">
+            {{ ucfirst($item->collection_status) }}
           </td>
           <td class="text-center">
             {{ date('Y-m-d', strtotime($item->inv_date)) }}

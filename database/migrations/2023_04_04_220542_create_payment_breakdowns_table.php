@@ -15,7 +15,7 @@ return new class extends Migration {
         Schema::create('payment_breakdowns', function (Blueprint $table) {
             $table->id();
             $table->foreignId('payment_request_id')
-                ->contrained('payment_requests');
+                ->constrained('payment_requests');
             $table->decimal('vatable', 10, 2)->default(0); //vat sales
             $table->decimal('vatz', 10, 2)->default(0);
             $table->decimal('vatx', 10, 2)->default(0);

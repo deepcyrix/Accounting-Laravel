@@ -31,11 +31,10 @@ class CollectionHistoryController extends Controller
                 'remarks' => $request->remarks,
             ]);
             $balanceLeft = floatval($invoice->balance) - floatval($ch->amount);
-            $invoice->update([
-                'collection_status' => 'partial',
-                'ptd' => floatval($invoice->ptd) + floatval($ch->amount),
-                'balance' => $balanceLeft,
-            ]);
+            $invoice->collection_status = 'partial';
+            $invoice->ptd = floatval($invoice->ptd) + floatval($ch->amount);
+            $invoice->balance = $balanceLeft;
+            $invoice->save();
 
             $status = new StatusFlag([
                 'name' => 'Partially collected',
@@ -45,10 +44,9 @@ class CollectionHistoryController extends Controller
             tracelog($invoice, 'set to partially collected');
 
             if ($balanceLeft <= 0) {
-                $invoice->update([
-                    'collection_status' => 'paid',
-                    'balance' => 0,
-                ]);
+                $invoice->collection_status = 'paid';
+                $invoice->balance = 0;
+                $invoice->save();
 
                 $status = new StatusFlag([
                     'name' => 'Fully collected',
