@@ -6,6 +6,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/dropdown-tree.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.2.1/themes/default/style.min.css" />
 @endsection
 
 @section('page-styles')
@@ -40,8 +41,8 @@
       <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-triangle-square-circle me-1"></i><span id="form-title">Add Perspective</span></h2>
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
-  <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
     <div class="offcanvas-body">
+      <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
       @csrf
       @method('PATCH')
       <div class="row">
@@ -65,7 +66,7 @@
             Please enter description
           </div>
         </div>
-        <div class="mb-3">
+        {{-- <div class="mb-3">
           <label class="form-label required">Categories <i>(can select multiple)</i></label>
           <select id="category-select" class="catselect" name="categories[]" multiple required>
             @foreach($categories as $category)
@@ -78,10 +79,22 @@
           <div class="invalid-feedback">
             Please enter category name
           </div>
-        </div>
+        </div> --}}
         <div class="mb-3">
           <label class="form-label required">Show in Modules (can select multiple)</label>
           <input type="text" id="select-modules" placeholder="Select.." autocomplete="off"/>
+        </div>
+        <div class="mb-3">
+          <label for="">JS Tree Categories</label>
+          <input type="text" id="search-input" placeholder="Search..." class="form-control">
+          {{-- Hidden multiple select for the JsTree --}}
+          <select id="category-selectx" name="categories[]" multiple required hidden>
+            @foreach($categoriesx as $category)
+              <option value="{{ $category->id }}">{{ $category->name }}</option>
+            @endforeach
+          </select>
+          {{-- <input type="text" name="categories[]" id="selected-categories"> --}}
+          <div id="jstree"></div>
         </div>
       </div>
     </div>
@@ -102,6 +115,7 @@
 @section('vendor-scripts')
 <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script src="{{ asset('doi/js/scripts/forms/dropdown-tree.js') }}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jstree/3.2.1/jstree.min.js"></script>
 @endsection
 
 @section('page-scripts')
@@ -112,6 +126,32 @@
 @include('_partials.batch-delete-js')
 @include('_partials.delete-js')
 
+<script>
+  $(function () {
+    $('#jstree').jstree({
+        'core': {
+            'data': {!! json_encode($treeData) !!}
+        },
+        'plugins': ['checkbox','search']
+    });
+    
+    $('#search-input').on('keyup', function () {
+      var searchString = $(this).val();
+      $('#jstree').jstree(true).search(searchString);
+    });
+    $('#jstree').on('changed.jstree', function(e, data) {
+      if(data.selected.length){
+        var selectedCategories = [];
+        $(data.selected).each(function(idx){
+          var node = data.instance.get_node(data.selected[idx]);
+          selectedCategories.push(node.id);
+        })
+        $('#category-selectx').val(selectedCategories).trigger('change');
+      }
+    });
+  });
+</script>
+
 <script type="text/javascript">
   $(".catselect").select2({
     dropdownAutoWidth: true,
@@ -119,6 +159,13 @@
     placeholder: "Select Categories..",
     dropdownParent: $('#offcanvas-form')
   });
+  $(".catselectx").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Categories..",
+    dropdownParent: $('#offcanvas-form')
+  });
+  $('.catselectx').attr("readonly", "readonly");
 </script>
 
 <script>
@@ -129,7 +176,9 @@
     $('#form-title').text('Add Perspective');
 
     offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('POST');``
+    offcanvas.find('input[name=_method]').val('POST');
+    var jstreeInstance = $('#jstree').jstree(true);
+    jstreeInstance.deselect_all();
 
     //Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
@@ -154,6 +203,18 @@
       offcanvas.find('input[name="name"]').val(data.name);
       offcanvas.find('#description').val(data.description);
       offcanvas.find('#form-submit-btn').text('UPDATE');
+      
+      var selectedCategories = data.categories;
+
+      // iterate over the selected categories and check the corresponding nodes in the JsTree
+      var jstreeInstance = $('#jstree').jstree(true);
+      jstreeInstance.deselect_all();
+      selectedCategories.forEach(function (categoryId) {
+        var node = jstreeInstance.get_node(categoryId);
+        if (node) {
+          jstreeInstance.check_node(node);
+        }
+      });
     });
   });
 </script>
