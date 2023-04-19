@@ -127,7 +127,7 @@
 
     <div class="perspect-list">
       <div class="row px-4">
-        @foreach($perspectives as $perspective)
+        @forelse($perspectives as $perspective)
           <div class="dip-link col-lg-4 col-md-6 mb-3 d-flex align-items-stretch">
             <div class="card dip-item w-100">
               <div class="card-header align-items-start border-0">
@@ -161,7 +161,20 @@
               </div>
             </div>
           </div> 
-        @endforeach
+
+          @empty
+
+          <div class="empty">
+            <div class="mb-4">
+              <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
+            </div>
+            <p class="empty-title">No entries found</p>
+            <p class="empty-subtitle text-muted">
+              Click on <strong>Create Template</strong> button to add an entry.
+            </p>
+          </div>
+
+        @endforelse
       </div>
     </div>
 

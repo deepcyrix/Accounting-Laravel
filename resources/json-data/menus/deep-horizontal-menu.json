@@ -188,6 +188,20 @@
           "icon": "layout-grid"
         }
       ]
+    },
+    {
+      "type": "dropdown",
+      "name": "Settings",
+      "icon": "settings-2",
+      "submenu": [
+        {
+          "dropend": false,
+          "url": "deep/settings/perspectives",
+          "name": "DIP",
+          "slug": "deep.settings.perspectives.index",
+          "icon": "layout-grid"
+        }
+      ]
     }
   ]
 }

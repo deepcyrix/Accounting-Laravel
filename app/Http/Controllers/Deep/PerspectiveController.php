@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\Module;
 use App\Models\Perspective;
 use Illuminate\Http\Request;
+use Str;
 
 class PerspectiveController extends Controller
 {
@@ -38,21 +39,27 @@ class PerspectiveController extends Controller
         $inflows = Module::whereType('inflows')->get();
         $outflows = Module::whereType('outflows')->get();
         $others = Module::whereNull('type')->get();
-        $categories = Category::whereNull('parent_id')->get();
+        // $categories = Category::all();
 
-        return view('deep.perspectives.create', compact('categories', 'inflows', 'outflows', 'others', 'org', 'breadcrumbs'));
+
+        return view('deep.perspectives.create', 
+        compact('inflows', 'outflows', 'others',
+        'org', 'breadcrumbs'));
     }
 
     public function store(PerspectiveStoreRequest $request)
     {
         $this->authorize('create', Perspective::class);
 
+        $categories = explode(',', $request->categories);
+        
         $modules = explode(',', $request->modules);
         $perspective = new Perspective();
         $perspective->name = $request->name;
         $perspective->description = $request->description;
         $perspective->save();
-        $perspective->attachCategories($request->categories);
+        
+        $perspective->attachCategories($categories);
         $perspective->modules()->attach($modules);
 
         return redirect()

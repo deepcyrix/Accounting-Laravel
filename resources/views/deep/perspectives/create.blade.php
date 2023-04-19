@@ -44,9 +44,27 @@
       <div class="col-sm-9">
         <div class="card">
           <div class="card-body p-3">
-            <a id="add-main" href="" class="btn mb-3">
+            <div class="search-categories border rounded-2 pt-3 px-3 pb-2 mb-3">
+              <span class="input-icon">
+                <input id="tree-search" type="text" class="form-control" placeholder="Search tree items...">
+                <span class="input-icon-addon me-3">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="10" cy="10" r="7" /><line x1="21" y1="21" x2="15" y2="15" /></svg>
+                </span>
+              </span>
+              <div class="search-conditions ms-2 mt-1">
+                <label class="form-check form-check-inline">
+                  <input id="search-contains" class="form-check-input" type="radio" name="search-cond" checked>
+                  <span class="form-check-label">Contains</span>
+                </label>
+                <label class="form-check form-check-inline">
+                  <input id="search-exactmatch" class="form-check-input" type="radio" name="search-cond">
+                  <span class="form-check-label">Exact Match</span>
+                </label>
+              </div>
+            </div>
+            <button id="add-main" class="btn mb-3">
               <i class="ti ti-plus me-1"></i> Add Main
-            </a>
+            </button>
 
             <!-- ========================================================================
             // == START EMPTY STATE - No DIP added yet
@@ -81,6 +99,7 @@
           <div class="card-body">
             <form id="entity-save-form" action="{{ route('deep.settings.perspectives.store') }}" method="POST">
               @csrf
+              <input type="hidden" name="categories" id="selected-categories">
               <div class="mb-3">
                 <label class="form-label required">Name</label>
                 <input type="text" class="form-control" name="name" placeholder="Enter name">
@@ -95,20 +114,6 @@
 
         <div class="card mb-3">
           <div class="card-body">
-            <div class="mb-3">
-              <label class="form-label required">Categories <i>(can select multiple)</i></label>
-              <select id="category-select" class="catselect" name="categories[]" form="entity-save-form" multiple required>
-                @foreach($categories as $category)
-                  <option value="{{ $category->id }}">{{ $category->name }}</option>
-                @endforeach
-              </select>
-              <div class="valid-feedback">
-                Looks good!
-              </div>
-              <div class="invalid-feedback">
-                Please enter category name
-              </div>
-            </div>
             <h4>Show in Module</h4>
               <input type="hidden" id="module_ids" name="modules" form="entity-save-form">
               <input type="text" id="select-modules" placeholder="Select" autocomplete="off"/>
@@ -130,7 +135,14 @@
 @endsection
 
 @section('page-scripts')
-  <script src="{{ asset('doi/js/scripts/interface/plugins/cashflow-categories.js') }}"></script>
+  {{-- <script src="{{ asset('doi/js/scripts/interface/plugins/cashflow-categories.js') }}"></script> --}}
+  
+  <!-- ========================================================================
+  // == Includes here are the AJAX functions of categories and populating the hidden input
+  // == of the categories
+  // ======================================================================== -->
+  <script src="{{ asset('doi/js/scripts/interface/plugins/categories-jstree.js') }}"></script>
+
   <script type="text/javascript">
     $(".catselect").select2({
       dropdownAutoWidth: true,

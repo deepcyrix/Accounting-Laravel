@@ -26,24 +26,12 @@ class PerspectiveController extends Controller
             ->paginate(10)
             ->withQueryString();
         $categories = Category::whereNull('parent_id')->get();
-        $categoriesx = Category::all();
-
-        $treeData = [];
-        // Format of the JsTree
-        foreach ($categoriesx as $category) {
-            $treeData[] = [
-                'id' => $category->id,
-                'text' => $category->name,
-                'parent' => $category->parent_id ?: '#'
-            ];
-        }
 
         if ($request->ajax()) {
             return view('core.perspectives.table', compact('perspectives'));
         }
 
-        return view('core.perspectives.index', compact('breadcrumbs', 'perspectives', 'categories', 
-        'search','categoriesx','treeData'));
+        return view('core.perspectives.index', compact('breadcrumbs', 'perspectives', 'categories', 'search'));
     }
 
     public function store(PerspectiveStoreRequest $request)
@@ -65,7 +53,7 @@ class PerspectiveController extends Controller
 
     public function edit($id)
     {
-        $perspective = Perspective::where('id',$id)->with('categories')->first();
+        $perspective = Perspective::find($id);
 
         return response()->json($perspective);
     }
