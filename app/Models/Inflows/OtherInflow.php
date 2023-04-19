@@ -58,7 +58,7 @@ class OtherInflow extends Model
     protected $observables = ['uploaded', 'submitted'];
 
     protected $casts = [
-        'expected_date' => 'datetime',
+        // 'expected_date' => 'datetime',
         'received_date' => 'datetime',
     ];
 

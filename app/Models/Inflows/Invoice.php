@@ -82,7 +82,7 @@ class Invoice extends Model
 
     protected $casts = [
         'inv_date' => 'date',
-        'due_date' => 'date',
+        // 'due_date' => 'date',
         'uploaded_date' => 'datetime',
     ];
 

@@ -56,7 +56,7 @@
 				    	{{-- <img src="{{ asset('doi/assets/branding/solarnrg-logo.jpg') }}" height="60px"/> --}}
 				    	<img class="print-logo" id="client_logo" src="{{ getPrimeFile($organization->logo) }}" height="60px" />
 				    	<h3 class="report-title">Cash Position Report &<br /> Rolling Cash Flow Forecast (Daily)</h3>
-				    	<span class="report-date-title mb-3">As of {{ date('M d, Y', strtotime($daysBefore[4])) }} - {{ date('M d, Y') }}</span>
+				    	<span class="report-date-title mb-3">As of {{ date('M d, Y', strtotime(end($daysBefore))) }} - {{ date('M d, Y') }}</span>
 				    </div>
 
 				    <section id="cash-pos-report" class="mt-4">
@@ -138,9 +138,6 @@
 								        <th>Total</th>
 								        @foreach($bankBalances->pluck('date')->unique() as $date)
 								        	<td class="text-end">{{ decimy($bankBalances->where('date', $date)->sum('balance')) }}</td>
-								        	@if($loop->last)
-								        	@php $lastSum = decimy($bankBalances->where('date', $date)->sum('balance')); @endphp
-								        	@endif
 								        @endforeach
 								      </tr>
 								    </tbody>
@@ -161,63 +158,55 @@
 								    <thead>
 								      <tr>
 								        <th></th>
-								        @foreach($daysFromNow as $dfn)
-           								<th>{{ date('M d', strtotime($dfn)) }}</th>
+								        @foreach($daysFromNow as $date)
+           								<th>{{ date('M d', strtotime($date)) }}</th>
            							@endforeach
 								    </thead>
 								    <tbody>
-								      <tr>        
+								      <tr>
 								        <th>Cash Position/<i>Running Balance</i></th>
-			              		<td>{{ $lastSum ?? '-' }}</td>
-			              		<td>7,904,489,007.09</td>
-			              		<td>7,882,271,761.61</td>
-			              		<td>7,787,474,528.98</td>
-			              		<td>7,603,988,958.40</td>
+			              		<td>{{ decimy($rollingCash1[0]) }}</td>
+			              		<td>{{ decimy($rollingCash2[0]) }}</td>
+			              		<td>{{ decimy($rollingCash3[0]) }}</td>
+			              		<td>{{ decimy($rollingCash4[0]) }}</td>
+			              		<td>{{ decimy($rollingCash5[0]) }}</td>
 								      </tr>
 								      <tr class="sublabel pb-0">
 								      	<th colspan="2" class="pb-0"><span class="small pb-0"><i>Expected Additions to Cash</i></span></td>
 								      </tr>
-								      <tr>            
+								      <tr>
 								       	<th>Invoice Collections (Schedule 1)</th>
-			              		<td>337,850,893.01</td>
-			              		<td>387,444,008.01</td>
-			              		<td>390,180,392.50</td>
-			              		<td>391,234,110.12</td>
-			              		<td>394,009,200.67</td>
+								       	@foreach($invoiceTotals as $invoiceTotal)
+			              		<td>{{ decimy($invoiceTotal) }}</td>
+			              		@endforeach
 								      </tr>
-								      <tr>         
+								      <tr>
 								       	<th>Other Inflows (Schedule 2)</th>
-			              		<td>45,239,111.49</td>
-			              		<td>51,009,122.50</td>
-			              		<td>51,070,110.30</td>
-			              		<td>57,009,233.59</td>
-			              		<td>59,324,909.21</td>
+								       	@foreach($otherInflowTotals as $otherInflowTotal)
+			              		<td>{{ decimy($otherInflowTotal) }}</td>
+			              		@endforeach
 								      </tr>
 								      <tr class="sub-total">
 								       	<th>Expected Available Cash</th>
-			              		<td>8,059,519,696.12</td>
-			              		<td>8,342,942,137.60</td>
-			              		<td>8,323,522,264.41</td>
-			              		<td>8,240,808,638.86</td>
-			              		<td>8,057,323,068.28</td>
+								       	<td>{{ decimy($rollingCash1[1]) }}</td>
+								       	<td>{{ decimy($rollingCash2[1]) }}</td>
+								       	<td>{{ decimy($rollingCash3[1]) }}</td>
+								       	<td>{{ decimy($rollingCash4[1]) }}</td>
+								       	<td>{{ decimy($rollingCash5[1]) }}</td>
 								      </tr>
 								      <tr class="sublabel pb-0">
 								      	<th colspan="2" class="pb-0"><span class="small pb-0"><i>Anticipated Subtractions to Cash</i></span></td>
 								      </tr>
 								      <tr>          
 								       	<th>Disbursements (Schedule 3)</th>
-			              		<td>(24,960,234.00)</td>
-			              		<td>(29,780,300.00)</td>
-			              		<td>(34,876,970.45)</td>
-			              		<td>(45,474,002.34)</td>
-			              		<td>(49,342,123.12)</td>
+								       	@foreach($paymentRequestTotals as $paymentRequestTotal)
+			              		<td>{{ decimy($paymentRequestTotal) }}</td>
+			              		@endforeach
 								      <tr>          
 								       	<th>Budget Allocations (Schedule 4)</th>
-			              		<td>(130,070,455.03)</td>
-			              		<td>(490,450,675.99)</td>
-			              		<td>(501,170,764.98)</td>
-			              		<td>(591,345,678.12)</td>
-			              		<td>(790,123,643.84)</td>
+			              		@foreach($budgetAllocationTotals as $budgetAllocationTotal)
+			              		<td>{{ decimy($budgetAllocationTotal) }}</td>
+			              		@endforeach
 								      </tr>
 								    </tbody>
 
@@ -226,11 +215,31 @@
 								        <th>
 								        	Rolling Cash Flow Forecast <span class="text-green">Surplus </span>/<span class="text-pink"> (Deficit)</span>
 								        </th>
-								        <td><span class="text-green">7,904,489,007.09</span></td>
-								        <td><span class="text-green">7,882,271,761.61</span></td>	
-								        <td><span class="text-green">7,787,474,528.98</span></td>
-								        <td><span class="text-green">7,603,988,958.40</span></td>
-								        <td><span class="text-green">7,217,857,301.32</span></td>
+								        <td>
+								        	<span class="text-{{ $rollingCash1[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash1[2]) }}
+								        	</span>
+								        </td>
+								        <td>
+								        	<span class="text-{{ $rollingCash2[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash2[2]) }}
+								        	</span>
+								        </td>
+								        <td>
+								        	<span class="text-{{ $rollingCash3[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash3[2]) }}
+								        	</span>
+								        </td>
+								        <td>
+								        	<span class="text-{{ $rollingCash4[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash4[2]) }}
+								        	</span>
+								        </td>
+								        <td>
+								        	<span class="text-{{ $rollingCash5[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash5[2]) }}
+								        	</span>
+								        </td>
 								      </tr>
 								    </tbody>
 								  </table>

@@ -26,7 +26,7 @@ class BankBalance extends Model
     protected $table = 'bank_balances';
 
     protected $casts = [
-        'date' => 'date',
+        // 'date' => 'date',
     ];
 
     public function bankAccount()
