@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Deep;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\PerspectiveStoreRequest;
+use App\Http\Requests\Deep\PerspectiveUpdateRequest;
 use App\Models\Category;
 use App\Models\Module;
 use App\Models\Perspective;
@@ -39,12 +40,21 @@ class PerspectiveController extends Controller
         $inflows = Module::whereType('inflows')->get();
         $outflows = Module::whereType('outflows')->get();
         $others = Module::whereNull('type')->get();
-        // $categories = Category::all();
+        $categories = Category::all();
 
+        $treeData = [];
+        // Format of the JsTree
+        foreach ($categories as $module) {
+            $treeData[] = [
+                'id' => $module->id,
+                'text' => $module->name,
+                'parent' => $module->parent_id ?: '#'
+            ];
+        }
 
         return view('deep.perspectives.create', 
         compact('inflows', 'outflows', 'others',
-        'org', 'breadcrumbs'));
+        'org', 'breadcrumbs','treeData'));
     }
 
     public function store(PerspectiveStoreRequest $request)
@@ -65,5 +75,61 @@ class PerspectiveController extends Controller
         return redirect()
             ->route('deep.settings.perspectives.index')
             ->withSuccess('DIP Template added successfully!');
+    }
+
+    public function edit($id)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Settings'],
+            ['name' => 'DIP List'],
+            ['name' => 'Edit DIP Template'],
+        ];
+
+        $perspective = Perspective::where('id',vaultout($id))->with('categories')->first();
+
+        $inflows = Module::whereType('inflows')->get();
+        $outflows = Module::whereType('outflows')->get();
+        $others = Module::whereNull('type')->get();
+
+
+        $categories = Category::all();
+        $treeData = [];
+        // Format of the JsTree
+        foreach ($categories as $module) {
+            $treeData[] = [
+                'id' => $module->id,
+                'text' => $module->name,
+                'parent' => $module->parent_id ?: '#'
+            ];
+        }
+
+        return view('deep.perspectives.edit', 
+        compact('perspective','inflows', 'outflows', 
+        'others','org', 'breadcrumbs','treeData'));
+    }
+
+    public function update(PerspectiveUpdateRequest $request, $cipher)
+    {
+        $perspective = Perspective::where('id',vaultout($cipher))->first();
+        $this->authorize('update', $perspective, Perspective::class);
+
+        $categories = explode(',', $request->categories);
+        
+        $perspective->name = $request->name;
+        $perspective->description = $request->description;
+        $perspective->save();
+        
+        $perspective->attachCategories($categories);
+        if($request->modules){
+            $modules = explode(',', $request->modules);
+            $perspective->modules()->attach($modules);
+        }
+        
+
+        return redirect()
+            ->route('deep.settings.perspectives.index')
+            ->withSuccess('DIP Template updated successfully!');
     }
 }

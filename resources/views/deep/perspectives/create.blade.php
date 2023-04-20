@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
+<link rel="stylesheet" href="{{ asset('doi/css/styles/interface/plugins/sweetalert2.min.css')}}">
 @endsection
 
 @section('page-styles')
@@ -132,6 +133,7 @@
   <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
   <script src="{{ asset('doi/js/vendors/jstree/jstree.js') }}"></script>
   <script src="{{ asset('doi/js/scripts/forms/dropdown-tree.js') }}"></script>
+  <script src="{{ asset('doi/js/vendors/sweet-alert2/sweetalert2.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
@@ -141,6 +143,10 @@
   // == Includes here are the AJAX functions of categories and populating the hidden input
   // == of the categories
   // ======================================================================== -->
+  <script>
+    var treeData = {!! json_encode($treeData) !!};
+    var selectedCategoriesx = null;
+  </script>
   <script src="{{ asset('doi/js/scripts/interface/plugins/categories-jstree.js') }}"></script>
 
   <script type="text/javascript">

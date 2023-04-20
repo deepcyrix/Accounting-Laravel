@@ -13,9 +13,9 @@ $(function () {
 				check_callback: true,
 				data: 
 					// {!! json_encode($treeData) !!}
-					{
-						url: route('core.categories.fetch')
-					}
+						treeData
+						// { url: route('core.categories.fetch') } 
+					
 				,
 				strings: {  
 					new_node: "HI!",  
@@ -24,7 +24,6 @@ $(function () {
 
 			plugins: [
 				'types', 
-				'state', 
 				'dnd', 
 				'wholerow', 
 				'search', 
@@ -97,43 +96,84 @@ $(function () {
 	$('#tree-cfinflows-categories').on('create_node.jstree', function (e, data) {
 		//console.log(data.node.parent);
 		if(data.node.parent != '#'){
-			var nodeName = prompt("Enter node name: ");
-			// alert(nodeName);
-			$.ajax({
-				type: "POST",
-				url: route('core.categories.ajaxStore'),
-				dataType: "json",
-				data: {
-					name: nodeName,
-					parent_id: data.node.parent
-				},
-				success: function (response) {
-					data.instance.set_id(data.node, response.data.id);
-					data.instance.set_text(data.node, nodeName);
-				},
-				error: function () {
-					//data.instance.refresh();
+			Swal.fire({
+				title: 'Enter category name',
+				input: 'text',
+				showCancelButton: true,
+				confirmButtonText: 'Save',
+				allowOutsideClick: false,
+				preConfirm: function (nodeName) {
+					return new Promise(function (resolve) {
+							$.ajax({
+									type: "POST",
+									url: route('core.categories.ajaxStore'),
+									dataType: "json",
+									data: {
+											name: nodeName,
+											parent_id: data.node.parent,
+											_token: $('meta[name="csrf-token"]').attr('content')
+									},
+									success: function (response) {
+											resolve(response.data.id);
+											data.instance.set_id(data.node, response.data.id);
+											data.instance.set_text(data.node, response.data.name);
+									},
+									error: function () {
+										resolve();
+											Swal.showValidationMessage(
+													'An error occurred while saving the category'
+											);
+									}
+							});
+					});
 				}
-			});
+			}).then((result) => {
+				if (result.isConfirmed) {
+					Swal.fire('Saved!', '', 'success')
+				} else if (result.isDismissed) {
+					data.instance.refresh();
+				}
+			});		
+			
+			// var nodeName = prompt("Enter category name: ");
+			// // alert(nodeName);
+			// $.ajax({
+			// 	type: "POST",
+			// 	url: route('core.categories.ajaxStore'),
+			// 	dataType: "json",
+			// 	data: {
+			// 		name: nodeName,
+			// 		parent_id: data.node.parent
+			// 	},
+			// 	success: function (response) {
+			// 		data.instance.set_id(data.node, response.data.id);
+			// 		data.instance.set_text(data.node, nodeName);
+			// 	},
+			// 	error: function () {
+			// 		//data.instance.refresh();
+			// 	}
+			// });
 		}
 		
 	});
 
 	// AJAX call to rename a node
 	$('#tree-cfinflows-categories').on('rename_node.jstree', function (e, data) {
-		$.ajax({
-			type: "POST",
-			url: route('core.categories.ajaxUpdate',data.node.id),
-			data: {
-				name: data.node.text,
-			},
-			success: function () {
-				//data.instance.refresh();
-			},
-			error: function () {
-				//data.instance.refresh();
-			}
-		});
+		if(Number.isInteger(parseInt(data.node.id))){
+			$.ajax({
+				type: "POST",
+				url: route('core.categories.ajaxUpdate',data.node.id),
+				data: {
+					name: data.node.text,
+				},
+				success: function () {
+					//data.instance.refresh();
+				},
+				error: function () {
+					//data.instance.refresh();
+				}
+			});
+		}
 	});
 
 	$('#tree-cfinflows-categories').on('delete_node.jstree', function (e, data) {
@@ -171,31 +211,73 @@ $(function () {
 	});
 
 	$('#add-main').on('click', function() {
-		var nodeName = prompt("Enter node name: ");
-		if (nodeName) {
-			// $('.empty').hide();
-			var newId = Date.now().toString(); // create a unique ID
+		Swal.fire({
+			title: 'Enter category name',
+			input: 'text',
+			showCancelButton: true,
+			confirmButtonText: 'Save',
+			allowOutsideClick: false,
+			preConfirm: function (nodeName) {
+				return new Promise(function (resolve) {
+					$.ajax({
+						type: "POST",
+						url: route('core.categories.ajaxStore'),
+						dataType: "json",
+						data: {
+								name: nodeName,
+								_token: $('meta[name="csrf-token"]').attr('content')
+						},
+						success: function (response) {
+								resolve(response.data.id);
+								$('#tree-cfinflows-categories').jstree('create_node', null, {
+									'id': response.data.id,
+									'text': response.data.name,
+									'parent': null,
+								});
+						},
+						error: function () {
+							resolve();
+								Swal.showValidationMessage(
+										'An error occurred while saving the category'
+								);
+						}
+					});
+				});
+			}
+		}).then((result) => {
+			if (result.isConfirmed) {
+				Swal.fire('Saved!', '', 'success')
+			} else if (result.isDismissed) {
+				Swal.fire('Canceled!', '', 'info')
+			}
+		});		
+		
+		// var nodeName = prompt("Enter node name: ");
+		// if (nodeName) {
+		// 	// $('.empty').hide();
+		// 	var newId = Date.now().toString(); // create a unique ID
 			
-			// Make the AJAX call to add the node to the database
-			$.ajax({
-					type: "POST",
-					url: route('core.categories.ajaxStore'),
-					data: {
-							name: nodeName,
-					},
-					success: function(response){
-						$('#tree-cfinflows-categories').jstree('create_node', null, {
-							'id': response.data.id,
-							'text': nodeName,
-							'parent': null,
-						});
-					}
-			});
+		// 	// Make the AJAX call to add the node to the database
+		// 	$.ajax({
+		// 			type: "POST",
+		// 			url: route('core.categories.ajaxStore'),
+		// 			data: {
+		// 					name: nodeName,
+		// 			},
+		// 			success: function(response){
+		// 				$('#tree-cfinflows-categories').jstree('create_node', null, {
+		// 					'id': response.data.id,
+		// 					'text': nodeName,
+		// 					'parent': null,
+		// 				});
+		// 			}
+		// 	});
 
-		}
+		// }
 	});
 
 	$('#tree-cfinflows-categories').on('changed.jstree', function(e, data) {
+		$('#selected-categories').val('').attr('name', 'categories');
 		if(data.selected.length){
 			var selectedCategories = [];
 			$(data.selected).each(function(idx){
@@ -207,6 +289,21 @@ $(function () {
 				selectedCategories.push(node.id);
 			})
 			$('#selected-categories').val(selectedCategories).attr('name', 'categories');
+		}
+	});
+
+	$('#tree-cfinflows-categories').on('ready.jstree', function () {
+		if(selectedCategoriesx){
+			var jstreeInstance = $('#tree-cfinflows-categories').jstree(true);
+			jstreeInstance.deselect_all();
+			selectedCategoriesx.forEach(function (categoryId) {
+				var node = jstreeInstance.get_node(categoryId);
+				if (node) {
+					jstreeInstance.check_node(node);
+					var parentNode = jstreeInstance.get_node(node.parent);
+        	jstreeInstance.open_node(parentNode);
+				}
+			});
 		}
 	});
 
