@@ -71,6 +71,14 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/tax-codes', TaxCodeController::class);
     Route::post('/tax-codes/batch-delete', [TaxCodeController::class, 'batchDelete'])->name('tax-codes.batchDelete');
 
+    Route::controller(CategoryController::class)->prefix('categories')
+        ->name('categories.')->group(function () {
+        
+            Route::post('ajax/update/{id}', 'ajaxUpdate')->name('ajaxUpdate');
+            Route::delete('ajax/destroy/{id}', 'ajaxDestroy')->name('ajaxDestroy');
+            Route::post('ajax', 'ajaxStore')->name('ajaxStore');
+            Route::get('fetch/data', 'fetch')->name('fetch');
+    });
     Route::resource('/categories', CategoryController::class);
     Route::post('/categories/batch-delete', [CategoryController::class, 'batchDelete'])->name('categories.batchDelete');
 

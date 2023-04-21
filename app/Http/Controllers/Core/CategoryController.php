@@ -79,6 +79,66 @@ class CategoryController extends Controller
             ->withSuccess('Category updated successfully!');
     }
 
+    public function ajaxStore(CategoryStoreRequest $request)
+    {
+        $this->authorize('create', Category::class);
+
+        $category = new Category();
+        $category->name = $request->name;
+        $category->slug = Str::kebab($request->name);
+        if ($request->parent_id) {
+            $parent = Category::find($request->parent_id);
+            $category->appendToNode($parent)->save();
+        }
+        $category->save();
+
+        return response()->json(['data'=> $category]);
+    }
+
+    public function ajaxUpdate(CategoryUpdateRequest $request, $id)
+    {
+        $category = Category::find($id);
+        $this->authorize('update', $category);
+
+        $validated = $request->validated();
+        $category->name = $request->name;
+        $category->slug = Str::kebab($request->name);
+        if ($request->parent_id) {
+            $parent = Category::find($request->parent_id);
+            $category->appendToNode($parent)->save();
+        }
+        $category->save();
+
+        return response()->json('Success');
+    }
+
+    public function ajaxDestroy(Request $request, $id)
+    {
+        $category = Category::find($id);
+        $this->authorize('delete', $category);
+
+        $category->delete();
+
+        return response()->json('Success');
+    }
+
+    public function fetch()
+    {
+        $categories = Category::all();
+
+        $treeData = [];
+        // Format of the JsTree
+        foreach ($categories as $category) {
+            $treeData[] = [
+                'id' => $category->id,
+                'text' => $category->name,
+                'parent' => $category->parent_id ?: '#'
+            ];
+        }
+
+        return response()->json($treeData);
+    }
+
     public function destroy(Request $request, $id)
     {
         $category = Category::find($id);
