@@ -516,7 +516,6 @@ class PaymentRequestController extends Controller
 
     public function review(Request $request, $cipher)
     {
-        dd($request);
         $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
         if ($pr) {
             $count = count($request->exp_item_group);
