@@ -55,14 +55,19 @@
                                   </div>
                                 </div>
                                 <div class="row">
-                                  <div class="col-8">
+                                  <div class="col-4">
                                     <div class="form-floating mb-3">
                                       <span><strong>Purpose:</strong> {{ ucfirst($pri->purpose) }}</span>
                                     </div>
                                   </div>
                                   <div class="col-4">
                                     <div class="form-floating mb-3">
-                                      <span><strong>VAT Type:</strong> {{ ucfirst($pri->type) }}</span>
+                                      <span><strong>Input Tax Type:</strong> {{ inputTaxType($pri->input_tax_type) }}</span>
+                                    </div>
+                                  </div>
+                                  <div class="col-4">
+                                    <div class="form-floating mb-3">
+                                      <span><strong>Input Tax:</strong> {{ monefy($pri->input_tax) }}</span>
                                     </div>
                                   </div>
                                 </div>
@@ -88,48 +93,89 @@
         <div class="card">
           <div class="card-body">
             <div class="invoice-calculations">
+              <strong class="mb-1">Purchases on Current Transactions</strong>
               <div class="d-flex justify-content-between mb-2">
-                <span class="w-px-100">Total Amount</span>
-                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->total) }}</span>
+                <span class="w-px-100">Capital Goods Not Exceeding 1M</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->cgne) }}</span>
               </div>
               <div class="d-flex justify-content-between mb-2">
-                <span class="w-px-100">VAT Purchases</span>
-                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->vatable) }}</span>
+                <span class="w-px-100">Capital Goods Exceeding 1M</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->cge) }}</span>
               </div>
               <div class="d-flex justify-content-between mb-2">
-                <span class="w-px-100">VAT Zero Rated</span>
-                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->vatz) }}</span>
+                <span class="w-px-100">Domestic Purchases of Goods</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->dpg) }}</span>
               </div>
               <div class="d-flex justify-content-between mb-2">
-                <span class="w-px-100">VAT Exempt</span>
-                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->vatx) }}</span>
+                <span class="w-px-100">Importation of Goods</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->ig) }}</span>
               </div>
               <div class="d-flex justify-content-between mb-2">
-                <span class="w-px-100">Subtotal Purchases</span>
-                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->subtotal_purchases) }}</span>
+                <span class="w-px-100">Domestic Purchase of Services</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->dps) }}</span>
               </div>
               <div class="d-flex justify-content-between mb-2">
-                <span class="w-px-100">VAT</span>
-                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->vat) }}</span>
+                <span class="w-px-100">Services Rendered by Non-Residents</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->srn) }}</span>
               </div>
               <div class="d-flex justify-content-between mb-2">
-                <span class="w-px-100">Not Qualified for VAT</span>
-                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->nqv) }}</span>
+                <span class="w-px-100">Others</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->oth) }}</span>
               </div>
               <hr class="mb-3 mt-3" />
               <div class="d-flex justify-content-between mb-3">
-                <span class="w-px-100"><strong>Total Amount Due for Non withholding Tax Agent</strong></span>
-                <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pr->total_amt) }}</span>
+                <span class="w-px-100"><strong>Total Purchases</strong></span>
+                <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->total_purchases) }}</span>
               </div>
+              <strong class="mb-1">Input Tax on Current Transactions</strong>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="w-px-100">Capital Goods Not Exceeding 1M</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->cgne_it) }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="w-px-100">Capital Goods Exceeding 1M</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->cge_it) }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="w-px-100">Domestic Purchases of Goods</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->dpg_it) }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="w-px-100">Importation of Goods</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->ig_it) }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="w-px-100">Domestic Purchase of Services</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->dps_it) }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="w-px-100">Services Rendered by Non-Residents</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->srn_it) }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span class="w-px-100">Others</span>
+                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->oth_it) }}</span>
+              </div>
+              <hr class="mb-3 mt-3" />
+              <div class="d-flex justify-content-between mb-3">
+                <span class="w-px-100"><strong>Total Input Tax</strong></span>
+                <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->total_taxes) }}</span>
+              </div>
+              <div class="d-flex justify-content-between mb-3">
+                <span class="w-px-100"><strong>Grand Total Purchases</strong></span>
+                <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->grand_total) }}</span>
+              </div>
+              @if($pr->tax_code_id)
               <div class="d-flex justify-content-end mb-2">
-                <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $pr->tax_code_id? $pr->taxCode->atc_entry : '' }}</strong>)</div>
-                <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" id="ewt_span">{{ monefy($pr->paymentBreakdown->ewt) }}</span>
+                <div class="d-inline">Less: Withholding Tax, if applicable (ATC Code: <strong>{{ $pr->taxCode->atc_entry }}</strong>)</div>
+                <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->ewt_amt) }}</span>
               </div>
               <hr class="mb-3 mt-3" />
               <div class="d-flex justify-content-between">
-                <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
-                <span class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->total_lewt) }}</span>
+                <span class="w-px-100"><strong>Total Amount Purchase After Withholding Tax</strong></span>
+                <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end">{{ monefy($pr->paymentBreakdown->total_lewt_amt) }}</span>
               </div>
+              @endif
             </div>
           </div>
         </div>

@@ -257,6 +257,7 @@
 			              <th>Customer</th>
 			              <th>INV#</th>
 			              <th>Desc/Purpose</th>
+			              <th>Category</th>
 			              <th>Collection Due Date</th>
 			              <th>Amount</th>
 			            </tr>
@@ -268,6 +269,7 @@
 			              <td>{{ $invoice->customer->entry }}</td>
 			              <td>{{ $invoice->code }}</td>
 			              <td>{{ $invoice->invoiceItems->first()->description }}</td>
+			              <td>{{ ucfirst($invoice->category) }}</td>
 			              <td class="py-0">
 			              	<span class="date">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
 			              	@if(isPastDue($invoice->due_date, date('Y-m-d')))
@@ -278,7 +280,7 @@
 			            </tr>
 			            @empty
 			            <tr>            
-			              <td colspan="6" class="no-entries text-muted">No entries to show</td>
+			              <td colspan="7" class="no-entries text-muted">No entries to show</td>
 			            </tr>
 			            @endforelse
 			          </tbody>

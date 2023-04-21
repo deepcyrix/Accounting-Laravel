@@ -32,7 +32,7 @@ class rollingCashController extends Controller
             ->orderBy('date', 'asc')
             ->get();
 
-        $lastBankBalanceTotal = $bankBalances->where('date', '2023-04-19')
+        $lastBankBalanceTotal = $bankBalances->where('date', $daysFromNow[0])
             ->sum('balance');
             
         $invoices = Invoice::organizationWide()

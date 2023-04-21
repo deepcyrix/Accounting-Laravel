@@ -25,16 +25,28 @@ class PrfReviewRequest extends FormRequest
     {
         return [
             'cipher' => 'required|string',
-            'exp_item_group' => 'required_if:request_type,re,ip|array|min:1',
-            'vatable' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
-            'vatz' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
-            'vatx' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
-            'subpurchases' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
-            'vat' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
-            'nqv' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
-            'total' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
-            'ewt' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
-            'lewt_amt' => 'nullable|regex:/^\d+(\.\d{1,2})?$/'
+            'exp_item_group' => 'required|array|min:1',
+            'exp_item_group.*.input_tax_type' => 'required|in:cgne,cge,dpg,ig,dps,srn,oth',
+            'exp_item_group.*.input_tax' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'cgne' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'cge' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'dpg' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'ig' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'dps' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'srn' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'oth' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'total_purchases' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'cgne_it' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'cge_it' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'dpg_it' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'ig_it' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'dps_it' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'srn_it' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'oth_it' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'total_taxes' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'grand_total' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'ewt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'lewt_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/'
         ];
     }
 }

@@ -514,29 +514,41 @@ class PaymentRequestController extends Controller
         return redirect()->route('deep.payment-requests.show', $cipher)->withSuccess('Payment Request entry has been approved.');
     }
 
-    public function review(PrfReviewRequest $request, $cipher)
+    public function review(Request $request, $cipher)
     {
+        dd($request);
         $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
         if ($pr) {
             $count = count($request->exp_item_group);
             for ($i = 0; $i < $count; $i++) {
                 $pri = PaymentRequestItem::find($request->exp_item_group[$i]['pri_id']);
-                $pri->vat_type = $request->exp_item_group[$i]['expense_vat_type'];
+                $pri->input_tax_type = $request->exp_item_group[$i]['input_tax_type'];
+                $pri->input_tax = $request->exp_item_group[$i]['input_tax'];
                 $pri->save();
             }
 
             $pb = new PaymentBreakdown();
             $pb->payment_request_id = $pr->id;
-            $pb->vatable = $request->vatable;
-            $pb->vatx = $request->vatx;
-            $pb->vatz = $request->vatz;
-            $pb->subtotal_purchases = $request->subpurchases;
-            $pb->vat = $request->vat;
-            $pb->total = $request->total;
-            $pb->nqv = $request->nqv;
-            $pb->ewt = $request->ewt;
-            $pb->total_lewt = $request->lewt_amt;
 
+            $pb->cgne = $request->cgne;
+            $pb->cge = $request->cge;
+            $pb->dpg = $request->dpg;
+            $pb->ig = $request->ig;
+            $pb->dps = $request->dps;
+            $pb->srn = $request->srn;
+            $pb->oth = $request->oth;
+            $pb->total_purchases = $request->total_purchases;
+            $pb->cgne_it = $request->cgne_it;
+            $pb->cge_it = $request->cge_it;
+            $pb->dpg_it = $request->dpg_it;
+            $pb->ig_it = $request->ig_it;
+            $pb->dps_it = $request->dps_it;
+            $pb->srn_it = $request->srn_it;
+            $pb->oth_it = $request->oth_it;
+            $pb->total_taxes = $request->total_taxes;
+            $pb->grand_total = $request->grand_total;
+            $pb->ewt_amt = $request->ewt;
+            $pb->total_lewt_amt = $request->lewt_amt;
             $pb->ewt_status = 'pending';
             if($request->ewt_file){
                 $pb->ewt_status = 'received';

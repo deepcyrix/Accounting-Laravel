@@ -699,8 +699,8 @@
 @section('page-scripts')
 @include('_partials.format-currency-js')
 <script type="text/javascript">
-  if($(".lqitem-repeater").length) {
-    $(".lqitem-repeater").repeater();
+  if($(".expitem-repeater").length) {
+    $(".expitem-repeater").repeater();
   }
 </script>
 <script type="text/javascript">
@@ -709,61 +709,71 @@
   });
 </script>
 <script>
-  $('.vatselect').change(function() {
-    let prtotal = {{ floatval($pr->total_amt) }};
-    let vatable = 0;
-    let vat = 0;
-    let vatx = 0;
-    let vatz = 0;
-    let nqv = 0;
-    let subvat = 0;
-    let ewtPercent = {{ $pr->tax_code_id? (floatval(str_replace("%", "", $pr->taxCode->rate)) / 100) : 0 }};
-    let ewt_amt = 0;
-    let lewt_amt = 0;
-    $('.repeater-field').each(function() {
-      const vatType = $(this).find('.vatselect').val();
-      switch(vatType){
-        case 'vatable':
-          const vatable_amount = parseFloat($(this).find('.expense_amt').val());
-          vatable += vatable_amount;
-          vatable = vatable * (100/112);
-          vat = vatable * (12/112);
-          $('#vatable').val(vatable.toFixed(2));
-          $('#vatable_span').text(formatCurrency(vatable));
-          $('#vat').val(vat.toFixed(2));
-          $('#vat_span').text(formatCurrency(vat));
-          break;
-        case 'vatx':
-          const vatx_amount = parseFloat($(this).find('.expense_amt').val());
-          vatx += vatx_amount;
-          $('#vatx').val(vatx.toFixed(2));
-          $('#vatx_span').text(formatCurrency(vatx));
-          break;
-        case 'vatz':
-          const vatz_amount = parseFloat($(this).find('.expense_amt').val());
-          vatz += vatz_amount;
-          $('#vatz').val(vatz.toFixed(2));
-          $('#vatz_span').text(formatCurrency(vatz));
-          break;
-        case 'nqv':
-          const nqv_amount = parseFloat($(this).find('.expense_amt').val());
-          nqv += nqv_amount;
-          $('#nqv').val(nqv.toFixed(2));
-          $('#nqv_span').text(formatCurrency(nqv));
-          break;
+  function updateTotals($repeater, vatTypes, expenseSelector, taxSelector) {
+    let totals = {};
+    for (let i = 0; i < vatTypes.length; i++) {
+      const vatType = vatTypes[i];
+      totals[vatType] = {
+        expenseTotal: 0,
+        taxTotal: 0
+      };
+    }
+
+    // Loop through all fields and calculate totals
+    $repeater.find('.repeater-field').each(function() {
+      const $this = $(this);
+      const vatType = $this.find('.vatselect').val();
+      const expenseAmt = parseFloat($this.find(expenseSelector).val()) || 0;
+      const taxAmt = parseFloat($this.find(taxSelector).val()) || 0;
+
+      // Check if the current row matches a selected VAT type
+      if (vatTypes.includes(vatType)) {
+        totals[vatType].expenseTotal += expenseAmt;
+        totals[vatType].taxTotal += taxAmt;
       }
-      subvat = vatable + vatx + vatz;
-      $('#subpurchases').val(subvat.toFixed(2));
-      $('#subpurchases_span').text(formatCurrency(subvat));
-      ewt_amt = subvat * ewtPercent;
-      lewt_amt = prtotal - ewt_amt;
-      $('#ewt').val(ewt_amt.toFixed(2));
-      $('#ewt_span').text(formatCurrency(ewt_amt));
-      $('#lewt').val(lewt_amt.toFixed(2));
-      $('#lewt_span').text(formatCurrency(lewt_amt));
     });
+
+    // Update target fields with new totals
+    let purchaseTotals = 0;
+    let inputTaxTotals = 0;
+    @if($pr->tax_code_id)
+      let ewtPercent = {{ floatval(str_replace("%", "", $pr->taxCode->rate)) / 100 }};
+      let ewt_amt = 0;
+      let lewt_amt = 0;
+    @endif
+    for (let i = 0; i < vatTypes.length; i++) {
+      const vatType = vatTypes[i];
+      $(`#${vatType}`).val(totals[vatType].expenseTotal.toFixed(2));
+      $(`#${vatType}_span`).text(formatCurrency(totals[vatType].expenseTotal));
+      $(`#${vatType}_it`).val(totals[vatType].taxTotal.toFixed(2));
+      $(`#${vatType}_it_span`).text(formatCurrency(totals[vatType].taxTotal));
+      purchaseTotals += totals[vatType].expenseTotal;
+      inputTaxTotals += totals[vatType].taxTotal;
+      grandTotal = purchaseTotals + inputTaxTotals;
+      $(`#total_purchases`).text(purchaseTotals.toFixed(2));
+      $(`#total_purchases_span`).text(formatCurrency(purchaseTotals));
+      $(`#total_taxes`).text(inputTaxTotals.toFixed(2));
+      $(`#total_taxes_span`).text(formatCurrency(inputTaxTotals));
+      $(`#grand_total`).text(grandTotal.toFixed(2));
+      $(`#grand_total_span`).text(formatCurrency(grandTotal));
+      @if($pr->tax_code_id)
+        ewt_amt = purchaseTotals * ewtPercent;
+        lewt_amt = grandTotal - ewt_amt;
+        $(`#ewt`).text(ewt_amt.toFixed(2));
+        $(`#ewt_span`).text(formatCurrency(ewt_amt));
+        $(`#lewt`).text(lewt_amt.toFixed(2));
+        $(`#lewt_span`).text(formatCurrency(lewt_amt));
+      @endif
+    }
+  }
+
+  $(document).on('change', '.vatselect', function() {
+    const $repeater = $(this).closest('.expitem-repeater');
+    const vatTypes = ['cgne', 'cge', 'dpg', 'ig', 'srn', 'oth'];
+    updateTotals($repeater, vatTypes, '.expense_amt', '.input_tax');
   });
 </script>
+
 <script type="text/javascript">
   $(".prselect").select2({
     dropdownAutoWidth: true,

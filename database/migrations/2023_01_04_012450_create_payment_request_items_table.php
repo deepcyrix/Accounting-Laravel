@@ -20,7 +20,8 @@ return new class extends Migration {
             $table->decimal('amt', 10, 2)->default(0);
             $table->string('purpose')->nullable();
 
-            $table->enum('vat_type', ['vatable', 'vatz', 'vatx', 'nqv'])->nullable();
+            $table->enum('input_tax_type', ['cgne', 'cge', 'dpg', 'ig', 'dps', 'srn', 'oth'])->nullable();
+            $table->decimal('input_tax', 10, 2)->default(0);
 
             $table
                 ->foreignId('payment_request_id')
