@@ -29,7 +29,8 @@
           <td>{{ $record->last_name }}</td>
           <td>{{ $record->email }}</td>
           <td>{{ $record->tin }}</td>
-          <td>{{ $record->address_id? primaryAddress->entry:'' }}</td>
+          <td>{{ $record->addresses()->where('type', 'primary')->first() ? 
+          $record->primaryAddress()->entry : '-' }}</td>
           <td>{{ $record->organization->name }}</td>
           <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
           <td class="text-center">

@@ -10,6 +10,7 @@ use App\Models\Address;
 use App\Models\Customer;
 use App\Models\Organization;
 use App\Models\User;
+use App\Models\Vendor;
 use Illuminate\Http\Request;
 
 class AddressController extends Controller
@@ -26,6 +27,7 @@ class AddressController extends Controller
         $organizations = Organization::select('id', 'name')->get();
         $users = User::select('id', 'first_name', 'last_name')->get();
         $customers = Customer::select('id', 'first_name', 'last_name', 'middle_name', 'company_name')->get();
+        $vendors = Vendor::select('id', 'first_name', 'last_name', 'middle_name', 'company_name')->get();
 
         $search = $request->get('search', '');
         $addresses = Address::search($search)
@@ -37,7 +39,7 @@ class AddressController extends Controller
             return view('core.addresses.table', compact('addresses'));
         }
 
-        return view('core.addresses.index', compact('breadcrumbs', 'addresses', 'users', 'organizations', 'customers', 'search'));
+        return view('core.addresses.index', compact('breadcrumbs', 'addresses', 'users', 'organizations', 'customers', 'vendors', 'search'));
     }
 
     public function store(AddressStoreRequest $request)
