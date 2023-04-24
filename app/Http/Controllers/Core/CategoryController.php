@@ -132,7 +132,7 @@ class CategoryController extends Controller
             $treeData[] = [
                 'id' => $category->id,
                 'text' => $category->name,
-                'parent' => $category->parent_id ?: '#'
+                'parent' => $category->parent_id ?: '#',
             ];
         }
 

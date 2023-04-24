@@ -37,14 +37,14 @@ class PaymentRequest extends Model
         'status',
         'creator_id',
         'payee_id',
-        'request_date'
+        'request_date',
     ];
 
     protected $searchableFields = ['*'];
     protected $table = 'payment_requests';
 
     protected $casts = [
-        'request_date' => 'datetime'
+        'request_date' => 'datetime',
     ];
 
     public function hasFormFile()

@@ -46,7 +46,7 @@ class PrfReviewRequest extends FormRequest
             'total_taxes' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'grand_total' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'ewt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
-            'lewt_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/'
+            'lewt_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
         ];
     }
 }

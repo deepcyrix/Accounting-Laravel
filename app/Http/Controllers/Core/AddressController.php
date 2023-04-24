@@ -47,24 +47,25 @@ class AddressController extends Controller
         $moduleName = $request->module;
         $className = 'App\Models\\' . $moduleName;
         if (class_exists($className)) {
-            if($request->selentries && count($request->selentries) > 0){
+            if ($request->selentries && count($request->selentries) > 0) {
                 $moduleInstance = new $className();
-                foreach($request->selentries as $entry){
+                foreach ($request->selentries as $entry) {
                     $sentry = $moduleInstance::find($entry);
-        $address = new Address();
+                    $address = new Address();
                     $address->type = $request->type;
-        $address->line = $request->line;
-        $address->line2 = $request->line2;
-        $address->city = $request->city;
-        $address->region = $request->region;
-        $address->country = $request->country;
-        $address->zip = $request->zip;
-        $address->save();
+                    $address->line = $request->line;
+                    $address->line2 = $request->line2;
+                    $address->city = $request->city;
+                    $address->region = $request->region;
+                    $address->country = $request->country;
+                    $address->zip = $request->zip;
+                    $address->save();
                     $sentry->addresses()->save($address);
                 }
-        return redirect()
-            ->route('core.addresses.index')
-            ->withSuccess('Address added successfully!');
+
+                return redirect()
+                    ->route('core.addresses.index')
+                    ->withSuccess('Address added successfully!');
             } else {
                 return redirect()
                     ->route('core.addresses.index')
@@ -80,6 +81,7 @@ class AddressController extends Controller
     public function edit($id)
     {
         $address = Address::find($id);
+
         return response()->json($address);
     }
 

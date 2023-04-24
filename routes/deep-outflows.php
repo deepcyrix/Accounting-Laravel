@@ -113,7 +113,7 @@ Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:deepend',
         Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
     });
-    
+
     Route::resource('check-vouchers', CheckVoucherController::class);
 
     Route::controller(PettyCashVoucherController::class)->prefix('petty-cash-vouchers')

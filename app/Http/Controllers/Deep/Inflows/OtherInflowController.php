@@ -17,7 +17,6 @@ use Str;
 
 class OtherInflowController extends Controller
 {
-
     public function index(Request $request)
     {
         //$this->authorize('view-any', SalesOrder::class);
@@ -180,7 +179,6 @@ class OtherInflowController extends Controller
                 $ot->expected_date = $request->expected_date;
                 $ot->start_date = null;
                 $ot->end_date = null;
-
             } else {
                 $ranges = explode(' - ', $request->range_date);
                 $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
@@ -199,7 +197,7 @@ class OtherInflowController extends Controller
 
             DB::commit();
             tracelog($ot, 'updated');
-            
+
             return redirect()->route('deep.other-inflows.show', vaultin($ot->code))
                 ->with('success', 'Other Inflow entry Updated!');
             // return redirect()->route('deep.other-inflows.index')

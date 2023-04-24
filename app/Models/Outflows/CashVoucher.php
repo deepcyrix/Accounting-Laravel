@@ -107,7 +107,6 @@ class CashVoucher extends Model
         parent::boot();
 
         static::deleting(function ($model) {
-            
         });
 
         static::forceDeleted(function ($model) {

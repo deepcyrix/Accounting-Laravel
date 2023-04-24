@@ -9,7 +9,6 @@ use App\Models\Category;
 use App\Models\Module;
 use App\Models\Perspective;
 use Illuminate\Http\Request;
-use Str;
 
 class PerspectiveController extends Controller
 {
@@ -48,13 +47,21 @@ class PerspectiveController extends Controller
             $treeData[] = [
                 'id' => $module->id,
                 'text' => $module->name,
-                'parent' => $module->parent_id ?: '#'
+                'parent' => $module->parent_id ?: '#',
             ];
         }
 
-        return view('deep.perspectives.create', 
-        compact('inflows', 'outflows', 'others',
-        'org', 'breadcrumbs','treeData'));
+        return view(
+            'deep.perspectives.create',
+            compact(
+                'inflows',
+                'outflows',
+                'others',
+                'org',
+                'breadcrumbs',
+                'treeData'
+            )
+        );
     }
 
     public function store(PerspectiveStoreRequest $request)
@@ -62,13 +69,13 @@ class PerspectiveController extends Controller
         $this->authorize('create', Perspective::class);
 
         $categories = explode(',', $request->categories);
-        
+
         $modules = explode(',', $request->modules);
         $perspective = new Perspective();
         $perspective->name = $request->name;
         $perspective->description = $request->description;
         $perspective->save();
-        
+
         $perspective->attachCategories($categories);
         $perspective->modules()->attach($modules);
 
@@ -87,12 +94,11 @@ class PerspectiveController extends Controller
             ['name' => 'Edit DIP Template'],
         ];
 
-        $perspective = Perspective::where('id',vaultout($id))->with('categories')->first();
+        $perspective = Perspective::where('id', vaultout($id))->with('categories')->first();
 
         $inflows = Module::whereType('inflows')->get();
         $outflows = Module::whereType('outflows')->get();
         $others = Module::whereNull('type')->get();
-
 
         $categories = Category::all();
         $treeData = [];
@@ -101,32 +107,40 @@ class PerspectiveController extends Controller
             $treeData[] = [
                 'id' => $module->id,
                 'text' => $module->name,
-                'parent' => $module->parent_id ?: '#'
+                'parent' => $module->parent_id ?: '#',
             ];
         }
 
-        return view('deep.perspectives.edit', 
-        compact('perspective','inflows', 'outflows', 
-        'others','org', 'breadcrumbs','treeData'));
+        return view(
+            'deep.perspectives.edit',
+            compact(
+                'perspective',
+                'inflows',
+                'outflows',
+                'others',
+                'org',
+                'breadcrumbs',
+                'treeData'
+            )
+        );
     }
 
     public function update(PerspectiveUpdateRequest $request, $cipher)
     {
-        $perspective = Perspective::where('id',vaultout($cipher))->first();
+        $perspective = Perspective::where('id', vaultout($cipher))->first();
         $this->authorize('update', $perspective, Perspective::class);
 
         $categories = explode(',', $request->categories);
-        
+
         $perspective->name = $request->name;
         $perspective->description = $request->description;
         $perspective->save();
-        
+
         $perspective->attachCategories($categories);
-        if($request->modules){
+        if ($request->modules) {
             $modules = explode(',', $request->modules);
             $perspective->modules()->attach($modules);
         }
-        
 
         return redirect()
             ->route('deep.settings.perspectives.index')

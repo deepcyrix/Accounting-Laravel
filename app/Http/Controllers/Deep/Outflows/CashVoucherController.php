@@ -118,7 +118,7 @@ class CashVoucherController extends Controller
         }
     }
 
-    public function edit(Request $request,$cipher)
+    public function edit(Request $request, $cipher)
     {
         $org = auser()->organization;
         $breadcrumbs = [
@@ -140,13 +140,14 @@ class CashVoucherController extends Controller
         $cashVoucher = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
 
         if ($cashVoucher && $cashVoucher->status == 'draft' && $cashVoucher->organization_id == auser()->active_organization_id) {
-            return view('deep.outflows.cash-vouchers.edit', 
-            compact('breadcrumbs', 'org', 'payees', 'prid', 'pr','cashVoucher'));
+            return view(
+                'deep.outflows.cash-vouchers.edit',
+                compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'cashVoucher')
+            );
         } else {
             return redirect()->back()
                 ->withDanger('Invalid action..');
         }
-
     }
 
     public function update(CashVoucherStoreRequest $request, $cipher)

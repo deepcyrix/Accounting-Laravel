@@ -8,10 +8,9 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\PaymentRequest;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 
-class rollingCashController extends Controller
+class RollingCashController extends Controller
 {
     public function index(Request $request)
     {
@@ -34,7 +33,7 @@ class rollingCashController extends Controller
 
         $lastBankBalanceTotal = $bankBalances->where('date', $daysFromNow[0])
             ->sum('balance');
-            
+
         $invoices = Invoice::organizationWide()
             ->whereBetween('due_date', [$daysFromNow[0], end($daysFromNow)])
             ->whereIn('collection_status', ['unpaid', 'partial'])
@@ -67,7 +66,7 @@ class rollingCashController extends Controller
 
         $paymentRequests = PaymentRequest::organizationWide()
             ->whereBetween('req_payment_date', [$daysFromNow[0], end($daysFromNow)])
-            ->whereHas('statusFlags', function($query) {
+            ->whereHas('statusFlags', function ($query) {
                 $query->whereIn('name', ['Approved/Uploaded PDF', 'Closed']);
             })->get();
 

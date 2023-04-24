@@ -6,7 +6,6 @@ use App\Models\Funds\Custodian;
 use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class CustodiansSeeder extends Seeder
 {
@@ -18,7 +17,7 @@ class CustodiansSeeder extends Seeder
         $faker = Factory::create();
 
         $user = Auth::loginUsingId(1);
-        
+
         for ($i = 1; $i <= 10; $i++) {
             $data = [
                 'organization_id' => 1,

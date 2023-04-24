@@ -36,9 +36,8 @@ class SalesOrderFactory extends Factory
     public function configure()
     {
         return $this->afterCreating(function (SalesOrder $so) {
-            
             $count = $this->faker->randomNumber(2);
-            for($i = 1; $i <= $count; $i++){
+            for ($i = 1; $i <= $count; $i++) {
                 $qty = $this->faker->randomNumber(2);
                 $unit_cost = $this->faker->randomNumber(5);
                 $amount = $unit_cost * $qty;
@@ -53,7 +52,6 @@ class SalesOrderFactory extends Factory
                     ])
                 );
             }
-            
 
             $status = $this->faker->randomElement(['draft', 'sent']);
 

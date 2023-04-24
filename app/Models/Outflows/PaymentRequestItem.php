@@ -33,7 +33,7 @@ class PaymentRequestItem extends Model
             'vatable' => 'VAT Purchases',
             'vatx' => 'VAT Exempt',
             'vatz' => 'VAT Zero-Rated',
-            'nqv' => 'Not Qualified for VAT'
+            'nqv' => 'Not Qualified for VAT',
         ];
 
         return $types[$this->vat_type];

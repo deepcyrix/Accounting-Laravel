@@ -6,7 +6,6 @@ use App\Models\Funds\FundAccount;
 use Faker\Factory;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class FundAccountsSeeder extends Seeder
 {
@@ -18,8 +17,7 @@ class FundAccountsSeeder extends Seeder
         FundAccount::factory(10)->create();
         // });
         // $faker = Factory::create();
-        
-        
+
         // for ($i = 1; $i <= 10; $i++) {
         //     $data = [
         //         'organization_id' => 1,

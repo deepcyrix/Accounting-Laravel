@@ -199,16 +199,17 @@ class CheckVoucherController extends Controller
         $checkVoucher = CheckVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
 
         if ($checkVoucher && $checkVoucher->status == 'draft' && $checkVoucher->organization_id == auser()->active_organization_id) {
-            return view('deep.outflows.check-vouchers.edit', 
-            compact('banks', 'breadcrumbs', 'org', 'payees', 'prid', 'pr','checkVoucher'));
+            return view(
+                'deep.outflows.check-vouchers.edit',
+                compact('banks', 'breadcrumbs', 'org', 'payees', 'prid', 'pr', 'checkVoucher')
+            );
         } else {
             return redirect()->back()
                 ->withDanger('Invalid action..');
         }
-
     }
 
-    public function update(CheckVoucherStoreRequest $request,$cipher)
+    public function update(CheckVoucherStoreRequest $request, $cipher)
     {
         DB::beginTransaction();
         try {

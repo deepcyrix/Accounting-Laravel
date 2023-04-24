@@ -53,7 +53,7 @@ class MediaController extends Controller
             // $path = '/' . auser()->id . '/' . date('Y') . '/' . date('Y.m') . '/' . $filename;
             // $request->attachment->storeAs($model.'/', $path);
             $path = $filename;
-            $path = $file->storeAs( $model .'/'. $modelClass->code, $path);
+            $path = $file->storeAs($model . '/' . $modelClass->code, $path);
 
             $media = new MediaFile([
                 'name' => $request->name,

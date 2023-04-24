@@ -58,7 +58,7 @@ class VendorController extends Controller
 
         return redirect()->route('core.vendors.index')->with('success', 'Successfully created vendor');
     }
-    
+
     /**
      * Show the form for editing the specified resource.
      *

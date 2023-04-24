@@ -76,7 +76,7 @@ class ExcelController extends Controller
         $list->push($date);
 
         return (new FastExcel(generatorModel($salesOrders, $headers, $list)))
-        ->download($org->code . '-' .session('category') .'-orders-report.xlsx');
+        ->download($org->code . '-' . session('category') . '-orders-report.xlsx');
     }
 
     //Variant 2 is exporting of invoices under one sheet
@@ -91,7 +91,7 @@ class ExcelController extends Controller
             $startdate = Carbon::now()->startOfMonth('m-d-Y');
             $enddate = Carbon::now()->endOfMonth('m-d-Y');
         }
-        
+
         $invoices = Invoice::query()
             ->with('invoiceItems')
             ->where('category', session('category'));
@@ -147,7 +147,7 @@ class ExcelController extends Controller
         $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel($list))->download($org->code . '-' .session('category') .'-invoices-report.xlsx');
+        return (new FastExcel($list))->download($org->code . '-' . session('category') . '-invoices-report.xlsx');
     }
 
     //related models are seperate by sheets
@@ -1021,7 +1021,8 @@ class ExcelController extends Controller
         });
         $year = ['Period Year:', $xyear];
         $list->push($year);
-        return (new FastExcel($list))->download($bankAccount->bank_filter.'bank-transactions-report.xlsx');
+
+        return (new FastExcel($list))->download($bankAccount->bank_filter . 'bank-transactions-report.xlsx');
     }
 
     public function generateBankAccounts()
@@ -1044,7 +1045,7 @@ class ExcelController extends Controller
         // });
 
         $list = collect([]);
-        
+
         $bankAccounts->chunk(1000, function ($bankAccounts) use (&$list) {
             //foreach ($bankTrans as $key => $records) {
             // $recordy = ['Group Date'=> $key ];
@@ -1065,6 +1066,6 @@ class ExcelController extends Controller
         });
         //$year = ['Period Year:', $xyear];
         //$list->push($year);
-        return (new FastExcel($list))->download($org->code.'-bank-accounts-report.xlsx');
+        return (new FastExcel($list))->download($org->code . '-bank-accounts-report.xlsx');
     }
 }

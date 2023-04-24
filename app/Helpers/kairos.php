@@ -1,4 +1,5 @@
 <?php
+
 //Description: Helper functions in relation to time manipulation
 
 function humanify($date)
@@ -31,7 +32,7 @@ function getYearEndDates($year)
 
 function isPastDue($due, $date)
 {
-    return daysPastDue($due, $date) > 0? true:false;
+    return daysPastDue($due, $date) > 0 ? true : false;
 }
 
 function daysPastDue($due, $date)
@@ -59,12 +60,13 @@ function daysPastDue($due, $date)
     return $daysPastDue;
 }
 
-function daysBefore($numDays = 5) {
+function daysBefore($numDays = 5)
+{
     $workingDays = [];
     $date = date('Y-m-d');
     $workingDays[] = $date;
     $daysCount = 0;
-    while ($daysCount < $numDays-1) { // subtract 1 to account for starting date
+    while ($daysCount < $numDays - 1) { // subtract 1 to account for starting date
         $nextDay = date('Y-m-d', strtotime($date . ' -1 day'));
         $dayOfWeek = date('N', strtotime($nextDay)); // Get day of the week (1 = Monday, 7 = Sunday)
         if ($dayOfWeek <= 5) { // Check if the day is a weekday (Monday to Friday)
@@ -73,15 +75,17 @@ function daysBefore($numDays = 5) {
         }
         $date = $nextDay; // Move to the next day
     }
+
     return $workingDays;
 }
 
-function daysFromNow($numDays = 5) {
+function daysFromNow($numDays = 5)
+{
     $workingDays = [];
     $date = date('Y-m-d');
     $workingDays[] = $date;
     $daysCount = 0;
-    while ($daysCount < $numDays-1) { // subtract 1 to account for starting date
+    while ($daysCount < $numDays - 1) { // subtract 1 to account for starting date
         $nextDay = date('Y-m-d', strtotime($date . ' +1 day'));
         $dayOfWeek = date('N', strtotime($nextDay)); // Get day of the week (1 = Monday, 7 = Sunday)
         if ($dayOfWeek <= 5) { // Check if the day is a weekday (Monday to Friday)
@@ -90,6 +94,7 @@ function daysFromNow($numDays = 5) {
         }
         $date = $nextDay; // Move to the next day
     }
+
     return $workingDays;
 }
 

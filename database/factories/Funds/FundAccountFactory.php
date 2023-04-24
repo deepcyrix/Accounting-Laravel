@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class FundAccountFactory extends Factory
 {
-    
     /**
      * The name of the factory's corresponding model.
      *
@@ -30,7 +29,7 @@ class FundAccountFactory extends Factory
             'organization_id' => 1,
             'custodian_id' => $this->faker->numberBetween(1, 10),
             'currency_id' => $this->faker->numberBetween(1, 47),
-            'category' => $this->faker->randomElement(['revolving','petty-cash']),
+            'category' => $this->faker->randomElement(['revolving', 'petty-cash']),
             'purpose' => 'purpose',
             'label' => $this->faker->word(),
         ];
@@ -44,7 +43,7 @@ class FundAccountFactory extends Factory
                 'fund_account_id' => $ba->id,
                 'date' => date('Y-m-d'),
                 'balance' => 0,
-                'remarks' => 'beginning balance'
+                'remarks' => 'beginning balance',
             ]);
         });
     }

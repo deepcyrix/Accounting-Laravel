@@ -42,21 +42,29 @@ function getCustomer($strName)
 
 function inputTaxType($string)
 {
-    switch($string){
-        case 'cgne': return 'Capital Goods not exceeding 1M'; break;
-        case 'cge': return 'Capital Goods exceeding 1M'; break;
-        case 'dpg': return 'Domestic Purchases of Goods'; break;
-        case 'ig': return 'Importation of Goods'; break;
-        case 'dps': return 'Domestic Purchase of Services'; break;
-        case 'srn': return 'Services Rendered by Non-Residents'; break;
-        case 'oth': return 'Others'; break;
-        default: return ''; break;
+    switch($string) {
+        case 'cgne': return 'Capital Goods not exceeding 1M';
+        break;
+        case 'cge': return 'Capital Goods exceeding 1M';
+        break;
+        case 'dpg': return 'Domestic Purchases of Goods';
+        break;
+        case 'ig': return 'Importation of Goods';
+        break;
+        case 'dps': return 'Domestic Purchase of Services';
+        break;
+        case 'srn': return 'Services Rendered by Non-Residents';
+        break;
+        case 'oth': return 'Others';
+        break;
+        default: return '';
+        break;
     }
 }
 
 function listStatuses($model, $entry)
 {
-    switch($model){
+    switch($model) {
         case 'sales-orders':
             $statuses = [
                 'Draft',
@@ -85,9 +93,9 @@ function listStatuses($model, $entry)
             if ($entry->mop == 'wt') {
                 array_splice($statuses, 3, 0, 'WT File Uploaded');
             }
-            if(auser()->type == 'deepend'){
+            if (auser()->type == 'deepend') {
                 array_push($statuses, 'Document Reviewed');
-                if($entry->tax_code_id){
+                if ($entry->tax_code_id) {
                     array_push($statuses, 'EWT File Uploaded');
                 }
             }
@@ -106,5 +114,6 @@ function listStatuses($model, $entry)
             }
             break;
     }
+
     return $statuses;
 }

@@ -26,7 +26,7 @@ class InvoiceFactory extends Factory
     public function definition()
     {
         $randomDate = $this->faker->dateTimeBetween('2019-01-01', '2023-04-31')->format('Y-m-d');
-        $dueDate = $this->faker->dateTimeInInterval($randomDate, $interval ='+5 days')->format('Y-m-d');
+        $dueDate = $this->faker->dateTimeInInterval($randomDate, $interval = '+5 days')->format('Y-m-d');
 
         return [
             'code' => $this->faker->unique->text(255),
@@ -71,9 +71,9 @@ class InvoiceFactory extends Factory
             }
             //$invStatus->save();
 
-            $count = $this->faker->numberBetween(1,10);
-            for($i = 1; $i <= $count; $i++){
-                $qty = $this->faker->numberBetween(10,200);
+            $count = $this->faker->numberBetween(1, 10);
+            for ($i = 1; $i <= $count; $i++) {
+                $qty = $this->faker->numberBetween(10, 200);
                 $unit_cost = $this->faker->randomNumber(5);
                 $amount = $unit_cost * $qty;
                 $invItem = InvoiceItem::create([
@@ -88,7 +88,7 @@ class InvoiceFactory extends Factory
 
                 $totalChildQty = 0;
                 $countx = $this->faker->randomNumber(1);
-                for($i = 1; $i <= $countx; $i++){
+                for ($i = 1; $i <= $countx; $i++) {
                     $childQty = $this->faker->numberBetween(1, $qty - $totalChildQty);
                     $totalChildQty += $childQty;
                     $invItem->itemBreakdowns()->save(
@@ -103,12 +103,12 @@ class InvoiceFactory extends Factory
 
             if ($inv->category == 'progress-billing') {
                 $count = $this->faker->randomNumber(1);
-                for($i = 1; $i <= $count; $i++){
+                for ($i = 1; $i <= $count; $i++) {
                     Downpayment::create([
                         'invoice_id' => $inv->id,
                         'description' => 'description',
                         'amount' => $this->faker->randomNumber(2),
-                        'amt_percentage' => $this->faker->randomNumber(1)
+                        'amt_percentage' => $this->faker->randomNumber(1),
                     ]);
                 }
             }

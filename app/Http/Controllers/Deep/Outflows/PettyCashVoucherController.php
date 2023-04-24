@@ -187,7 +187,7 @@ class PettyCashVoucherController extends Controller
         }
     }
 
-    public function edit(Request $request,$cipher)
+    public function edit(Request $request, $cipher)
     {
         $org = auser()->organization;
         $breadcrumbs = [
@@ -209,16 +209,17 @@ class PettyCashVoucherController extends Controller
         $pcv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
 
         if ($pcv && $pcv->status == 'draft' && $pcv->organization_id == auser()->active_organization_id) {
-            return view('deep.outflows.petty-cash-vouchers.edit',
-            compact('breadcrumbs', 'org', 'payees', 'prid', 'pr','pcv'));
+            return view(
+                'deep.outflows.petty-cash-vouchers.edit',
+                compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'pcv')
+            );
         } else {
             return redirect()->back()
                 ->withDanger('Invalid action..');
         }
-
     }
 
-    public function update(PcvStoreRequest $request,$cipher)
+    public function update(PcvStoreRequest $request, $cipher)
     {
         DB::beginTransaction();
         try {
@@ -246,7 +247,6 @@ class PettyCashVoucherController extends Controller
 
             $count = count($request->cv_item_group);
             for ($i = 0; $i < $count; $i++) {
-
                 $ci = PettyCashItem::updateOrCreate(
                     ['id' => $request->cv_item_group[$i]['particular_id'] ?? ''],
                     [

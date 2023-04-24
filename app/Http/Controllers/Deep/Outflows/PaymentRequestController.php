@@ -208,6 +208,7 @@ class PaymentRequestController extends Controller
                 $pr->statusFlags()->save($status);
                 DB::commit();
                 tracelog($pr, 'drafted');
+
                 return redirect()->route('deep.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
             } else {
                 $status = new StatusFlag([
@@ -331,7 +332,7 @@ class PaymentRequestController extends Controller
 
         if ($request->status == 'draft') {
             $status = new StatusFlag([
-                'name' => 'Drafted'
+                'name' => 'Drafted',
             ]);
             $pr->statusFlags()->save($status);
             tracelog($pr, 'drafted');
@@ -363,7 +364,6 @@ class PaymentRequestController extends Controller
         try {
             $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
-
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->attachments()->whereType('ff')->first();
@@ -412,7 +412,6 @@ class PaymentRequestController extends Controller
         try {
             $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
-
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->getWtFile();
@@ -461,7 +460,6 @@ class PaymentRequestController extends Controller
         try {
             $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
-
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->getEwtFile();
@@ -549,7 +547,7 @@ class PaymentRequestController extends Controller
             $pb->ewt_amt = $request->ewt;
             $pb->total_lewt_amt = $request->lewt_amt;
             $pb->ewt_status = 'pending';
-            if($request->ewt_file){
+            if ($request->ewt_file) {
                 $pb->ewt_status = 'received';
             }
             $pb->save();

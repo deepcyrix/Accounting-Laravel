@@ -38,7 +38,7 @@ class Customer extends Model
 
     public function getEntryAttribute()
     {
-        if($this->company_name) {
+        if ($this->company_name) {
             return $this->company_name;
         } else {
             return $this->first_name . ' ' . $this->last_name;
@@ -49,7 +49,7 @@ class Customer extends Model
     {
         return $this->morphMany(Address::class, 'addressable');
     }
-    
+
     public function billingAddress()
     {
         return $this->addresses()->where('type', 'billing')->first();
