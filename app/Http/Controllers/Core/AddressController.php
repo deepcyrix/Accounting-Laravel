@@ -126,4 +126,25 @@ class AddressController extends Controller
         return redirect()->route('core.addresses.index')
             ->with('success', 'Selected entries have been deleted!');
     }
+
+    public function book($model,$cipher)
+    {
+        $decipher = vaultout($cipher);
+        $modelClass = 'App\\Models\\' . ucfirst($model);
+
+        if (!class_exists($modelClass)) {
+            abort(404);
+        }
+
+        $modelClass = $modelClass::where('code', $decipher)->first();
+
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Documents'],
+            ['name' => $modelClass->organization->name],
+            ['name' => $model . ' Entry for ' . $model . ' #' . $modelClass->entry],
+        ];
+
+        return view('core.address-book', compact('breadcrumbs', 'modelClass'));
+    }
 }
