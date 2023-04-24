@@ -17,10 +17,10 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::get('/company/{uuid}/icon', [CompanyController::class, 'retrieveIcon'])->name('icon.retrieve');
 
     //Settings
-    Route::get('/settings/dip-list', [PerspectiveController::class, 'dip_index'])->name('settings.dip-list');
-    Route::get('/settings/dip-create', [PerspectiveController::class, 'dip_create'])->name('settings.dip-create');
-    Route::get('/settings/dip-edit', [PerspectiveController::class, 'dip_edit'])->name('settings.dip-edit');
-    Route::view('settings/cashflow/categories', 'portal.settings.cashflow.categories')->name('cashflow-categories');
+    // Route::get('/settings/dip-list', [PerspectiveController::class, 'dip_index'])->name('settings.dip-list');
+    // Route::get('/settings/dip-create', [PerspectiveController::class, 'dip_create'])->name('settings.dip-create');
+    // Route::get('/settings/dip-edit', [PerspectiveController::class, 'dip_edit'])->name('settings.dip-edit');
+    // Route::view('settings/cashflow/categories', 'portal.settings.cashflow.categories')->name('cashflow-categories');
 
     //Excel Report
     Route::get('/reports/sales-xlsx', [ExcelController::class, 'generateSalesOrders'])->name('reports.sales-xlsx');
