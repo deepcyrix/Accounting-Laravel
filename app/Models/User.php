@@ -123,6 +123,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->organization->name;
     }
 
+    public function addresses()
+    {
+        return $this->morphMany(Address::class, 'addressable');
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class, 'active_organization_id', 'id');

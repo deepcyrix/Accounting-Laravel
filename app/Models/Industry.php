@@ -15,6 +15,11 @@ class Industry extends Model
     protected $fillable = ['name', 'parent_id'];
     protected $searchableFields = ['name', 'parent.name'];
 
+    public function organizations()
+    {
+        return $this->hasMany(Organization::class);
+    }
+
     public function parent()
     {
         return $this->belongsTo(self::class, 'parent_id');

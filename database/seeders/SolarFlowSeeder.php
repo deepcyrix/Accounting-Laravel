@@ -19,16 +19,27 @@ class SolarFlowSeeder extends Seeder
      */
     public function run()
     {
+        $inflows = [
+            'Sales Order', 'Invoice', 'Acknowledgment Receipt',
+        ];
+
+        $outflows = [
+            'Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation',
+        ];
+
+        //refresh related entries on primecc
+        $modules = array_merge($inflows, $outflows);
+        Module::whereIn('name', $modules)->delete();
+        foreach ($modules as $element) {
+            Permission::where('name', 'like', '%' . pluralize($element))->delete();
+        }
+
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         setPermissionsTeamId(1);
         $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
         $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
         $verbs = Verb::select('id')->get();
-
-        $inflows = [
-            'Sales Order', 'Invoice', 'Acknowledgment Receipt',
-        ];
 
         $permissions = [];
         foreach ($inflows as $inflow) {
@@ -50,10 +61,6 @@ class SolarFlowSeeder extends Seeder
             }
         }
         $mgr->syncPermissions($permissions);
-
-        $outflows = [
-            'Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation',
-        ];
 
         // $permissions = [];
         foreach ($outflows as $outflow) {
