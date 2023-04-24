@@ -750,18 +750,18 @@
       purchaseTotals += totals[vatType].expenseTotal;
       inputTaxTotals += totals[vatType].taxTotal;
       grandTotal = purchaseTotals + inputTaxTotals;
-      $(`#total_purchases`).text(purchaseTotals.toFixed(2));
+      $(`#total_purchases`).val(purchaseTotals.toFixed(2));
       $(`#total_purchases_span`).text(formatCurrency(purchaseTotals));
-      $(`#total_taxes`).text(inputTaxTotals.toFixed(2));
+      $(`#total_taxes`).val(inputTaxTotals.toFixed(2));
       $(`#total_taxes_span`).text(formatCurrency(inputTaxTotals));
-      $(`#grand_total`).text(grandTotal.toFixed(2));
+      $(`#grand_total`).val(grandTotal.toFixed(2));
       $(`#grand_total_span`).text(formatCurrency(grandTotal));
       @if($pr->tax_code_id)
         ewt_amt = purchaseTotals * ewtPercent;
         lewt_amt = grandTotal - ewt_amt;
-        $(`#ewt`).text(ewt_amt.toFixed(2));
+        $(`#ewt`).val(ewt_amt.toFixed(2));
         $(`#ewt_span`).text(formatCurrency(ewt_amt));
-        $(`#lewt`).text(lewt_amt.toFixed(2));
+        $(`#lewt`).val(lewt_amt.toFixed(2));
         $(`#lewt_span`).text(formatCurrency(lewt_amt));
       @endif
     }

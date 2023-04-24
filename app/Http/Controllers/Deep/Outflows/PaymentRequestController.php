@@ -514,7 +514,7 @@ class PaymentRequestController extends Controller
         return redirect()->route('deep.payment-requests.show', $cipher)->withSuccess('Payment Request entry has been approved.');
     }
 
-    public function review(Request $request, $cipher)
+    public function review(PrfReviewRequest $request, $cipher)
     {
         $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
         if ($pr) {

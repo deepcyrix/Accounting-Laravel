@@ -9,7 +9,7 @@ class PaymentBreakdown extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['payment_request_id', 'vatable', 'vatz', 'vatx', 'subtotal_sales', 'vat', 'total', 'ewt', 'ewt_status', 'total_lewt',
+    protected $fillable = ['payment_request_id', 'cgne', 'cge', 'dpg', 'ig', 'dps', 'srn', 'oth', 'cgne_it', 'cge_it', 'dpg_it', 'ig_it', 'dps_it', 'srn_it', 'oth_it', 'total_purchases', 'total_taxes', 'grand_total', 'ewt_amt', 'total_lewt_amt', 'ewt_status',
     ];
 
     public function paymentRequest()
