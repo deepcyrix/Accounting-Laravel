@@ -374,21 +374,5 @@
     return $avatar;
   };
 </script>
-<script type="text/javascript">
-  $('#btn-ca-print').click(function() {
-    docprint();
-  });
-  function docprint(){
-    $("#form-printable").print({
-      addGlobalStyles : true,
-      stylesheet : null,
-      rejectWindow : true,
-      noPrintSelector : ".no-print",
-      iframe : true,
-      append : null,
-      prepend : null,
-      title: '{{ 'Check Voucher'.$org->code .' '.$org->name }}',
-    });
-  }
-</script>
+@include('_particles.print-doc-js', ['entity' => 'Check Voucher'])
 @endsection
