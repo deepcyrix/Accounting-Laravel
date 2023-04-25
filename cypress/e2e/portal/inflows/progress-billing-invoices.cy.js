@@ -1,7 +1,7 @@
 describe('progress billing invoices', () => {
 
   beforeEach(() => {
-    cy.deeplogin();
+    cy.portallogin();
   })
 
   it('displays list of invoices', () => {

@@ -38,6 +38,7 @@ class OtherInflowFactory extends Factory
             'received_date' => $this->faker->date,
             'notes' => $this->faker->text(10),
             'project_id' => $this->faker->numberBetween(1, 2),
+            'customer_id' => $this->faker->numberBetween(1, 2),
             'creator_id' => 1,
             'organization_id' => 1,
         ];

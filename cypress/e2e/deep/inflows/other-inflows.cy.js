@@ -17,9 +17,10 @@ describe('other inflows', () => {
     const act_amount = Math.floor(Math.random() * 600) + 1
 
     cy.get('#project_id').select('1', { force: true });
-    cy.get('.row > :nth-child(2) > .form-control').type('Description Here');
+    cy.get('.customerselect').select('1', { force: true });
+    cy.get('textarea[name="description"]').type('Description Here');
     cy.get('#freq-type').select('onetime', { force: true });
-    cy.get(':nth-child(4) > .form-control').type('2022-11-20');
+    cy.get('input[name="expected_date"]').type('2022-11-20');
     cy.get('input[name="expected_amt"]').type(exp_amount);
     cy.get('input[name="actual_amt"]').type(act_amount);
     // cy.get('input[name="expected_amt"]').type(212);
@@ -45,9 +46,10 @@ describe('other inflows', () => {
     const act_amount = Math.floor(Math.random() * 600) + 1
 
     cy.get('#project_id').select('2', { force: true });
-    cy.get('.row > :nth-child(2) > .form-control').clear().type('edited Description Here');
+    cy.get('.customerselect').select('2', { force: true });
+    cy.get('textarea[name="description"]').clear().type('edited Description Here');
     cy.get('#freq-type').select('onetime', { force: true });
-    cy.get(':nth-child(4) > .form-control').clear().type('2022-11-25');
+    cy.get('input[name="expected_date"]').clear().type('2022-11-25');
     cy.get('input[name="expected_amt"]').clear().type(exp_amount);
     cy.get('input[name="actual_amt"]').clear().type(act_amount);
     //cy.get(':nth-child(6) > .form-control').clear().type(215);
@@ -70,7 +72,8 @@ describe('other inflows', () => {
     const act_amount = Math.floor(Math.random() * 600) + 1
 
     cy.get('#project_id').select('1', { force: true });
-    cy.get('.row > :nth-child(2) > .form-control').type('Description Here');
+    cy.get('.customerselect').select('1', { force: true });
+    cy.get('textarea[name="description"]').type('Description Here');
     cy.get('#freq-type').select('weekly', { force: true });
     //cy.get(':nth-child(4) > .form-control').type('2022-11-20');
     cy.get('#reportrange').click();
