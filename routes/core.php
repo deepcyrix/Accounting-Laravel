@@ -64,8 +64,9 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
         ->name('addresses.')->group(function () {
 
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+            //Address book
             Route::get('book/{model}/{id}', 'book')->name('book');
-
+            Route::post('book/active/{model}/{id}', 'setActive')->name('setActive');
     });
 
     Route::resource('/banks', BankController::class);

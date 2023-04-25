@@ -66,16 +66,28 @@ class AddressController extends Controller
                 }
 
                 return redirect()
-                    ->route('core.addresses.index')
+                    ->route( 
+                        url()->previous() === route('core.addresses.index') ? 
+                        'core.addresses.index' :
+                        'core.addresses.book' , ['model'=> class_basename($sentry) ,'id'=> vaultin($sentry->code)]
+                    )
                     ->withSuccess('Address added successfully!');
             } else {
                 return redirect()
-                    ->route('core.addresses.index')
+                    ->route( 
+                        url()->previous() === route('core.addresses.index') ? 
+                        'core.addresses.index' :
+                        'core.addresses.book' , ['model'=> class_basename($sentry) ,'id'=> vaultin($sentry->code)]
+                    )
                     ->withDanger('No addressable entries!');
             }
         } else {
             return redirect()
-                ->route('core.addresses.index')
+                ->route( 
+                    url()->previous() === route('core.addresses.index') ? 
+                    'core.addresses.index' :
+                    'core.addresses.book' , ['model'=> class_basename($sentry) ,'id'=> vaultin($sentry->code)]
+                )
                 ->withDanger('Module is not valid!');
         }
     }
@@ -101,9 +113,16 @@ class AddressController extends Controller
         $address->zip = $request->zip;
         $address->save();
 
-        return redirect()
-            ->route('core.addresses.index')
-            ->withSuccess('Address updated successfully!');
+        if(url()->previous() === route('core.addresses.index')){
+            return redirect()
+                ->route('core.addresses.index')
+                ->withSuccess('Address updated successfully!');
+        }
+        else{
+            return redirect()
+                ->back()
+                ->withSuccess('Address updated successfully!');
+        }
     }
 
     public function destroy(Request $request, $id)
@@ -113,9 +132,17 @@ class AddressController extends Controller
 
         $address->delete();
 
-        return redirect()
-            ->route('core.addresses.index')
-            ->withSuccess('Address deleted successfully!');
+        if(url()->previous() === route('core.addresses.index')){
+            return redirect()
+                ->route('core.addresses.index')
+                ->withSuccess('Address deleted successfully!');
+        }
+        else{
+            return redirect()
+                ->back()
+                ->withSuccess('Address deleted successfully!');
+        }
+        
     }
 
     public function batchDelete(BatchDeleteRequest $request)
@@ -146,5 +173,29 @@ class AddressController extends Controller
         ];
 
         return view('core.address-book', compact('breadcrumbs', 'modelClass'));
+    }
+
+    /**
+     * Setting the active status of the address can be modified
+     * into each type if necessary
+     */
+    public function setActive(Request $request, $model, $cipher)
+    {
+        $decipher = vaultout($cipher);
+        $modelClass = 'App\\Models\\' . ucfirst($model);
+
+        if (!class_exists($modelClass)) {
+            abort(404);
+        }
+
+        $modelClass = $modelClass::where('code', $decipher)->first();
+
+        $modelClass->addresses()->update(['is_active' => false]);
+        $address = $modelClass->addresses()->find($request->address_id);
+        $address->is_active = true;
+        $address->save();
+
+        return redirect()->route('core.addresses.book' , ['model'=> class_basename($modelClass) ,'id'=> vaultin($modelClass->code)])
+            ->with('success', 'Address Successfully set to Default!');
     }
 }

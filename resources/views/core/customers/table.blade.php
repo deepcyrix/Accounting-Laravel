@@ -29,7 +29,19 @@
           <td>{{ $record->last_name }}</td>
           <td>{{ $record->email }}</td>
           <td>{{ $record->tin }}</td>
-          <td>{{ $record->address_id? primaryAddress->entry:'' }}</td>
+          <td>
+            @if($record->activeAddress())
+              <span class="badge badge-pill bg-blue text-capitalize">
+                {{ $record->activeAddress()->type ?? '' }}
+              </span>
+              <br>
+            @endif
+            
+            {!! $record->activeAddress()->entry ?? '-' !!} 
+            <a href="{{ route('core.addresses.book' , [ 'model'=> class_basename($record) ,'id'=> vaultin($record->code)]) }}">
+              <i class="ti ti-address-book"></i>
+            </a> 
+          </td>
           <td>{{ $record->organization->name }}</td>
           <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
           <td class="text-center">

@@ -27,7 +27,67 @@
 
 @section('content')
 <div class="container-fluid">
-  <div class="card">
+  <div class="perspect-list">
+    <div class="row">
+      @forelse($modelClass->addresses as $address)
+        <div class="dip-link col-lg-4 col-md-6 mb-3 d-flex align-items-stretch">
+        <div class="card dip-item w-100">
+          <div class="card-header align-items-start border-0">
+            <div>
+              <div class="card-title">
+                <a href="" target="_blank">
+                  {{ ucfirst($address->type) ?? '-' }} 
+                  {{-- ({{ $address->is_active == true ? 'default '.$address->type : '-' }}) --}}
+                  {{ $address->is_active == true ? '(default address)' : '' }}
+                </a>
+              </div>
+            </div>
+            <div class="card-actions" style="z-index: 99">
+              <div class="dropdown">
+                <a href="javascript:void(0);" class="card-dropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                  <i class="ti ti-dots-vertical icon"></i>
+                </a>
+                <div class="dropdown-menu dropdown-menu-end" style="">
+                  <a class="dropdown-item me-1 update-record" data-id="{{ $address->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>Edit
+                  </a>
+                  <a class="dropdown-item" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('core.addresses.destroy', $address->id) }}"><i class="ti ti-trash"></i>Delete
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card-body d-flex flex-column pt-0">
+            <div class="row g-2 align-items-center">
+              <div class="col">
+                <h4 class="card-title m-0">
+                  <form action="{{ route('core.addresses.setActive', [ 'model'=> class_basename($modelClass) ,'id'=> vaultin($modelClass->code)]) }}" method="POST">
+                    @csrf
+                    <input type="hidden" name="address_id" id="address_id" value="{{ $address->id }}">
+                    @if( $address->is_active == true )
+
+                    @else
+                      <button type="submit" class="btn btn-primary">Set as Default</button>
+                    @endif
+                  </form>
+                  {{-- <a href="#">{{ $address->is_active == true ? '' : 'Set as Default' }}</a> --}}
+                </h4>
+                <div class="text-muted">
+                  {!! $address->entry ?? '-' !!}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      @empty
+        No Items Found
+      @endforelse
+    </div>
+    <div class="text-center mt-4">
+      {!! $modelClass->addresses()->paginate()->render() !!}
+    </div>
+  </div>
+  {{-- <div class="card">
     <div class="table-responsive">
       <table class="table card-table table-vcenter text-nowrap datatable">
         <thead>
@@ -96,7 +156,7 @@
       <div class="px-3">
         {!! $modelClass->addresses()->paginate()->render() !!}
       </div>
-  </div>  
+  </div>   --}}
 </div>
 @endsection
 
@@ -228,6 +288,12 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.validation-js')
+@include('_partials.checkbox-js')
+@include('_partials.ajax-table-js')
+@include('_partials.search-js')
+@include('_partials.batch-delete-js')
+@include('_partials.delete-js')
 
 <script>
   $("#address-type").select2({

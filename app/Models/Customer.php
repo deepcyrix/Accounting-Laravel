@@ -26,6 +26,7 @@ class Customer extends Model
         'is_active',
     ];
 
+    protected $connection = 'mysql';
     protected $searchableFields = ['*'];
     protected $casts = [
         'is_active' => 'boolean',
@@ -58,6 +59,11 @@ class Customer extends Model
     public function primaryAddress()
     {
         return $this->addresses()->where('type', 'primary')->first();
+    }
+
+    public function activeAddress()
+    {
+        return $this->addresses()->where('is_active', true)->first();
     }
 
     public function organization()
