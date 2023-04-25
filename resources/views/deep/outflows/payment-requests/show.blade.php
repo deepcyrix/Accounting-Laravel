@@ -557,7 +557,7 @@
             @endif
             @break
           @case('wt')
-            @if($pr->currentStatus()->name != 'Closed' && $pr->hasWtFile())
+            @if($pr->currentStatus()->name == 'WT File Uploaded' && $pr->hasWtFile())
               @include('_particles.approve-entry', ['url' => route('deep.payment-requests.approve', $cipher)])
             @endif
             @break
@@ -637,7 +637,7 @@
               <div class="d-grid gap-2">
                 <span class="text-center">
                   <a href="{{ route('core.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                  <hr>
+                  <hr class="mt-1 mb-1">
                   <div class="form-label">Supporting Files</div>
                   @foreach($pr->attachments as $file)
                     @if($file->type == 'sf')
@@ -683,8 +683,10 @@
     @if($pr->currentStatus()->name == 'Closed')
       @include('deep.outflows.payment-requests.review')
     @endif
-    @if($pr->currentStatus()->name == 'Document Reviewed' || $pr->currentStatus()->name == 'EWT File Uploaded')
+    @if($pr->currentStatus()->name == 'Document Reviewed')
       @include('deep.outflows.payment-requests.review-details')
+    @endif
+    @if($pr->currentStatus()->name == 'EWT File Uploaded')
     @endif
   </div>
 @endsection
@@ -784,21 +786,5 @@
     width: '100%'
   });
 </script>
-<script type="text/javascript">
-  $('#btn-doc-print').click(function() {
-    docprint();
-  });
-  function docprint(){
-    $("#form-printable").print({
-      addGlobalStyles : true,
-      stylesheet : null,
-      rejectWindow : true,
-      noPrintSelector : ".no-print",
-      iframe : true,
-      append : null,
-      prepend : null,
-      title: '{{ 'PRF'.$org->code .' '.$org->name }}',
-    });
-  }
-</script>
+@include('_particles.print-doc-js', ['entity' => 'PRF'])
 @endsection

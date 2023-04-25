@@ -31,9 +31,9 @@
     </a>
     <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
       {{-- <a href="#" class="dropdown-item">Set status</a> --}}
-      <a href="#" class="dropdown-item">Profile & account</a>
-      <div class="dropdown-divider"></div>
-      <a href="{{ route('account.profile') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-settings me-1"></i>My Account</a>
+      {{-- <a href="#" class="dropdown-item">Profile & account</a> --}}
+      {{-- <div class="dropdown-divider"></div> --}}
+      <a href="{{ route('account.profile') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-settings me-1"></i>Profile & account</a>
         @auth
           <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
             <i class="ti ti-door-exit me-1"></i>Logout
