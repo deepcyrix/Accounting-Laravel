@@ -17,7 +17,7 @@ class Address extends Model
         'addressable_type', 'addressable_id', 'line', 'line2', 'city', 'region', 'country', 'zip',
     ];
 
-    public function addressable(): MorphTo
+    public function addressable()
     {
         return $this->morphTo();
     }

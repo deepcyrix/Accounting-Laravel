@@ -60,7 +60,14 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::post('/timezones/batch-delete', [TimezoneController::class, 'batchDelete'])->name('timezones.batchDelete');
 
     Route::resource('/addresses', AddressController::class);
-    Route::post('/addresses/batch-delete', [AddressController::class, 'batchDelete'])->name('addresses.batchDelete');
+    Route::controller(AddressController::class)->prefix('addresses')
+        ->name('addresses.')->group(function () {
+
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+            //Address book
+            Route::get('book/{model}/{id}', 'book')->name('book');
+            Route::post('book/active/{model}/{id}', 'setActive')->name('setActive');
+    });
 
     Route::resource('/banks', BankController::class);
     Route::post('/banks/batch-delete', [BankController::class, 'batchDelete'])->name('banks.batchDelete');

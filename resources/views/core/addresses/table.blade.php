@@ -4,6 +4,9 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+          <th class="dtheader">Module</th>
+          <th class="dtheader">Name</th>
+          <th class="dtheader">Type</th>
           <th class="dtheader">Line 1</th>
           <th class="dtheader">Line 2</th>
           <th class="dtheader">City</th>
@@ -19,6 +22,19 @@
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $address->id }}">
           </td>
+          <td>
+            {{ class_basename($address->addressable->getMorphClass()) }}
+          </td>
+          <td>
+            @if($address->addressable instanceof App\Models\User)
+              {{ $address->addressable->full_name }}
+            @elseif($address->addressable instanceof App\Models\Organization)
+              {{ $address->addressable->name }}
+            @else
+              {{ $address->addressable->entry }}
+            @endif
+          </td>
+          <td>{{ ucfirst($address->type) }}</td>
           <td>{{ $address->line }}</td>
           <td>{{ $address->line2 }}</td>
           <td>{{ $address->city }}</td>
