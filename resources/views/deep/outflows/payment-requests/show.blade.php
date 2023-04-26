@@ -500,7 +500,7 @@
           </div>
         @endif
 
-        @if($pr->currentStatus()->name == 'Approved/Uploaded PDF' && $pr->hasVoucherFile())
+        @if($pr->currentStatus()->name == 'Approved/Uploaded PDF' && $pr->hasApprovedVoucherFile())
           @include('_particles.approve-entry', ['url' => route('deep.payment-requests.approve', $cipher)])
         @endif
 
@@ -581,7 +581,7 @@
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <span><strong>Tax Code:</strong> {{ $pr->taxCode->atc_entry }}</span>
-              <span><strong>EWT Amount:</strong> {{ monefy($pr->paymentBreakdown->ewt) }}</span>
+              <span><strong>EWT Amount:</strong> {{ monefy($pr->paymentBreakdown->ewt_amt) }}</span>
               <form action="{{ route('deep.payment-requests.release', $cipher) }}" method="POST" enctype="multipart/form-data" id="entityUploadForm">
                 @csrf
                 <div class="d-flex py-1 align-items-center">

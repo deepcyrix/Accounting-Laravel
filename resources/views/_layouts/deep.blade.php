@@ -25,6 +25,7 @@
     {{-- <link rel="stylesheet" href="https://unpkg.com/@tabler/icons@latest/iconfont/tabler-icons.min.css"> --}}
     <link rel="stylesheet" href="https://unpkg.com/@tabler/icons@1.114.0/iconfont/tabler-icons.min.css">
     @yield('vendor-styles')
+    @stack('styles')
     @yield('page-styles')
   </head>
   <body data-framework="laravel">   
@@ -57,6 +58,8 @@
     @include('_layouts.structure.scripts')
 
     @yield('vendor-scripts')
+
+    @stack('scripts')
 
     @yield('page-scripts')
 

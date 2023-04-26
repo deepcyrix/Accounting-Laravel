@@ -31,6 +31,14 @@
 
 @section('content')
 <div class="container-fluid">
+  <div class="row mb-3">
+    <div class="col-4">
+      @widget('InputTaxSummaryWidget')
+    </div>
+    <div class="col-2">
+      @widget('EwtStatusWidget')
+    </div>
+  </div>
   <div id="tag_container">
     @include('deep.outflows.payment-requests.table')
   </div>

@@ -62,6 +62,16 @@ class PaymentRequest extends Model
         return $voucherFlag;
     }
 
+    public function hasApprovedVoucherFile()
+    {
+        $voucherFlag = false;
+        if ($this->cashVoucher && $this->cashVoucher->status == 'approved' || $this->checkVoucher && $this->checkVoucher->status == 'approved' || $this->pettyCashVoucher && $this->pettyCashVoucher->status == 'approved' || $this->hasWtFile()) {
+            $voucherFlag = true;
+        }
+
+        return $voucherFlag;
+    }
+
     public function getStatusAttribute()
     {
         return $this->currentStatus()->name;

@@ -12,6 +12,28 @@ class PaymentBreakdown extends Model
     protected $fillable = ['payment_request_id', 'cgne', 'cge', 'dpg', 'ig', 'dps', 'srn', 'oth', 'cgne_it', 'cge_it', 'dpg_it', 'ig_it', 'dps_it', 'srn_it', 'oth_it', 'total_purchases', 'total_taxes', 'grand_total', 'ewt_amt', 'total_lewt_amt', 'ewt_status',
     ];
 
+    public static function statusDisplay($status)
+    {
+        switch ($status) {
+            case 'pending':
+                return 'Tax Certificate Receivable (TCR)';
+            case 'received':
+                return 'Tax Certificate on-hand (TCOH)';
+            default:
+                return $status;
+        }
+    }
+
+    public function scopeFilterByEwtStatus($query, $ewtStatus)
+    {
+        return $query->where('ewt_status', $ewtStatus);
+    }
+
+    public function scopeSumInputTax($query, $taxType)
+    {
+        return $query->selectRaw("SUM(CASE WHEN input_tax_type = '$taxType' THEN input_tax ELSE 0 END) as sum_$taxType");
+    }
+
     public function paymentRequest()
     {
         return $this->belongsTo(PaymentRequest::class);

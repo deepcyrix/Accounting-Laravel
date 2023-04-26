@@ -14,6 +14,9 @@
 <script src="{{ asset('doi/js/vendors/screenfull.min.js') }}"></script>
 <script src="{{ asset('doi/js/scripts/functions/screenfull.js') }}"></script>
 
+{{-- Apex Charts --}}
+<script src="{{ asset('libs/apexcharts/dist/apexcharts.min.js') }}"></script>
+
 {{-- Nav Search  --}}
 <script src="{{ asset('doi/js/scripts/functions/nav-search.js') }}"></script>
 
