@@ -216,7 +216,11 @@
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
             <div class="fw-bold" style="font-size: 0.89rem"><span class="text-blue">Running Balance:</span> <span class="text-azure">{{ date('M d, Y') }}</span></div>
-            <div id="beg_bal" class="fs-3 ms-auto me-2">{{ $latestAcct->currency->symbol }}{{ format2dec($latestAcct->current_balance) }}</div>
+            <div id="beg_bal" class="fs-3 ms-auto me-2">
+              {{ $latestAcct->currency->symbol }}
+              <span id="current_bal">{{ format2dec($latestAcct->current_balance) }}
+              </span>
+            </div>
             <a class="fs-3 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb"><i class="ti ti-edit"></i></a>
           </div>
         </div>
@@ -297,6 +301,7 @@
             <input type="date" class="form-control
             @error('date') is-invalid @enderror" 
             name="date" 
+            id="date"
             required value="{{ date('Y-m-d') }}">
         </div>
       </div>
@@ -314,7 +319,7 @@
       </div>
       <div class="mb-3">
         <label class="form-label required">Balance</label>
-        <input type="number" step="0.1" class="form-control" name="balance" placeholder="Balance">
+        <input type="number" step="0.1" id="balance" class="form-control" name="balance" placeholder="Balance">
       </div>
       <div class="mb-3">
         <label class="form-label">Remarks</label>
@@ -410,7 +415,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-confirm-form" action="{{ route('portal.bank-accounts.unconfirm') }}" method="POST">
+          <form id="modal-unconfirm-form" action="{{ route('portal.bank-accounts.unconfirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_datex">
             <input type="hidden" name="bank_account_id" id="bank_account_idxx">
@@ -814,7 +819,7 @@ function load_table(xbank_account_id, xyear) {
                         '</div>';
 
           var afterConfirm = '<div class="mx-3">' +
-                        '<a href="" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
+                        '<a href="#" data-beb_date="' + group + '" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
                           '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
                         '</a>' +
                       '</div>';
@@ -910,8 +915,8 @@ function load_table(xbank_account_id, xyear) {
           orderable: false,
           render: function (data, type, full, meta) {
             return (
-              `<span class="text-nowrap"><a class="me-1 edit-record" href=""
-               data-id="' + full['code'] + '"><i class="ti ti-edit"></i></a>
+              `<span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addBankTrans"
+               data-id="` + full['vaultInCode'] + `"><i class="ti ti-edit"></i></a>
               <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('portal.bank-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
                   <ul class="dropdown-menu dropdown-menu-end">
@@ -964,6 +969,7 @@ function load_table(xbank_account_id, xyear) {
     </ul>
     `;
     var bankAcctId = $('#sel_bank_account').val();
+    var currentBalance = $('#current_bal').text();
     var tool = `
     <ul class="list-inline mb-0">
         <li class="list-inline-item mx-0">
@@ -975,7 +981,7 @@ function load_table(xbank_account_id, xyear) {
               <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleDeposit()" role="button" aria-controls="#addBankTrans">
                 <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
               </a>
-              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addBankTrans">
+              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addBankTrans" id="withdrawal-link">
                 <i class="ti ti-chart-arrows me-2"></i> Withdrawal
               </a>
             </div>
@@ -1019,6 +1025,11 @@ function load_table(xbank_account_id, xyear) {
           </div>
         </li>
       </ul>`;
+      // Check if the current balance is 0.00
+      if (currentBalance == 0.00) {
+        // Disable the withdrawal link
+        $('#withdrawal-link').prop('disabled');
+      }
       $("div.toolbar").html(tool);
       $("div.filtre").html(filtre);
       $('div.dataTables_filter input').removeClass('form-control-sm');
@@ -1075,8 +1086,8 @@ $(document).on('change', '#sel_year', function() {
         style: 'currency',
         currency: data[1].iso_code,
       });
-      $('#modal-bb-balance').val(data[0].balance);
-      $('#beg_bal').text(formatter.format(data[0].balance));
+      $('#modal-bb-balance').val(data[0]);
+      $('#beg_bal').text(formatter.format(data[0]));
     });
   }
 </script>
@@ -1179,16 +1190,30 @@ $(document).on('change', '#sel_year', function() {
     var id = $(this).data('id');
     var url = route('portal.bank-transactions.update',id);
     $('#update-form').attr('action',url);
+    $('#update-form').find('input[name=_method]').val('PATCH');
     //Fetch the json data
     $.get(route('portal.bank-transactions.edit', id), function (data) {
       $('input[name="date"]').val(data.formattedDate);
       $('textarea[name="desc"]').val(data.desc);
-      $('input[name="withdrawal"]').val(data.withdrawal);
-      $('input[name="deposit"]').val(data.deposit);
+      
+      
       $('input[name="balance"]').val(data.balance);
       $('textarea[name="remarks"]').val(data.remarks);
       $('input[name="vat_input"]').val(data.vat_input);
       $('input[name="vat_output"]').val(data.vat_output);
+      $('input[name="reference"]').val(data.reference);
+      if(data.withdrawal){
+        toggleWithdrawal();
+        $('input[name="withdrawal"]').val(data.withdrawal);
+        $('#addBankTransLabel').text('Edit Withdrawal Transaction');
+        $('input[name="deposit"]').val('');
+      }
+      if(data.deposit){
+        toggleDeposit();
+        $('input[name="deposit"]').val(data.deposit);
+        $('#addBankTransLabel').text('Edit Deposit Transaction');
+        $('input[name="withdrawal"]').val('');
+      }
       // $('#bank_account_id').val([data.bank_account_id]);
       // $('#bank_account_id').trigger('change');
     });

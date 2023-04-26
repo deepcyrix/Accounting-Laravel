@@ -69,9 +69,37 @@ class BankTransactionController extends Controller
 
         $latest_bb = BankBalance::accountWide($bankAcctId)
             ->where('remarks', 'beginning balance')->first();
-        if (!$latest_bb) {
+        //dd($latest_bb->date >= Carbon::parse($request->date));
+
+        if ($latest_bb->balance == 0 && $request->txntype == 'withdrawal') {
             return redirect()->back()
-            ->withDanger('Cannot create entry when ending balance has no beginning balance.');
+            ->withDanger('Cannot create withdraw entry when ending balance has 0.00.');
+        }
+        // else if($latest_bb && $request->txntype == 'deposit'){
+        //     $latest_bb->balance = $request->balance;
+        //     $latest_bb->date = $request->date;
+        //     $latest_bb->status = 'confirmed';
+        //     $latest_bb->save();
+        // }
+        elseif (Carbon::parse($latest_bb->date) > Carbon::parse($request->date)) {
+            //dd('success');
+            return redirect()->back()
+            ->withDanger('Cannot create entry when entered date overlaps the latest bank balance date');
+        }
+
+        $previousBalance = BankBalance::where('bank_account_id', $bankAcctId)
+                ->where('date', $request->date)
+                ->value('balance');
+
+        if ($previousBalance === null) {
+            BankBalance::create([
+                'organization_id' => $org->id,
+                'bank_account_id' => $bankAcctId,
+                'date' => $request->date,
+                'balance' => $request->balance,
+                'status' => 'running',
+                'remarks' => 'Running Balance',
+            ]);
         }
 
         // $bt_cnt = BankTransaction::accountWide($bankAcctId)->count();
@@ -144,15 +172,25 @@ class BankTransactionController extends Controller
 
         $bt->update($validated);
         if (request()->hasFile('source_doc')) {
-            if ($bt->source_doc && Storage::disk('source_docs')->exists($bt->source_doc)) {
-                Storage::disk('source_docs')->delete($bt->source_doc);
+            foreach ($request->file('source_doc') as $file) {
+                $uuid = Str::uuid();
+                $btsd = $bt->attachments()->whereType('ff')->first();
+                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
+                    Storage::disk('attachments')->delete($btsd->attachment);
+                }
+                //$file = request()->file('source_doc');
+                $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('attachments', $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'ff',
+                ]);
+                $bt->source_doc = $path;
+                $bt->attachments()->save($media);
             }
-            $file = request()->file('source_doc');
-            $filename = str_replace(' ', '_', $bt->id) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-            $path = $filename;
-            request()->source_doc->storeAs('source_docs', $path);
-            $bt->source_doc = $path;
-            $bt->save();
         }
 
         return redirect()->route('portal.bank-transactions.index')->with('success', 'Successfully Updated Bank Transaction');
@@ -162,7 +200,7 @@ class BankTransactionController extends Controller
     {
         BankTransaction::find($id)->delete();
 
-        return redirect()->back()->with('success', 'Successfully Deleted Bank Transaction');
+        return redirect()->route('portal.bank-transactions.index')->with('success', 'Successfully Deleted Bank Transaction');
     }
 
     public function batchDelete(Request $request)
@@ -232,6 +270,7 @@ class BankTransactionController extends Controller
                 $dataItem['confirmed_beb'] = $bankTran->confirmedBeb();
                 $dataItem['with_bank_statement'] = $bankTran->hasBankStatement();
                 $dataItem['created_at'] = $bankTran->created_at->diffForHumans();
+                $dataItem['vaultInCode'] = $bankTran->vaultInCode;
                 $data[] = $dataItem;
             }
         }
