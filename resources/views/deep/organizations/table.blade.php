@@ -7,6 +7,7 @@
           <th class="dtheader">Code</th>
           <th class="dtheader">Name</th>
           <th class="dtheader">Type</th>
+          <th class="dtheader">industry</th>
           <th class="dtheader">Status</th>
           <th class="dtheader text-center">Icon Logo</th>
           <th class="dtheader">Platforms</th>
@@ -28,11 +29,15 @@
             {{ ucfirst($org->type) }}
           </td>
           <td>
+            {{ ucfirst($org->industry->name ?? '') }}
+          </td>
+          <td>
             {{ ucfirst($org->status) }}
           </td>
           <td class="text-center">
             @if($org->uuid && $org->icon_logo)
-              <span class="avatar avatar" style="background-image: url({{ 'https://www.deepofficehub.com/storage/'.$org->icon_logo }})">
+              <span class="avatar avatar" style="background-image: url(
+                {{ getPrimeFile($org->icon_logo) }})">
               </span>
             @else
               <span class="avatar avatar" style="background-image: url({{ asset('/doi/assets/branding/fw-logo-icon.png') }})">
@@ -63,6 +68,23 @@
                 <a class="dropdown-item" href=" {{ route('deep.organizations.show', $org->code) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
+              </li>
+              <li class="mt-0 mb-0">
+                <hr class="dropdown-divider">
+              </li>
+              <li>
+                @if(!$org->profile)
+                <a class="dropdown-item profile-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-profile" data-id="{{ vaultin($org->code) }}">
+                  Org Profile
+                </a>
+                @else
+                <a class="dropdown-item profile-update-record" href="javascript:void(0);" data-bs-toggle="modal" 
+                data-bs-target="#entity-profile" 
+                data-cipher="{{ vaultin($org->code) }}"
+                data-id="{{ $org->profile->id }}">
+                  Org Profile
+                </a>
+                @endif
               </li>
               <li class="mt-0 mb-0">
                 <hr class="dropdown-divider">

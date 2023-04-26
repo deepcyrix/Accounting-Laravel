@@ -94,7 +94,7 @@
                 <div class="col-auto">
                   {{-- <span class="avatar avatar-lg" style="background-image: url({{ route('deep.platforms.retrieve', $platform->uuid) }})"></span> --}}
                   @if($platform->uuid && $platform->logo)
-                    <span class="avatar avatar-lg" style="background-image: url({{ 'https://www.deepofficehub.com/storage/'.$platform->logo }})">
+                    <span class="avatar avatar-lg" style="background-image: url({{ config('solarflow.primecc_url') . '/storage/'.$platform->logo }})">
                     </span>
                   @else
                     <span class="avatar avatar-lg" style="background-image: url({{ asset('/doi/assets/branding/fw-logo-icon.png') }})">
@@ -270,7 +270,7 @@
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');
 
-    var logostyle = 'background-image: url(https://primecc.test/doi/assets/branding/fw-logo-icon.png)';
+    var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/doi/assets/branding/fw-logo-icon.png)';
     offcanvas.find('#logo-span').attr('style', logostyle);
     offcanvas.find('#form-submit-btn').text('SAVE');
 
@@ -296,9 +296,9 @@
     $.get(route('deep.platforms.edit', platform_id), function (data) {
       if(data.logo && data.uuid){
         // var logostyle = 'background-image: url(' + route('deep.platforms.retrieve', data.uuid) + ')';
-        var logostyle = 'background-image: url(https://www.deepofficehub.com/storage/' + data.logo + ')';
+        var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/storage/' + data.logo + ')';
       } else {
-        var logostyle = 'background-image: url(https://primecc.test/doi/assets/branding/fw-logo-icon.png)';
+        var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/doi/assets/branding/fw-logo-icon.png)';
       }
       offcanvas.find('#logo-span').attr('style', logostyle);
       offcanvas.find('input[name="name"]').val(data.name);

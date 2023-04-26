@@ -350,7 +350,7 @@
       if(data[0].logo && data[0].uuid){
         var logostyle = 'background-image: url(' + route('deep.users.retrieve', data[0].uuid) + ')';
       } else {
-        var logostyle = 'background-image: url(https://primecc.test/doi/assets/branding/fw-logo-icon.png)';
+        var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/doi/assets/branding/fw-logo-icon.png)';
       }
       offcanvas.find('#logo-span').attr('style', logostyle);
       offcanvas.find('input[name="name"]').val(data[0].name);

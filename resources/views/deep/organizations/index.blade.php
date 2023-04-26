@@ -20,35 +20,7 @@
           <i class="ti ti-building-skyscraper icon"></i>
         Add Organization
       </a>
-      <div class="dropdown">
-        <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-          <i class="ti ti-command me-1"></i> Bulk Actions
-        </button>
-        <div class="dropdown-menu dropdown-menu-end">
-          <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
-            <i class="ti ti-trash me-2"></i> Delete Selected
-          </a>
-          <a class="dropdown-item" data-bs-target="#batch-approve" data-bs-toggle="modal">
-            <i class="ti ti-fingerprint me-2"></i> Approve Selected
-          </a>
-          <a
-              class="dropdown-item"
-              data-bs-target="#bulk-export"
-              data-bs-toggle="modal"
-              id="export_btn"
-              >
-              <i class="ti ti-file-export me-2"></i> Export as xlxs
-          </a>
-          <a
-              class="dropdown-item"
-              data-bs-target="#bulk-export-to-pdf"
-              data-bs-toggle="modal"
-              id="export_to_pdf_btn"
-              >
-              <i class="ti ti-file-export me-2"></i> Export as PDF
-          </a>
-        </div>
-      </div>
+      @include('_partials.drop-actions')
     </div>
   </div>     
 @endsection
@@ -63,70 +35,59 @@
 @endsection
 
 @section('modals')
-<div class="modal modal-blur fade" id="batch-delete" tabindex="-1" role="dialog" aria-hidden="true">
-  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <form id="batch-approve-form" action="{{ route('deep.organizations.batchDelete') }}" method="POST" enctype="multipart/form-data">
-    @csrf
+@include('_partials.batch-delete-modal', ['url' => route('deep.organizations.batchDelete')])
+@include('_partials.delete-modal', ['entity' => 'Organization'])
+
+<div class="modal fade scroll-out align-top" id="entity-profile" tabindex="-1" role="dialog" aria-labelledby="overlayInviteUsersLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable short">
       <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="overlayInviteUsersLabel"><i class="ti ti-map-pins icon"></i> Organization Profile</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        <div class="modal-status bg-danger"></div>
-        <div class="modal-body text-center py-4">
-          <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
-          <h3>Are you sure?</h3>
-          <div class="text-muted">Be careful!<br> Do you really want to remove <span class="idLength"></span> items?<br> This action can be undone in archive if you have permission.</div>
-          <input type="hidden" name="bulkids" id="bulkids" required>
         </div>
-        <div class="modal-footer">
-          <div class="w-100">
+      <form class="needs-validation" id="modal-form" novalidate 
+        action="" 
+        method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PATCH')
+        <div class="modal-body">
+          <div class="scroll-track-visible">
             <div class="row">
-              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
-                  Cancel
-                </a></div>
-              <div class="col"><button type="submit" class="btn btn-danger w-100" data-bs-dismiss="modal">
-                  <i class="ti ti-trash me-1"></i>Delete <span class="idLength mx-1"></span> items
-                </button></div>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Tin</label>
+                  <input type="text" id="tin-mask" class="form-control" name="tin" placeholder="TIN">
             </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Website</label>
+                  <input type="text" class="form-control" name="website" placeholder="Website Name">
           </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label required">Email</label>
+                  <input type="email" class="form-control" name="email" placeholder="Email" required>
+                  <div class="valid-feedback">
+                    Looks good!
         </div>
+                  <div class="invalid-feedback">
+                    Please enter valid email
       </div>
-    </form>
   </div>
-</div>
-<div class="modal modal-blur fade" id="entity-delete" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-sm" role="document">
-      <div class="modal-content">
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        <div class="modal-status bg-danger"></div>
-        <div class="modal-body text-center py-4">
-          <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
-          <h3>Are you sure?</h3>
-          <div class="text-muted">Do you really want to remove this organization? All related data will also be deleted.</div>
-        </div>
-        <div class="modal-footer">
-          <div class="w-100">
-            <div class="row">
-              <div class="col">
-                <a href="#" class="btn w-100" data-bs-dismiss="modal">
-                  Cancel
-                </a>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Telephone</label>
+                  <input type="text" class="form-control" name="telephone" placeholder="Telephone">
               </div>
-              <div class="col">
-                <form id="entity-delete-form" method="POST">
-                  @csrf
-                  @method('DELETE')
-                  <button type="submit" class="btn btn-danger w-100">
-                    Delete
-                  </button>
-                </form>
               </div>
             </div>
           </div>
         </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary" id="form-submit-btn">Save</button>
       </div>
+      </form>
     </div>
   </div>
+</div>
 @endsection
 
 @section('offcanvas')
@@ -135,8 +96,8 @@
       <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-building-skyscraper me-1"></i><span id="form-title">Add Organization</span></h2>
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
-  <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
     <div class="offcanvas-body">
+      <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
       @csrf
       @method('PATCH')
       <div class="row">
@@ -177,6 +138,21 @@
           </div>
           <div class="invalid-feedback">
             Please select organization type
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Industry</label>
+          <select class="basic tblr-input-round" name="industry_id" id="industry_id">
+            <option selected></option>
+            @foreach($industries as $item)
+              <option value="{{$item->id}}">{{$item->name}}</option>
+            @endforeach
+          </select>
+          <div class="valid-feedback">
+            Looks good!
+          </div>
+          <div class="invalid-feedback">
+            Please select industry
           </div>
         </div>
         <div class="mb-3">
@@ -236,6 +212,7 @@
 @include('_partials.ajax-table-js')
 @include('_partials.search-js')
 @include('_partials.batch-delete-js')
+@include('_partials.delete-js')
 
 <script type="text/javascript">
   $(".platformselect").select2({
@@ -258,6 +235,13 @@
     width: '100%',
     dropdownParent: $('#add-org')
   });
+  $("#industry_id").select2({
+    placeholder: "Select Industry",
+    dropdownAutoWidth: true,
+    allowClear: true,
+    width: '100%',
+    dropdownParent: $('#add-org')
+  });
 </script>
 
 <script>
@@ -270,13 +254,17 @@
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');
 
-    var logostyle = 'background-image: url(https://primecc.test/doi/assets/branding/fw-logo-icon.png)';
+    var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/doi/assets/branding/fw-logo-icon.png)';
     offcanvas.find('#logo-span').attr('style', logostyle);
     offcanvas.find('#logo-span2').attr('style', logostyle);
     offcanvas.find('#platform-select').val('').trigger('change');
     offcanvas.find('#form-submit-btn').text('SAVE');
 
     //Clears out the whole inputs in the form
+    offcanvas.find('#org-type').val('').trigger('change');
+    offcanvas.find('#industry_id').val('').trigger('change');
+    offcanvas.find('#org-status').val('').trigger('change');
+    offcanvas.find('#platform-select').val('').trigger('change');
     $(':input','#offcanvas-form')
       .not(':button, :submit, :reset, :hidden')
       .val('')
@@ -296,25 +284,25 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('deep.organizations.edit', org_id), function (data) {
-      
+      console.log(data);
       if(data[0].logo && data[0].uuid){
         // var logostyle = 'background-image: url(' + route('deep.organizations.retrieve', data[0].uuid) + ')';
-        var logostyle = 'background-image: url(https://www.deepofficehub.com/storage/' + data[0].logo + ')';
+        var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/storage/' + data[0].logo + ')';
       } else {
-        var logostyle = 'background-image: url(https://primecc.test/doi/assets/branding/fw-logo-icon.png)';
+        var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/doi/assets/branding/fw-logo-icon.png)';
       }
       offcanvas.find('#logo-span').attr('style', logostyle);
 
       if(data[0].icon_logo && data[0].icon_uuid){
-        // var logostyle2 = 'background-image: url(' + route('deep.organizations.retrieveIcon', data[0].icon_uuid) + ')';
-        var logostyle2 = 'background-image: url(https://www.deepofficehub.com/storage/' + data[0].icon_logo + ')';
+        var logostyle2 = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/storage/' + data[0].icon_logo + ')';
       } else {
-        var logostyle2 = 'background-image: url(https://primecc.test/doi/assets/branding/fw-logo-icon.png)';
+        var logostyle2 = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/doi/assets/branding/fw-logo-icon.png)';
       }
       offcanvas.find('#logo-span2').attr('style', logostyle2);
       offcanvas.find('input[name="name"]').val(data[0].name);
 
       offcanvas.find('#org-type').val(data[0].type).trigger('change');
+      offcanvas.find('#industry_id').val(data[0].industry_id).trigger('change');
       offcanvas.find('#org-status').val(data[0].status).trigger('change');
       offcanvas.find('#platform-select').val(data[1]).trigger('change');
       offcanvas.find('#form-submit-btn').text('UPDATE');
@@ -322,12 +310,47 @@
   });
 </script>
 
-<script type="text/javascript">
-  $('#entity-delete').on('show.bs.modal', function(e) {
-    var link = $(e.relatedTarget),
-      url = link.data('url'),
-      modal = $(this);
-    $('#entity-delete-form').attr('action', url);
+<!--Org Profile-->
+<script>
+  $(document).on('click', '.profile-record', function () {
+    var org_id = $(this).data('id');
+    var url = route('deep.org-profile.store',org_id);
+    var offcanvas = $('#modal-form');
+
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('POST');
+
+    //Clears out the whole inputs in the form
+    $('#modal-form')[0].reset();
+    $(':input','#modal-form')
+      .not(':button, :submit, :reset, :hidden')
+      .val('');
+  });
+</script>
+
+<script>
+  $(document).on('click', '.profile-update-record', function () {
+    var id = $(this).data('id');
+    var cipher = $(this).data('cipher');
+    var url = route('deep.org-profile.update',[cipher,id]);
+    var offcanvas = $('#modal-form');
+
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('PATCH');
+
+    $.get(route('deep.org-profile.edit', [cipher,id]), function (data) {
+      offcanvas.find('input[name="tin"]').val(data.tin);
+      offcanvas.find('input[name="website"]').val(data.website);
+      offcanvas.find('input[name="email"]').val(data.email);
+      offcanvas.find('input[name="telephone"]').val(data.telephone);
+    });
+  });
+</script>
+
+<script>
+  var tinMask = IMask(
+    document.getElementById('tin-mask'), {
+      mask: '000-000-000'
   });
 </script>
 @endsection
