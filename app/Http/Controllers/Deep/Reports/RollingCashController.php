@@ -50,9 +50,21 @@ class RollingCashController extends Controller
         }
 
         $otherInflows = OtherInflow::organizationWide()
-            ->where('status', 'active')
-            ->whereBetween('expected_date', [$daysFromNow[0], end($daysFromNow)])
-            ->get();
+        ->where('status', 'active')
+        ->where(function ($query) use ($daysFromNow) {
+            $query->whereBetween('expected_date', [$daysFromNow[0], end($daysFromNow)])
+                  ->orWhere(function ($query) use ($daysFromNow) {
+                      $query->whereNull('expected_date')
+                            ->whereBetween('start_date', [$daysFromNow[0], end($daysFromNow)])
+                            ->whereBetween('end_date', [$daysFromNow[0], end($daysFromNow)]);
+                  });
+        })
+        ->get();
+        // $otherInflows = OtherInflow::organizationWide()
+        //     ->where('status', 'active')
+        //     ->whereBetween('expected_date', [$daysFromNow[0], end($daysFromNow)])
+        //     ->get();
+
         $otherInflowsByDueDate = $otherInflows->groupBy('expected_date');
         $otherInflowTotals = [];
         foreach ($daysFromNow as $dueDate) {
@@ -83,10 +95,24 @@ class RollingCashController extends Controller
 
         // dd($paymentRequests, $daysFromNow);
 
+        // $budgetAllocations = BudgetAllocation::organizationWide()
+        //     ->whereBetween('approx_date', [$daysFromNow[0], end($daysFromNow)])
+        //     ->whereIn('status', ['uploaded', 'submitted'])
+        //     ->get();
         $budgetAllocations = BudgetAllocation::organizationWide()
-            ->whereBetween('approx_date', [$daysFromNow[0], end($daysFromNow)])
             ->whereIn('status', ['uploaded', 'submitted'])
+            ->where(function ($query) use ($daysFromNow) {
+                $query->whereBetween('approx_date', [$daysFromNow[0], end($daysFromNow)])
+                      ->orWhere(function ($query) use ($daysFromNow) {
+                          $query->whereNull('approx_date')
+                                ->where(function ($query) use ($daysFromNow) {
+                                    $query->whereBetween('start_date', [$daysFromNow[0], end($daysFromNow)])
+                                          ->orWhereBetween('end_date', [$daysFromNow[0], end($daysFromNow)]);
+                                });
+                      });
+            })
             ->get();
+
 
         $budgetAllocationsByDueDate = $budgetAllocations->groupBy('approx_date');
         $budgetAllocationTotals = [];
