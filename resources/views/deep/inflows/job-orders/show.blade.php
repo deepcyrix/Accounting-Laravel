@@ -256,7 +256,7 @@
             @if($so->hasFormFile())
               <div class="card border-0 mb-3">
                 <div class="card-body row m-1">
-                  <form action="{{ route('deep.job-orders.approve', $cipher) }}" method="POST">
+                  <form id="approve-entry-form" action="{{ route('deep.job-orders.approve', $cipher) }}" method="POST">
                     @csrf
                     <div class="d-grid gap-2">
                       <button type="submit" id="approve-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
@@ -281,7 +281,7 @@
           @case('With service invoice')
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
-                <form action="{{ route('deep.job-orders.fulfill', $cipher) }}" method="POST">
+                <form id="fulfill-entry-form" action="{{ route('deep.job-orders.fulfill', $cipher) }}" method="POST">
                   @csrf
                   <div class="d-grid gap-2">
                     <button type="submit" id="fulfill-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as served</button>
