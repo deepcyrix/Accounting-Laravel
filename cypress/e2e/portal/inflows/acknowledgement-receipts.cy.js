@@ -66,12 +66,41 @@ describe('acknowledgment receipts', () => {
 
     cy.get('form#ar-form').submit();
 
-    cy.contains('Are you sure to submit form?');
-    cy.get('.swal2-confirm').click();
+    // cy.contains('Are you sure to submit form?');
+    // cy.get('.swal2-confirm').click();
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Acknowledgment Receipt updated!');
 
+  });
+
+  it('can show an acknowledgment receipt details', () => {
+    cy.visit('/portal/inflows/acknowledgement-receipts');
+    cy.get(':nth-child(1) > .text-primary > a').click();
+    cy.contains('Acknowledgement Receipt Details');
+  });
+
+  it('can upload acknowledgement receipts main file', () => {
+    cy.visit('/portal/inflows/acknowledgement-receipts');
+    cy.get(':nth-child(1) > .text-primary > a').click();
+
+    cy.contains('Acknowledgement Receipt Details');
+    cy.contains('Acknowledge Receipt Approved File');
+
+    cy.fixture('example_pdf.pdf').then((fileContent) => {
+      cy.get('#file-uploader').attachFile({
+        fileContent: fileContent,
+        fileName: 'example_pdf.pdf',
+        mimeType: 'application/pdf'
+      });
+    });
+    // cy.get('input[type=file]').selectFile('example_pdf.pdf');
+    
+    cy.get('form#caUploadForm').submit();
+
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Receipt offline file has been uploaded.');
   });
 
   it('deletes an acknowledgment receipt entry', () => {
@@ -82,6 +111,39 @@ describe('acknowledgment receipts', () => {
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Receipt entry deleted!');
+  });
+
+  it('can access acknowledgment receipts archive', () => {
+    cy.visit('/portal/inflows/acknowledgement-receipts');
+    cy.get('#archive-btn').click();
+    cy.url().should('contains', '/archives');
+  });
+
+  it('can force delete archive entry', () => {
+    cy.visit('/portal/inflows/acknowledgement-receipts/archives');
+    cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > .delete-record > .ti').click();
+    cy.contains('Do you really want to remove this Acknowledgment Receipt?');
+    cy.get('#entity-delete-form > .btn').click();
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Acknowledgement Receipt entry deleted!');
+  });
+
+  it('can restore deleted archive entry', () => {
+    cy.visit('/portal/inflows/acknowledgement-receipts');
+    cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+    cy.contains('Are you sure?')
+    cy.get('#entity-delete-form > .btn').click();
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Receipt entry deleted!');
+    cy.visit('/portal/inflows/acknowledgement-receipts/archives');
+    cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > .restore-record > .ti').click();
+    cy.contains('Do you really want to restore the selected entry?');
+    cy.get('#entity-restore-form > .btn').click();
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Acknowledgement Receipt entry has been restored successfully!');
   });
 
 });

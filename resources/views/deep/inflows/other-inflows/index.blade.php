@@ -294,6 +294,7 @@
 
     $.get(route('deep.other-inflows.edit', mod_id), function (data) {
       offcanvas.find('#project_id').val(data.project_id).trigger('change');
+      offcanvas.find('.customerselect').val(data.customer_id).trigger('change');
       offcanvas.find('textarea[name="description"]').val(data.description);
       offcanvas.find('input[name="expected_amt"]').val(data.expected_amt);
       offcanvas.find('input[name="actual_amt"]').val(data.actual_amt);

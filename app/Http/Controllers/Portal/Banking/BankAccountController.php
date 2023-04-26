@@ -66,6 +66,7 @@ class BankAccountController extends Controller
             ->whereRemarks('beginning balance')->first();
         if (!$bbf) {
             $bb = BankBalance::create([
+                'organization_id' => $org->id,
                 'bank_account_id' => $ba->id,
                 'date' => date('Y-m-d'),
                 'balance' => 0,
@@ -73,7 +74,9 @@ class BankAccountController extends Controller
             ]);
         }
 
-        return redirect()->back()
+        // return redirect()->route('portal.bank-accounts.index')
+        //     ->withSuccess('Successfully Created Bank Account');
+        return redirect()->route('portal.bank-transactions.index')
             ->withSuccess('Successfully Created Bank Account');
     }
 
@@ -91,7 +94,7 @@ class BankAccountController extends Controller
         $ba->currency_id = $request->currency_id;
         $ba->save();
 
-        return redirect()->back()
+        return redirect()->route('portal.bank-accounts.index')
             ->withSuccess('Successfully Updated Bank Account');
     }
 
@@ -99,7 +102,7 @@ class BankAccountController extends Controller
     {
         BankAccount::find($id)->delete();
 
-        return redirect()->back()
+        return redirect()->route('portal.bank-accounts.index')
             ->withSuccess('Successfully Deleted Bank Account');
     }
 
@@ -125,8 +128,10 @@ class BankAccountController extends Controller
         $latestTransaction = BankTransaction::bank($bankAccountId)->todate($date)->latest()->first();
         $balanceEntry = BankBalance::accountWide($bankAccountId)->dateWide($date)->first();
 
+        //$balanceEntry is null
         if ($balanceEntry->status != 'confirmed') {
             $balanceEntry = BankBalance::create([
+                'organization_id' => $bankAcct->organization->id,
                 'balance' => $latestTransaction->balance,
                 'date' => $date,
                 'bank_account_id' => $bankAccountId,
@@ -139,7 +144,6 @@ class BankAccountController extends Controller
 
     public function unconfirm(Request $request)
     {
-        dd($request);
         $request->validate([
             'beb_date' => 'required|date:Y-m-d',
             'bank_account_id' => 'required|numeric|exists:bank_accounts,id',
@@ -153,7 +157,11 @@ class BankAccountController extends Controller
         $balanceEntry = BankBalance::accountWide($bankAccountId)->dateWide($date)->first();
 
         if ($balanceEntry->status == 'confirmed') {
-            $balanceEntry->delete();
+            $balanceEntry->status = 'running';
+        }
+
+        if ($latestTransaction->status == 'confirmed') {
+            $latestTransaction->status = 'running';
         }
 
         return response()->json(['msg' => 'Bank Ending Balance for ' . $datex . ' has been unconfirmed..']);
@@ -162,7 +170,8 @@ class BankAccountController extends Controller
     public function fetchBalance($id)
     {
         $ba = BankAccount::find($id);
-        $bb = BankBalance::accountWide($ba->id)->todate()->confirmed()->latest()->first();
+        //$bb = BankBalance::accountWide($ba->id)->todate()->confirmed()->latest()->first() ?? ['balance'=> 0.00];
+        $bb = $ba->current_balance ?? '0.00';
         $currency = $ba->currency;
 
         return response()->json([$bb, $currency]);
@@ -226,3 +235,4 @@ class BankAccountController extends Controller
         }
     }
 }
+

@@ -126,6 +126,18 @@
           ])
         </div>
         <div class="mb-3">
+          <label class="form-label required">Customer</label>
+          <select class="customerselect form-select" name="customer_id" id="customer-select" required>
+            <option value="" selected disabled>Select Customer</option>
+            @foreach($customers as $customer)
+              <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
+            @endforeach
+          </select>
+          @include('_particles.validation', [
+            'invalid' => 'select customer'
+          ])
+        </div>
+        <div class="mb-3">
           <label class="form-label required">Description</label>
           <textarea class="form-control" name="description" rows="2" placeholder="Description" required></textarea>
           @include('_particles.validation', [
@@ -150,14 +162,14 @@
         </div>
         <div id="expected-div" class="mb-3">
           <label class="form-label required">Expected Date</label>
-          <input type="date" class="form-control" name="expected_date" required>
+          <input type="date" class="form-control" name="expected_date" required="true">
           @include('_particles.validation', [
             'invalid' => 'enter expected date'
           ])
         </div>
         <div id="period-div" class="mb-3" style="display: none;">
           <label class="form-label required">Applicable Period</label>
-          <input id="reportrange" type="text" class="form-control" name="range_date">
+          <input id="reportrange" type="text" class="form-control" name="range_date" required="false">
           @include('_particles.validation', [
             'invalid' => 'select applicable period'
             ])
@@ -241,13 +253,13 @@
     if(frequency == 'onetime'){
       $('#expected-div').show();
       $('#period-div').hide();
-      $("#expected-div").prop('required',true);
-      $("#period-div").prop('required',false);
+      $("input[name='expected_date']").prop('required',true);
+      $("input[name='range_date']").prop('required',false);
     } else {
       $('#expected-div').hide();
       $('#period-div').show();
-      $("#expected-div").prop('required',false);
-      $("#period-div").prop('required',true);
+      $("input[name='expected_date']").prop('required',false);
+      $("input[name='range_date']").prop('required',true);
     }
   })
 </script>
@@ -282,6 +294,7 @@
 
     $.get(route('portal.other-inflows.edit', mod_id), function (data) {
       offcanvas.find('#project_id').val(data.project_id).trigger('change');
+      offcanvas.find('.customerselect').val(data.customer_id).trigger('change');
       offcanvas.find('textarea[name="description"]').val(data.description);
       offcanvas.find('input[name="expected_amt"]').val(data.expected_amt);
       offcanvas.find('input[name="actual_amt"]').val(data.actual_amt);
@@ -290,14 +303,14 @@
       if(data.frequency == 'onetime'){
         $('#expected-div').show();
         $('#period-div').hide();
-        $("#expected-div").prop('required',true);
-        $("#period-div").prop('required',false);
-      offcanvas.find('input[name="expected_date"]').val(data.formattedExpDate);
+        $("input[name='expected_date']").prop('required',true);
+        $("input[name='range_date']").prop('required',false);
+        offcanvas.find('input[name="expected_date"]').val(data.formattedExpDate);
       } else {
         $('#expected-div').hide();
         $('#period-div').show();
-        $("#expected-div").prop('required',false);
-        $("#period-div").prop('required',true);
+        $("input[name='expected_date']").prop('required',false);
+        $("input[name='range_date']").prop('required',true);
 
         var startdate = new Date(data.start_date);
         var formattedStartDate = startdate.toLocaleDateString('en-US', {

@@ -135,7 +135,7 @@
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
-                  <tbody data-bind='foreach: lines'>
+                  <tbody id="body-lines" data-bind='foreach: lines'>
                     <td>
                       <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
                       @error('item')

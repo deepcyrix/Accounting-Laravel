@@ -21,7 +21,7 @@ class OtherInflowsControllerTest extends TestCase
 
         $this->signIn();
         $this->seed(\Database\Seeders\ProjectSeeder::class);
-
+        $this->seed(\Database\Seeders\CustomerSeeder::class);
         $this->withoutExceptionHandling();
     }
 

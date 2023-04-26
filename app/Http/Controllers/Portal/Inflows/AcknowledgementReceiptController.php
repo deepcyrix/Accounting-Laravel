@@ -149,7 +149,7 @@ class AcknowledgementReceiptController extends Controller
         //     ->causedBy(auser()->id)
         //     ->log('updated');
 
-        return redirect()->route('deep.acknowledgement-receipts.show', $cipher)->with('success', 'Acknowledgment Receipt updated!');
+        return redirect()->route('portal.acknowledgement-receipts.show', $cipher)->with('success', 'Acknowledgment Receipt updated!');
     }
 
     public function destroy($id)

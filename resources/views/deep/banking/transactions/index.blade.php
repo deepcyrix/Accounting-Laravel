@@ -1086,8 +1086,8 @@ $(document).on('change', '#sel_year', function() {
         style: 'currency',
         currency: data[1].iso_code,
       });
-      $('#modal-bb-balance').val(data[0].balance);
-      $('#beg_bal').text(formatter.format(data[0].balance));
+      $('#modal-bb-balance').val(data[0]);
+      $('#beg_bal').text(formatter.format(data[0]));
     });
   }
 </script>

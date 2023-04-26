@@ -16,11 +16,11 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a href="{{ route('portal.sales-orders.create') }}" class="btn btn-primary store-record">
+      <a href="{{ route('portal.sales-orders.create') }}" id="create-btn" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New Sales Order
       </a>
-      <a href="{{ route('portal.sales-orders.archives') }}" class="btn btn-outline-primary">
+      <a href="{{ route('portal.sales-orders.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
@@ -70,7 +70,7 @@
     </form>
   </div>
 </div>
-@include('_partials.delete-modal', ['entity' => 'Job Order'])
+@include('_partials.delete-modal', ['entity' => 'Sales Order'])
 @endsection
 
 @section('offcanvas')
@@ -100,90 +100,6 @@
       </form>
   </div>
 </div>
-<div class="offcanvas offcanvas-end" tabindex="-1" id="add-org" aria-labelledby="offcanvasEndLabel">
-  <div class="offcanvas-header">
-      <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-building-skyscraper me-1"></i><span id="form-title">Add Organization</span></h2>
-      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
-  </div>
-  <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
-    <div class="offcanvas-body">
-      @csrf
-      @method('PATCH')
-      <div class="row">
-        <div class="mb-3">
-          <label class="form-label required">Platforms <i>(can select multiple)</i></label>
-          <select id="platform-select" class="platformselect" name="platforms[]" multiple required>
-            {{-- @foreach($platforms as $platform)
-              <option value="{{ $platform->id }}">{{ $platform->name }}</option>
-            @endforeach --}}
-          </select>
-          <div class="valid-feedback">
-            Looks good!
-          </div>
-          <div class="invalid-feedback">
-            Please enter platform name
-          </div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label required">Organization Name</label>
-          <input type="text" class="form-control" name="name" placeholder="Enter organization name" id="validationName" required>
-          <div class="valid-feedback">
-            Looks good!
-          </div>
-          <div class="invalid-feedback">
-            Please enter organization name
-          </div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label required">Type</label>
-          <select class="basic tblr-input-round" name="type" id="org-type" required>
-            <option></option>
-            <option value="local">Local</option>
-            <option value="foreign">Foreign</option>
-            <option value="portal">Deep</option>
-          </select>
-          <div class="valid-feedback">
-            Looks good!
-          </div>
-          <div class="invalid-feedback">
-            Please select organization type
-          </div>
-        </div>
-        <div class="mb-3">
-          <label class="form-label required">Status</label>
-          <select class="basic tblr-input-round" name="status" id="org-status" required>
-            <option></option>
-            <option value="onboarding" selected>Onboarding</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
-            <option value="archived">Archived</option>
-          </select>
-          <div class="valid-feedback">
-            Looks good!
-          </div>
-          <div class="invalid-feedback">
-            Please select status
-          </div>
-        </div>
-        <div class="mb-3">
-          <div class="d-flex py-1 align-items-center">
-            <span id="logo-span" class="avatar avatar-lg me-2" style="background-image: url({{ asset('doi/assets/branding/fw-logo-icon.png')  }})"></span>
-              <div class="flex-fill">
-                <div class="form-label">Logo <i>(Optional)</i></div>
-                <input type="file" name="logo" class="form-control" />
-                <span>Please upload image less than 5MB.</span>
-              </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="offcanvas-footer">
-      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
-        SAVE
-      </button>
-    </div>
-  </form>
-</div>
 @endsection
 
 @section('vendor-scripts')
@@ -199,33 +115,7 @@
 @include('_partials.search-js')
 @include('_partials.batch-delete-js')
 @include('_partials.delete-js')
-<script type="text/javascript">
-  $(function() {
-    @if(emptyFlag(request()->daterange))
-      momentStart = moment().startOf('month');
-      momentEnd = moment().endOf('month');
-    @else
-      momentStart = moment('{{ session()->get('startdate') }}').format('MM/DD/YYYY hh:mm:ss');
-      momentEnd = moment('{{ session()->get('enddate') }}').format('MM/DD/YYYY hh:mm:ss');
-    @endif
-    $('.daterange').daterangepicker({
-      ranges: {
-        'Today': [moment(), moment()],
-        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-        'This Month': [moment().startOf('month'), moment().endOf('month')],
-        'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-      },
-      alwaysShowCalendars: true,
-      startDate: moment(momentStart, "MM/DD/YYYY hh:mm:ss"),
-      endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss")
-    },
-    function(start, end, label) {
-      console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
-    });
-  });
-</script>
+@include('_partials.calendar-js')
 
 <script type="text/javascript">
   $(".platformselect").select2({

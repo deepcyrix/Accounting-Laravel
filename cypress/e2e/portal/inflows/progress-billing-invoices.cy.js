@@ -1,18 +1,18 @@
 describe('progress billing invoices', () => {
 
   beforeEach(() => {
-    cy.deeplogin();
+    cy.portallogin();
   })
 
   it('displays list of invoices', () => {
-    cy.visit('/deep/inflows/progress-billing-invoices');
+    cy.visit('/portal/inflows/progress-billing-invoices');
   });
 
   it('can create new progress-billing Invoice(Draft)', () => {
-    cy.visit('/deep/inflows/progress-billing-invoices');
+    cy.visit('/portal/inflows/progress-billing-invoices');
 
     cy.get('#create-btn').click();
-    //cy.visit('/deep/inflows/sales-invoices/create/vat-exclusive');
+    //cy.visit('/portal/inflows/sales-invoices/create/vat-exclusive');
     cy.url().should('contains', '/create');
 
     cy.get('.projectselect').select('1', { force: true });
@@ -88,7 +88,7 @@ describe('progress billing invoices', () => {
   });
 
   it('can edit an progress-billing Invoice (Submit)', () => {
-    cy.visit('/deep/inflows/progress-billing-invoices');
+    cy.visit('/portal/inflows/progress-billing-invoices');
 
     cy.get('.text-center > .empty')
       .should('not.exist'); //not empty table
@@ -140,7 +140,7 @@ describe('progress billing invoices', () => {
   });
 
   it('can show progress-billing Invoice', () => {
-    cy.visit('/deep/inflows/progress-billing-invoices');
+    cy.visit('/portal/inflows/progress-billing-invoices');
     cy.get('.text-center > .empty')
       .should('not.exist'); //not empty table
 
@@ -159,7 +159,7 @@ describe('progress billing invoices', () => {
   });
 
   it('can upload progress-billing Invoice main file', () => {
-    cy.visit('/deep/inflows/progress-billing-invoices');
+    cy.visit('/portal/inflows/progress-billing-invoices');
 
     cy.get('table') // select the table
     .should('exist') // assert that the table exists
@@ -193,7 +193,7 @@ describe('progress billing invoices', () => {
   });
 
   it('can submit progress-billing invoice main file', () => {
-    cy.visit('/deep/inflows/progress-billing-invoices');
+    cy.visit('/portal/inflows/progress-billing-invoices');
 
     cy.get('table') // select the table
     .should('exist') // assert that the table exists
@@ -212,7 +212,7 @@ describe('progress billing invoices', () => {
 
 
   it('deletes an progress-billing invoice entry', () => {
-    cy.visit('/deep/inflows/progress-billing-invoices');
+    cy.visit('/portal/inflows/progress-billing-invoices');
     cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
@@ -222,20 +222,20 @@ describe('progress billing invoices', () => {
   });
 
   it('can access progress-billing invoice archive', () => {
-    cy.visit('/deep/inflows/progress-billing-invoices');
+    cy.visit('/portal/inflows/progress-billing-invoices');
     cy.get('.ti-archive').click();
     cy.url().should('contains', '/archives');
   });
 
   it('can restore deleted archive entry', () => {
-    cy.visit('/deep/inflows/progress-billing-invoices');
+    cy.visit('/portal/inflows/progress-billing-invoices');
     cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Progress Billing Invoice entry deleted!');
-    cy.visit('/deep/inflows/progress-billing-invoices/archives');
+    cy.visit('/portal/inflows/progress-billing-invoices/archives');
     cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > .restore-record > .ti').click();
     cy.contains('Do you really want to restore the selected entry?');
     cy.get('#entity-restore-form > .btn').click();
@@ -245,14 +245,14 @@ describe('progress billing invoices', () => {
   });
 
   it('can force delete archive entry', () => {
-    cy.visit('/deep/inflows/progress-billing-invoices');
+    cy.visit('/portal/inflows/progress-billing-invoices');
     cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Progress Billing Invoice entry deleted!');
-    cy.visit('/deep/inflows/progress-billing-invoices/archives');
+    cy.visit('/portal/inflows/progress-billing-invoices/archives');
     cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > .delete-record > .ti').click();
     cy.contains('Do you really want to remove this Progress Billing Invoice?');
     cy.get('#entity-delete-form > .btn').click();
@@ -265,11 +265,11 @@ describe('progress billing invoices', () => {
 
 // describe('sales invoices with sales order', () => {
 //   beforeEach(() => {
-//     cy.deeplogin();
+//     cy.portallogin();
 //   })
 
 //   it('can create new sales order', () => {
-//     cy.visit('/deep/inflows/sales-orders');
+//     cy.visit('/portal/inflows/sales-orders');
 
 //     cy.get('#create-btn').click();
 //     cy.url().should('contains', '/create');
@@ -305,7 +305,7 @@ describe('progress billing invoices', () => {
 //   });
 
 //   it('can upload sales order main file', () => {
-//     cy.visit('/deep/inflows/sales-orders');
+//     cy.visit('/portal/inflows/sales-orders');
 //     //cy.get(':nth-child(1) > .text-primary > a').click();
 //     //cy.create("App\\Models\\Inflows\\SalesOrder", {category: "sevices", inflow_status_id: 1});
 
@@ -347,7 +347,7 @@ describe('progress billing invoices', () => {
 //   });
 
 //   it('can create sales invoice with sales order', () => {
-//     cy.visit('/deep/inflows/sales-orders');
+//     cy.visit('/portal/inflows/sales-orders');
 
 //     cy.get('table') // select the table
 //     .should('exist') // assert that the table exists
