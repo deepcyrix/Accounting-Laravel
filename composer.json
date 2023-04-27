@@ -16,6 +16,7 @@
         "askedio/laravel-soft-cascade": "^9.0",
         "barryvdh/laravel-dompdf": "^2.0",
         "beyondcode/laravel-websockets": "^1.13",
+        "binarytorch/larecipe": "^2.6",
         "camroncade/timezone": "0.1",
         "deanblackborough/php-quill-renderer": "^4.01",
         "doctrine/dbal": "^3.5",
