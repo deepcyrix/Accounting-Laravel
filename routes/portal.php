@@ -67,5 +67,4 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::view('index/tagging', 'deep.categories-tagging.tagging')->name('index.tagging');
     Route::view('tags-playground', 'deep.categories-tagging.tag-playground')->name('tag.playground');
     Route::view('prf-print', 'portal.outflows.payment-requests.print')->name('prf.print');
-
 });

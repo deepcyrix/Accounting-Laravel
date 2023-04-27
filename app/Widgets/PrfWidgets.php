@@ -2,7 +2,6 @@
 
 namespace App\Widgets;
 
-use App\Models\Outflows\PaymentRequest;
 use Arrilot\Widgets\AbstractWidget;
 
 class PrfWidgets extends AbstractWidget

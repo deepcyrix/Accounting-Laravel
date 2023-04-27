@@ -418,6 +418,7 @@ class UserController extends Controller
             return redirect()->back();
         } else {
             session()->flash('warning', 'This user did not have 2FA enabled!');
+
             return redirect()->back();
         }
     }

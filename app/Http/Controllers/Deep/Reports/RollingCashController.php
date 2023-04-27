@@ -113,7 +113,6 @@ class RollingCashController extends Controller
             })
             ->get();
 
-
         $budgetAllocationsByDueDate = $budgetAllocations->groupBy('approx_date');
         $budgetAllocationTotals = [];
         foreach ($daysFromNow as $dueDate) {

@@ -235,4 +235,3 @@ class BankAccountController extends Controller
         }
     }
 }
-

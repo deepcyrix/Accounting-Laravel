@@ -39,33 +39,40 @@ class Money
         return $this->currency;
     }
 
-    public function add(Money $money)
+    public function add(self $money)
     {
         $money = $this->convertToBaseCurrency($money);
 
         $newAmount = $this->amount + $money->getAmount();
-        return new Money($newAmount, $this->currency);
+
+        return new self($newAmount, $this->currency);
     }
 
-    public function subtract(Money $money)
+    public function subtract(self $money)
     {
         $money = $this->convertToBaseCurrency($money);
 
         $newAmount = $this->amount - $money->getAmount();
-        return new Money($newAmount, $this->currency);
+
+        return new self($newAmount, $this->currency);
     }
 
-    public function multiply($factor) {
+    public function multiply($factor)
+    {
         $newAmount = $this->amount * $factor;
-        return new Money($newAmount, $this->currency);
+
+        return new self($newAmount, $this->currency);
     }
 
-    public function divide($factor) {
+    public function divide($factor)
+    {
         $newAmount = $this->amount / $factor;
-        return new Money($newAmount, $this->currency);
+
+        return new self($newAmount, $this->currency);
     }
 
-    public function compare(Money $money) {
+    public function compare(self $money)
+    {
         if ($this->currency !== $money->getCurrency()) {
             throw new Exception('Cannot compare Money objects with different currencies');
         }
@@ -78,14 +85,15 @@ class Money
         }
     }
 
-    private function convertToBaseCurrency(Money $money)
+    private function convertToBaseCurrency(self $money)
     {
         if ($this->currency !== $money->getCurrency()) {
             // Convert the second Money object to the currency of the first Money object
             $exchangeRate = $this->getExchangeRate($this->currency, $money->getCurrency());
             $convertedAmount = $money->getAmount() * $exchangeRate;
-            $money = new Money($convertedAmount, $this->currency);
+            $money = new self($convertedAmount, $this->currency);
         }
+
         return $money;
     }
 
@@ -93,12 +101,12 @@ class Money
     {
         $response = Http::withHeaders([
             'Content-Type' => 'text/plain',
-            'apikey' => 'CqrrV8tgtb1MCaOz6aJwo71se2eXQm2y'
+            'apikey' => 'CqrrV8tgtb1MCaOz6aJwo71se2eXQm2y',
         ])->withOptions([
-            'keep_alive' => true
+            'keep_alive' => true,
         ])->get('https://api.apilayer.com/exchangerates_data/latest', [
             'symbols' => $toCurrency,
-            'base' => $fromCurrency
+            'base' => $fromCurrency,
         ]);
 
         $json = json_decode($response->body(), true);
@@ -107,7 +115,7 @@ class Money
         }
 
         $defaults = [
-            'PHP' => 50
+            'PHP' => 50,
         ];
 
         $rates = $json['rates'];

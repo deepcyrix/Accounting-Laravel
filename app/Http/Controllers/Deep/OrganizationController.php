@@ -9,9 +9,7 @@ use App\Models\Currency;
 use App\Models\Industry;
 use App\Models\Organization;
 use App\Models\Platform;
-use App\Utils\Money;
 use Illuminate\Http\Request;
-use Storage;
 use Str;
 
 class OrganizationController extends Controller
@@ -68,9 +66,11 @@ class OrganizationController extends Controller
             $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
             $path = $filename;
 
-            $destination = config('solarflow.primecc_url'). '/organizations/' . $uuid . '/uploadLogo';
+            $destination = config('solarflow.primecc_url') . '/organizations/' . $uuid . '/uploadLogo';
             $response = Http::attach(
-                'logo', file_get_contents($file), $path
+                'logo',
+                file_get_contents($file),
+                $path
             )->post($destination);
 
             if ($response->successful()) {
@@ -156,15 +156,15 @@ class OrganizationController extends Controller
             $destination = '/organizations/' . $uuid . '/uploadLogo';
             $response = $client->request('POST', $destination, [
                 'headers' => [
-                    'X-CSRF-TOKEN' => csrf_token()
+                    'X-CSRF-TOKEN' => csrf_token(),
                 ],
                 'multipart' => [
                     [
                         'name' => 'logo',
                         'contents' => file_get_contents($file),
-                        'filename' => $file->getClientOriginalName()
+                        'filename' => $file->getClientOriginalName(),
                     ],
-                ]
+                ],
             ]);
         }
 
@@ -173,15 +173,15 @@ class OrganizationController extends Controller
             $destination = '/organizations/' . $uuid . '/uploadIcon';
             $response = $client->request('POST', $destination, [
                 'headers' => [
-                    'X-CSRF-TOKEN' => csrf_token()
+                    'X-CSRF-TOKEN' => csrf_token(),
                 ],
                 'multipart' => [
                     [
                         'name' => 'icon_logo',
                         'contents' => file_get_contents($file),
-                        'filename' => $file->getClientOriginalName()
+                        'filename' => $file->getClientOriginalName(),
                     ],
-                ]
+                ],
             ]);
         }
 
@@ -226,10 +226,12 @@ class OrganizationController extends Controller
     {
         $org = Organization::whereUuid($uuid)->firstOrFail();
         if ($org->logo) {
-            $pathToFile = config('solarflow.primecc_url'). '/storage/' . $org->logo;
+            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $org->logo;
+
             return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+
             return response()->download($pathToFile, null, [], null);
         }
     }
@@ -238,7 +240,8 @@ class OrganizationController extends Controller
     {
         $org = Organization::whereUuid($uuid)->firstOrFail();
         if ($org->icon_logo) {
-            $pathToFile = config('solarflow.primecc_url'). '/storage/' . $org->icon_logo;
+            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $org->icon_logo;
+
             return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';

@@ -5,6 +5,7 @@ use App\Http\Controllers\Core\BankController;
 use App\Http\Controllers\Core\CategoryController;
 use App\Http\Controllers\Core\CurrencyController;
 use App\Http\Controllers\Core\CustomerController;
+use App\Http\Controllers\Core\ExcelController;
 use App\Http\Controllers\Core\InvoicePeriodController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ModuleController;
@@ -18,7 +19,6 @@ use App\Http\Controllers\Core\TimezoneController;
 use App\Http\Controllers\Core\UserController;
 use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\VerbController;
-use App\Http\Controllers\Core\ExcelController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -63,12 +63,11 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/addresses', AddressController::class)->except(['create', 'show', 'edit']);
     Route::controller(AddressController::class)->prefix('addresses')
         ->name('addresses.')->group(function () {
-
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             //Address book
             Route::get('book/{model}/{id}', 'book')->name('book');
             Route::post('book/active/{model}/{id}', 'setActive')->name('setActive');
-    });
+        });
 
     Route::resource('/banks', BankController::class)->except(['create', 'show', 'edit']);
     Route::post('/banks/batch-delete', [BankController::class, 'batchDelete'])->name('banks.batchDelete');
@@ -119,5 +118,4 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
             Route::get('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
             Route::get('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
         });
-
 });

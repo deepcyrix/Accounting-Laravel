@@ -50,6 +50,7 @@ class EwtStatusWidget extends AbstractWidget
                         $query->where('organization_id', $organizationId);
                     })->sum('ewt_amt');
                 $paymentBreakdown = new PaymentBreakdown();
+
                 return [
                     'status' => $paymentBreakdown->statusDisplay($status),
                     'total_ewt_amount' => $totalEwtAmount,
@@ -60,5 +61,4 @@ class EwtStatusWidget extends AbstractWidget
             'ewtStatuses' => $ewtStatuses,
         ]);
     }
-
 }

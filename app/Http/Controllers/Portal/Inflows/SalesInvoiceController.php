@@ -38,7 +38,7 @@ class SalesInvoiceController extends InvoiceController
 
         $invoices = setSessionDateRangePaginate($request, 'invoices', $invoices, 'inv_date');
         $request->session()->put('category', 'sales');
-        
+
         if ($request->ajax()) {
             return view('portal.inflows.sales-invoices.table', compact('invoices'));
         }

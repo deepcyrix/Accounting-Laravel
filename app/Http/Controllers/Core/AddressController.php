@@ -66,27 +66,30 @@ class AddressController extends Controller
                 }
 
                 return redirect()
-                    ->route( 
-                        url()->previous() === route('core.addresses.index') ? 
+                    ->route(
+                        url()->previous() === route('core.addresses.index') ?
                         'core.addresses.index' :
-                        'core.addresses.book' , ['model'=> class_basename($sentry) ,'id'=> vaultin($sentry->code)]
+                        'core.addresses.book',
+                        ['model'=> class_basename($sentry), 'id'=> vaultin($sentry->code)]
                     )
                     ->withSuccess('Address added successfully!');
             } else {
                 return redirect()
-                    ->route( 
-                        url()->previous() === route('core.addresses.index') ? 
+                    ->route(
+                        url()->previous() === route('core.addresses.index') ?
                         'core.addresses.index' :
-                        'core.addresses.book' , ['model'=> class_basename($sentry) ,'id'=> vaultin($sentry->code)]
+                        'core.addresses.book',
+                        ['model'=> class_basename($sentry), 'id'=> vaultin($sentry->code)]
                     )
                     ->withDanger('No addressable entries!');
             }
         } else {
             return redirect()
-                ->route( 
-                    url()->previous() === route('core.addresses.index') ? 
+                ->route(
+                    url()->previous() === route('core.addresses.index') ?
                     'core.addresses.index' :
-                    'core.addresses.book' , ['model'=> class_basename($sentry) ,'id'=> vaultin($sentry->code)]
+                    'core.addresses.book',
+                    ['model'=> class_basename($sentry), 'id'=> vaultin($sentry->code)]
                 )
                 ->withDanger('Module is not valid!');
         }
@@ -113,12 +116,11 @@ class AddressController extends Controller
         $address->zip = $request->zip;
         $address->save();
 
-        if(url()->previous() === route('core.addresses.index')){
+        if (url()->previous() === route('core.addresses.index')) {
             return redirect()
                 ->route('core.addresses.index')
                 ->withSuccess('Address updated successfully!');
-        }
-        else{
+        } else {
             return redirect()
                 ->back()
                 ->withSuccess('Address updated successfully!');
@@ -132,17 +134,15 @@ class AddressController extends Controller
 
         $address->delete();
 
-        if(url()->previous() === route('core.addresses.index')){
+        if (url()->previous() === route('core.addresses.index')) {
             return redirect()
                 ->route('core.addresses.index')
                 ->withSuccess('Address deleted successfully!');
-        }
-        else{
+        } else {
             return redirect()
                 ->back()
                 ->withSuccess('Address deleted successfully!');
         }
-        
     }
 
     public function batchDelete(BatchDeleteRequest $request)
@@ -154,7 +154,7 @@ class AddressController extends Controller
             ->with('success', 'Selected entries have been deleted!');
     }
 
-    public function book($model,$cipher)
+    public function book($model, $cipher)
     {
         $decipher = vaultout($cipher);
         $modelClass = 'App\\Models\\' . ucfirst($model);
@@ -177,7 +177,7 @@ class AddressController extends Controller
 
     /**
      * Setting the active status of the address can be modified
-     * into each type if necessary
+     * into each type if necessary.
      */
     public function setActive(Request $request, $model, $cipher)
     {
@@ -195,7 +195,7 @@ class AddressController extends Controller
         $address->is_active = true;
         $address->save();
 
-        return redirect()->route('core.addresses.book' , ['model'=> class_basename($modelClass) ,'id'=> vaultin($modelClass->code)])
+        return redirect()->route('core.addresses.book', ['model'=> class_basename($modelClass), 'id'=> vaultin($modelClass->code)])
             ->with('success', 'Address Successfully set to Default!');
     }
 }

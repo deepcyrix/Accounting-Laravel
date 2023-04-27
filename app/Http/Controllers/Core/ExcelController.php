@@ -7,7 +7,6 @@ use App\Models\Customer;
 use App\Models\Vendor;
 use Carbon\Carbon;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Rap2hpoutre\FastExcel\SheetCollection;
 
 class ExcelController extends Controller
 {
@@ -42,7 +41,6 @@ class ExcelController extends Controller
                 ];
                 $list->push($record);
             }
-            
         });
         // $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         // $list->push($date);
@@ -81,7 +79,6 @@ class ExcelController extends Controller
                 ];
                 $list->push($record);
             }
-            
         });
         // $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         // $list->push($date);

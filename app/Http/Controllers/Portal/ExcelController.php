@@ -554,36 +554,36 @@ class ExcelController extends Controller
                 'Total Amount Requested' => $pr->total_amt,
                 'Project' => $pr->project,
                 'Special Instructions' => $pr->instructions,
-    
+
                 'SD ID' => null,
                 'Expense Name' => null,
                 'Amount' => null,
                 //'Attachment' => null,
 
                 'Budget Item' => $pri->budget_item,
-                'Purpose' => 'SD'.$pri->purpose,
+                'Purpose' => 'SD' . $pri->purpose,
                 'Breakdown Amount' => $pri->budget_amt,
-    
+
                 'Creator' => $pr->creator->full_name,
                 'Date Drafted' => $pr->drafted_date ? date('Y-m-d H:i:s', strtotime($pr->drafted_date)) : null,
                 'Date Submitted' => $pr->submitted_date ? date('Y-m-d H:i:s', strtotime($pr->submitted_date)) : null,
-    
+
                 'Reviewer' => $pr->reviewer ? $pr->reviewer->full_name : null,
                 'Date Reviewed' => $pr->reviewed_date ? date('Y-m-d H:i:s', strtotime($pr->reviewed_date)) : null,
                 'Review Notes' => $pr->review_notes ?? null,
-    
+
                 'Approver' => $pr->approver ? $pr->approver->full_name : null,
                 'Date Approved' => $pr->approved_date ? date('Y-m-d H:i:s', strtotime($pr->approved_date)) : null,
                 'Date Rejected' => $pr->rejected_date ? date('Y-m-d H:i:s', strtotime($pr->rejected_date)) : null,
                 'Decline Reason' => $pr->decline_reason ?? null,
-    
+
                 'Created At' => date('Y-m-d H:i A', strtotime($pr->created_at)),
                 'Last Update' => date('Y-m-d H:i A', strtotime($pr->updated_at)),
             ];
-    
+
             $list->push($records);
         }
-        
+
         return $list;
     }
 

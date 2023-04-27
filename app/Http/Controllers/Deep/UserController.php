@@ -125,11 +125,12 @@ class UserController extends Controller
     {
         $user = User::find($id);
         $this->authorize('update', $user);
-        if(!$user->is_active){
+        if (!$user->is_active) {
             $user->is_active = 1;
         }
         $user->save();
         session()->flash('success', 'User has been updated!');
+
         return redirect()->route('deep.users.index');
     }
 
@@ -137,11 +138,12 @@ class UserController extends Controller
     {
         $user = User::find($id);
         $this->authorize('update', $user);
-        if($user->is_active){
+        if ($user->is_active) {
             $user->is_active = 0;
         }
         $user->save();
         session()->flash('success', 'User has been updated!');
+
         return redirect()->route('deep.users.index');
     }
 
@@ -329,6 +331,7 @@ class UserController extends Controller
             return redirect()->back();
         } else {
             session()->flash('warning', 'This user did not have 2FA enabled!');
+
             return redirect()->back();
         }
     }
@@ -338,6 +341,7 @@ class UserController extends Controller
         $user = User::whereUuid($uuid)->firstOrFail();
         if ($user->avatar != null) {
             $pathToFile = getPrimeFile($user->avatar);
+
             return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';

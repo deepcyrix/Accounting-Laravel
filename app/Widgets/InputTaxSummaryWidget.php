@@ -41,4 +41,3 @@ class InputTaxSummaryWidget extends AbstractWidget
         ]);
     }
 }
-
