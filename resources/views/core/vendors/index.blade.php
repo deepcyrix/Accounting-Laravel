@@ -18,7 +18,9 @@
           <i class="ti ti-tag icon"></i>
         Add Vendor
       </a>
-      @include('_partials.drop-actions')
+      @include('_partials.drop-actions', [
+        'xlxs' => route('core.reports.vendors-xlsx')
+      ])
     </div>
   </div>     
 @endsection

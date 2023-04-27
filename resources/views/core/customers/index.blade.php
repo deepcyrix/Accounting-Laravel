@@ -18,7 +18,9 @@
           <i class="ti ti-tag icon"></i>
         Add Customer
       </a>
-      @include('_partials.drop-actions')
+      @include('_partials.drop-actions', [
+        'xlxs' => route('core.reports.customers-xlsx')
+      ])
     </div>
   </div>     
 @endsection

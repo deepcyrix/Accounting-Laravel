@@ -18,6 +18,7 @@ use App\Http\Controllers\Core\TimezoneController;
 use App\Http\Controllers\Core\UserController;
 use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\VerbController;
+use App\Http\Controllers\Core\ExcelController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
@@ -111,4 +112,12 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
     Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
     Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
+
+    //Excel Report
+    Route::controller(ExcelController::class)->prefix('reports')
+        ->name('reports.')->group(function () {
+            Route::get('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
+            Route::get('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
+        });
+
 });
