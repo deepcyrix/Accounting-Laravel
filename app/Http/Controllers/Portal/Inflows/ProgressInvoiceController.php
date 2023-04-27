@@ -37,6 +37,7 @@ class ProgressInvoiceController extends InvoiceController
             ->latest();
 
         $invoices = setSessionDateRangePaginate($request, 'invoices', $invoices, 'inv_date');
+        $request->session()->put('category', 'progress-billing');
 
         if ($request->ajax()) {
             return view('portal.inflows.progress-billing-invoices.table', compact('invoices'));

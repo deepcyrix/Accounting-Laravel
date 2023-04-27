@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
+use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\CashAdvance;
@@ -32,7 +34,10 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $salesOrders = SalesOrder::query()->with('salesOrderItems');
+        $salesOrders = SalesOrder::query()
+            ->organizationWide()
+            ->with('salesOrderItems')
+            ->where('category', session('category'));
         $salesOrders = dateRangeSession($salesOrders, 'date');
         $headers = [
                 'SOID',
@@ -54,7 +59,7 @@ class ExcelController extends Controller
                 foreach ($so->salesOrderItems as $item) {
                     $row = [
                         $so->code,
-                        $so->inflowStatus->name ?? '-',
+                        $so->currentStatus()->name ?? '-',
                         ucwords($so->customer->entry) ?? '-',
                         monefy($so->amount),
                         date('Y-m-d', strtotime($so->date)),
@@ -72,7 +77,7 @@ class ExcelController extends Controller
         $list->push($date);
 
         return (new FastExcel(generatorModel($salesOrders, $headers, $list)))
-        ->download($org->code . '-sales-report.xlsx');
+        ->download($org->code . '-' . session('category') . '-orders-report.xlsx');
     }
 
     //Variant 2 is exporting of invoices under one sheet
@@ -88,72 +93,68 @@ class ExcelController extends Controller
             $enddate = Carbon::now()->endOfMonth('m-d-Y');
         }
 
-        $invoices = session('invoices');
-
-        if (session('startdate') && session('enddate')) {
-            $startdate = session('startdate');
-            $enddate = session('enddate');
-        } else {
-            $startdate = '2019-01-01';
-            $enddate = '2022-12-01';
-        }
+        $invoices = Invoice::query()
+            ->organizationWide()
+            ->with('invoiceItems')
+            ->where('category', session('category'));
+        $invoices = dateRangeSession($invoices, 'inv_date');
 
         $list = collect([]);
 
-        //dd($invoices);
-        foreach ($invoices as $record) {
-            // $records = $record->invoiceItems;
-            // $records->setCollection($record->invoiceItems->groupBy(function ($record) {
-            //     return Carbon::parse($record->invoice_id)->format('Y-m-d');
-            // }));
-            //dd($record->invoiceItems->groupBy('invoice_id'));
-            foreach ($record->invoiceItems as $row) {
-                $records = [
-                    'INVID' => $record->code,
-                    'Status' => $record->status,
-                    'Customer' => ucwords($record->customer->entry),
-                    'Amount' => monefy($record->total),
-                    'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)),
-                    'Due Date'=> date('Y-m-d', strtotime($record->due_date)) ?? '-',
-                    'Item' => $row->item ?? $row->serviceItem->name,
-                    'Description'=> $row->description ?? $row->serviceItem->description,
-                    'Quantity'=> $row->qty ?? '-',
-                    'Unit Cost'=> $row->unit_cost ?? $row->serviceItem->amount,
-                    'SubTotal'=> $row->subtotal,
-                    'Type' => $record->type,
-                    'Breakdown' => '',
-                    'Breakdown Quantity'=> '',
-                    'Downpayment'=> '',
-                    'Percentage'=>'',
-                    'Downpayment Amount'=> '',
-                ];
-                $list->push($records);
-                foreach ($row->itemBreakdowns as $ib) {
-                    $record_ib = [
-                        'Breakdown' => $ib->description,
-                        'Breakdown Quantity'=> $ib->qty,
+        $invoices->chunk(1000, function ($invoices) use (&$list) {
+            foreach ($invoices as $record) {
+                foreach ($record->invoiceItems as $row) {
+                    $records = [
+                        'INVID' => $record->code,
+                        'Status' => $record->currentStatus()->name ?? '-',
+                        'Customer' => ucwords($record->customer->entry),
+                        'Invoice Date' => date('Y-m-d', strtotime($record->inv_date)),
+                        'Due Date' =>date('Y-m-d', strtotime($record->due_date)) ?? '-',
+                        'Item' => $row->item ?? $row->serviceItem->name,
+                        'Description' => $row->description ?? $row->serviceItem->description,
+                        'Quantity' => $row->qty ?? '-',
+                        'Unit Cost' => $row->unit_cost ?? $row->serviceItem->amount,
+                        'SubTotal' => $row->subtotal,
+                        'VAT Type' => $row->vat_type ?? '-',
+                        'VAT Sales' => $record->vatable ?? '-',
+                        'VAT Zero Rated' => $record->vatz ?? '-',
+                        'VAT Exempt' => $record->vatx ?? '-',
+                        'Subtotal Sales' => $record->subtotal_sales ?? '-',
+                        'VAT' => $record->vat ?? '-',
+                        'Amount' => monefy($record->total),
+                        'Breakdown' => '',
+                        'Breakdown Quantity' => '',
+                        'Downpayment'=> '',
+                        'Percentage'=>'',
+                        'Downpayment Amount'=> '',
                     ];
-                    $records = array_merge($records, $record_ib);
                     $list->push($records);
-                    //$list->put('Breakdown',$dw->description);
+                    foreach ($row->itemBreakdowns as $ib) {
+                        $record_ib = [
+                            'Breakdown' => $ib->description,
+                            'Breakdown Quantity' => $ib->qty,
+                        ];
+                        $records = array_merge($records, $record_ib);
+                        $list->push($records);
+                        //$list->put('Breakdown',$dw->description);
+                    }
+                    //$list->push($records);
                 }
-                //$list->push($records);
+                foreach ($record->downpayments as $down) {
+                    $record_dw = [
+                        'Downpayment'=> $down->description,
+                        'Percentage' => $down->amt_percentage,
+                        'Downpayment Amount' => $down->amount,
+                    ];
+                    $records = array_merge($records, $record_dw);
+                    $list->push($records);
+                }
             }
-            foreach ($record->downpayments as $down) {
-                $record_dw = [
-                    'Downpayment'=> $down->description,
-                    'Percentage' => $down->amt_percentage,
-                    'Downpayment Amount' => $down->amount,
-                ];
-                $records = array_merge($records, $record_dw);
-                $list->push($records);
-            }
-        }
+        });
         $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
         $list->push($date);
 
-        //dd($list);
-        return (new FastExcel($list))->download($org->code . '-invoices-report.xlsx');
+        return (new FastExcel($list))->download($org->code . '-' . session('category') . '-invoices-report.xlsx');
     }
 
     //related models are seperate by sheets
@@ -171,7 +172,7 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $invoices = Invoice::query();
+        $invoices = Invoice::query()->organizationWide();
         $invoices = dateRangeSession($invoices, 'inv_date');
 
         $list = [];
@@ -249,7 +250,7 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $receipts = AcknowledgementReceipt::query();
+        $receipts = AcknowledgementReceipt::query()->organizationWide();
         $receipts = dateRangeSession($receipts, 'date');
         $headers = [
                 'ARID',
@@ -289,6 +290,47 @@ class ExcelController extends Controller
         //return (new FastExcel($list))->download($org->code . '-receipts-report.xlsx');
     }
 
+    public function generateOthers()
+    {
+        $org = auser()->organization;
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = '2019-01-01';
+            $enddate = '2022-12-01';
+        }
+
+        $receipts = OtherInflow::query()->organizationWide();
+        $receipts = dateRangeSession($receipts, 'date');
+
+        $list = collect([]);
+        $receipts->chunk(1000, function ($receipts) use (&$list) {
+            foreach ($receipts as $record) {
+                $records = [
+                    'OTID' => $record->code ?? '-',
+                    'Project' => $record->project->name ?? '-',
+                    'Status' => $record->status,
+                    'Description' => $record->description ?? '-',
+                    'Frequency' => $record->frequency ?? '-',
+                    'Expected Date' => date('Y-m-d', strtotime($record->expected_date)) ?? '-',
+                    'Applicable Period' => $record->frequency != 'onetime' ? date('M d, Y', strtotime($record->start_date)) . '-' . date('M d, Y', strtotime($record->end_date)) : '-',
+                    'Expected Amount' => $record->expected_amt ?? '-',
+                    'Actual Amount' => $record->actual_amt ?? '-',
+                    'Received Date' => date('Y-m-d', strtotime($record->received_date)),
+                ];
+                $list->push($records);
+            }
+        });
+
+        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        $list->push($date);
+
+        //dd($list);
+        return (new FastExcel($list))->download($org->code . '-other-inflows-report.xlsx');
+    }
+
     public function generateCashAdvances()
     {
         $org = auser()->organization;
@@ -301,7 +343,7 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $cashAdvances = CashAdvance::query();
+        $cashAdvances = CashAdvance::query()->organizationWide();
         $cashAdvances = dateRangeSession($cashAdvances, 'request_date');
 
         $list = collect([]);
@@ -374,7 +416,7 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $projectCashAdvances = ProjectCashAdvance::query();
+        $projectCashAdvances = ProjectCashAdvance::query()->organizationWide();
         $projectCashAdvances = dateRangeSession($projectCashAdvances, 'request_date');
 
         $list = collect([]);
@@ -453,13 +495,14 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $paymentRequests = PaymentRequest::query();
+        $paymentRequests = PaymentRequest::query()->organizationWide();
         $paymentRequests = dateRangeSession($paymentRequests, 'needed_date');
 
         $list = collect([]);
 
         $paymentRequests->chunk(1000, function ($paymentRequests) use (&$list) {
             foreach ($paymentRequests as $pr) {
+                //dd($pr->paymentBreakdown);
                 switch($pr->type) {
                     case 'ca':
                         $list = $this->prAdvance($pr, $list);
@@ -495,46 +538,52 @@ class ExcelController extends Controller
             'wt' => 'Wire Transfer',
         ];
 
-        $records = [
-            'PRID' => $pr->code,
-            'Company ID' => $pr->organization->code,
-            'Company Name' => $pr->organization->name,
-            'Requestor' => $pr->requestor,
-            'Status' => $pr->status,
-            'Type' => $prTypes[$pr->type],
-            'Mode of Payment' => $mops[$pr->mop],
-            'Purpose'=> $pr->purpose,
-            'Request Date'=> $pr->request_date ? date('Y-m-d', strtotime($pr->request_date)) : null,
-            'Required Payment Date'=> $pr->req_payment_date ? date('Y-m-d', strtotime($pr->req_payment_date)) : null,
-            'Payee' => $pr->payee,
-            'Total Amount Requested' => $pr->total_amt,
-            'Project' => $pr->project,
-            'Special Instructions' => $pr->instructions,
+        foreach ($pr->cashAdvance->liquidations as $pri) {
+            $records = [
+                'PRID' => $pr->code,
+                'Company ID' => $pr->organization->code,
+                'Company Name' => $pr->organization->name,
+                'Requestor' => $pr->requestor,
+                'Status' => $pr->status,
+                'Type' => $prTypes[$pr->type],
+                'Mode of Payment' => $mops[$pr->mop],
+                'Purpose'=> $pr->purpose,
+                'Request Date'=> $pr->request_date ? date('Y-m-d', strtotime($pr->request_date)) : null,
+                'Required Payment Date'=> $pr->req_payment_date ? date('Y-m-d', strtotime($pr->req_payment_date)) : null,
+                'Payee' => $pr->payee->entry,
+                'Total Amount Requested' => $pr->total_amt,
+                'Project' => $pr->project,
+                'Special Instructions' => $pr->instructions,
+    
+                'SD ID' => null,
+                'Expense Name' => null,
+                'Amount' => null,
+                //'Attachment' => null,
 
-            'SD ID' => null,
-            'Expense Name' => null,
-            'Amount' => null,
-            'Attachment' => null,
-
-            'Creator' => $pr->creator->full_name,
-            'Date Drafted' => $pr->drafted_date ? date('Y-m-d H:i:s', strtotime($pr->drafted_date)) : null,
-            'Date Submitted' => $pr->submitted_date ? date('Y-m-d H:i:s', strtotime($pr->submitted_date)) : null,
-
-            'Reviewer' => $pr->reviewer ? $pr->reviewer->full_name : null,
-            'Date Reviewed' => $pr->reviewed_date ? date('Y-m-d H:i:s', strtotime($pr->reviewed_date)) : null,
-            'Review Notes' => $pr->review_notes ?? null,
-
-            'Approver' => $pr->approver ? $pr->approver->full_name : null,
-            'Date Approved' => $pr->approved_date ? date('Y-m-d H:i:s', strtotime($pr->approved_date)) : null,
-            'Date Rejected' => $pr->rejected_date ? date('Y-m-d H:i:s', strtotime($pr->rejected_date)) : null,
-            'Decline Reason' => $pr->decline_reason ?? null,
-
-            'Created At' => date('Y-m-d H:i A', strtotime($pr->created_at)),
-            'Last Update' => date('Y-m-d H:i A', strtotime($pr->updated_at)),
-        ];
-
-        $list->push($records);
-
+                'Budget Item' => $pri->budget_item,
+                'Purpose' => 'SD'.$pri->purpose,
+                'Breakdown Amount' => $pri->budget_amt,
+    
+                'Creator' => $pr->creator->full_name,
+                'Date Drafted' => $pr->drafted_date ? date('Y-m-d H:i:s', strtotime($pr->drafted_date)) : null,
+                'Date Submitted' => $pr->submitted_date ? date('Y-m-d H:i:s', strtotime($pr->submitted_date)) : null,
+    
+                'Reviewer' => $pr->reviewer ? $pr->reviewer->full_name : null,
+                'Date Reviewed' => $pr->reviewed_date ? date('Y-m-d H:i:s', strtotime($pr->reviewed_date)) : null,
+                'Review Notes' => $pr->review_notes ?? null,
+    
+                'Approver' => $pr->approver ? $pr->approver->full_name : null,
+                'Date Approved' => $pr->approved_date ? date('Y-m-d H:i:s', strtotime($pr->approved_date)) : null,
+                'Date Rejected' => $pr->rejected_date ? date('Y-m-d H:i:s', strtotime($pr->rejected_date)) : null,
+                'Decline Reason' => $pr->decline_reason ?? null,
+    
+                'Created At' => date('Y-m-d H:i A', strtotime($pr->created_at)),
+                'Last Update' => date('Y-m-d H:i A', strtotime($pr->updated_at)),
+            ];
+    
+            $list->push($records);
+        }
+        
         return $list;
     }
 
@@ -565,7 +614,7 @@ class ExcelController extends Controller
                 'Purpose'=> $pr->purpose,
                 'Request Date'=> $pr->request_date ? date('Y-m-d', strtotime($pr->request_date)) : null,
                 'Required Payment Date'=> $pr->req_payment_date ? date('Y-m-d', strtotime($pr->req_payment_date)) : null,
-                'Payee' => $pr->payee,
+                'Payee' => $pr->payee->entry,
                 'Total Amount Requested' => $pr->total_amt,
                 'Project' => $pr->project,
                 'Special Instructions' => $pr->instructions,
@@ -574,6 +623,10 @@ class ExcelController extends Controller
                 'Expense Name' => $pri->name,
                 'Amount' => $pri->amt,
                 // 'Attachment' => route('portal.payment-request-items.retrieve', $pri->uuid),
+
+                'Budget Item' => null,
+                'Purpose' => null,
+                'Breakdown Amount' => null,
 
                 'Creator' => $pr->creator->full_name,
                 'Date Drafted' => $pr->drafted_date ? date('Y-m-d H:i:s', strtotime($pr->drafted_date)) : null,
@@ -609,7 +662,7 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $cashVouchers = CashVoucher::query();
+        $cashVouchers = CashVoucher::query()->organizationWide();
         $cashVouchers = dateRangeSession($cashVouchers, 'date');
 
         $headers = [
@@ -649,7 +702,7 @@ class ExcelController extends Controller
                         $cv->status,
                         $cv->address ?? null,
                         $cv->paymentRequest ? $cv->paymentRequest->code : null,
-                        $cv->payee,
+                        $cv->payee->entry,
                         $cv->total_amt,
                         $cv->receiver ?? null,
 
@@ -694,7 +747,7 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $checkVouchers = CheckVoucher::query()->with('checkItems');
+        $checkVouchers = CheckVoucher::query()->organizationWide()->with('checkItems');
         $checkVouchers = dateRangeSession($checkVouchers, 'date');
 
         $list = collect([]);
@@ -708,7 +761,7 @@ class ExcelController extends Controller
                         'Company Name' => $cv->organization->name,
                         'Status' => $cv->status,
                         'PRID' => $cv->paymentRequest ? $cv->paymentRequest->code : null,
-                        'Payee' => $cv->payee,
+                        'Payee' => $cv->payee->entry,
                         'Total Amount' => $cv->total_amt,
                         'Check Number' => $cv->check_num,
                         'Check Date' => $cv->check_date ? date('Y-m-d', strtotime($cv->check_date)) : null,
@@ -755,7 +808,7 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $pettyCashVouchers = PettyCashVoucher::query()->with('pettyCashItems');
+        $pettyCashVouchers = PettyCashVoucher::query()->organizationWide()->with('pettyCashItems');
         $pettyCashVouchers = dateRangeSession($pettyCashVouchers, 'date');
 
         $list = collect([]);
@@ -769,7 +822,7 @@ class ExcelController extends Controller
                         'Company Name' => $pcv->organization->name,
                         'Status' => $pcv->status,
                         'PRID' => $pcv->paymentRequest ? $pcv->paymentRequest->code : null,
-                        'Payee' => $pcv->payee,
+                        'Payee' => $pcv->payee->entry,
                         'Payor' => $pcv->payor,
                         'Total Amount' => $pcv->total_amt,
 
@@ -813,7 +866,7 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $allocations = BudgetAllocation::query()->with('allocationItems');
+        $allocations = BudgetAllocation::query()->organizationWide()->with('allocationItems');
         $allocations = dateRangeSession($allocations, 'request_date');
 
         $list = collect([]);
@@ -828,7 +881,7 @@ class ExcelController extends Controller
                         'Status' => $record->status,
                         'requestor' => $record->requestor,
                         'purpose' => $record->purpose,
-                        'payee' => $record->payee,
+                        'payee' => $record->payee->entry,
                         'Project' => $record->project->name,
                         'Total Amount' => $record->total_amt,
                         'Notes' => $record->notes,
@@ -952,7 +1005,7 @@ class ExcelController extends Controller
         $xyear = session('xyear');
         $bank_account_id = session('bank_account_id');
 
-        $bankTrans = BankTransaction::query();
+        $bankTrans = BankTransaction::query()->organizationWide();
         $bankTrans->where('bank_account_id', $bank_account_id);
         $bankTrans->whereYear('date', $xyear);
 
@@ -961,7 +1014,7 @@ class ExcelController extends Controller
         // });
 
         $list = collect([]);
-
+        $bankAccount = BankAccount::find($bank_account_id);
         $bankTrans->chunk(1000, function ($bankTrans) use (&$list) {
             //foreach ($bankTrans as $key => $records) {
             // $recordy = ['Group Date'=> $key ];
@@ -987,6 +1040,50 @@ class ExcelController extends Controller
         $year = ['Period Year:', $xyear];
         $list->push($year);
 
-        return (new FastExcel($list))->download('bank-transactions-report.xlsx');
+        return (new FastExcel($list))->download($bankAccount->bank_filter . 'bank-transactions-report.xlsx');
+    }
+
+    public function generateBankAccounts()
+    {
+        $org = auser()->organization;
+
+        if (session('startdate') && session('enddate')) {
+            $startdate = session('startdate');
+            $enddate = session('enddate');
+        } else {
+            $startdate = '2019-01-01';
+            $enddate = '2022-12-01';
+        }
+
+        $bankAccounts = BankAccount::query()->organizationWide();
+        //$bankAccounts->where('bank_account_id', $bank_account_id);
+
+        // $bankTrans = $bankTrans->groupBy(function($statement) {
+        //     return Carbon::parse($statement->date)->format('Y-m-d');
+        // });
+
+        $list = collect([]);
+
+        $bankAccounts->chunk(1000, function ($bankAccounts) use (&$list) {
+            //foreach ($bankTrans as $key => $records) {
+            // $recordy = ['Group Date'=> $key ];
+            // $list->push($recordy);
+            foreach ($bankAccounts as $record) {
+                $recordx = [
+                    'Bank' => $record->bank->name,
+                    'Account Number' => $record->bank_filter,
+                    'Routing Number' => $record->routing_number,
+                    'Account Type' => $record->accountType->name,
+                    'Label' => $record->label,
+                    'Currency' => $record->currency->country_symbol,
+                    'Balance' => decimy($record->current_balance),
+                ];
+                $list->push($recordx);
+            }
+            //}
+        });
+        //$year = ['Period Year:', $xyear];
+        //$list->push($year);
+        return (new FastExcel($list))->download($org->code . '-bank-accounts-report.xlsx');
     }
 }

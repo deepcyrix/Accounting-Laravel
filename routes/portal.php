@@ -23,11 +23,21 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     // Route::view('settings/cashflow/categories', 'portal.settings.cashflow.categories')->name('cashflow-categories');
 
     //Excel Report
-    Route::get('/reports/sales-xlsx', [ExcelController::class, 'generateSalesOrders'])->name('reports.sales-xlsx');
-    Route::get('/reports/invoices-xlsx', [ExcelController::class, 'generateInvoices'])->name('reports.invoices-xlsx');
-    Route::get('/reports/receipts-xlsx', [ExcelController::class, 'generateReceipts'])->name('reports.receipts-xlsx');
+    Route::controller(ExcelController::class)->prefix('reports')
+        ->name('reports.')->group(function () {
+            Route::get('/reports/sales-xlsx', 'generateSalesOrders')->name('sales-xlsx');
+            Route::get('/reports/invoices-xlsx', 'generateInvoicesVariantTwo')->name('invoices-xlsx');
+            Route::get('/reports/receipts-xlsx', 'generateReceipts')->name('receipts-xlsx');
+            Route::get('/reports/others-xlsx', 'generateOthers')->name('others-xlsx');
 
-    Route::get('/reports/bank-trans-xlsx', [ExcelController::class, 'generateBankTrans'])->name('reports.transactions-xlsx');
+            Route::get('/reports/bank-trans-xlsx', 'generateBankTrans')->name('transactions-xlsx');
+            Route::get('/reports/bank-accounts-xlsx', 'generateBankAccounts')->name('bank-accounts-xlsx');
+        });
+    // Route::get('/reports/sales-xlsx', [ExcelController::class, 'generateSalesOrders'])->name('reports.sales-xlsx');
+    // Route::get('/reports/invoices-xlsx', [ExcelController::class, 'generateInvoices'])->name('reports.invoices-xlsx');
+    // Route::get('/reports/receipts-xlsx', [ExcelController::class, 'generateReceipts'])->name('reports.receipts-xlsx');
+
+    // Route::get('/reports/bank-trans-xlsx', [ExcelController::class, 'generateBankTrans'])->name('reports.transactions-xlsx');
 
     Route::prefix('organization-settings')->group(function () {
         Route::view('activity-log', 'portal.settings.org-settings.activity-log')->name('org-settings.activity-log');

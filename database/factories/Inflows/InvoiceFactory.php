@@ -73,7 +73,7 @@ class InvoiceFactory extends Factory
 
             $count = $this->faker->numberBetween(1, 10);
             for ($i = 1; $i <= $count; $i++) {
-                $qty = $this->faker->numberBetween(10, 200);
+                $qty = $this->faker->numberBetween(10, 20);
                 $unit_cost = $this->faker->randomNumber(5);
                 $amount = $unit_cost * $qty;
                 $invItem = InvoiceItem::create([
@@ -85,6 +85,9 @@ class InvoiceFactory extends Factory
                     'subtotal' => $amount,
                     'vat_type' => $this->faker->randomElement(['VATable', 'VAT Exempt', 'VAT Zero_Rated']),
                 ]);
+
+                $inv->total += $amount;
+                $inv->save();
 
                 $totalChildQty = 0;
                 $countx = $this->faker->randomNumber(1);
