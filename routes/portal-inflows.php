@@ -22,16 +22,15 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
     Route::controller(SalesOrderController::class)->prefix('sales-orders')
         ->name('sales-orders.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
-            Route::delete('remove-item/{item}', 'removeItem')->name('removeItem');
             Route::post('{cipher}/submit', 'submit')->name('submit');
             Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
             Route::post('{cipher}/fulfill', 'fulfill')->name('fulfill');
 
             Route::get('archives', 'archives')->name('archives');
+            Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
-            Route::get('restore/{id}', 'restore')->name('restore');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
         });
@@ -39,7 +38,6 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
 
     Route::controller(JobOrderController::class)->prefix('job-orders')
         ->name('job-orders.')->group(function () {
-            Route::delete('remove-item/{item}', 'removeItem')->name('removeItem');
             Route::post('{cipher}/submit', 'submit')->name('submit');
             Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
@@ -54,7 +52,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
         });
     Route::resource('job-orders', JobOrderController::class);
 
-    Route::resource('collection-histories', CollectionHistoryController::class);
+    Route::resource('collection-histories', CollectionHistoryController::class)->only(['store']);
 
     Route::controller(SalesInvoiceController::class)->prefix('sales-invoices')
         ->name('sales-invoices.')->group(function () {
@@ -74,8 +72,11 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
             Route::delete('/vat-exclusive/removeItem/{id}', [InvoiceController::class, 'removeItem'])->name('removeItem');
             Route::delete('/vat-exclusive/removeBreak/{id}', [InvoiceController::class, 'removeBreak'])->name('removeBreak');
             Route::delete('/vat-exclusive/removeDown/{id}', [InvoiceController::class, 'removeDown'])->name('removeDown');
+
+            //on sales_invoice implemented yet for checking
+            Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
         });
-    Route::resource('sales-invoices', SalesInvoiceController::class);
+    Route::resource('sales-invoices', SalesInvoiceController::class)->except('edit');
 
     Route::controller(ServiceInvoiceController::class)->prefix('service-invoices')
     ->name('service-invoices.')->group(function () {
@@ -119,9 +120,8 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
         });
     Route::resource('progress-billing-invoices', ProgressInvoiceController::class);
 
-    // Route::get('/acknowledgement-receipts/fetch', [AckReceiptController::class, 'fetch'])->name('acknowledgement-receipts.fetch');
     Route::post('/acknowledgement-receipts/batch-delete', [AcknowledgementReceiptController::class, 'batchDelete'])->name('acknowledgement-receipts.batchDelete');
-    Route::post('/acknowledgement-receipts/{cipher}/submit', [AcknowledgementReceiptController::class, 'submit'])->name('acknowledgement-receipts.submit');
+    // Route::post('/acknowledgement-receipts/{cipher}/submit', [AcknowledgementReceiptController::class, 'submit'])->name('acknowledgement-receipts.submit');
     Route::post('/acknowledgement-receipts/{cipher}/upload', [AcknowledgementReceiptController::class, 'upload'])->name('acknowledgement-receipts.upload');
     //Archive Receipt
     Route::get('/acknowledgement-receipts/archives', [AcknowledgementReceiptController::class, 'archives'])->name('acknowledgement-receipts.archives');
@@ -132,7 +132,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
 
     Route::resource('acknowledgement-receipts', AcknowledgementReceiptController::class);
 
-    Route::resource('other-inflows', OtherInflowController::class);
+    Route::resource('other-inflows', OtherInflowController::class)->except(['create']);
     Route::post('/other-inflows/batch-delete', [OtherInflowController::class, 'batchDelete'])->name('other-inflows.batchDelete');
     Route::post('/other-inflows/{cipher}/upload', [OtherInflowController::class, 'upload'])->name('other-inflows.upload');
     Route::post('/other-inflows/{cipher}/submit', [OtherInflowController::class, 'submit'])->name('other-inflows.submit');

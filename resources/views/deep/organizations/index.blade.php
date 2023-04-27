@@ -191,6 +191,36 @@
               </div>
           </div>
         </div>
+        <div class="mb-3">
+          <label class="form-label">Primary Currency</label>
+          <select class="basic tblr-input-round" name="currency_id" id="currency_id">
+            <option selected></option>
+            @foreach($currencies as $currency)
+              <option value="{{$currency->id}}">{{$currency->country_symbol}}</option>
+            @endforeach
+          </select>
+          <div class="valid-feedback">
+            Looks good!
+          </div>
+          <div class="invalid-feedback">
+            Please select primary currency
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Secondary Currency</label>
+          <select class="basic tblr-input-round" name="other_currency_id" id="other_currency_id">
+            <option selected></option>
+            @foreach($currencies as $currency)
+              <option value="{{$currency->id}}">{{$currency->country_symbol}}</option>
+            @endforeach
+          </select>
+          <div class="valid-feedback">
+            Looks good!
+          </div>
+          <div class="invalid-feedback">
+            Please select secondary currency
+          </div>
+        </div>
       </div>
     </div>
     <div class="offcanvas-footer">
@@ -242,6 +272,20 @@
     width: '100%',
     dropdownParent: $('#add-org')
   });
+  $("#currency_id").select2({
+    placeholder: "Select Primary Currency",
+    dropdownAutoWidth: true,
+    allowClear: true,
+    width: '100%',
+    dropdownParent: $('#add-org')
+  });
+  $("#other_currency_id").select2({
+    placeholder: "Select Secondary Currency",
+    dropdownAutoWidth: true,
+    allowClear: true,
+    width: '100%',
+    dropdownParent: $('#add-org')
+  });
 </script>
 
 <script>
@@ -263,6 +307,8 @@
     //Clears out the whole inputs in the form
     offcanvas.find('#org-type').val('').trigger('change');
     offcanvas.find('#industry_id').val('').trigger('change');
+    offcanvas.find('#currency_id').val('').trigger('change');
+    offcanvas.find('#other_currency_id').val('').trigger('change');
     offcanvas.find('#org-status').val('').trigger('change');
     offcanvas.find('#platform-select').val('').trigger('change');
     $(':input','#offcanvas-form')
@@ -284,7 +330,7 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('deep.organizations.edit', org_id), function (data) {
-      console.log(data);
+      
       if(data[0].logo && data[0].uuid){
         // var logostyle = 'background-image: url(' + route('deep.organizations.retrieve', data[0].uuid) + ')';
         var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/storage/' + data[0].logo + ')';
@@ -303,6 +349,8 @@
 
       offcanvas.find('#org-type').val(data[0].type).trigger('change');
       offcanvas.find('#industry_id').val(data[0].industry_id).trigger('change');
+      offcanvas.find('#currency_id').val(data[0].industry_id).trigger('change');
+      offcanvas.find('#other_currency_id').val(data[0].industry_id).trigger('change');
       offcanvas.find('#org-status').val(data[0].status).trigger('change');
       offcanvas.find('#platform-select').val(data[1]).trigger('change');
       offcanvas.find('#form-submit-btn').text('UPDATE');

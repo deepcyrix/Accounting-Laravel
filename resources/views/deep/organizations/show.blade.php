@@ -11,7 +11,6 @@
 @section('content')
 <div class="container-fluid">
   @include('_partials.org-header-menu', ['org' => $org])
-
 </div>
 @endsection
 

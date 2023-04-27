@@ -51,12 +51,7 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
         });
     Route::resource('job-orders', JobOrderController::class);
 
-    // Route::controller(CollectionHistoryController::class)->prefix('collection-histories')
-    //     ->name('collection-histories.')->group(function () {
-    //     Route::delete('remove-item/{item}', 'removeItem')->name('removeItem');
-    // });
-
-    Route::resource('collection-histories', CollectionHistoryController::class);
+    Route::resource('collection-histories', CollectionHistoryController::class)->only(['store']);
 
     Route::controller(SalesInvoiceController::class)->prefix('sales-invoices')
         ->name('sales-invoices.')->group(function () {
@@ -125,7 +120,7 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
     Route::resource('progress-billing-invoices', ProgressInvoiceController::class);
 
     Route::post('/acknowledgement-receipts/batch-delete', [AcknowledgementReceiptController::class, 'batchDelete'])->name('acknowledgement-receipts.batchDelete');
-    Route::post('/acknowledgement-receipts/{cipher}/submit', [AcknowledgementReceiptController::class, 'submit'])->name('acknowledgement-receipts.submit');
+    // Route::post('/acknowledgement-receipts/{cipher}/submit', [AcknowledgementReceiptController::class, 'submit'])->name('acknowledgement-receipts.submit');
     Route::post('/acknowledgement-receipts/{cipher}/upload', [AcknowledgementReceiptController::class, 'upload'])->name('acknowledgement-receipts.upload');
     //Archive Receipt
     Route::get('/acknowledgement-receipts/archives', [AcknowledgementReceiptController::class, 'archives'])->name('acknowledgement-receipts.archives');
@@ -136,7 +131,7 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
 
     Route::resource('acknowledgement-receipts', AcknowledgementReceiptController::class);
 
-    Route::resource('other-inflows', OtherInflowController::class);
+    Route::resource('other-inflows', OtherInflowController::class)->except(['create']);
     Route::post('/other-inflows/batch-delete', [OtherInflowController::class, 'batchDelete'])->name('other-inflows.batchDelete');
     Route::post('/other-inflows/{cipher}/upload', [OtherInflowController::class, 'upload'])->name('other-inflows.upload');
     Route::post('/other-inflows/{cipher}/submit', [OtherInflowController::class, 'submit'])->name('other-inflows.submit');

@@ -101,21 +101,11 @@ class CheckVoucherController extends Controller
             if ($cv->status == 'draft') {
                 $cv->drafted_date = date('Y-m-d H:i:s');
                 $cv->save();
-
-                activity()
-                ->performedOn($cv)
-                ->useLog('chv')
-                ->causedBy(auser()->id)
-                ->log('draft');
+                tracelog($cv, 'draft');
             } else {
                 $cv->submitted_date = date('Y-m-d H:i:s');
                 $cv->save();
-
-                activity()
-                    ->performedOn($cv)
-                    ->useLog('chv')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
+                tracelog($cv, 'submitted');
             }
 
             DB::commit();
@@ -320,12 +310,7 @@ class CheckVoucherController extends Controller
                 $cv->attachments()->save($media);
             }
             $cv->save();
-
-            activity()
-                ->performedOn($cv)
-                ->useLog('chv')
-                ->causedBy(auser()->id)
-                ->log('uploaded');
+            tracelog($cv, 'uploaded');
         }
 
         return redirect()->route('deep.check-vouchers.show', $cipher)->withSuccess('Check Voucher form file has been uploaded.');
@@ -338,11 +323,7 @@ class CheckVoucherController extends Controller
             $cv->status = 'approved';
             $cv->approved_date = date('Y-m-d H:i:s');
             $cv->save();
-            activity()
-                ->performedOn($cv)
-                ->useLog('chv')
-                ->causedBy(auser()->id)
-                ->log('approved');
+            tracelog($cv, 'approved');
         }
 
         return redirect()->route('deep.check-vouchers.show', $cipher)->withSuccess('Check Voucher entry has been approved.');
@@ -372,12 +353,7 @@ class CheckVoucherController extends Controller
                 $cv->checkItems()->delete();
             }
             $cv->delete();
-
-            activity()
-                ->performedOn($cv)
-                ->useLog('chv')
-                ->causedBy(auser()->id)
-                ->log('batch deleted');
+            tracelog($cv, 'batch deleted');
         }
 
         return redirect()->route('deep.check-vouchers.index')

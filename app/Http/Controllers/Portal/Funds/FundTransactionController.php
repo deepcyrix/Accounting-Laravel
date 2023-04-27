@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Portal\Funds;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\FundTransactionStoreRequest;
+use App\Http\Requests\Portal\FundTransactionUpdateRequest;
 use App\Models\Funds\FundAccount;
+use App\Models\Funds\FundBalance;
 use App\Models\Funds\FundTransaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -49,12 +51,35 @@ class FundTransactionController extends Controller
 
         $reqDate = Carbon::parse($request->date);
 
-        // $latest_bb = BankBalance::accountWide($fundAcctId)
-        //     ->where('remarks', 'beginning balance')->first();
-        // if(!$latest_bb){
-        //     return redirect()->back()
-        //     ->withDanger('Cannot create entry when ending balance has no beginning balance.');
-        // }
+        $reqDate = Carbon::parse($request->date);
+
+        $latest_bb = FundBalance::accountWide($fundAcctId)
+            ->where('remarks', 'beginning balance')->first();
+        //dd($latest_bb->date >= Carbon::parse($request->date));
+
+        if ($latest_bb->balance == 0 && $request->txntype == 'withdrawal') {
+            return redirect()->back()
+            ->withDanger('Cannot create withdraw entry when ending balance has 0.00.');
+        } elseif (Carbon::parse($latest_bb->date) > Carbon::parse($request->date)) {
+            //dd('success');
+            return redirect()->back()
+            ->withDanger('Cannot create entry when entered date overlaps the latest bank balance date');
+        }
+
+        $previousBalance = FundBalance::where('fund_account_id', $fundAcctId)
+                ->where('date', $request->date)
+                ->value('balance');
+
+        if ($previousBalance === null) {
+            FundBalance::create([
+                'organization_id' => $org->id,
+                'fund_account_id' => $fundAcctId,
+                'date' => $request->date,
+                'balance' => $request->balance,
+                'status' => 'running',
+                'remarks' => 'Running Balance',
+            ]);
+        }
 
         $ft = new FundTransaction();
         $ft->organization_id = auser()->active_organization_id;
@@ -169,6 +194,7 @@ class FundTransactionController extends Controller
                 $dataItem['confirmed_beb'] = $fundTran->confirmedBeb();
                 // $dataItem['with_fund_statement'] = $fundTran->hasfundStatement();
                 $dataItem['created_at'] = $fundTran->created_at->diffForHumans();
+                $dataItem['vaultInCode'] = vaultin($fundTran->code);
                 $data[] = $dataItem;
             }
         }
@@ -190,5 +216,67 @@ class FundTransactionController extends Controller
             'data' => [],
             ]);
         }
+    }
+
+    public function edit($cipher)
+    {
+        $ba = FundTransaction::whereCode(vaultout($cipher))->first();
+
+        return response()->json($ba);
+    }
+
+    public function update(FundTransactionUpdateRequest $request, $cipher)
+    {
+        $validated = $request->validated();
+        $org = auser()->organization;
+        $fundAcctId = $request->fund_account_id;
+        $decipher = vaultout($cipher);
+
+        $reqDate = Carbon::parse($request->date);
+
+        // $latest_bb = BankBalance::accountWide($fundAcctId)
+        //     ->where('remarks', 'beginning balance')->first();
+        // if(!$latest_bb){
+        //     return redirect()->back()
+        //     ->withDanger('Cannot create entry when ending balance has no beginning balance.');
+        // }
+
+        $ft = FundTransaction::organizationWide()->where('code', $decipher)->first();
+        $ft->organization_id = auser()->active_organization_id;
+        $ft->fund_account_id = $fundAcctId;
+        $ft->date = $request->date;
+        $ft->desc = $request->desc;
+        $ft->withdrawal = $request->withdrawal;
+        $ft->deposit = $request->deposit;
+        $ft->vat_input = $request->vat_input;
+        $ft->vat_output = $request->vat_output;
+        $ft->remarks = $request->remarks;
+        $ft->balance = $request->balance;
+
+        $ft->save();
+        if (request()->hasFile('source_doc')) {
+            foreach ($request->file('source_doc') as $file) {
+                $uuid = Str::uuid();
+                $btsd = $ft->attachments()->whereType('ff')->first();
+                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
+                    Storage::disk('attachments')->delete($btsd->attachment);
+                }
+                //$file = request()->file('source_doc');
+                $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('attachments', $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'ff',
+                ]);
+                $ft->source_doc = $path;
+                $ft->attachments()->save($media);
+            }
+        }
+
+        return redirect()->route('portal.fund-transactions.index')
+            ->withSuccess('Successfully Updated Fund Transaction');
     }
 }

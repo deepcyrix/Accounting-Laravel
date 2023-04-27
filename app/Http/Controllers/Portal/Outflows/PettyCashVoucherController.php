@@ -9,6 +9,7 @@ use App\Models\MediaFile;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashItem;
 use App\Models\Outflows\PettyCashVoucher;
+use App\Models\Vendor;
 use DB;
 use Illuminate\Http\Request;
 use Storage;
@@ -49,6 +50,8 @@ class PettyCashVoucherController extends Controller
             ['name'=> 'Create Petty Cash Voucher Entry for ' . $org->name],
         ];
 
+        $payees = Vendor::organizationWide()->get();
+
         $pr = null;
         $prid = null;
         if ($request->prid) {
@@ -56,7 +59,7 @@ class PettyCashVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        return view('portal.outflows.petty-cash-vouchers.create', compact('breadcrumbs', 'org', 'prid', 'pr'));
+        return view('portal.outflows.petty-cash-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr'));
     }
 
     public function store(PcvStoreRequest $request)
@@ -72,7 +75,7 @@ class PettyCashVoucherController extends Controller
             $pcv->creator_id = auser()->id;
             $pcv->date = $request->request_date;
             $pcv->payor = $request->payor;
-            $cv->payee_id = getPayee($request->payee);
+            $pcv->payee_id = getPayee($request->payee);
             $pcv->total_amt = $request->total_amt;
             $pcv->status = $request->status;
             $pcv->save();
@@ -184,6 +187,141 @@ class PettyCashVoucherController extends Controller
         }
     }
 
+    public function edit(Request $request, $cipher)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
+            ['link'=> route('portal.petty-cash-vouchers.index'), 'name'=>'Petty Cash Vouchers'],
+            ['name'=> 'Edit Petty Cash Voucher Entry for ' . $org->name],
+        ];
+
+        $payees = Vendor::organizationWide()->get();
+
+        $pr = null;
+        $prid = null;
+        if ($request->prid) {
+            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
+            $prid = $pr->id;
+        }
+
+        $pcv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+
+        if ($pcv && $pcv->status == 'draft' && $pcv->organization_id == auser()->active_organization_id) {
+            return view(
+                'portal.outflows.petty-cash-vouchers.edit',
+                compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'pcv')
+            );
+        } else {
+            return redirect()->back()
+                ->withDanger('Invalid action..');
+        }
+    }
+
+    public function update(PcvStoreRequest $request, $cipher)
+    {
+        DB::beginTransaction();
+        try {
+            $org = auser()->organization;
+            $pcv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+
+            $pcv->payment_request_id = $request->prid ?? null;
+
+            $pcv->organization_id = $org->id;
+            $pcv->creator_id = auser()->id;
+            $pcv->date = $request->request_date;
+            $pcv->payor = $request->payor;
+            $pcv->payee_id = getPayee($request->payee);
+            $pcv->total_amt = $request->total_amt;
+            $pcv->status = $request->status;
+            $pcv->save();
+
+            // Get the IDs of the PettyCashItem that are included in the request
+            $particularIds = collect($request->cv_item_group)->pluck('particular_id')->filter();
+
+            // Delete the PettyCashItem that are not in the request
+            PettyCashItem::where('petty_cash_voucher_id', $pcv->id)
+                ->whereNotIn('id', $particularIds)
+                ->delete();
+
+            $count = count($request->cv_item_group);
+            for ($i = 0; $i < $count; $i++) {
+                $ci = PettyCashItem::updateOrCreate(
+                    ['id' => $request->cv_item_group[$i]['particular_id'] ?? ''],
+                    [
+                        'organization_id' => $org->id,
+                        'petty_cash_voucher_id' => $pcv->id,
+                        'name' => $request->cv_item_group[$i]['particular_item'],
+                        'amt' => $request->cv_item_group[$i]['particular_amt'],
+                    ]
+                );
+                // $ci = new PettyCashItem();
+                // $ci->organization_id = $org->id;
+                // $ci->petty_cash_voucher_id = $pcv->id;
+                // $ci->name = $request->cv_item_group[$i]['particular_item'];
+                // $ci->amt = $request->cv_item_group[$i]['particular_amt'];
+                // $ci->save();
+                $strFile = 'cv_item_group.' . $i . '.attachment';
+                if ($request->has($strFile)) {
+                    $uuid = Str::uuid();
+                    // $ci->uuid = $uuid;
+                    if ($request->hasFile($strFile)) {
+                        foreach ($ci->attachments()->whereType('sf') as $cisf) {
+                            if (Storage::disk('attachments')->exists($cisf->attachment)) {
+                                Storage::disk('attachments')->delete($cisf->attachment);
+                            }
+                        }
+
+                        $file = $request->file($strFile);
+                        $filename = $pcv->organization->code . '/petty-cash-vouchers/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                        $path = $filename;
+                        $path = $file->storeAs('attachments', $path);
+                        // $path = $file->storeAs('attachments', $path);
+                        $media = new MediaFile([
+                            'name' => $filename,
+                            'uuid' => $uuid,
+                            'attachment' => $path,
+                            'type' => 'sf',
+                        ]);
+                        $ci->attachments()->save($media);
+                    }
+                }
+            }
+
+            if ($pcv->status == 'draft') {
+                $pcv->drafted_date = date('Y-m-d H:i:s');
+                $pcv->save();
+                activity()
+                    ->performedOn($pcv)
+                    ->useLog('pcv')
+                    ->causedBy(auser()->id)
+                    ->log('drafted');
+            } else {
+                // $recipient = User::find($request->reviewer_id);
+                $pcv->submitted_date = date('Y-m-d H:i:s');
+                $pcv->save();
+                activity()
+                    ->performedOn($pcv)
+                    ->useLog('pcv')
+                    ->causedBy(auser()->id)
+                    ->log('submitted');
+            }
+            DB::commit();
+            $status_msg = [
+                'draft' => 'Petty Cash Voucher entry saved as draft!',
+                'submitted' => 'Petty Cash Voucher entry saved and is submitted for review!',
+            ];
+
+            return redirect()->route('portal.petty-cash-vouchers.show', vaultin($pcv->code))->withSuccess($status_msg[$request->status]);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.petty-cash-vouchers.index')
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
     public function upload(Request $request, $cipher)
     {
         $request->validate([
@@ -247,6 +385,9 @@ class PettyCashVoucherController extends Controller
     {
         $pettyCashVouchers = PettyCashVoucher::organizationWide()
             ->whereId($id)->delete();
+
+        return redirect()->route('portal.petty-cash-vouchers.index')
+            ->with('success', 'Petty Cash Voucher entry deleted!');
     }
 
     public function batchDelete(Request $request)
@@ -274,5 +415,86 @@ class PettyCashVoucherController extends Controller
 
         return redirect()->route('portal.petty-cash-vouchers.index')
             ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function archives(Request $request)
+    {
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('portal.petty-cash-vouchers.index'), 'name'=>'Petty Cash Vouchers'],
+            ['name'=>'Petty Cash Voucher Archives for ' . $org->name],
+        ];
+        $search = $request->get('search', '');
+
+        $pettyCashVouchers = PettyCashVoucher::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('portal.outflows.petty-cash-vouchers.table', compact('pettyCashVouchers'));
+        }
+
+        return view('portal.outflows.petty-cash-vouchers.archives', compact('breadcrumbs', 'pettyCashVouchers'));
+    }
+
+    public function forceDelete($id)
+    {
+        $pettyCashVoucher = PettyCashVoucher::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+
+        $pettyCashVoucher->forceDelete();
+
+        return redirect()->route('portal.petty-cash-vouchers.archives')
+                ->withSuccess('Petty Cash Voucher entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $pettyCashVouchers = PettyCashVoucher::withTrashed()->find($bulkids);
+        foreach ($pettyCashVouchers as $lq) {
+            $lq->forceDelete();
+        }
+
+        return redirect()->route('portal.petty-cash-vouchers.archives')
+            ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        PettyCashVoucher::organizationWide()->withTrashed()->find($id)->restore();
+
+        return redirect()->route('portal.petty-cash-vouchers.archives')
+            ->withSuccess('Petty Cash Voucher entry has been restored successfully!');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $pettyCashVouchers = PettyCashVoucher::withTrashed()->find($bulkids);
+        foreach ($pettyCashVouchers as $lq) {
+            $lq->restore();
+        }
+
+        return redirect()->route('portal.petty-cash-vouchers.archives')
+            ->withSuccess('Selected entries have been restored!');
     }
 }

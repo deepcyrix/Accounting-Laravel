@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Deep;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\OrganizationStoreRequest;
 use App\Http\Requests\OrganizationUpdateRequest;
+use App\Models\Currency;
 use App\Models\Industry;
 use App\Models\Organization;
 use App\Models\Platform;
-use GuzzleHttp\Client;
+use App\Utils\Money;
 use Illuminate\Http\Request;
 use Storage;
 use Str;
@@ -27,6 +28,7 @@ class OrganizationController extends Controller
         $search = $request->get('search', '');
         $platforms = Platform::all();
         $industries = Industry::all();
+        $currencies = Currency::all();
         $organizations = Organization::search($search)
             ->with('platforms')
             ->latest()
@@ -42,7 +44,8 @@ class OrganizationController extends Controller
             'organizations',
             'platforms',
             'search',
-            'industries'
+            'industries',
+            'currencies'
         ));
     }
 
@@ -54,6 +57,8 @@ class OrganizationController extends Controller
         $org->name = $request->name;
         $org->type = $request->type;
         $org->industry_id = $request->industry_id;
+        $org->currency_id = $request->currency_id;
+        $org->other_currency_id = $request->other_currency_id;
         $org->status = $request->status;
 
         $uuid = Str::uuid();
@@ -100,21 +105,22 @@ class OrganizationController extends Controller
         $org = Organization::whereCode(vaultout($cipher))->first();
         $this->authorize('view', $org);
 
-        // $breadcrumbs = [
-        //     ['link' => '/', 'name'=>'Home'],
-        //     ['link' => route('deep.organizations.index'), 'name' => 'Organizations'],
-        //     ['name' => $org->name]
-        // ];
-
         return view('deep.organizations.show', compact('org', 'cipher'));
     }
 
     public function showSubOrgs(Request $request, $cipher)
     {
-        $org = Organization::whereCode(vaultout($cipher))->first();
+        $org = Organization::with(['children.industry', 'children' => fn ($q) => $q->withCount('users')])->whereCode(vaultout($cipher))->first();
         $this->authorize('view', $org);
 
         return view('deep.organizations.suborgs', compact('org', 'cipher'));
+    }
+
+    public function showSubApps($cipher)
+    {
+        $org = Organization::with('platforms')->whereCode(vaultout($cipher))->first();
+
+        return view('deep.organizations.sub-apps', compact('org', 'cipher'));
     }
 
     public function edit($id)
@@ -133,6 +139,8 @@ class OrganizationController extends Controller
         $org->name = $request->name;
         $org->type = $request->type;
         $org->industry_id = $request->industry_id;
+        $org->currency_id = $request->currency_id;
+        $org->other_currency_id = $request->other_currency_id;
         $org->status = $request->status;
 
         $uuid = Str::uuid();

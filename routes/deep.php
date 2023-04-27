@@ -5,6 +5,7 @@ use App\Http\Controllers\Deep\CompanyController;
 use App\Http\Controllers\Deep\ExcelController;
 use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\Deep\OrganizationController;
+use App\Http\Controllers\Deep\OrganizationProfileController;
 use App\Http\Controllers\Deep\OrganizationRoleController;
 use App\Http\Controllers\Deep\OrganizationUserController;
 use App\Http\Controllers\Deep\PerspectiveController;
@@ -29,20 +30,20 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
 
     Route::get('/organization/{uuid}/logo', [OrganizationController::class, 'retrieve'])->name('organizations.retrieve');
     Route::post('/organizations/batch-delete', [OrganizationController::class, 'batchDelete'])->name('organizations.batchDelete');
-    Route::get('/organization/{uuid}/sub-orgs', [OrganizationController::class, 'showSubOrgs'])->name('organizations.sub-orgs');
+    Route::get('/organizations/{uuid}/sub-orgs', [OrganizationController::class, 'showSubOrgs'])->name('organizations.sub-orgs');
+    Route::get('/organizations/{uuid}/subscribe-apps', [OrganizationController::class, 'showSubApps'])->name('organizations.sub-apps');
     Route::resource('organizations', OrganizationController::class)->except(['create'])->middleware(['auth', 'verified']);
 
-    Route::resource('/organization/{uuid}/org-users', OrganizationUserController::class);
-    Route::resource('/organization/{uuid}/org-roles', OrganizationRoleController::class);
+    Route::resource('/organization/{uuid}/org-users', OrganizationUserController::class)->only(['index']);
+    Route::resource('/organization/{uuid}/org-roles', OrganizationRoleController::class)->only(['index', 'create']);
+
+    Route::resource('/organization/{uuid}/org-profile', OrganizationProfileController::class)->except(['index', 'create', 'show']);
 
     //USERS
     Route::get('/users/{uuid}/avatar', [UserController::class, 'retrieve'])->name('users.retrieve');
     Route::get('/users/archives', [UserController::class, 'archives'])->name('users.archives');
-    Route::resource('/users', UserController::class);
-    Route::post('/{id}/activate', [UserController::class, 'activate'])->name('users.activate');
-    Route::post('/{id}/deactivate', [UserController::class, 'deactivate'])->name('users.deactivate');
-    Route::post('/users/fetch', [UserController::class, 'fetch'])->name('users.fetch');
-    Route::post('/user/filter', [UserController::class, 'filter'])->name('user.filter');
+    Route::post('/users/{id}/activate', [UserController::class, 'activate'])->name('users.activate');
+    Route::post('/users/{id}/deactivate', [UserController::class, 'deactivate'])->name('users.deactivate');
     Route::post('/users/batch-delete', [UserController::class, 'batchDelete'])->name('users.batchDelete');
     Route::post('/users/restore', [UserController::class, 'batchRestore'])->name('users.batchRestore');
     Route::post('/users/force-delete', [UserController::class, 'batchForceDelete'])->name('users.batchForceDelete');
@@ -51,6 +52,7 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::delete('/users/force-delete/{id}', [UserController::class, 'forceDelete'])->name('users.forceDelete');
     Route::get('/users/restore/{id}', [UserController::class, 'restore'])->name('users.restore');
     Route::post('/users/recovery-code', [UserController::class, 'sendRecover'])->name('users.sendRecover');
+    Route::resource('/users', UserController::class)->except(['create']);
 
     //Invitation System
     Route::resource('/invitations', InvitationController::class)->only(['index', 'destroy']);
@@ -78,13 +80,8 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
 
     Route::group(['prefix'=>'settings', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'settings.'], function () {
-        Route::resource('perspectives', PerspectiveController::class);
+        Route::resource('perspectives', PerspectiveController::class)->except(['show', 'destroy']);
     });
-
-    Route::get('/settings/dip-list', [PerspectiveController::class, 'dip_index'])->name('settings.dip-list');
-    Route::get('/settings/dip-create', [PerspectiveController::class, 'dip_create'])->name('settings.dip-create');
-    Route::get('/settings/dip-edit', [PerspectiveController::class, 'dip_edit'])->name('settings.dip-edit');
-    Route::view('settings/cashflow/categories', 'settings.cashflow.categories')->name('cashflow-categories');
 
     // Categories Tagging
     Route::view('category-tagging', 'deep.categories-tagging.category-tagging')->name('categ-tagging');

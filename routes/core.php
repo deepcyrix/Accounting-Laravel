@@ -27,9 +27,9 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     // Route::get('/', [HomeController::class, 'index'])->name('home');
 
     Route::post('/modules/batch-delete', [ModuleController::class, 'batchDelete'])->name('modules.batchDelete');
-    Route::resource('modules', ModuleController::class)->except(['create'])->middleware(['auth', 'verified']);
+    Route::resource('modules', ModuleController::class)->except(['create', 'show', 'edit'])->middleware(['auth', 'verified']);
     Route::post('/verbs/batch-delete', [VerbController::class, 'batchDelete'])->name('verbs.batchDelete');
-    Route::resource('verbs', VerbController::class)->except(['create'])->middleware(['auth', 'verified']);
+    Route::resource('verbs', VerbController::class)->except(['create', 'show', 'edit'])->middleware(['auth', 'verified']);
 
     //USERS
     Route::get('/users/{uuid}/avatar', [UserController::class, 'retrieve'])->name('users.retrieve');
@@ -57,10 +57,10 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::post('/permissions/fetch', [PermissionController::class, 'fetch'])->name('permissions.fetch');
 
     //Timezone
-    Route::resource('/timezones', TimezoneController::class);
+    Route::resource('/timezones', TimezoneController::class)->except(['create', 'show', 'edit']);
     Route::post('/timezones/batch-delete', [TimezoneController::class, 'batchDelete'])->name('timezones.batchDelete');
 
-    Route::resource('/addresses', AddressController::class);
+    Route::resource('/addresses', AddressController::class)->except(['create', 'show', 'edit']);
     Route::controller(AddressController::class)->prefix('addresses')
         ->name('addresses.')->group(function () {
 
@@ -70,13 +70,13 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
             Route::post('book/active/{model}/{id}', 'setActive')->name('setActive');
     });
 
-    Route::resource('/banks', BankController::class);
+    Route::resource('/banks', BankController::class)->except(['create', 'show', 'edit']);
     Route::post('/banks/batch-delete', [BankController::class, 'batchDelete'])->name('banks.batchDelete');
 
-    Route::resource('/currencies', CurrencyController::class);
+    Route::resource('/currencies', CurrencyController::class)->except(['create', 'show', 'edit']);
     Route::post('/currencies/batch-delete', [CurrencyController::class, 'batchDelete'])->name('currencies.batchDelete');
 
-    Route::resource('/tax-codes', TaxCodeController::class);
+    Route::resource('/tax-codes', TaxCodeController::class)->except(['create', 'show', 'edit']);
     Route::post('/tax-codes/batch-delete', [TaxCodeController::class, 'batchDelete'])->name('tax-codes.batchDelete');
 
     Route::controller(CategoryController::class)->prefix('categories')
@@ -86,10 +86,10 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
             Route::post('ajax', 'ajaxStore')->name('ajaxStore');
             Route::get('fetch/data', 'fetch')->name('fetch');
         });
-    Route::resource('/categories', CategoryController::class);
+    Route::resource('/categories', CategoryController::class)->except(['create', 'show', 'edit']);
     Route::post('/categories/batch-delete', [CategoryController::class, 'batchDelete'])->name('categories.batchDelete');
 
-    Route::resource('/perspectives', PerspectiveController::class);
+    Route::resource('/perspectives', PerspectiveController::class)->except(['create', 'show', 'edit']);
     Route::post('/perspectives/batch-delete', [PerspectiveController::class, 'batchDelete'])->name('perspectives.batchDelete');
 
     Route::resource('/service-items', ServiceItemController::class);
@@ -98,13 +98,13 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/invoice-periods', InvoicePeriodController::class);
     Route::post('/invoice-periods/batch-delete', [InvoicePeriodController::class, 'batchDelete'])->name('invoice-periods.batchDelete');
 
-    Route::resource('/projects', ProjectController::class);
+    Route::resource('/projects', ProjectController::class)->except(['create', 'show', 'edit']);
     Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
 
-    Route::resource('/customers', CustomerController::class);
+    Route::resource('/customers', CustomerController::class)->except(['create', 'show', 'edit']);
     Route::post('/customers/batch-delete', [CustomerController::class, 'batchDelete'])->name('customers.batchDelete');
 
-    Route::resource('/vendors', VendorController::class);
+    Route::resource('/vendors', VendorController::class)->except(['create', 'show', 'edit']);
     Route::post('/vendors/batch-delete', [VendorController::class, 'batchDelete'])->name('vendors.batchDelete');
 
     //Multiple Upload

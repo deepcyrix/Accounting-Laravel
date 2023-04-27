@@ -143,7 +143,7 @@ class BudgetAllocationController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('deep.budget-allocations.index')->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()->route('deep.budget-allocations.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
