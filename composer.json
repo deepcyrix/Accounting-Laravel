@@ -18,6 +18,7 @@
         "beyondcode/laravel-websockets": "^1.13",
         "binarytorch/larecipe": "^2.6",
         "camroncade/timezone": "0.1",
+        "darkaonline/l5-swagger": "^8.5",
         "deanblackborough/php-quill-renderer": "^4.01",
         "doctrine/dbal": "^3.5",
         "genealabs/laravel-caffeine": "^9.0",
