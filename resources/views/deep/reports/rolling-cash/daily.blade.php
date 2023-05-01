@@ -200,12 +200,12 @@
 								      <tr>          
 								       	<th>Disbursements (Schedule 3)</th>
 								       	@foreach($paymentRequestTotals as $paymentRequestTotal)
-			              		<td>{{ decimy($paymentRequestTotal) }}</td>
+			              		<td>({{ decimy($paymentRequestTotal) }})</td>
 			              		@endforeach
 								      <tr>          
 								       	<th>Budget Allocations (Schedule 4)</th>
 			              		@foreach($budgetAllocationTotals as $budgetAllocationTotal)
-			              		<td>{{ decimy($budgetAllocationTotal) }}</td>
+			              		<td>({{ decimy($budgetAllocationTotal) }})</td>
 			              		@endforeach
 								      </tr>
 								    </tbody>

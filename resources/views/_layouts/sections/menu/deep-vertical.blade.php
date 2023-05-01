@@ -40,12 +40,23 @@
                 @break
 
               @default
-                @if(isset($menu->permission))
-                  @can($menu->permission)
-                    @include('_layouts.sections.menu.menu-items.item',['menu' => $menu])
-                  @endcan
+                @if($menu->type == 'url')
+                  <li class="nav-item">
+                    <a class="nav-link" href="{{ $menu->url }}" target="_blank">
+                      <span class="nav-link-icon d-md-none d-lg-inline-block">
+                        <i class="ti ti-{{ $menu->icon }}"></i>
+                      </span>
+                      <span class="nav-link-title">{{$menu->name}}</span>
+                    </a>
+                  </li>
                 @else
-                  @include('_layouts.sections.menu.menu-items.item',['menu' => $menu])
+                  @if(isset($menu->permission))
+                    @can($menu->permission)
+                      @include('_layouts.sections.menu.menu-items.item',['menu' => $menu])
+                    @endcan
+                  @else
+                    @include('_layouts.sections.menu.menu-items.item',['menu' => $menu])
+                  @endif
                 @endif
             @endswitch
           @endforeach
