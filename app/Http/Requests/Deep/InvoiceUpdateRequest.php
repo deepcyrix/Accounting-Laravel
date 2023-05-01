@@ -29,7 +29,7 @@ class InvoiceUpdateRequest extends FormRequest
             'inv_date' => 'required|date',
             'due_date' => 'required|date',
             'customer_id' => 'required|exists:customers,id',
-            'project_id' => 'nullable|regex:/^[\w-]*$/',
+            'project_id' => 'nullable|exists:projects,id',
             'private_notes' => 'nullable|min:3|max:1000',
             'public_notes' => 'nullable|min:3|max:1000',
             'invStatus' => 'required|string|in:draft,sent',

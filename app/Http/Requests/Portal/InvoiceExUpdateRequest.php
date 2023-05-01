@@ -24,6 +24,7 @@ class InvoiceExUpdateRequest extends FormRequest
     public function rules()
     {
         return [
+            'sales_order_id' => 'nullable|exists:sales_orders,id',
             'inv_date' => 'required|date',
             'due_date' => 'required|date',
             'customer_id' => 'required|exists:customers,id',
