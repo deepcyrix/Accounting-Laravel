@@ -50,10 +50,9 @@
       "permission": "list addresses"
     },
     {
-      "type": "",
-      "url": "core/banks",
+      "type": "url",
+      "url": "{PRIMECC_URL}/core/banks",
       "name": "Banks",
-      "slug": "core.banks.index",
       "icon": "building-bank",
       "permission": "list banks"
     },
@@ -75,20 +74,25 @@
     },
     
     {
-      "type": "",
-      "url": "core/currencies",
+      "type": "url",
+      "url": "{PRIMECC_URL}/core/currencies",
       "name": "Currencies",
-      "slug": "core.currencies.index",
       "icon": "battery-automotive",
       "permission": "list currencies"
     },
     {
-      "type": "",
-      "url": "core/tax-codes",
+      "type": "url",
+      "url": "{PRIMECC_URL}/core/tax-codes",
       "name": "Tax Codes",
-      "slug": "core.tax-codes.index",
       "icon": "scale",
       "permission": "list taxcodes"
+    },
+    {
+      "type": "url",
+      "url": "{PRIMECC_URL}/core/industries",
+      "name": "Industries",
+      "icon": "building-factory-2",
+      "permission": "list industries"
     },
     {
       "type": "",
