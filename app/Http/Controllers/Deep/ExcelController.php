@@ -172,7 +172,7 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $invoices = Invoice::query();
+        $invoices = Invoice::query()->organizationWide();
         $invoices = dateRangeSession($invoices, 'inv_date');
 
         $list = [];
@@ -382,7 +382,9 @@ class ExcelController extends Controller
                         'Date'=> $lq->date ? date('Y-m-d', strtotime($lq->date)) : '-',
                         'Liquidation Item'=> $lq->budget_item ?? '-',
                         'Budget Amount'=> $lq->budget_amt ?? '-',
-                        'Actual Amount'=> $lq->actual_amt ? $lq->actual_amt : '-',
+                        'Actual Amount'=> $lq->actual_amt ? decimy($lq->actual_amt) : '-',
+                        'Input Tax Type'=> $lq->input_tax_type ? inputTaxType($lq->input_tax_type) : '-',
+                        'Input Tax'=> $lq->input_tax ? decimy($lq->input_tax) : '-',
                         'Supplier'=> $lq->supplier ?? '-',
                         'Reference No.'=> $lq->ref_no ?? '-',
                         'Item Purpose'=> $lq->purpose ?? '-',
@@ -462,6 +464,8 @@ class ExcelController extends Controller
                         'Liquidation Item'=> $lq->budget_item ?? '-',
                         'Budget Amount'=> $lq->budget_amt ?? '-',
                         'Actual Amount'=> $lq->actual_amt ? $lq->actual_amt : '-',
+                        'Input Tax Type'=> $lq->input_tax_type ? inputTaxType($lq->input_tax_type) : '-',
+                        'Input Tax'=> $lq->input_tax ? decimy($lq->input_tax) : '-',
                         'Supplier'=> $lq->supplier ?? '-',
                         'Reference No.'=> $lq->ref_no ?? '-',
                         'Item Purpose'=> $lq->purpose ?? '-',
@@ -555,12 +559,12 @@ class ExcelController extends Controller
                 'Project' => $pr->project,
                 'Special Instructions' => $pr->instructions,
 
-                'SD ID' => null,
-                'Expense Name' => null,
-                'Amount' => null,
-                'Tax Purpose' => null,
-                'Tax Type' => null,
-                'Tax Amount' => null,
+                'SD ID' => $pri->code,
+                'Expense Name' => $pri->budget_item,
+                'Amount' => $pri->budget_amt,
+                'Purpose' => $pri->purpose,
+                'Input Tax Type'=> $pri->input_tax_type ? inputTaxType($pri->input_tax_type) : '-',
+                        'Input Tax'=> $pri->input_tax ? decimy($pri->input_tax) : '-',
                 //'Attachment' => null,
 
                 'Budget Item' => $pri->budget_item,
@@ -571,14 +575,14 @@ class ExcelController extends Controller
                 'Date Drafted' => $pr->drafted_date ? date('Y-m-d H:i:s', strtotime($pr->drafted_date)) : null,
                 'Date Submitted' => $pr->submitted_date ? date('Y-m-d H:i:s', strtotime($pr->submitted_date)) : null,
 
-                'Reviewer' => $pr->reviewer ? $pr->reviewer->full_name : null,
-                'Date Reviewed' => $pr->reviewed_date ? date('Y-m-d H:i:s', strtotime($pr->reviewed_date)) : null,
-                'Review Notes' => $pr->review_notes ?? null,
+                // 'Reviewer' => $pr->reviewer ? $pr->reviewer->full_name : null,
+                // 'Date Reviewed' => $pr->reviewed_date ? date('Y-m-d H:i:s', strtotime($pr->reviewed_date)) : null,
+                // 'Review Notes' => $pr->review_notes ?? null,
 
-                'Approver' => $pr->approver ? $pr->approver->full_name : null,
-                'Date Approved' => $pr->approved_date ? date('Y-m-d H:i:s', strtotime($pr->approved_date)) : null,
-                'Date Rejected' => $pr->rejected_date ? date('Y-m-d H:i:s', strtotime($pr->rejected_date)) : null,
-                'Decline Reason' => $pr->decline_reason ?? null,
+                // 'Approver' => $pr->approver ? $pr->approver->full_name : null,
+                // 'Date Approved' => $pr->approved_date ? date('Y-m-d H:i:s', strtotime($pr->approved_date)) : null,
+                // 'Date Rejected' => $pr->rejected_date ? date('Y-m-d H:i:s', strtotime($pr->rejected_date)) : null,
+                // 'Decline Reason' => $pr->decline_reason ?? null,
 
                 'Created At' => date('Y-m-d H:i A', strtotime($pr->created_at)),
                 'Last Update' => date('Y-m-d H:i A', strtotime($pr->updated_at)),
@@ -638,14 +642,14 @@ class ExcelController extends Controller
                 'Date Drafted' => $pr->drafted_date ? date('Y-m-d H:i:s', strtotime($pr->drafted_date)) : null,
                 'Date Submitted' => $pr->submitted_date ? date('Y-m-d H:i:s', strtotime($pr->submitted_date)) : null,
 
-                'Reviewer' => $pr->reviewer ? $pr->reviewer->full_name : null,
-                'Date Reviewed' => $pr->reviewed_date ? date('Y-m-d H:i:s', strtotime($pr->reviewed_date)) : null,
-                'Review Notes' => $pr->review_notes ?? null,
+                // 'Reviewer' => $pr->reviewer ? $pr->reviewer->full_name : null,
+                // 'Date Reviewed' => $pr->reviewed_date ? date('Y-m-d H:i:s', strtotime($pr->reviewed_date)) : null,
+                // 'Review Notes' => $pr->review_notes ?? null,
 
-                'Approver' => $pr->approver ? $pr->approver->full_name : null,
-                'Date Approved' => $pr->approved_date ? date('Y-m-d H:i:s', strtotime($pr->approved_date)) : null,
-                'Date Rejected' => $pr->rejected_date ? date('Y-m-d H:i:s', strtotime($pr->rejected_date)) : null,
-                'Decline Reason' => $pr->decline_reason ?? null,
+                // 'Approver' => $pr->approver ? $pr->approver->full_name : null,
+                // 'Date Approved' => $pr->approved_date ? date('Y-m-d H:i:s', strtotime($pr->approved_date)) : null,
+                // 'Date Rejected' => $pr->rejected_date ? date('Y-m-d H:i:s', strtotime($pr->rejected_date)) : null,
+                // 'Decline Reason' => $pr->decline_reason ?? null,
 
                 'Created At' => date('Y-m-d H:i A', strtotime($pri->created_at)),
                 'Last Update' => date('Y-m-d H:i A', strtotime($pri->updated_at)),
@@ -687,11 +691,11 @@ class ExcelController extends Controller
             'Creator',
             'Date Drafted',
             'Date Submitted',
-            'Reviewer',
-            'Date Reviewed',
-            'Review Notes',
-            'Approver',
-            'Date Approved',
+            // 'Reviewer',
+            // 'Date Reviewed',
+            // 'Review Notes',
+            // 'Approver',
+            // 'Date Approved',
             'Created At',
             'Last Update',
         ];
@@ -781,12 +785,12 @@ class ExcelController extends Controller
                         'Date Drafted' => $cv->drafted_date ? date('Y-m-d H:i:s', strtotime($cv->drafted_date)) : null,
                         'Date Submitted' => $cv->submitted_date ? date('Y-m-d H:i:s', strtotime($cv->submitted_date)) : null,
 
-                        'Reviewer' => $cv->reviewer ? $cv->reviewer->full_name : null,
-                        'Date Reviewed' => $cv->reviewed_date ? date('Y-m-d H:i:s', strtotime($cv->reviewed_date)) : null,
-                        'Review Notes' => $cv->review_notes ?? null,
+                        // 'Reviewer' => $cv->reviewer ? $cv->reviewer->full_name : null,
+                        // 'Date Reviewed' => $cv->reviewed_date ? date('Y-m-d H:i:s', strtotime($cv->reviewed_date)) : null,
+                        // 'Review Notes' => $cv->review_notes ?? null,
 
-                        'Approver' => $cv->approver ? $cv->approver->full_name : null,
-                        'Date Approved' => $cv->approved_date ? date('Y-m-d H:i:s', strtotime($cv->approved_date)) : null,
+                        // 'Approver' => $cv->approver ? $cv->approver->full_name : null,
+                        // 'Date Approved' => $cv->approved_date ? date('Y-m-d H:i:s', strtotime($cv->approved_date)) : null,
 
                         'Created At' => date('Y-m-d H:i A', strtotime($cvi->created_at)),
                         'Last Update' => date('Y-m-d H:i A', strtotime($cvi->updated_at)),
@@ -839,12 +843,12 @@ class ExcelController extends Controller
                         'Date Drafted' => $pcv->drafted_date ? date('Y-m-d H:i:s', strtotime($pcv->drafted_date)) : null,
                         'Date Submitted' => $pcv->submitted_date ? date('Y-m-d H:i:s', strtotime($pcv->submitted_date)) : null,
 
-                        'Reviewer' => $pcv->reviewer ? $pcv->reviewer->full_name : null,
-                        'Date Reviewed' => $pcv->reviewed_date ? date('Y-m-d H:i:s', strtotime($pcv->reviewed_date)) : null,
-                        'Review Notes' => $pcv->review_notes ?? null,
+                        // 'Reviewer' => $pcv->reviewer ? $pcv->reviewer->full_name : null,
+                        // 'Date Reviewed' => $pcv->reviewed_date ? date('Y-m-d H:i:s', strtotime($pcv->reviewed_date)) : null,
+                        // 'Review Notes' => $pcv->review_notes ?? null,
 
-                        'Approver' => $pcv->approver ? $pcv->approver->full_name : null,
-                        'Date Approved' => $pcv->approved_date ? date('Y-m-d H:i:s', strtotime($pcv->approved_date)) : null,
+                        // 'Approver' => $pcv->approver ? $pcv->approver->full_name : null,
+                        // 'Date Approved' => $pcv->approved_date ? date('Y-m-d H:i:s', strtotime($pcv->approved_date)) : null,
 
                         'Created At' => date('Y-m-d H:i A', strtotime($pcvi->created_at)),
                         'Last Update' => date('Y-m-d H:i A', strtotime($pcvi->updated_at)),
@@ -899,12 +903,12 @@ class ExcelController extends Controller
                         'Date Drafted' => $record->drafted_date ? date('Y-m-d H:i:s', strtotime($record->drafted_date)) : null,
                         'Date Submitted' => $record->submitted_date ? date('Y-m-d H:i:s', strtotime($record->submitted_date)) : null,
 
-                        'Reviewer' => $record->reviewer ? $record->reviewer->full_name : null,
-                        'Date Reviewed' => $record->reviewed_date ? date('Y-m-d H:i:s', strtotime($record->reviewed_date)) : null,
-                        'Review Notes' => $record->review_notes ?? null,
+                        // 'Reviewer' => $record->reviewer ? $record->reviewer->full_name : null,
+                        // 'Date Reviewed' => $record->reviewed_date ? date('Y-m-d H:i:s', strtotime($record->reviewed_date)) : null,
+                        // 'Review Notes' => $record->review_notes ?? null,
 
-                        'Approver' => $record->approver ? $record->approver->full_name : null,
-                        'Date Approved' => $record->approved_date ? date('Y-m-d H:i:s', strtotime($record->approved_date)) : null,
+                        // 'Approver' => $record->approver ? $record->approver->full_name : null,
+                        // 'Date Approved' => $record->approved_date ? date('Y-m-d H:i:s', strtotime($record->approved_date)) : null,
 
                         'Created At' => date('Y-m-d H:i A', strtotime($item->created_at)),
                         'Last Update' => date('Y-m-d H:i A', strtotime($item->updated_at)),
