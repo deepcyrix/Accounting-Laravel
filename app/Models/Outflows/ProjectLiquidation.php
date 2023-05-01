@@ -28,7 +28,7 @@ class ProjectLiquidation extends Model
         'variance_value',
         'purpose',
         'input_tax_type',
-        'input_tax'
+        'input_tax',
     ];
 
     protected $searchableFields = ['*'];

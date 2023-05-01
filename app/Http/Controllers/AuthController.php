@@ -45,55 +45,55 @@ class AuthController extends Controller
           return response()->json(['error'=>'Provide proper details']);
       }
   }
-    
+
     /**
-    * Login user and create token.
-    *
-    * @param  [string] email
-    * @param  [string] password
-    * @param  [boolean] remember_me
-    * @return [string] access_token
-    * @return [string] token_type
-    * @return [string] expires_at
-    */
+     * Login user and create token.
+     *
+     * @param  [string] email
+     * @param  [string] password
+     * @param  [boolean] remember_me
+     * @return [string] access_token
+     * @return [string] token_type
+     * @return [string] expires_at
+     */
     /**
-    * Login user and create token.
-    *
-    * @OA\Post(
-    *     path="/api/login",
-    *     tags={"auth"},
-    *     summary="Login user and create token",
-    *     description="Returns access_token, token_type, and expires_at",
-    *     @OA\RequestBody(
-    *         required=true,
-    *         @OA\JsonContent(
-    *             required={"email","password"},
-    *             @OA\Property(property="email", type="string", format="email", example="john@example.com"),
-    *             @OA\Property(property="password", type="string", format="password", example="password123"),
-    *             @OA\Property(property="remember_me", type="boolean", example=true)
-    *         )
-    *     ),
-    *     @OA\Response(
-    *         response=200,
-    *         description="Login successful",
-    *         @OA\JsonContent(
-    *             @OA\Property(property="access_token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..."),
-    *             @OA\Property(property="token_type", type="string", example="Bearer"),
-    *             @OA\Property(property="expires_at", type="string", example="2023-05-05 10:34:22")
-    *         )
-    *     ),
-    *     @OA\Response(
-    *         response=401,
-    *         description="Unauthorized",
-    *         @OA\JsonContent(
-    *             @OA\Property(property="message", type="string", example="Unauthorized")
-    *         )
-    *     )
-    * )
-    *
-    * @param  Request  $request
-    * @return \Illuminate\Http\JsonResponse
-    */
+     * Login user and create token.
+     *
+     * @OA\Post(
+     *     path="/api/login",
+     *     tags={"auth"},
+     *     summary="Login user and create token",
+     *     description="Returns access_token, token_type, and expires_at",
+     *     @OA\RequestBody(
+     *         required=true,
+     *         @OA\JsonContent(
+     *             required={"email","password"},
+     *             @OA\Property(property="email", type="string", format="email", example="john@example.com"),
+     *             @OA\Property(property="password", type="string", format="password", example="password123"),
+     *             @OA\Property(property="remember_me", type="boolean", example=true)
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=200,
+     *         description="Login successful",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="access_token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9..."),
+     *             @OA\Property(property="token_type", type="string", example="Bearer"),
+     *             @OA\Property(property="expires_at", type="string", example="2023-05-05 10:34:22")
+     *         )
+     *     ),
+     *     @OA\Response(
+     *         response=401,
+     *         description="Unauthorized",
+     *         @OA\JsonContent(
+     *             @OA\Property(property="message", type="string", example="Unauthorized")
+     *         )
+     *     )
+     * )
+     *
+     * @param  Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function login(Request $request)
     {
         $request->validate([
@@ -147,7 +147,7 @@ class AuthController extends Controller
      *         )
      *     )
      * )
-    */
+     */
     public function logout(Request $request)
     {
         $request->user()->token()->revoke();

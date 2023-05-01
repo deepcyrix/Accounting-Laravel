@@ -10,12 +10,12 @@ use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
+use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentBreakdown;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PaymentRequestItem;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
-use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Project;
 use App\Models\StatusFlag;
@@ -519,7 +519,7 @@ class PaymentRequestController extends Controller
         $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
         if ($pr) {
             $count = count($request->exp_item_group);
-            switch($pr->type){
+            switch($pr->type) {
                 case 'ca':
                     for ($i = 0; $i < $count; $i++) {
                         $pri = Liquidation::find($request->exp_item_group[$i]['pri_id']);
@@ -566,7 +566,7 @@ class PaymentRequestController extends Controller
             $pb->oth_it = $request->oth_it;
             $pb->total_taxes = $request->total_taxes;
             $pb->grand_total = $request->grand_total;
-            if($pr->tax_code_id){
+            if ($pr->tax_code_id) {
                 $pb->ewt_amt = $request->ewt;
                 $pb->total_lewt_amt = $request->lewt_amt;
                 $pb->ewt_status = 'pending';
