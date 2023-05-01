@@ -8,9 +8,9 @@
           <th class="dtheader text-start">@sortablelink('status')<x-sorter/></th>
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
           <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')<x-sorter/></th>
+          <th class="dtheader text-end">@sortablelink('collection_status','Collection Status')<x-sorter/></th>
           <th class="dtheader text-center">Invoice Date</th>
           <th class="dtheader text-center">@sortablelink('due_date','Due Date')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('type')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -51,22 +51,13 @@
             {{ accting_format($item->total) }}
           </td>
           <td class="text-center">
+            {{ ucfirst($item->collection_status) }}
+          </td>
+          <td class="text-center">
             {{ date('Y-m-d', strtotime($item->inv_date)) }}
           </td>
           <td class="text-center">
             {{ date('Y-m-d', strtotime($item->due_date)) }}
-          </td>
-          <td>
-            @switch($item->type)
-              @case('ExVAT')
-                <span>ExVAT</span>
-                @break
-              @case('IncVAT')
-                <span>IncVAT</span>
-                @break
-              @default
-                <span></span>
-            @endswitch
           </td>
           <td class="text-center">{{ $item->created_at->diffForHumans() }}</td>
           <td class="text-center">

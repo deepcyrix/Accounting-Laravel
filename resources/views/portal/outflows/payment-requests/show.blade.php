@@ -15,7 +15,9 @@
 @endsection
 
 @section('content')
-
+@php
+  $statuses = listStatuses('prf', $pr);
+@endphp
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
@@ -26,15 +28,14 @@
           </div>
         </div>
         <!-- /statuses -->
-        <div class="card card-lg">
+        <div class="card card-lg" id="form-printable">
           <div class="card-body p-3">
             <div class="row">
               <div class="col-4">
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                {{-- <img id="client_logo" src="{{ route('portal.logo.retrieve', $org->uuid) }}" width="238px" height="35px"> --}}
-                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}" style='height: 100%; width: 100%; object-fit: contain'>
+                <img id="org_logo" src="{{ getPrimeFile($org->logo) }}" style='height: 100%; width: 100%; object-fit: contain'>
               </div>
             </div>
             <div class="row">
@@ -67,7 +68,7 @@
                         <td class="col-4 trlabel ps-2">Related CALF Entry:</td>
                         <td class="col-8 ps-2">
                           <input type="hidden" name="cash_advance_id" value="{{ $pr->cashAdvance->id }}">
-                          <a href="{{ route('portal.cash-advances.show', $pr->cashAdvance->code) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance->code }}</a>
+                          <a id="cash-advance-link" href="{{ route('portal.cash-advances.show', vaultin($pr->cashAdvance->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance->code }}</a>
                         </td>
                       </tr>
                       @endif
@@ -306,13 +307,13 @@
               <div class="col-1"></div>
               <div class="col-10">
               @foreach($pr->paymentRequestItems as $pri)
-                {{-- @if(!is_null($pri->attachment)) --}}
+                @if(!is_null($pri->attachments))
                   <h3>PRF No. {{ $pr->code }}.SD{{ $pri->code }}</h3>
-                  <img src="{{ route('portal.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
+                  <img src="{{ route('core.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
                   @if(!$loop->last)
                   <hr class="mb-3 mt-1">
                   @endif
-                {{-- @endif --}}
+                @endif
               @endforeach
               </div>
               <div class="col-1"></div>
@@ -413,24 +414,12 @@
                         </tr>
                       </table>
                     </td>
-                    {{-- <td class="block p-2">
-                      <table>
-                        <tr>
-                          <td>
-                            <label class="form-label">Certified Correct By: </label>
-                            @if($pr->reviewed_date)
-                            <strong>{{ $pr->reviewer->full_name }}</strong>
-                            @endif
-                          </td>
-                        </tr>
-                      </table>
-                    </td> --}}
                     <td class="block p-2">
                       <table>
                         <tr>
                           <td>
-                            @if($pr->approved_date)
                             <label class="form-label">Approved By: </label>
+                            @if($pr->approved_date)
                             <strong>{{ $pr->approved_by }}</strong>
                             @endif
                           </td>
@@ -447,22 +436,8 @@
       </div>
       
       <div class="col-lg-3 no-print">
-        <!-- status CTA switcher -->
-        {{-- @switch($pr->status)
-          @case($pr->status)
-            @include('portal.outflows._particles.pr-'.$pr->status, ['pr' => $pr])
-            @break
-        @endswitch --}}
 
-        {{-- @if($pr->type == 'ca')
-          @include('portal.outflows._particles.related-ca', ['ca' => $pr->cashAdvance])
-        @endif
-
-        @if($pr->type == 'pca')
-          @include('portal.outflows._particles.related-pca', ['pca' => $pr->projectCashAdvance])
-        @endif --}}
-
-        @if($pr->status == 'draft')
+        @if($pr->currentStatus()->name == 'Draft')
           @include('_particles.cta-draft', [
             'edit_url' => route('portal.payment-requests.edit', $cipher),
             'submit_url' => route('portal.payment-requests.submit', $cipher),
@@ -471,14 +446,7 @@
           ])
         @endif
 
-        @if($pr->status == 'uploaded')
-          @if($pr->tax_code_id)
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <label class="form-label">For EWT Release Requirements</label>
-              </div>
-            </div>
-          @else
+        @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
                 <label class="form-label">For PRF Closing Requirements</label>
@@ -530,10 +498,9 @@
               </div>
             </div>
           @endif
-        @endif
 
-        @if($pr->status == 'uploaded' && $pr->hasVoucherFile())
-          @include('_particles.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
+        @if($pr->currentStatus()->name == 'Approved/Uploaded PDF' && $pr->hasApprovedVoucherFile())
+          @include('_particles.approve-entry', ['url' => route('deep.payment-requests.approve', $cipher)])
         @endif
 
         @switch($pr->mop)
@@ -545,7 +512,7 @@
                 'voucher' => $pr->cashVoucher
               ])
             @else
-              @if($pr->status == 'uploaded')
+              @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
                 @include('_particles.create-voucher', [
                   'entity' => 'Cash Voucher',
                   'url' => route('portal.cash-vouchers.create'),
@@ -562,7 +529,7 @@
                 'voucher' => $pr->checkVoucher
               ])
             @else
-              @if($pr->status == 'uploaded')
+              @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
                 @include('_particles.create-voucher', [
                   'entity' => 'Check Voucher',
                   'url' => route('portal.check-vouchers.create'),
@@ -579,7 +546,7 @@
                 'voucher' => $pr->pettyCashVoucher
               ])
             @else
-              @if($pr->status == 'uploaded')
+              @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
                 @include('_particles.create-voucher', [
                   'entity' => 'Petty Cash Voucher',
                   'url' => route('portal.petty-cash-vouchers.create'),
@@ -589,48 +556,24 @@
             @endif
             @break
           @case('wt')
-            {{-- @if($pr->hasWtFile())
-              @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
-            @else
-              @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])
-            @endif --}}
+            @if($pr->currentStatus()->name == 'WT File Uploaded' && $pr->hasWtFile())
+              @include('_particles.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
+            @endif
             @break
         @endswitch
 
-        @if($pr->status == 'released' && $pr->tax_code_id)
-          <div class="card border-0 mb-3">
-            asdasd
-          </div>
-        @endif
-
-        @if($pr->mop == 'wt' && $pr->status == 'uploaded' && !$pr->hasWtFile())
+        @if($pr->mop == 'wt' && $pr->currentStatus()->name == 'Approved/Uploaded PDF' && !$pr->hasWtFile())
           @include('_particles.upload-file', [
             'url' => route('portal.payment-requests.uploadwt', $cipher),
             'entity' => 'Bank/Wire Transfer Document'
           ])
         @endif
 
-        @if($pr->status == 'submitted')
+        @if($pr->currentStatus()->name == 'For Printing')
           @include('_particles.upload-file', [
             'url' => route('portal.payment-requests.upload', $cipher),
             'entity' => 'Payment Request'
           ])
-        @endif
-
-        @if($pr->status == 'uploaded')
-          @if($pr->creator_id == auser()->id)
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <div class="d-grid gap-2">
-                  @if($pr->paymentRequest && $ca->paymentRequest->status == 'approved')
-                  <a href="{{ route('portal.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pr->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
-                  </a>
-                  @else
-                  @endif
-                </div>
-              </div>
-            </div>
-          @endif
         @endif
 
         @if($pr->hasFormFile())
@@ -639,13 +582,38 @@
               <div class="d-grid gap-2">
                 <span class="text-center">
                     <a href="{{ route('core.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  <hr class="mt-1 mb-1">
+                  <div class="form-label">Supporting Files</div>
+                  @foreach($pr->attachments as $file)
+                    @if($file->type == 'sf')
+                      <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
+                        target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
+                        <br>
+                    @endif  
+                  @endforeach
                   </span>
               </div>
             </div>
           </div>
         @endif
 
-        @if($pr->status != 'draft')
+        <div class="card border-0 mb-3">
+          <div class="card-body row m-1">
+            <div class="col-12">
+              <div class="d-grid gap-2">
+                <div class="mt-1">
+                  <div class="form-label">Multiple Upload</div>
+                </div>
+                <a href="{{ route('core.media-files.index', 
+                ['folder'=>'Outflows','model'=> class_basename($pr),
+                'id' => vaultin($pr->code)]) }}" 
+                class="btn btn-primary">Upload</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        @if($pr->currentStatus()->name != 'Draft')
           @include('_particles.print-doc')
         @endif
 
@@ -664,14 +632,87 @@
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
 @endsection
 
 @section('page-scripts')
+@include('_partials.format-currency-js')
+<script type="text/javascript">
+  if($(".expitem-repeater").length) {
+    $(".expitem-repeater").repeater();
+  }
+</script>
 <script type="text/javascript">
   $('#wtfile').change(function() {
     $('#wtform')[0].submit();
   });
 </script>
+<script>
+  function updateTotals($repeater, vatTypes, expenseSelector, taxSelector) {
+    let totals = {};
+    for (let i = 0; i < vatTypes.length; i++) {
+      const vatType = vatTypes[i];
+      totals[vatType] = {
+        expenseTotal: 0,
+        taxTotal: 0
+      };
+    }
+
+    // Loop through all fields and calculate totals
+    $repeater.find('.repeater-field').each(function() {
+      const $this = $(this);
+      const vatType = $this.find('.vatselect').val();
+      const expenseAmt = parseFloat($this.find(expenseSelector).val()) || 0;
+      const taxAmt = parseFloat($this.find(taxSelector).val()) || 0;
+
+      // Check if the current row matches a selected VAT type
+      if (vatTypes.includes(vatType)) {
+        totals[vatType].expenseTotal += expenseAmt;
+        totals[vatType].taxTotal += taxAmt;
+      }
+    });
+
+    // Update target fields with new totals
+    let purchaseTotals = 0;
+    let inputTaxTotals = 0;
+    @if($pr->tax_code_id)
+      let ewtPercent = {{ floatval(str_replace("%", "", $pr->taxCode->rate)) / 100 }};
+      let ewt_amt = 0;
+      let lewt_amt = 0;
+    @endif
+    for (let i = 0; i < vatTypes.length; i++) {
+      const vatType = vatTypes[i];
+      $(`#${vatType}`).val(totals[vatType].expenseTotal.toFixed(2));
+      $(`#${vatType}_span`).text(formatCurrency(totals[vatType].expenseTotal));
+      $(`#${vatType}_it`).val(totals[vatType].taxTotal.toFixed(2));
+      $(`#${vatType}_it_span`).text(formatCurrency(totals[vatType].taxTotal));
+      purchaseTotals += totals[vatType].expenseTotal;
+      inputTaxTotals += totals[vatType].taxTotal;
+      grandTotal = purchaseTotals + inputTaxTotals;
+      $(`#total_purchases`).val(purchaseTotals.toFixed(2));
+      $(`#total_purchases_span`).text(formatCurrency(purchaseTotals));
+      $(`#total_taxes`).val(inputTaxTotals.toFixed(2));
+      $(`#total_taxes_span`).text(formatCurrency(inputTaxTotals));
+      $(`#grand_total`).val(grandTotal.toFixed(2));
+      $(`#grand_total_span`).text(formatCurrency(grandTotal));
+      @if($pr->tax_code_id)
+        ewt_amt = purchaseTotals * ewtPercent;
+        lewt_amt = grandTotal - ewt_amt;
+        $(`#ewt`).val(ewt_amt.toFixed(2));
+        $(`#ewt_span`).text(formatCurrency(ewt_amt));
+        $(`#lewt`).val(lewt_amt.toFixed(2));
+        $(`#lewt_span`).text(formatCurrency(lewt_amt));
+      @endif
+    }
+  }
+
+  $(document).on('change', '.vatselect', function() {
+    const $repeater = $(this).closest('.expitem-repeater');
+    const vatTypes = ['cgne', 'cge', 'dpg', 'ig', 'srn', 'oth'];
+    updateTotals($repeater, vatTypes, '.expense_amt', '.input_tax');
+  });
+</script>
+
 <script type="text/javascript">
   $(".prselect").select2({
     dropdownAutoWidth: true,
@@ -681,46 +722,6 @@
     dropdownAutoWidth: true,
     width: '100%'
   });
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
 </script>
-<script type="text/javascript">
-  $('#btn-doc-print').click(function() {
-    docprint();
-  });
-  function docprint(){
-    $("#form-printable").print({
-      addGlobalStyles : true,
-      stylesheet : null,
-      rejectWindow : true,
-      noPrintSelector : ".no-print",
-      iframe : true,
-      append : null,
-      prepend : null,
-      title: '{{ 'CA'.$org->code .' '.$org->name }}',
-    });
-  }
-</script>
+@include('_particles.print-doc-js', ['entity' => 'PRF'])
 @endsection

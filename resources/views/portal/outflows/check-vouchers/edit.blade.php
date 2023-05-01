@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.portal')
 
 @section('title', 'Edit Check Voucher')
 
@@ -46,7 +46,7 @@
     <div class="row mb-3">
       <div class="col-9">
         <div class="card">
-          <form class="project-repeater" id="cv-form" action="{{ route('deep.check-vouchers.update',vaultin($checkVoucher->code)) }}" method="POST" enctype="multipart/form-data">
+          <form class="project-repeater" id="cv-form" action="{{ route('portal.check-vouchers.update',vaultin($checkVoucher->code)) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PATCh')
             <div class="card-body">
@@ -222,7 +222,7 @@
       <div class="col-lg-3">
         @if($pr)
           @include('_particles.related-prf', [
-            'side' => 'deep',
+            'side' => 'portal',
             'pr' => $pr
           ])
         @endif

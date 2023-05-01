@@ -10,7 +10,6 @@
           <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')<x-sorter/></th>
           <th class="dtheader text-center">Invoice Date</th>
           <th class="dtheader text-center">@sortablelink('due_date','Due Date')<x-sorter/></th>
-          <th class="dtheader">@sortablelink('type')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -55,18 +54,6 @@
           </td>
           <td class="text-center">
             {{ date('Y-m-d', strtotime($item->due_date)) }}
-          </td>
-          <td>
-            @switch($item->type)
-              @case('ExVAT')
-                <span>ExVAT</span>
-                @break
-              @case('IncVAT')
-                <span>IncVAT</span>
-                @break
-              @default
-                <span></span>
-            @endswitch
           </td>
           <td class="text-center">{{ $item->created_at->diffForHumans() }}</td>
           <td class="text-center">

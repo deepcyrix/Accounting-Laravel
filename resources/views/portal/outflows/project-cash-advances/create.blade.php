@@ -7,8 +7,6 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 @include('_partials.solarform-style')
 @endsection
@@ -69,7 +67,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ date('Y-m-d\TH:i') }}">
+                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ date('Y-m-d') }}">
                           @error('request_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -268,32 +266,6 @@
     totalinp.val(parseFloat(total));
     totalText.html('<span class="text-success me-1">' + formatter.format(total) + '</span><i class="ti ti-checks text-success"></i>');
   });
-</script>
-<script type="text/javascript">
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
 </script>
 <script type="text/javascript" defer>
   $('#caf-reset').click(function(event) {

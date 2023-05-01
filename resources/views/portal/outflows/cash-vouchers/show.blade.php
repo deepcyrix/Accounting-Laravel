@@ -7,8 +7,6 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <style>
@@ -178,6 +176,15 @@
               <div class="d-grid gap-2">
                 <span class="text-center">
                     <a href="{{ route('core.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  <hr>
+                  <div class="form-label">Supporting Files</div>
+                  @foreach($cv->attachments as $file)
+                    @if($file->type == 'sf')
+                      <a href="{{ route('core.media-files.retrieve', $file->uuid) }}"
+                        target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
+                        <br>
+                    @endif  
+                  @endforeach
                   </span>
               </div>
             </div>
@@ -189,6 +196,22 @@
             @include('_particles.approve-entry', ['url' => route('portal.cash-vouchers.approve', $cipher)])
           @endif
         @endif
+
+        <div class="card border-0 mb-3">
+          <div class="card-body row m-1">
+            <div class="col-12">
+              <div class="d-grid gap-2">
+                <div class="mt-1">
+                  <div class="form-label">Multiple Upload</div>
+                </div>
+                <a href="{{ route('core.media-files.index', 
+                ['folder'=>'Outflows','model'=> class_basename($cv),
+                'id' => vaultin($cv->code)]) }}" 
+                class="btn btn-primary">Upload</a>
+              </div>
+            </div>
+          </div>
+        </div>
         
         @if($cv->status != 'draft')
           @include('_particles.print-doc')
@@ -207,7 +230,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
@@ -219,46 +241,6 @@
     dropdownAutoWidth: true,
     width: '100%'
   });
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
 </script>
-<script type="text/javascript">
-  $('#btn-ca-print').click(function() {
-    docprint();
-  });
-  function docprint(){
-    $("#form-printable").print({
-      addGlobalStyles : true,
-      stylesheet : null,
-      rejectWindow : true,
-      noPrintSelector : ".no-print",
-      iframe : true,
-      append : null,
-      prepend : null,
-      title: '{{ 'Cash Voucher'.$org->code .' '.$org->name }}',
-    });
-  }
-</script>
+@include('_particles.print-doc-js', ['entity' => 'Cash Voucher'])
 @endsection

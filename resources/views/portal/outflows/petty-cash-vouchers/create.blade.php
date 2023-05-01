@@ -55,7 +55,12 @@
                   <div class="form-group row">
                     <label class="form-label col-3">TO</label>
                     <div class="col">
-                      <input type="text" name="payee" class="form-control form-control-sm">
+                      <select class="form-control payeeselect" name="payee" id="payee-select">
+                        <option selected disabled>Select Payee</option>
+                        @foreach($payees as $payee)
+                          <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->entry }}</option>
+                        @endforeach
+                      </select>
                     </div>
                   </div>
                 </div>
@@ -176,25 +181,6 @@
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">
-              {{-- <div class="col-12 mb-2">
-                <label class="form-label">Select Taxcode</label>
-                <select id="approver-select" class="approverselect">
-                  <option value="" disabled selected>--Select--</option>
-                  @foreach($org->users as $user)
-                    <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
-                  @endforeach
-                </select>
-              </div>
-              <hr class="mb-1 mt-1"> --}}
-              {{-- <div class="col-12 mb-2">
-                <label class="form-label">Select Reviewer</label>
-                <select id="approver-select" class="approverselect">
-                  <option value="" disabled selected>--Select--</option>
-                  @foreach($org->users as $user)
-                    <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
-                  @endforeach
-                </select>
-              </div> --}}
               <div class="d-grid gap-2">
                 <button id="cv-submit" class="btn btn-success mb-1"><i class="ti ti-printer icon"></i> Save For Printing</button>
               </div>
@@ -245,30 +231,11 @@
     }
   </script>
   <script type="text/javascript">
-    // Select2 Client with Logo
-    $(".approverselect").select2({
-      templateResult: formatResult,
-      templateSelection: formatSelect,
+    $(".payeeselect").select2({
       dropdownAutoWidth: true,
-      width: '100%'
+      width: '100%',
+      tags: true
     });
-    function formatSelect (avatar) {
-      if (!avatar.id) {
-        return avatar.text;
-      }
-
-      var clientlogo = avatar.element.dataset.logo;
-      var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-      return $avatar;
-    };
-    function formatResult (avatar) {
-      if (!avatar.id) {
-        return avatar.text;
-      }
-      var clientlogo = avatar.element.dataset.logo;
-      var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-      return $avatar;
-    };
   </script>
   <script type="text/javascript">
     var totalAmt = $('#total_amt');

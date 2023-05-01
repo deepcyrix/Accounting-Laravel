@@ -11,6 +11,9 @@
 @endsection
 
 @section('content')
+@php
+  $statuses = listStatuses('service-invoices', $invoice);
+@endphp
 <div class="container-fluid px-4">
   <div class="row">
     <div class="col-9 text-center no-print">
@@ -300,6 +303,15 @@
                   <br/>
                   <a href="{{ route('portal.media-files.retrieve', $invoice->ewt_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded EWT File</a>
                 @endif
+              <hr>
+              <div class="form-label">Supporting Files Files</div>
+              @foreach($invoice->attachments as $file)
+              @if($file->type == 'sf')
+                <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
+                  target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
+                  <br>
+              @endif
+              @endforeach
               </span>
           </div>
         </div>

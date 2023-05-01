@@ -25,6 +25,7 @@ class PrfReviewRequest extends FormRequest
     {
         return [
             'cipher' => 'required|string',
+            'has_tax_code' => 'required|in:1,0',
             'exp_item_group' => 'required|array|min:1',
             'exp_item_group.*.input_tax_type' => 'required|in:cgne,cge,dpg,ig,dps,srn,oth',
             'exp_item_group.*.input_tax' => 'required|regex:/^\d+(\.\d{1,2})?$/',
@@ -45,8 +46,8 @@ class PrfReviewRequest extends FormRequest
             'oth_it' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'total_taxes' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'grand_total' => 'required|regex:/^\d+(\.\d{1,2})?$/',
-            'ewt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
-            'lewt_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+            'ewt' => 'required_if:has_tax_code,1|regex:/^\d+(\.\d{1,2})?$/',
+            'lewt_amt' => 'required_if:has_tax_code,1|regex:/^\d+(\.\d{1,2})?$/',
         ];
     }
 }

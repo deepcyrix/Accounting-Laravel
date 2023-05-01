@@ -561,8 +561,13 @@ var ItemTotal = function() {
     num = self.atcPercent();
     var atc = $('.atcselect option:selected').text();
     const numx = parseInt(atc.split(": ")[1]);
+    if(numx){
     less = rtn * ( numx /100); 
-    return less ?? 0;
+    }
+    else{
+      less = 0;
+    }
+    return less;
   });
 
   self.grandTotal = ko.pureComputed(function() {

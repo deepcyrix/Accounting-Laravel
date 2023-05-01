@@ -15,6 +15,7 @@ class ProjectLiquidation extends Model
 
     protected $fillable = [
         'project_cash_advance_id',
+        'organization_id',
         'supplier',
         'date',
         'budget_amt',
@@ -26,7 +27,8 @@ class ProjectLiquidation extends Model
         'variance',
         'variance_value',
         'purpose',
-        'organization_id',
+        'input_tax_type',
+        'input_tax'
     ];
 
     protected $searchableFields = ['*'];

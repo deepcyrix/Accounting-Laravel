@@ -26,6 +26,8 @@ class Liquidation extends Model
         'variance',
         'variance_value',
         'purpose',
+        'input_tax_type',
+        'input_tax'
     ];
 
     protected $searchableFields = ['*'];

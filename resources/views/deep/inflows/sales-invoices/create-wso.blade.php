@@ -1,6 +1,6 @@
 @extends('_layouts.deep')
 
-@section('title', 'New Sales Invoice')
+@section('title', 'New Sales Invoice From Sales Order')
 
 @section('vendor-styles')
 @endsection

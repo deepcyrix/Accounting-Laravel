@@ -15,6 +15,8 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PaymentRequestItem;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
+use App\Models\Outflows\Liquidation;
+use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
@@ -517,11 +519,31 @@ class PaymentRequestController extends Controller
         $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
         if ($pr) {
             $count = count($request->exp_item_group);
-            for ($i = 0; $i < $count; $i++) {
-                $pri = PaymentRequestItem::find($request->exp_item_group[$i]['pri_id']);
-                $pri->input_tax_type = $request->exp_item_group[$i]['input_tax_type'];
-                $pri->input_tax = $request->exp_item_group[$i]['input_tax'];
-                $pri->save();
+            switch($pr->type){
+                case 'ca':
+                    for ($i = 0; $i < $count; $i++) {
+                        $pri = Liquidation::find($request->exp_item_group[$i]['pri_id']);
+                        $pri->input_tax_type = $request->exp_item_group[$i]['input_tax_type'];
+                        $pri->input_tax = $request->exp_item_group[$i]['input_tax'];
+                        $pri->save();
+                    }
+                    break;
+                case 'pca':
+                    for ($i = 0; $i < $count; $i++) {
+                        $pri = ProjectLiquidation::find($request->exp_item_group[$i]['pri_id']);
+                        $pri->input_tax_type = $request->exp_item_group[$i]['input_tax_type'];
+                        $pri->input_tax = $request->exp_item_group[$i]['input_tax'];
+                        $pri->save();
+                    }
+                    break;
+                default:
+                    for ($i = 0; $i < $count; $i++) {
+                        $pri = PaymentRequestItem::find($request->exp_item_group[$i]['pri_id']);
+                        $pri->input_tax_type = $request->exp_item_group[$i]['input_tax_type'];
+                        $pri->input_tax = $request->exp_item_group[$i]['input_tax'];
+                        $pri->save();
+                    }
+                    break;
             }
 
             $pb = new PaymentBreakdown();
@@ -544,11 +566,13 @@ class PaymentRequestController extends Controller
             $pb->oth_it = $request->oth_it;
             $pb->total_taxes = $request->total_taxes;
             $pb->grand_total = $request->grand_total;
-            $pb->ewt_amt = $request->ewt;
-            $pb->total_lewt_amt = $request->lewt_amt;
-            $pb->ewt_status = 'pending';
-            if ($request->ewt_file) {
-                $pb->ewt_status = 'received';
+            if($pr->tax_code_id){
+                $pb->ewt_amt = $request->ewt;
+                $pb->total_lewt_amt = $request->lewt_amt;
+                $pb->ewt_status = 'pending';
+                if ($request->ewt_file) {
+                    $pb->ewt_status = 'received';
+                }
             }
             $pb->save();
 

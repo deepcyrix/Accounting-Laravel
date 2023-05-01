@@ -8,8 +8,6 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 @include('_partials.solarform-style')
@@ -319,7 +317,7 @@
                     <hr class="mb-3 mt-1">
                     @endif
                       @foreach($lq->attachments as $atmt)
-                      <img src="{{ route('deep.media-files.retrieveImg', $atmt->uuid) }}">
+                      <img src="{{ route('core.media-files.retrieveImg', $atmt->uuid) }}">
                     @endforeach
                   @endif
                 @endforeach
@@ -514,8 +512,6 @@
           </div>
         @endif
 
-        @include('_particles.attach-tags')
-
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">
@@ -559,30 +555,6 @@
     dropdownAutoWidth: true,
     width: '100%'
   });
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
 </script>
 <script type="text/javascript">
   function docprint(){

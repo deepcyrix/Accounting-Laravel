@@ -89,7 +89,7 @@
                     <tr>
                       <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                       <td class="col-8 ps-2">
-                        <span>{{ $allocation->payee }}</span>
+                        <span>{{ $allocation->payee->entry }}</span>
                       </td>
                     </tr>
                     @switch($allocation->type)
@@ -278,6 +278,43 @@
           'entity' => 'Budget Allocation'
         ])
       @endif
+
+      @if($allocation->hasFormFile())
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <span class="text-center">
+                    <a href="{{ route('core.media-files.retrieve', $allocation->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                    <hr>
+                    <div class="form-label">Supporting Files</div>
+                    @foreach($allocation->attachments as $file)
+                      @if($file->type == 'sf')
+                        <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
+                          target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
+                          <br>
+                      @endif  
+                    @endforeach  
+                </span>
+              </div>
+            </div>
+          </div>
+        @endif
+
+      <div class="card border-0 mb-3">
+        <div class="card-body row m-1">
+          <div class="col-12">
+            <div class="d-grid gap-2">
+              <div class="mt-1">
+                <div class="form-label">Multiple Upload</div>
+              </div>
+              <a href="{{ route('core.media-files.index', 
+              ['folder'=>'Outflows','model'=> class_basename($allocation),
+              'id' => vaultin($allocation->code)]) }}" 
+              class="btn btn-primary">Upload</a>
+            </div>
+          </div>
+        </div>
+      </div>
 
       @if($allocation->status != 'draft')
         @include('_particles.print-doc')

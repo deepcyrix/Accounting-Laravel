@@ -162,6 +162,11 @@ class PaymentRequest extends Model
         return $this->hasOne(CashAdvance::class);
     }
 
+    public function projectCashAdvance()
+    {
+        return $this->hasOne(ProjectCashAdvance::class);
+    }
+
     public function cashVoucher()
     {
         return $this->hasOne(CashVoucher::class);

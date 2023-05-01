@@ -198,8 +198,6 @@
           </div>
         @endif
 
-        {{-- @include('_particles.attach-tags') --}}
-
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">

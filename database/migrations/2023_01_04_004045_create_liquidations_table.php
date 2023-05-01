@@ -28,6 +28,9 @@ return new class extends Migration {
             $table->decimal('variance_value', 10, 2)->nullable();
             $table->string('purpose')->nullable();
 
+            $table->enum('input_tax_type', ['cgne', 'cge', 'dpg', 'ig', 'dps', 'srn', 'oth'])->nullable();
+            $table->decimal('input_tax', 10, 2)->default(0);
+
             $table
                 ->foreign('cash_advance_id')
                 ->references('id')

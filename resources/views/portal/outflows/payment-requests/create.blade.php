@@ -12,7 +12,6 @@
 @endsection
 
 @section('content')
-
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
@@ -188,12 +187,12 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 p-2">
-                          <input id="payee" type="text" class="form-control @error('payee') is-invalid @enderror" name="payee" value="{{ old('payee') }}" placeholder="Enter payee name.." required>
-                          @error('payee')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          <select class="form-control payeeselect" name="payee" id="payee-select">
+                            <option selected disabled>Select Payee</option>
+                            @foreach($payees as $payee)
+                              <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->entry }}</option>
+                            @endforeach
+                          </select>
                         </td>
                       </tr>
                       <tr style="display: none;" id="budget-portion">
@@ -251,6 +250,7 @@
                                       <strong>{{ $message }}</strong>
                                     </span>
                                   @enderror
+                                  <input size="1" type="text" name="expense_item_purpose" aria-label="Purpose" class="form-control mt-1" placeholder="Purpose">
                                 </div>
                               </div>
                               <div class="col-md-1 col-1">
@@ -456,6 +456,11 @@
     dropdownAutoWidth: true,
     width: '100%'
   });
+  $(".payeeselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    tags: true
+  });
   // Select2 Client with Logo
   $(".approverselect").select2({
     templateResult: formatResult,
@@ -547,7 +552,7 @@
       $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
     }
   });
-  $("#rtype_conf input:radio:first").prop("checked", true).trigger("click")
+  $("#rtype_conf input:radio:eq(1)").prop("checked", true).trigger("click")
 </script>
   <script type="text/javascript">
     if ($(".pritem-repeater").length) {

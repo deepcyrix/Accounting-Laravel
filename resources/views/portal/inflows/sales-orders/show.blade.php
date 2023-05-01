@@ -86,6 +86,9 @@
 @endsection
 
 @section('content')
+@php
+  $statuses = listStatuses('sales-orders', $so);
+@endphp
   <div class="container-xl">
     <div class="row">
       <div class="col-lg-9">
@@ -245,7 +248,6 @@
           @case('Draft')
             @include('_particles.inflows-cta.so-draft', [
               'so' => $so,
-              'side' => 'portal',
               'cipher' => $cipher,
             ])
             @break

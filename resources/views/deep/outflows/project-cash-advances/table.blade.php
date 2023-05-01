@@ -4,7 +4,7 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('code', 'CAID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code', 'PCAID')<x-sorter/></th>
           <th class="dtheader">@sortablelink('status')<x-sorter/></th>
           <th class="dtheader">@sortablelink('requestor', 'Requested By')<x-sorter/></th>
           <th class="dtheader">Purpose</th>

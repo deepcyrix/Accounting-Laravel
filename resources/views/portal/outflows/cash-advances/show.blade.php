@@ -8,8 +8,6 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 @include('_partials.solarform-style')
@@ -209,50 +207,6 @@
                         </li>
                         @endforeach
                       </ol>
-
-                      {{-- <table class="table table-bordered table-vcenter" style="border-color:black;">
-                        <thead>
-                          <tr>
-                            <th style="background: #fff; color: #206bc4;">Budget Item, Purpose, and Supplier</th>
-                            <th style="background: #fff; color: #206bc4;">Date</th>
-                            <th style="background: #fff; color: #206bc4;">Budget Amount</th>
-                            <th style="background: #fff; color: #206bc4;">Actual Amount</th>
-                            <th style="background: #fff; color: #206bc4;">(Over)/Under Budget</th>
-                            <th style="background: #fff; color: #206bc4;">Ref No</th>
-                            <th style="background: #fff; color: #206bc4;">File ID</th>
-                            <th class="no-print" style="background: #fff; color: #206bc4;">File</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          @foreach($ca->liquidations as $lq)
-                          <tr>
-                            <td>{{ $lq->budget_item }}, {{ $lq->purpose }}, {{ $lq->supplier }}</td>
-                            <td>{{ date('d-m-Y', strtotime($lq->date)) }}</td>
-                            <td>{{ monefy($lq->budget_amt) }}</td>
-                            <td>{{ monefy($lq->actual_amt) }}</td>
-                            <td>
-                              @if($lq->variance_value < 0)
-                                <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
-                              @elseif($lq->variance_value > 0)
-                                <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
-                              @else
-                                -
-                              @endif
-                            </td>
-                            <td>{{ $lq->ref_no }}</td>
-                            <td>SD{{ $lq->code }}</td>
-                            <td class="no-print">
-                              @if(is_null($lq->attachment))
-                              -
-                              @else
-                              <a href="{{ route('portal.liquidations.retrieve', $lq->uuid) }}" target="_blank"><i class="ti ti-file-download"></i></a>
-                              @endif
-                            </td>
-                          </tr>
-                          @endforeach
-                        </tbody>
-                      </table> --}}
-
                     </div>
                   </div>
                   <div class="col-1"></div>
@@ -494,11 +448,36 @@
               <div class="d-grid gap-2">
                 <span class="text-center">
                     <a href="{{ route('portal.media-files.retrieve', $ca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                    <hr>
+                    <div class="form-label">Supporting Files </div>
+                    @foreach($ca->attachments as $file)
+                      @if($file->type == 'sf')
+                        <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
+                          target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
+                          <br>
+                      @endif  
+                    @endforeach
                   </span>
               </div>
             </div>
           </div>
         @endif
+
+        <div class="card border-0 mb-3">
+          <div class="card-body row m-1">
+            <div class="col-12">
+              <div class="d-grid gap-2">
+                <div class="mt-1">
+                  <div class="form-label">Multiple Upload</div>
+                </div>
+                <a href="{{ route('core.media-files.index', 
+                ['folder'=>'Outflows','model'=> class_basename($ca),
+                'id' => vaultin($ca->code)]) }}" 
+                class="btn btn-primary">Upload</a>
+              </div>
+            </div>
+          </div>
+        </div>
 
         @if($ca->status != 'draft')
           @include('_particles.print-doc')
@@ -516,7 +495,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
@@ -528,30 +506,6 @@
     dropdownAutoWidth: true,
     width: '100%'
   });
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
 </script>
 <script type="text/javascript">
   function docprint(){

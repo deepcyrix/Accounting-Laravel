@@ -18,7 +18,11 @@
         <i class="ti ti-plus icon"></i>
         New Check Voucher
       </a>
-      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.check-xlsx')])
+      <a href="{{ route('portal.check-vouchers.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon"></i>
+        Archive
+      </a>
+      @include('_partials.drop-actions', ['xlxs' => route('deep.reports.check-xlsx')])
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
     </div>
@@ -34,7 +38,6 @@
 @endsection
 
 @section('modals')
-@include('_partials.search-form')
 @include('_partials.batch-delete-modal', ['url' => route('portal.check-vouchers.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Check Voucher'])
 @endsection
@@ -69,7 +72,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 @endsection

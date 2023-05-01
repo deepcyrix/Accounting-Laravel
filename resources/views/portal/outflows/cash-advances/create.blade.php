@@ -160,7 +160,6 @@
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
-            {{-- <div class="col-12"> --}}
               <div class="mb-2">
                 <label class="form-label">Approved By</label>
                 <input form="ca-form" type="text" class="form-control" name="approved_by" placeholder="Enter approved by..">
@@ -189,7 +188,6 @@
                 <hr class="m-0 p-0">
                 <button id="caf-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
               </div>
-            {{-- </div> --}}
           </div>
         </div>
       </div>

@@ -36,7 +36,6 @@
               <div class="col-5"></div>
               <div class="col-3">
                 <img id="org_logo" src="{{ getPrimeFile($org->logo) }}" style='height: 100%; width: 100%; object-fit: contain'>
-
               </div>
             </div>
             <div class="row">
@@ -577,7 +576,7 @@
           ])
         @endif
 
-        @if($pr->currentStatus()->name == 'Document Reviewed' && $pr->paymentBreakdown->ewt_status == 'pending')
+        @if($pr->currentStatus()->name == 'Document Reviewed' && $pr->tax_code_id && $pr->paymentBreakdown->ewt_status == 'pending')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <span><strong>Tax Code:</strong> {{ $pr->taxCode->atc_entry }}</span>
@@ -668,7 +667,7 @@
           </div>
         </div>
 
-        @if($pr->currentStatus()->name != 'draft')
+        @if($pr->currentStatus()->name != 'Draft')
           @include('_particles.print-doc')
         @endif
 

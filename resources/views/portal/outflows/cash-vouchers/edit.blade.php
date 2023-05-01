@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.portal')
 
 @section('title', 'Edit Cash Voucher')
 
@@ -16,7 +16,7 @@
     <div class="row mb-3">
       <div class="col-9">
         <div class="card">
-          <form class="project-repeater" id="cv-form" action="{{ route('deep.cash-vouchers.update', vaultin($cashVoucher->code)) }}" method="POST" enctype="multipart/form-data">
+          <form class="project-repeater" id="cv-form" action="{{ route('portal.cash-vouchers.update', vaultin($cashVoucher->code)) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PATCH')
             <div class="card-body">

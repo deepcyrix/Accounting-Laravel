@@ -6,8 +6,6 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 @include('_partials.solarform-style')
 @endsection
@@ -26,7 +24,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                <img id="org_logo" src="{{ getPrimeFile($org->logo) }}">
               </div>
             </div>
             <div class="row">
@@ -158,12 +156,12 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 p-2">
-                          <input id="payee" type="text" class="form-control @error('payee') is-invalid @enderror" name="payee" value="{{ old('payee') }}" size="40" placeholder="Enter payee name.." required>
-                          @error('payee')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          <select class="form-control payeeselect" name="payee" id="payee-select">
+                            <option selected disabled>Select Payee</option>
+                            @foreach($payees as $payee)
+                              <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->entry }}</option>
+                            @endforeach
+                          </select>
                         </td>
                       </tr>
                       <tr>
@@ -206,7 +204,6 @@
                         </td>
                       </tr>
                       <input type="hidden" name="status" value="draft" id="prf_status">
-                      <input type="hidden" name="reviewer_id" id="approver_inp">
                     </tbody>
                   </table>
                 </div>
@@ -222,15 +219,6 @@
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">
-              <div class="col-12 mb-2">
-                <label class="form-label">Select Reviewer</label>
-                <select id="approver-select" class="approverselect">
-                  <option value="" disabled selected>--Select--</option>
-                  @foreach($org->users as $user)
-                    <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
-                  @endforeach
-                </select>
-              </div>
               <div class="d-grid gap-2">
                 <button id="prf-submit" class="btn btn-outline-yellow mb-1"><i class="ti ti-send icon"></i> Submit For Review</button>
               </div>
@@ -249,7 +237,6 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
@@ -258,30 +245,11 @@
     dropdownAutoWidth: true,
     width: '100%'
   });
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
+  $(".payeeselect").select2({
     dropdownAutoWidth: true,
-    width: '100%'
+    width: '100%',
+    tags: true
   });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
 </script>
   <script type="text/javascript" defer>
     $('#prf-reset').click(function(event) {
@@ -318,8 +286,6 @@
         }).then(function(result) {
         if (result.value) {
           $('#prf_status').val('submitted');
-          var selva = $('#approver-select').val();
-          $('#approver_inp').val(selva);
           $("#prf-form")[0].submit();
         } else if (result.dismiss === "cancel") {
         }
