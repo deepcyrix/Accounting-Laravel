@@ -7,6 +7,28 @@ function humanify($date)
     return $date ? $date->diffForHumans() : 'no time details..';
 }
 
+function aesDate($date, $periodType = 'daily')
+{
+    switch($periodType){
+        case 'monthly':
+            if (date('Y', strtotime($date)) == date('Y')){
+                return date('M', strtotime($date));
+            } else {
+                return date('M Y', strtotime($date));
+            }
+            break;
+        case 'quarterly':
+            return 'Q'.getQuarter($date). ' '. date('Y', strtotime($date));
+            break;
+        case 'yearly':
+            return date('Y', strtotime($date)); 
+            break;
+        default;
+            return date('M d', strtotime($date));
+            break;
+    }
+}
+
 function getQuarterEndDates($year)
 {
     $end_dates = [];
@@ -96,6 +118,89 @@ function daysFromNow($numDays = 5)
     }
 
     return $workingDays;
+}
+
+function weeksBefore($numFridays = 5)
+{
+    $fridays = [];
+    $date = date('Y-m-d');
+    $dayOfWeek = date('N', strtotime($date)); // Get day of the week (1 = Monday, 7 = Sunday)
+
+    // Get this week's Friday
+    $nextFriday = date('Y-m-d', strtotime('next Friday', strtotime($date)));
+    $fridays[] = $nextFriday;
+
+    // Get previous Fridays
+    while (count($fridays) < $numFridays) {
+        $previousFriday = date('Y-m-d', strtotime('last Friday', strtotime($date)));
+        $fridays[] = $previousFriday;
+        $date = $previousFriday;
+    }
+
+    return array_reverse($fridays);
+}
+
+function weeksFromNow($numFridays = 5)
+{
+    $fridays = [];
+    $date = date('Y-m-d');
+    $dayOfWeek = date('N', strtotime($date)); // Get day of the week (1 = Monday, 7 = Sunday)
+    $daysToAdd = 5 - $dayOfWeek; // Get the number of days until the next Friday
+    $nextFriday = date('Y-m-d', strtotime($date . ' +' . $daysToAdd . ' day')); // Get the date of the next Friday
+    $daysCount = 0;
+    while ($daysCount < $numFridays) {
+        $fridays[] = $nextFriday;
+        $daysCount++;
+        $nextFriday = date('Y-m-d', strtotime($nextFriday . ' +7 day')); // Move to the next Friday
+    }
+    return $fridays;
+}
+
+function monthsBefore($numMonths = 4) {
+    // Get current month's latest weekday that is not greater than today
+    $latestWeekday = date('Y-m-d');
+    if (date('N', strtotime($latestWeekday)) >= 6) { // If today is weekend, get last friday
+        $latestWeekday = date('Y-m-d', strtotime('last friday', strtotime($latestWeekday)));
+    }
+
+    // Get last four months' last weekday that is Friday
+    $dates = array();
+    for ($i = 0; $i <= $numMonths; $i++) {
+        $date = new DateTimeImmutable("last day of -$i month");
+        while ($date->format('N') >= 6) {
+            $date = $date->modify('-1 day');
+        }
+        $dates[] = $date->format('Y-m-d');
+    }
+
+    // Replace the first date with the latest weekday
+    $dates[0] = $latestWeekday;
+
+    // Reverse the array to have the dates in ascending order
+    $dates = array_reverse($dates);
+    return $dates;
+}
+
+function monthsFromNow($numMonths = 5) {
+    // Get current month's latest weekday that is not greater than today
+    $latestWeekday = date('Y-m-d');
+    if (date('N', strtotime($latestWeekday)) >= 6) { // If today is weekend, get last friday
+        $latestWeekday = date('Y-m-d', strtotime('last friday', strtotime($latestWeekday)));
+    }
+
+    // Get the last weekday of each of the next four months
+    $dates = array();
+    for ($i = 0; $i < $numMonths; $i++) {
+        $date = new DateTimeImmutable("last day of +$i month");
+        while ($date->format('N') >= 6) {
+            $date = $date->modify('-1 day');
+        }
+        $dates[] = $date->format('Y-m-d');
+    }
+
+    // Replace the first date with the latest weekday
+    $dates[0] = $latestWeekday;
+    return $dates;
 }
 
 function tracelog($model, $log)

@@ -15,17 +15,27 @@
 
 @section('header-actions')
   <div class="col-auto ms-auto">
-  	<div id="rcff-report" class="btn-list">
+  	<form>
+  		<div id="rcff-report" class="btn-list">
 	      <div class="input-group mb-2">
 	        <span class="input-group-text">
 	          <span class="subheader">Period:</span>
 	        </span>
-	        <select id="select-period" class="form-select">
-            <option value="1">Daily</option>
-            <option value="2">Weekly</option>
-            <option value="3">Monthly</option>
-            <option value="4">Quarterly</option>
-            <option value="5">Yearly</option>
+	        <select id="select-period" name="rcf_type" class="form-select">
+	        	@php
+					    $options = [
+					        ['value' => 'daily', 'label' => 'Daily'],
+					        ['value' => 'weekly', 'label' => 'Weekly'],
+					        ['value' => 'monthly', 'label' => 'Monthly'],
+					        ['value' => 'quarterly', 'label' => 'Quarterly'],
+					        ['value' => 'yearly', 'label' => 'Yearly'],
+					    ];
+						@endphp
+						@foreach ($options as $option)
+					    <option value="{{ $option['value'] }}" {{ request()->rcf_type == $option['value'] ? 'selected' : '' }}>
+					      {{ $option['label'] }}
+					    </option>
+						@endforeach
           </select>
 	      </div>
 	      <div class="input-icon">
@@ -34,11 +44,12 @@
           </span>
 	      	<input id="report-date" type="text" name="reportDate" class="form-control pull-right" value="{{ date('M d, Y') }}" />
         </div>
-	      <a href="#" id="generate-btn" class="btn btn-outline-info mb-2">
+	      <button type="submit" id="generate-btn" class="btn btn-outline-info mb-2">
 	      	<i class="ti ti-report icon"></i> Generate
-	    	</a>
+	    	</button>
     		<button id="print-btn" onclick="docprint();" class="btn btn-primary"><i class="ti ti-printer icon"></i><span>Print</span></button>
-  	</div>
+  		</div>
+  	</form>
   </div>
 @endsection
 
@@ -53,10 +64,9 @@
 			    <div class="card-body my-4 mx-3">
 			    	
 				    <div class="report-header-details mt-5">
-				    	{{-- <img src="{{ asset('doi/assets/branding/solarnrg-logo.jpg') }}" height="60px"/> --}}
 				    	<img class="print-logo" id="client_logo" src="{{ getPrimeFile($organization->logo) }}" height="60px" />
-				    	<h3 class="report-title">Cash Position Report &<br /> Rolling Cash Flow Forecast (Daily)</h3>
-				    	<span class="report-date-title mb-3">As of {{ date('M d, Y', strtotime(end($daysBefore))) }} - {{ date('M d, Y') }}</span>
+				    	<h3 class="report-title">Cash Position Report &<br /> Rolling Cash Flow Forecast ({{ request()->rcf_type? ucfirst(request()->rcf_type):'Daily' }})</h3>
+				    	<span class="report-date-title mb-3">As of {{ date('M d, Y', strtotime(end($rangeBefore))) }} - {{ date('M d, Y') }}</span>
 				    </div>
 
 				    <section id="cash-pos-report" class="mt-4">
@@ -115,7 +125,7 @@
 								      <tr>
 								        <th></th>
 								        @foreach($bankBalances->pluck('date')->unique() as $date)
-           								<th>{{ date('M d', strtotime($date)) }}</th>
+           								<th>{{ aesDate($date, request()->rcf_type) }}</th>
            							@endforeach
 								      </tr>
 								    </thead>
@@ -158,8 +168,8 @@
 								    <thead>
 								      <tr>
 								        <th></th>
-								        @foreach($daysFromNow as $date)
-           								<th>{{ date('M d', strtotime($date)) }}</th>
+								        @foreach($rangeFromNow as $date)
+           								<th>{{ aesDate($date, request()->rcf_type) }}</th>
            							@endforeach
 								    </thead>
 								    <tbody>

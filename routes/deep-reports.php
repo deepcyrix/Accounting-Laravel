@@ -18,6 +18,9 @@ Route::group(['prefix'=>'deep/reports', 'middleware'=> ['type:deepend',
     Route::get('cash-positions-usdbank', [CashPositionController::class, 'usdbank'])->name('cash-positions.usdbank');
     // Route::resource('cash-positions', CashPositionController::class);
     Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
+    Route::get('/daily-rolling-cashflow-forecast', [RollingCashController::class, 'daily'])->name('reports.rf-daily');
+    Route::get('/weekly-rolling-cashflow-forecast', [RollingCashController::class, 'weekly'])->name('reports.rf-weekly');
+    Route::get('/monthly-rolling-cashflow-forecast', [RollingCashController::class, 'monthly'])->name('reports.rf-monthly');
     Route::view('/rolling-cashflow-updating', 'deep.reports.rolling-cash-forupdate')->name('reports.rolling-forecast');
     Route::get('/rcff-daily', [RollingCashController::class, 'viewing'])->name('reports.rcff-daily');
     Route::view('/rcff-weekly', 'deep.reports.forda-screenshots.rcff-weekly')->name('reports.rcff-weekly');
