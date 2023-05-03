@@ -21,7 +21,8 @@
 
 
 .comboTreeWrapper{
-	position: relative;
+    /*removed position: relative*/
+    position: relative;
 	text-align: left !important;
 }
 
@@ -72,9 +73,9 @@ span.comboTreeArrowBtnImg {
 	background: var(--ct-bg);
 	border: 1px solid var(--ct-border-color);
 	position: absolute;
-  width: 100%;
-  box-sizing: border-box;
-  z-index: 999;
+    width: 100%;
+    box-sizing: border-box;
+    z-index: 999;
 	max-height: 250px;
 	overflow-y: auto;
 }

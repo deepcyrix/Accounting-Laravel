@@ -1,22 +1,131 @@
-#demo1 {
+
+/* dropdown tree css customization */
+
+	#tbl-tagmode thead.main-header th {
+    background: #fff; 
+    color: var(--tblr-primary);
+  }
+  .theme-dark #tbl-tagmode thead.main-header th {
+    background: #1e293b !important;
+    color: #a6b4ce !important;
+  }
+	a.toggle-button i.icon {
+	  transition: transform 0.3s ease;
+	}
+
+	a.toggle-button.collapsed i.icon {
+	  transform: rotate(-180deg);
+	}
+	.parent-row,
+	.collapsible-row {
+	  position: relative;
+	}
+	.parent-row {
+	  border-left: 3px solid transparent;
+	}
+	.parent-row.active:nth-child(4n+1), 
+	.collapsible-row.active:nth-child(4n+2) {
+	  border-left-color: var(--tblr-primary);
+	}
+	.collapsible-row {
+	  display: none;
+	  border-left: 3px solid transparent;
+	}
+	.collapsible-row.active {
+		display: table-row !important;
+	}
+	.parent-row.active:nth-child(4n+3),
+	.collapsible-row.active:nth-child(4n+4) {		
+		border-left-color: /*#eef4f8*/ #5eb8ee;
+	}
+  #tbl-tagmode tbody tr td:first-of-type {
+  	padding-left: 0.8rem;
+  	padding-right: 0.2rem;
+  }
+  .collapsible-row > td {
+  	padding: 0;
+  }
+  .collapsible-row .table thead th {
+  	background-color: #eef4f8 !important;
+  }
+  .row-content {
+  	padding: 0.6rem 0.4rem 0.6rem 1.82rem;
+  }
+	#tbl-subdetails thead tr th:first-child {
+		padding-left: 0.8rem;
+	}
+  #tbl-tagmode thead tr > th:nth-last-of-type(2),
+	#tbl-tagmode tbody tr > td:nth-last-of-type(2),
+	#tbl-subdetails thead tr > th:nth-last-of-type(2),
+	#tbl-subdetails tbody tr > td:nth-last-of-type(2) {
+		width: 280px !important;
+	}
+	#tbl-tagmode thead tr > th:last-of-type,
+	#tbl-tagmode tbody tr > td:last-of-type,
+	#tbl-subdetails thead tr > th:last-of-type,
+	#tbl-subdetails tbody tr > td:last-of-type {
+		width: 300px !important;
+	}
+	#tbl-tagmode thead tr th:nth-last-of-type(2),
+	#tbl-tagmode thead tr th:last-of-type,
+	#tbl-subdetails thead tr th:nth-last-of-type(2),
+	#tbl-subdetails tbody tr > td:last-of-type {
+		text-align: center;
+	}
+	#tbl-tagmode thead.main-header tr > th:nth-last-of-type(2),
+	#tbl-tagmode tbody tr.parent-row > td:nth-last-of-type(2) {
+		padding-right: 1.15rem;
+	}
+	#tbl-tagmode thead.main-header tr > th:last-of-type,
+	#tbl-tagmode tbody tr.parent-row > td:last-of-type {
+		padding-right: 2.595rem;
+	}
+	#tbl-subdetails thead tr th:nth-last-of-type(3) {
+		text-align: center;
+	}
+	#tbl-subdetails thead tr th:nth-last-of-type(4) {
+		text-align: center;
+	}
+	tr.parent-row td.total-amount {
+		text-align: right;
+	}
+	tr.collapsible-row td.item-amount {
+		text-align: right;
+	}
+	tr.collapsible-row td.unit-cost {
+		text-align: right;
+	}
+	tr.collapsible-row td.quantity {
+		text-align: center;
+	}
+	a.toggle-button {
+		text-decoration: none;
+	}
+	a.toggle-button > i {
+		font-size: 1.115rem;
+	}
+	.ico {
+		font-size: 1.25rem;
+	}
+/*#demo1 {
 	padding: 0.5rem 0.8rem 0.5rem 3.5rem;
-}
+}*/
 /*.subdetails tr th:nth-child(2),
 .subdetails tr td.checkbox-row {
 	width: 1rem !important;
 }*/
 
-table#tbl-mainHeader thead tr > th:nth-last-of-type(2),
+/*table#tbl-mainHeader thead tr > th:nth-last-of-type(2),
 table#tbl-mainHeader tbody tr > td:nth-last-of-type(2),
 table#tbl-subdetails thead tr > th:nth-last-of-type(2),
 table#tbl-subdetails tbody tr > td:nth-last-of-type(2) {
 	width: 280px !important;
-}
+}*/
 /*table#tbl-mainHeader thead tr > th:nth-last-of-type(2),
 table#tbl-mainHeader tbody tr > td:nth-last-of-type(2) {
 	padding-right: 0.02rem;
 }*/
-table#tbl-mainHeader thead tr > th:nth-last-of-type(2),
+/*table#tbl-mainHeader thead tr > th:nth-last-of-type(2),
 table#tbl-subdetails thead tr > th:nth-last-of-type(2) {
 	text-align: center;
 }
@@ -34,7 +143,7 @@ table#tbl-subdetails tbody tr > td:last-of-type {
 table#tbl-subdetails tbody tr > td:last-of-type {
 	text-align: center;
 	padding-left: 2.05rem;
-}
+}*/
 /*tbody#invoice-1 {
 	border-left: 3px solid blue;
 }*/
