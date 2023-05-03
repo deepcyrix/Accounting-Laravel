@@ -14,7 +14,7 @@
     <!-- STEP 2 (PASSWORD RESET): Check email for a password reset link -->
           <div class="step-2">
             <div class="text-center mb-4">
-              <a href="." class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/images/branding/doi-logo.png') }}" height="38" alt="doi_logo"></a>
+              <a href="/" class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/images/branding/doi-logo.png') }}" height="38" alt="doi_logo"></a>
             </div>
             <h2 class="card-title text-center mb-3">Check your email</h2>
             <div class="text-center mb-4">

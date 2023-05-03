@@ -17,6 +17,11 @@ class ForgotPasswordController extends PasswordResetLinkController
         return view('auth.passwords.reset.2-check-email');
     }
 
+    public function changed()
+    {
+        return view('auth.passwords.reset.4-success');
+    }
+
     public function store(Request $request): Responsable
     {
         $request->validate([Fortify::email() => 'required|email']);

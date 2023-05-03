@@ -9,17 +9,21 @@
 @section('content')
   <div id="forgot-pass" class="page page-center">
     <div class="container-tight"> 
-      <form class="card card-lg border-0" action="." method="get" autocomplete="off">
+      <form class="card card-lg border-0" action="{{ route('password.update') }}" method="POST" autocomplete="off">
+        @csrf
+        <input type="hidden" name="token" value="{{ request()->token }}">
+        <input type="hidden" id="email" name="email" value="{{ request()->email }}">
         <div class="card-body pt-5">
     <!-- STEP 3 (PASSWORD RESET): Enter new password -->
           <div class="step-3">
             <div class="text-center mb-4">
-              <a href="." class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/images/branding/doi-logo.png') }}" height="38" alt="doi_logo"></a>
+              <a href="/" class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/images/branding/doi-logo.png') }}" height="38" alt="doi_logo"></a>
             </div>
             <h2 class="card-title text-center mb-3">Reset your Password</h2>
             <div class="mb-4">
               <div class="text-muted">
                 Your new password must be different to previously used passwords.
+                <br/>Email: <i><b>{{ request()->email }}</b></i>
               </div>
             </div>
             <div class="mb-3">
@@ -27,12 +31,17 @@
               Password
               </label>
               <div class="input-group input-group-flat">
-                <input type="password" class="form-control"  placeholder="Password"  autocomplete="off">
+                <input id="password" type="password" name="password" class="form-control password-field @error('password') is-invalid @enderror" placeholder="Password" required autocomplete="new-password">
                 <span class="input-group-text">
-                  <a href="#" class="link-secondary" title="Show password" data-bs-toggle="tooltip">
+                  <a href="#" class="link-secondary toggle-password" title="Show password" data-bs-toggle="tooltip" tabindex="-1">
                     <i class="ti ti-eye icon"></i>
                   </a>
                 </span>
+                @error('password')
+                  <span class="invalid-feedback" role="alert">
+                    <strong>{{ $message }}</strong>
+                  </span>
+                @enderror
               </div>
             </div> 
             <div class="mb-2">
@@ -40,9 +49,9 @@
               Confirm password
               </label>
               <div class="input-group input-group-flat">
-                <input type="password" class="form-control"  placeholder="Confirm password"  autocomplete="off">
+                <input id="password-confirm" type="password" class="form-control password-field" name="password_confirmation" placeholder="Confirm password" autocomplete="new-password">
                 <span class="input-group-text">
-                  <a href="#" class="link-secondary" title="Show password" data-bs-toggle="tooltip">
+                  <a href="#" class="link-secondary toggle-password" title="Show password" data-bs-toggle="tooltip" tabindex="-1">
                     <i class="ti ti-eye icon"></i>
                   </a>
                 </span>
@@ -64,5 +73,21 @@
 @endsection
 
 @section("page-scripts")
-  <script src="{{ asset('doi/js/scripts/functions/show-pass.js') }}"></script>
+<script type="text/javascript">
+  const passwordFields = document.querySelectorAll(".password-field");
+  const toggleButtons = document.querySelectorAll(".toggle-password");
+
+  toggleButtons.forEach(function (button, index) {
+    button.addEventListener("click", function () {
+      const passwordField = passwordFields[index];
+      const type = passwordField.getAttribute("type") === "password" ? "text" : "password";
+      passwordField.setAttribute("type", type);
+      const title = type === "password" ? "Show password" : "Hide password";
+      button.setAttribute("title", title);
+      button.querySelector("i").classList.toggle("ti-eye");
+      button.querySelector("i").classList.toggle("ti-eye-off");
+      button.dataset.originalTitle = title; // update the Bootstrap tooltip
+    });
+  });
+</script>
 @endsection
