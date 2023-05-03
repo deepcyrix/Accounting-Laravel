@@ -272,14 +272,14 @@ function tracelog($model, $log, $event = null)
         activity()
         ->performedOn($model)
         ->useLog($model->getTable())
-        ->causedBy(auser()->id)
+        ->causedBy($model->id)
         ->event($event)
         ->log($log);
     } else {
         activity()
         ->performedOn($model)
         ->useLog($model->getTable())
-        ->causedBy(auser()->id)
+        ->causedBy($model->id)
         ->log($log);
     }
 }
