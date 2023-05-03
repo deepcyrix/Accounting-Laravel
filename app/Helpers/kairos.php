@@ -266,11 +266,20 @@ function quartersFromNow($numQuarters = 5) {
     return $dates;
 }
 
-function tracelog($model, $log)
+function tracelog($model, $log, $event = null)
 {
-    activity()
+    if($event) {
+        activity()
+        ->performedOn($model)
+        ->useLog($model->getTable())
+        ->causedBy(auser()->id)
+        ->event($event)
+        ->log($log);
+    } else {
+        activity()
         ->performedOn($model)
         ->useLog($model->getTable())
         ->causedBy(auser()->id)
         ->log($log);
+    }
 }

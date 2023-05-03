@@ -1,4 +1,4 @@
-@extends('__layouts.auth.auth')
+@extends('_layouts.auth')
 
 @section('title', 'Forgot Password')
 
@@ -52,7 +52,7 @@
               <button type="submit" class="btn btn-primary w-100">Reset Password</button>
             </div>
             <div class="text-center text-muted mt-3">
-              <a class="muted-link" href="{{ route('login-1') }}" tabindex="-1">Back to login</a>
+              <a class="muted-link" href="{{ route('login') }}" tabindex="-1">Back to login</a>
             </div>  
           </div>
     <!-- STEP 3 (PASSWORD RESET) END -->

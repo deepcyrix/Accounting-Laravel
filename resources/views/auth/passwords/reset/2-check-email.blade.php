@@ -1,4 +1,4 @@
-@extends('__layouts.auth.auth')
+@extends('_layouts.auth')
 
 @section('title', 'Forgot Password')
 
@@ -20,17 +20,17 @@
             <div class="text-center mb-4">
               <div class="text-muted">
                 We sent a password reset link to
-                <p class="fw-bold">m.reyes@deepofficegroup.com</p>
+                <p class="fw-bold">{{ request()->input('email') }}</p>
               </div>
             </div>
             {{-- <div class="form-footer">
               <button type="submit" class="btn btn-primary w-100">Open email app</button>
             </div> --}}
             <div class="text-center text-muted mt-3">
-              Didn't receive the email? <a class="muted-link" href="#" tabindex="-1">Click here to resend</a>
+              Didn't receive the email? <a class="muted-link" href="{{ route('password.email', ['email' => request()->email]) }}" tabindex="-1">Click here to resend</a>
             </div>
             <div class="text-center text-muted mt-3">
-              <a class="muted-link" href="{{ route('login-1') }}" tabindex="-1">Back to login</a>
+              <a class="muted-link" href="{{ route('login') }}" tabindex="-1">Back to login</a>
             </div>
           </div>
     <!-- STEP 2 (PASSWORD RESET) END -->

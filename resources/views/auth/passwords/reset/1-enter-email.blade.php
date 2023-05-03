@@ -1,4 +1,4 @@
-@extends('__layouts.auth.auth')
+@extends('_layouts.auth')
 
 @section('title', 'Forgot Password')
 
@@ -9,7 +9,8 @@
 @section('content')
   <div id="forgot-pass" class="page page-center">
     <div class="container-tight"> 
-      <form class="card card-lg border-0" action="." method="get" autocomplete="off">
+      <form class="card card-lg border-0" action="{{ route('password.email') }}" method="post" autocomplete="off">
+        @csrf
         <div class="card-body pt-5">
       
     <!-- STEP 1 (PASSWORD RESET): Input email address for a password reset link -->
@@ -23,13 +24,13 @@
             </div>
             <div class="mb-3">
               <label class="form-label">Email address</label>
-              <input type="email" class="form-control" placeholder="Enter email">
+              <input type="email" name="email" class="form-control" placeholder="Enter email" value="{{ request()->email }}">
             </div>
             <div class="form-footer">
               <button type="submit" class="btn btn-primary w-100">Continue</button>
             </div>
             <div class="text-center text-muted mt-3">
-              <a class="muted-link" href="{{ route('login-1') }}" tabindex="-1">Back to login</a>
+              <a class="muted-link" href="{{ route('login') }}" tabindex="-1">Back to login</a>
             </div>
           </div>
     <!-- STEP 1 (PASSWORD RESET) END -->
@@ -38,8 +39,4 @@
     </div>
   </div>
   
-@endsection
-
-@section("page-scripts")
-  <script src="{{ asset('doi/js/scripts/functions/show-pass.js') }}"></script>
 @endsection

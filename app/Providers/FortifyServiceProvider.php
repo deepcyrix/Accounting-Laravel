@@ -6,6 +6,8 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Http\Responses\CustomAfterEmailResponse;
+use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse as SuccessfulPasswordResetLinkRequestResponseContract;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -58,11 +60,13 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         Fortify::requestPasswordResetLinkView(function () {
-            return view('auth.passwords.email');
+            return view('auth.passwords.reset.1-enter-email');
         });
 
+        $this->app->singleton(SuccessfulPasswordResetLinkRequestResponseContract::class, CustomAfterEmailResponse::class);
+
         Fortify::resetPasswordView(function ($request) {
-            return view('auth.passwords.reset', ['request' => $request]);
+            return view('auth.passwords.reset.3-enter-newpass', ['request' => $request]);
         });
 
         Fortify::confirmPasswordView(function () {
@@ -82,13 +86,7 @@ class FortifyServiceProvider extends ServiceProvider
 
             if ($user &&
                 Hash::check($request->password, $user->password)) {
-                activity()
-                    ->useLog('users')
-                    ->causedBy($user)
-                    ->performedOn($user)
-                    ->event('logged')
-                    ->log('This user has logged in');
-
+                tracelog($user, 'This user has logged in', 'logged');
                 return $user;
             }
         });

@@ -122,7 +122,7 @@
         
         <div class="message">
             <h2>Password Reset</h2>
-            <p style="text-align: left;">Hi <strong>{{ $details->first_name }}</strong>,</p>
+            <p style="text-align: left;">Hi <strong></strong>,</p>
             {{-- <p style="text-align: left;">Dear <strong>{{ $details['firstname'] }}</strong>,</p> --}}
             <p>A password reset for your account was requested. 
               Please click the button below to change your password.</p> <br>
