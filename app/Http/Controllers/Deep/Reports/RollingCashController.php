@@ -23,8 +23,8 @@ class RollingCashController extends Controller
 
         $rangeBefore = daysBefore();
         $rangeFromNow = daysFromNow();
-        if($request->rcf_type){
-            switch($request->rcf_type){
+        if ($request->rcf_type) {
+            switch($request->rcf_type) {
                 case 'weekly':
                     $rangeBefore = weeksBefore();
                     $rangeFromNow = weeksFromNow();
