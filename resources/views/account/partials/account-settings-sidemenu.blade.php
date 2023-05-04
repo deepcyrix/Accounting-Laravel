@@ -17,6 +17,23 @@
           </div>
         </div>
       </div>
+    </a>    
+    <a href="{{ route('account.profile') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.us.account-setting') }}">
+      <div class="row">
+        <div class="col-auto">
+          <div class="sw-9 sh-10 d-inline-block d-flex">
+            <i class="ti ti-settings icon text-primary"></i>
+          </div>
+        </div>
+        <div class="col">
+          <div class="d-flex flex-column ps-0 pt-0 pb-0 h-100 justify-content-center d-none d-md-block">
+            <div class="d-flex flex-column">
+              <div class="text-alternate">My Account</div>
+              <div class="text-small text-muted">Update your personal information</div>
+            </div>
+          </div>
+        </div>
+      </div>
     </a>
     <a href="{{ route('account.devices.index') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.user-settings.security-setting')}}">
       <div class="row">
