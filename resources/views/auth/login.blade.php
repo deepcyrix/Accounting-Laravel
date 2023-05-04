@@ -1,4 +1,4 @@
-@extends('_layouts.auth.auth')
+@extends('_layouts.auth')
 
 @section('title', 'Login')
 
@@ -12,11 +12,7 @@
       <div class="d-flex align-items-center">
         <div class="app-title">
           <h1>Cash Flow <br /> Management System</h1>
-          <p>Maximize Your Surplus Potential  </p>
-        {{-- <p>Drive Your Way to Cash Flow Surplus </p> --}}
-        {{-- <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, 
-          <br /> sed do eiusmod tempor incididunt ut labore
-        </p> --}}
+          <p>Maximize Your Surplus Potential</p>
         </div>
       </div>
     </div>
@@ -45,10 +41,10 @@
                 </span>
               </label>
               <div class="input-group input-group-flat">
-                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="current-password" placeholder="Password">
+                <input id="password" type="password" class="form-control password-field @error('password') is-invalid @enderror" name="password" required autocomplete="current-password" placeholder="Password">
                 <span class="input-group-text p-2">
-                  <a id="show-pass" href="#" class="link-secondary" title="Show password" data-bs-toggle="tooltip">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="2" /><path d="M22 12c-2.667 4.667 -6 7 -10 7s-7.333 -2.333 -10 -7c2.667 -4.667 6 -7 10 -7s7.333 2.333 10 7" /></svg>
+                  <a id="show-pass" href="#" class="link-secondary toggle-password" title="Show password" data-bs-toggle="tooltip">
+                    <i class="ti ti-eye icon"></i>
                   </a>
                 </span>
                 @error('password')
@@ -78,5 +74,21 @@
 @endsection
 
 @section("page-scripts")
-  <script src="{{ asset('doi/js/scripts/functions/show-pass.js') }}"></script>
+<script type="text/javascript">
+  const passwordFields = document.querySelectorAll(".password-field");
+  const toggleButtons = document.querySelectorAll(".toggle-password");
+
+  toggleButtons.forEach(function (button, index) {
+    button.addEventListener("click", function () {
+      const passwordField = passwordFields[index];
+      const type = passwordField.getAttribute("type") === "password" ? "text" : "password";
+      passwordField.setAttribute("type", type);
+      const title = type === "password" ? "Show password" : "Hide password";
+      button.setAttribute("title", title);
+      button.querySelector("i").classList.toggle("ti-eye");
+      button.querySelector("i").classList.toggle("ti-eye-off");
+      button.dataset.originalTitle = title; // update the Bootstrap tooltip
+    });
+  });
+</script>
 @endsection

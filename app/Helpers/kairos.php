@@ -9,23 +9,27 @@ function humanify($date)
 
 function aesDate($date, $periodType = 'daily')
 {
-    switch($periodType){
+    switch($periodType) {
         case 'monthly':
-            if (date('Y', strtotime($date)) == date('Y')){
+            if (date('Y', strtotime($date)) == date('Y')) {
                 return date('M', strtotime($date));
             } else {
                 return date('M Y', strtotime($date));
             }
             break;
         case 'quarterly':
-            return 'Q'.getQuarter($date). ' '. date('Y', strtotime($date));
+            if (date('Y', strtotime($date)) == date('Y')) {
+                return 'Q' . getQuarter($date);
+            } else {
+                return 'Q' . getQuarter($date) . ' ' . date('Y', strtotime($date));
+            }
             break;
         case 'yearly':
-            return date('Y', strtotime($date)); 
+            return date('Y', strtotime($date));
             break;
-        default;
-            return date('M d', strtotime($date));
-            break;
+        default:
+        return date('M d', strtotime($date));
+        break;
     }
 }
 
@@ -153,18 +157,20 @@ function weeksFromNow($numFridays = 5)
         $daysCount++;
         $nextFriday = date('Y-m-d', strtotime($nextFriday . ' +7 day')); // Move to the next Friday
     }
+
     return $fridays;
 }
 
-function monthsBefore($numMonths = 4) {
+function monthsBefore($numMonths = 4)
+{
     // Get current month's latest weekday that is not greater than today
     $latestWeekday = date('Y-m-d');
     if (date('N', strtotime($latestWeekday)) >= 6) { // If today is weekend, get last friday
         $latestWeekday = date('Y-m-d', strtotime('last friday', strtotime($latestWeekday)));
     }
 
-    // Get last four months' last weekday that is Friday
-    $dates = array();
+    // Get last four months' last weekday
+    $dates = [];
     for ($i = 0; $i <= $numMonths; $i++) {
         $date = new DateTimeImmutable("last day of -$i month");
         while ($date->format('N') >= 6) {
@@ -178,10 +184,12 @@ function monthsBefore($numMonths = 4) {
 
     // Reverse the array to have the dates in ascending order
     $dates = array_reverse($dates);
+
     return $dates;
 }
 
-function monthsFromNow($numMonths = 5) {
+function monthsFromNow($numMonths = 5)
+{
     // Get current month's latest weekday that is not greater than today
     $latestWeekday = date('Y-m-d');
     if (date('N', strtotime($latestWeekday)) >= 6) { // If today is weekend, get last friday
@@ -189,7 +197,7 @@ function monthsFromNow($numMonths = 5) {
     }
 
     // Get the last weekday of each of the next four months
-    $dates = array();
+    $dates = [];
     for ($i = 0; $i < $numMonths; $i++) {
         $date = new DateTimeImmutable("last day of +$i month");
         while ($date->format('N') >= 6) {
@@ -200,14 +208,87 @@ function monthsFromNow($numMonths = 5) {
 
     // Replace the first date with the latest weekday
     $dates[0] = $latestWeekday;
+
     return $dates;
 }
 
-function tracelog($model, $log)
+function quartersBefore($numQuarters = 4)
 {
-    activity()
+    // Get current quarter's latest weekday that is not greater than today
+    $latestWeekday = date('Y-m-d');
+    if (date('N', strtotime($latestWeekday)) >= 6) { // If today is weekend, get last friday
+        $latestWeekday = date('Y-m-d', strtotime('last friday', strtotime($latestWeekday)));
+    }
+    $latestQuarter = ceil(date('n') / 3); // Get the current quarter
+    $latestYear = date('Y'); // Get the current year
+
+    // Get last four quarters' last weekday
+    $dates = [];
+    for ($i = 0; $i <= $numQuarters; $i++) {
+        $quarter = $latestQuarter - $i;
+        $year = $latestYear;
+        if ($quarter <= 0) {
+            $quarter += 4;
+            $year -= 1;
+        }
+        $date = new DateTimeImmutable("$year-" . ($quarter * 3) . '-01 last day of');
+        while ($date->format('N') >= 6) {
+            $date = $date->modify('-1 day');
+        }
+        $dates[] = $date->format('Y-m-d');
+    }
+
+    // Replace the first date with the latest weekday
+    $dates[0] = $latestWeekday;
+
+    // Reverse the array to have the dates in ascending order
+    $dates = array_reverse($dates);
+
+    return $dates;
+}
+
+function quartersFromNow($numQuarters = 5)
+{
+    // Get current quarter's latest weekday that is not greater than today
+    $latestWeekday = date('Y-m-d');
+    if (date('N', strtotime($latestWeekday)) >= 6) { // If today is weekend, get last friday
+        $latestWeekday = date('Y-m-d', strtotime('last friday', strtotime($latestWeekday)));
+    }
+
+    // Get the last weekday of each of the next four quarters
+    $dates = [];
+    for ($i = 0; $i < $numQuarters; $i++) {
+        $quarterStartMonth = ((ceil(date('n') / 3) + $i) * 3 - 2) % 12;
+        if ($quarterStartMonth == 0) {
+            $quarterStartMonth = 12;
+        }
+        $date = new DateTimeImmutable(date('Y') . '-' . $quarterStartMonth . '-01 last day of +0 month');
+        while ($date->format('N') >= 6) {
+            $date = $date->modify('-1 day');
+        }
+        $dates[] = $date->format('Y-m-d');
+    }
+
+    // Replace the first date with the latest weekday
+    $dates[0] = $latestWeekday;
+
+    return $dates;
+}
+
+function tracelog($model, $log, $event = null)
+{
+    if ($event) {
+        activity()
         ->performedOn($model)
         ->useLog($model->getTable())
-        ->causedBy(auser()->id)
+        ->causedBy($model->id)
+        ->event($event)
         ->log($log);
+    } else {
+        activity()
+        ->performedOn($model)
+        ->useLog($model->getTable())
+        ->causedBy($model->id)
+        ->log($log);
+    }
 }

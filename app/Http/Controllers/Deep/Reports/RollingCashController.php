@@ -23,15 +23,19 @@ class RollingCashController extends Controller
 
         $rangeBefore = daysBefore();
         $rangeFromNow = daysFromNow();
-        if($request->rcf_type){
-            switch($request->rcf_type){
+        if ($request->rcf_type) {
+            switch($request->rcf_type) {
                 case 'weekly':
                     $rangeBefore = weeksBefore();
                     $rangeFromNow = weeksFromNow();
                     break;
                 case 'monthly':
-                    $rangeBefore = monthsBefore();
+                    $rangeBefore = monthsBefore(5);
                     $rangeFromNow = monthsFromNow();
+                    break;
+                case 'quarterly':
+                    $rangeBefore = quartersBefore(5);
+                    $rangeFromNow = quartersFromNow();
                     break;
                 default:
                     break;
@@ -186,7 +190,7 @@ class RollingCashController extends Controller
 
         $rollingCash5 = [$f2, $f5, $f8];
 
-        return view('deep.reports.rolling-cash.daily', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5'));
+        return view('deep.reports.rolling-cash', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5'));
     }
 
     public function weekly(Request $request)

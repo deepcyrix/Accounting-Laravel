@@ -6,6 +6,8 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use App\Actions\Fortify\UpdateUserPassword;
 use App\Actions\Fortify\UpdateUserProfileInformation;
+use App\Http\Responses\CustomAfterEmailResponse;
+use App\Http\Responses\CustomPasswordResetResponse;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -13,6 +15,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Fortify\Contracts\LoginResponse;
+use Laravel\Fortify\Contracts\PasswordResetResponse as PasswordResetResponseContract;
+use Laravel\Fortify\Contracts\SuccessfulPasswordResetLinkRequestResponse as SuccessfulPasswordResetLinkRequestResponseContract;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -58,11 +62,14 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         Fortify::requestPasswordResetLinkView(function () {
-            return view('auth.passwords.email');
+            return view('auth.passwords.reset.1-enter-email');
         });
 
+        $this->app->singleton(SuccessfulPasswordResetLinkRequestResponseContract::class, CustomAfterEmailResponse::class);
+        $this->app->singleton(PasswordResetResponseContract::class, CustomPasswordResetResponse::class);
+
         Fortify::resetPasswordView(function ($request) {
-            return view('auth.passwords.reset', ['request' => $request]);
+            return view('auth.passwords.reset.3-enter-newpass', ['request' => $request]);
         });
 
         Fortify::confirmPasswordView(function () {
@@ -82,12 +89,7 @@ class FortifyServiceProvider extends ServiceProvider
 
             if ($user &&
                 Hash::check($request->password, $user->password)) {
-                activity()
-                    ->useLog('users')
-                    ->causedBy($user)
-                    ->performedOn($user)
-                    ->event('logged')
-                    ->log('This user has logged in');
+                tracelog($user, 'This user has logged in', 'logged');
 
                 return $user;
             }

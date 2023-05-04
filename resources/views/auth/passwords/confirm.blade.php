@@ -1,5 +1,7 @@
 @extends('_layouts.auth')
 
+@section('title', 'Confirm Password')
+
 @section('content')
 <div class="page page-center">
 <div class="container">
@@ -14,7 +16,7 @@
                         <div class="col-7">
                             <div class="row">
                                 <div class="text-center mb-4">
-                                    <img src="{{ asset('doi/assets/branding/fw-logo.png') }}" height="50" alt="">
+                                    <img src="{{ asset('doi/images/branding/doi-logo.png') }}" height="50" alt="">
                                 </div>  
                                 <div class="col-12 mb-0 pb-0">
                                     <h3>{{ __('Confirm Password') }}</h3>
@@ -42,9 +44,9 @@
                                                     </button>
                                                 </div>
                                                 <div class="col-6">
-                                                    @if (Route::has('password.request'))
-                                                    <a class="btn btn-link" href="{{ route('password.request') }}">
-                                                        {{ __('Forgot Your Password?') }}
+                                                    @if (Route::has('account.password-change'))
+                                                    <a class="btn btn-link" href="{{ route('account.password-change') }}">
+                                                        {{ __('Change Your Password?') }}
                                                     </a>
                                                     @endif
                                                 </div>
