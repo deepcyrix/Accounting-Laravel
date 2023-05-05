@@ -275,6 +275,57 @@ function quartersFromNow($numQuarters = 5)
     return $dates;
 }
 
+function yearsBefore($numYears = 4)
+{
+    // Get current year's latest day that is not greater than today
+    $latestDay = date('Y-m-d');
+    if (date('N', strtotime($latestDay)) >= 6) { // If today is weekend, get last friday
+        $latestDay = date('Y-m-d', strtotime('last friday', strtotime($latestDay)));
+    }
+
+    // Get last four years' last day
+    $dates = [];
+    for ($i = 0; $i < $numYears; $i++) {
+        $date = new DateTimeImmutable("-$i year December 31st");
+        while ($date->format('N') >= 6) {
+            $date = $date->modify('-1 day');
+        }
+        $dates[] = $date->format('Y-m-d');
+    }
+
+    // Replace the first date with the latest day
+    $dates[0] = $latestDay;
+
+    // Reverse the array to have the dates in ascending order
+    $dates = array_reverse($dates);
+
+    return $dates;
+}
+
+function yearsFromNow($numYears = 5)
+{
+    // Get current year's latest day that is not greater than today
+    $latestDay = date('Y-m-d');
+    if (date('N', strtotime($latestDay)) >= 6) { // If today is weekend, get last friday
+        $latestDay = date('Y-m-d', strtotime('last friday', strtotime($latestDay)));
+    }
+
+    // Get the last day of each of the next four years
+    $dates = [];
+    for ($i = 1; $i <= $numYears; $i++) {
+        $date = new DateTimeImmutable("+$i year December 31st");
+        while ($date->format('N') >= 6) {
+            $date = $date->modify('-1 day');
+        }
+        $dates[] = $date->format('Y-m-d');
+    }
+
+    // Replace the first date with the latest day
+    $dates[0] = $latestDay;
+
+    return $dates;
+}
+
 function tracelog($model, $log, $event = null)
 {
     if ($event) {

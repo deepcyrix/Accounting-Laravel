@@ -23,19 +23,28 @@ class RollingCashController extends Controller
 
         $rangeBefore = daysBefore();
         $rangeFromNow = daysFromNow();
+        $title = 'Daily Rolling Cash Flow Forecast';
         if ($request->rcf_type) {
             switch($request->rcf_type) {
                 case 'weekly':
                     $rangeBefore = weeksBefore();
                     $rangeFromNow = weeksFromNow();
+                    $title = 'Weekly Rolling Cash Flow Forecast';
                     break;
                 case 'monthly':
                     $rangeBefore = monthsBefore(5);
                     $rangeFromNow = monthsFromNow();
+                    $title = 'Monthly Rolling Cash Flow Forecast';
                     break;
                 case 'quarterly':
                     $rangeBefore = quartersBefore(5);
                     $rangeFromNow = quartersFromNow();
+                    $title = 'Quarterly Rolling Cash Flow Forecast';
+                    break;
+                case 'yearly':
+                    $rangeBefore = yearsBefore();
+                    $rangeFromNow = yearsFromNow();
+                    $title = 'Yearly Rolling Cash Flow Forecast';
                     break;
                 default:
                     break;
@@ -57,8 +66,7 @@ class RollingCashController extends Controller
             ->orderBy('date', 'asc')
             ->get();
 
-        $lastBankBalanceTotal = $bankBalances->where('date', $latestDate)
-            ->sum('balance');
+        $lastBankBalanceTotal = $bankBalances->where('date', $latestDate)->first()->balance;
 
         $invoices = Invoice::organizationWide()
             ->whereBetween('due_date', [$rangeFromNow[0], end($rangeFromNow)])
@@ -146,9 +154,10 @@ class RollingCashController extends Controller
         $b5 = $b2 + $b3 + $b4;
         $b6 = $paymentRequestTotals[$rangeFromNow[0]];
         $b7 = $budgetAllocationTotals[$rangeFromNow[0]];
-        $b8 = $b5 - ($b6 + $b7);
+        $b67 = $b6 + $b7;
+        $b8 = $b5 - $b67;
 
-        $rollingCash1 = [$b2, $b5, $b8];
+        $rollingCash1 = [$b2, $b5, $b8, $b67];
 
         $c2 = $b8;
         $c3 = $invoiceTotals[$rangeFromNow[1]];
@@ -156,9 +165,10 @@ class RollingCashController extends Controller
         $c5 = $c2 + $c3 + $c4;
         $c6 = $paymentRequestTotals[$rangeFromNow[1]];
         $c7 = $budgetAllocationTotals[$rangeFromNow[1]];
-        $c8 = $c5 - ($c6 + $c7);
+        $c67 = $c6 + $c7;
+        $c8 = $c5 - $c67;
 
-        $rollingCash2 = [$c2, $c5, $c8];
+        $rollingCash2 = [$c2, $c5, $c8, $c67];
 
         $d2 = $c8;
         $d3 = $invoiceTotals[$rangeFromNow[2]];
@@ -166,9 +176,10 @@ class RollingCashController extends Controller
         $d5 = $d2 + $d3 + $d4;
         $d6 = $paymentRequestTotals[$rangeFromNow[2]];
         $d7 = $budgetAllocationTotals[$rangeFromNow[2]];
-        $d8 = $d5 - ($d6 + $d7);
+        $d67 = $d6 + $d7;
+        $d8 = $d5 - $d67;
 
-        $rollingCash3 = [$d2, $d5, $d8];
+        $rollingCash3 = [$d2, $d5, $d8, $d67];
 
         $e2 = $d8;
         $e3 = $invoiceTotals[$rangeFromNow[3]];
@@ -176,9 +187,10 @@ class RollingCashController extends Controller
         $e5 = $e2 + $e3 + $e4;
         $e6 = $paymentRequestTotals[$rangeFromNow[3]];
         $e7 = $budgetAllocationTotals[$rangeFromNow[3]];
-        $e8 = $e5 - ($e6 + $e7);
+        $e67 = $e6 + $e7;
+        $e8 = $e5 - $e67;
 
-        $rollingCash4 = [$e2, $e5, $e8];
+        $rollingCash4 = [$e2, $e5, $e8, $e67];
 
         $f2 = $e8;
         $f3 = $invoiceTotals[$rangeFromNow[4]];
@@ -186,11 +198,12 @@ class RollingCashController extends Controller
         $f5 = $f2 + $f3 + $f4;
         $f6 = $paymentRequestTotals[$rangeFromNow[4]];
         $f7 = $budgetAllocationTotals[$rangeFromNow[4]];
-        $f8 = $f5 - ($f6 + $f7);
+        $f67 = $f6 + $f7;
+        $f8 = $f5 - $f67;
 
-        $rollingCash5 = [$f2, $f5, $f8];
+        $rollingCash5 = [$f2, $f5, $f8, $f67];
 
-        return view('deep.reports.rolling-cash', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5'));
+        return view('deep.reports.rolling-cash', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5'));
     }
 
     public function weekly(Request $request)

@@ -1,6 +1,6 @@
 @extends('_layouts.deep')
 
-@section('title', 'Daily Rolling Cash Flow Forecast')
+@section('title', $title)
 
 @section('vendor-styles')	
 	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
@@ -219,6 +219,14 @@
 			              		@foreach($budgetAllocationTotals as $budgetAllocationTotal)
 			              		<td>({{ decimy($budgetAllocationTotal) }})</td>
 			              		@endforeach
+								      </tr>
+								      <tr class="sub-total">
+								       	<th>Expected Disbursements</th>
+								       	<td>({{ decimy($rollingCash1[3]) }})</td>
+								       	<td>({{ decimy($rollingCash2[3]) }})</td>
+								       	<td>({{ decimy($rollingCash3[3]) }})</td>
+								       	<td>({{ decimy($rollingCash4[3]) }})</td>
+								       	<td>({{ decimy($rollingCash5[3]) }})</td>
 								      </tr>
 								    </tbody>
 
