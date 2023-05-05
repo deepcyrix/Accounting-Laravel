@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Portal\Inflows;
+namespace Tests\Feature\Controllers\Portal\Inflows;
 
 use App\Models\Inflows\SalesOrder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
