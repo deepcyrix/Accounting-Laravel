@@ -11,7 +11,7 @@ use Tests\TestCase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
-class VerbControllerTest extends TestCase
+class ModuleVerbControllerTest extends TestCase
 {
     use RefreshDatabase, WithFaker;
 

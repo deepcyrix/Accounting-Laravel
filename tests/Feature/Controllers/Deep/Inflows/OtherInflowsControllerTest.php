@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Deep\Inflows;
+namespace Tests\Feature\Controllers\Deep\Inflows;
 
 use App\Models\Inflows\OtherInflow;
 use Illuminate\Foundation\Testing\RefreshDatabase;
