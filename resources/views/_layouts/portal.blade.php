@@ -22,7 +22,7 @@
     <link href="{{ asset('doi/css/themes/theme-dark-custom.css') }}" rel="stylesheet"/>
     @include('_layouts.structure.styles')
     {{-- <link rel="stylesheet" href="https://unpkg.com/@tabler/icons@latest/iconfont/tabler-icons.min.css"> --}}
-    <link rel="stylesheet" href="https://unpkg.com/@tabler/icons@1.114.0/iconfont/tabler-icons.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/@tabler/icons@1.119.0/iconfont/tabler-icons.min.css">
     @yield('vendor-styles')
     @yield('page-styles')
   </head>

@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Account Settings')
+@section('title', 'DeepOffice, Inc. Settings')
 
 @section('page-styles')
 <link href="{{asset('css/tabler-payments.min.css')}}" rel="stylesheet"/>

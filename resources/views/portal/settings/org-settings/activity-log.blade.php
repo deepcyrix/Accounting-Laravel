@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Organization Settings')
+@section('title', 'DeepOffice, Inc. Settings')
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
@@ -15,7 +15,7 @@
         </div>
         <div class="col d-flex flex-column">
           <div class="card-body">
-            <h2 class="mt-1 mb-4">SolarNRG Philippines Activity Log</h2>
+            <h2 class="mt-1 mb-4">Activity Log</h2>
 						<div class="px-3 mb-3">
 	            <ul class="list list-timeline mb-4">
 	              <li>
@@ -46,6 +46,16 @@
 	                  <div class="list-timeline-time">Jan 28, 2022 <span class="text-muted">12:04pm</span></div>
 	                  <p class="list-timeline-title">New Bank Transaction Added</p>
 	                  <p class="text-muted"><a href="#">AUBPHP000001</a> has been been added <strong>100.00</strong>.</p>
+	                </div>
+	              </li>
+	              <li>
+	                <div class="list-timeline-icon timeline-border-cyan list-custom-icon-size">
+	                  <i class="ti ti-coins icon"></i>
+	                </div>
+	                <div class="list-timeline-content">
+	                  <div class="list-timeline-time">Jan 28, 2022 <span class="text-muted">12:04pm</span></div>
+	                  <p class="list-timeline-title">New Fund Account Added</p>
+	                  <p class="text-muted"><a href="#">Revolving Fund</a> has been been added</p>
 	                </div>
 	              </li>
 	              <li>
