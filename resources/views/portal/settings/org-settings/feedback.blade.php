@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'Account Settings')
+@section('title', 'DeepOffice, Inc. Settings')
 
 @section('content')
 

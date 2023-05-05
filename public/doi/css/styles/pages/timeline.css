@@ -88,6 +88,11 @@
     border-radius: 100rem !important;
     color: #0ca678 ;
 }
+.timeline-border-cyan{
+    border: 2px solid #19c1da ;  
+    border-radius: 100rem !important;
+    color: #19c1da ;
+}
 .timeline-border-yellow{
     border: 2px solid #f59f00 ;  
     border-radius: 100rem !important;
