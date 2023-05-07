@@ -77,7 +77,7 @@ class SalesOrderController extends OrderController
                 ->with('success', 'Sales Order entry saved!');
         } catch (\Exception $e) {
             DB::rollback();
-
+            
             return redirect()->route('portal.sales-orders.index')
                 ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }

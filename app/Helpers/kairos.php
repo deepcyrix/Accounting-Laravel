@@ -328,21 +328,22 @@ function yearsFromNow($numYears = 5)
 
 function tracelog($model, $log, $event = null)
 {
-    $userId = auser()? auser()->active_organization_id: null;
+    $userId = auser()? auser()->id:null;
+    $orgId = auser()? auser()->active_organization_id: null;
     if ($event) {
         activity()
         ->performedOn($model)
         ->useLog($model->getTable())
-        ->causedBy($model->id)
+        ->causedBy($userId)
         ->event($event)
-        ->withProperties(['organization_id' => $userId])
+        ->withProperties(['organization_id' => $orgId])
         ->log($log);
     } else {
         activity()
         ->performedOn($model)
         ->useLog($model->getTable())
-        ->causedBy($model->id)
-        ->withProperties(['organization_id' => $userId])
+        ->causedBy($userId)
+        ->withProperties(['organization_id' => $orgId])
         ->log($log);
     }
 }
