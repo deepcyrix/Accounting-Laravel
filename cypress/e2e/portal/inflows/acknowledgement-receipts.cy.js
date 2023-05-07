@@ -65,9 +65,6 @@ describe('acknowledgment receipts', () => {
     cy.get('input[name="receiver"]').clear().type('John Smith');
 
     cy.get('form#ar-form').submit();
-
-    // cy.contains('Are you sure to submit form?');
-    // cy.get('.swal2-confirm').click();
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Acknowledgment Receipt updated!');
@@ -145,5 +142,4 @@ describe('acknowledgment receipts', () => {
       .should('exist')
       .and('contain', 'Acknowledgement Receipt entry has been restored successfully!');
   });
-
 });

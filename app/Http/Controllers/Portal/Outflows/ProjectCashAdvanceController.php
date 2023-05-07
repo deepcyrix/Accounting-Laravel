@@ -459,12 +459,7 @@ class ProjectCashAdvanceController extends Controller
                 $ca->liquidations()->delete();
             }
             $ca->delete();
-
-            activity()
-                ->performedOn($ca)
-                ->useLog('pca')
-                ->causedBy(auser()->id)
-                ->log('deleted');
+            tracelog($ca, 'deleted');
         }
 
         return redirect()->route('portal.cash-advances.index')

@@ -132,7 +132,7 @@ class JobOrderController extends OrderController
             $this->updateOrder($so, $request);
             DB::commit();
 
-            tracelog($ba, 'updated');
+            tracelog($so, 'updated');
             return redirect()->route(userSide() . '.job-orders.show', vaultin($so->code))->with('success', 'Job Order entry updated!');
         } catch (\Exception $e) {
             DB::rollback();
