@@ -246,21 +246,11 @@ class CheckVoucherController extends Controller
             if ($cv->status == 'draft') {
                 $cv->drafted_date = date('Y-m-d H:i:s');
                 $cv->save();
-
-                activity()
-                ->performedOn($cv)
-                ->useLog('chv')
-                ->causedBy(auser()->id)
-                ->log('draft');
+                tracelog($cv, 'drafted');
             } else {
                 $cv->submitted_date = date('Y-m-d H:i:s');
                 $cv->save();
-
-                activity()
-                    ->performedOn($cv)
-                    ->useLog('chv')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
+                tracelog($cv, 'submitted');
             }
 
             DB::commit();

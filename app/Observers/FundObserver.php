@@ -14,33 +14,23 @@ class FundObserver
      */
     public function updated(Model $model)
     {
-        //dd($model);
-        activity()
-            ->performedOn($model)
-            ->useLog($model->getTable())
-            ->causedBy(auser()->id)
-            ->log('updated');
+        tracelog($model, 'updated');
     }
 
     /**
-     * Handle the model "updated" event.
+     * Handle the model "created" event.
      *
      * @param $model
      * @return void
      */
     public function created(Model $model)
     {
-        //dd($model);
         if ($model->status == 'draft') {
             $log = 'drafted';
         } else {
             $log = 'created';
         }
-        activity()
-            ->performedOn($model)
-            ->useLog($model->getTable())
-            ->causedBy(auser()->id)
-            ->log($log);
+        tracelog($model, $log);
     }
 
     /**
@@ -51,11 +41,7 @@ class FundObserver
      */
     public function deleted(Model $model)
     {
-        activity()
-            ->performedOn($model)
-            ->useLog($model->getTable())
-            ->causedBy(auser()->id)
-            ->log('deleted');
+        tracelog($model, 'deleted');
     }
 
     /**
@@ -66,11 +52,7 @@ class FundObserver
      */
     public function restored(Model $model)
     {
-        activity()
-            ->performedOn($model)
-            ->useLog($model->getTable())
-            ->causedBy(auser()->id)
-            ->log('restored');
+        tracelog($model, 'restored');
     }
 
     /**
@@ -82,12 +64,7 @@ class FundObserver
      */
     public function uploaded(Model $model)
     {
-        //dd($model);
-        activity()
-            ->performedOn($model)
-            ->useLog($model->getTable())
-            ->causedBy(auser()->id)
-            ->log('uploaded');
+        tracelog($model, 'uploaded');
     }
 
     /**
@@ -99,11 +76,6 @@ class FundObserver
      */
     public function submitted(Model $model)
     {
-        //dd($model);
-        activity()
-            ->performedOn($model)
-            ->useLog($model->getTable())
-            ->causedBy(auser()->id)
-            ->log('submitted');
+        tracelog($model, 'submitted');
     }
 }

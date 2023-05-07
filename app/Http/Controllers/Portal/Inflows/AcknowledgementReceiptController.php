@@ -167,7 +167,6 @@ class AcknowledgementReceiptController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $receipts = AcknowledgementReceipt::find($bulkids);
         foreach ($receipts as $ack) {
-            //$so->salesOrderItems()->delete();
             $ack->delete();
             tracelog($ack, 'deleted');
         }
@@ -192,7 +191,7 @@ class AcknowledgementReceiptController extends Controller
                 $file = request()->file('attachment');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs('receipts/' . $receipt->organization->code, $path, 's3');
+                $path = $file->storeAs('receipts/' . $receipt->organization->code, $path);
                 $receipt->attachment = $path;
             }
             $receipt->saveQuietly();

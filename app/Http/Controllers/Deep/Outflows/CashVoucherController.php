@@ -97,11 +97,7 @@ class CashVoucherController extends Controller
             } else {
                 $cv->submitted_date = date('Y-m-d H:i:s');
                 $cv->save();
-                activity()
-                    ->performedOn($cv)
-                    ->useLog('cav')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
+                tracelog($cv, 'submitted');
             }
             DB::commit();
             $status_msg = [
@@ -196,11 +192,7 @@ class CashVoucherController extends Controller
             } else {
                 $cv->submitted_date = date('Y-m-d H:i:s');
                 $cv->save();
-                activity()
-                    ->performedOn($cv)
-                    ->useLog('cav')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
+                tracelog($cv, 'submitted');
             }
             DB::commit();
             $status_msg = [
@@ -249,12 +241,7 @@ class CashVoucherController extends Controller
                 $cv->attachments()->save($media);
             }
             $cv->save();
-
-            activity()
-                ->performedOn($cv)
-                ->useLog('cav')
-                ->causedBy(auser()->id)
-                ->log('uploaded');
+            tracelog($cv, 'uploaded');
         }
 
         return redirect()->route('deep.cash-vouchers.show', $cipher)->withSuccess('Cash Voucher form file has been uploaded.');
@@ -267,11 +254,7 @@ class CashVoucherController extends Controller
             $cv->status = 'approved';
             $cv->approved_date = date('Y-m-d H:i:s');
             $cv->save();
-            activity()
-                ->performedOn($cv)
-                ->useLog('cav')
-                ->causedBy(auser()->id)
-                ->log('approved');
+            tracelog($cv, 'approved');
         }
 
         return redirect()->route('deep.cash-vouchers.show', $cipher)->withSuccess('Cash Voucher entry has been approved.');
@@ -345,12 +328,7 @@ class CashVoucherController extends Controller
                 $cv->cashItems()->delete();
             }
             $cv->delete();
-
-            activity()
-                ->performedOn($cv)
-                ->useLog('cav')
-                ->causedBy(auser()->id)
-                ->log('batch deleted');
+            tracelog($cv, 'deleted');
         }
 
         return redirect()->route('deep.cash-vouchers.index')

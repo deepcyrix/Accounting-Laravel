@@ -141,14 +141,7 @@ class AcknowledgementReceiptController extends Controller
         $receipt = AcknowledgementReceipt::organizationWide()
             ->where('code', $decipher)->first();
 
-        // dd($receipt);
-
-        // activity()
-        //     ->performedOn($receipt)
-        //     ->useLog('receipt')
-        //     ->causedBy(auser()->id)
-        //     ->log('updated');
-
+        tracelog($receipt, 'updated');
         return redirect()->route('deep.acknowledgement-receipts.show', $cipher)->with('success', 'Acknowledgment Receipt updated!');
     }
 
@@ -156,10 +149,6 @@ class AcknowledgementReceiptController extends Controller
     {
         $receipt = AcknowledgementReceipt::organizationWide()
             ->where('id', $id)->first();
-        //$this->authorize('delete',$receipt, AcknowledgementReceipt::class);
-        // foreach($salesOrder->salesOrderItems() as $so){
-        //     $so->delete();
-        // }
         $receipt->delete();
 
         return redirect()->route('deep.acknowledgement-receipts.index')

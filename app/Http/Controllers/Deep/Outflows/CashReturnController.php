@@ -17,23 +17,12 @@ class CashReturnController extends Controller
             $ca = CashAdvance::whereCode($request->caid)->first();
             $cr = new CashReturn();
             $cr->cash_advance_id = $ca->id;
-
-            activity()
-                ->performedOn($ca)
-                ->useLog('ca')
-                ->causedBy(auser()->id)
-                ->log('updated with cash return');
         } else {
             $ca = ProjectCashAdvance::whereCode($request->caid)->first();
             $cr = new ProjectCashReturn();
             $cr->project_cash_advance_id = $ca->id;
-
-            activity()
-                ->performedOn($ca)
-                ->useLog('pca')
-                ->causedBy(auser()->id)
-                ->log('updated with cash return');
         }
+        tracelog($ca, 'updated with cash return');
 
         if ($ca) {
             $cr->cash_returned = $request->cash_returned;
@@ -42,12 +31,7 @@ class CashReturnController extends Controller
             $cr->variance = $ca->variance_value > $cr->cash_returned ? 'under' : 'over';
             $cr->variance_value = abs(floatval($ca->variance_value)) - abs(floatval($request->cash_reimbursed));
             $cr->save();
-
-            activity()
-                ->performedOn($cr)
-                ->useLog('cr')
-                ->causedBy(auser()->id)
-                ->log('added');
+            tracelog($cr, 'added');
         }
 
         $entity = $request->type == 'ca' ? 'cash-advances' : 'project-cash-advances';

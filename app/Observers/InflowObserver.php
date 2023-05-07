@@ -7,40 +7,19 @@ use Illuminate\Database\Eloquent\Model;
 class InflowObserver
 {
     /**
-     * Handle the model "updated" event.
-     *
-     * @param $model
-     * @return void
-     */
-    // public function updated(Model $model)
-    // {
-    //     //dd($model);
-    //     activity()
-    //         ->performedOn($model)
-    //         ->useLog($model->getTable())
-    //         ->causedBy(auser()->id)
-    //         ->log('updated');
-    // }
-
-    /**
-     * Handle the model "updated" event.
+     * Handle the model "created" event.
      *
      * @param $model
      * @return void
      */
     public function created(Model $model)
     {
-        //dd($model);
         if ($model->status == 'draft') {
             $log = 'drafted';
         } else {
             $log = 'submitted';
         }
-        activity()
-            ->performedOn($model)
-            ->useLog($model->getTable())
-            ->causedBy(auser()->id)
-            ->log($log);
+        tracelog($model, $log);
     }
 
     /**
@@ -51,11 +30,7 @@ class InflowObserver
      */
     public function deleted(Model $model)
     {
-        activity()
-            ->performedOn($model)
-            ->useLog($model->getTable())
-            ->causedBy(auser()->id)
-            ->log('deleted');
+        tracelog($model, 'deleted');
     }
 
     /**
@@ -66,11 +41,7 @@ class InflowObserver
      */
     public function restored(Model $model)
     {
-        activity()
-            ->performedOn($model)
-            ->useLog($model->getTable())
-            ->causedBy(auser()->id)
-            ->log('restored');
+        tracelog($model, 'restored');
     }
 
     /**
@@ -82,31 +53,6 @@ class InflowObserver
      */
     public function uploaded(Model $model)
     {
-        //dd($model);
-        activity()
-            ->performedOn($model)
-            ->useLog($model->getTable())
-            ->causedBy(auser()->id)
-            ->log('uploaded');
+        tracelog($model, 'uploaded');
     }
-
-    // public function drafted(Model $model)
-    // {
-    //     //dd($model);
-    //     activity()
-    //         ->performedOn($model)
-    //         ->useLog($model->getTable())
-    //         ->causedBy(auser()->id)
-    //         ->log('drafted');
-    // }
-
-    // public function sent(Model $model)
-    // {
-    //     //dd($model);
-    //     activity()
-    //         ->performedOn($model)
-    //         ->useLog($model->getTable())
-    //         ->causedBy(auser()->id)
-    //         ->log('sent to client');
-    // }
 }

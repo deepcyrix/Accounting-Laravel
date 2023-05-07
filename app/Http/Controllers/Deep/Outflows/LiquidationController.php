@@ -84,12 +84,7 @@ class LiquidationController extends Controller
                 }
             }
         }
-
-        activity()
-            ->performedOn($ca)
-            ->useLog('ca')
-            ->causedBy(auser()->id)
-            ->log('attached with liquidations');
+        tracelog($ca, 'attached with liquidations');
 
         return redirect()->route('deep.cash-advances.show', vaultin($request->ca_code))
             ->withSuccess('Liquidation form successfully associated.');

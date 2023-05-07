@@ -90,19 +90,11 @@ class CashAdvanceController extends Controller
             if ($ca->status == 'draft') {
                 $ca->drafted_date = date('Y-m-d H:i:s');
                 $ca->save();
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('ca')
-                    ->causedBy(auser()->id)
-                    ->log('drafted without breakdown');
+                tracelog($ca, 'drafted without breakdown');
             } else {
                 $ca->submitted_date = date('Y-m-d H:i:s');
                 $ca->save();
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('ca')
-                    ->causedBy(auser()->id)
-                    ->log('saved for printing without breakdown');
+                tracelog($ca, 'saved for printing without breakdown');
             }
             DB::commit();
             $status_msg = [
@@ -153,20 +145,11 @@ class CashAdvanceController extends Controller
             if ($ca->status == 'draft') {
                 $ca->drafted_date = date('Y-m-d H:i:s');
                 $ca->save();
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('ca')
-                    ->causedBy(auser()->id)
-                    ->log('drafted');
+                tracelog($ca, 'drafted');
             } else {
-                // $recipient = User::find($request->approver_id);
                 $ca->submitted_date = date('Y-m-d H:i:s');
                 $ca->save();
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('ca')
-                    ->causedBy(auser()->id)
-                    ->log('saved for printing');
+                tracelog($ca, 'saved for printing');
             }
             DB::commit();
             $status_msg = [
@@ -273,21 +256,11 @@ class CashAdvanceController extends Controller
             if ($ca->status == 'draft') {
                 $ca->drafted_date = date('Y-m-d H:i:s');
                 $ca->save();
-
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('ca')
-                    ->causedBy(auser()->id)
-                    ->log('drafted');
+                tracelog($ca, 'drafted');
             } else {
                 $ca->submitted_date = date('Y-m-d H:i:s');
                 $ca->save();
-
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('ca')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
+                tracelog($ca, 'submitted');
             }
             DB::commit();
 
@@ -313,12 +286,7 @@ class CashAdvanceController extends Controller
             $ca->status = 'submitted';
             $ca->submitted_date = date('Y-m-d H:i:s');
             $ca->save();
-
-            activity()
-                ->performedOn($ca)
-                ->useLog('ca')
-                ->causedBy(auser()->id)
-                ->log('submitted');
+            tracelog($ca, 'submitted');
         }
 
         return redirect()->route('portal.cash-advances.show', vaultin($ca->code))->withSuccess('Cash Advance Entry has been submitted for printing.');
@@ -357,12 +325,7 @@ class CashAdvanceController extends Controller
                 }
                 $ca->save();
                 DB::commit();
-
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('ca')
-                    ->causedBy(auser()->id)
-                    ->log('uploaded');
+                tracelog($ca, 'uploaded');
             }
 
             return redirect()->route('portal.cash-advances.show', $cipher)->withSuccess('Cash Advance form file has been uploaded.');
@@ -413,12 +376,7 @@ class CashAdvanceController extends Controller
             $ca->status = 'approved';
             $ca->approved_date = date('Y-m-d H:i:s');
             $ca->save();
-
-            activity()
-                ->performedOn($ca)
-                ->useLog('ca')
-                ->causedBy(auser()->id)
-                ->log('locked and closed for modification');
+            tracelog($ca, 'locked and closed for modification');
         }
 
         return redirect()->route('portal.cash-advances.show', $cipher)
@@ -432,6 +390,7 @@ class CashAdvanceController extends Controller
 
         foreach ($cashAdvance->liquidations() as $lq) {
             $lq->delete();
+            tracelog($ca, 'deleted');
         }
         $cashAdvance->delete();
 
@@ -454,12 +413,7 @@ class CashAdvanceController extends Controller
                 $ca->liquidations()->delete();
             }
             $ca->delete();
-
-            activity()
-                ->performedOn($ca)
-                ->useLog('ca')
-                ->causedBy(auser()->id)
-                ->log('deleted');
+            tracelog($ca, 'deleted');
         }
 
         return redirect()->route('portal.cash-advances.index')

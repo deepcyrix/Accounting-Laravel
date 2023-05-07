@@ -118,20 +118,11 @@ class PettyCashVoucherController extends Controller
             if ($pcv->status == 'draft') {
                 $pcv->drafted_date = date('Y-m-d H:i:s');
                 $pcv->save();
-                activity()
-                    ->performedOn($pcv)
-                    ->useLog('pcv')
-                    ->causedBy(auser()->id)
-                    ->log('drafted');
+                tracelog($pcv, 'drafted');
             } else {
-                // $recipient = User::find($request->reviewer_id);
                 $pcv->submitted_date = date('Y-m-d H:i:s');
                 $pcv->save();
-                activity()
-                    ->performedOn($pcv)
-                    ->useLog('pcv')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
+                tracelog($pcv, 'submitted');
             }
             DB::commit();
             $status_msg = [
@@ -292,20 +283,11 @@ class PettyCashVoucherController extends Controller
             if ($pcv->status == 'draft') {
                 $pcv->drafted_date = date('Y-m-d H:i:s');
                 $pcv->save();
-                activity()
-                    ->performedOn($pcv)
-                    ->useLog('pcv')
-                    ->causedBy(auser()->id)
-                    ->log('drafted');
+                tracelog($pcv, 'drafted');
             } else {
-                // $recipient = User::find($request->reviewer_id);
                 $pcv->submitted_date = date('Y-m-d H:i:s');
                 $pcv->save();
-                activity()
-                    ->performedOn($pcv)
-                    ->useLog('pcv')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
+                tracelog($pcv, 'submitted');
             }
             DB::commit();
             $status_msg = [
@@ -353,12 +335,7 @@ class PettyCashVoucherController extends Controller
                 ]);
                 $cv->attachments()->save($media);
             }
-
-            activity()
-                ->performedOn($cv)
-                ->useLog('pcv')
-                ->causedBy(auser()->id)
-                ->log('uploaded');
+            tracelog($cv, 'uploaded');
         }
 
         return redirect()->route('deep.petty-cash-vouchers.show', $cipher)->withSuccess('Petty Cash Voucher form file has been uploaded.');
@@ -371,11 +348,7 @@ class PettyCashVoucherController extends Controller
             $cv->status = 'approved';
             $cv->approved_date = date('Y-m-d H:i:s');
             $cv->save();
-            activity()
-                ->performedOn($cv)
-                ->useLog('pcv')
-                ->causedBy(auser()->id)
-                ->log('approved');
+            tracelog($cv, 'approved');
         }
 
         return redirect()->route('deep.petty-cash-vouchers.show', $cipher)->withSuccess('Petty Cash Voucher entry has been approved.');
@@ -405,12 +378,7 @@ class PettyCashVoucherController extends Controller
                 $pcv->pettyCashItems()->delete();
             }
             $pcv->delete();
-
-            activity()
-                ->performedOn($pcv)
-                ->useLog('pcv')
-                ->causedBy(auser()->id)
-                ->log('batch deleted');
+            tracelog($pcv, 'deleted');
         }
 
         return redirect()->route('deep.petty-cash-vouchers.index')

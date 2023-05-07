@@ -144,7 +144,6 @@ class BudgetAllocationController extends Controller
         $allocation = BudgetAllocation::organizationWide()
             ->where('id', $id)->first();
         $allocation->delete();
-
         tracelog($allocation, 'deleted');
         return redirect()->route('deep.budget-allocations.index')
                 ->with('success', 'Budget Allocation entry deleted!');
@@ -160,9 +159,9 @@ class BudgetAllocationController extends Controller
 
         $bulkids = explode(',', $request->bulkids);
         $allocations = BudgetAllocation::find($bulkids);
-        foreach ($allocations as $so) {
-            $so->delete();
-            tracelog($so, 'deleted');
+        foreach ($allocations as $ba) {
+            $ba->delete();
+            tracelog($ba, 'deleted');
         }
 
         return redirect()->route('deep.budget-allocations.index')
@@ -198,7 +197,6 @@ class BudgetAllocationController extends Controller
             $ba->status = 'submitted';
             $ba->submitted_date = date('Y-m-d H:i:s');
             $ba->save();
-
             tracelog($ba, 'submitted');
         }
 
@@ -238,7 +236,6 @@ class BudgetAllocationController extends Controller
                 }
                 $ba->save();
                 DB::commit();
-
                 tracelog($ba, 'uploaded');
             }
 
@@ -258,7 +255,6 @@ class BudgetAllocationController extends Controller
             $ba->status = 'approved';
             $ba->approved_date = date('Y-m-d H:i:s');
             $ba->save();
-
             tracelog($ba, 'locked and closed for modification');
         }
 
@@ -323,10 +319,10 @@ class BudgetAllocationController extends Controller
 
     public function restore($id)
     {
-        $so = BudgetAllocation::organizationWide()->withTrashed()->find($id);
-        $so->restore();
+        $ba = BudgetAllocation::organizationWide()->withTrashed()->find($id);
+        $ba->restore();
+        tracelog($ba, 'restored');
 
-        tracelog($so, 'restore');
         session()->flash('success', 'Budget Allocation entry has been restored successfully!');
 
         return redirect()->route('deep.budget-allocations.archives');
@@ -342,9 +338,9 @@ class BudgetAllocationController extends Controller
 
         $bulkids = explode(',', $request->bulkids);
         $allocations = BudgetAllocation::withTrashed()->find($bulkids);
-        foreach ($allocations as $so) {
-            $so->restore();
-            tracelog($so, 'restored');
+        foreach ($allocations as $ba) {
+            $ba->restore();
+            tracelog($ba, 'restored');
         }
 
         return redirect()->route('deep.budget-allocations.archives')

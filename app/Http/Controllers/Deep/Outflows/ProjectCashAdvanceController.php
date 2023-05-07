@@ -107,19 +107,11 @@ class ProjectCashAdvanceController extends Controller
             if ($ca->status == 'draft') {
                 $ca->drafted_date = date('Y-m-d H:i:s');
                 $ca->save();
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('pca')
-                    ->causedBy(auser()->id)
-                    ->log('drafted without breakdown');
+                tracelog($ca, 'drafted without breakdown');
             } else {
                 $ca->submitted_date = date('Y-m-d H:i:s');
                 $ca->save();
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('ca')
-                    ->causedBy(auser()->id)
-                    ->log('saved for printing without breakdown');
+                tracelog($ca, 'saved for printing without breakdown');
             }
             DB::commit();
             $status_msg = [
@@ -183,19 +175,11 @@ class ProjectCashAdvanceController extends Controller
             if ($ca->status == 'draft') {
                 $ca->drafted_date = date('Y-m-d H:i:s');
                 $ca->save();
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('pca')
-                    ->causedBy(auser()->id)
-                    ->log('drafted');
+                tracelog($ca, 'drafted');
             } else {
                 $ca->submitted_date = date('Y-m-d H:i:s');
                 $ca->save();
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('pca')
-                    ->causedBy(auser()->id)
-                    ->log('saved for printing');
+                tracelog($ca, 'saved for printing');
             }
             DB::commit();
 
@@ -321,21 +305,11 @@ class ProjectCashAdvanceController extends Controller
             if ($ca->status == 'draft') {
                 $ca->drafted_date = date('Y-m-d H:i:s');
                 $ca->save();
-
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('pca')
-                    ->causedBy(auser()->id)
-                    ->log('drafted');
+                tracelog($ca, 'drafted');
             } else {
                 $ca->submitted_date = date('Y-m-d H:i:s');
                 $ca->save();
-
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('pca')
-                    ->causedBy(auser()->id)
-                    ->log('submitted');
+                tracelog($ca, 'submitted');
             }
             DB::commit();
 
@@ -361,12 +335,7 @@ class ProjectCashAdvanceController extends Controller
             $ca->status = 'submitted';
             $ca->submitted_date = date('Y-m-d H:i:s');
             $ca->save();
-
-            activity()
-                ->performedOn($ca)
-                ->useLog('pca')
-                ->causedBy(auser()->id)
-                ->log('submitted');
+            tracelog($ca, 'submitted');
         }
 
         return redirect()->route('deep.project-cash-advances.show', $cipher)->withSuccess('Project Cash Advance Entry has been submitted for printing.');
@@ -405,12 +374,7 @@ class ProjectCashAdvanceController extends Controller
                 }
                 $ca->save();
                 DB::commit();
-
-                activity()
-                    ->performedOn($ca)
-                    ->useLog('pca')
-                    ->causedBy(auser()->id)
-                    ->log('uploaded');
+                tracelog($ca, 'uploaded');
             }
 
             return redirect()->route('deep.project-cash-advances.show', $cipher)->withSuccess('Project Cash Advance form file has been uploaded.');
@@ -461,12 +425,7 @@ class ProjectCashAdvanceController extends Controller
             $ca->status = 'approved';
             $ca->approved_date = date('Y-m-d H:i:s');
             $ca->save();
-
-            activity()
-                ->performedOn($ca)
-                ->useLog('pca')
-                ->causedBy(auser()->id)
-                ->log('locked and closed for modification');
+            tracelog($ca, 'locked and closed for modification');
         }
 
         return redirect()->route('deep.project-cash-advances.show', $cipher)
@@ -500,12 +459,7 @@ class ProjectCashAdvanceController extends Controller
                 $ca->liquidations()->delete();
             }
             $ca->delete();
-
-            activity()
-                ->performedOn($ca)
-                ->useLog('pca')
-                ->causedBy(auser()->id)
-                ->log('deleted');
+            tracelog($ca, 'deleted');
         }
 
         return redirect()->route('deep.cash-advances.index')
