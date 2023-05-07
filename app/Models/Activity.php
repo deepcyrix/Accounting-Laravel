@@ -13,16 +13,13 @@ class Activity extends SpatieActivity
 
     public function users()
     {
-        return $this->belongsTo(User::class, 'causer_id', 'id');
+    return $this->belongsTo(User::class, 'causer_id', 'id');
     }
 
-    public function cashAdvance()
+    public function scopeOrganizationWide($query)
     {
-        return $this->belongsTo(CashAdvance::class, 'subject_id', 'id');
+        $organizationId = auser()->active_organization_id;
+        return $query->whereJsonContains('properties', ['organization_id' => $organizationId]);
     }
 
-    public function paymentRequest()
-    {
-        return $this->belongsTo(PaymentRequest::class, 'subject_id', 'id');
-    }
 }

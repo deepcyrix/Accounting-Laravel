@@ -26,7 +26,6 @@ class SalesOrderController extends OrderController
             ['name'=>'Sales Orders for ' . $org->name],
         ];
         $search = $request->get('search', '');
-        // $customers = Customer::clientWide()->get();
         $salesOrders = SalesOrder::organizationWide()
             ->search($search)
             ->sortable()
@@ -54,8 +53,6 @@ class SalesOrderController extends OrderController
         ];
 
         $customers = Customer::organizationWide()->get();
-
-        // return view('portal.inflows.sales-orders.create', compact('breadcrumbs', 'client', 'customers', 'statuses'));
         return view('portal.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'customers'));
     }
 
@@ -136,12 +133,7 @@ class SalesOrderController extends OrderController
             $this->authorize('update', $so, SalesOrder::class);
             $this->updateOrder($so, $request);
             DB::commit();
-
-            activity()
-                    ->performedOn($so)
-                    ->useLog('so')
-                    ->causedBy(auser()->id)
-                    ->log('updated');
+            tracelog($so, 'updated');
 
             return redirect()->route(userSide() . '.sales-orders.show', vaultin($so->code))->with('success', 'Sales Order entry updated!');
         } catch (\Exception $e) {

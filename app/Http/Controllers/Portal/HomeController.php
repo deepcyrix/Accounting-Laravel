@@ -2,13 +2,18 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Models\Activity;
 use App\Http\Controllers\Controller;
 
 class HomeController extends Controller
 {
     public function index()
     {
-        // dd(auser()->organizations);
+        $activities = Activity::query()
+            ->organizationWide()
+            ->get();
+
+        // dd($activities);
         return view('portal.home');
     }
 }

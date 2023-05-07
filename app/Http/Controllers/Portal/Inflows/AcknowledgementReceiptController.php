@@ -141,27 +141,16 @@ class AcknowledgementReceiptController extends Controller
         $receipt = AcknowledgementReceipt::organizationWide()
             ->where('code', $decipher)->first();
 
-        // dd($receipt);
-
-        // activity()
-        //     ->performedOn($receipt)
-        //     ->useLog('receipt')
-        //     ->causedBy(auser()->id)
-        //     ->log('updated');
-
+        tracelog($receipt, 'updated');
         return redirect()->route('portal.acknowledgement-receipts.show', $cipher)->with('success', 'Acknowledgment Receipt updated!');
     }
 
     public function destroy($id)
     {
-        $receipt = AcknowledgementReceipt::organizationWide()
-            ->where('id', $id)->first();
-        //$this->authorize('delete',$receipt, AcknowledgementReceipt::class);
-        // foreach($salesOrder->salesOrderItems() as $so){
-        //     $so->delete();
-        // }
+        $receipt = AcknowledgementReceipt::find($id);
         $receipt->delete();
 
+        tracelog($receipt, 'deleted');
         return redirect()->route('portal.acknowledgement-receipts.index')
                 ->with('success', 'Receipt entry deleted!');
     }
@@ -180,6 +169,7 @@ class AcknowledgementReceiptController extends Controller
         foreach ($receipts as $ack) {
             //$so->salesOrderItems()->delete();
             $ack->delete();
+            tracelog($ack, 'deleted');
         }
 
         return redirect()->route('portal.acknowledgement-receipts.index')
