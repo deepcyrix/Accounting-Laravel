@@ -80,10 +80,13 @@ crossorigin="anonymous"></script>
 <script type="text/javascript">
   var lockScreenTimeout;
   function startLockScreenTimeout() {
-    lockScreenTimeout = setTimeout(function() {
-      var currentUrl = window.location.href;
-      window.location.href = '{{ route("lock-screen") }}?url=' + encodeURIComponent(currentUrl);
-    }, 300000); // 5 minutes in milliseconds
+    // Check if the current URL is not the lock screen page
+    if (window.location.pathname !== '/lock-screen') {
+      lockScreenTimeout = setTimeout(function() {
+        var currentUrl = window.location.href;
+        window.location.href = '/lock-screen?url=' + currentUrl;
+      }, 300000); // 5 minutes in milliseconds
+    }
   }
   $(document).ready(function() {
     startLockScreenTimeout();
