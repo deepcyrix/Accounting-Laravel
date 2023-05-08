@@ -1,0 +1,40 @@
+@extends('_layouts.auth')
+
+@section('title', 'Forgot Password')
+
+@section('page-styles')
+  <link href="{{ asset('doi/css/styles/pages/authentication/auth-style.css') }}" rel="stylesheet"/>
+@endsection
+
+@section('content')
+  <div id="lock-screen" class="page page-center">
+    <div class="container-tight"> 
+      <form class="card card-lg border-0" action="." method="get" autocomplete="off">
+        <div class="card-body pt-5">
+          <div class="step-1">
+            <div class="text-center mb-4">
+              <a href="." class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/images/branding/doi-logo.png') }}" height="38" alt="doi_logo"></a>
+            </div>
+            <h2 class="card-title text-center mb-3">Account Locked</h2>
+            <div class="mb-4">
+              <div class="text-muted">You have been idle for awhile, please enter your password to login again.</div>
+            </div>
+            <div class="text-center">
+              <span class="avatar avatar-xl mb-3 avatar-rounded" style="background-image: url({{ asset('static/avatars/000m.jpg') }})"></span>
+              <h3 class="m-0 mb-1"><a href="#">Paweł Kuna</a></h3>
+            </div>
+            <div class="my-3">
+              <input type="password" class="form-control" placeholder="Enter password">
+            </div>
+            <div class="form-footer">
+              <button type="submit" class="btn btn-primary w-100">Continue</button>
+            </div>
+            <div class="text-center text-muted mt-3">
+              <a class="muted-link" href="{{ route('login') }}" tabindex="-1">Login to other account</a>
+            </div>
+          </div>
+        </div>
+      </form>    
+    </div>
+  </div>  
+@endsection
