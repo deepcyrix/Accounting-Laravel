@@ -9,7 +9,8 @@
 @section('content')
   <div id="lock-screen" class="page page-center">
     <div class="container-tight"> 
-      <form class="card card-lg border-0" action="." method="get" autocomplete="off">
+      <form class="card card-lg border-0" action="{{ route('unlock-screen') }}" method="POST" autocomplete="off">
+        @csrf
         <div class="card-body pt-5">
           <div class="step-1">
             <div class="text-center mb-4">
@@ -21,13 +22,19 @@
             </div>
             <div class="text-center">
               <span class="avatar avatar-xl mb-3 avatar-rounded" style="background-image: url({{ asset('static/avatars/000m.jpg') }})"></span>
-              <h3 class="m-0 mb-1"><a href="#">Paweł Kuna</a></h3>
+              <h3 class="m-0 mb-1"><a href="#">{{ auser()->full_name }}</a></h3>
             </div>
             <div class="my-3">
-              <input type="password" class="form-control" placeholder="Enter password">
+              <input type="hidden" name="url" value="{{ request()->url }}">
+              <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Enter password" required autocomplete="current-password">
+              @error('password')
+                <span class="invalid-feedback" role="alert">
+                  <strong>{{ $message }}</strong>
+                </span>
+              @enderror
             </div>
             <div class="form-footer">
-              <button type="submit" class="btn btn-primary w-100">Continue</button>
+              <button type="submit" class="btn btn-primary w-100">Unlock</button>
             </div>
             <div class="text-center text-muted mt-3">
               <a class="muted-link" href="{{ route('login') }}" tabindex="-1">Login to other account</a>

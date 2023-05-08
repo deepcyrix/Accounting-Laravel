@@ -60,6 +60,40 @@ crossorigin="anonymous"></script>
 	</script>
 @endif
 
+{{-- <script type="text/javascript">
+  let timeout;
+  // Reset the idle timer on user activity
+  function resetIdleTimer() {
+    clearTimeout(timeout);
+    timeout = setTimeout(function() {
+      // User is idle
+      alert('User is idle');
+    }, 10000); //1min 300000 : 5 minutes
+  }
+
+  // Attach event listeners to reset the idle timer on user activity
+  document.addEventListener('mousemove', resetIdleTimer);
+  document.addEventListener('keydown', resetIdleTimer);
+  document.addEventListener('click', resetIdleTimer);
+</script> --}}
+
+<script type="text/javascript">
+  var lockScreenTimeout;
+  function startLockScreenTimeout() {
+    lockScreenTimeout = setTimeout(function() {
+      var currentUrl = window.location.href;
+      window.location.href = '{{ route("lock-screen") }}?url=' + encodeURIComponent(currentUrl);
+    }, 300000); // 5 minutes in milliseconds
+  }
+  $(document).ready(function() {
+    startLockScreenTimeout();
+    $(document).on('mousemove click keydown', function() {
+      clearTimeout(lockScreenTimeout);
+      startLockScreenTimeout();
+    });
+  });
+</script>
+
 <script>
   $.ajaxSetup({
       headers: {

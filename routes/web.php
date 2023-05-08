@@ -5,8 +5,11 @@ use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Core\UserController;
 use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\ForgotPasswordController;
+use App\Http\Controllers\LockScreenController;
 use App\Http\Controllers\MiscController;
 use App\Http\Controllers\NotificationController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,6 +22,9 @@ use Illuminate\Support\Facades\Route;
 | contains the "web" middleware group. Now create something great!
 |
 */
+
+Route::get('/lock-screen', [LockScreenController::class, 'lock'])->name('lock-screen')->middleware('auth');
+Route::post('/unlock-screen', [LockScreenController::class, 'unlock'])->name('unlock-screen');
 
 Route::redirect('/', 'login')->middleware(['caffeinated']);
 
