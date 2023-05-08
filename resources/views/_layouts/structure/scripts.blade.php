@@ -60,23 +60,6 @@ crossorigin="anonymous"></script>
 	</script>
 @endif
 
-{{-- <script type="text/javascript">
-  let timeout;
-  // Reset the idle timer on user activity
-  function resetIdleTimer() {
-    clearTimeout(timeout);
-    timeout = setTimeout(function() {
-      // User is idle
-      alert('User is idle');
-    }, 10000); //1min 300000 : 5 minutes
-  }
-
-  // Attach event listeners to reset the idle timer on user activity
-  document.addEventListener('mousemove', resetIdleTimer);
-  document.addEventListener('keydown', resetIdleTimer);
-  document.addEventListener('click', resetIdleTimer);
-</script> --}}
-
 <script type="text/javascript">
   var lockScreenTimeout;
   function startLockScreenTimeout() {

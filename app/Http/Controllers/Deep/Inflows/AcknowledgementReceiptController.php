@@ -142,6 +142,7 @@ class AcknowledgementReceiptController extends Controller
             ->where('code', $decipher)->first();
 
         tracelog($receipt, 'updated');
+
         return redirect()->route('deep.acknowledgement-receipts.show', $cipher)->with('success', 'Acknowledgment Receipt updated!');
     }
 

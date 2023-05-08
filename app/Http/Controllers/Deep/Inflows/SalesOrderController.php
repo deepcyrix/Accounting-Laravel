@@ -133,6 +133,7 @@ class SalesOrderController extends OrderController
             DB::commit();
 
             tracelog($so, 'updated');
+
             return redirect()->route(userSide() . '.sales-orders.show', vaultin($so->code))->with('success', 'Sales Order entry updated!');
         } catch (\Exception $e) {
             DB::rollback();

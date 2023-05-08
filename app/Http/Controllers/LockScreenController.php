@@ -10,8 +10,9 @@ class LockScreenController extends Controller
     {
         $url = $request->input('url');
         if (!$url) {
-            $url = route(userSide(). '.home');
+            $url = route(userSide() . '.home');
         }
+
         return view('auth.lock-screen', compact('url'));
     }
 
@@ -23,7 +24,7 @@ class LockScreenController extends Controller
         ]);
 
         if (auth()->attempt(['email' => auth()->user()->email, 'password' => $request->password])) {
-            return redirect()->intended($request->input('url', route(userSide(). '.home')))->withSuccess('Screen unlocked!');
+            return redirect()->intended($request->input('url', route(userSide() . '.home')))->withSuccess('Screen unlocked!');
         }
 
         return redirect()->back()->withErrors([

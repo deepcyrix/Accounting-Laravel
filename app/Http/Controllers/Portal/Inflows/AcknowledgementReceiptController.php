@@ -142,6 +142,7 @@ class AcknowledgementReceiptController extends Controller
             ->where('code', $decipher)->first();
 
         tracelog($receipt, 'updated');
+
         return redirect()->route('portal.acknowledgement-receipts.show', $cipher)->with('success', 'Acknowledgment Receipt updated!');
     }
 
@@ -151,6 +152,7 @@ class AcknowledgementReceiptController extends Controller
         $receipt->delete();
 
         tracelog($receipt, 'deleted');
+
         return redirect()->route('portal.acknowledgement-receipts.index')
                 ->with('success', 'Receipt entry deleted!');
     }

@@ -45,21 +45,21 @@ function inputTaxType($string)
 {
     switch($string) {
         case 'cgne': return 'Capital Goods not exceeding 1M';
-        break;
+            break;
         case 'cge': return 'Capital Goods exceeding 1M';
-        break;
+            break;
         case 'dpg': return 'Domestic Purchases of Goods';
-        break;
+            break;
         case 'ig': return 'Importation of Goods';
-        break;
+            break;
         case 'dps': return 'Domestic Purchase of Services';
-        break;
+            break;
         case 'srn': return 'Services Rendered by Non-Residents';
-        break;
+            break;
         case 'oth': return 'Others';
-        break;
+            break;
         default: return '';
-        break;
+            break;
     }
 }
 

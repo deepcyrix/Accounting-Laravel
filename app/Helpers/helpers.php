@@ -13,9 +13,10 @@ function auser()
     return auth()->user();
 }
 
-function getDocPrefix($model) {
+function getDocPrefix($model)
+{
     $code = '';
-    if($model){
+    if ($model) {
         switch (strtolower($model->getTable())) {
             case 'sales_orders':
                 $code = 'SO#';
@@ -41,18 +42,21 @@ function getDocPrefix($model) {
             default:
                 $code = '#';
                 break;
-            // Add more cases for other document types
+                // Add more cases for other document types
         }
     }
+
     return $code;
 }
 
-function snakeToWords($string) {
-  return ucwords(str_replace('_', ' ', $string));
+function snakeToWords($string)
+{
+    return ucwords(str_replace('_', ' ', $string));
 }
 
-function underscoreToDash($str) {
-  return str_replace('_', '-', $str);
+function underscoreToDash($str)
+{
+    return str_replace('_', '-', $str);
 }
 
 function userSide()
@@ -118,6 +122,7 @@ function pluralize($entity)
 function singularize($entity)
 {
     $singular = Str::singular($entity);
+
     return ucfirst($singular);
 }
 

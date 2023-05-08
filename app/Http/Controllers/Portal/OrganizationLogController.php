@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Portal;
 
-use App\Models\Activity;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Activity;
 
 class OrganizationLogController extends Controller
 {
@@ -19,6 +18,7 @@ class OrganizationLogController extends Controller
 
         $activities = Activity::organizationWide()
             ->get();
+
         return view('portal.organization.activities', compact('breadcrumbs', 'organization', 'activities'));
     }
 }

@@ -28,8 +28,8 @@ function aesDate($date, $periodType = 'daily')
             return date('Y', strtotime($date));
             break;
         default:
-        return date('M d', strtotime($date));
-        break;
+            return date('M d', strtotime($date));
+            break;
     }
 }
 
@@ -365,4 +365,3 @@ function tracelog($model, $log, $group = null, $event = null)
         $activity->event($event);
     }
 }
-

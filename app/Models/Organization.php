@@ -27,6 +27,7 @@ class Organization extends Model
     public function getPrimaryAttribute()
     {
         $primary = $this->addresses()->whereType('primary')->first();
+
         return $primary;
     }
 

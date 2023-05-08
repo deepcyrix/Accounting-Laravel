@@ -8,8 +8,6 @@ use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\LockScreenController;
 use App\Http\Controllers\MiscController;
 use App\Http\Controllers\NotificationController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 /*

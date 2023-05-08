@@ -145,6 +145,7 @@ class BudgetAllocationController extends Controller
             ->where('id', $id)->first();
         $allocation->delete();
         tracelog($allocation, 'deleted');
+
         return redirect()->route('deep.budget-allocations.index')
                 ->with('success', 'Budget Allocation entry deleted!');
     }
