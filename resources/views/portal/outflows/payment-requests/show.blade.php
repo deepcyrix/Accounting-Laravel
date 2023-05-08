@@ -24,7 +24,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0 no-print">
           <div class="col-12 text-center">
-            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $pr])
+            @include('_partials.steps', ['statuses' => $statuses, 'model' => $pr])
           </div>
         </div>
         <!-- /statuses -->
@@ -157,7 +157,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 ps-2">
-                          <span>{{ $pr->payee }}</span>
+                          <span>{{ $pr->payee->entry }}</span>
                         </td>
                       </tr>
                       @switch($pr->type)
@@ -309,7 +309,7 @@
               @foreach($pr->paymentRequestItems as $pri)
                 @if(!is_null($pri->attachments))
                   <h3>PRF No. {{ $pr->code }}.SD{{ $pri->code }}</h3>
-                  <img src="{{ route('core.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
+                  <img src="{{ route('portal.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
                   @if(!$loop->last)
                   <hr class="mb-3 mt-1">
                   @endif
@@ -333,7 +333,7 @@
             <div class="row mb-3">
               <div class="col-1"></div>
               <div class="col-10">
-                <img src="{{ route('core.media-files.retrieve', $pr->wt_uuid) }}">
+                <img src="{{ route('portal.media-files.retrieve', $pr->wt_uuid) }}">
               </div>
               <div class="col-1"></div>
             </div>
@@ -581,12 +581,12 @@
             <div class="card-body row m-1">
               <div class="d-grid gap-2">
                 <span class="text-center">
-                    <a href="{{ route('core.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                    <a href="{{ route('portal.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
                   <hr class="mt-1 mb-1">
                   <div class="form-label">Supporting Files</div>
                   @foreach($pr->attachments as $file)
                     @if($file->type == 'sf')
-                      <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
+                      <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
                         target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
                         <br>
                     @endif  
@@ -604,7 +604,7 @@
                 <div class="mt-1">
                   <div class="form-label">Multiple Upload</div>
                 </div>
-                <a href="{{ route('core.media-files.index', 
+                <a href="{{ route('portal.media-files.index', 
                 ['folder'=>'Outflows','model'=> class_basename($pr),
                 'id' => vaultin($pr->code)]) }}" 
                 class="btn btn-primary">Upload</a>

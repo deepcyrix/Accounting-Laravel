@@ -10,7 +10,7 @@
     @foreach(auser()->organizations as $userOrg)
       @if($userOrg->id == auser()->active_organization_id)
       <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Active Organization">
-        <a href="{{ route('portal.company') }}" class="dropdown-item active" style="color: #2fb344 !important;">
+        <a href="{{ route('portal.organization.index') }}" class="dropdown-item active" style="color: #2fb344 !important;">
           <i class="ti ti-building-skyscraper me-1"></i>
           <strong>{{ $userOrg->name }}</strong>
         </a>

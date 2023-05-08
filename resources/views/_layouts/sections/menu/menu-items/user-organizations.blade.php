@@ -10,7 +10,7 @@
   @endforeach
   @if(auser()->hasRole(['Manager']))
     @if(auser()->active_organization_id)
-    <a href="{{ route('portal.company') }}" class="dropdown-item text-primary {{ activeMenu('portal.company') }}"><i class="ti ti-building-skyscraper me-1"></i><strong>{{ auser()->organization->name }}</strong></a>
+    <a href="{{ route('portal.organization.index') }}" class="dropdown-item text-primary {{ activeMenu('portal.organization.index') }}"><i class="ti ti-building-skyscraper me-1"></i><strong>{{ auser()->organization->name }}</strong></a>
     @endif
   <div class="dropdown-divider"></div>
   @endif

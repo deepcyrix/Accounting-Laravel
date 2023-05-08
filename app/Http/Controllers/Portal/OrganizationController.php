@@ -5,25 +5,25 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Models\Organization;
 
-class CompanyController extends Controller
+class OrganizationController extends Controller
 {
     public function index()
     {
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
-            ['name' => 'Company'],
+            ['name' => 'Organization'],
             ['name' => $organization->name],
         ];
 
-        return view('portal.company.index', compact('breadcrumbs', 'organization'));
+        return view('portal.organization.index', compact('breadcrumbs', 'organization'));
     }
 
     public function refresh()
     {
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
-        return redirect()->route('portal.company')
+        return redirect()->route('portal.organization.index')
             ->withSuccess('Permissions successfully refreshed!');
     }
 
@@ -35,7 +35,7 @@ class CompanyController extends Controller
         $user->active_organization_id = $organization->id;
         $user->save();
 
-        return redirect()->route('portal.company')
+        return redirect()->route('portal.organization.index')
             ->withSuccess('Successfully switch active organization to ' . $organization->name);
     }
 

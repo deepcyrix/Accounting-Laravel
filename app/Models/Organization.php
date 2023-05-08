@@ -24,6 +24,12 @@ class Organization extends Model
         return $primary ? $primary->entry : 'No Primary Address..';
     }
 
+    public function getPrimaryAttribute()
+    {
+        $primary = $this->addresses()->whereType('primary')->first();
+        return $primary;
+    }
+
     public function platforms()
     {
         return $this->belongsToMany(Platform::class);

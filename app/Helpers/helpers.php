@@ -13,6 +13,48 @@ function auser()
     return auth()->user();
 }
 
+function getDocPrefix($model) {
+    $code = '';
+    if($model){
+        switch (strtolower($model->getTable())) {
+            case 'sales_orders':
+                $code = 'SO#';
+                break;
+            case 'invoices':
+                $code = 'INV#';
+                break;
+            case 'payment_requests':
+                $code = 'PRF#';
+                break;
+            case 'cash_vouchers':
+                $code = 'CAV#';
+                break;
+            case 'petty_cash_vouchers':
+                $code = 'PCV#';
+                break;
+            case 'check_vouchers':
+                $code = 'CHV#';
+                break;
+            case 'budget_allocations':
+                $code = 'BA#';
+                break;
+            default:
+                $code = '#';
+                break;
+            // Add more cases for other document types
+        }
+    }
+    return $code;
+}
+
+function snakeToWords($string) {
+  return ucwords(str_replace('_', ' ', $string));
+}
+
+function underscoreToDash($str) {
+  return str_replace('_', '-', $str);
+}
+
 function userSide()
 {
     return auser()->type == 'deepend' ? 'deep' : 'portal';
@@ -71,6 +113,12 @@ function deleteAwsFile($url)
 function pluralize($entity)
 {
     return strtolower(Str::studly(Str::plural($entity)));
+}
+
+function singularize($entity)
+{
+    $singular = Str::singular($entity);
+    return ucfirst($singular);
 }
 
 function prTypeStr($val)

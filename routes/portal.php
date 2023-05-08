@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Core\MediaController;
-use App\Http\Controllers\Portal\CompanyController;
+use App\Http\Controllers\Portal\OrganizationController;
+use App\Http\Controllers\Portal\OrganizationLogController;
+use App\Http\Controllers\Portal\OrganizationUserController;
 use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\PerspectiveController;
@@ -10,11 +12,17 @@ use Illuminate\Support\Facades\Route;
 Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
-    Route::get('/company', [CompanyController::class, 'index'])->name('company');
-    Route::post('/company/refresh-permissions-cache', [CompanyController::class, 'refresh'])->name('company.refresh');
-    Route::get('/company/{cipher}/activate', [CompanyController::class, 'activate'])->name('company.activate');
-    Route::get('/company/{uuid}/logo', [CompanyController::class, 'retrieve'])->name('logo.retrieve');
-    Route::get('/company/{uuid}/icon', [CompanyController::class, 'retrieveIcon'])->name('icon.retrieve');
+    
+    Route::group(['prefix'=>'organization', 'as' => 'organization.'], function (){
+        Route::get('/', [OrganizationController::class, 'index'])->name('index');
+        Route::get('/activity-log', [OrganizationLogController::class, 'index'])->name('logs');
+        Route::get('/users', [OrganizationUserController::class, 'index'])->name('users');
+    });
+
+    Route::post('/company/refresh-permissions-cache', [OrganizationController::class, 'refresh'])->name('company.refresh');
+    Route::get('/company/{cipher}/activate', [OrganizationController::class, 'activate'])->name('company.activate');
+    Route::get('/company/{uuid}/logo', [OrganizationController::class, 'retrieve'])->name('logo.retrieve');
+    Route::get('/company/{uuid}/icon', [OrganizationController::class, 'retrieveIcon'])->name('icon.retrieve');
 
     //Settings
     // Route::get('/settings/dip-list', [PerspectiveController::class, 'dip_index'])->name('settings.dip-list');

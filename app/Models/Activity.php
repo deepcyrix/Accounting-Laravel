@@ -11,9 +11,9 @@ class Activity extends SpatieActivity
 {
     use HasFactory;
 
-    public function users()
+    public function getGroupAttribute()
     {
-    return $this->belongsTo(User::class, 'causer_id', 'id');
+        return $this->getExtraProperty('group');
     }
 
     public function scopeOrganizationWide($query)

@@ -326,24 +326,43 @@ function yearsFromNow($numYears = 5)
     return $dates;
 }
 
-function tracelog($model, $log, $event = null)
+function tracelog($model, $log, $group = null, $event = null)
 {
-    $userId = auser()? auser()->id:null;
-    $orgId = auser()? auser()->active_organization_id: null;
+    //$groups = ['inflows', 'outflows', 'banks', 'funds', 'reports', 'settings', 'users', 'databases', 'others'];
+    $inflows = ['sales_orders', 'invoices'];
+    $outflows = ['cash_advances', 'project_cash_advances', 'payment_requests', 'cash_vouchers', 'petty_cash_vouchers', 'check_vouchers'];
+    $funds = ['custodians', 'fund_accounts', 'fund_balances', 'fund_transactions'];
+    $banks = ['bank_accounts', 'bank_balances', 'bank_statements', 'bank_transactions'];
+    $databases = ['projects', 'vendors', 'customers'];
+    $userId = auser() ? auser()->id : null;
+    $orgId = auser() ? auser()->active_organization_id : null;
+
+    if ($group === null) {
+        $table = $model->getTable();
+        if (in_array($table, $inflows)) {
+            $group = 'inflows';
+        } elseif (in_array($table, $outflows)) {
+            $group = 'outflows';
+        } elseif (in_array($table, $funds)) {
+            $group = 'funds';
+        } elseif (in_array($table, $banks)) {
+            $group = 'banks';
+        } elseif (in_array($table, $databases)) {
+            $group = 'databases';
+        } else {
+            $group = 'others';
+        }
+    }
+
+    $activity = activity()
+        ->performedOn($model)
+        ->useLog($model->getTable())
+        ->causedBy($userId)
+        ->withProperties(['organization_id' => $orgId, 'group' => $group])
+        ->log($log);
+
     if ($event) {
-        activity()
-        ->performedOn($model)
-        ->useLog($model->getTable())
-        ->causedBy($userId)
-        ->event($event)
-        ->withProperties(['organization_id' => $orgId])
-        ->log($log);
-    } else {
-        activity()
-        ->performedOn($model)
-        ->useLog($model->getTable())
-        ->causedBy($userId)
-        ->withProperties(['organization_id' => $orgId])
-        ->log($log);
+        $activity->event($event);
     }
 }
+

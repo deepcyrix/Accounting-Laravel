@@ -18,6 +18,7 @@ use Laravel\Sanctum\HasApiTokens;
 use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Permission\Traits\HasRoles;
+use Kyslik\ColumnSortable\Sortable;
 
 class User extends Authenticatable implements MustVerifyEmail
 {
@@ -29,6 +30,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use PasswordHistoryTrait;
     use Searchable;
     use SoftDeletes;
+    use Sortable;
     use TwoFactorAuthenticatable;
 
     protected $connection = 'mysql2';
@@ -121,6 +123,11 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getActiveOrganizationNameAttribute()
     {
         return $this->organization->name;
+    }
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('active_organization_id', auser()->active_organization_id);
     }
 
     public function addresses()

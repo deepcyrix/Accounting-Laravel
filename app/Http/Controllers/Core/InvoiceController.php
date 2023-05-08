@@ -28,6 +28,7 @@ class InvoiceController extends Controller
             $project = Project::create([
                 'name' => $request->project_id,
             ]);
+            tracelog($project, 'created');
             $inv->project_id = $project->id;
         }
 

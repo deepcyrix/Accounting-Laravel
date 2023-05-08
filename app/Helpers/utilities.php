@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Customer;
 use App\Models\Vendor;
 
 function getPayee($strName)
@@ -23,12 +24,12 @@ function getPayee($strName)
 
 function getCustomer($strName)
 {
-    $customer = Vendor::find($strName);
+    $customer = Customer::find($strName);
     if ($customer) {
         $customer_id = $customer->id;
     } else {
         $name = determineName($strName);
-        $customer = Vendor::create([
+        $customer = Customer::create([
             'organization_id' => auser()->active_organization_id,
             'first_name' => $name[0],
             'last_name' => $name[1],
