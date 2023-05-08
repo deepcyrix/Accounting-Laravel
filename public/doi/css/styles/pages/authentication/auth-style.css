@@ -54,3 +54,13 @@
         margin-top: 0.5rem;
       }
     }
+
+/*========== Forgot Password ==========*/
+#forgot-pass {
+  background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
+    url('/doi/assets/backgrounds/woman-laptop.jpeg') no-repeat center center / cover;
+}
+#lock-screen {
+  background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
+    url('/doi/assets/backgrounds/coffee-table.jpeg') no-repeat center center / cover;
+}
