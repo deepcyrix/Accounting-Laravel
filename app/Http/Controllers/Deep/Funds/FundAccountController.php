@@ -122,4 +122,29 @@ class FundAccountController extends Controller
         return redirect()->route('deep.fund-accounts.index')
             ->withSuccess('Selected entries have been deleted!');
     }
+
+    public function updateBeginning(Request $request)
+    {
+        $request->validate([
+            'fund_account_id' => 'required',
+            'balance' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'date' => 'required|date',
+        ]);
+
+        $bb = FundBalance::accountWide(vaultout($request->fund_account_id))
+            ->where('remarks', 'beginning balance')->first();
+
+        if ($bb) {
+            $bb->balance = $request->balance;
+            $bb->date = $request->date;
+            $bb->status = 'confirmed';
+            $bb->save();
+
+            return redirect()->back()
+            ->withSuccess('Beginning balance for ' . $bb->fundAccount->bank_filter . ' has been updated!');
+        } else {
+            return redirect()->back()
+            ->withDanger('Something went wrong!');
+        }
+    }
 }

@@ -39,7 +39,7 @@ Route::group(['prefix'=>'jobs', 'middleware'=> ['role:Administrator', 'auth', 'v
 });
 
 //account settings for both deepend and clientend
-Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 'verified']], function () {
+Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 'verified','lock']], function () {
     Route::get('/settings/profile', [ProfileController::class, 'profile'])->name('profile');
     Route::get('/settings/password-change', [ProfileController::class, 'passwordChange'])->name('password-change');
     Route::get('/settings/2fa', [ProfileController::class, 'twoFactorAuth'])->name('2fa');

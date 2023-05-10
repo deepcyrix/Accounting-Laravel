@@ -14,7 +14,7 @@ use App\Http\Controllers\Deep\Outflows\ReimbursementController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:deepend',
-'auth', 'verified', 'caffeinated', ], 'as'=>'deep.'], function () {
+'auth', 'verified', 'caffeinated', 'lock'], 'as'=>'deep.'], function () {
     Route::controller(BudgetAllocationController::class)->prefix('budget-allocations')->name('budget-allocations.')->group(function () {
         Route::post('{cipher}/submit', 'submit')->name('submit');
         Route::post('{cipher}/upload', 'upload')->name('upload');

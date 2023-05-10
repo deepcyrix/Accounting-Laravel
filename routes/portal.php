@@ -10,7 +10,7 @@ use App\Http\Controllers\Portal\PerspectiveController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
-'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
+'auth', 'verified', 'caffeinated', 'lock'], 'as'=>'portal.'], function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
 
     Route::group(['prefix'=>'organization', 'as' => 'organization.'], function () {
