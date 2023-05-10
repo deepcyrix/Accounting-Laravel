@@ -19,6 +19,7 @@ Route::group(['prefix'=>'deep/funds', 'middleware'=> ['type:deepend',
         Route::post('update-beginning','updateBeginning')->name('updateBeginning');
         Route::post('confirm', 'confirm')->name('confirm');
         Route::post('unconfirm','unconfirm')->name('unconfirm');
+        Route::get('{id}/balance-today', 'fetchBalance')->name('fetchBalance');
     });
 
     Route::resource('fund-accounts', FundAccountController::class)->except(['create', 'show']);

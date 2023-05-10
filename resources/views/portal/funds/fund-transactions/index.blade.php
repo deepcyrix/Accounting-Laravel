@@ -91,7 +91,7 @@
     text-decoration: none;
     font-size: 1rem;
   }
-  td.bank-desc {
+  td.fund-desc {
     width: 20px !important;
     z-index: 999;
   }
@@ -113,7 +113,7 @@
         @csrf
           {{-- <div class="card-body"> --}}
             <div class="row">
-              <div class="col-4 me-0">
+              <div class="col-5 me-0">
                 <div class="form-floating">
                   <input type="hidden" name="rec_fund_account" id="rec_fund_account" value="{{ $latestAcct->id }}">
                   <select class="form-select filter-select" name="fund_account_id" id="sel_fund_account" aria-label="Select Fund Account">
@@ -125,7 +125,7 @@
                   <label for="sel_fund_account">Fund Account</label>
                 </div>
               </div>
-              <div class="col-3 me-0">
+              <div class="col-2 me-0">
                 <div class="form-floating">
                   <select class="form-select select2" name="year" id="sel_year" aria-label="Select Year">
                     <option>--</option>
@@ -216,7 +216,11 @@
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
             <div class="fw-bold" style="font-size: 0.89rem"><span class="text-blue">Running Balance:</span> <span class="text-azure">{{ date('M d, Y') }}</span></div>
-            <div id="beg_bal" class="fs-3 ms-auto me-2">{{ $latestAcct->currency->symbol }}{{ format2dec($latestAcct->current_balance) }}</div>
+            <div id="beg_bal" class="fs-3 ms-auto me-2">
+              {{ $latestAcct->currency->symbol }}
+              <span id="current_bal">{{ format2dec($latestAcct->current_balance) }}
+              </span>
+            </div>
             <a class="fs-3 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb"><i class="ti ti-edit"></i></a>
           </div>
         </div>
@@ -248,7 +252,7 @@
                 <th id="checksort-rem" class="w-1" style="background: #fff; color: #206bc4;">
                   <input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record">
                 </th>
-                <th style="background: #fff; color: #206bc4;">Bank Code</th>
+                <th style="background: #fff; color: #206bc4;">Fund Code</th>
                 <th style="background: #fff; color: #206bc4;">Trans Date</th>
                 <th style="background: #fff; color: #206bc4;">Description</th>
                 <th style="background: #fff; color: #206bc4;">Withdrawal</th>
@@ -288,7 +292,7 @@
     <div>
       <input type="hidden" name="txntype" id="txntype">
       <div class="mb-3">
-        <label class="form-label">Bank Code</label>
+        <label class="form-label">Fund Code</label>
         <h4 class="fund_filter">{{ $latestAcct->label }}</h4>
       </div>
       <div class="mb-3">
@@ -297,6 +301,7 @@
             <input type="date" class="form-control
             @error('date') is-invalid @enderror" 
             name="date" 
+            id="date"
             required value="{{ date('Y-m-d') }}">
         </div>
       </div>
@@ -314,7 +319,7 @@
       </div>
       <div class="mb-3">
         <label class="form-label required">Balance</label>
-        <input type="number" step="0.1" class="form-control" name="balance" placeholder="Balance">
+        <input type="number" step="0.1" class="form-control" id="balance" name="balance" placeholder="Balance">
       </div>
       <div class="mb-3">
         <label class="form-label">Remarks</label>
@@ -410,7 +415,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-confirm-form" action="{{ route('portal.fund-accounts.unconfirm') }}" method="POST">
+          <form id="modal-unconfirm-form" action="{{ route('portal.fund-accounts.unconfirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_datex">
             <input type="hidden" name="fund_account_id" id="fund_account_idxx">
@@ -479,17 +484,17 @@
           </div>      
           <div class="mb-2">
             <a href="" id="bs-file-item" target="_blank">
-              <i class="ti ti-file-text me-2"></i>OCT_BDO-Bank-Statements
+              <i class="ti ti-file-text me-2"></i>OCT_BDO-fund-Statements
             </a>
           </div>
           <div class="mb-2">
             <a href="" id="bs-file-item" target="_blank">
-              <i class="ti ti-file-text me-2"></i>NOV_BDO-Bank-Statements
+              <i class="ti ti-file-text me-2"></i>NOV_BDO-fund-Statements
             </a>
           </div>
           <div class="mb-2">
             <a href="" id="bs-file-item" target="_blank">
-              <i class="ti ti-file-text me-2"></i>DEC_BDO-Bank-Statements
+              <i class="ti ti-file-text me-2"></i>DEC_BDO-fund-Statements
             </a>
           </div> --}}
         </div>
@@ -516,7 +521,7 @@
         <div class="modal-body">
           <div class="mb-3">
             <label class="form-label">Bank Code</label>
-            <input type="hidden" name="bank_account_id" value="{{ vaultin($latestAcct->id) }}">
+            <input type="hidden" name="fund_account_id" value="{{ vaultin($latestAcct->id) }}">
             <h4 class="fund_filter">{{ $latestAcct->bank_filter }}</h4>
           </div>
           <div class="mb-3">
@@ -607,7 +612,7 @@
               </div>
             </div>
             {{-- <div class="row">
-              <label class="form-label required">Bank Statement File</label>
+              <label class="form-label required">fund Statement File</label>
               <div class="dropzone" id="myDropzone"></div>
             </div> --}}
         </div>
@@ -687,7 +692,7 @@
               </div>
             </div>
             {{-- <div class="row">
-              <label class="form-label required">Bank Statement File</label>
+              <label class="form-label required">fund Statement File</label>
               <div class="dropzone" id="myDropzone"></div>
             </div> --}}
         </div>
@@ -814,7 +819,7 @@ function load_table(xfund_account_id, xyear) {
                         '</div>';
 
           var afterConfirm = '<div class="mx-3">' +
-                        '<a href="" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
+                        '<a href="#" data-beb_date="' + group + '" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
                           '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
                         '</a>' +
                       '</div>';
@@ -910,8 +915,8 @@ function load_table(xfund_account_id, xyear) {
           orderable: false,
           render: function (data, type, full, meta) {
             return (
-              `<span class="text-nowrap"><a class="me-1 edit-record" href=""
-               data-id="' + full['code'] + '"><i class="ti ti-edit"></i></a>
+              `<span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addFundTrans"
+               data-id="` + full['vaultInCode'] + `"><i class="ti ti-edit"></i></a>
               <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('portal.fund-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
                   <ul class="dropdown-menu dropdown-menu-end">
@@ -964,6 +969,7 @@ function load_table(xfund_account_id, xyear) {
     </ul>
     `;
     var fundAcctId = $('#sel_fund_account').val();
+    var currentBalance = $('#current_bal').text();
     var tool = `
     <ul class="list-inline mb-0">
         <li class="list-inline-item mx-0">
@@ -975,7 +981,7 @@ function load_table(xfund_account_id, xyear) {
               <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleDeposit()" role="button" aria-controls="#addFundTrans">
                 <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
               </a>
-              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addFundTrans">
+              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addFundTrans" id="withdrawal-link">
                 <i class="ti ti-chart-arrows me-2"></i> Withdrawal
               </a>
             </div>
@@ -1019,6 +1025,11 @@ function load_table(xfund_account_id, xyear) {
           </div>
         </li>
       </ul>`;
+      // Check if the current balance is 0.00
+      if (currentBalance == 0.00) {
+        // Disable the withdrawal link
+        $('#withdrawal-link').prop('disabled');
+      }
       $("div.toolbar").html(tool);
       $("div.filtre").html(filtre);
       $('div.dataTables_filter input').removeClass('form-control-sm');
@@ -1058,7 +1069,7 @@ $(document).on('change', '#sel_year', function() {
     // hidden input in form
     $('input[name=fund_account_id]').val($('#sel_fund_account').val());
 
-    //Change Bank Filter in create
+    //Change fund Filter in create
     var dropdown = document.getElementById("sel_fund_account");
     var selectedOption = dropdown.options[dropdown.selectedIndex];
     var customAttributeValue = selectedOption.dataset.filter;
@@ -1075,8 +1086,8 @@ $(document).on('change', '#sel_year', function() {
         style: 'currency',
         currency: data[1].iso_code,
       });
-      $('#modal-bb-balance').val(data[0].balance);
-      $('#beg_bal').text(formatter.format(data[0].balance));
+      $('#modal-bb-balance').val(data[0]);
+      $('#beg_bal').text(formatter.format(data[0]));
     });
   }
 </script>
@@ -1096,6 +1107,18 @@ $(document).on('change', '#sel_year', function() {
       modal = $(this);
       modal.find('#beb_date').val(bebdate);
       modal.find('#fund_account_idx').val($('#rec_fund_account').val());
+      console.log(bebdate + ' ' + $('#rec_fund_account').val());
+    // $('#modal-confirm-beb-form').attr('action', url);
+  });
+</script>
+
+<script type="text/javascript">
+  $('#modal-unconfirm-beb').on('show.bs.modal', function(e) {
+    var link = $(e.relatedTarget),
+      bebdate = link.data('beb_date'),
+      modal = $(this);
+      modal.find('#beb_datex').val(bebdate);
+      modal.find('#fund_account_idxx').val($('#rec_fund_account').val());
       console.log(bebdate + ' ' + $('#rec_fund_account').val());
     // $('#modal-confirm-beb-form').attr('action', url);
   });
@@ -1127,6 +1150,7 @@ $(document).on('change', '#sel_year', function() {
         fund_account_id: $('#fund_account_idx').val()
       },
       success: function(response) {
+        $('#modal-confirm-beb').modal('hide');
         toastr.success(response.msg, 'Success!', { "progressBar": true });
         $('#dt-fund-trans').DataTable().destroy();
         load_table($('#rec_fund_account').val(), $('#sel_year').val());
@@ -1141,7 +1165,7 @@ $(document).on('change', '#sel_year', function() {
 <script type="text/javascript">
   $(document).on('click', '#modal-unconfirm-btn', function () {
     $.ajax({
-      url: $('#modal-unconfirm-beb').attr('action'),
+      url: $('#modal-unconfirm-form').attr('action'),
       type: 'POST',
       data: {
         _token: $('meta[name="csrf-token"]').attr('content'),
@@ -1149,7 +1173,7 @@ $(document).on('change', '#sel_year', function() {
         fund_account_id: $('#fund_account_idxx').val()
       },
       success: function(response) {
-        dd(response);
+        $('#modal-unconfirm-beb').modal('hide');
         toastr.success(response.msg, 'Success!', { "progressBar": true });
         $('#dt-fund-trans').DataTable().destroy();
         load_table($('#rec_fund_account').val(), $('#sel_year').val());
@@ -1166,18 +1190,32 @@ $(document).on('change', '#sel_year', function() {
     var id = $(this).data('id');
     var url = route('portal.fund-transactions.update',id);
     $('#update-form').attr('action',url);
+    $('#update-form').find('input[name=_method]').val('PATCH');
     //Fetch the json data
     $.get(route('portal.fund-transactions.edit', id), function (data) {
       $('input[name="date"]').val(data.formattedDate);
       $('textarea[name="desc"]').val(data.desc);
-      $('input[name="withdrawal"]').val(data.withdrawal);
-      $('input[name="deposit"]').val(data.deposit);
+      
+      
       $('input[name="balance"]').val(data.balance);
       $('textarea[name="remarks"]').val(data.remarks);
       $('input[name="vat_input"]').val(data.vat_input);
       $('input[name="vat_output"]').val(data.vat_output);
-      // $('#bank_account_id').val([data.bank_account_id]);
-      // $('#bank_account_id').trigger('change');
+      $('input[name="reference"]').val(data.reference);
+      if(data.withdrawal){
+        toggleWithdrawal();
+        $('input[name="withdrawal"]').val(data.withdrawal);
+        $('#addFundTransLabel').text('Edit Withdrawal Transaction');
+        $('input[name="deposit"]').val('');
+      }
+      if(data.deposit){
+        toggleDeposit();
+        $('input[name="deposit"]').val(data.deposit);
+        $('#addFundTransLabel').text('Edit Deposit Transaction');
+        $('input[name="withdrawal"]').val('');
+      }
+      // $('#fund_account_id').val([data.fund_account_id]);
+      // $('#fund_account_id').trigger('change');
     });
   });
 </script>

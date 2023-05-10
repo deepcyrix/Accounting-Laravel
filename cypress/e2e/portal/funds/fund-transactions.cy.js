@@ -1,6 +1,6 @@
 describe('custodian create',()=> {
   beforeEach(() => {
-    cy.deeplogin();
+    cy.portallogin();
   })
 
   it('can create new fund accounts', () => {
@@ -23,7 +23,7 @@ describe('custodian create',()=> {
 
 describe('fund account create', () => {
   beforeEach(() => {
-    cy.deeplogin();
+    cy.portallogin();
   })
 
   it('can create new fund accounts', () => {
@@ -57,7 +57,7 @@ describe('fund account create', () => {
 
 describe('fund transactions latest fund account', () => {
   beforeEach(() => {
-    cy.deeplogin();
+    cy.portallogin();
   })
 
   it('displays list of fund transactions', () => {
@@ -169,7 +169,7 @@ describe('fund transactions latest fund account', () => {
 
 describe('fund account delete', () => {
   beforeEach(() => {
-    cy.deeplogin();
+    cy.portallogin();
   })
 
   it('deletes an fund accounts entry', () => {
@@ -200,7 +200,7 @@ describe('fund account delete', () => {
 
 describe('custodian delete', () => {
   beforeEach(() => {
-    cy.deeplogin();
+    cy.portallogin();
   })
 
   it('deletes an custodian entry', () => {

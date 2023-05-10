@@ -91,7 +91,7 @@
     text-decoration: none;
     font-size: 1rem;
   }
-  td.bank-desc {
+  td.fund-desc {
     width: 20px !important;
     z-index: 999;
   }
@@ -113,7 +113,7 @@
         @csrf
           {{-- <div class="card-body"> --}}
             <div class="row">
-              <div class="col-4 me-0">
+              <div class="col-5 me-0">
                 <div class="form-floating">
                   <input type="hidden" name="rec_fund_account" id="rec_fund_account" value="{{ $latestAcct->id }}">
                   <select class="form-select filter-select" name="fund_account_id" id="sel_fund_account" aria-label="Select Fund Account">
@@ -125,7 +125,7 @@
                   <label for="sel_fund_account">Fund Account</label>
                 </div>
               </div>
-              <div class="col-3 me-0">
+              <div class="col-2 me-0">
                 <div class="form-floating">
                   <select class="form-select select2" name="year" id="sel_year" aria-label="Select Year">
                     <option>--</option>
@@ -252,7 +252,7 @@
                 <th id="checksort-rem" class="w-1" style="background: #fff; color: #206bc4;">
                   <input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record">
                 </th>
-                <th style="background: #fff; color: #206bc4;">Bank Code</th>
+                <th style="background: #fff; color: #206bc4;">Fund Code</th>
                 <th style="background: #fff; color: #206bc4;">Trans Date</th>
                 <th style="background: #fff; color: #206bc4;">Description</th>
                 <th style="background: #fff; color: #206bc4;">Withdrawal</th>
@@ -292,7 +292,7 @@
     <div>
       <input type="hidden" name="txntype" id="txntype">
       <div class="mb-3">
-        <label class="form-label">Bank Code</label>
+        <label class="form-label">Fund Code</label>
         <h4 class="fund_filter">{{ $latestAcct->label }}</h4>
       </div>
       <div class="mb-3">
@@ -415,7 +415,7 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-confirm-form" action="{{ route('deep.fund-accounts.unconfirm') }}" method="POST">
+          <form id="modal-unconfirm-form" action="{{ route('deep.fund-accounts.unconfirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_datex">
             <input type="hidden" name="fund_account_id" id="fund_account_idxx">
@@ -484,17 +484,17 @@
           </div>      
           <div class="mb-2">
             <a href="" id="bs-file-item" target="_blank">
-              <i class="ti ti-file-text me-2"></i>OCT_BDO-Bank-Statements
+              <i class="ti ti-file-text me-2"></i>OCT_BDO-fund-Statements
             </a>
           </div>
           <div class="mb-2">
             <a href="" id="bs-file-item" target="_blank">
-              <i class="ti ti-file-text me-2"></i>NOV_BDO-Bank-Statements
+              <i class="ti ti-file-text me-2"></i>NOV_BDO-fund-Statements
             </a>
           </div>
           <div class="mb-2">
             <a href="" id="bs-file-item" target="_blank">
-              <i class="ti ti-file-text me-2"></i>DEC_BDO-Bank-Statements
+              <i class="ti ti-file-text me-2"></i>DEC_BDO-fund-Statements
             </a>
           </div> --}}
         </div>
@@ -521,7 +521,7 @@
         <div class="modal-body">
           <div class="mb-3">
             <label class="form-label">Bank Code</label>
-            <input type="hidden" name="bank_account_id" value="{{ vaultin($latestAcct->id) }}">
+            <input type="hidden" name="fund_account_id" value="{{ vaultin($latestAcct->id) }}">
             <h4 class="fund_filter">{{ $latestAcct->bank_filter }}</h4>
           </div>
           <div class="mb-3">
@@ -612,7 +612,7 @@
               </div>
             </div>
             {{-- <div class="row">
-              <label class="form-label required">Bank Statement File</label>
+              <label class="form-label required">fund Statement File</label>
               <div class="dropzone" id="myDropzone"></div>
             </div> --}}
         </div>
@@ -692,7 +692,7 @@
               </div>
             </div>
             {{-- <div class="row">
-              <label class="form-label required">Bank Statement File</label>
+              <label class="form-label required">fund Statement File</label>
               <div class="dropzone" id="myDropzone"></div>
             </div> --}}
         </div>
@@ -1069,7 +1069,7 @@ $(document).on('change', '#sel_year', function() {
     // hidden input in form
     $('input[name=fund_account_id]').val($('#sel_fund_account').val());
 
-    //Change Bank Filter in create
+    //Change fund Filter in create
     var dropdown = document.getElementById("sel_fund_account");
     var selectedOption = dropdown.options[dropdown.selectedIndex];
     var customAttributeValue = selectedOption.dataset.filter;
@@ -1086,8 +1086,8 @@ $(document).on('change', '#sel_year', function() {
         style: 'currency',
         currency: data[1].iso_code,
       });
-      $('#modal-bb-balance').val(data[0].balance);
-      $('#beg_bal').text(formatter.format(data[0].balance));
+      $('#modal-bb-balance').val(data[0]);
+      $('#beg_bal').text(formatter.format(data[0]));
     });
   }
 </script>
@@ -1214,8 +1214,8 @@ $(document).on('change', '#sel_year', function() {
         $('#addFundTransLabel').text('Edit Deposit Transaction');
         $('input[name="withdrawal"]').val('');
       }
-      // $('#bank_account_id').val([data.bank_account_id]);
-      // $('#bank_account_id').trigger('change');
+      // $('#fund_account_id').val([data.fund_account_id]);
+      // $('#fund_account_id').trigger('change');
     });
   });
 </script>
