@@ -27,6 +27,20 @@
 	.collapsible-row.active:nth-child(4n+2) {
 	  border-left-color: var(--tblr-primary);
 	}
+	.parent-row.active {
+	  border-top: 3px solid #dfe1e7;
+	}
+	.collapsible-row.active {
+	  border-bottom: 3px solid #dfe1e7;
+	}
+	/*.parent-row.active:nth-child(4n+1),*/ 
+	.collapsible-row.active:nth-child(4n+2) #tbl-subdetails thead th {
+	  background-color: /*#b7ceeb*/ /*#d1dff0*/ #e4ecf5;
+	}
+
+	.collapsible-row.active:nth-child(4n+4) #tbl-subdetails thead th {	
+	  background-color: /*#e2f2fc*/ /*#ebf6fd*/ /*#f0faff*/ /*#f1faff*/ #eef7fc;
+	}
 	.collapsible-row {
 	  display: none;
 	  border-left: 5px solid transparent;
@@ -42,6 +56,12 @@
 	.collapsible-row.active:nth-child(4n+4) td input.form-check-input:checked {				
 		background-color: #85c7ee !important;
 	}
+
+	.parent-row.active:nth-child(4n+3) span.badge.category-tag,
+	.collapsible-row.active:nth-child(4n+4) span.badge.category-tag {				
+		color: var(--tblr-azure) !important;
+		border-color: var(--tblr-azure) !important;
+	}
   #tbl-tagmode tbody tr td:first-of-type {
   	padding-left: 0.8rem;
   	padding-right: 0.2rem;
@@ -49,9 +69,9 @@
   .collapsible-row > td {
   	padding: 0;
   }
-  .collapsible-row .table thead th {
+ /* .collapsible-row .table thead th {
   	background-color: #eef4f8 !important;
-  }
+  }*/
   .row-content {
   	padding: 0.6rem 0.4rem 0.6rem 1.82rem;
   }

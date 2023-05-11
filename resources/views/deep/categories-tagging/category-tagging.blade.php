@@ -35,19 +35,97 @@
 	    /*background-color: lightgrey;*/
 	    background-color: #fff;
 	  }
-	  .sub-rows {
+	  /*.sub-rows {
 	  	box-shadow: rgba(136, 165, 191, 0.48) 6px 2px 16px 0px, rgba(255, 255, 255, 0.8) -6px -2px 16px 0px;
-	  }
+	  }*/
 	  tr:not(.collapsible-row):hover {
 	  	background-color: #eef4f8;
 	  }
 	  tr:not(.collapsible-row):has(input.form-check-input:checked) {  
 	  	background-color: #d5eaf8;
 		}
-		a.tag:hover span.badge {
+		.btn-prompt {
+			cursor: pointer;
+		}
+
+		.remove-tag {
+			cursor: pointer;
+		}
+		span.category-tag {		
+			padding: 2px 12px;
+			/*padding: 0.25em 1.2em;*/
+		}
+		span.category-tag:hover {
 			background-color: var(--tblr-primary);
 			color: #fff !important;
+			padding: 2px 19px 2px 5px;
+			border-color: var(--tblr-primary);
 		}
+		.category-tag {
+      position: relative;
+      display: inline-block;
+    }
+
+    .category-tag:hover i {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .category-tag i {
+      opacity: 0;
+      transition: all 0.2s ease-in-out;
+      position: absolute;
+      top: 0;
+      right: 0;
+      padding: 2px;
+      height: 100%;
+      background-color: var(--tblr-red);
+      color: white;
+      transform: translateX(100%);
+      cursor: pointer;
+    }
+	.parent-row.active:nth-child(4n+3) span.badge.category-tag,
+	.collapsible-row.active:nth-child(4n+4) span.badge.category-tag {				
+		color: #4299e1 !important;
+		border-color: #4299e1 !important;
+	}
+	.parent-row.active:nth-child(4n+3) span.badge.category-tag:hover,
+	.collapsible-row.active:nth-child(4n+4) span.badge.category-tag:hover {
+		background-color: #4299e1 !important;				
+		color: #fff !important;
+	}
+
+
+	.parent-row.active:nth-child(4n+3) span.badge.category-tag:hover,
+	.collapsible-row.active:nth-child(4n+4) span.badge.category-tag:hover {
+		background-color: #4299e1 !important;				
+		color: #fff !important;
+	}
+    /*.category-tag i:hover {
+      background-color: white;
+      color: red;
+    }*/
+    /*.badge {
+        position: relative;
+        display: inline-block;
+        padding-right: 20px; /* add some padding to the right for the X icon *
+    }
+    .badge:hover:after {
+        content: '\eb55';
+        position: absolute;
+        top: 0;
+        right: 0;
+        padding: 5px;
+        background-color: red;
+        color: white;
+        transition: all 0.2s ease-in-out; /* add smooth transition animation *
+   
+    .badge:hover:after:hover {
+        background-color: white;
+        color: red;
+        cursor: pointer;
+    }*/
+
 		/*#tag-select {
 			display: none;
 		}*/
@@ -109,7 +187,7 @@
             <thead class="main-header">
               <tr>
               	<th></th>
-              	<th class="w-1"><input class="form-check-input m-0 align-middle checkAllMain" type="checkbox" aria-label="Select all invoices"></th>
+              	<th class="w-1"><input class="form-check-input m-0 align-middle checkAllMain" type="checkbox" aria-label="Select all invoices" data-bs-toggle="tooltip" data-bs-placement="top" title="Check all main"></th>
 			          <th>ID</th>
 			          <th>Status</th>
 			          <th>Invoice Date</th>
@@ -137,10 +215,12 @@
 				          <td>Scarlet Snow Reyes</td>
 				          <td class="total-amount">₱ 270.00</td>
 				          <td class="text-center">
-				          	<a class="tag" href="#" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove"><span class="badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag">Sales <i class="ti ti-x"></i></span></a>
-				          	<a class="tag" href="#" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove"><span class="badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag">Sales <i class="ti ti-x"></i></span></a>
-				          	<a class="tag" href="#" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove"><span class="badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag">Sample long content <i class="ti ti-x"></i></span></a>
-				          	<a class="tag" href="#" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove"><span class="badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag">Just another sample long content <i class="ti ti-x"></i></span></a>
+				          	{{-- <a class="tag" href="#" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove"><span class="badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag">Sales</span></a> --}}
+				          {{-- 	<a class="btn-prompt" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag">Sales <i class="ti ti-x"></i></span></a>
+				          	<a class="btn-prompt" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag">Sample long content <i class="ti ti-x"></i></span></a>
+				          	<a class="btn-prompt" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag">Just another sample long content <i class="ti ti-x"></i></span></a> --}}
+				          	<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sales <i class="ti ti-x"></i></span></a>
+				          	<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sample <i class="ti ti-x"></i></span></a>
 				          </td>
 				        </tr>
 				        <tr class="collapsible-row">
@@ -151,7 +231,7 @@
 								        	<table id="tbl-subdetails" class="table table-vcenter card-table">
 								        		<thead>
 								        			<tr>
-								        				<th class="w-1"><input class="form-check-input m-0 align-middle checkAllSubitems" type="checkbox" aria-label="Select all invoice items"></th>
+								        				<th class="w-1"><input class="form-check-input m-0 align-middle checkAllSubitems" type="checkbox" aria-label="Select all invoice items" data-bs-toggle="tooltip" data-bs-placement="top" title="Check all sub-items"></th>
 									        			<th>Item</th>
 									        			<th>Desc</th>
 									        			<th>Quantity</th>
@@ -170,7 +250,10 @@
 								        				<td class="quantity">2</td>
 								        				<td class="unit-cost">50.00</td>
 								        				<td class="item-amount">100.00</td>
-								        				<td></td>
+								        				<td>
+								        					<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sales <i class="ti ti-x"></i></span></a>
+											          	<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sample <i class="ti ti-x"></i></span></a>
+											          </td>
 								        			</tr>
 								        			<tr>
 							          				<td><input class="form-check-input m-0 align-middle subCheckbox" type="checkbox" aria-label="Select row" value="">
@@ -180,7 +263,9 @@
 								        				<td class="quantity">1</td>
 								        				<td class="unit-cost">110.00</td>
 								        				<td class="item-amount">110.00</td>
-								        				<td></td>
+								        				<td>
+								        					<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sales <i class="ti ti-x"></i></span></a>
+											          	<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sample <i class="ti ti-x"></i></span></a></td>
 								        			</tr>
 								        			<tr>
 											          <td><input class="form-check-input m-0 align-middle subCheckbox" type="checkbox" aria-label="Select row" value="">
@@ -190,7 +275,9 @@
 								        				<td class="quantity">3</td>
 								        				<td class="unit-cost">20.00</td>
 								        				<td class="item-amount">60.00</td>
-								        				<td></td>
+								        				<td>
+								        					<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sales <i class="ti ti-x"></i></span></a>
+											          	<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sample <i class="ti ti-x"></i></span></a></td>
 								        			</tr>
 								        		</tbody>
 								        	</table>
@@ -216,7 +303,9 @@
 						      <td>Supplier 1</td>
 						      <td>Scarlet Snow Reyes</td>
 						      <td class="total-amount">₱ 270.00</td>
-						      <td class="text-center"></td>
+						      <td class="text-center">
+	        					<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sales <i class="ti ti-x"></i></span></a>
+				          	<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sample <i class="ti ti-x"></i></span></a></td>
 						    </tr>
 						    <tr class="collapsible-row">
 						    	<td colspan="12"> 
@@ -245,7 +334,9 @@
 								        				<td class="quantity">2</td>
 								        				<td class="unit-cost">50.00</td>
 								        				<td class="item-amount">100.00</td>
-								        				<td></td>
+								        				<td>
+								        					<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sales <i class="ti ti-x"></i></span></a>
+											          	<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sample <i class="ti ti-x"></i></span></a></td>
 								        			</tr>
 								        			<tr>
 							          				<td><input class="form-check-input m-0 align-middle subCheckbox" type="checkbox" aria-label="Select row" value="">
@@ -265,7 +356,9 @@
 								        				<td class="quantity">3</td>
 								        				<td class="unit-cost">20.00</td>
 								        				<td class="item-amount">60.00</td>
-								        				<td></td>
+								        				<td>
+								        					<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline {{-- text-azure --}} text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sales <i class="ti ti-x"></i></span></a>
+											          	<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag"><span class="category-tag badge badge-outline {{-- text-azure --}} text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">Sample <i class="ti ti-x"></i></span></a></td>
 								        			</tr>
 								        		</tbody>
 								        	</table>
@@ -479,7 +572,10 @@
 	});
   $('#btn-uncheckAll').click(function() {
     $('#tbl-tagmode input[type="checkbox"]').prop('checked', false);
-  });
+	  $('#tag-default').prop('disabled', true);
+    $('#tag-default').removeClass('d-none');
+    $('#tag-select').addClass('d-none');
+	});
 
 </script>
 
@@ -519,6 +615,52 @@
 
 {{-- For applying category tags --}}
 <script type="text/javascript">
+
+function addTagsToRow(checkbox) {
+  // Get input value
+  var inputVal = $('#invoice-tree').val();
+
+  // Split input value into an array of tags
+  var tags = inputVal.split(',');
+
+  // Get row element
+  var row = checkbox.closest('tr');
+
+  // Get existing tags for the row
+  var existingTags = row.find('.badge').map(function() {
+    return $(this).text().trim();
+  }).get();
+
+  // Add new tags to row (only unique ones)
+  for (var i = 0; i < tags.length; i++) {
+    var tag = tags[i].trim();
+    if (tag.length > 0 && existingTags.indexOf(tag) == -1) {
+      // row.find('td:last-child').append('<span class="remove-tag badge badge-outline text-info text-capitalize fw-normal fs-6 mb-1 me-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">' + tag + '</span>');
+      row.find('td:last-child').append('<a class="remove-tag" data-bs-toggle="tooltip" data-bs-placement="bottom" title data-bs-original-title="Remove tag"><span class="category-tag badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1 me-1" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove">' + tag + '<i class="ti ti-x"></i></span></a>');
+    }
+  }
+}
+
+
+// function removeTag(checkbox) {
+//   // Get row element
+//   var row = checkbox.closest('tr');
+
+//   // Remove tags from row
+//   row.find('.tag').remove();
+// }
+
+function applyTags() {
+  // Get selected checkboxes
+  var checkboxes = $('input[type="checkbox"]:checked');
+
+  // Apply tags to selected rows
+  checkboxes.each(function() {
+    addTagsToRow($(this));
+  });
+}
+
+
 $(document).ready(function() {
   // Add click listener to checkboxes
   // $('input[type="checkbox"]').click(function() {
@@ -546,62 +688,23 @@ $(document).ready(function() {
   // });
 });
 
-function addTagsToRow(checkbox) {
-  // Get input value
-  var inputVal = $('#invoice-tree').val();
-
-  // Split input value into an array of tags
-  var tags = inputVal.split(',');
-
-  // Get row element
-  var row = checkbox.closest('tr');
-
-  // Get existing tags for the row
-  var existingTags = row.find('.badge').map(function() {
-    return $(this).text().trim();
-  }).get();
-
-  // Add new tags to row (only unique ones)
-  for (var i = 0; i < tags.length; i++) {
-    var tag = tags[i].trim();
-    if (tag.length > 0 && existingTags.indexOf(tag) == -1) {
-      row.find('td:last-child').append('<span class="badge badge-outline text-info text-capitalize fw-normal fs-6 mb-1 me-1">' + tag + '</span>');
-    }
-  }
-}
-
-
-function removeTag(checkbox) {
-  // Get row element
-  var row = checkbox.closest('tr');
-
-  // Remove tags from row
-  row.find('.tag').remove();
-}
-
-function applyTags() {
-  // Get selected checkboxes
-  var checkboxes = $('input[type="checkbox"]:checked');
-
-  // Apply tags to selected rows
-  checkboxes.each(function() {
-    addTagsToRow($(this));
-  });
-}
-
-$('a.tag').on('click', function() {
+$('a.remove-tag').on('click', function() {
   // Store a reference to the clicked badge
   var $tag = $(this);
-  // Show the confirmation modal
   // Handle clicks on the confirm button
   $('#btn-confirmed-remove').on('click', function() {
     // Remove the clicked badge from the DOM
     $tag.remove();
-    // Hide the confirmation modal
-    // $('#confirmation-modal').hide();
   });
 });
 </script>
+
+{{-- <script>
+	var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+  var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+    return new bootstrap.Tooltip(tooltipTriggerEl)
+  })
+</script> --}}
 
 @endsection
 
