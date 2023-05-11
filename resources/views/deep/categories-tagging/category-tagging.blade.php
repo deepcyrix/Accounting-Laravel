@@ -24,6 +24,30 @@
   		border-bottom-right-radius: 0;
   		width: 20rem;
 		}
+		tr.row-spacer td {
+			/*font-size: 0.0rem;*/
+			padding: 4px;
+		}
+		tr.parent-row {
+	    background-color: #fff;
+	  }
+	  tr.collapsible-row {
+	    /*background-color: lightgrey;*/
+	    background-color: #fff;
+	  }
+	  .sub-rows {
+	  	box-shadow: rgba(136, 165, 191, 0.48) 6px 2px 16px 0px, rgba(255, 255, 255, 0.8) -6px -2px 16px 0px;
+	  }
+	  tr:not(.collapsible-row):hover {
+	  	background-color: #eef4f8;
+	  }
+	  tr:not(.collapsible-row):has(input.form-check-input:checked) {  
+	  	background-color: #d5eaf8;
+		}
+		a.tag:hover span.badge {
+			background-color: var(--tblr-primary);
+			color: #fff !important;
+		}
 		/*#tag-select {
 			display: none;
 		}*/
@@ -51,14 +75,19 @@
 	    <div class="d-inline me-1">
 	    	<div id="tag-select" class="input-group d-none">
 	    		<input type="text" id="invoice-tree" placeholder="Tag" autocomplete="off"/>
-          <button type="button" class="btn btn-primary">Apply</button>
+          <button id="apply-tag" type="button" class="btn btn-primary">Apply</button>
         </div>
 	    </div>
 	    <div class="d-inline me-1">
-		    <a href="#" id="btn-toggle-rows" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Expand Rows">
+		    <a href="#" id="btn-settings" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Go to DIP Settings">
+	        <i class="ti ti-settings ico"></i>
+	      </a>
+	    </div>
+	    <div class="d-inline me-1">
+		    <a href="#" id="btn-expandAll" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Expand Rows">
 	        <i class="ti ti-chevron-down ico"></i>{{-- Expand Rows --}}
 	      </a>
-		    <a href="#" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Close Rows">
+		    <a href="#" id="btn-closeAll" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Close Rows">
 	        <i class="ti ti-chevron-up ico"></i>{{-- Close Rows --}}
 	      </a>
 	    </div>
@@ -67,11 +96,16 @@
 	        <i class="ti ti-arrow-back-up ico"></i>
 	      </a>
 	    </div>
+	    <div class="d-inline me-1">
+		    <a href="#" id="btn-uncheckAll" class="btn btn-outline-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Uncheck All Items">
+	        <i class="ti ti-list-details ico"></i>
+	      </a>
+	    </div>
     </div>
     <div class="col-12">
-      <div class="card">
+      <div {{-- class="card" --}}>
         <div class="table-responsive">
-          <table id="tbl-tagmode" class="table table-vcenter card-table">
+          <table id="tbl-tagmode" class="table table-vcenter {{-- card-table --}}">
             <thead class="main-header">
               <tr>
               	<th></th>
@@ -86,12 +120,13 @@
               </tr>
             </thead>
             <tbody> 
+            	{{-- <tr class="row-spacer"><td colspan="12"></td></tr> --}}
             	<div id="invoice-id1">
 				        <tr class="parent-row">
 				        	<td style="width:1rem">
 		    						<a href="#" class="toggle-button"><i class="ti ti-chevron-up icon"></i></a>
 		  						</td>
-				          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+				          <td><input class="form-check-input m-0 align-middle mainCheckbox" type="checkbox" aria-label="Select row" value="">
 				          </td>
 				          <td class="text-primary"><a href="">230117000001</a></td>
 				          <td>
@@ -102,12 +137,16 @@
 				          <td>Scarlet Snow Reyes</td>
 				          <td class="total-amount">₱ 270.00</td>
 				          <td class="text-center">
-				            <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">Online Sales</span>
+				          	<a class="tag" href="#" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove"><span class="badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag">Sales <i class="ti ti-x"></i></span></a>
+				          	<a class="tag" href="#" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove"><span class="badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag">Sales <i class="ti ti-x"></i></span></a>
+				          	<a class="tag" href="#" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove"><span class="badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag">Sample long content <i class="ti ti-x"></i></span></a>
+				          	<a class="tag" href="#" data-bs-toggle="modal" data-bs-target="#modal-confirm-remove"><span class="badge badge-outline text-primary text-capitalize fw-normal fs-6 mt-1" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Remove tag">Just another sample long content <i class="ti ti-x"></i></span></a>
+				          </td>
 				        </tr>
 				        <tr class="collapsible-row">
 				        	<td colspan="12"> 
 					        	<div class="row-content">	
-					        		<div class="card">
+					        		<div class="sub-rows card">
 		          					<div class="table-responsive">
 								        	<table id="tbl-subdetails" class="table table-vcenter card-table">
 								        		<thead>
@@ -124,17 +163,17 @@
 								        		<tbody class="subdetails">
 								        			<tr>
 							          				<td class="checkbox-row">
-							          					<input class="form-check-input {{-- m-0 align-middle --}}" type="checkbox" aria-label="Select row" value="">
+							          					<input class="form-check-input m-0 align-middle subCheckbox" type="checkbox" aria-label="Select row" value="">
 							          				</td>
 								        				<td>Line Item 1</td>
 								        				<td>This is just a sample description</td>
 								        				<td class="quantity">2</td>
 								        				<td class="unit-cost">50.00</td>
 								        				<td class="item-amount">100.00</td>
-								        				<td><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span></td>
+								        				<td></td>
 								        			</tr>
 								        			<tr>
-							          				<td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+							          				<td><input class="form-check-input m-0 align-middle subCheckbox" type="checkbox" aria-label="Select row" value="">
 							          				</td>
 								        				<td>Line Item 1</td>
 								        				<td>This is just a sample description</td>
@@ -144,7 +183,7 @@
 								        				<td></td>
 								        			</tr>
 								        			<tr>
-											          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+											          <td><input class="form-check-input m-0 align-middle subCheckbox" type="checkbox" aria-label="Select row" value="">
 											          </td>
 								        				<td>Line Item 1</td>
 								        				<td>This is just a sample description</td>
@@ -161,12 +200,13 @@
 						      </td>
 				        </tr>
 				      </div>
+            	{{-- <tr class="row-spacer"><td colspan="12"></td></tr> --}}
 				      <div id="invoice-id2">
 						    <tr class="parent-row">
 						    	<td style="width:1rem">
 										<a href="#" class="toggle-button"><i class="ti ti-chevron-up icon"></i></a>
 									</td>
-						      <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+						      <td><input class="form-check-input m-0 align-middle mainCheckbox" type="checkbox" aria-label="Select row" value="">
 						      </td>
 						      <td class="text-primary"><a href="">230117000002</a></td>
 						      <td>
@@ -176,19 +216,17 @@
 						      <td>Supplier 1</td>
 						      <td>Scarlet Snow Reyes</td>
 						      <td class="total-amount">₱ 270.00</td>
-						      <td class="text-center">
-						        <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">Sales</span>
-						      </td>
+						      <td class="text-center"></td>
 						    </tr>
 						    <tr class="collapsible-row">
 						    	<td colspan="12"> 
 						      	<div class="row-content">	
-						      		<div class="card">
+						      		<div class="sub-rows card">
 						  					<div class="table-responsive">
 								        	<table id="tbl-subdetails" class="table table-vcenter card-table">
 								        		<thead>
 								        			<tr>
-								        				<th class="w-1"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all invoices"></th>
+								        				<th class="w-1"><input class="form-check-input m-0 align-middle checkAllSubitems" type="checkbox" aria-label="Select all invoices"></th>
 									        			<th>Item</th>
 									        			<th>Desc</th>
 									        			<th>Quantity</th>
@@ -200,17 +238,17 @@
 								        		<tbody class="subdetails">
 								        			<tr>
 							          				<td class="checkbox-row" style="width:10px">
-							          					<input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+							          					<input class="form-check-input m-0 align-middle subCheckbox" type="checkbox" aria-label="Select row" value="">
 							          				</td>
 								        				<td>Line Item 1</td>
 								        				<td>This is just a sample description</td>
 								        				<td class="quantity">2</td>
 								        				<td class="unit-cost">50.00</td>
 								        				<td class="item-amount">100.00</td>
-								        				<td><span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">Sales</span></td>
+								        				<td></td>
 								        			</tr>
 								        			<tr>
-							          				<td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+							          				<td><input class="form-check-input m-0 align-middle subCheckbox" type="checkbox" aria-label="Select row" value="">
 							          				</td>
 								        				<td>Line Item 1</td>
 								        				<td>This is just a sample description</td>
@@ -220,7 +258,7 @@
 								        				<td></td>
 								        			</tr>
 								        			<tr>
-											          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
+											          <td><input class="form-check-input m-0 align-middle subCheckbox" type="checkbox" aria-label="Select row" value="">
 											          </td>
 								        				<td>Line Item 1</td>
 								        				<td>This is just a sample description</td>
@@ -244,88 +282,42 @@
     </div>
   </div>
 </div>
-
-
-	
-	<!--div id="invoice-id3">
-    <tr class="parent-row">
-    	<td style="width:1rem">
-				<a href="#" class="toggle-button"><i class="ti ti-chevron-up icon"></i></a>
-			</td>
-      <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
-      </td>
-      <td class="text-primary"><a href="">230117000001</a></td>
-      <td>
-      	<span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sent</span>
-      </td>
-      <td>Jul 03, 2022</td>
-      <td>Supplier 1</td>
-      <td>Scarlet Snow Reyes</td>
-      <td class="total-amount">₱ 270.00</td>
-      <td class="text-center">
-        <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">Sales</span>
-      </td>
-    </tr>
-    <tr class="collapsible-row">
-    	<td colspan="12"> 
-      	<div class="row-content">	
-      		<div class="card">
-  					<div class="table-responsive">
-		        	<table id="tbl-subdetails" class="table table-vcenter card-table">
-		        		<thead>
-		        			<tr>
-		        				<th></th>
-			        			<th>Item</th>
-			        			<th>Desc</th>
-			        			<th>Quantity</th>
-			        			<th>Unit Cost</th>
-		        				<th>Amount</th>
-		        				<th></th>
-		        			</tr>
-		        		</thead>
-		        		<tbody class="subdetails">
-		        			<tr>
-	          				<td class="checkbox-row" style="width:10px">
-	          					<input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
-	          				</td>
-		        				<td>Line Item 1</td>
-		        				<td>This is just a sample description</td>
-		        				<td class="quantity">2</td>
-		        				<td class="unit-cost">50.00</td>
-		        				<td class="item-amount">100.00</td>
-		        				<td><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Sales</span></td>
-		        			</tr>
-		        			<tr>
-	          				<td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
-	          				</td>
-		        				<td>Line Item 1</td>
-		        				<td>This is just a sample description</td>
-		        				<td class="quantity">1</td>
-		        				<td class="unit-cost">110.00</td>
-		        				<td class="item-amount">110.00</td>
-		        				<td></td>
-		        			</tr>
-		        			<tr>
-					          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="">
-					          </td>
-		        				<td>Line Item 1</td>
-		        				<td>This is just a sample description</td>
-		        				<td class="quantity">3</td>
-		        				<td class="unit-cost">20.00</td>
-		        				<td class="item-amount">60.00</td>
-		        				<td></td>
-		        			</tr>
-		        		</tbody>
-		        	</table>
-		        </div>
-		      </div>
-		    </div>
-      </td>
-    </tr>
-  </div-->
 @endsection
 
+@section('modals')
 
+{{-- Confirm removal of tags modal --}}
+  <div class="modal modal-blur fade" id="modal-confirm-remove" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-danger"></div>
+        <div class="modal-body text-center py-4">
+          <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
+          <h3>Are you sure?</h3>
+          <div class="text-muted">Do you really want to remove this tag?</div>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col">
+              	<a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a>
+              </div>
+              <div class="col">
+              	<a id="btn-confirmed-remove" href="#" class="btn btn-danger w-100" data-bs-dismiss="modal">
+                  Remove this tag
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+@endsection
 
 @section('vendor-scripts')
   <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
@@ -347,16 +339,6 @@
  //      width: '100%'
  //  });
   $(document).ready(function() {
-
-  	// $('[data-toggle="tooltip"]').tooltip(); 
-
-  // 	$('#demo1').on('show.bs.collapse', function () {
-		//   $('#invoice-1').css('border-left', '3px solid #206bc4');
-		// });
-
-  // 	$('#demo1').on('hide.bs.collapse', function () {
-		//   $('#invoice-1').css('border-left', 'none');
-		// });
 
     $('#tags-input').select2({
     	placeholder: "Filter",
@@ -458,28 +440,13 @@
 
   });
 
-  // comboTree1 = $('#justAnInputBox').comboTree({
-      //   source : SampleJSONData,
-      //   isMultiple: true,
-      //   cascadeSelect: false,
-      //   collapse: true,
-      //   selectableLastNode: true,
-      //   withSelectAll: true
-      // });
-
-
-      // comboTree2 = $('#justAnotherInputBox').comboTree({
-      //   source : SampleJSONData,
-      //   isMultiple: false
-      // });
 </script>
 
-<script type="text/javascript">
-	$('.toggle-button').click(function() {
+{{-- For toggle collapse of rows --}}
 
-	}
-</script>
-
+{{-- // code for development testing
+	// parentRow.css('background-color', 'yellow');
+	// collapsibleRow.css('background-color', 'green'); --}}
 <script type="text/javascript">
 	$('.toggle-button').click(function() {
 		const parentRow = $(this).closest('tr.parent-row');
@@ -495,29 +462,146 @@
 	  } else {
 	    icon.removeClass('ti-chevron-down').addClass('ti-chevron-up');
 	  }
-
-		// code for development testing
-		// parentRow.css('background-color', 'yellow');
-		// collapsibleRow.css('background-color', 'green');
 	});
+
+	$('#btn-expandAll').click(function() {
+	  $('tr.parent-row').addClass('active');
+	  $('tr.collapsible-row').addClass('active');
+	  $('.toggle-button').removeClass('collapsed');
+	  $('.toggle-button i').removeClass('ti-chevron-up').addClass('ti-chevron-down');
+	});
+
+	$('#btn-closeAll').click(function() {
+	  $('tr.parent-row').removeClass('active');
+	  $('tr.collapsible-row').removeClass('active');
+	  $('.toggle-button').addClass('collapsed');
+	  $('.toggle-button i').removeClass('ti-chevron-down').addClass('ti-chevron-up');
+	});
+  $('#btn-uncheckAll').click(function() {
+    $('#tbl-tagmode input[type="checkbox"]').prop('checked', false);
+  });
+
 </script>
 
+{{-- For enabling and disabling the tag input text when rows are selected --}}
 <script>
-   $(document).ready(function() {
+  $(document).ready(function() {
 	  // Add event listener for form-check-input checkboxes
 	  $('.form-check-input').change(function() {
 	    if ($('.form-check-input:checked').length > 0) {
 	      // Enable the tag button if at least one checkbox is checked
-	      // $('#tag-default').prop('disabled', false);
+	      $('#tag-default').prop('disabled', false);
 	      $('#tag-default').addClass('d-none');
 	      $('#tag-select').removeClass('d-none');
 	    } else {
 	      // Disable the tag button if no checkboxes are checked
-	      // $('#tag-default').prop('disabled', true);
+	      $('#tag-default').prop('disabled', true);
 	      $('#tag-default').removeClass('d-none');
 	      $('#tag-select').addClass('d-none');
 	    }
 	  });
 	});
 </script>
+
+
+{{-- For select all button of main rows and subtable rows --}}
+<script type="text/javascript">
+	// Select all main rows
+	$(".checkAllMain").click(function() {
+    $(".mainCheckbox").prop("checked", this.checked);
+  });
+  // Select all sub table rows
+   $(".checkAllSubitems").click(function() {
+    $(this).closest('#tbl-subdetails').find(".subCheckbox").prop("checked", this.checked);
+  });
+</script>
+
+
+{{-- For applying category tags --}}
+<script type="text/javascript">
+$(document).ready(function() {
+  // Add click listener to checkboxes
+  // $('input[type="checkbox"]').click(function() {
+  //   if ($(this).is(':checked')) {
+  //     // Checkbox is checked, add tags to row
+  //     addTagsToRow($(this));
+  //   } else {
+  //     // Checkbox is unchecked, remove tags from row
+  //     removeTagsFromRow($(this));
+  //   }
+  // });
+
+  $('input[type="checkbox"]').click(function() {
+    $(this).is(':checked').addTagsToRow($(this));
+  });
+
+  // Add click listener to apply button
+  $('#apply-tag').click(function() {
+    applyTags();
+  });
+
+  // Remove tag
+  // $('#btn-confirmed-remove').click(function() {
+  //   removeTag();
+  // });
+});
+
+function addTagsToRow(checkbox) {
+  // Get input value
+  var inputVal = $('#invoice-tree').val();
+
+  // Split input value into an array of tags
+  var tags = inputVal.split(',');
+
+  // Get row element
+  var row = checkbox.closest('tr');
+
+  // Get existing tags for the row
+  var existingTags = row.find('.badge').map(function() {
+    return $(this).text().trim();
+  }).get();
+
+  // Add new tags to row (only unique ones)
+  for (var i = 0; i < tags.length; i++) {
+    var tag = tags[i].trim();
+    if (tag.length > 0 && existingTags.indexOf(tag) == -1) {
+      row.find('td:last-child').append('<span class="badge badge-outline text-info text-capitalize fw-normal fs-6 mb-1 me-1">' + tag + '</span>');
+    }
+  }
+}
+
+
+function removeTag(checkbox) {
+  // Get row element
+  var row = checkbox.closest('tr');
+
+  // Remove tags from row
+  row.find('.tag').remove();
+}
+
+function applyTags() {
+  // Get selected checkboxes
+  var checkboxes = $('input[type="checkbox"]:checked');
+
+  // Apply tags to selected rows
+  checkboxes.each(function() {
+    addTagsToRow($(this));
+  });
+}
+
+$('a.tag').on('click', function() {
+  // Store a reference to the clicked badge
+  var $tag = $(this);
+  // Show the confirmation modal
+  // Handle clicks on the confirm button
+  $('#btn-confirmed-remove').on('click', function() {
+    // Remove the clicked badge from the DOM
+    $tag.remove();
+    // Hide the confirmation modal
+    // $('#confirmation-modal').hide();
+  });
+});
+</script>
+
 @endsection
+
