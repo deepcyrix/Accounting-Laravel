@@ -18,7 +18,11 @@
         <i class="ti ti-plus icon"></i>
         New Petty Cash Voucher
       </a>
-      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.pcv-xlsx')])
+      <a href="{{ route('portal.petty-cash-vouchers.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+        <i class="ti ti-archive icon"></i>
+        Archive
+      </a>
+      @include('_partials.drop-actions', ['xlxs' => route('deep.reports.pcv-xlsx')])
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
     </div>
@@ -63,7 +67,6 @@
 @endsection
 
 @section('modals')
-@include('_partials.search-form')
 @include('_partials.batch-delete-modal', ['url' => route('portal.petty-cash-vouchers.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Petty Cash Voucher'])
 @endsection

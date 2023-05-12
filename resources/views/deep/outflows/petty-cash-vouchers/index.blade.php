@@ -67,7 +67,6 @@
 @endsection
 
 @section('modals')
-{{-- @include('_partials.search-form') --}}
 @include('_partials.batch-delete-modal', ['url' => route('deep.petty-cash-vouchers.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Petty Cash Voucher'])
 @endsection

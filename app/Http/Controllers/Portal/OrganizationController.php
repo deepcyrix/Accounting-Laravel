@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Models\Organization;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Str;
 
 class OrganizationController extends Controller
 {

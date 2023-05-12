@@ -3,6 +3,7 @@
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Portal\HomeController;
+use App\Http\Controllers\Portal\Organization\ProfileController;
 use App\Http\Controllers\Portal\OrganizationController;
 use App\Http\Controllers\Portal\OrganizationLogController;
 use App\Http\Controllers\Portal\OrganizationUserController;
@@ -12,6 +13,9 @@ use Illuminate\Support\Facades\Route;
 Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
+
+    Route::post('/upload-logo', [ProfileController::class, 'uploadLogo'])->name('uploadLogo');
+    Route::post('/upload-icon', [ProfileController::class, 'uploadIcon'])->name('uploadIcon');
 
     Route::group(['prefix'=>'organization', 'as' => 'organization.'], function () {
         Route::get('/', [OrganizationController::class, 'index'])->name('index');

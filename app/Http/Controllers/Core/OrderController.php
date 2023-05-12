@@ -112,7 +112,7 @@ class OrderController extends Controller
                 ]);
                 $order->attachments()->save($media);
             }
-            tracelog($order, 'uploaded form file');
+            tracelog($order, 'uploaded with form file');
         }
     }
 

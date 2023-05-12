@@ -239,7 +239,7 @@ class InvoiceController extends Controller
                 ]);
                 $invoice->attachments()->save($media);
             }
-            tracelog($invoice, 'uploaded form file');
+            tracelog($invoice, 'uploaded with form file');
         }
     }
 

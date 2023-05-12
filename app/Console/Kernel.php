@@ -16,6 +16,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule)
     {
         // $schedule->command('inspire')->hourly();
+        $schedule->command('sync:logos')->dailyAt('8:00');
         $schedule->command('Query:Follow-Up-Email')->dailyAt('8:00');
         $schedule->command('User:Permanent-Delete')->monthly();
         $schedule->command('bank-balances:create')

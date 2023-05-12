@@ -3,6 +3,7 @@
 @section('title', $organization->name. ' Settings')
 
 @section('page-styles')
+<meta name="csrf-token" content="{{ csrf_token() }}">
 @endsection
 
 @section('header-actions')
@@ -38,42 +39,44 @@
               <h2 class="mt-1">Billing Invoice Setting</h2> 
               <p>All information here will be shown in your Organization's Invoice as headings</p>
             </div>
-            <div class="px-3">   
+            <div class="px-3">
               <div class="d-flex py-1 align-items-center mb-3">
-                <div class="me-3">
-                  <label class="form-label">Upload Business Logo</label>
-                  <input type="file" class="form-control" name="avatar" id="avatar" value="">
-                  <p class="text-muted">Kindly upload a PNG file with no background for your logo</p>
-                </div>
+                <form id="upload-logo-form" action="{{ route('portal.uploadLogo') }}" method="post" enctype="multipart/form-data">
+                  @csrf
+                  <div class="me-3">
+                    <label class="form-label">Upload Business Logo</label>
+                    <input type="file" class="form-control" name="logo" id="logo" accept="image/*" required>
+                    <small class="text-muted">Kindly upload a PNG file with no background for your logo</small>
+                  </div>
+                </form>
 
-                {{-- !!! EMPTY STATEE !!! --}}
-                <a href="https://placeholder.com"><img src="https://via.placeholder.com/300x112/cfd2d5/fff?text=No+Image+Uploaded"></a>
-                {{-- !!! END EMPTY STATEE !!! --}}
-
-                {{-- !!! WITH UPLOADED IMAGE !!! --}}
-                {{-- <img class="avatar avatar-xl" 
+                @if($organization->logo)
+                  <img class="avatar avatar-xl" 
                   id="attachment-img-tag" 
-                  src="{{ asset('assets/avatars/000m.jpg') }}" 
-                  height="40"> --}}
-                {{-- !!! END UPLOADED IMAGE STATEE !!! --}}
+                  src="{{ getDynamicFile($organization->logo) }}" 
+                  height="40">
+                @else
+                  <a href="javascript::void(0);"><img src="https://via.placeholder.com/300x112/cfd2d5/fff?text=No+Image+Uploaded"></a>
+                @endif
 
-              </div>  
+              </div>
               <div class="d-flex py-1 align-items-center mb-3">
-                <div class="me-3">
-                  <label class="form-label">Upload Business Icon</label>
-                  <input type="file" class="form-control" name="avatar" id="avatar" value="">
-                  <p class="text-muted">Kindly upload a PNG file with no background for your icon</p>
-                </div>
-                {{-- !!! EMPTY STATEE !!! --}}
-                <a href="https://placeholder.com"><img src="https://via.placeholder.com/112/cfd2d5/fff?text=No+Image+Uploaded"></a>
-                {{-- !!! END EMPTY STATEE !!! --}}
-
-                {{-- !!! WITH UPLOADED IMAGE !!! --}}
-                {{-- <img class="avatar avatar-xl" 
+                <form id="upload-icon-form" action="{{ route('portal.uploadIcon') }}" method="post" enctype="multipart/form-data">
+                  @csrf
+                  <div class="me-3">
+                    <label class="form-label">Upload Business Icon</label>
+                    <input type="file" class="form-control" name="icon" id="icon" accept="image/*" required>
+                    <small class="text-muted">Kindly upload a PNG file with no background for your icon</small>
+                  </div>
+                </form>
+                @if($organization->icon_logo)
+                  <img class="avatar avatar-xl" 
                   id="attachment-img-tag" 
-                  src="{{ asset('assets/avatars/000m.jpg') }}" 
-                  height="40" width="40"> --}}
-                {{-- !!! END UPLOADED IMAGE STATEE !!! --}}
+                  src="{{ getDynamicFile($organization->icon_logo) }}" 
+                  height="40">
+                @else
+                  <a href="javascript::void(0);"><img src="https://via.placeholder.com/112/cfd2d5/fff?text=No+Image+Uploaded"></a>
+                @endif
               </div>               
               <h3 class="card-title mt-4 text-primary">Billing Information</h3>
               <div class="row g-3 mb-3">
@@ -186,4 +189,65 @@
       </div>
     </div>
   </div>
+@endsection
+
+@section('vendor-scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@endsection
+
+@section('page-scripts')
+<script>
+  $(document).ready(function() {
+    $('#logo').change(function() {
+      var formData = new FormData($('#upload-logo-form')[0]);
+      $.ajax({
+        url: $('#upload-logo-form').attr('action'),
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+          Swal.fire({
+            icon: response.success? 'success' : 'error',
+            title: response.success? 'Upload Successful' : 'Upload Failed',
+            text: response.success? 'The logo was uploaded successfully.' : 'Logo file not uploaded',
+          });
+        },
+        error: function(xhr, status, error) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Upload Failed',
+            text: 'An error occurred while uploading the logo.',
+          });
+        }
+      });
+    });
+
+    $('#icon').change(function() {
+      var formData = new FormData($('#upload-icon-form')[0]);
+
+      $.ajax({
+        url: '/portal/upload-icon',
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function(response) {
+          Swal.fire({
+            icon: response.success? 'success' : 'error',
+            title: response.success? 'Upload Successful' : 'Upload Failed',
+            text: response.success? 'The logo was uploaded successfully.' : 'Logo file not uploaded',
+          });
+        },
+        error: function(xhr, status, error) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Upload Failed',
+            text: 'An error occurred while uploading the icon logo.',
+          });
+        }
+      });
+    });
+  });
+</script>
 @endsection
