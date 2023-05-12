@@ -24,7 +24,7 @@
             </div>
             <div class="mb-3">
               <label class="form-label">Email address</label>
-              <input type="email" name="email" class="form-control" placeholder="Enter email" value="{{ request()->email }}">
+              <input type="email" name="email" class="form-control" placeholder="Enter email" value="{{ request()->email }}" autocomplete="email" autofocus>
             </div>
             <div class="form-footer">
               <button type="submit" class="btn btn-primary w-100">Continue</button>
