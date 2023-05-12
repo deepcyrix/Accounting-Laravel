@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use App\Providers\RouteServiceProvider;
 use Illuminate\Http\Request;
 
 class LockScreenCheck
@@ -16,7 +17,7 @@ class LockScreenCheck
      */
     public function handle(Request $request, Closure $next)
     {
-        if(\Session::get('locked') === true){
+        if(auth()->check() && \Session::get('locked') === true){
             \Session::put('url.intended', $request->url());
             return redirect()->route('lock-screen')->with('warning','Enter your password');
         }
