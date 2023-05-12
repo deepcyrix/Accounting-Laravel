@@ -34,6 +34,11 @@ class FundAccount extends Model
         'label',
     ];
 
+    public function getCurrentBalanceAttribute()
+    {
+        return $this->balances()->confirmed()->first() ? $this->balances()->confirmed()->first()->balance : ($this->balances()->running()->first() ? $this->balances()->running()->first()->balance : $this->balances()->beginning()->first()->balance);
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);

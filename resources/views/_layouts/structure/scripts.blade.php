@@ -60,6 +60,7 @@ crossorigin="anonymous"></script>
 	</script>
 @endif
 
+@auth
 <script type="text/javascript">
   var lockScreenTimeout;
   function startLockScreenTimeout() {
@@ -79,6 +80,7 @@ crossorigin="anonymous"></script>
     });
   });
 </script>
+@endauth
 
 <script>
   $.ajaxSetup({

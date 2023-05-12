@@ -25,7 +25,7 @@
               <h3 class="m-0 mb-1"><a href="#">{{ auser()->full_name }}</a></h3>
             </div>
             <div class="my-3">
-              <input type="hidden" name="url" value="{{ request()->url }}">
+              <input type="hidden" name="url" value="{{ request()->url ?? $url }}">
               <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Enter password" required autocomplete="current-password">
               @error('password')
                 <span class="invalid-feedback" role="alert">

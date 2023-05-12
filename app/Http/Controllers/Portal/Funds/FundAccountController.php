@@ -9,7 +9,9 @@ use App\Models\Currency;
 use App\Models\Funds\Custodian;
 use App\Models\Funds\FundAccount;
 use App\Models\Funds\FundBalance;
+use App\Models\Funds\FundTransaction;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 
 class FundAccountController extends Controller
 {
@@ -93,7 +95,7 @@ class FundAccountController extends Controller
         $fa->save(); //saveQuietly() if want to disable update event
 
         return redirect()->route('portal.fund-accounts.index')
-            ->withSuccess('Successfully Created Custodian');
+            ->withSuccess('Successfully Updated Fund Account');
     }
 
     public function destroy($id)
@@ -101,7 +103,7 @@ class FundAccountController extends Controller
         FundAccount::find($id)->deleteQuietly(); //deleteQuietly disable deleted event
 
         return redirect()->route('portal.fund-accounts.index')
-            ->withSuccess('Successfully Deleted Custodian');
+            ->withSuccess('Successfully Deleted Fund Account');
     }
 
     public function batchDelete(Request $request)
@@ -121,5 +123,93 @@ class FundAccountController extends Controller
 
         return redirect()->route('portal.fund-accounts.index')
             ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function confirm(Request $request)
+    {
+        $request->validate([
+            'beb_date' => 'required|date:Y-m-d',
+            'fund_account_id' => 'required|numeric|exists:fund_accounts,id',
+        ]);
+
+        $date = Carbon::parse($request->beb_date)->format('Y-m-d');
+        $datex = Carbon::parse($request->beb_date)->format('M d, Y');
+        $fundAccountId = $request->fund_account_id;
+        $fundAcct = FundAccount::find($fundAccountId);
+        $latestTransaction = FundTransaction::fund($fundAccountId)->todate($date)->latest()->first();
+        $balanceEntry = FundBalance::accountWide($fundAccountId)->dateWide($date)->first();
+
+        //$balanceEntry is null
+        if ($balanceEntry->status != 'confirmed') {
+            $balanceEntry = FundBalance::create([
+                'organization_id' => $fundAcct->organization->id,
+                'balance' => $latestTransaction->balance,
+                'date' => $date,
+                'fund_account_id' => $fundAccountId,
+                'status' => 'confirmed',
+            ]);
+        }
+
+        return response()->json(['msg' => 'fund Ending Balance for ' . $datex . ' has been confirmed with amount, ' . $fundAcct->currency->symbol . $balanceEntry->balance]);
+    }
+
+    public function unconfirm(Request $request)
+    {
+        $request->validate([
+            'beb_date' => 'required|date:Y-m-d',
+            'fund_account_id' => 'required|numeric|exists:fund_accounts,id',
+        ]);
+
+        $date = Carbon::parse($request->beb_date)->format('Y-m-d');
+        $datex = Carbon::parse($request->beb_date)->format('M d, Y');
+        $fundAccountId = $request->fund_account_id;
+        $fundAcct = FundAccount::find($fundAccountId);
+        $latestTransaction = FundTransaction::fund($fundAccountId)->todate($date)->latest()->first();
+        $balanceEntry = FundBalance::accountWide($fundAccountId)->dateWide($date)->first();
+
+        if ($balanceEntry->status == 'confirmed') {
+            $balanceEntry->status = 'running';
+        }
+
+        if ($latestTransaction->status == 'confirmed') {
+            $latestTransaction->status = 'running';
+        }
+
+        return response()->json(['msg' => 'Fund Ending Balance for ' . $datex . ' has been unconfirmed..']);
+    }
+
+    public function fetchBalance($id)
+    {
+        $ba = FundAccount::find($id);
+        //$bb = BankBalance::accountWide($ba->id)->todate()->confirmed()->latest()->first() ?? ['balance'=> 0.00];
+        $bb = $ba->current_balance ?? '0.00';
+        $currency = $ba->currency;
+
+        return response()->json([$bb, $currency]);
+    }
+
+    public function updateBeginning(Request $request)
+    {
+        $request->validate([
+            'fund_account_id' => 'required',
+            'balance' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'date' => 'required|date',
+        ]);
+
+        $bb = FundBalance::accountWide(vaultout($request->fund_account_id))
+            ->where('remarks', 'beginning balance')->first();
+
+        if ($bb) {
+            $bb->balance = $request->balance;
+            $bb->date = $request->date;
+            $bb->status = 'confirmed';
+            $bb->save();
+
+            return redirect()->back()
+            ->withSuccess('Beginning balance for ' . $bb->fundAccount->bank_filter . ' has been updated!');
+        } else {
+            return redirect()->back()
+            ->withDanger('Something went wrong!');
+        }
     }
 }
