@@ -41,6 +41,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\SetActiveOrganization::class,
             \App\Http\Middleware\SetActiveOrganizationPermission::class,
             \App\Http\Middleware\CheckSolarflowPlatform::class,
+            \App\Http\Middleware\AutoLogin::class,
         ],
 
         'api' => [
@@ -100,5 +101,6 @@ class Kernel extends HttpKernel
         'testing' => \App\Http\Middleware\TestingRoutes::class,
         'check.status' => \App\Http\Middleware\CheckStatusMiddleware::class,
         'lock' => \App\Http\Middleware\LockScreenCheck::class,
+        'autologin' => \App\Http\Middleware\AutoLogin::class,
     ];
 }
