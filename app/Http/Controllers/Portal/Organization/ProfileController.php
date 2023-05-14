@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
-use App\Models\Organization;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Str;
@@ -12,12 +11,12 @@ class ProfileController extends Controller
     public function uploadLogo(Request $request)
     {
         $validatedData = $request->validate([
-            'logo' => 'required|image|max:2048'
+            'logo' => 'required|image|max:2048',
         ]);
 
         $org = auser()->organization;
         $uuid = Str::uuid();
-        if($org->uuid){
+        if ($org->uuid) {
             $uuid = $org->uuid;
         }
         if (request()->hasFile('logo')) {
@@ -38,12 +37,12 @@ class ProfileController extends Controller
     public function uploadIcon(Request $request)
     {
         $validatedData = $request->validate([
-            'icon' => 'required|image|max:2048'
+            'icon' => 'required|image|max:2048',
         ]);
 
         $org = auser()->organization;
         $uuid = Str::uuid();
-        if($org->uuid){
+        if ($org->uuid) {
             $uuid = $org->uuid;
         }
         if (request()->hasFile('icon')) {

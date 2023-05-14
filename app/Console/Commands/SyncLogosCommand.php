@@ -35,7 +35,7 @@ class SyncLogosCommand extends Command
             $logoPath = public_path(ltrim($organization->logo, '/'));
 
             if (!File::exists($logoPath)) {
-                $overflowUrl = config('solarflow.primecc_url'). '/' . $organization->logo;
+                $overflowUrl = config('solarflow.primecc_url') . '/' . $organization->logo;
 
                 $fileContents = file_get_contents($overflowUrl);
 
@@ -47,7 +47,7 @@ class SyncLogosCommand extends Command
             $iconPath = public_path(ltrim($organization->icon_logo, '/'));
 
             if (!File::exists($logoPath)) {
-                $overflowUrl = config('solarflow.primecc_url'). '/' . $organization->icon_logo;
+                $overflowUrl = config('solarflow.primecc_url') . '/' . $organization->icon_logo;
 
                 $fileContents = file_get_contents($overflowUrl);
 

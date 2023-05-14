@@ -23,7 +23,7 @@ use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 //ADMIN GROUP
-Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated','lock'], 'as'=>'core.'], function () {
+Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated', 'lock'], 'as'=>'core.'], function () {
     // Route::get('/', [HomeController::class, 'index'])->name('home');
 
     Route::post('/modules/batch-delete', [ModuleController::class, 'batchDelete'])->name('modules.batchDelete');

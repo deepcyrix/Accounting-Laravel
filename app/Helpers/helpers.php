@@ -15,7 +15,7 @@ function auser()
 
 function getUserAvatar()
 {
-    if(auser()->avatar){
+    if (auser()->avatar) {
         return route('account.users.retrieve', auser()->uuid);
     } else {
         return auser()->initialName();
@@ -89,7 +89,7 @@ function hasBankStatement($date)
 
 function getDynamicFile($orgLogo)
 {
-    if($orgLogo) {
+    if ($orgLogo) {
         $logoPath = public_path($orgLogo);
         $logoUrl = '';
 
@@ -98,9 +98,9 @@ function getDynamicFile($orgLogo)
         } else {
             $logoUrl = config('solarflow.primecc_url') . '/' . $orgLogo;
         }
+
         return $logoUrl;
     } else {
-
     }
 }
 

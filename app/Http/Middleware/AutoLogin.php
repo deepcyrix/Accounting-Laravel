@@ -4,10 +4,10 @@ namespace App\Http\Middleware;
 
 use Closure;
 use GuzzleHttp\Client;
+use Illuminate\Config\Repository as Config;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Illuminate\Config\Repository as Config;
 
 class AutoLogin
 {
@@ -37,7 +37,7 @@ class AutoLogin
             if ($email && $password) {
                 // Attempt to log in the user on the "primecc.test" domain
                 $client = new Client();
-                $response = $client->post($primeccUrl.'/login', [
+                $response = $client->post($primeccUrl . '/login', [
                     'form_params' => [
                         'email' => $email,
                         'password' => $password,

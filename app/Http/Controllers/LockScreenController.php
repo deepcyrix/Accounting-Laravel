@@ -10,7 +10,7 @@ class LockScreenController extends Controller
     {
         $url = $request->input('url');
         \Session::put('locked', true);
-        if($url){
+        if ($url) {
             \Session::put('url.intended', $url);
         }
         if (!$url) {

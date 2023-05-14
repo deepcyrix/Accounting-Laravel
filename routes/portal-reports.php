@@ -4,7 +4,7 @@ use App\Http\Controllers\Portal\Reports\CashPositionController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
-'auth', 'verified', 'caffeinated', 'lock'], 'as'=>'portal.'], function () {
+'auth', 'verified', 'caffeinated', 'lock', ], 'as'=>'portal.'], function () {
     Route::get('cash-positions-daily', [CashPositionController::class, 'daily'])->name('cash-positions.daily');
     Route::get('cash-positions-weekly', [CashPositionController::class, 'weekly'])->name('cash-positions.weekly');
     Route::get('cash-positions-monthly', [CashPositionController::class, 'monthly'])->name('cash-positions.monthly');

@@ -13,7 +13,7 @@ use App\Http\Controllers\Portal\Inflows\ServiceInvoiceController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
-'auth', 'verified', 'caffeinated', 'lock'], 'as'=>'portal.'], function () {
+'auth', 'verified', 'caffeinated', 'lock', ], 'as'=>'portal.'], function () {
     Route::controller(OrderController::class)->prefix('orders')
         ->name('orders.')->group(function () {
             Route::delete('remove-item/{item}', 'removeItem')->name('removeItem');
