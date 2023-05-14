@@ -23,7 +23,13 @@
 
   <div class="nav-item dropdown">
     <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
-      <img class="avatar avatar-sm rounded-circle" src="{{ route('account.users.retrieve', auser()->uuid) }}" height="40" width="40"/>
+      @if(auser()->avatar)
+        <img class="avatar avatar-sm rounded-circle" src="{{ route('account.users.retrieve', auser()->uuid) }}" height="40" width="40"/>
+      @else
+        <span class="avatar avatar-sm rounded-circle"
+        id="attachment-span-tag" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
+      @endif
+      {{-- <img class="avatar avatar-sm rounded-circle" src="{{ route('account.users.retrieve', auser()->uuid) }}" height="40" width="40"/> --}}
       <div class="d-none d-xl-block ps-2">
         <div>{{ auser()->full_name }}</div>
         <div class="mt-1 small text-muted">{{ auser()->bio }}</div>

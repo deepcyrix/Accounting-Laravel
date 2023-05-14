@@ -13,6 +13,15 @@ function auser()
     return auth()->user();
 }
 
+function getUserAvatar()
+{
+    if(auser()->avatar){
+        return route('account.users.retrieve', auser()->uuid);
+    } else {
+        return auser()->initialName();
+    }
+}
+
 function getDocPrefix($model)
 {
     $code = '';
