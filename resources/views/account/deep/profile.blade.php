@@ -15,29 +15,31 @@
         </div>
         <div class="col d-flex flex-column">
           <div class="card-body">
-          <form class="needs-validation" novalidate method="POST" action="{{route('user-profile-information.update')}}" enctype="multipart/form-data">
-            @csrf
-            @method('PUT')
             <h2 class="mt-1 mb-4">My Account</h2>
               <div class="d-flex py-1 align-items-center">
-                {{-- if image is available --}}
                 @if(auser()->avatar)
                   <img class="avatar avatar-xl me-3" 
                   id="attachment-img-tag" 
-                  src="{{route('account.users.retrieve', auser()->uuid) }}" 
+                  src="/{{ auser()->avatar }}" 
                   height="40" width="40">
                 @else
-                {{-- if no uploaded image: get the first letters of user's first and last names --}}
                   <span class="avatar avatar-xl me-3"
-                  id="attachment-span-tag">{{auser()->initialName()}}</span>
+                  id="attachment-avatar-tag">{{auser()->initialName()}}</span>
                 @endif
               <div>
-                <label class="form-label">Upload your profile image</label>
-                <input type="file" class="form-control" name="avatar" id="avatar" value="">
-                <p class="text-muted">Allowed JPG, GIF or PNG. Max size of 800KB</p>
+                <form id="upload-avatar-form" action="{{ route('account.uploadAvatar') }}" method="post" enctype="multipart/form-data">
+                  @csrf
+                  <div class="me-3">
+                    <label class="form-label">Upload your profile image</label>
+                    <input type="file" class="form-control" name="avatar" id="avatar" accept="image/*" required>
+                    <small class="text-muted">Allowed JPG, GIF or PNG. Max size of 1MB</small>
+                  </div>
+                </form>
                 </div>
               </div>
-              
+          <form class="needs-validation" novalidate method="POST" action="{{route('user-profile-information.update')}}" enctype="multipart/form-data">
+            @csrf
+            @method('PUT')
             <h3 class="card-title mt-4 text-primary">Profile Information</h3>
             <div class="row g-3 mb-3">
               <div class="col-md">
@@ -132,6 +134,7 @@
 
 @section('vendor-scripts')
 <script src="{{ asset('libs/litepicker/dist/litepicker.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 @endsection
 
 @section('page-scripts')
@@ -149,28 +152,33 @@
   // @formatter:on
 </script>
 
+@include('_partials.validation-js')
 <script>
-  // Example starter JavaScript for disabling form submissions if there are invalid fields
- (function () {
-   'use strict'
- 
-   // Fetch all the forms we want to apply custom Bootstrap validation styles to
-   var forms = document.querySelectorAll('.needs-validation')
- 
-   // Loop over them and prevent submission
-   Array.prototype.slice.call(forms)
-     .forEach(function (form) {
-       form.addEventListener('submit', function (event) {
-         if (!form.checkValidity()) {
-           event.preventDefault()
-           event.stopPropagation()
-         }
- 
-         form.classList.add('was-validated')
-       }, false)
-     })
- })()
- </script>
+  $('#avatar').change(function() {
+    var formData = new FormData($('#upload-avatar-form')[0]);
+    $.ajax({
+      url: $('#upload-avatar-form').attr('action'),
+      type: 'POST',
+      data: formData,
+      processData: false,
+      contentType: false,
+      success: function(response) {
+        Swal.fire({
+          icon: response.success? 'success' : 'error',
+          title: response.success? 'Upload Successful' : 'Upload Failed',
+          text: response.success? 'Profile avatar was uploaded successfully.' : 'Profile avatar not uploaded',
+        });
+      },
+      error: function(xhr, status, error) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Upload Failed',
+          text: 'An error occurred while uploading the avatar.',
+        });
+      }
+    });
+  });
+</script>
 
 {{-- Phone iMask --}}
 <script>
@@ -179,7 +187,7 @@
       mask: '+{63}(000)000-00-00'
     });
 </script>
-<script type="text/javascript">
+{{-- <script type="text/javascript">
     function loadPreview(input) {
       if (input.files && input.files[0]) {
           var reader = new FileReader();
@@ -201,5 +209,5 @@
     $("#avatar").change(function(){
       loadPreview(this);
     });
-  </script>
+  </script> --}}
 @endsection

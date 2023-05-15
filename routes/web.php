@@ -44,6 +44,7 @@ Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 've
     Route::get('/settings/password-change', [ProfileController::class, 'passwordChange'])->name('password-change');
     Route::get('/settings/2fa', [ProfileController::class, 'twoFactorAuth'])->name('2fa');
     Route::get('/settings/smtp', [ProfileController::class, 'smtp'])->name('smtp');
+    Route::post('/settings/avatar-upload', [ProfileController::class, 'uploadAvatar'])->name('uploadAvatar');
 
     Route::get('devices/logged-in-devices', [DeviceController::class, 'index'])
         ->name('devices.index');

@@ -21,7 +21,12 @@
               <div class="text-muted text-center">You have been idle for awhile, please enter your password to login again.</div>
             </div>
             <div class="text-center">
-              <span class="avatar avatar-xl mb-3 avatar-rounded" style="background-image: url({{ asset('static/avatars/000m.jpg') }})"></span>
+              @if(auser()->avatar)
+                <span class="avatar avatar-xl mb-3 avatar-rounded" style="background-image: url({{ route('account.users.retrieve', auser()->uuid) }})"></span>
+              @else
+                <span class="avatar avatar-xl mb-3 avatar-rounded"
+                id="attachment-span-tag" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
+              @endif
               <h3 class="m-0 mb-1"><a href="#">{{ auser()->full_name }}</a></h3>
             </div>
             <div class="my-3">

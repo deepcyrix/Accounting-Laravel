@@ -87,19 +87,19 @@ function hasBankStatement($date)
     return $bs > 0 ? true : false;
 }
 
-function getDynamicFile($orgLogo)
+function getDynamicFile($file)
 {
-    if ($orgLogo) {
-        $logoPath = public_path($orgLogo);
-        $logoUrl = '';
+    if ($file) {
+        $filePath = public_path($file);
+        $fileUrl = '';
 
-        if (file_exists($logoPath)) {
-            $logoUrl = url($orgLogo);
+        if (file_exists(basename($filePath))) {
+            $fileUrl = url($file);
         } else {
-            $logoUrl = config('solarflow.primecc_url') . '/' . $orgLogo;
+            $fileUrl = config('solarflow.primecc_url') . '/' . $file;
         }
 
-        return $logoUrl;
+        return $fileUrl;
     } else {
     }
 }
