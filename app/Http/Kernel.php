@@ -102,5 +102,6 @@ class Kernel extends HttpKernel
         'check.status' => \App\Http\Middleware\CheckStatusMiddleware::class,
         'lock' => \App\Http\Middleware\LockScreenCheck::class,
         'autologin' => \App\Http\Middleware\AutoLogin::class,
+        'lock.bypass' => \App\Http\Middleware\BypassAuthLockScreen::class,
     ];
 }
