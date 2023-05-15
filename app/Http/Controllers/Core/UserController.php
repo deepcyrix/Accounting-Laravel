@@ -427,7 +427,7 @@ class UserController extends Controller
     {
         $user = User::whereUuid($uuid)->firstOrFail();
         if ($user->avatar != null) {
-            $pathToFile = storage_path('app/avatars/' . $user->avatar);
+            $pathToFile = storage_path('app/public/' . $user->avatar);
 
             return response()->download($pathToFile, null, [], null);
         } else {

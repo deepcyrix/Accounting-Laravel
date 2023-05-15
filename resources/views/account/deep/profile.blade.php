@@ -20,7 +20,8 @@
                 @if(auser()->avatar)
                   <img class="avatar avatar-xl me-3" 
                   id="attachment-img-tag" 
-                  src="/{{ auser()->avatar }}" 
+                  {{-- src="/{{ auser()->avatar }}"  --}}
+                  src="{{route('account.users.retrieve', auser()->uuid) }}" 
                   height="40" width="40">
                 @else
                   <span class="avatar avatar-xl me-3"
