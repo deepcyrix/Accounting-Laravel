@@ -22,7 +22,7 @@
             </div>
             <div class="text-center">
               @if(auser()->avatar)
-                <span class="avatar avatar-xl mb-3 avatar-rounded" style="background-image: url({{ route('account.users.retrieve', auser()->uuid) }})"></span>
+                <span class="avatar avatar-xl mb-3 avatar-rounded" style="background-image: url({{ '/' . auser()->avatar }})"></span>
               @else
                 <span class="avatar avatar-xl mb-3 avatar-rounded"
                 id="attachment-span-tag" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
