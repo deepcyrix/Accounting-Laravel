@@ -155,11 +155,12 @@ class JobOrderController extends OrderController
                 ['name'=>   'Job Order Entry details'],
             ];
 
+            $statuses = listStatuses('job-orders', $so);
             $activities = Activity::where('subject_type', SalesOrder::class)
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view(userSide() . '.inflows.job-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'activities'));
+            return view(userSide() . '.inflows.job-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
         } else {
             return redirect()->route(userSide() . '.service-invoices.index')
                 ->with('danger', 'Invalid Job Order entry..');

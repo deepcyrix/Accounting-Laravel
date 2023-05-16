@@ -15,9 +15,6 @@
 @endsection
 
 @section('content')
-@php
-  $statuses = listStatuses('prf', $pr);
-@endphp
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">

@@ -168,11 +168,12 @@ class ProgressInvoiceController extends InvoiceController
                 ['name'=>   'Progress Billing Invoice Entry details'],
             ];
 
+            $statuses = listStatuses('progress-billing-invoices', $invoice);
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)
                 ->get();
 
-            return view('deep.inflows.progress-billing-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'invoice', 'activities'));
+            return view('deep.inflows.progress-billing-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities'));
         } else {
             return redirect()->route('deep.progress-billing-invoices.index')
                 ->with('danger', 'Invalid invoice entry..');

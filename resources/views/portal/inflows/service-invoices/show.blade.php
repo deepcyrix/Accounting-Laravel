@@ -11,9 +11,6 @@
 @endsection
 
 @section('content')
-@php
-  $statuses = listStatuses('service-invoices', $invoice);
-@endphp
 <div class="container-fluid px-4">
   <div class="row">
     <div class="col-9 text-center no-print">
@@ -58,8 +55,8 @@
                 </div>
                 <div class="col col-print-4 my-2">
                     <div>TIN 010-088-875</div>
-                    <div>https://portalofficegroup.com</div>
-                    <div>p.esquivel@portalofficegroup.com</div>
+                    <div>https://deepofficegroup.com</div>
+                    <div>p.esquivel@deepofficegroup.com</div>
                     <div>+632 683 7565</div>
                 </div>
                 <div class="col col-print-4 my-2">

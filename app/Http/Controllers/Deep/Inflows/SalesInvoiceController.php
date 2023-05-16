@@ -193,11 +193,12 @@ class SalesInvoiceController extends InvoiceController
                 ['name'=>   'Sales Invoice Entry details'],
             ];
 
+            $statuses = listStatuses('sales-invoices', $invoice);
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)
                 ->get();
 
-            return view('deep.inflows.sales-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'invoice', 'activities'));
+            return view('deep.inflows.sales-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities'));
         } else {
             return redirect()->route('deep.sales-invoices.index')
                 ->with('danger', 'Invalid invoice entry..');

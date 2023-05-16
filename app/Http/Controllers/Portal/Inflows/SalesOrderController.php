@@ -8,7 +8,6 @@ use App\Http\Requests\Portal\SalesOrderUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\Inflows\SalesOrder;
-use App\Models\Inflows\SalesOrderItem;
 use App\Models\StatusFlag;
 use DB;
 use Illuminate\Http\Request;
@@ -27,6 +26,7 @@ class SalesOrderController extends OrderController
         ];
         $search = $request->get('search', '');
         $salesOrders = SalesOrder::organizationWide()
+            ->whereCategory('sales')
             ->search($search)
             ->sortable()
             ->latest();
@@ -35,10 +35,10 @@ class SalesOrderController extends OrderController
         $request->session()->put('category', 'sales');
 
         if ($request->ajax()) {
-            return view('portal.inflows.sales-orders.table', compact('salesOrders'));
+            return view(userSide() . '.inflows.sales-orders.table', compact('salesOrders'));
         }
 
-        return view('portal.inflows.sales-orders.index', compact('breadcrumbs', 'salesOrders'));
+        return view(userSide() . '.inflows.sales-orders.index', compact('breadcrumbs', 'salesOrders'));
     }
 
     public function create()
@@ -48,13 +48,13 @@ class SalesOrderController extends OrderController
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.sales-orders.index'), 'name'=>'Sales Orders'],
+            ['link'=> route(userSide() . '.sales-orders.index'), 'name'=>'Sales Orders'],
             ['name'=> 'Create Sales Order Entry for ' . $org->name],
         ];
 
         $customers = Customer::organizationWide()->get();
 
-        return view('portal.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'customers'));
+        return view(userSide() . '.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'customers'));
     }
 
     public function store(SalesOrderStoreRequest $request)
@@ -74,12 +74,12 @@ class SalesOrderController extends OrderController
             $this->storeOrder($so, $request);
             DB::commit();
 
-            return redirect()->route('portal.sales-orders.show', vaultin($so->code))
+            return redirect()->route(userSide() . '.sales-orders.show', vaultin($so->code))
                 ->with('success', 'Sales Order entry saved!');
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.sales-orders.index')
+            return redirect()->route(userSide() . '.sales-orders.index')
                 ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
@@ -94,7 +94,7 @@ class SalesOrderController extends OrderController
         }
         $salesOrder->delete();
 
-        return redirect()->route('portal.sales-orders.index')
+        return redirect()->route(userSide() . '.sales-orders.index')
                 ->with('success', 'Sales Order entry deleted!');
     }
 
@@ -106,16 +106,13 @@ class SalesOrderController extends OrderController
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.sales-orders.index'), 'name'=>'Sales Orders'],
+            ['link'=> route(userSide() . '.sales-orders.index'), 'name'=>'Sales Orders'],
             ['name'=> 'Edit Sales Order Entry for ' . $org->name . ' #' . $so->code],
         ];
 
         $customers = Customer::organizationWide()->get();
 
-        return view(
-            'portal.inflows.sales-orders.edit',
-            compact('breadcrumbs', 'org', 'so', 'customers')
-        );
+        return view(userSide() . '.inflows.sales-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers'));
     }
 
     public function update(SalesOrderUpdateRequest $request, $cipher)
@@ -144,19 +141,12 @@ class SalesOrderController extends OrderController
         }
     }
 
-    public function removeItem($id)
-    {
-        $item = SalesOrderItem::find($id);
-        $item->delete();
-
-        return response()->json('success');
-    }
-
     public function show(Request $request, $cipher)
     {
         $org = auser()->organization;
         $decipher = vaultout($cipher);
-        $so = SalesOrder::whereCode($decipher)->first();
+        $so = SalesOrder::whereCode($decipher)->with('statusFlags')->first();
+
         $this->authorize('view', $so, SalesOrder::class);
         if ($so && $so->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -166,14 +156,7 @@ class SalesOrderController extends OrderController
                 ['name'=>   'Sales Order Entry details'],
             ];
 
-            $statuses = [
-                'Draft',
-                'Sent to client',
-                'Approved by client',
-                'With sales invoice',
-                'Fulfilled',
-            ];
-
+            $statuses = listStatuses('sales-orders', $so);
             $activities = Activity::where('subject_type', SalesOrder::class)
                 ->where('subject_id', $so->id)
                 ->get();
@@ -201,8 +184,76 @@ class SalesOrderController extends OrderController
             $so->delete();
         }
 
-        return redirect()->route('portal.sales-orders.index')
+        return redirect()->route(userSide() . '.sales-orders.index')
             ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function forceDelete($id)
+    {
+        $salesOrder = SalesOrder::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        $this->authorize('delete', $salesOrder, SalesOrder::class);
+        foreach ($salesOrder->salesOrderItems() as $so) {
+            $so->withTrashed()->forceDelete();
+        }
+        $salesOrder->forceDelete();
+
+        return redirect()->route(userSide() . '.sales-orders.archives')
+                ->with('success', 'Sales Order entry deleted!');
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $this->authorize('delete-any', SalesOrder::class);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $salesOrders = SalesOrder::withTrashed()->find($bulkids);
+        foreach ($salesOrders as $so) {
+            $so->salesOrderItems()->forceDelete();
+            $so->forceDelete();
+        }
+
+        return redirect()->route(userSide() . '.sales-orders.archives')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        $so = SalesOrder::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore', $so, SalesOrder::class);
+        $so->withoutEvents(function () use ($so) {
+            $so->restore();
+        });
+
+        session()->flash('success', 'Sales Order entry has been restored successfully!');
+
+        return redirect()->route(userSide() . '.sales-orders.archives');
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $this->authorize('restore-any', SalesOrder::class);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $salesOrders = SalesOrder::withTrashed()->find($bulkids);
+        foreach ($salesOrders as $so) {
+            $so->salesOrderItems()->restore();
+            $so->restore();
+        }
+
+        return redirect()->route(userSide() . '.sales-orders.archives')
+            ->with('success', 'Selected entries have been restored!');
     }
 
     public function submit($cipher)
@@ -268,13 +319,14 @@ class SalesOrderController extends OrderController
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['link'=> route('portal.sales-orders.index'), 'name'=>'Sales Orders'],
+            ['link'=> route(userSide() . '.sales-orders.index'), 'name'=>'Sales Orders'],
             ['name'=>'Sales Orders Archives for ' . $org->name],
         ];
         $search = $request->get('search', '');
 
         $salesOrders = SalesOrder::organizationWide()
             ->onlyTrashed()
+            ->whereCategory('sales')
             ->search($search)
             ->sortable()
             ->latest()
@@ -282,77 +334,9 @@ class SalesOrderController extends OrderController
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view('portal.inflows.sales-orders.table', compact('salesOrders'));
+            return view(userSide() . '.inflows.sales-orders.table', compact('salesOrders'));
         }
 
-        return view('portal.inflows.sales-orders.archives', compact('breadcrumbs', 'salesOrders'));
-    }
-
-    public function forceDelete($id)
-    {
-        $salesOrder = SalesOrder::organizationWide()
-            ->withTrashed()
-            ->where('id', $id)->first();
-        $this->authorize('delete', $salesOrder, SalesOrder::class);
-        foreach ($salesOrder->salesOrderItems() as $so) {
-            $so->withTrashed()->forceDelete();
-        }
-        $salesOrder->forceDelete();
-
-        return redirect()->route('portal.sales-orders.archives')
-                ->with('success', 'Sales Order entry deleted!');
-    }
-
-    public function batchForceDelete(Request $request)
-    {
-        $this->authorize('delete-any', SalesOrder::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
-        $bulkids = explode(',', $request->bulkids);
-        $salesOrders = SalesOrder::withTrashed()->find($bulkids);
-        foreach ($salesOrders as $so) {
-            $so->salesOrderItems()->forceDelete();
-            $so->forceDelete();
-        }
-
-        return redirect()->route('portal.sales-orders.archives')
-            ->with('success', 'Selected entries have been deleted!');
-    }
-
-    public function restore($id)
-    {
-        $so = SalesOrder::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore', $so, SalesOrder::class);
-        $so->withoutEvents(function () use ($so) {
-            $so->restore();
-        });
-
-        session()->flash('success', 'Sales Order entry has been restored successfully!');
-
-        return redirect()->route('portal.sales-orders.archives');
-    }
-
-    public function batchRestore(Request $request)
-    {
-        $this->authorize('restore-any', SalesOrder::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
-        $bulkids = explode(',', $request->bulkids);
-        $salesOrders = SalesOrder::withTrashed()->find($bulkids);
-        foreach ($salesOrders as $so) {
-            $so->salesOrderItems()->restore();
-            $so->restore();
-        }
-
-        return redirect()->route('portal.sales-orders.archives')
-            ->with('success', 'Selected entries have been restored!');
+        return view(userSide() . '.inflows.sales-orders.archives', compact('breadcrumbs', 'salesOrders'));
     }
 }

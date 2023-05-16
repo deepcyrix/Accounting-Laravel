@@ -193,16 +193,7 @@ class ServiceInvoiceController extends InvoiceController
                 ['name'=>   'Service Invoice Entry details'],
             ];
 
-            $statuses = [
-                'Draft',
-                'Sent to client',
-                'Partially collected',
-                'Fully collected',
-            ];
-
-            if ($invoice->tax_code_id) {
-                array_push($statuses, 'Tax certificate on-hand');
-            }
+            $statuses = listStatuses('service-invoices', $invoice);
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)
                 ->get();

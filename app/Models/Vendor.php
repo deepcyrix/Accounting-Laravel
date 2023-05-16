@@ -37,7 +37,7 @@ class Vendor extends Model
         if (app()->runningUnitTests()) {
             return 'sqlite';
         }
-        
+
         return $this->connection;
     }
 

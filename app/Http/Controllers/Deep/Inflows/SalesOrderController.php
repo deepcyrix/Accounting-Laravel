@@ -156,11 +156,12 @@ class SalesOrderController extends OrderController
                 ['name'=>   'Sales Order Entry details'],
             ];
 
+            $statuses = listStatuses('sales-orders', $so);
             $activities = Activity::where('subject_type', SalesOrder::class)
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view(userSide() . '.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'activities'));
+            return view(userSide() . '.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
         } else {
             return redirect()->route(userSide() . '.sales-invoices.index')
                 ->with('danger', 'Invalid Sales Order entry..');

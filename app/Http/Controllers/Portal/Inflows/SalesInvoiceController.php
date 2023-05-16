@@ -90,12 +90,6 @@ class SalesInvoiceController extends InvoiceController
                 ->with('danger', 'Sales Invoice items contain invalid format.');
         }
 
-        // $isValidJson = Str::isJson($request->downpayments);
-        // if (!$isValidJson) {
-        //     return redirect()->back()
-        //         ->with('danger', 'Downpayment items contain invalid format.');
-        // }
-
         DB::beginTransaction();
         try {
             $organization = auser()->organization;
@@ -199,17 +193,7 @@ class SalesInvoiceController extends InvoiceController
                 ['name'=>   'Sales Invoice Entry details'],
             ];
 
-            $statuses = [
-                'Draft',
-                'Sent to client',
-                'Partially collected',
-                'Fully collected',
-            ];
-
-            if ($invoice->tax_code_id) {
-                array_push($statuses, 'Tax certificate on-hand');
-            }
-
+            $statuses = listStatuses('sales-invoices', $invoice);
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)
                 ->get();

@@ -16,7 +16,7 @@ class BypassAuthLockScreen
      */
     public function handle(Request $request, Closure $next)
     {
-        if(auth()->check() && url()->previous() == route('login')){
+        if (auth()->check() && url()->previous() == route('login')) {
             return redirect('/');
         }
 
