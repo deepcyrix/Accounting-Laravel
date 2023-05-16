@@ -36,6 +36,9 @@
                     <small class="text-muted">Allowed JPG, GIF or PNG. Max size of 1MB</small>
                   </div>
                 </form>
+                <div class="text-center" id="loader" style="display: none;">
+                  <div class="spinner-grow text-blue" role="status"></div>
+                </div> 
                 </div>
               </div>
           <form class="needs-validation" novalidate method="POST" action="{{route('user-profile-information.update')}}" enctype="multipart/form-data">
@@ -163,12 +166,22 @@
       data: formData,
       processData: false,
       contentType: false,
+      beforeSend: function () 
+      { 
+        $('#loader').show();
+        $('#upload-avatar-form').hide();
+      },
       success: function(response) {
         Swal.fire({
           icon: response.success? 'success' : 'error',
           title: response.success? 'Upload Successful' : 'Upload Failed',
           text: response.success? 'Profile avatar was uploaded successfully.' : 'Profile avatar not uploaded',
         });
+      },
+      complete: function ()
+      { 
+        $('#loader').hide();
+        $('#upload-avatar-form').show();
       },
       error: function(xhr, status, error) {
         Swal.fire({
