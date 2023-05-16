@@ -83,24 +83,24 @@
         <div class="modal-title">Enter Recovery Code</div>
         <p>Please enter your recovery code if you have lost the code for authentication from google.</p>
         <form method="POST" action="{{ route('two-factor.login') }}">
-            @csrf
-            <div class="form-group mb-3 ">
-              <label for="recovery_code" class="form-label required">Recovery Code</label>
-              <div>
-                <input id="recovery_code" type="recovery_code" class="form-control @error('recovery_code') is-invalid @enderror" name="recovery_code" required autocomplete="current-recovery_code">
-                <small class="form-hint">Recovery Code will reset after you use one</small>
-                @error('recovery_code')
-                    <span class="invalid-feedback" role="alert">
-                        <strong>{{ $message }}</strong>
-                    </span>
-                @enderror
-              </div>
-              <div class="row mt-3">
-                <button type="submit" class="btn btn-primary m-auto">
-                  Submit
-                </button>
-              </div>
+          @csrf
+          <div class="form-group mb-3 ">
+            <label for="recovery_code" class="form-label required">Recovery Code</label>
+            <div>
+              <input id="recovery_code" type="recovery_code" class="form-control @error('recovery_code') is-invalid @enderror" name="recovery_code" required autocomplete="current-recovery_code">
+              <small class="form-hint">Recovery Code will reset after you use one</small>
+              @error('recovery_code')
+                  <span class="invalid-feedback" role="alert">
+                      <strong>{{ $message }}</strong>
+                  </span>
+              @enderror
             </div>
+            <div class="row mt-3">
+              <button type="submit" class="btn btn-primary m-auto">
+                Submit
+              </button>
+            </div>
+          </div>
         </form>
       </div>
     </div>
