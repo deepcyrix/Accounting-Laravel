@@ -103,9 +103,8 @@ class JobOrderControllerTest extends TestCase
 
         //$response->assertRedirect(route('deep.job-orders.show',vaultin($so->code)));
         $response
-            ->assertRedirect();
-        
-        $response->assertSessionHas('success', 'Job Order entry updated!');
+            ->assertRedirect()
+            ->assertSessionHas('success', 'Job Order entry updated!');
     }
 
     public function test_soft_deletes_the_job_order()
