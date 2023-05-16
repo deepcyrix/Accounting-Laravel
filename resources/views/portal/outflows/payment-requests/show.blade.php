@@ -447,60 +447,60 @@
         @endif
 
         @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <label class="form-label">For PRF Closing Requirements</label>
-                  @switch($pr->mop)
-                    @case('cav')
-                      @if($pr->cashVoucher)
-                        @include('_particles.span-check', ['log' => 'Related Cash Voucher exists'])
-                        @if($pr->cashVoucher->status == 'approved')
-                          @include('_particles.span-check', ['log' => 'Related Cash Voucher is closed'])
-                        @else
-                          @include('_particles.span-x', ['log' => 'Related Cash Voucher is not closed'])
-                        @endif
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <label class="form-label">For PRF Closing Requirements</label>
+                @switch($pr->mop)
+                  @case('cav')
+                    @if($pr->cashVoucher)
+                      @include('_particles.span-check', ['log' => 'Related Cash Voucher exists'])
+                      @if($pr->cashVoucher->status == 'approved')
+                        @include('_particles.span-check', ['log' => 'Related Cash Voucher is closed'])
                       @else
-                        @include('_particles.span-x', ['log' => 'Related Cash Voucher does not exist'])
+                        @include('_particles.span-x', ['log' => 'Related Cash Voucher is not closed'])
                       @endif
-                      @break
-                    @case('chv')
-                      @if($pr->checkVoucher)
-                        @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
-                        @if($pr->checkVoucher->status != 'approved')
-                          @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
-                        @else
-                          @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
-                        @endif
+                    @else
+                      @include('_particles.span-x', ['log' => 'Related Cash Voucher does not exist'])
+                    @endif
+                    @break
+                  @case('chv')
+                    @if($pr->checkVoucher)
+                      @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
+                      @if($pr->checkVoucher->status != 'approved')
+                        @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
                       @else
-                        @include('_particles.span-x', ['log' => 'Related Check Voucher does not exist'])
+                        @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
                       @endif
-                      @break
-                    @case('pcv')
-                      @if($pr->pettyCashVoucher)
-                        @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher exists'])
-                        @if($pr->pettyCashVoucher->status == 'closed')
-                          @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
-                        @else
-                          @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
-                        @endif
+                    @else
+                      @include('_particles.span-x', ['log' => 'Related Check Voucher does not exist'])
+                    @endif
+                    @break
+                  @case('pcv')
+                    @if($pr->pettyCashVoucher)
+                      @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher exists'])
+                      @if($pr->pettyCashVoucher->status == 'closed')
+                        @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
                       @else
-                        @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher does not exist'])
+                        @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
                       @endif
-                      @break
-                    @case('wt')
-                      @if($pr->hasWtFile())
-                        @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
-                      @else
-                        @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])
-                      @endif
-                      @break
-                  @endswitch
-              </div>
+                    @else
+                      @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher does not exist'])
+                    @endif
+                    @break
+                  @case('wt')
+                    @if($pr->hasWtFile())
+                      @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
+                    @else
+                      @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])
+                    @endif
+                    @break
+                @endswitch
             </div>
-          @endif
+          </div>
+        @endif
 
         @if($pr->currentStatus()->name == 'Approved/Uploaded PDF' && $pr->hasApprovedVoucherFile())
-          @include('_particles.approve-entry', ['url' => route('deep.payment-requests.approve', $cipher)])
+          @include('_particles.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
         @endif
 
         @switch($pr->mop)
@@ -576,12 +576,66 @@
           ])
         @endif
 
+        @if($pr->currentStatus()->name == 'Document Reviewed' && $pr->tax_code_id && $pr->paymentBreakdown->ewt_status == 'pending')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <span><strong>Tax Code:</strong> {{ $pr->taxCode->atc_entry }}</span>
+              <span><strong>EWT Amount:</strong> {{ monefy($pr->paymentBreakdown->ewt_amt) }}</span>
+              <form action="{{ route('portal.payment-requests.release', $cipher) }}" method="POST" enctype="multipart/form-data" id="entityUploadForm">
+                @csrf
+                <div class="d-flex py-1 align-items-center">
+                  <div class="flex-fill">
+                    <div class="form-label required">Tax Certificate File</div>
+                    <input type="file" name="entity_upload_file" id="file-uploader" class="form-control" required />
+                    <span>Please upload file less than 5MB.</span>
+                  </div>
+                </div>
+                <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">UPLOAD</button>
+              </form>
+            </div>
+          </div>
+        @endif
+
+        @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
+          @if($pr->creator_id == auser()->id)
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="d-grid gap-2">
+                  @if($pr->paymentRequest && $ca->paymentRequest->status == 'approved')
+                  <a href="{{ route('portal.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pr->currentStatus()->name == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  </a>
+                  @else
+                  @endif
+                </div>
+              </div>
+            </div>
+          @endif
+        @endif
+
+        @if($pr->currentStatus()->name == 'Closed')
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <label class="form-label">For Doc Review Requirements</label>
+              @if($pr->paymentBreakdown)
+                @include('_particles.span-check', ['log' => 'PRF VAT Breakdown exists'])
+                @if($pr->paymentBreakdown->ewt_status == 'pending')
+                  @include('_particles.span-check', ['log' => 'PRF Tax Certificate is on-hand'])
+                @else
+                  @include('_particles.span-x', ['log' => 'PRF Tax Certificate is pending..'])
+                @endif
+              @else
+                @include('_particles.span-x', ['log' => 'PRF VAT Breakdown does not exists'])
+              @endif
+            </div>
+          </div>
+        @endif
+
         @if($pr->hasFormFile())
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <div class="d-grid gap-2">
                 <span class="text-center">
-                    <a href="{{ route('portal.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  <a href="{{ route('portal.media-files.retrieve', $pr->ff_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
                   <hr class="mt-1 mb-1">
                   <div class="form-label">Supporting Files</div>
                   @foreach($pr->attachments as $file)
@@ -591,7 +645,7 @@
                         <br>
                     @endif  
                   @endforeach
-                  </span>
+                </span>
               </div>
             </div>
           </div>
@@ -625,6 +679,14 @@
         </div>
       </div>
     </div>
+    @if($pr->currentStatus()->name == 'Closed')
+      @include('portal.outflows.payment-requests.review')
+    @endif
+    @if($pr->currentStatus()->name == 'Document Reviewed')
+      @include('portal.outflows.payment-requests.review-details')
+    @endif
+    @if($pr->currentStatus()->name == 'EWT File Uploaded')
+    @endif
   </div>
 @endsection
 

@@ -317,7 +317,7 @@ class SalesInvoiceControllerTest extends TestCase
         ];
 
         $response = $this->post(route('deep.sales-invoices.upload',vaultin($so->code)), $data);
-        //$this->assertFileExists(storage_path('app/invoices/'. $so->organization->code .'/'. $so->mediaFiles()->first()->name));
+        $this->assertFileExists(storage_path('app/invoices/'. $so->organization->code .'/'. $so->attachments()->first()->name));
         //$response->assertRedirect(route('deep.sales-orders.show',vaultin($so->code)));
     }
 

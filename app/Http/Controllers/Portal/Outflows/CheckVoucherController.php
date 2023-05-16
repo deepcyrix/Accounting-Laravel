@@ -259,11 +259,11 @@ class CheckVoucherController extends Controller
                 'submitted' => 'Check Voucher entry saved and is submitted for review!',
             ];
 
-            return redirect()->route('deep.check-vouchers.show', vaultin($cv->code))->withSuccess($status_msg[$request->status]);
+            return redirect()->route('portal.check-vouchers.show', vaultin($cv->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('deep.check-vouchers.index')
+            return redirect()->route('portal.check-vouchers.index')
                 ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
         }
     }
