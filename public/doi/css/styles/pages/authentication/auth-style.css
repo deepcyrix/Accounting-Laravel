@@ -39,5 +39,5 @@
 /*========== Lock Screen ==========*/
 #lock-screen {
   background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
-    url('/doi/assets/backgrounds/coffee-table.jpeg') no-repeat center center / cover;
+    url('/doi/assets/backgrounds/coffeebean-desk.jpeg') no-repeat center center / cover;
 }
