@@ -370,7 +370,7 @@
           </div>
         @endif
 
-        @if($ca->status == 'liquidated' && $ca->paymentRequest && $ca->paymentRequest->status == 'approved' && $ca->liquidations->whereNotNull('actual_amt')->count() > 0)
+        @if($ca->status == 'liquidated' && $ca->paymentRequest && $ca->paymentRequest->status == 'Closed' && $ca->liquidations->whereNotNull('actual_amt')->count() > 0)
           @if($ca->reimbursement || $ca->cashReturn)
             @include('_particles.approve-entry', [
               'url' => route('portal.cash-advances.approve', $cipher)
@@ -383,7 +383,7 @@
                 <label class="form-label">For Liquidation Requirements</label>
                 @if($ca->paymentRequest)
                   @include('_particles.span-check', ['log' => 'Payment Request exists'])
-                  @if($ca->paymentRequest->status != 'approved')
+                  @if($ca->paymentRequest->status != 'Closed')
                     @include('_particles.span-x', ['log' => 'Payment Request is not yet closed'])
                     @include('_particles.outflows-cta.ca-switcher', ['ca' => $ca])
                   @else

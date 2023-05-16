@@ -40,7 +40,7 @@ class JobOrderControllerTest extends TestCase
             ->assertViewHas('jobOrders');
     }
 
-    public function test_stores_the_sales_orders()
+    public function test_stores_the_job_orders()
     {
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
@@ -95,13 +95,13 @@ class JobOrderControllerTest extends TestCase
             'status'=> $this->faker->randomElement(['draft','sent'])
         ];
 
-        $response = $this->put(route('deep.job-orders.update', vaultin($so->code)), $data);
+        $response = $this->put(route('portal.job-orders.update', vaultin($so->code)), $data);
 
         $data['id'] = $so->id;
 
         $this->assertDatabaseHas('sales_orders', ['id'=> $data['id']]);
 
-        //$response->assertRedirect(route('deep.job-orders.show',vaultin($so->code)));
+        //$response->assertRedirect(route('portal.job-orders.show',vaultin($so->code)));
         $response
             ->assertRedirect()
             ->assertSessionHas('success', 'Job Order entry updated!');
@@ -181,6 +181,7 @@ class JobOrderControllerTest extends TestCase
         ];
 
         $response = $this->post(route('portal.job-orders.upload',vaultin($so->code)), $data);
+        //should be app/job-orders?
         $this->assertFileExists(storage_path('app/sales-orders/'. $so->organization->code .'/'. $so->attachments()->first()->name));
         //$response->assertRedirect(route('portal.sales-orders.show',vaultin($so->code)));
     }

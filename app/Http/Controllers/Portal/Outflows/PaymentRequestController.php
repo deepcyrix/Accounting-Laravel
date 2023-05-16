@@ -3,16 +3,20 @@
 namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\PrfReviewRequest;
 use App\Http\Requests\Portal\PrfStoreRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
+use App\Models\Outflows\Liquidation;
+use App\Models\Outflows\PaymentBreakdown;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PaymentRequestItem;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
+use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
@@ -508,6 +512,78 @@ class PaymentRequestController extends Controller
         }
 
         return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Payment Request entry has been approved.');
+    }
+
+    public function review(PrfReviewRequest $request, $cipher)
+    {
+        $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+        if ($pr) {
+            $count = count($request->exp_item_group);
+            switch($pr->type) {
+                case 'ca':
+                    for ($i = 0; $i < $count; $i++) {
+                        $pri = Liquidation::find($request->exp_item_group[$i]['pri_id']);
+                        $pri->input_tax_type = $request->exp_item_group[$i]['input_tax_type'];
+                        $pri->input_tax = $request->exp_item_group[$i]['input_tax'];
+                        $pri->save();
+                    }
+                    break;
+                case 'pca':
+                    for ($i = 0; $i < $count; $i++) {
+                        $pri = ProjectLiquidation::find($request->exp_item_group[$i]['pri_id']);
+                        $pri->input_tax_type = $request->exp_item_group[$i]['input_tax_type'];
+                        $pri->input_tax = $request->exp_item_group[$i]['input_tax'];
+                        $pri->save();
+                    }
+                    break;
+                default:
+                    for ($i = 0; $i < $count; $i++) {
+                        $pri = PaymentRequestItem::find($request->exp_item_group[$i]['pri_id']);
+                        $pri->input_tax_type = $request->exp_item_group[$i]['input_tax_type'];
+                        $pri->input_tax = $request->exp_item_group[$i]['input_tax'];
+                        $pri->save();
+                    }
+                    break;
+            }
+
+            $pb = new PaymentBreakdown();
+            $pb->payment_request_id = $pr->id;
+
+            $pb->cgne = $request->cgne;
+            $pb->cge = $request->cge;
+            $pb->dpg = $request->dpg;
+            $pb->ig = $request->ig;
+            $pb->dps = $request->dps;
+            $pb->srn = $request->srn;
+            $pb->oth = $request->oth;
+            $pb->total_purchases = $request->total_purchases;
+            $pb->cgne_it = $request->cgne_it;
+            $pb->cge_it = $request->cge_it;
+            $pb->dpg_it = $request->dpg_it;
+            $pb->ig_it = $request->ig_it;
+            $pb->dps_it = $request->dps_it;
+            $pb->srn_it = $request->srn_it;
+            $pb->oth_it = $request->oth_it;
+            $pb->total_taxes = $request->total_taxes;
+            $pb->grand_total = $request->grand_total;
+            if ($pr->tax_code_id) {
+                $pb->ewt_amt = $request->ewt;
+                $pb->total_lewt_amt = $request->lewt_amt;
+                $pb->ewt_status = 'pending';
+                if ($request->ewt_file) {
+                    $pb->ewt_status = 'received';
+                }
+            }
+            $pb->save();
+
+            $status = new StatusFlag([
+                'name' => 'Document Reviewed',
+            ]);
+            $pr->statusFlags()->save($status);
+            tracelog($pr, 'reviewed');
+        }
+
+        return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Payment Request entry has been reviewed');
     }
 
     public function destroy($id)
