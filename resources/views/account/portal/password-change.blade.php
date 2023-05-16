@@ -17,7 +17,10 @@
           @csrf
           @method('PUT')
           <div class="card-body">
-            <h2 class="mt-1 mb-4">Change Password</h2>
+            <h2 class="mt-1">Change Password</h2>
+            <div class="text-muted mb-4">
+              Your new password must be different to previously used passwords.
+            </div>
             <div class="card-body">
               <div class="row">
                 <div class="col-12 mb-3">
