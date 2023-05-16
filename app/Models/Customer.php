@@ -32,6 +32,17 @@ class Customer extends Model
         'is_active' => 'boolean',
     ];
 
+    // Add the following method to override the connection
+    public function getConnectionName()
+    {
+        // Use the SQLite connection when running tests
+        if (app()->runningUnitTests()) {
+            return 'sqlite';
+        }
+        
+        return $this->connection;
+    }
+
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
