@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Scopes\Searchable;
 use App\Notifications\CustomResetPasswordNotification;
 use App\Notifications\CustomVerifyEmailNotification;
+use App\Services\UserOnlineStatusManager;
 use Cache;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -81,11 +82,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function setPhoneAttribute($value)
     {
-        if (empty($value)) { // will check for empty string
-            $this->attributes['phone'] = null;
-        } else {
-            $this->attributes['phone'] = $value;
-        }
+        $this->attributes['phone'] = $value ?? null;
     }
 
     public function getRoleAttribute()
@@ -105,9 +102,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function getFullNameLong()
     {
-        //error expected when doing initials() because of null value in middle name it leaves an extra space character
-        return $this->middle_name ? $this->first_name . ' ' . $this->middle_name . ' ' . $this->last_name
-        : $this->getFullNameShort(); //changes
+        return $this->middle_name ? $this->first_name . ' ' . $this->middle_name . ' ' . $this->last_name : $this->getFullNameShort();
     }
 
     public function getFullNameShort()
@@ -127,7 +122,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function scopeOrganizationWide($query)
     {
-        return $query->where('active_organization_id', auser()->active_organization_id);
+        return $query->where('active_organization_id', $this->active_organization_id);
     }
 
     public function addresses()
@@ -215,24 +210,34 @@ class User extends Authenticatable implements MustVerifyEmail
         return $first . '' . $last;
     }
 
-    public function userOnlineStatus()
+    public function getLastSeenText()
     {
-        $users = self::all();
-        foreach ($users as $user) {
-            if (Cache::has('user-is-online-' . $user->id)) {
-                echo $user->name . ' is online. Last seen: ' . Carbon::parse($user->last_seen)->diffForHumans() . ' <br>';
-            } else {
-                echo $user->name . ' is offline. Last seen: ' . Carbon::parse($user->last_seen)->diffForHumans() . ' <br>';
-            }
-        }
+        $lastSeen = $this->last_seen;
+        return Carbon::parse($lastSeen)->diffForHumans();
     }
 
     public function isOnline()
     {
-        if (Cache::has('user-is-online-' . $this->id)) {
-            return 'online';
-        } else {
-            return 'offline';
-        }
+        return UserOnlineStatusManager::isUserOnline($this->id);
+    }
+
+    public static function getUserOnlineStatus($userId)
+    {
+        $user = User::findOrFail($userId);
+
+        return [
+            'status' => $user->isOnline() ? 'online' : 'offline',
+            'lastSeenText' => $user->getLastSeenText(),
+        ];
+    }
+
+    public function setUserOnlineStatus()
+    {
+        UserOnlineStatusManager::setUserOnlineStatus($this->id);
+    }
+
+    public function setUserOfflineStatus()
+    {
+        UserOnlineStatusManager::setUserOfflineStatus($this->id);
     }
 }
