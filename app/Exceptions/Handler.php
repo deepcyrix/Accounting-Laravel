@@ -3,9 +3,9 @@
 namespace App\Exceptions;
 
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Session\TokenMismatchException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
-use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -57,6 +57,7 @@ class Handler extends ExceptionHandler
 
         if ($exception instanceof TokenMismatchException) {
             session()->put('url.intended', $request->fullUrl());
+
             return redirect()->route('login');
         }
 
@@ -76,6 +77,7 @@ class Handler extends ExceptionHandler
     {
         if ($exception instanceof TokenMismatchException) {
             session()->put('url.intended', $request->fullUrl());
+
             return redirect()->route('login');
         }
 

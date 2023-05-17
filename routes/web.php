@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/lock-screen', [LockScreenController::class, 'lock'])->name('lock-screen')->middleware('auth','lock.bypass');
+Route::get('/lock-screen', [LockScreenController::class, 'lock'])->name('lock-screen')->middleware('auth', 'lock.bypass');
 Route::post('/unlock-screen', [LockScreenController::class, 'unlock'])->name('unlock-screen');
 
 Route::redirect('/', 'login')->middleware(['caffeinated']);

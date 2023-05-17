@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Account;
 
-use App\Models\Device;
 use App\Http\Controllers\Controller;
-use DB;
+use App\Models\Device;
 use Illuminate\Http\Request;
 use Session;
 

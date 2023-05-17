@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Account;
 
-use Laravel\Fortify\Http\Controllers\UpdateEmailController as FortifyUpdateEmailController;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Laravel\Fortify\Http\Controllers\UpdateEmailController as FortifyUpdateEmailController;
 
 class UpdateEmailController extends FortifyUpdateEmailController
 {
@@ -29,4 +29,3 @@ class UpdateEmailController extends FortifyUpdateEmailController
         return parent::updateEmail($request);
     }
 }
-

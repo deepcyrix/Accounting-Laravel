@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Karmendra\LaravelAgentDetector\AgentDetector;
 
 class Device extends Model
@@ -41,6 +41,7 @@ class Device extends Model
     {
         $ad = new AgentDetector($this->name);
         $name = $ad->deviceBrand() . '(' . $this->ip_address . ')' . $ad->deviceModel() . ' ' . $ad->platform() . ' ' . $ad->platformVersion() . ' ' . $ad->browser() . ' ' . $ad->browserVersion();
+
         return $name;
     }
 }

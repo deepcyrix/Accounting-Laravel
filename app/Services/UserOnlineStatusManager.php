@@ -1,9 +1,8 @@
-<?
+<?php
 
 namespace App\Services;
 
 use Cache;
-use Carbon\Carbon;
 
 class UserOnlineStatusManager
 {

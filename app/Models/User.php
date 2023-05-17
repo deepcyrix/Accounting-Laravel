@@ -6,7 +6,6 @@ use App\Models\Scopes\Searchable;
 use App\Notifications\CustomResetPasswordNotification;
 use App\Notifications\CustomVerifyEmailNotification;
 use App\Services\UserOnlineStatusManager;
-use Cache;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -213,6 +212,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getLastSeenText()
     {
         $lastSeen = $this->last_seen;
+
         return Carbon::parse($lastSeen)->diffForHumans();
     }
 
@@ -223,7 +223,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public static function getUserOnlineStatus($userId)
     {
-        $user = User::findOrFail($userId);
+        $user = self::findOrFail($userId);
 
         return [
             'status' => $user->isOnline() ? 'online' : 'offline',

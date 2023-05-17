@@ -365,7 +365,7 @@ class BudgetAllocationController extends Controller
 
         return view(
             'portal.outflows.budget-allocations.edit',
-            compact('breadcrumbs', 'org', 'projects', 'ba','payees')
+            compact('breadcrumbs', 'org', 'projects', 'ba', 'payees')
         );
     }
 
