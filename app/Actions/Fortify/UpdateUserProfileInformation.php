@@ -2,10 +2,12 @@
 
 namespace App\Actions\Fortify;
 
+use Carbon\Carbon;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
 
 class UpdateUserProfileInformation implements UpdatesUserProfileInformation
@@ -35,22 +37,30 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             'avatar' => ['nullable', 'mimes:jpg,jpeg,png', 'max:800'],
         ])->validate();
 
-        if (request()->hasFile('avatar')) {
-            if ($user->avatar != null) {
-                if (Storage::disk('avatars')->exists($user->avatar)) {
-                    Storage::disk('avatars')->delete($user->avatar);
-                }
-            }
-            $file = request()->file('avatar');
-            $filename = str_replace(' ', '_', $user->uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-            $path = $filename;
-            request()->avatar->storeAs('avatars', $path);
-            $user->avatar = $path;
-        }
-
         if ($input['email'] !== $user->email &&
             $user instanceof MustVerifyEmail) {
+            // $this->updateVerifiedUser($user, $input);
+            // Implement additional security measures for email updates
+            $cooldownPeriodInMinutes = 60;
+            $lastUpdateTimestamp = $user->last_email_update_at;
+            $cooldownTimestamp = Carbon::parse($lastUpdateTimestamp)->addMinutes($cooldownPeriodInMinutes);
+            if ($cooldownTimestamp->isFuture()) {
+                throw ValidationException::withMessages([
+                    'email' => 'You can update your email again after the cooldown period.',
+                ]);
+            }
+
+            $emailUpdateLimit = 10;
+            $emailUpdatesCount = $user->email_updates_count;
+            if ($emailUpdatesCount >= $emailUpdateLimit) {
+                throw ValidationException::withMessages([
+                    'email' => 'You have reached the maximum limit for email updates.',
+                ]);
+            }
+
             $this->updateVerifiedUser($user, $input);
+            $user->email_updates_count++;
+            $user->save();
         } else {
             $user->forceFill([
                 'first_name' => $input['first_name'],
