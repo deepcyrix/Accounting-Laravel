@@ -25,6 +25,7 @@
         "guzzlehttp/guzzle": "^7.0.1",
         "hashids/hashids": "^4.1",
         "infinitypaul/laravel-password-history-validation": "dev-master",
+        "karmendra/laravel-agent-detector": "^1.1",
         "kyslik/column-sortable": "^6.4",
         "laravel/fortify": "^1.17.0",
         "laravel/framework": "^9.0",
@@ -107,7 +108,10 @@
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,
-        "platform-checks": false
+        "platform-checks": false,
+        "allow-plugins": {
+            
+        }
     },
     "minimum-stability": "dev",
     "prefer-stable": true

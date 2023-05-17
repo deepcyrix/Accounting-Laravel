@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.' . userside())
 
 @section('title', 'Account Settings')
 
@@ -53,102 +53,36 @@
               <div class="card-body px-0">
                 <div class="divide-y">
                   @foreach($devices as $device)
-                  <div>
-                    <div class="row px-3">
-                      <span class="icon me-3"><i class="ti ti-device-desktop"></i></span>
-                      <div class="col">
-                        <a href="#" class="text-body d-block">{{$device->user_agent}}</a>
-                        <div class="d-block text-muted mt-n1">
-                          {{ $device->ip_address }} &#183; 
-                          <span class="badge bg-green-lt text-capitalize fw-normal fs-6 my-auto">
-                            {{ Carbon\Carbon::parse($device->last_activity)->diffForHumans() }}
-                          </span>
+                    <div>
+                      <div class="row px-3">
+                        <span class="icon me-3"><i class="ti ti-device-desktop"></i></span>
+                        <div class="col">
+                          <a href="#" class="text-body d-block">{{ $device->device_info }}</a>
+                          <div class="d-block text-muted mt-n1">
+                            {{ $device->os }} &#183; 
+                            <span class="badge bg-green-lt text-capitalize fw-normal fs-6 my-auto">
+                              {{ Carbon\Carbon::parse($device->last_activity)->diffForHumans() }}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                      <div class="card-actions col-auto d-flex">
-                        <div class="dropdown d-flex align-items-center">
-                          <a href="#" class="btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <i class="ti ti-dots-vertical icon"></i>
-                          </a>
-                          <div class="dropdown-menu dropdown-menu-end">
-                            <a class="dropdown-item" href="#">Not you?</a>
-                            @if ($current_session_id == $device->id)
-                              <td><button type="button" :disabled="true" class="btn btn-primary">This Device</button></td>
-                            @else
-                              <a class="dropdown-item" href="{{ route('account.devices.logoutSpecific',$device->id)}}">Log out</a>
-                            @endif
+                        <div class="card-actions col-auto d-flex">
+                          <div class="dropdown d-flex align-items-center">
+                            <a href="#" class="btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                              <i class="ti ti-dots-vertical icon"></i>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                              <a class="dropdown-item" href="#">Not you?</a>
+                              @if ($current_session_id == $device->session_id)
+                                <a class="dropdown-item" href="#">This Device</a>
+                              @else
+                                <a class="dropdown-item" href="{{ route('account.devices.logoutDevice', ['device_id' => $device->id]) }}">Log out</a>
+                              @endif
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
                   @endforeach
-                  {{-- <div>
-                    <div class="row px-3">
-                      <span class="icon me-3"><i class="ti ti-device-mobile"></i></span>
-                      <div class="col text-truncate">
-                        <a href="#" class="text-body d-block">iPhone 13 Pro Max - Makati, Philippines</a>
-                        <div class="d-block text-muted text-truncate mt-n1">
-                          Chrome Mobile &middot 7 hours ago
-                        </div>
-                      </div>
-                      <div class="card-actions col-auto d-flex">
-                        <div class="dropdown d-flex align-items-center">
-                          <a href="#" class="btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <i class="ti ti-dots-vertical icon"></i>
-                          </a>
-                          <div class="dropdown-menu dropdown-menu-end">
-                            <a class="dropdown-item" href="#">Not you?</a>
-                            <a class="dropdown-item" href="#">Log out</a>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div>
-                    <div class="row px-3">
-                      <span class="icon me-3"><i class="ti ti-device-mobile"></i></span>
-                      <div class="col text-truncate">
-                        <a href="#" class="text-body d-block">iPhone 13 Pro Max - Makati, Philippines</a>
-                        <div class="d-block text-muted text-truncate mt-n1">
-                          Chrome Mobile &middot 1 day ago
-                        </div>
-                      </div>
-                      <div class="card-actions col-auto d-flex">
-                        <div class="dropdown d-flex align-items-center">
-                          <a href="#" class="btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <i class="ti ti-dots-vertical icon"></i>
-                          </a>
-                          <div class="dropdown-menu dropdown-menu-end">
-                            <a class="dropdown-item" href="#">Not you?</a>
-                            <a class="dropdown-item" href="#">Log out</a>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div>
-                    <div class="row px-3">
-                     <span class="icon me-3"><i class="ti ti-device-desktop"></i></span>
-                      <div class="col text-truncate">
-                        <a href="#" class="text-body d-block">Mac - Makati, Philippines</a>
-                        <div class="d-block text-muted text-truncate mt-n1">
-                          Chrome &middot January 9, 2022
-                        </div>
-                      </div>
-                      <div class="card-actions col-auto d-flex">
-                        <div class="dropdown d-flex align-items-center">
-                          <a href="#" class="btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            <i class="ti ti-dots-vertical icon"></i>
-                          </a>
-                          <div class="dropdown-menu dropdown-menu-end">
-                            <a class="dropdown-item" href="#">Not you?</a>
-                            <a class="dropdown-item" href="#">Log out</a>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div> --}}
                 </div>
               </div>
               <div class="card-footer">

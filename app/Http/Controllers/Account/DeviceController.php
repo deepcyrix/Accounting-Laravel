@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Account;
 
+use App\Models\Device;
 use App\Http\Controllers\Controller;
 use DB;
 use Illuminate\Http\Request;
@@ -16,16 +17,8 @@ class DeviceController extends Controller
      */
     public function index()
     {
-        $devices = DB::table('sessions')
-            ->where('user_id', auser()->id)
-            ->get()->reverse();
+        $devices = Device::where('user_id', auth()->id())->latest()->get();
 
-        $destinations = [
-            'deepend' => 'account.devices.deepend',
-            'clientend' => 'account.devices.clientend',
-        ];
-
-        //return view($destinations[auser()->type])
         return view('account.core.security-setting')
             ->with('devices', $devices)
             ->with('current_session_id', Session::getId());
@@ -36,19 +29,12 @@ class DeviceController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function logoutDevice(Request $request, $device_id)
+    public function logoutDevice(Request $request, Device $device)
     {
-        DB::table('sessions')
-            ->where('id', $device_id)->delete();
+        $device->delete();
 
-        $routes = [
-            'deepend' => 'deep.account.devices',
-            'clientend' => 'portal.account.devices',
-        ];
-
-        //redirect()->route($routes[auser()->type])
         return redirect()->route('account.devices.index')
-            ->with('Device session removed successfully!');
+            ->with('success', 'Device session removed successfully!');
     }
 
     /**
@@ -58,17 +44,11 @@ class DeviceController extends Controller
      */
     public function logoutAllDevices(Request $request)
     {
-        DB::table('sessions')
-            ->where('user_id', auser()->id)
-            ->where('id', '!=', Session::getId())->delete();
+        Device::where('user_id', auth()->id())
+            ->where('id', '!=', Session::getId())
+            ->delete();
 
-        $routes = [
-            'deepend' => 'deep.account.devices',
-            'clientend' => 'portal.account.devices',
-        ];
-
-        //redirect()->route($routes[auser()->type])
         return redirect()->route('account.devices.index')
-            ->with('All other device sessions removed successfully!');
+            ->with('success', 'All other device sessions removed successfully!');
     }
 }

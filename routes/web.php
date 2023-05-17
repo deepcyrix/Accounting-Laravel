@@ -51,7 +51,7 @@ Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 've
     Route::get('devices/logout/all', [DeviceController::class, 'logoutAllDevices'])
         ->name('devices.logoutAll');
     Route::get('devices/logout/{device_id}', [DeviceController::class, 'logoutDevice'])
-        ->name('devices.logoutSpecific');
+        ->name('devices.logoutDevice');
 
     Route::view('security-setting', 'account.core.security-setting')->name('security-setting');
 
