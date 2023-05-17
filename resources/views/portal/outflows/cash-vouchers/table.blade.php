@@ -42,7 +42,7 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($cv->payee) }}
+            {{ ucwords($cv->payee->entry) }}
           </td>
           <td class="text-end">
             {{ accting_format($cv->total_amt) }}
@@ -63,25 +63,25 @@
           <td class="text-center">{{ $cv->creator->full_name }}</td>
           <td class="text-end">
             @if(!$cv->deleted_at)
-            <span class="text-nowrap">
+              <span class="text-nowrap">
                 @if($cv->status == 'draft')
                   <a href="{{ route('portal.cash-vouchers.edit', vaultin($cv->code)) }}" class="me-1">
                     <i class="ti ti-edit"></i>
-              </a>
+                  </a>
                 @endif
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.cash-vouchers.destroy', $cv->id) }}"><i class="ti ti-trash"></i>
-              </a>
-            </span>
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-              <i class="ti ti-dots-vertical"></i>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li>
-                <a class="dropdown-item" href=" {{ route('portal.payment-requests.show', vaultin($cv->code)) }}">
-                  <i class="ti ti-eye me-1"></i>View Details
                 </a>
-              </li>
-            </ul>
+              </span>
+              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <a class="dropdown-item" href=" {{ route('portal.cash-vouchers.show', vaultin($cv->code)) }}">
+                    <i class="ti ti-eye me-1"></i>View Details
+                  </a>
+                </li>
+              </ul>
             @else
               <span class="text-nowrap">
                 <a class="me-1 restore-record" href="javascript:void(0);"

@@ -174,7 +174,7 @@
       <div class="col-lg-3">
         @if($pr)
           @include('_particles.related-prf', [
-            'side' => 'deep',
+            'side' => 'portal',
             'pr' => $pr
           ])
         @endif
