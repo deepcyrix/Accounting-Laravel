@@ -80,8 +80,10 @@
             @if(!$ba->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', vaultin($ba->code)) }}"><i class="ti ti-edit"></i>
-              </a>
+              @if($ba->status == 'draft')
+                <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', vaultin($ba->code)) }}"><i class="ti ti-edit"></i>
+                </a>
+              @endif
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $ba->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>

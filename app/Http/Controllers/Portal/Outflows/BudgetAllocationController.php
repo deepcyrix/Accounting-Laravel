@@ -360,11 +360,12 @@ class BudgetAllocationController extends Controller
             ['name'=> 'Edit Budget Allocation Entry for ' . $org->name . ' #' . $ba->code],
         ];
 
+        $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
 
         return view(
             'portal.outflows.budget-allocations.edit',
-            compact('breadcrumbs', 'org', 'projects', 'ba')
+            compact('breadcrumbs', 'org', 'projects', 'ba','payees')
         );
     }
 
@@ -383,7 +384,7 @@ class BudgetAllocationController extends Controller
             if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
                 if (!$project) {
-                    return redirect()->route('deep.budget-allocations.index')
+                    return redirect()->route('portal.budget-allocations.index')
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
