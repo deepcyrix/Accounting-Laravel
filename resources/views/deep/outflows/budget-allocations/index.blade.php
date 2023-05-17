@@ -14,11 +14,11 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a href="{{ route('deep.budget-allocations.create') }}" class="btn btn-primary">
+      <a href="{{ route('deep.budget-allocations.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New Budget Allocation
       </a>
-      <a href="{{ route('deep.budget-allocations.archives') }}" class="btn btn-outline-primary store-record">
+      <a href="{{ route('deep.budget-allocations.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>

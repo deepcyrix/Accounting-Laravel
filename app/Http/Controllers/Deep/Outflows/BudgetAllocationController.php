@@ -360,11 +360,12 @@ class BudgetAllocationController extends Controller
             ['name'=> 'Edit Budget Allocation Entry for ' . $org->name . ' #' . $ba->code],
         ];
 
+        $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
 
         return view(
             'deep.outflows.budget-allocations.edit',
-            compact('breadcrumbs', 'org', 'projects', 'ba')
+            compact('breadcrumbs', 'org', 'projects', 'ba','payees')
         );
     }
 

@@ -68,7 +68,7 @@
                 <div class="form-group row">
                   <label class="form-label col-4">Paid to:</label>
                   <div class="col">
-                    <strong>{{ strtoupper($cv->receiver) }}</strong>
+                    <strong>{{ strtoupper($cv->payee->entry) }}</strong>
                   </div>
                 </div>
                 <div class="form-group row">
@@ -166,7 +166,10 @@
           ])
         @else
           @if($cv->status == 'uploaded')
-            @include('_particles.create-prf')
+            @include('_particles.create-prf', [
+              'side' => 'portal',
+              'ca' => $cv
+            ])
           @endif
         @endif
 
@@ -175,7 +178,7 @@
             <div class="card-body row m-1">
               <div class="d-grid gap-2">
                 <span class="text-center">
-                    <a href="{{ route('core.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  <a href="{{ route('core.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
                   <hr>
                   <div class="form-label">Supporting Files</div>
                   @foreach($cv->attachments as $file)
@@ -185,7 +188,7 @@
                         <br>
                     @endif  
                   @endforeach
-                  </span>
+                </span>
               </div>
             </div>
           </div>

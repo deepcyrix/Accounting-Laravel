@@ -90,7 +90,7 @@ describe('PRF from CA with petty cash voucher MOP', () => {
     cy.contains('New Payment Request From Cash Advance');
     cy.get('#pcvid').click(); //Voucher Selection
   
-    cy.get('#payee').type('Cyrus Dela Cruz');
+    cy.get('#payee-select').select(1, { force:true });
     cy.get('#spec_ins').type('A sample instruction for creating prf from ca..');
     cy.get('#dynamic-option').select('1', { force: true });
 
@@ -162,7 +162,7 @@ describe('PRF from CA with petty cash voucher MOP', () => {
     cy.get('#voucher-create-btn').click();
     cy.contains('New Petty Cash Voucher');
 
-    cy.get('input[name="payee"]').type('Jane Doe');
+    cy.get('#payee-select').select(1, { force:true });
     cy.get('input[name="request_date"]').type('2023-03-13');
     cy.get('input[name="payor"]').type('Jessica Soho');
 
@@ -194,7 +194,7 @@ describe('PRF from CA with petty cash voucher MOP', () => {
       });
     });
 
-    cy.get('#form-submit-btn').click();
+    cy.get('form#entityUploadForm').submit();
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Petty Cash Voucher form file has been uploaded');

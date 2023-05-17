@@ -120,7 +120,7 @@ class CashVoucherController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('deep.cash-vouchers.index'), 'name'=>'Cash Vouchers'],
+            ['link'=> route('portal.cash-vouchers.index'), 'name'=>'Cash Vouchers'],
             ['name'=> 'Edit Cash Voucher Entry for ' . $org->name],
         ];
 
@@ -200,11 +200,11 @@ class CashVoucherController extends Controller
                 'submitted' => 'Cash Voucher entry saved and is saved for printing!',
             ];
 
-            return redirect()->route('deep.cash-vouchers.show', vaultin($cv->code))->withSuccess($status_msg[$request->status]);
+            return redirect()->route('portal.cash-vouchers.show', vaultin($cv->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('deep.cash-vouchers.index')
+            return redirect()->route('portal.cash-vouchers.index')
                 ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }

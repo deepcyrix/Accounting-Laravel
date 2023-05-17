@@ -431,7 +431,7 @@
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
                 <div class="d-grid gap-2">
-                  @if($ca->paymentRequest && $ca->paymentRequest->status == 'approved')
+                  @if($ca->paymentRequest && $ca->paymentRequest->status == 'Closed')
                   <a id="attach-liquidation-link" href="{{ route('deep.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else

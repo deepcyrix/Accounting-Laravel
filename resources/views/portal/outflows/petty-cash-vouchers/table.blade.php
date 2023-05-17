@@ -63,25 +63,25 @@
           <td class="text-center">{{ $pcv->creator_id == auser()->id? 'You': $pcv->creator->full_name }}</td>
           <td class="text-end">
             @if(!$pcv->deleted_at)
-            <span class="text-nowrap">
+              <span class="text-nowrap">
                 @if($pcv->status == 'draft')
-                  <a href="{{ route('deep.petty-cash-vouchers.edit', vaultin($pcv->code)) }}" class="me-1">
+                  <a href="{{ route('portal.petty-cash-vouchers.edit', vaultin($pcv->code)) }}" class="me-1">
                     <i class="ti ti-edit"></i>
-              </a>
+                  </a>
                 @endif
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.petty-cash-vouchers.destroy', $pcv->id) }}"><i class="ti ti-trash"></i>
-              </a>
-            </span>
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-              <i class="ti ti-dots-vertical"></i>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li>
-                <a class="dropdown-item" href=" {{ route('portal.petty-cash-vouchers.show', vaultin($pcv->code)) }}">
-                  <i class="ti ti-eye me-1"></i>View Details
                 </a>
-              </li>
-            </ul>
+              </span>
+              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+                <i class="ti ti-dots-vertical"></i>
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                  <a class="dropdown-item" href=" {{ route('portal.petty-cash-vouchers.show', vaultin($pcv->code)) }}">
+                    <i class="ti ti-eye me-1"></i>View Details
+                  </a>
+                </li>
+              </ul>
             @else
               <span class="text-nowrap">
                 <a class="me-1 restore-record" href="javascript:void(0);"
