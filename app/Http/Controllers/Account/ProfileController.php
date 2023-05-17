@@ -10,17 +10,17 @@ class ProfileController extends Controller
 {
     public function profile()
     {
-        return view('account.' . userside() . '.profile');
+        return view('account.profile');
     }
 
     public function passwordChange()
     {
-        return view('account.' . userside() . '.password-change');
+        return view('account.password-change');
     }
 
     public function twoFactorAuth()
     {
-        return view('account.' . userside() . '.2fa');
+        return view('account.2fa');
     }
 
     public function smtp()

@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.' . userSide())
 
 @section('title', 'Account Profile')
 
@@ -11,7 +11,7 @@
     <div class="card">
       <div class="row g-0">
         <div class="col-3 d-md-block border-end">
-          @include('account.partials.account-settings-sidemenu')
+          @include('account.partials.settings-sidemenu')
         </div>
         <div class="col d-flex flex-column">
           <div class="card-body">
@@ -47,7 +47,7 @@
             <h3 class="card-title mt-4 text-primary">Profile Information</h3>
             <div class="row g-3 mb-3">
               <div class="col-md">
-                <div class="form-label">First Name: </div>
+                <div class="form-label required">First Name: </div>
                 <input type="text" class="form-control" name="first_name" placeholder="First Name" value="{{auser()->first_name}}" required>
                 @include('_particles.validation', [
                   'invalid' => 'first name required'
@@ -61,7 +61,7 @@
                 ])
               </div>
               <div class="col-md">
-                <div class="form-label">Last Name: </div>
+                <div class="form-label required">Last Name: </div>
                 <input type="text" class="form-control" name="last_name" placeholder="Last Name" value="{{auser()->last_name}}" required>
                 @include('_particles.validation', [
                   'invalid' => 'last name required'
@@ -77,7 +77,7 @@
             </div>
             <div class="row mt-3 mb-3">
               <div class="col-md">
-                <label class="form-label">Position</label>
+                <label class="form-label required">Position</label>
                 <input type="text" class="form-control" name="bio"
                   placeholder="Position" value="{{auser()->bio}}" required>
                   @include('_particles.validation', [
@@ -85,13 +85,10 @@
                 ])
               </div>
               <div class="col-md">
-                <div class="form-label">Birthday: </div>
+                <div class="form-label required">Birthday: </div>
                 <div class="input-icon">
-                  <input class="form-control @error('birthday') is-invalid @enderror" name="birthday"
-                    placeholder="2000-01-01" id="datepicker-icon" value="{{auser()->birthday}}" required/>
-                    <span class="input-icon-addon"><!-- Download SVG icon from http://tabler-icons.io/i/calendar -->
-                    <i class="ti ti-calendar icon"></i>
-                  </span>
+                  <input type="date" class="form-control @error('birthday') is-invalid @enderror" name="birthday"
+                    placeholder="2000-01-01" value="{{ date('Y-m-d', strtotime(auser()->birthday)) }}" required/>
                 </div>
                 @include('_particles.validation', [
                   'invalid' => 'birthday required'
@@ -100,7 +97,7 @@
               <h3 class="card-title mt-4 text-primary">Contact Information</h3>
               <div class="row mb-2">
                 <div class="col-md">
-                  <label class="form-label">Phone <small class="text-muted"></small></label>
+                  <label class="form-label required">Phone <small class="text-muted"></small></label>
                   <input type="text" id="phone-mask" class="form-control" name="phone"
                     placeholder="Phone Number" value="{{auser()->phone}}" required>
                     @include('_particles.validation', [
@@ -108,7 +105,7 @@
                     ])
                 </div>
                 <div class="col-md mb-2">
-                  <div class="form-label">Email: </div>
+                  <div class="form-label required">Email: </div>
                   <input type="email" name="email" placeholder="Email Address" class="form-control" value="{{auser()->email}}" required>
                   @error('email')
                     <span class="invalid-feedback" role="alert">
@@ -137,25 +134,10 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{ asset('libs/litepicker/dist/litepicker.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 @endsection
 
 @section('page-scripts')
-<script>
-  // @formatter:off
-  document.addEventListener("DOMContentLoaded", function () {
-    window.Litepicker && (new Litepicker({
-      element: document.getElementById('datepicker-icon'),
-      buttonText: {
-        previousMonth: `<i class="ti ti-chevron-left icon"></i>`,
-        nextMonth: `<i class="ti ti-chevron-right icon"></i>`,
-      },
-    }));
-  });
-  // @formatter:on
-</script>
-
 @include('_partials.validation-js')
 <script>
   $('#avatar').change(function() {
@@ -193,35 +175,10 @@
     });
   });
 </script>
-
-{{-- Phone iMask --}}
 <script>
   var phoneMask = IMask(
     document.getElementById('phone-mask'), {
       mask: '+{63}(000)000-00-00'
     });
 </script>
-{{-- <script type="text/javascript">
-    function loadPreview(input) {
-      if (input.files && input.files[0]) {
-          var reader = new FileReader();
-          reader.onload = function (e) {
-              $('#attachment-img-tag').attr('src', e.target.result);
-              const span = document.querySelector('#attachment-span-tag');
-              const img = document.createElement('img');
-              img.setAttribute('class','avatar avatar-xl me-3');
-              img.setAttribute('height', '40');
-              img.setAttribute('width', '40');
-              img.src = e.target.result;
-              span.replaceWith(img);
-
-          }
-          reader.readAsDataURL(input.files[0]);
-      }
-    }
-
-    $("#avatar").change(function(){
-      loadPreview(this);
-    });
-  </script> --}}
 @endsection

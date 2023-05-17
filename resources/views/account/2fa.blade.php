@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.'. userSide())
 
 @section('title', 'Two-Factor Authentication')
 
@@ -51,7 +51,7 @@
   <div class="card">
     <div class="row g-0">
       <div class="col-3 d-md-block border-end">
-        @include('account.partials.account-settings-sidemenu')
+        @include('account.partials.settings-sidemenu')
       </div>
       <div class="col d-flex flex-column">
         <form method="POST" action="{{route('two-factor.enable')}}" id="ajaxform">
