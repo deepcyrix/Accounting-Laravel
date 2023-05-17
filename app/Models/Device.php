@@ -28,7 +28,7 @@ class Device extends Model
 
         $device = new self();
         $device->session_id = session()->getId();
-        $device->name = $ad->device();
+        $device->name = $userAgent;
         $device->os = $ad->platform();
         $device->ip_address = $request->ip();
         $device->user_id = auth()->id();
