@@ -2,6 +2,27 @@
 
 use App\Models\Customer;
 use App\Models\Vendor;
+use App\Models\Banking\BankBalance;
+use App\Models\Banking\BankStatement;
+use App\Models\Permission;
+
+function hasBankBalance($date)
+{
+    return BankBalance::where('date', $date)->exists();
+}
+
+function hasBankStatement($date)
+{
+    return BankStatement::where('date', $date)->exists();
+}
+
+function getPermissionId($str)
+{
+    $permission = Permission::where('name', $str)->first();
+    $id = $permission->id ?? null;
+
+    return $id;
+}
 
 function getPayee($strName)
 {

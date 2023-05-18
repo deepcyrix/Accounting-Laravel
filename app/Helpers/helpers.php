@@ -1,13 +1,11 @@
 <?php
 
-use App\Models\Banking\BankBalance;
-use App\Models\Banking\BankStatement;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Spatie\Permission\Models\Permission;
 
+//Authentication and User Management
 function auser()
 {
     return auth()->user();
@@ -22,6 +20,12 @@ function getUserAvatar()
     }
 }
 
+function userSide()
+{
+    return auser()->type == 'deepend' ? 'deep' : 'portal';
+}
+
+//String Manipulation and Formatting:
 function getDocPrefix($model)
 {
     $code = '';
@@ -68,111 +72,14 @@ function underscoreToDash($str)
     return str_replace('_', '-', $str);
 }
 
-function userSide()
+function initials($str)
 {
-    return auser()->type == 'deepend' ? 'deep' : 'portal';
-}
-
-function hasBankBalance($date)
-{
-    $balance = BankBalance::where('date', $date)->count();
-
-    return $balance > 0 ? true : false;
-}
-
-function hasBankStatement($date)
-{
-    $bs = BankStatement::where('date', $date)->count();
-
-    return $bs > 0 ? true : false;
-}
-
-function getDynamicFile($file)
-{
-    if ($file) {
-        $filePath = public_path($file);
-        $fileUrl = '';
-
-        if (file_exists(basename($filePath))) {
-            $fileUrl = url($file);
-        } else {
-            $fileUrl = config('solarflow.primecc_url') . '/' . $file;
-        }
-
-        return $fileUrl;
-    } else {
+    $ret = '';
+    foreach (explode(' ', $str) as $word) {
+        $ret .= strtoupper($word[0]);
     }
-}
 
-function getPrimeFile($url)
-{
-    $pathToFile = config('solarflow.primecc_url') . '/storage/' . $url;
-
-    return $pathToFile;
-    // return Storage::disk('public')->get($url);
-}
-
-function getLocalFile($url)
-{
-    $pathToFile = url('/') . '/storage/' . $url;
-
-    return $pathToFile;
-    // return Storage::disk('public')->get($url);
-}
-
-function deleteLocalFile($url)
-{
-    return Storage::disk('public')->delete($url);
-}
-
-function getAwsFile($url)
-{
-    return Storage::disk('s3')->temporaryUrl($url, '+2 minutes');
-}
-
-function directAwsFile($url)
-{
-    return Storage::disk('s3')->get($url);
-}
-
-function deleteAwsFile($url)
-{
-    return Storage::disk('s3')->delete($url);
-}
-
-function pluralize($entity)
-{
-    return strtolower(Str::studly(Str::plural($entity)));
-}
-
-function singularize($entity)
-{
-    $singular = Str::singular($entity);
-
-    return ucfirst($singular);
-}
-
-function prTypeStr($val)
-{
-    $arr = [
-        'ca' => 'Cash Advance (For liquidation)',
-        'pca' => 'Project Cash Advance (For liquidation)',
-        're' => 'Reimbursement',
-        'ip' => 'Invoice Payment',
-    ];
-
-    return $arr[$val];
-}
-
-function vatBadge($val)
-{
-    $arr = [
-        'VATable' => '<span class="badge bg-purple text-capitalize fw-normal fs-6 mb-2">VATable</span>',
-        'VAT Exempt' => '<span class="badge bg-teal text-capitalize fw-normal fs-6 mb-2">VAT Exempt</span>',
-        'VAT Zero_Rated' => '<span class="badge bg-cyan text-capitalize fw-normal fs-6 mb-2">VAT Zero_Rated</span>',
-    ];
-
-    return $arr[$val];
+    return $ret;
 }
 
 function determineName($name)
@@ -214,6 +121,103 @@ function determineName($name)
     array_push($result, $last_name);
 
     return $result;
+}
+
+function chunkWord($str)
+{
+    if (str_contains($str, '-')) {
+        $arr = explode('-', $str);
+        $strback = implode(' ', $arr);
+
+        return ucwords($strback);
+    } else {
+        return ucfirst($str);
+    }
+}
+
+function pluralize($entity)
+{
+    return strtolower(Str::studly(Str::plural($entity)));
+}
+
+function singularize($entity)
+{
+    $singular = Str::singular($entity);
+
+    return ucfirst($singular);
+}
+
+function prTypeStr($val)
+{
+    $arr = [
+        'ca' => 'Cash Advance (For liquidation)',
+        'pca' => 'Project Cash Advance (For liquidation)',
+        're' => 'Reimbursement',
+        'ip' => 'Invoice Payment',
+    ];
+
+    return $arr[$val];
+}
+
+function vatBadge($val)
+{
+    $arr = [
+        'VATable' => '<span class="badge bg-purple text-capitalize fw-normal fs-6 mb-2">VATable</span>',
+        'VAT Exempt' => '<span class="badge bg-teal text-capitalize fw-normal fs-6 mb-2">VAT Exempt</span>',
+        'VAT Zero_Rated' => '<span class="badge bg-cyan text-capitalize fw-normal fs-6 mb-2">VAT Zero_Rated</span>',
+    ];
+
+    return $arr[$val];
+}
+
+//Data and File handling
+function getDynamicFile($file)
+{
+    if ($file) {
+        $filePath = public_path($file);
+        $fileUrl = '';
+
+        if (file_exists(basename($filePath))) {
+            $fileUrl = url($file);
+        } else {
+            $fileUrl = config('solarflow.primecc_url') . '/' . $file;
+        }
+
+        return $fileUrl;
+    } else {
+    }
+}
+
+function getPrimeFile($url)
+{
+    $pathToFile = config('solarflow.primecc_url') . '/storage/' . $url;
+    return $pathToFile;
+}
+
+function getLocalFile($url)
+{
+    $pathToFile = url('/') . '/storage/' . $url;
+    return $pathToFile;
+}
+
+function deleteLocalFile($url)
+{
+    return Storage::disk('public')->delete($url);
+}
+
+function getAwsFile($url)
+{
+    return Storage::disk('s3')->temporaryUrl($url, '+2 minutes');
+}
+
+function directAwsFile($url)
+{
+    return Storage::disk('s3')->get($url);
+}
+
+function deleteAwsFile($url)
+{
+    return Storage::disk('s3')->delete($url);
 }
 
 function getMime($path)
@@ -297,156 +301,67 @@ function YesNo($bool)
     }
 }
 
-function chunkWord($str)
-{
-    if (str_contains($str, '-')) {
-        $arr = explode('-', $str);
-        $strback = implode(' ', $arr);
-
-        return ucwords($strback);
-    } else {
-        return ucfirst($str);
-    }
-}
-
-function getPermissionId($str)
-{
-    $permission = Permission::where('name', $str)->first();
-    $id = $permission->id ?? null;
-
-    return $id;
-}
-
-function welcome()
-{
-    if (date('H') < 12) {
-        return 'Good morning';
-    } elseif (date('H') > 11 && date('H') < 18) {
-        return 'Good afternoon';
-    } elseif (date('H') > 17) {
-        return 'Good evening';
-    }
-}
-
-function getMonthName($monthNumber)
-{
-    return date('M', mktime(0, 0, 0, $monthNumber, 1));
-}
-
-function initials($str)
-{
-    $ret = '';
-    foreach (explode(' ', $str) as $word) {
-        $ret .= strtoupper($word[0]);
-    }
-
-    return $ret;
-}
-
-function months($month)
-{
-    $months = [' ', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-    $fy_month = $months[$month];
-
-    return $fy_month;
-}
-
+//Menu Management
 function activeMenu($route, $group = null)
 {
-    if (Route::currentRouteName() == $route) {
+    $currentRoute = Route::currentRouteName();
+    $routeArr = explode('.', $currentRoute);
+
+    if ($currentRoute == $route || ($group && isset($routeArr[1]) && $group == $routeArr[1])) {
         return 'active';
-    } else {
-        $routeArr = explode('.', Route::currentRouteName());
-        if (isset($routeArr[1])) {
-            if ($group == $routeArr[1]) {
-                return 'active';
-            } else {
-                return '';
-            }
-        } else {
-            return '';
-        }
     }
+
+    return '';
+}
+
+function activeMenuByUrlSegment($segment)
+{
+    $currentUrl = url()->current();
+    $arr = explode('/', $currentUrl);
+
+    if (isset($arr[4]) && $arr[4] == $segment) {
+        return 'active';
+    }
+
+    return '';
 }
 
 function activeInflowMenu()
 {
-    $currentUrl = url()->current();
-    $arr = explode('/', $currentUrl);
-    if (isset($arr[4]) && $arr[4] == 'inflows') {
-        return 'active';
-    } else {
-        return '';
-    }
+    return activeMenuByUrlSegment('inflows');
 }
 
 function activeOutflowMenu()
 {
-    $currentUrl = url()->current();
-    $arr = explode('/', $currentUrl);
-    if (isset($arr[4]) && $arr[4] == 'outflows') {
-        return 'active';
-    } else {
-        return '';
-    }
+    return activeMenuByUrlSegment('outflows');
 }
 
 function activeDocMenu()
 {
-    $currentUrl = url()->current();
-    $arr = explode('/', $currentUrl);
-    if (isset($arr[4]) && $arr[4] == 'docs') {
-        return 'active';
-    } else {
-        return '';
-    }
+    return activeMenuByUrlSegment('docs');
 }
 
 function activeBankingMenu()
 {
-    $currentUrl = url()->current();
-    $arr = explode('/', $currentUrl);
-    if (isset($arr[4]) && $arr[4] == 'banking') {
-        return 'active';
-    } else {
-        return '';
-    }
+    return activeMenuByUrlSegment('banking');
 }
 
 function activeFundsMenu()
 {
-    $currentUrl = url()->current();
-    $arr = explode('/', $currentUrl);
-    if (isset($arr[4]) && $arr[4] == 'funds') {
-        return 'active';
-    } else {
-        return '';
-    }
+    return activeMenuByUrlSegment('funds');
 }
 
 function activeReportsMenu()
 {
-    $currentUrl = url()->current();
-    $arr = explode('/', $currentUrl);
-    if (isset($arr[4]) && $arr[4] == 'reports') {
-        return 'active';
-    } else {
-        return '';
-    }
+    return activeMenuByUrlSegment('reports');
 }
 
 function activeSettingsMenu()
 {
-    $currentUrl = url()->current();
-    $arr = explode('/', $currentUrl);
-    if (isset($arr[4]) && $arr[4] == 'settings') {
-        return 'active';
-    } else {
-        return '';
-    }
+    return activeMenuByUrlSegment('settings');
 }
 
+//security
 function vaultin($string)
 {
     do {
@@ -456,7 +371,6 @@ function vaultin($string)
     return $cipher;
 }
 
-//OpenSSL hashing
 function cleanvaultin($string)
 {
     $cipher_method = 'aes-128-ctr';
