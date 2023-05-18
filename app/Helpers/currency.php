@@ -35,17 +35,31 @@ function decimy($val)
 
 function monefy($value, $symbol = '₱')
 {
-    return $symbol . '' . format2Dec($value);
+    return $symbol . format2Dec($value);
 }
 
 function wordify($num)
 {
     $f = new NumberFormatter('en_US', NumberFormatter::SPELLOUT);
-    if (is_decimal($num)) { //has decimal
-        $exp = explode('.', $num);
+    $integerText = ucwords($f->format(floor($num)));
+    $fractionText = '';
 
-        return ucwords($f->format($exp[0])) . ' Pesos and ' . ucwords($f->format($exp[1])) . ' Centavos';
-    } else {
-        return ucwords($f->format($num)) . ' Pesos';
+    $fraction = round(($num - floor($num)) * 100);
+    if ($fraction > 0) {
+        $fractionText = ucwords($f->format($fraction));
+        $fractionText .= $fraction === 1 ? ' Centavo' : ' Centavos';
     }
+
+    // Custom function to apply ucwords while preserving hyphens
+    $integerText = ucwordsWithHyphens($integerText);
+    $fractionText = ucwordsWithHyphens($fractionText);
+
+    return $integerText . ' Pesos' . ($fractionText ? ' and ' . $fractionText : '');
+}
+
+function ucwordsWithHyphens($str)
+{
+    return preg_replace_callback('/\b(\w)/', function ($matches) {
+        return strtoupper($matches[1]);
+    }, $str);
 }

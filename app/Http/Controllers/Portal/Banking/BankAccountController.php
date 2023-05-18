@@ -51,31 +51,26 @@ class BankAccountController extends Controller
     public function store(BankAccountStoreRequest $request)
     {
         $org = auser()->organization;
-        $ba = new BankAccount();
+        $ba = BankAccount::create([
+            'organization_id' => $org->id,
+            'bank_id' => $request->bank_id,
+            'account_number' => vaultin($request->account_number),
+            'routing_number' => $request->routing_number,
+            'label' => $request->label,
+            'account_type_id' => $request->account_type_id,
+            'currency_id' => $request->currency_id,
+        ]);
 
-        $ba->organization_id = $org->id;
-        $ba->bank_id = $request->bank_id;
-        $ba->account_number = vaultin($request->account_number);
-        $ba->routing_number = $request->routing_number;
-        $ba->label = $request->label;
-        $ba->account_type_id = $request->account_type_id;
-        $ba->currency_id = $request->currency_id;
-        $ba->save();
-
-        $bbf = BankBalance::accountWide($ba->id)
-            ->whereRemarks('beginning balance')->first();
-        if (!$bbf) {
-            $bb = BankBalance::create([
+        BankBalance::accountWide($ba->id)
+            ->whereRemarks('beginning balance')
+            ->firstOrCreate([
                 'organization_id' => $org->id,
                 'bank_account_id' => $ba->id,
                 'date' => date('Y-m-d'),
                 'balance' => 0,
                 'remarks' => 'beginning balance',
             ]);
-        }
 
-        // return redirect()->route('portal.bank-accounts.index')
-        //     ->withSuccess('Successfully Created Bank Account');
         return redirect()->route('portal.bank-transactions.index')
             ->withSuccess('Successfully Created Bank Account');
     }
@@ -121,17 +116,17 @@ class BankAccountController extends Controller
             'bank_account_id' => 'required|numeric|exists:bank_accounts,id',
         ]);
 
-        $date = Carbon::parse($request->beb_date)->format('Y-m-d');
-        $datex = Carbon::parse($request->beb_date)->format('M d, Y');
+        $date = $request->beb_date;
+        $dateFormatted = Carbon::parse($date)->format('M d, Y');
         $bankAccountId = $request->bank_account_id;
-        $bankAcct = BankAccount::find($bankAccountId);
+
+        $bankAccount = BankAccount::with('organization')->find($bankAccountId);
         $latestTransaction = BankTransaction::bank($bankAccountId)->todate($date)->latest()->first();
         $balanceEntry = BankBalance::accountWide($bankAccountId)->dateWide($date)->first();
 
-        //$balanceEntry is null
-        if ($balanceEntry->status != 'confirmed') {
+        if (!$balanceEntry) {
             $balanceEntry = BankBalance::create([
-                'organization_id' => $bankAcct->organization->id,
+                'organization_id' => $bankAccount->organization->id,
                 'balance' => $latestTransaction->balance,
                 'date' => $date,
                 'bank_account_id' => $bankAccountId,
@@ -139,40 +134,43 @@ class BankAccountController extends Controller
             ]);
         }
 
-        return response()->json(['msg' => 'Bank Ending Balance for ' . $datex . ' has been confirmed with amount, ' . $bankAcct->currency->symbol . $balanceEntry->balance]);
+        return response()->json(['msg' => 'Bank Ending Balance for ' . $dateFormatted . ' has been confirmed with amount, ' . $bankAcct->currency->symbol . $balanceEntry->balance]);
     }
 
     public function unconfirm(Request $request)
     {
         $request->validate([
-            'beb_date' => 'required|date:Y-m-d',
+            'beb_date' => 'required|date_format:Y-m-d',
             'bank_account_id' => 'required|numeric|exists:bank_accounts,id',
         ]);
 
-        $date = Carbon::parse($request->beb_date)->format('Y-m-d');
-        $datex = Carbon::parse($request->beb_date)->format('M d, Y');
+        $date = $request->beb_date;
+        $dateFormatted = Carbon::parse($date)->format('M d, Y');
         $bankAccountId = $request->bank_account_id;
-        $bankAcct = BankAccount::find($bankAccountId);
+
+        $bankAccount = BankAccount::find($bankAccountId);
         $latestTransaction = BankTransaction::bank($bankAccountId)->todate($date)->latest()->first();
         $balanceEntry = BankBalance::accountWide($bankAccountId)->dateWide($date)->first();
 
-        if ($balanceEntry->status == 'confirmed') {
-            $balanceEntry->status = 'running';
+        if ($balanceEntry && $balanceEntry->status == 'confirmed') {
+            $balanceEntry->update(['status' => 'running']);
         }
 
-        if ($latestTransaction->status == 'confirmed') {
-            $latestTransaction->status = 'running';
+        if ($latestTransaction && $latestTransaction->status == 'confirmed') {
+            $latestTransaction->update(['status' => 'running']);
         }
 
-        return response()->json(['msg' => 'Bank Ending Balance for ' . $datex . ' has been unconfirmed..']);
+        return response()->json(['msg' => 'Bank Ending Balance for ' . $dateFormatted . ' has been unconfirmed..']);
     }
 
     public function fetchBalance($id)
     {
-        $ba = BankAccount::find($id);
-        //$bb = BankBalance::accountWide($ba->id)->todate()->confirmed()->latest()->first() ?? ['balance'=> 0.00];
-        $bb = $ba->current_balance ?? '0.00';
-        $currency = $ba->currency;
+        $bankAccountData = BankAccount::where('id', $id)
+            ->pluck('current_balance', 'currency')
+            ->toArray();
+
+        $bb = $bankAccountData['current_balance'] ?? '0.00';
+        $currency = $bankAccountData['currency'];
 
         return response()->json([$bb, $currency]);
     }
@@ -181,7 +179,10 @@ class BankAccountController extends Controller
     {
         $date = Carbon::parse($date)->format('Y-m-d');
         $ba = BankAccount::find($id);
-        $bb = BankBalance::accountWide($ba->id)->dateWide($date)->confirmed()->first();
+        $bb = BankBalance::accountWide($ba->id)
+            ->dateWide($date)
+            ->confirmed()
+            ->first();
 
         return response()->json($bb);
     }

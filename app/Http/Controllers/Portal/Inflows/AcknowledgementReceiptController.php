@@ -198,16 +198,6 @@ class AcknowledgementReceiptController extends Controller
             }
             $receipt->saveQuietly();
             $receipt->uploaded();
-
-            // notify approver here
-            // $recipient = User::find($request->approver);
-            // $details = [
-            //     'full_name' => $recipient->full_name,
-            //     'code' => $inv->code,
-            // ];
-            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-            // Notification::send(auser(), new CashAdvanceSubmittedNotification($inv));
-            // Notification::send($recipient, new CashAdvanceForApprovalNotification($inv));
         }
 
         return redirect()->route('portal.acknowledgement-receipts.show', $cipher)->withSuccess('Receipt offline file has been uploaded.');

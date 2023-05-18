@@ -5,31 +5,26 @@ use Illuminate\Http\Request;
 
 function setSessionDateRangePaginate(Request $request, $key, $model, $column_name)
 {
-    $request->session()->forget($key);
-    $request->session()->forget('startdate');
-    $request->session()->forget('enddate');
-    $request->session()->forget('category');
+    $request->session()->forget([$key, 'startdate', 'enddate', 'category']);
 
     if ($request->has('daterange')) {
         $ranges = explode(' - ', $request->daterange);
-        $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-        $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-        $request->session()->put('startdate', $startdate->startOfDay());
-        $request->session()->put('enddate', $enddate->endOfDay());
+        $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0])->startOfDay();
+        $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
+        $request->session()->put('startdate', $startdate);
+        $request->session()->put('enddate', $enddate);
         $model = $model->whereBetween($column_name, [$startdate, $enddate]);
-        //$request->session()->put($key, $model->get());
-        return $model->paginate(10)->withQueryString();
-    } else {
-        //$request->session()->put($key, $model->paginate(10));
-        return $model->paginate(10)->withQueryString();
     }
+
+    return $model->paginate(10)->withQueryString();
 }
 
 function dateRangeSession($model, $column_name)
 {
-    if (session('startdate') && session('enddate')) {
-        $startdate = session('startdate');
-        $enddate = session('enddate');
+    $startdate = session('startdate');
+    $enddate = session('enddate');
+
+    if ($startdate && $enddate) {
         $model = $model->whereBetween($column_name, [$startdate, $enddate]);
     }
 
