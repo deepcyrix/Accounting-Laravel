@@ -57,7 +57,7 @@ describe('acknowledgment receipts', () => {
   it('can edit an acknowledgment receipt entry', () => {
     cy.visit('/portal/inflows/acknowledgement-receipts');
 
-    cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > .me-1 > .ti').click();
+    cy.get('.update-record').first().click();
     cy.url().should('contains', '/edit');
 
     cy.get('input[name="received_from"]').clear().type('Jane Doe');
@@ -73,7 +73,7 @@ describe('acknowledgment receipts', () => {
 
   it('can show an acknowledgment receipt details', () => {
     cy.visit('/portal/inflows/acknowledgement-receipts');
-    cy.get(':nth-child(1) > .text-primary > a').click();
+    cy.get('.show-record').first().click();
     cy.contains('Acknowledgement Receipt Details');
   });
 
@@ -116,17 +116,17 @@ describe('acknowledgment receipts', () => {
     cy.url().should('contains', '/archives');
   });
 
-  it('can force delete archive entry', () => {
+  it('can restore deleted archive entry', () => {
     cy.visit('/portal/inflows/acknowledgement-receipts/archives');
-    cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > .delete-record > .ti').click();
-    cy.contains('Do you really want to remove this Acknowledgment Receipt?');
-    cy.get('#entity-delete-form > .btn').click();
+    cy.get('.restore-record').first().click();
+    cy.contains('Do you really want to restore the selected entry?');
+    cy.get('#entity-restore-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
-      .and('contain', 'Acknowledgement Receipt entry deleted!');
+      .and('contain', 'Acknowledgement Receipt entry has been restored successfully!');
   });
 
-  it('can restore deleted archive entry', () => {
+  it('can force delete archive entry', () => {
     cy.visit('/portal/inflows/acknowledgement-receipts');
     cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
     cy.contains('Are you sure?')
@@ -135,11 +135,11 @@ describe('acknowledgment receipts', () => {
       .should('exist')
       .and('contain', 'Receipt entry deleted!');
     cy.visit('/portal/inflows/acknowledgement-receipts/archives');
-    cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > .restore-record > .ti').click();
-    cy.contains('Do you really want to restore the selected entry?');
-    cy.get('#entity-restore-form > .btn').click();
+    cy.get('.delete-record').first().click();
+    cy.contains('Do you really want to remove this Acknowledgment Receipt?');
+    cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
-      .and('contain', 'Acknowledgement Receipt entry has been restored successfully!');
+      .and('contain', 'Acknowledgement Receipt entry deleted!');
   });
 });

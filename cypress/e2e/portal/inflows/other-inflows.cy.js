@@ -39,8 +39,7 @@ describe('other inflows', () => {
 
     cy.get('.text-center > .empty')
       .should('not.exist'); //not empty table
-
-      cy.get(':nth-child(1) > :nth-child(12) > .text-nowrap > .me-1 > .ti').click();
+    cy.get('.update-record').first().click();
 
     const exp_amount = Math.floor(Math.random() * 600) + 1
     const act_amount = Math.floor(Math.random() * 600) + 1
@@ -154,7 +153,7 @@ describe('other inflows', () => {
 
   it('deletes an other inflows entry', () => {
     cy.visit('/portal/inflows/other-inflows');
-    cy.get(':nth-child(1) > :nth-child(12) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
@@ -164,24 +163,13 @@ describe('other inflows', () => {
 
   it('can access other inflows archive', () => {
     cy.visit('/portal/inflows/other-inflows');
-    cy.get('.ti-archive').click();
+    cy.get('#archive-btn').click();
     cy.url().should('contains', '/archives');
   });
 
   it('can restore deleted archive entry', () => {
-    cy.visit('/portal/inflows/other-inflows');
-    
-    // cy.create("App\\Models\\Inflows\\OtherInflow");
-
-    cy.get(':nth-child(1) > :nth-child(12) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
-    cy.contains('Are you sure?')
-    cy.get('#entity-delete-form > .btn').click();
-    cy.get('.toast-success')
-      .should('exist')
-      .and('contain', 'Other Inflow entry deleted!');
-
-    cy.get('.ti-archive').click();
-    cy.get(':nth-child(1) > :nth-child(12) > .text-nowrap > .restore-record > .ti').click();
+    cy.visit('/portal/inflows/other-inflows/archives');
+    cy.get('.restore-record').first().click();
     cy.contains('Do you really want to restore the selected entry?');
     cy.get('#entity-restore-form > .btn').click();
     cy.get('.toast-success')
@@ -191,15 +179,15 @@ describe('other inflows', () => {
 
   it('can force delete archive entry', () => {
     cy.visit('/portal/inflows/other-inflows');
-    // cy.get(':nth-child(1) > :nth-child(11) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
-    // cy.contains('Are you sure?')
-    // cy.get('#entity-delete-form > .btn').click();
-    // cy.get('.toast-success')
-    //   .should('exist')
-    //   .and('contain', 'Other Inflow entry deleted!');
-    //cy.visit('/portal/inflows/other-inflows/archives');
-    cy.get('.ti-archive').click();
-    cy.get(':nth-child(1) > :nth-child(12) > .text-nowrap > .delete-record > .ti').click();
+    cy.get('.delete-record').first().click();
+    cy.contains('Are you sure?')
+    cy.get('#entity-delete-form > .btn').click();
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Other Inflow entry deleted!');
+
+    cy.visit('/portal/inflows/other-inflows/archives');
+    cy.get('.delete-record').first().click();
     cy.contains('Do you really want to remove this Other Inflow?');
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')

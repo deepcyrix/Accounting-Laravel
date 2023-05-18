@@ -62,7 +62,7 @@ describe('job orders', () => {
 
     cy.visit('/portal/inflows/job-orders');
 
-    cy.get(':nth-child(1) > :nth-child(8) > .text-nowrap > .me-1 > .ti').click();
+    cy.get('.update-record').first().click();
     cy.url().should('contains', '/edit');
 
     cy.get('button[data-bind="click: addLine"]').click();
@@ -83,14 +83,12 @@ describe('job orders', () => {
 
   it('can show job order details', () => {
     cy.visit('/portal/inflows/job-orders');
-    cy.get(':nth-child(1) > .text-primary > a').click();
+    cy.get('.show-record').first().click();
     cy.contains('Job Order Entry details');
   });
 
   it('can upload job order main file', () => {
     cy.visit('/portal/inflows/job-orders');
-    //cy.get(':nth-child(1) > .text-primary > a').click();
-    //cy.create("App\\Models\\Inflows\\SalesOrder", {category: "sevices", inflow_status_id: 1});
 
     cy.get('table') // select the table
     .should('exist') // assert that the table exists
@@ -100,12 +98,10 @@ describe('job orders', () => {
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
         .should('contain', 'Sent to client'); // assert that the cell contains the text "Draft"
-      cy.get('td:nth-child(1)').get('.text-primary > a').click();
+      cy.get('.show-record').first().click();
     });
 
     cy.contains('Job Order Entry details');
-    // cy.get('form > .d-grid > .btn').click();
-    // cy.contains('Job Order Approved File');
     cy.get('#file-uploader');
     cy.fixture('example_pdf.pdf').then((fileContent) => {
       cy.get('#file-uploader').attachFile({
@@ -114,7 +110,6 @@ describe('job orders', () => {
         mimeType: 'application/pdf'
       });
     });
-    // cy.get('input[type=file]').selectFile('example_pdf.pdf');
     
     cy.get('form#entityUploadForm').submit();
 
@@ -129,21 +124,21 @@ describe('job orders', () => {
     cy.get('table') // select the table
     .should('exist') // assert that the table exists
     .find('tr') // select all the rows in the table
-    .filter(':contains("Draft")') // filter the rows to only those that contain the text "Done"
+    .filter(':contains("Sent to client")') // filter the rows to only those that contain the text "Done"
     .first() // select the first row that matches the filter
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
-        .should('contain', 'Draft'); // assert that the cell contains the text "Done"
-      cy.get('td:nth-child(1)').get('.text-primary > a').click();
+        .should('contain', 'Sent to client'); // assert that the cell contains the text "Done"
+      cy.get('.show-record').first().click();
     });
 
     cy.get('form > .d-grid > .btn').click();
     cy.contains('Job Order Entry details');
   });
 
-  it('deletes an job order entry', () => {
+  it('deletes a job order entry', () => {
     cy.visit('/portal/inflows/job-orders');
-    cy.get(':nth-child(1) > :nth-child(8) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
@@ -158,15 +153,8 @@ describe('job orders', () => {
   });
 
   it('can restore deleted archive entry', () => {
-    cy.visit('/portal/inflows/job-orders');
-    cy.get('[href="javascript:void(0);"] > .ti').first().click();
-    cy.contains('Are you sure?')
-    cy.get('#entity-delete-form > .btn').click();
-    cy.get('.toast-success')
-      .should('exist')
-      .and('contain', 'Job Order entry deleted!');
     cy.visit('/portal/inflows/job-orders/archives');
-    cy.get(':nth-child(1) > :nth-child(8) > .text-nowrap > .restore-record > .ti').click();
+    cy.get('.restore-record').first().click();
     cy.contains('Do you really want to restore the selected entry?');
     cy.get('#entity-restore-form > .btn').click();
     cy.get('.toast-success')
@@ -175,8 +163,16 @@ describe('job orders', () => {
   });
 
   it('can force delete archive entry', () => {
+    cy.visit('/portal/inflows/job-orders');
+    cy.get('.delete-record').first().click();
+    cy.contains('Are you sure?')
+    cy.get('#entity-delete-form > .btn').click();
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Job Order entry deleted!');
+      
     cy.visit('/portal/inflows/job-orders/archives');
-    cy.get(':nth-child(1) > :nth-child(8) > .text-nowrap > .delete-record > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Do you really want to remove this Job Order?');
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
@@ -247,7 +243,7 @@ describe('job orders full process', () => {
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
         .should('contain', 'Sent to client'); // assert that the cell contains the text "Draft"
-      cy.get('td:nth-child(1)').get('.text-primary > a').click();
+      cy.get('.show-record').first().click();
     });
 
     cy.contains('Job Order Entry details');

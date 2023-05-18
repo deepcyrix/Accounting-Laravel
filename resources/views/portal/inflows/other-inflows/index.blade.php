@@ -21,7 +21,7 @@
         <i class="ti ti-plus icon"></i>
         New Other Inflow
       </a>
-      <a href="{{ route('portal.other-inflows.archives') }}" class="btn btn-outline-primary">
+      <a href="{{ route('portal.other-inflows.archives') }}" class="btn btn-outline-primary" id="archive-btn">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>

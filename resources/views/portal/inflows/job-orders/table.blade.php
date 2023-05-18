@@ -19,7 +19,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $jo->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.job-orders.show', vaultin($jo->code)) }}">{{ $jo->code }}</a>
+            <a class="show-record" href="{{ route('portal.job-orders.show', vaultin($jo->code)) }}">{{ $jo->code }}</a>
           </td>
           <td>
             @switch($jo->currentStatus()->name)
@@ -58,7 +58,7 @@
             <span class="text-nowrap">
               <a class="me-1 update-record" data-id="{{ $jo->id }}" href="{{route('portal.job-orders.edit',vaultin($jo->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.job-orders.destroy', $jo->id) }}"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.job-orders.destroy', $jo->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">

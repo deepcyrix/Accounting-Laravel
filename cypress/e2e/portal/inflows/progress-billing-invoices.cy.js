@@ -78,7 +78,7 @@ describe('progress billing invoices', () => {
     cy.get('.col-12 > .mb-3 > #note').type('valid public notes');
 
     //Save as Draft
-    cy.get('.btn-outline-secondary').click();
+    cy.get('#draft-btn').click();
     cy.get('.swal2-confirm').click();
 
     cy.get('.toast-success')
@@ -87,7 +87,7 @@ describe('progress billing invoices', () => {
 
   });
 
-  it('can edit an progress-billing Invoice (Submit)', () => {
+  it('can edit a progress-billing Invoice (Submit)', () => {
     cy.visit('/portal/inflows/progress-billing-invoices');
 
     cy.get('.text-center > .empty')
@@ -101,7 +101,7 @@ describe('progress billing invoices', () => {
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
         .should('contain', 'Draft'); // assert that the cell contains the text "ExVAT"
-      cy.get('td:nth-child(10) .text-nowrap > .me-1 > .ti').click();
+      cy.get('.update-record').first().click();
     });
 
     cy.url().should('contains', '/edit');
@@ -126,11 +126,7 @@ describe('progress billing invoices', () => {
     cy.get(':nth-child(3) > :nth-child(2) > table > tbody > tr > :nth-child(1) > .form-control').type('added breakdown');
     cy.get(':nth-child(3) > :nth-child(2) > table > tbody > tr > :nth-child(2) > .form-control').type(breakdown);
     
-    // cy.get(':nth-child(1) > :nth-child(2) > table > tbody > :nth-child(1) > .text-center > .icon > .ti').click();
-    // cy.get(':nth-child(1) > :nth-child(2) > table > tbody > :nth-child(1) > :nth-child(1) > .form-control').should('not.exist');
-    // cy.get(':nth-child(1) > :nth-child(2) > table > tbody > :nth-child(1) > :nth-child(2) > .form-control').should('not.exist');
-
-    cy.get('.btn-outline-primary').click();
+    cy.get('#submit-btn').click();
     cy.get('.swal2-confirm').click();
 
     cy.get('.toast-success')
@@ -153,7 +149,7 @@ describe('progress billing invoices', () => {
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
         .should('contain', 'Sent to client'); // assert that the cell contains the text "ExVAT"
-      cy.get('td:nth-child(2)').get('.text-primary > a').click();
+      cy.get('.show-record').first().click();
     });
     cy.contains('Progress Billing Invoice Entry details');
   });
@@ -169,11 +165,10 @@ describe('progress billing invoices', () => {
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
         .should('contain', 'Sent to client'); // assert that the cell contains the text "Draft"
-      cy.get('td:nth-child(1)').get('.text-primary > a').click();
+      cy.get('.show-record').first().click();
     });
 
     cy.contains('Progress Billing Invoice Entry details');
-    //cy.get('form > .d-grid > .btn').click();
     cy.contains('Progress Billing Invoice File');
     cy.get('#file-uploader');
     cy.fixture('example_pdf.pdf').then((fileContent) => {
@@ -183,8 +178,7 @@ describe('progress billing invoices', () => {
         mimeType: 'application/pdf'
       });
     });
-    // cy.get('input[type=file]').selectFile('example_pdf.pdf');
-    
+
     cy.get('form#entityUploadForm').submit();
 
     cy.get('.toast-success')
@@ -203,7 +197,7 @@ describe('progress billing invoices', () => {
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
         .should('contain', 'Draft'); // assert that the cell contains the text "Done"
-      cy.get('td:nth-child(1)').get('.text-primary > a').click();
+      cy.get('.show-record').first().click();
     });
 
     cy.get('form > .d-grid > .btn').click();
@@ -213,7 +207,7 @@ describe('progress billing invoices', () => {
 
   it('deletes an progress-billing invoice entry', () => {
     cy.visit('/portal/inflows/progress-billing-invoices');
-    cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
@@ -229,14 +223,14 @@ describe('progress billing invoices', () => {
 
   it('can restore deleted archive entry', () => {
     cy.visit('/portal/inflows/progress-billing-invoices');
-    cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Progress Billing Invoice entry deleted!');
     cy.visit('/portal/inflows/progress-billing-invoices/archives');
-    cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > .restore-record > .ti').click();
+    cy.get('.restore-record').first().click();
     cy.contains('Do you really want to restore the selected entry?');
     cy.get('#entity-restore-form > .btn').click();
     cy.get('.toast-success')
@@ -246,14 +240,14 @@ describe('progress billing invoices', () => {
 
   it('can force delete archive entry', () => {
     cy.visit('/portal/inflows/progress-billing-invoices');
-    cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Progress Billing Invoice entry deleted!');
     cy.visit('/portal/inflows/progress-billing-invoices/archives');
-    cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > .delete-record > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Do you really want to remove this Progress Billing Invoice?');
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')

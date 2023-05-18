@@ -202,7 +202,7 @@ describe('service invoices', () => {
   
     it('deletes an Service invoice entry', () => {
       cy.visit('/portal/inflows/service-invoices');
-      cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+      cy.get('.delete-record').first().click();
       cy.contains('Are you sure?')
       cy.get('#entity-delete-form > .btn').click();
       cy.get('.toast-success')
@@ -218,14 +218,14 @@ describe('service invoices', () => {
   
     it('can restore deleted archive entry', () => {
       cy.visit('/portal/inflows/service-invoices');
-      cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+      cy.get('.delete-record').first().click();
       cy.contains('Are you sure?')
       cy.get('#entity-delete-form > .btn').click();
       cy.get('.toast-success')
         .should('exist')
         .and('contain', 'Service Invoice entry deleted!');
       cy.visit('/portal/inflows/service-invoices/archives');
-      cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > .restore-record > .ti').click();
+      cy.get('.restore-record').first().click();
       cy.contains('Do you really want to restore the selected entry?');
       cy.get('#entity-restore-form > .btn').click();
       cy.get('.toast-success')
@@ -235,14 +235,14 @@ describe('service invoices', () => {
   
     it('can force delete archive entry', () => {
       cy.visit('/portal/inflows/service-invoices');
-      cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+      cy.get('.delete-record').first().click();
       cy.contains('Are you sure?')
       cy.get('#entity-delete-form > .btn').click();
       cy.get('.toast-success')
         .should('exist')
         .and('contain', 'Service Invoice entry deleted!');
       cy.visit('/portal/inflows/service-invoices/archives');
-      cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > .delete-record > .ti').click();
+      cy.get('.delete-record').first().click();
       cy.contains('Do you really want to remove this Service Invoice?');
       cy.get('#entity-delete-form > .btn').click();
       cy.get('.toast-success')

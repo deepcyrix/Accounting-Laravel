@@ -204,7 +204,7 @@ describe('sales invoices', () => {
 
   it('deletes an sales invoice entry', () => {
     cy.visit('/portal/inflows/sales-invoices');
-    cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
@@ -220,14 +220,14 @@ describe('sales invoices', () => {
 
   it('can restore deleted archive entry', () => {
     cy.visit('/portal/inflows/sales-invoices');
-    cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Sales Invoice entry deleted!');
     cy.visit('/portal/inflows/sales-invoices/archives');
-    cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > .restore-record > .ti').click();
+    cy.get('.restore-record').first().click();
     cy.contains('Do you really want to restore the selected entry?');
     cy.get('#entity-restore-form > .btn').click();
     cy.get('.toast-success')
@@ -237,14 +237,14 @@ describe('sales invoices', () => {
 
   it('can force delete archive entry', () => {
     cy.visit('/portal/inflows/sales-invoices');
-    cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Sales Invoice entry deleted!');
     cy.visit('/portal/inflows/sales-invoices/archives');
-    cy.get(':nth-child(1) > :nth-child(10) > .text-nowrap > .delete-record > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Do you really want to remove this Sales Invoice?');
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')

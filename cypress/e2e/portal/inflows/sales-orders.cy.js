@@ -140,7 +140,7 @@ describe('sales orders', () => {
 
   it('deletes an sales order entry', () => {
     cy.visit('/portal/inflows/sales-orders');
-    cy.get(':nth-child(1) > :nth-child(8) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
@@ -156,14 +156,14 @@ describe('sales orders', () => {
 
   it('can restore deleted archive entry', () => {
     cy.visit('/portal/inflows/sales-orders');
-    cy.get('[href="javascript:void(0);"] > .ti').first().click();
+    cy.get('.delete-record').first().click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Sales Order entry deleted!');
     cy.visit('/portal/inflows/sales-orders/archives');
-    cy.get(':nth-child(1) > :nth-child(8) > .text-nowrap > .restore-record > .ti').click();
+    cy.get('.restore-record').first().click();
     cy.contains('Do you really want to restore the selected entry?');
     cy.get('#entity-restore-form > .btn').click();
     cy.get('.toast-success')
@@ -173,7 +173,7 @@ describe('sales orders', () => {
 
   it('can force delete archive entry', () => {
     cy.visit('/portal/inflows/sales-orders/archives');
-    cy.get(':nth-child(1) > :nth-child(8) > .text-nowrap > .delete-record > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Do you really want to remove this Sales Order?');
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')

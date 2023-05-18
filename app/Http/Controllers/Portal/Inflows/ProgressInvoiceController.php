@@ -144,7 +144,7 @@ class ProgressInvoiceController extends InvoiceController
             $this->updateInvoice($invoice, $request);
             DB::commit();
 
-            return redirect()->route('portal.progress-billing-invoices.show', vaultin($invoice->code))->with('success', 'Service Invoice saved!');
+            return redirect()->route('portal.progress-billing-invoices.show', vaultin($invoice->code))->with('success', 'Progress Billing Invoice saved!');
         } catch (\Exception $e) {
             DB::rollback();
 
