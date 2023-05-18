@@ -336,9 +336,9 @@
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
-              <button class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Update Draft</span></button>
-              <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Update and Send to Client</span></button>
-              <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
+              <button id="draft-btn" class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Update Draft</span></button>
+              <button id="submit-btn" class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Update and Send to Client</span></button>
+              <button id="reset-btn" data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
             </div>
           </div>
         </div>
@@ -350,8 +350,6 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
-  {{-- knockout validation extension remove if problem occurs --}}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
 
 @endsection
@@ -542,8 +540,6 @@ var ItemTotal = function() {
   });
 
   self.grandVatTotal = ko.pureComputed(function() {
-    // var rtn = self.grandSubtotal() * 0.12;
-    // return rtn.toFixed(2);
     var vat = 0;
     $.each(self.lines(), function() { vat += this.vatTotal()});
     return vat.toFixed(2);
@@ -566,19 +562,6 @@ var ItemTotal = function() {
   });
 
   self.grandTotal = ko.pureComputed(function() {
-    // var rtn = parseFloat(self.grandSubtotal()) + parseFloat(self.grandVatTotal());
-    // return rtn.toFixed(2);
-      // var vat = 0;
-      // var vatx = 0;
-      // var vatr = 0;
-      // $.each(self.lines(), function() { 
-      //   vat += this.vatableTotal()
-      //   vatx += this.zeroRated()
-      //   vatr += this.vatExempt()
-      // });
-      // var rtn = parseFloat(vat) + parseFloat(vatr) + parseFloat(vatx) 
-      // + parseFloat(self.grandVatTotal());
-      // return rtn.toFixed(2);var vat = 0;
     rtn = parseFloat(self.grandSubtotal());
     return rtn.toFixed(2);
   });

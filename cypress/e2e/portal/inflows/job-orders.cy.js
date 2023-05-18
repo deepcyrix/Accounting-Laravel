@@ -41,8 +41,7 @@ describe('job orders', () => {
     cy.get(':nth-child(2) > :nth-child(3) > .form-control').type(lines[1].quantity);
     cy.get(':nth-child(2) > :nth-child(4) > .input-icon > .form-control').type(lines[1].unitCost);
 
-    //cy.get('#so-form').submit()
-    cy.get('.btn-outline-secondary').click();
+    cy.get('#draft-btn').click();
     cy.get('.swal2-confirm').click();
     cy.get('.toast-success')
       .should('exist')
@@ -70,10 +69,8 @@ describe('job orders', () => {
     cy.get(':nth-child(3) > :nth-child(2) > .form-control').type('This is on edit page');
     cy.get(':nth-child(3) > :nth-child(3) > .form-control').type(10);
     cy.get(':nth-child(3) > :nth-child(4) > .input-icon > .form-control').type(70);
-    //cy.contains(formatCurrency(10 * 70));
-
-    //cy.get('form#so-form').submit();
-    cy.get('.d-grid > .btn-outline-primary').click();
+    
+    cy.get('#draft-btn').click();
     cy.get('.swal2-confirm').click();
     cy.get('.toast-success')
       .should('exist')

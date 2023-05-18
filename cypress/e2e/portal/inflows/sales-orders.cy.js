@@ -8,7 +8,7 @@ describe('sales orders', () => {
     cy.visit('/portal/inflows/sales-orders');
   });
 
-  it('can create new sales order', () => {
+  it('can create new sales order (Draft)', () => {
     cy.visit('/portal/inflows/sales-orders');
 
     cy.get('.store-record').click();
@@ -41,14 +41,15 @@ describe('sales orders', () => {
     cy.get(':nth-child(2) > :nth-child(3) > .form-control').type(lines[1].quantity);
     cy.get(':nth-child(2) > :nth-child(4) > .input-icon > .form-control').type(lines[1].unitCost);
 
-    cy.get('#so-form').submit()
+    cy.get('#draft-btn').click();
+    cy.get('.swal2-confirm').click();
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Sales Order entry saved!');
 
   });
 
-  it('can edit an sales order entry', () => {
+  it('can edit an sales order entry (Draft)', () => {
 
     function formatCurrency(value) {
       var formatter = new Intl.NumberFormat('en-US', {
@@ -60,7 +61,7 @@ describe('sales orders', () => {
 
     cy.visit('/portal/inflows/sales-orders');
 
-    cy.get(':nth-child(1) > :nth-child(8) > .text-nowrap > .me-1 > .ti').click();
+    cy.get('.update-record').first().click();
     cy.url().should('contains', '/edit');
 
     cy.get('button[data-bind="click: addLine"]').click();
@@ -70,8 +71,7 @@ describe('sales orders', () => {
     cy.get(':nth-child(3) > :nth-child(4) > .input-icon > .form-control').type(70);
     cy.contains(formatCurrency(10 * 70));
 
-    //cy.get('form#so-form').submit();
-    cy.get('.d-grid > .btn-outline-primary').click();
+    cy.get('#draft-btn').click();
     cy.get('.swal2-confirm').click();
     cy.get('.toast-success')
       .should('exist')
@@ -81,43 +81,8 @@ describe('sales orders', () => {
 
   it('can show sales order details', () => {
     cy.visit('/portal/inflows/sales-orders');
-    cy.get(':nth-child(1) > .text-primary > a').click();
+    cy.get('.show-record').first().click();
     cy.contains('Sales Order Entry details');
-  });
-
-  it('can upload sales order main file', () => {
-    cy.visit('/portal/inflows/sales-orders');
-    //cy.get(':nth-child(1) > .text-primary > a').click();
-    //cy.create("App\\Models\\Inflows\\SalesOrder", {category: "sevices", inflow_status_id: 1});
-
-    cy.get('table') // select the table
-    .should('exist') // assert that the table exists
-    .find('tr') // select all the rows in the table
-    .filter(':contains("Sent to client")') // filter the rows to only those that contain the text "Draft"
-    .first() // select the first row that matches the filter
-    .within(() => { // interact with the cells within the row
-      cy.get('td:nth-child(3)') // select the second cell in the row
-        .should('contain', 'Sent to client'); // assert that the cell contains the text "Draft"
-      cy.get('td:nth-child(1)').get('.text-primary > a').click();
-    });
-
-    cy.contains('Sales Order Entry details');
-    // cy.get('form > .d-grid > .btn').click();
-    // cy.contains('Sales Order Approved File');
-    cy.fixture('example_pdf.pdf').then((fileContent) => {
-      cy.get('#file-uploader').attachFile({
-        fileContent: fileContent,
-        fileName: 'example_pdf.pdf',
-        mimeType: 'application/pdf'
-      });
-    });
-    // cy.get('input[type=file]').selectFile('example_pdf.pdf');
-    
-    cy.get('form#entityUploadForm').submit();
-
-    cy.get('.toast-success')
-      .should('exist')
-      .and('contain', 'Sales Order form file has been uploaded.');
   });
 
   it('can submit sales order main file', () => {
@@ -131,11 +96,41 @@ describe('sales orders', () => {
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
         .should('contain', 'Draft'); // assert that the cell contains the text "Done"
-      cy.get('td:nth-child(1)').get('.text-primary > a').click();
+      cy.get('.show-record').first().click();
     });
 
     cy.get('form > .d-grid > .btn').click();
     cy.contains('Sales Order Entry details');
+  });
+
+  it('can upload sales order main file', () => {
+    cy.visit('/portal/inflows/sales-orders');
+    
+    cy.get('table') // select the table
+    .should('exist') // assert that the table exists
+    .find('tr') // select all the rows in the table
+    .filter(':contains("Sent to client")') // filter the rows to only those that contain the text "Draft"
+    .first() // select the first row that matches the filter
+    .within(() => { // interact with the cells within the row
+      cy.get('td:nth-child(3)') // select the second cell in the row
+        .should('contain', 'Sent to client'); // assert that the cell contains the text "Draft"
+      cy.get('.show-record').first().click();
+    });
+
+    cy.contains('Sales Order Entry details');
+    cy.fixture('example_pdf.pdf').then((fileContent) => {
+      cy.get('#file-uploader').attachFile({
+        fileContent: fileContent,
+        fileName: 'example_pdf.pdf',
+        mimeType: 'application/pdf'
+      });
+    });
+    
+    cy.get('form#entityUploadForm').submit();
+
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Sales Order form file has been uploaded.');
   });
 
   it('deletes an sales order entry', () => {
@@ -155,13 +150,6 @@ describe('sales orders', () => {
   });
 
   it('can restore deleted archive entry', () => {
-    cy.visit('/portal/inflows/sales-orders');
-    cy.get('.delete-record').first().click();
-    cy.contains('Are you sure?')
-    cy.get('#entity-delete-form > .btn').click();
-    cy.get('.toast-success')
-      .should('exist')
-      .and('contain', 'Sales Order entry deleted!');
     cy.visit('/portal/inflows/sales-orders/archives');
     cy.get('.restore-record').first().click();
     cy.contains('Do you really want to restore the selected entry?');

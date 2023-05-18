@@ -67,7 +67,7 @@ describe('sales invoices', () => {
     cy.get('.col-12 > .mb-3 > #note').type('valid public notes');
 
     //Save as Draft
-    cy.get('.btn-outline-secondary').click();
+    cy.get('#draft-btn').click();
     cy.get('.swal2-confirm').click();
 
     cy.get('.toast-success')
@@ -76,7 +76,7 @@ describe('sales invoices', () => {
 
   });
 
-  it('can edit an Sales Invoice (Submit)', () => {
+  it('can edit an Sales Invoice (Draft)', () => {
     cy.visit('/portal/inflows/sales-invoices');
 
     cy.get('.text-center > .empty')
@@ -90,7 +90,7 @@ describe('sales invoices', () => {
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
         .should('contain', 'Draft'); // assert that the cell contains the text "ExVAT"
-      cy.get('td:nth-child(10) .text-nowrap > .me-1 > .ti').click();
+      cy.get('.update-record').first().click();
     });
 
     cy.url().should('contains', '/edit');
@@ -115,17 +115,12 @@ describe('sales invoices', () => {
     cy.get(':nth-child(3) > :nth-child(2) > table > tbody > tr > :nth-child(1) > .form-control').type('added breakdown');
     cy.get(':nth-child(3) > :nth-child(2) > table > tbody > tr > :nth-child(2) > .form-control').type(breakdown);
     
-    // cy.get(':nth-child(1) > :nth-child(2) > table > tbody > :nth-child(1) > .text-center > .icon > .ti').click();
-    // cy.get(':nth-child(1) > :nth-child(2) > table > tbody > :nth-child(1) > :nth-child(1) > .form-control').should('not.exist');
-    // cy.get(':nth-child(1) > :nth-child(2) > table > tbody > :nth-child(1) > :nth-child(2) > .form-control').should('not.exist');
-
-    cy.get('.btn-outline-primary').click();
+    cy.get('#draft-btn').click();
     cy.get('.swal2-confirm').click();
 
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Sales Invoice saved!');
-
   });
 
   it('can show Sales Invoice', () => {
@@ -133,7 +128,6 @@ describe('sales invoices', () => {
     cy.get('.text-center > .empty')
       .should('not.exist'); //not empty table
 
-    //cy.get(':nth-child(2) > .text-primary > a').click();
     cy.get('table') // select the table
     .should('exist') // assert that the table exists
     .find('tr') // select all the rows in the table
@@ -142,45 +136,9 @@ describe('sales invoices', () => {
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
         .should('contain', 'Draft'); // assert that the cell contains the text "ExVAT"
-      cy.get('td:nth-child(2)').get('.text-primary > a').click();
+      cy.get('.show-record').first().click();
     });
     cy.contains('Sales Invoice Entry details');
-  });
-
-  it('can upload sales Invoice main file', () => {
-    cy.visit('/portal/inflows/sales-invoices');
-    //cy.get(':nth-child(1) > .text-primary > a').click();
-    //cy.create("App\\Models\\Inflows\\SalesOrder", {category: "sevices", inflow_status_id: 1});
-
-    cy.get('table') // select the table
-    .should('exist') // assert that the table exists
-    .find('tr') // select all the rows in the table
-    .filter(':contains("Sent to client")') // filter the rows to only those that contain the text "Draft"
-    .first() // select the first row that matches the filter
-    .within(() => { // interact with the cells within the row
-      cy.get('td:nth-child(3)') // select the second cell in the row
-        .should('contain', 'Sent to client'); // assert that the cell contains the text "Draft"
-      cy.get('td:nth-child(1)').get('.text-primary > a').click();
-    });
-
-    cy.contains('Sales Invoice Entry details');
-    //cy.get('form > .d-grid > .btn').click();
-    cy.contains('Sales Invoice File');
-    cy.get('#file-uploader');
-    cy.fixture('example_pdf.pdf').then((fileContent) => {
-      cy.get('#file-uploader').attachFile({
-        fileContent: fileContent,
-        fileName: 'example_pdf.pdf',
-        mimeType: 'application/pdf'
-      });
-    });
-    // cy.get('input[type=file]').selectFile('example_pdf.pdf');
-    
-    cy.get('form#entityUploadForm').submit();
-
-    cy.get('.toast-success')
-      .should('exist')
-      .and('contain', 'Sales Invoice form file has been uploaded.');
   });
 
   it('can submit sales invoice main file', () => {
@@ -194,11 +152,42 @@ describe('sales invoices', () => {
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
         .should('contain', 'Draft'); // assert that the cell contains the text "Done"
-      cy.get('td:nth-child(1)').get('.text-primary > a').click();
+      cy.get('.show-record').first().click();
     });
 
     cy.get('form > .d-grid > .btn').click();
     cy.contains('Sales Invoice Entry details');
+  });
+
+  it('can upload sales Invoice main file', () => {
+    cy.visit('/portal/inflows/sales-invoices');
+
+    cy.get('table') // select the table
+    .should('exist') // assert that the table exists
+    .find('tr') // select all the rows in the table
+    .filter(':contains("Sent to client")') // filter the rows to only those that contain the text "Draft"
+    .first() // select the first row that matches the filter
+    .within(() => { // interact with the cells within the row
+      cy.get('td:nth-child(3)') // select the second cell in the row
+        .should('contain', 'Sent to client'); // assert that the cell contains the text "Draft"
+      cy.get('.show-record').first().click();
+    });
+
+    cy.contains('Sales Invoice Entry details');
+    cy.contains('Sales Invoice File');
+    cy.get('#file-uploader');
+    cy.fixture('example_pdf.pdf').then((fileContent) => {
+      cy.get('#file-uploader').attachFile({
+        fileContent: fileContent,
+        fileName: 'example_pdf.pdf',
+        mimeType: 'application/pdf'
+      });
+    });
+    cy.get('form#entityUploadForm').submit();
+
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Sales Invoice form file has been uploaded.');
   });
 
 
@@ -214,18 +203,11 @@ describe('sales invoices', () => {
 
   it('can access sales invoice archive', () => {
     cy.visit('/portal/inflows/sales-invoices');
-    cy.get('.ti-archive').click();
+    cy.get('#archive-btn').click();
     cy.url().should('contains', '/archives');
   });
 
   it('can restore deleted archive entry', () => {
-    cy.visit('/portal/inflows/sales-invoices');
-    cy.get('.delete-record').first().click();
-    cy.contains('Are you sure?')
-    cy.get('#entity-delete-form > .btn').click();
-    cy.get('.toast-success')
-      .should('exist')
-      .and('contain', 'Sales Invoice entry deleted!');
     cy.visit('/portal/inflows/sales-invoices/archives');
     cy.get('.restore-record').first().click();
     cy.contains('Do you really want to restore the selected entry?');

@@ -91,17 +91,6 @@
                         @endforeach
                       </select>
                     </dd>
-                    {{-- <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                      <span class="fw-normal">ATC:</span>
-                    </dt>
-                    <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <select name="tax_code_id" class="atcselect form-control">
-                        <option selected disabled></option>
-                        @foreach($taxcodes as $taxcode)
-                          <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
-                        @endforeach
-                      </select>
-                    </dd> --}}
                   </dl>
                 </div>
               </div>
@@ -217,7 +206,6 @@
               <div class="row">
                 <div class="col-12">
                   <button type="button" class="btn btn-primary" data-bind='click: addLine'>Add Item</button>
-                  {{-- <button type="button" class="btn btn-sm btn-outline-primary" data-bind='click: addBreakdown'>Add Breakdown</button> --}}
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
@@ -228,14 +216,12 @@
                     <label class="form-label fw-semibold">Private Notes:</label>
                     <textarea class="form-control" name="private_notes" rows="4" id="note" placeholder="Invoice private notes.."></textarea>
                   </div>
-                  {{-- <input type="text" class="form-control" id="invoiceMsg" placeholder="Thanks for your business" /> --}}
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
                   <div class="invoice-calculations ms-5">
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="invStatus" data-bind='value: invStatus'>
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
-                      {{-- <input type="hidden" name="downpayments" data-bind='value: invDowns'> --}}
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
                       <span class="w-px-100">Total Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
@@ -317,9 +303,9 @@
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
-              <button class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Save as Draft</span></button>
-              <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
-              <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
+              <button id="draft-btn" class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Save as Draft</span></button>
+              <button id="submit-btn" class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
+              <button id="reset-btn" data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
             </div>
           </div>
         </div>
@@ -331,7 +317,6 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  {{-- knockout validation extension remove if problem occurs --}}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
 @endsection
 

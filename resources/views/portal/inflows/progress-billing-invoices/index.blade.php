@@ -18,7 +18,7 @@
         <i class="ti ti-plus icon"></i>
         New Progress Billing Invoice
       </a>
-      <a href="{{ route('portal.progress-billing-invoices.archives') }}" class="btn btn-outline-primary">
+      <a id="archive-btn" href="{{ route('portal.progress-billing-invoices.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>

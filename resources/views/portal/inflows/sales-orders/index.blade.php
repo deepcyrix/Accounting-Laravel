@@ -18,7 +18,7 @@
         <i class="ti ti-plus icon"></i>
         New Sales Order
       </a>
-      <a href="{{ route('portal.sales-orders.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+      <a id="archive-btn" href="{{ route('portal.sales-orders.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>

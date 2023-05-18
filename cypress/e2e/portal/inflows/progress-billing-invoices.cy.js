@@ -87,7 +87,7 @@ describe('progress billing invoices', () => {
 
   });
 
-  it('can edit a progress-billing Invoice (Submit)', () => {
+  it('can edit a progress-billing Invoice (Draft)', () => {
     cy.visit('/portal/inflows/progress-billing-invoices');
 
     cy.get('.text-center > .empty')
@@ -126,7 +126,7 @@ describe('progress billing invoices', () => {
     cy.get(':nth-child(3) > :nth-child(2) > table > tbody > tr > :nth-child(1) > .form-control').type('added breakdown');
     cy.get(':nth-child(3) > :nth-child(2) > table > tbody > tr > :nth-child(2) > .form-control').type(breakdown);
     
-    cy.get('#submit-btn').click();
+    cy.get('#draft-btn').click();
     cy.get('.swal2-confirm').click();
 
     cy.get('.toast-success')
@@ -144,13 +144,31 @@ describe('progress billing invoices', () => {
     cy.get('table') // select the table
     .should('exist') // assert that the table exists
     .find('tr') // select all the rows in the table
-    .filter(':contains("Sent to client")') // filter the rows to only those that contain the text "ExVAT"
+    .filter(':contains("Draft")') // filter the rows to only those that contain the text "ExVAT"
     .first() // select the first row that matches the filter
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
-        .should('contain', 'Sent to client'); // assert that the cell contains the text "ExVAT"
+        .should('contain', 'Draft'); // assert that the cell contains the text "ExVAT"
       cy.get('.show-record').first().click();
     });
+    cy.contains('Progress Billing Invoice Entry details');
+  });
+
+  it('can submit progress-billing invoice main file', () => {
+    cy.visit('/portal/inflows/progress-billing-invoices');
+
+    cy.get('table') // select the table
+    .should('exist') // assert that the table exists
+    .find('tr') // select all the rows in the table
+    .filter(':contains("Draft")') // filter the rows to only those that contain the text "ExVAT"
+    .first() // select the first row that matches the filter
+    .within(() => { // interact with the cells within the row
+      cy.get('td:nth-child(3)') // select the second cell in the row
+        .should('contain', 'Draft'); // assert that the cell contains the text "Done"
+      cy.get('.show-record').first().click();
+    });
+
+    cy.get('form > .d-grid > .btn').click();
     cy.contains('Progress Billing Invoice Entry details');
   });
 
@@ -186,25 +204,6 @@ describe('progress billing invoices', () => {
       .and('contain', 'Progress Billing Invoice form file has been uploaded.');
   });
 
-  it('can submit progress-billing invoice main file', () => {
-    cy.visit('/portal/inflows/progress-billing-invoices');
-
-    cy.get('table') // select the table
-    .should('exist') // assert that the table exists
-    .find('tr') // select all the rows in the table
-    .filter(':contains("Draft")') // filter the rows to only those that contain the text "ExVAT"
-    .first() // select the first row that matches the filter
-    .within(() => { // interact with the cells within the row
-      cy.get('td:nth-child(3)') // select the second cell in the row
-        .should('contain', 'Draft'); // assert that the cell contains the text "Done"
-      cy.get('.show-record').first().click();
-    });
-
-    cy.get('form > .d-grid > .btn').click();
-    cy.contains('Progress Billing Invoice Entry details');
-  });
-
-
   it('deletes an progress-billing invoice entry', () => {
     cy.visit('/portal/inflows/progress-billing-invoices');
     cy.get('.delete-record').first().click();
@@ -217,18 +216,11 @@ describe('progress billing invoices', () => {
 
   it('can access progress-billing invoice archive', () => {
     cy.visit('/portal/inflows/progress-billing-invoices');
-    cy.get('.ti-archive').click();
+    cy.get('#archive-btn').click();
     cy.url().should('contains', '/archives');
   });
 
   it('can restore deleted archive entry', () => {
-    cy.visit('/portal/inflows/progress-billing-invoices');
-    cy.get('.delete-record').first().click();
-    cy.contains('Are you sure?')
-    cy.get('#entity-delete-form > .btn').click();
-    cy.get('.toast-success')
-      .should('exist')
-      .and('contain', 'Progress Billing Invoice entry deleted!');
     cy.visit('/portal/inflows/progress-billing-invoices/archives');
     cy.get('.restore-record').first().click();
     cy.contains('Do you really want to restore the selected entry?');

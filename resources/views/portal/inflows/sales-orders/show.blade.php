@@ -140,39 +140,6 @@
                   </div>
                 </div>
               </div>
-              {{-- <div class="col-1"></div>
-              <div class="col-10">
-                <div class="card-table table-responsive">
-                  <table  class="table">
-                    <tbody>
-                      <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <span class="ms-1">
-                            {{ $so->customer->entry }}
-                          </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <span class="ms-1">
-                            {{ $so->date }}
-                          </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Status:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <span class="ms-1">
-                            {{ ucfirst($so->currentStatus()->name) }}
-                          </span>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div> --}}
               <div class="col-1"></div>
             </div>
             @if($so->salesOrderItems()->count() > 0)
