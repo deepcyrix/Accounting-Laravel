@@ -84,6 +84,24 @@ describe('job orders', () => {
     cy.contains('Job Order Entry details');
   });
 
+  it('can submit job order main file', () => {
+    cy.visit('/portal/inflows/job-orders');
+
+    cy.get('table') // select the table
+    .should('exist') // assert that the table exists
+    .find('tr') // select all the rows in the table
+    .filter(':contains("Draft")') // filter the rows to only those that contain the text "Done"
+    .first() // select the first row that matches the filter
+    .within(() => { // interact with the cells within the row
+      cy.get('td:nth-child(3)') // select the second cell in the row
+        .should('contain', 'Draft'); // assert that the cell contains the text "Done"
+      cy.get('.show-record').first().click();
+    });
+
+    cy.get('form > .d-grid > .btn').click();
+    cy.contains('Job Order Entry details');
+  });
+
   it('can upload job order main file', () => {
     cy.visit('/portal/inflows/job-orders');
 
@@ -113,24 +131,6 @@ describe('job orders', () => {
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Job Order form file has been uploaded.');
-  });
-
-  it('can submit job order main file', () => {
-    cy.visit('/portal/inflows/job-orders');
-
-    cy.get('table') // select the table
-    .should('exist') // assert that the table exists
-    .find('tr') // select all the rows in the table
-    .filter(':contains("Sent to client")') // filter the rows to only those that contain the text "Done"
-    .first() // select the first row that matches the filter
-    .within(() => { // interact with the cells within the row
-      cy.get('td:nth-child(3)') // select the second cell in the row
-        .should('contain', 'Sent to client'); // assert that the cell contains the text "Done"
-      cy.get('.show-record').first().click();
-    });
-
-    cy.get('form > .d-grid > .btn').click();
-    cy.contains('Job Order Entry details');
   });
 
   it('deletes a job order entry', () => {
