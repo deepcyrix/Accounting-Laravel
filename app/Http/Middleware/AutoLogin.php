@@ -32,8 +32,6 @@ class AutoLogin
             $email = $request->session()->get('email');
             $password = $request->session()->get('password');
 
-            dd($email, $password);
-
             if ($email && $password) {
                 // Attempt to log in the user on the "primecc.test" domain
                 $client = new Client();

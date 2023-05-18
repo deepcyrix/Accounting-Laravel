@@ -58,7 +58,7 @@ class Handler extends ExceptionHandler
         if ($exception instanceof TokenMismatchException) {
             session()->put('url.intended', $request->fullUrl());
 
-            return redirect()->route('login');
+            return redirect()->route('login')->withDanger('Session expired. Please login again.');
         }
 
         return parent::unauthenticated($request, $exception);
@@ -78,14 +78,14 @@ class Handler extends ExceptionHandler
         if ($exception instanceof TokenMismatchException) {
             session()->put('url.intended', $request->fullUrl());
 
-            return redirect()->route('login');
+            return redirect()->route('login')->withDanger('Session expired. Please login again.');
         }
 
         if ($exception instanceof HttpException && $exception->getStatusCode() === 419) {
             // Retrieve the intended URL from the session
             $intendedUrl = session('url.intended');
             // Redirect to the intended URL or a fallback route
-            return redirect()->intended($intendedUrl)->fallback('/');
+            return redirect()->intended($intendedUrl)->fallback('/')->withDanger('Session expired. Please login again.');
         }
 
         return parent::render($request, $exception);
