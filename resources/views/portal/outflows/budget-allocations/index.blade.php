@@ -18,7 +18,7 @@
         <i class="ti ti-plus icon"></i>
         New Budget Allocation
       </a>
-      <a href="{{ route('portal.budget-allocations.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+      <a id="archive-btn" href="{{ route('portal.budget-allocations.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>

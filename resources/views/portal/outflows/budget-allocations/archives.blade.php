@@ -73,7 +73,7 @@ message="Do you really want to restore the selected entries?" button="Restore">
   <!--message variable optional message="message" -->
 </x-modal.restore>
 
-@include('_partials.delete-modal', ['entity' => 'Budget'])
+@include('_partials.delete-modal', ['entity' => 'Budget Allocation'])
 @endsection
 
 @section('offcanvas')

@@ -9,9 +9,7 @@ describe('Budget Allocations CRUD', () => {
     cy.url().should('contains', '/create');
     cy.contains('Create Budget Allocation Entry');
 
-		// cy.get('#payee-select').select(1, { force:true });
 		cy.get('input[name="requestor"]').type('John Doe');
-
     cy.get('input[name="request_date"]').type('2023-03-13');
 
     cy.get('#freq-type').select(1, { force:true }); // onetime is selected
@@ -31,10 +29,8 @@ describe('Budget Allocations CRUD', () => {
 
     cy.get('input[name="approved_by"]').type('Ricardo Canlas');
 
-    cy.get('#prf-submit').click();
+    cy.get('#submit-btn').click();
     cy.get('.swal2-confirm').click();
-    // cy.contains('Confirm to proceed..')
-    // cy.get('.swal2-confirm').click()
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Budget Allocation form saved for printing!');
@@ -46,9 +42,7 @@ describe('Budget Allocations CRUD', () => {
     cy.url().should('contains', '/create');
     cy.contains('Create Budget Allocation Entry');
 
-		// cy.get('#payee-select').select(1, { force:true });
 		cy.get('input[name="requestor"]').type('John Doe');
-
     cy.get('input[name="request_date"]').type('2023-03-13');
 
     cy.get('#freq-type').select(3, { force:true }); // weekly is selected
@@ -69,8 +63,7 @@ describe('Budget Allocations CRUD', () => {
 
     cy.get('input[name="approved_by"]').type('Ricardo Canlas');
 
-    cy.get('#prf-draft').click();
-    // cy.contains('Confirm to proceed..')
+    cy.get('#draft-btn').click();
     cy.get('.swal2-confirm').click()
     cy.get('.toast-success')
       .should('exist')
@@ -88,7 +81,7 @@ describe('Budget Allocations CRUD', () => {
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
         .should('contain', 'Draft'); // assert that the cell contains the text "Draft"
-			cy.get('td:nth-child(14) .text-nowrap > .me-1 > .ti').click();
+      cy.get('.update-record').first().click();
     });
 
     cy.url().should('contains', '/edit');
@@ -119,10 +112,8 @@ describe('Budget Allocations CRUD', () => {
 
     cy.get('input[name="approved_by"]').type('John Doe');
 
-    cy.get('#prf-submit').click();
+    cy.get('#submit-btn').click();
     cy.get('.swal2-confirm').click();
-    // cy.contains('Confirm to proceed..')
-    // cy.get('.swal2-confirm').click()
     cy.get('.toast-success')
       .should('exist')
       .and('contain', 'Budget Allocation form saved for printing!');
@@ -130,7 +121,7 @@ describe('Budget Allocations CRUD', () => {
 
 	it('can show budget allocations details', () => {
     cy.visit('/portal/outflows/budget-allocations');
-    cy.get(':nth-child(1) > .text-primary > a').click();
+    cy.get('.show-record').first().click();
     cy.contains('Budget Allocation Form details');
   });
 
@@ -145,7 +136,7 @@ describe('Budget Allocations CRUD', () => {
     .within(() => { // interact with the cells within the row
       cy.get('td:nth-child(3)') // select the second cell in the row
         .should('contain', 'For Printing'); // assert that the cell contains the text "Draft"
-				cy.get('td:nth-child(1)').get('.text-primary > a').click();
+				cy.get('.show-record').first().click();
     });
 
 		cy.fixture('example_pdf.pdf').then((fileContent) => {
@@ -165,7 +156,7 @@ describe('Budget Allocations CRUD', () => {
 
 	it('deletes an budget-allocations entry', () => {
     cy.visit('/portal/outflows/budget-allocations');
-    cy.get(':nth-child(1) > :nth-child(14) > .text-nowrap > [href="javascript:void(0);"] > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Are you sure?')
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
@@ -180,15 +171,8 @@ describe('Budget Allocations CRUD', () => {
   });
 
   it('can restore deleted archive entry', () => {
-    cy.visit('/portal/outflows/budget-allocations');
-    cy.get('[href="javascript:void(0);"] > .ti').first().click();
-    cy.contains('Are you sure?')
-    cy.get('#entity-delete-form > .btn').click();
-    cy.get('.toast-success')
-      .should('exist')
-      .and('contain', 'Budget Allocation entry deleted!');
     cy.visit('/portal/outflows/budget-allocations/records/archives');
-    cy.get(':nth-child(1) > :nth-child(14) > .text-nowrap > .restore-record > .ti').click();
+    cy.get('.restore-record').first().click();
     cy.contains('Do you really want to restore the selected entry?');
     cy.get('#entity-restore-form > .btn').click();
     cy.get('.toast-success')
@@ -197,8 +181,15 @@ describe('Budget Allocations CRUD', () => {
   });
 
   it('can force delete archive entry', () => {
+    cy.visit('/portal/outflows/budget-allocations');
+    cy.get('.delete-record').first().click();
+    cy.contains('Are you sure?')
+    cy.get('#entity-delete-form > .btn').click();
+    cy.get('.toast-success')
+      .should('exist')
+      .and('contain', 'Budget Allocation entry deleted!');
     cy.visit('/portal/outflows/budget-allocations/records/archives');
-    cy.get(':nth-child(1) > :nth-child(14) > .text-nowrap > .delete-record > .ti').click();
+    cy.get('.delete-record').first().click();
     cy.contains('Do you really want to remove this Budget Allocation?');
     cy.get('#entity-delete-form > .btn').click();
     cy.get('.toast-success')
