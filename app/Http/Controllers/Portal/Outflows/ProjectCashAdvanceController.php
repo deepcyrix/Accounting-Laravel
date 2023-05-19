@@ -68,7 +68,7 @@ class ProjectCashAdvanceController extends Controller
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('portal.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
-            ['name'=> 'Create project Cash Advance Entry for ' . $org->name],
+            ['name'=> 'Create Project Cash Advance Entry for ' . $org->name],
         ];
         $projects = Project::all();
 
