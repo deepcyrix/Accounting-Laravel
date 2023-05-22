@@ -4,6 +4,7 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
+@livewireStyles
 @endsection
 
 @section('content')
@@ -17,7 +18,8 @@
           <div class="card-body">
             <h2 class="mt-1 mb-4">Activity Log</h2>
 						<div class="px-3 mb-3">
-	            <ul class="list list-timeline mb-4">
+							@livewire('organization-logs')
+	            {{-- <ul class="list list-timeline mb-4">
 	            	@foreach($activities as $log)
 	            		@if($log->subject)
 			            	@switch($log->group)
@@ -29,10 +31,7 @@
 					                <div class="list-timeline-content">
 					                  <div class="list-timeline-time"> {{ date('M d, Y', strtotime($log->created_at)) }} <span class="text-muted">{{ date('H:i A', strtotime($log->created_at)) }}</span></div>
 									  
-                                        {{-- <a target="_blank" href="{{ '/'.userSide().$log->properties['link'] ??  route(userSide(). '.' . underscoreToDash($log->log_name). '.show', vaultin($log->subject->code)) }}">
-                                            {{ getDocPrefix($log->subject) }}{{ $log->subject->code }}
-                                        </a> amounting to <strong>{{ monefy($log->subject->amount) }}</strong> has been {{ $log->description }} by <strong>{{ $log->causer->full_name }}</strong>.</p> --}}
-					                  @if(Route::has(userSide(). '.' . underscoreToDash($log->log_name). '.show'))
+                                      @if(Route::has(userSide(). '.' . underscoreToDash($log->log_name). '.show'))
 										@php
 											if($log->subject->category == 'service'){
 												$name = 'job_orders';
@@ -154,16 +153,20 @@
 	                  <p class="text-muted"><a href="#">AUBPHP000001</a> has been been added <strong>100.00</strong>.</p>
 	                </div>
 	              </li>
-	            </ul>
-	            <div class="btn-list justify-content-center mb-3">
+	            </ul> --}}
+	            {{-- <div class="btn-list justify-content-center mb-3">
 	              <a href="#" class="btn btn-outline-primary px-4">
 	                See More
 	              </a>
-	            </div>
+	            </div> --}}
 	          </div>
           </div>
         </div>
       </div>
     </div>
   </div>
+@endsection
+
+@section('vendor-scripts')
+  @livewireScripts
 @endsection
