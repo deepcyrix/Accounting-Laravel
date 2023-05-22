@@ -6,6 +6,7 @@ use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
+use App\Observers\BankingObserver;
 use App\Observers\FundObserver;
 use App\Observers\InflowObserver;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +32,7 @@ class ObserverServiceProvider extends ServiceProvider
     {
         self::registerInflowObserver();
         self::registerFundObserver();
+        self::registerBankingObserver();
         //More Observers here
     }
 
@@ -62,6 +64,20 @@ class ObserverServiceProvider extends ServiceProvider
 
         foreach ($models as $model) {
             $model::observe(FundObserver::class);
+        }
+    }
+
+    private static function registerBankingObserver()
+    {
+        /** @var \Illuminate\Database\Eloquent\Model[] $MODELS */
+        $models = [
+            \App\Models\Banking\BankAccount::class,
+            \App\Models\Banking\BankTransaction::class,
+            // ...... more models here
+        ];
+
+        foreach ($models as $model) {
+            $model::observe(BankingObserver::class);
         }
     }
 }

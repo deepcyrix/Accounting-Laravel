@@ -54,8 +54,9 @@
               <div class="list-timeline-time"> {{ date('M d, Y', strtotime($log->created_at)) }} <span class="text-muted">{{ date('H:i A', strtotime($log->created_at)) }}</span></div>
               <p class="list-timeline-title"> {{ snakeToWords(singularize($log->log_name)) }} {{ $log->description }}</p>
               <p class="text-muted">
-                <a target="_blank" href="{{ route(userSide(). '.' . underscoreToDash($log->log_name). '.index',['search' => $log->subject->code ?? '']) }}">
-                  {{ getDocPrefix($log->subject) }}{{ $log->subject->code }}
+                <!-- Label is for the Bank Account, code is for the Bank Transaction -->
+                <a target="_blank" href="{{ route(userSide(). '.' . underscoreToDash($log->log_name). '.index',['search' => $log->subject->code ? $log->subject->code : ($log->subject->label ? $log->subject->label : '')]) }}">
+                  {{ getDocPrefix($log->subject) }}{{ $log->subject->code ? $log->subject->code : $log->subject->label }}
                 </a> 
                 has been {{ $log->description }} by <strong>{{ $log->causer->full_name }}</strong>.
               </p>
@@ -83,7 +84,8 @@
   <div class="btn-list justify-content-center mb-3">
     @if($activities->hasMorePages())
       <button wire:click="load" class="btn btn-outline-primary px-4">
-        See More
+        <span wire:loading.remove>See More</span>
+        <span wire:loading>Loading...</span>
       </button>
     @endif
   </div>
