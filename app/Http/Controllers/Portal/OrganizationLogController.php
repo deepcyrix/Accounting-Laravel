@@ -17,7 +17,8 @@ class OrganizationLogController extends Controller
         ];
 
         $activities = Activity::organizationWide()
-            ->get();
+            ->latest()
+            ->paginate();
 
         return view('portal.organization.activities', compact('breadcrumbs', 'organization', 'activities'));
     }

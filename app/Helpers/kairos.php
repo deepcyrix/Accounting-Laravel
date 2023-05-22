@@ -376,7 +376,7 @@ function yearsFromNow($numYears = 5)
 function tracelog($model, $log, $group = null, $event = null)
 {
     //$groups = ['inflows', 'outflows', 'banks', 'funds', 'reports', 'settings', 'users', 'databases', 'others'];
-    $inflows = ['sales_orders', 'invoices'];
+    $inflows = ['sales_orders', 'invoices','acknowledgement_receipts','other_inflows'];
     $outflows = ['cash_advances', 'project_cash_advances', 'payment_requests', 'cash_vouchers', 'petty_cash_vouchers', 'check_vouchers'];
     $funds = ['custodians', 'fund_accounts', 'fund_balances', 'fund_transactions'];
     $banks = ['bank_accounts', 'bank_balances', 'bank_statements', 'bank_transactions'];
