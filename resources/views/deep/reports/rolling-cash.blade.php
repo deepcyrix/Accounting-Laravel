@@ -47,7 +47,7 @@
 	      <button type="submit" id="generate-btn" class="btn btn-outline-info mb-2">
 	      	<i class="ti ti-report icon"></i> Generate
 	    	</button>
-    		<button id="print-btn" onclick="docprint();" class="btn btn-primary"><i class="ti ti-printer icon"></i><span>Print</span></button>
+    		<button id="doc-printer-btn" class="btn btn-primary"><i class="ti ti-printer icon"></i><span>Print</span></button>
   		</div>
   	</form>
   </div>
@@ -460,7 +460,8 @@
     locale: { format: 'MMM D, YYYY' }
   });
 </script>
-<script type="text/javascript">
+@include('_particles.print-doc-js', ['entity' => 'Rolling Cash Forecast'])
+{{-- <script type="text/javascript">
   function docprint(){
     $("#form-printable").print({
       addGlobalStyles : true,
@@ -473,5 +474,5 @@
       title: '',
     });
   }
-</script>
+</script> --}}
 @endsection

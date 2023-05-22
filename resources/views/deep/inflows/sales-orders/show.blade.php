@@ -135,7 +135,7 @@
                   
                   <div class="mb-2">
                     <span class="me-1">Date:</span>
-                    <span class="fw-semibold"> {{ $so->date }}</span>
+                    <span class="fw-semibold"> {{ date('Y-m-d', strtotime($so->date)) }}</span>
                   </div>
                   <div class="mb-2">
                     <span class="me-1">Status:</span>

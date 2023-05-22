@@ -81,7 +81,7 @@
             </div>
             <div class="invoice-info px-4" style="float:right">
               <span class="fw-bold" style="font-size: 2.2rem">SALES INVOICE</span>
-              <h4>Invoice# {{ $invoice->code }}</h4>
+              <h4>SLI#{{ $invoice->code }}</h4>
               <div class="mb-2">
                 <span class="me-1">Date Issued:</span>
                 <span class="fw-semibold">{{ date('Y/m/d', strtotime($invoice->inv_date)) }}</span>

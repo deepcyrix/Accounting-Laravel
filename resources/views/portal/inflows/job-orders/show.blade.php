@@ -128,8 +128,10 @@
                   <p class="mb-1">{{ $so->customer->entry }}</p>
                 </div>
                 <div class="invoice-info px-4" style="float:right">
-                  <span class="fw-bold" style="font-size: 2rem">JOB ORDER FORM</span>
-                  
+                  <span class="fw-bold" style="font-size: 2rem">JOB ORDER</span>
+                  <div class="mb-2">
+                    <span class="me-1">SO#{{ $so->code }}</span>
+                  </div>
                   <div class="mb-2">
                     <span class="me-1">Date:</span>
                     <span class="fw-semibold"> {{ $so->date }}</span>

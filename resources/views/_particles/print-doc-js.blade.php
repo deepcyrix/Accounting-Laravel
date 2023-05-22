@@ -11,7 +11,7 @@
       iframe : true,
       append : null,
       prepend : null,
-      title: '{{ $entity.$org->code .' '.$org->name }}',
+      title: '{{ $entity.auser()->organization->code .' '.auser()->organization->name }}',
     });
   }
 </script>
