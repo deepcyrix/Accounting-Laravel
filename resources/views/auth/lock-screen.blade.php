@@ -16,16 +16,19 @@
             <div class="text-center mb-4">
               <a href="." class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/images/branding/doi-logo.png') }}" height="38" alt="doi_logo"></a>
             </div>
-            <h2 class="card-title text-center mb-3">Account Locked</h2>
+            {{-- <h2 class="card-title text-center mb-3">Account Locked</h2>
             <div class="mb-4">
               <div class="text-muted text-center">You have been idle for awhile, please enter your password to login again.</div>
+            </div> --}}
+            <h2 class="card-title text-center mb-3">Session Lock Screen</h2>
+            <div class="mb-4">
+              <div class="text-muted text-center">Auto-locks your session after inactivity to protect your privacy and data. Simply enter your password to unlock.</div>
             </div>
             <div class="text-center">
               @if(auser()->avatar)
                 <span class="avatar avatar-xl mb-3 avatar-rounded" style="background-image: url({{ '/' . auser()->avatar }})"></span>
               @else
-                <span class="avatar avatar-xl mb-3 avatar-rounded"
-                id="attachment-span-tag" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
+                <span id="attachment-span-tag" class="avatar avatar-xl mb-3 avatar-rounded">{{ auser()->initialName() }}</span>
               @endif
               <h3 class="m-0 mb-1"><a href="#">{{ auser()->full_name }}</a></h3>
             </div>
