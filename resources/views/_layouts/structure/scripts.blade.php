@@ -63,10 +63,10 @@ crossorigin="anonymous"></script>
 @auth
 <script type="text/javascript">
   var lockScreenTimeout;
-  var timelock = 300000;
+  var timelock = 600000;
 
   function startLockScreenTimeout() {
-    if (window.location.pathname !== '/lock-screen' || window.location.pathname !== '/login') {
+    if (window.location.pathname !== '/lock-screen' && window.location.pathname !== '/login') {
       lockScreenTimeout = setTimeout(function() {
         window.location.href = '/lock-screen?url=' + window.location.href;
       }, timelock);

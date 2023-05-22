@@ -142,6 +142,6 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
     Route::get('/other-inflows/restore/{id}', [OtherInflowController::class, 'restore'])->name('other-inflows.restore');
     Route::post('/other-inflows/batch-force-delete', [OtherInflowController::class, 'batchForceDelete'])->name('other-inflows.batchForceDelete');
     Route::post('/other-inflows/batch-restore', [OtherInflowController::class, 'batchRestore'])->name('other-inflows.batchRestore');
-    
-    Route::resource('other-inflows', OtherInflowController::class)->except(['create']);
+
+    Route::resource('other-inflows', OtherInflowController::class);
 });

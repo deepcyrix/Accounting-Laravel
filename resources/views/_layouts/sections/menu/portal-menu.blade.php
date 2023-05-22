@@ -9,6 +9,9 @@
       </a>
     </h1>
     <div class="navbar-nav flex-row order-md-last">
+      <a href="/lock-screen?url={{ url()->current() }}" class="nav-link px-0" title="Lock Screen">
+        <i class="ti ti-lock icon"></i>
+      </a>
       <a class="nav-link nav-link-expand px-0" title="Maximize">
         <i class="ti ti-maximize icon"></i>
       </a>
@@ -73,7 +76,7 @@
               </a>
               <a class="dropdown-item {{ activeMenu('portal.other-inflows.index') }}" href="{{ route('portal.other-inflows.index') }}">
                 <span class="nav-link-icon d-md-none d-lg-inline-block"><i class="ti ti-tornado"></i></span>
-                <span class="nav-link-title">Other Inflow</span>
+                <span class="nav-link-title">Other Inflows</span>
               </a>
             </div>
           </li>

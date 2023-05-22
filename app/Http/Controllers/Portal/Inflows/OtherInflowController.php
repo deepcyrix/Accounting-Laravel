@@ -74,7 +74,19 @@ class OtherInflowController extends Controller
      */
     public function create()
     {
-        //
+        // $this->authorize('create', OtherInflow::class);
+        $org = auser()->organization;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('portal.other-inflows.index'), 'name'=>'Other Inflows'],
+            ['name'=> 'Create Other Inflows Entry for ' . $org->name],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
+
+        return view('portal.inflows.other-inflows.create', compact('breadcrumbs', 'org', 'customers', 'projects'));
     }
 
     /**
