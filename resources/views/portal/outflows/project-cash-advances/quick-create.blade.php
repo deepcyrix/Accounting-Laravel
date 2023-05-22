@@ -46,7 +46,7 @@
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Project Name:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <select id="dynamic-option" name="project" class="form-control">
+                          <select id="project-select" name="project" class="form-control">
                             @foreach($projects as $project)
                               <option value="{{ $project->id }}">{{ $project->name }}</option>
                             @endforeach
@@ -167,7 +167,7 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 <script>
-  $("#dynamic-option").select2({
+  $("#project-select").select2({
     placeholder: "Select Projects..",
     tags: true
   });

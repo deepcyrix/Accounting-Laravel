@@ -1,4 +1,4 @@
-  
+
 {{-- Jquery --}}
 <script src="{{ asset('doi/js/core/jquery.min.js') }}"></script>
 {{-- <script src="{{ asset('js/jquery.barrating.min.js') }}"></script> --}}
@@ -63,19 +63,22 @@ crossorigin="anonymous"></script>
 @auth
 <script type="text/javascript">
   var lockScreenTimeout;
+  var timelock = 600000;
+
   function startLockScreenTimeout() {
-    // Check if the current URL is not the lock screen page
-    if (window.location.pathname !== '/lock-screen') {
+    if (window.location.pathname !== '/lock-screen' && window.location.pathname !== '/login') {
       lockScreenTimeout = setTimeout(function() {
-        var currentUrl = window.location.href;
-        window.location.href = '/lock-screen?url=' + currentUrl;
-      }, 300000); // 5 minutes in milliseconds
+        window.location.href = '/lock-screen?url=' + window.location.href;
+      }, timelock);
     }
   }
+
   $(document).ready(function() {
     startLockScreenTimeout();
+    // Clear the timeout when the user interacts with the page
     $(document).on('mousemove click keydown', function() {
       clearTimeout(lockScreenTimeout);
+      timelock = 300000; // Reset the value of timelock
       startLockScreenTimeout();
     });
   });

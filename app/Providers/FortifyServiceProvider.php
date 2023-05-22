@@ -31,10 +31,18 @@ class FortifyServiceProvider extends ServiceProvider
         $this->app->instance(LoginResponse::class, new class implements LoginResponse {
             public function toResponse($request)
             {
+                // $role = auth()->user()->type;
+                // if ($role == 'deepend') {
+                //     return redirect()->intended();
+                // } elseif ($role == 'clientend') {
+                //     return redirect()->intended();
+                // }
                 $role = auth()->user()->type;
-                if ($role == 'deepend') {
-                    return redirect()->intended();
-                } elseif ($role == 'clientend') {
+                $previousUrl = session('url.intended');
+                $isLockScreen = $previousUrl === route('lock-screen');
+                if ($isLockScreen) {
+                    return Redirect::to('/');
+                } elseif ($role == 'deepend' || $role == 'clientend') {
                     return redirect()->intended();
                 }
             }

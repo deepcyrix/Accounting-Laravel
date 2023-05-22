@@ -25,7 +25,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $ba->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('portal.budget-allocations.show', vaultin($ba->code)) }}">{{ $ba->code }}</a>
+            <a class="show-record" href="{{ route('portal.budget-allocations.show', vaultin($ba->code)) }}">{{ $ba->code }}</a>
           </td>
           <td>
             @switch($ba->status)
@@ -84,7 +84,7 @@
                 <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', vaultin($ba->code)) }}"><i class="ti ti-edit"></i>
                 </a>
               @endif
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $ba->id) }}"><i class="ti ti-trash"></i>
+              <a class="delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $ba->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">

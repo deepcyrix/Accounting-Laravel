@@ -8,7 +8,7 @@
 
 @section('content')
   <div id="lock-screen" class="page page-center">
-    <div class="container-tight"> 
+    <div class="container-tight">
       <form class="card card-lg border-0" action="{{ route('unlock-screen') }}" method="POST" autocomplete="off">
         @csrf
         <div class="card-body pt-5">
@@ -34,7 +34,7 @@
             </div>
             <div class="my-3">
               <input type="hidden" name="url" value="{{ request()->url ?? $url }}">
-              <input type="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Enter password" required autocomplete="current-password">
+              <input id="password" type="password" name="password" class="form-control @error('password') is-invalid @enderror" placeholder="Enter password" required autocomplete="off">
               @error('password')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -49,7 +49,7 @@
             </div>
           </div>
         </div>
-      </form>    
+      </form>
     </div>
-  </div>  
+  </div>
 @endsection

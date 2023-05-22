@@ -1,52 +1,75 @@
 <?php
 
 //Description: Helper functions in relation to date and time manipulation
-function welcome()
+use Carbon\Carbon;
+
+function welcome($currentHour = null)
 {
-    if (date('H') < 12) {
+    if ($currentHour === null) {
+        $currentHour = date('H');
+    }
+
+    if ($currentHour < 12) {
         return 'Good morning';
-    } elseif (date('H') > 11 && date('H') < 18) {
+    } elseif ($currentHour < 18) {
         return 'Good afternoon';
-    } elseif (date('H') > 17) {
+    } else {
         return 'Good evening';
+    }
+}
+
+function weekDay($date)
+{
+    return date('N', strtotime($date));
+}
+
+function getCycleCount($startDate, $endDate, $cycleType)
+{
+    $start = Carbon::createFromFormat('Y-m-d', $startDate);
+    $end = Carbon::createFromFormat('Y-m-d', $endDate)->endOfDay();
+
+    switch ($cycleType) {
+        case 'daily':
+            return $end->diffInDays($start) + 1;
+        case 'weekly':
+            return $start->diffInWeeks($end, false) + 1;
+        case 'monthly':
+            $monthDiff = $start->diffInMonths($end);
+            return $monthDiff >= 0 ? ($monthDiff + 1) : 0;
+        case 'quarterly':
+            return $start->quarter <= $end->quarter ? ($end->quarter - $start->quarter + 1) : 0;
+        case 'yearly':
+            return $start->isSameYear($end) ? 1 : 0;
+        default:
+            return 0;
     }
 }
 
 function getMonthName($monthNumber)
 {
+    if ($monthNumber < 1 || $monthNumber > 12) {
+        return false;
+    }
     return date('M', mktime(0, 0, 0, $monthNumber, 1));
-}
-
-function months($month)
-{
-    $months = [' ', 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-    $fy_month = $months[$month];
-
-    return $fy_month;
 }
 
 function humanify($date)
 {
-    return $date ? $date->diffForHumans() : 'no time details..';
+    if ($date instanceof Carbon) {
+        return $date->diffForHumans();
+    } else {
+        return 'no time details..';
+    }
 }
 
 function aesDate($date, $periodType = 'daily')
 {
     switch($periodType) {
         case 'monthly':
-            if (date('Y', strtotime($date)) == date('Y')) {
-                return date('M', strtotime($date));
-            } else {
-                return date('M Y', strtotime($date));
-            }
+            return date('M Y', strtotime($date));
             break;
         case 'quarterly':
-            if (date('Y', strtotime($date)) == date('Y')) {
-                return 'Q' . getQuarter($date);
-            } else {
-                return 'Q' . getQuarter($date) . ' ' . date('Y', strtotime($date));
-            }
+            return 'Q' . getQuarter($date) . ' ' . date('Y', strtotime($date));
             break;
         case 'yearly':
             return date('Y', strtotime($date));

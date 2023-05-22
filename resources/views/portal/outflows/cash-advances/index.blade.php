@@ -28,7 +28,7 @@
     <div class="btn-list">
       @include('_partials.search-form')
       @include('_particles.ca-multi-new', ['side' => 'portal'])
-      <a href="{{ route('portal.cash-advances.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+      <a id="archive-btn" href="{{ route('portal.cash-advances.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
@@ -88,6 +88,7 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.validation-js')
 @include('_partials.checkbox-js')
 @include('_partials.ajax-table-js')
 @include('_partials.search-js')
