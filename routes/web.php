@@ -46,6 +46,9 @@ Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 've
     Route::get('/settings/smtp', [ProfileController::class, 'smtp'])->name('smtp');
     Route::post('/settings/avatar-upload', [ProfileController::class, 'uploadAvatar'])->name('uploadAvatar');
 
+    //Activity Log
+    Route::get('/settings/activity-logs', [ProfileController::class, 'activityLogs'])->name('activityLogs');
+
     Route::get('devices/logged-in-devices', [DeviceController::class, 'index'])
         ->name('devices.index');
     Route::get('devices/logout/all', [DeviceController::class, 'logoutAllDevices'])
