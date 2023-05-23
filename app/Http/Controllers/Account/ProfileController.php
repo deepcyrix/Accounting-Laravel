@@ -28,6 +28,11 @@ class ProfileController extends Controller
         return view('account.core.smtp');
     }
 
+    public function activityLogs()
+    {
+        return view('account.activities');
+    }
+
     public function uploadAvatar(Request $request)
     {
         $validatedData = $request->validate([
