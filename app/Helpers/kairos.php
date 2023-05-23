@@ -155,10 +155,13 @@ function daysBefore($numDays = 5, $date = null)
     return $workingDays;
 }
 
-function daysFromNow($numDays = 5)
+function daysFromNow($numDays = 5, $date = null)
 {
+    if ($date === null) {
+        $date = date('Y-m-d');
+    }
+
     $workingDays = [];
-    $date = date('Y-m-d');
     $workingDays[] = $date;
     $daysCount = 0;
     while ($daysCount < $numDays - 1) { // subtract 1 to account for starting date
@@ -174,8 +177,12 @@ function daysFromNow($numDays = 5)
     return $workingDays;
 }
 
-function weeksBefore($numFridays = 5)
+function weeksBefore($numFridays = 5, $date = null)
 {
+    if ($date === null) {
+        $date = date('Y-m-d');
+    }
+
     $fridays = [];
     $date = date('Y-m-d');
     $dayOfWeek = date('N', strtotime($date)); // Get day of the week (1 = Monday, 7 = Sunday)
@@ -194,8 +201,12 @@ function weeksBefore($numFridays = 5)
     return array_reverse($fridays);
 }
 
-function weeksFromNow($numFridays = 5)
+function weeksFromNow($numFridays = 5, $date = null)
 {
+    if ($date === null) {
+        $date = date('Y-m-d');
+    }
+
     $fridays = [];
     $date = date('Y-m-d');
     $dayOfWeek = date('N', strtotime($date)); // Get day of the week (1 = Monday, 7 = Sunday)
@@ -211,8 +222,12 @@ function weeksFromNow($numFridays = 5)
     return $fridays;
 }
 
-function monthsBefore($numMonths = 4)
+function monthsBefore($numMonths = 4, $date = null)
 {
+    if ($date === null) {
+        $date = date('Y-m-d');
+    }
+
     // Get current month's latest weekday that is not greater than today
     $latestWeekday = date('Y-m-d');
     if (date('N', strtotime($latestWeekday)) >= 6) { // If today is weekend, get last friday
@@ -238,8 +253,12 @@ function monthsBefore($numMonths = 4)
     return $dates;
 }
 
-function monthsFromNow($numMonths = 5)
+function monthsFromNow($numMonths = 5, $date = null)
 {
+    if ($date === null) {
+        $date = date('Y-m-d');
+    }
+
     // Get current month's latest weekday that is not greater than today
     $latestWeekday = date('Y-m-d');
     if (date('N', strtotime($latestWeekday)) >= 6) { // If today is weekend, get last friday
@@ -262,8 +281,12 @@ function monthsFromNow($numMonths = 5)
     return $dates;
 }
 
-function quartersBefore($numQuarters = 4)
+function quartersBefore($numQuarters = 4, $date = null)
 {
+    if ($date === null) {
+        $date = date('Y-m-d');
+    }
+
     // Get current quarter's latest weekday that is not greater than today
     $latestWeekday = date('Y-m-d');
     if (date('N', strtotime($latestWeekday)) >= 6) { // If today is weekend, get last friday
@@ -297,8 +320,12 @@ function quartersBefore($numQuarters = 4)
     return $dates;
 }
 
-function quartersFromNow($numQuarters = 5)
+function quartersFromNow($numQuarters = 5, $date = null)
 {
+    if ($date === null) {
+        $date = date('Y-m-d');
+    }
+
     // Get current quarter's latest weekday that is not greater than today
     $latestWeekday = date('Y-m-d');
     if (date('N', strtotime($latestWeekday)) >= 6) { // If today is weekend, get last friday
@@ -325,8 +352,12 @@ function quartersFromNow($numQuarters = 5)
     return $dates;
 }
 
-function yearsBefore($numYears = 4)
+function yearsBefore($numYears = 4, $date = null)
 {
+    if ($date === null) {
+        $date = date('Y-m-d');
+    }
+
     // Get current year's latest day that is not greater than today
     $latestDay = date('Y-m-d');
     if (date('N', strtotime($latestDay)) >= 6) { // If today is weekend, get last friday
@@ -352,8 +383,12 @@ function yearsBefore($numYears = 4)
     return $dates;
 }
 
-function yearsFromNow($numYears = 5)
+function yearsFromNow($numYears = 5, $date = null)
 {
+    if ($date === null) {
+        $date = date('Y-m-d');
+    }
+
     // Get current year's latest day that is not greater than today
     $latestDay = date('Y-m-d');
     if (date('N', strtotime($latestDay)) >= 6) { // If today is weekend, get last friday

@@ -16,9 +16,8 @@ class LockScreenCheck
      */
     public function handle(Request $request, Closure $next)
     {
-        if (auth()->check() && \Session::get('locked') === true) {
-            \Session::put('url.intended', $request->url());
-
+        if (auth()->check() && session('locked') === true) {
+            session()->put('url.intended', $request->url());
             return redirect()->route('lock-screen')->with('warning', 'Enter your password');
         }
 

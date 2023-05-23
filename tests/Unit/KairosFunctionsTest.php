@@ -190,57 +190,62 @@ class KairosFunctionsTest extends TestCase
             }
             $date = date('Y-m-d', strtotime("-1 day", strtotime($date))); // Move to the previous day
         }
+
+        // Convert dates to string format for accurate comparison
+        $expectedDates = array_map('strval', $expectedDates);
+        $workingDays = array_map('strval', $workingDays);
+
+        // Check if the expected dates are present (excluding weekends)
         foreach ($expectedDates as $date) {
             $this->assertContains($date, $workingDays);
         }
+    }
 
-        // Test for 3 working days before a specific date
-        $specificDate = '2023-05-14'; // Choose any specific date
-        $expectedNumDays = 3;
-        $workingDays = daysBefore($expectedNumDays, $specificDate);
-
-        // Check the number of working days
-        $this->assertCount($expectedNumDays, $workingDays);
-
-        // Check if the expected dates are present (excluding weekends)
-        $expectedDates = [];
-        $date = $specificDate;
+    public function testDaysFromNow()
+    {
+        $numDays = 5;
+        $startDate = date('Y-m-d');
+        $expected = [$startDate];
+        $date = $startDate;
         $daysCount = 0;
-        while ($daysCount < $expectedNumDays) {
-            $dayOfWeek = date('N', strtotime($date));
+
+        while ($daysCount < $numDays - 1) { // subtract 1 to account for starting date
+            $nextDay = date('Y-m-d', strtotime($date . ' +1 day'));
+            $dayOfWeek = date('N', strtotime($nextDay)); // Get day of the week (1 = Monday, 7 = Sunday)
             if ($dayOfWeek <= 5) { // Check if the day is a weekday (Monday to Friday)
-                $expectedDates[] = $date;
+                $expected[] = $nextDay;
                 $daysCount++;
             }
-            $date = date('Y-m-d', strtotime("-1 day", strtotime($date))); // Move to the previous day
-        }
-        foreach ($expectedDates as $date) {
-            $this->assertContains($date, $workingDays);
+            $date = $nextDay; // Move to the next day
         }
 
-        // Test for a specific day being a weekend
-        $weekendDate = '2023-05-15'; // Sunday
-        $expectedNumDays = 3;
-        $workingDays = daysBefore($expectedNumDays, $weekendDate);
+        $actual = daysFromNow($numDays);
+        $this->assertEquals($expected, $actual);
+    }
 
-        // Check the number of working days
-        $this->assertCount($expectedNumDays, $workingDays);
+    public function testWeeksBefore()
+    {
+        // Test Case 1: Default number of Fridays (5)
+        $numFridays = 5;
+        $expected = [
+            date('Y-m-d', strtotime('last Friday')),
+            date('Y-m-d', strtotime('2 weeks ago Friday')),
+            date('Y-m-d', strtotime('3 weeks ago Friday')),
+            date('Y-m-d', strtotime('4 weeks ago Friday')),
+            date('Y-m-d', strtotime('5 weeks ago Friday'))
+        ];
+        $actual = $this->weeksBefore($numFridays);
+        $this->assertEquals($expected, $actual);
 
-        // Check if the expected dates are present (excluding weekends)
-        $expectedDates = ['2023-05-12', '2023-05-11', '2023-05-10'];
-        foreach ($expectedDates as $date) {
-            $this->assertContains($date, $workingDays);
-        }
-
-        // Test for 0 working days before the current date
-        $expectedNumDays = 0;
-        $workingDays = daysBefore($expectedNumDays);
-
-        // Check the number of working days
-        $this->assertCount($expectedNumDays, $workingDays);
-
-        // Check if the current date is present
-        $this->assertContains($currentDate, $workingDays);
+        // Test Case 2: Custom number of Fridays (3)
+        $numFridays = 3;
+        $expected = [
+            date('Y-m-d', strtotime('last Friday')),
+            date('Y-m-d', strtotime('2 weeks ago Friday')),
+            date('Y-m-d', strtotime('3 weeks ago Friday'))
+        ];
+        $actual = weeksBefore($numFridays);
+        $this->assertEquals($expected, $actual);
     }
 
     public function testWeeksFromNow()

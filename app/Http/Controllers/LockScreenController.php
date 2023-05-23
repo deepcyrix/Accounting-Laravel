@@ -9,10 +9,12 @@ class LockScreenController extends Controller
     public function lock(Request $request)
     {
         $url = $request->input('url');
-        \Session::put('locked', true);
+        session()->put('locked', true);
+
         if ($url) {
-            \Session::put('url.intended', $url);
+            session()->put('url.intended', $url);
         }
+
         if (!$url) {
             $url = route(userSide() . '.home');
         }
@@ -28,10 +30,8 @@ class LockScreenController extends Controller
         ]);
 
         if (auth()->attempt(['email' => auth()->user()->email, 'password' => $request->password])) {
-            \Session::forget('locked');
-            //return redirect()->intended($request->input('url', route(userSide() . '.home')))->withSuccess('Screen unlocked!');
+            session()->forget('locked');
             return redirect()->intended(session()->pull('url.intended'));
-            //->withSuccess('Screen unlocked!');
         }
 
         return redirect()->back()->withErrors([
