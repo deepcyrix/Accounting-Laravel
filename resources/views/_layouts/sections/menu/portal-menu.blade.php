@@ -9,7 +9,7 @@
       </a>
     </h1>
     <div class="navbar-nav flex-row order-md-last">
-      <a href=/lock-screen?url={{ url()->current() }}" class="nav-link px-0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Lock Screen">
+      <a href="/lock-screen?url={{ url()->current() }}" class="nav-link px-0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Lock Screen">
         <i class="ti ti-lock icon"></i>
       </a>
       <a class="nav-link nav-link-expand px-0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Maximize Screen">

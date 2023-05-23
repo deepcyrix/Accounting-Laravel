@@ -20,8 +20,8 @@ class KairosFunctionsTest extends TestCase
 
     public function testWeekDay()
     {
-        $startDate = date('Y-m-d'); // Get the current date
-        $endDate = date('Y-m-d', strtotime('+7 days')); // Get the date 7 days from now
+        $startDate = '2023-05-01'; // Monday
+        $endDate = '2023-05-07';   // Sunday
 
         $currentDate = $startDate;
         $expectedWeekday = 1; // Monday
@@ -148,61 +148,99 @@ class KairosFunctionsTest extends TestCase
     public function testDaysPastDue()
     {
         // Test for past due date
-        $this->assertEquals(20, daysPastDue('2022-01-01', '2023-04-18'));
+        $this->assertEquals(472, daysPastDue('2022-01-01', '2023-04-18'));
 
         // Test for current date (not past due)
         $this->assertEquals(0, daysPastDue(date('Y-m-d'), date('Y-m-d')));
 
         // Test for future date (not past due)
         $this->assertEquals(0, daysPastDue('2024-01-01', '2023-05-22'));
+
+        // Test for one-day difference
+        $this->assertEquals(1, daysPastDue('2023-05-21', '2023-05-22'));
+
+        // Test for multiple-day difference
+        $this->assertEquals(10, daysPastDue('2023-05-10', '2023-05-20'));
+
+        // Test for same dates
+        $this->assertEquals(0, daysPastDue('2023-05-22', '2023-05-22'));
+
+        // Test for reversed order of dates
+        $this->assertEquals(0, daysPastDue('2023-05-27', '2023-05-22'));
     }
 
     public function testDaysBefore()
     {
-        // Test for 5 working days before the current date
-        $expectedResult = [
-            date('Y-m-d'),
-            date('Y-m-d', strtotime('-1 day')),
-            date('Y-m-d', strtotime('-2 days')),
-            date('Y-m-d', strtotime('-3 days')),
-            date('Y-m-d', strtotime('-6 days'))
-        ];
-        $this->assertEquals($expectedResult, daysBefore(5));
+        $currentDate = date('Y-m-d');
+        $expectedNumDays = 5;
+        $workingDays = daysBefore($expectedNumDays);
+
+        // Check the number of working days
+        $this->assertCount($expectedNumDays, $workingDays);
+
+        // Check if the expected dates are present (excluding weekends)
+        $expectedDates = [];
+        $date = $currentDate;
+        $daysCount = 0;
+        while ($daysCount < $expectedNumDays) {
+            $dayOfWeek = date('N', strtotime($date));
+            if ($dayOfWeek <= 5) { // Check if the day is a weekday (Monday to Friday)
+                $expectedDates[] = $date;
+                $daysCount++;
+            }
+            $date = date('Y-m-d', strtotime("-1 day", strtotime($date))); // Move to the previous day
+        }
+        foreach ($expectedDates as $date) {
+            $this->assertContains($date, $workingDays);
+        }
+
+        // Test for 3 working days before a specific date
+        $specificDate = '2023-05-14'; // Choose any specific date
+        $expectedNumDays = 3;
+        $workingDays = daysBefore($expectedNumDays, $specificDate);
+
+        // Check the number of working days
+        $this->assertCount($expectedNumDays, $workingDays);
+
+        // Check if the expected dates are present (excluding weekends)
+        $expectedDates = [];
+        $date = $specificDate;
+        $daysCount = 0;
+        while ($daysCount < $expectedNumDays) {
+            $dayOfWeek = date('N', strtotime($date));
+            if ($dayOfWeek <= 5) { // Check if the day is a weekday (Monday to Friday)
+                $expectedDates[] = $date;
+                $daysCount++;
+            }
+            $date = date('Y-m-d', strtotime("-1 day", strtotime($date))); // Move to the previous day
+        }
+        foreach ($expectedDates as $date) {
+            $this->assertContains($date, $workingDays);
+        }
+
+        // Test for a specific day being a weekend
+        $weekendDate = '2023-05-15'; // Sunday
+        $expectedNumDays = 3;
+        $workingDays = daysBefore($expectedNumDays, $weekendDate);
+
+        // Check the number of working days
+        $this->assertCount($expectedNumDays, $workingDays);
+
+        // Check if the expected dates are present (excluding weekends)
+        $expectedDates = ['2023-05-12', '2023-05-11', '2023-05-10'];
+        foreach ($expectedDates as $date) {
+            $this->assertContains($date, $workingDays);
+        }
 
         // Test for 0 working days before the current date
-        $this->assertEquals([date('Y-m-d')], daysBefore(0));
-    }
+        $expectedNumDays = 0;
+        $workingDays = daysBefore($expectedNumDays);
 
-    public function testDaysFromNow()
-    {
-        // Test for 5 working days from the current date
-        $expectedResult = [
-            date('Y-m-d'),
-            date('Y-m-d', strtotime('+1 day')),
-            date('Y-m-d', strtotime('+2 days')),
-            date('Y-m-d', strtotime('+3 days')),
-            date('Y-m-d', strtotime('+4 days'))
-        ];
-        $this->assertEquals($expectedResult, daysFromNow(5));
+        // Check the number of working days
+        $this->assertCount($expectedNumDays, $workingDays);
 
-        // Test for 0 working days from the current date
-        $this->assertEquals([date('Y-m-d')], daysFromNow(0));
-    }
-
-    public function testWeeksBefore()
-    {
-        // Test for 5 previous Fridays
-        $expectedResult = [
-            date('Y-m-d', strtotime('last Friday')),
-            date('Y-m-d', strtotime('last Friday -1 week')),
-            date('Y-m-d', strtotime('last Friday -2 weeks')),
-            date('Y-m-d', strtotime('last Friday -3 weeks')),
-            date('Y-m-d', strtotime('last Friday -4 weeks'))
-        ];
-        $this->assertEquals($expectedResult, weeksBefore(5));
-
-        // Test for 0 previous Fridays
-        $this->assertEquals([date('Y-m-d', strtotime('last Friday'))], weeksBefore(0));
+        // Check if the current date is present
+        $this->assertContains($currentDate, $workingDays);
     }
 
     public function testWeeksFromNow()

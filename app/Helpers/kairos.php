@@ -133,10 +133,13 @@ function daysPastDue($due, $date)
     return $daysPastDue;
 }
 
-function daysBefore($numDays = 5)
+function daysBefore($numDays = 5, $date = null)
 {
+    if ($date === null) {
+        $date = date('Y-m-d');
+    }
+
     $workingDays = [];
-    $date = date('Y-m-d');
     $workingDays[] = $date;
     $daysCount = 0;
     while ($daysCount < $numDays - 1) { // subtract 1 to account for starting date
