@@ -78,7 +78,7 @@ crossorigin="anonymous"></script>
     // Clear the timeout when the user interacts with the page
     $(document).on('mousemove click keydown', function() {
       clearTimeout(lockScreenTimeout);
-      timelock = 300000; // Reset the value of timelock
+      timelock = 600000; // Reset the value of timelock
       startLockScreenTimeout();
     });
   });

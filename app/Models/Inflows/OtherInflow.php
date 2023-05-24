@@ -23,33 +23,35 @@ class OtherInflow extends Model
     protected $fillable = [
         'organization_id',
         'customer_id',
+        'project_id',
+        'creator_id',
         'code',
         'description',
         'expected_date',
-        'expected_amt',
-        'actual_amt',
+        'start_date',
+        'end_date',
+        'total_expected_amt',
         'frequency',
         'status',
         'received_date',
         'notes',
-        'project_id',
-        'creator_id',
     ];
 
     protected $sortable = [
         'organization_id',
         'customer_id',
+        'project_id',
+        'creator_id',
         'code',
         'description',
         'expected_date',
-        'expected_amt',
-        'actual_amt',
+        'start_date',
+        'end_date',
+        'total_expected_amt',
         'frequency',
         'status',
         'received_date',
         'notes',
-        'project_id',
-        'creator_id',
     ];
 
     protected $table = 'other_inflows';
@@ -77,6 +79,11 @@ class OtherInflow extends Model
     public function getFormattedRecDateAttribute()
     {
         return date('Y-m-d', strtotime($this->received_date));
+    }
+
+    public function items()
+    {
+        return $this->hasMany(OtherInflowItem::class);
     }
 
     public function creator()

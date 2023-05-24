@@ -19,12 +19,12 @@ return new class extends Migration {
                 ->constrained('customers');
             $table->string('code')->unique()->index();
             $table->string('description');
-            $table->decimal('expected_amt', 10, 2)->default(0);
-            $table->decimal('actual_amt', 10, 2)->nullable();
+            $table->decimal('total_expected_amt', 10, 2)->default(0);
 
             $table->enum('status', [
                 'active', 'received',
             ]); //received: Actual Received amount in banks, then notes and then attachment
+
             $table->date('expected_date')->nullable();
             $table->date('start_date')->nullable();
             $table->date('end_date')->nullable();
@@ -36,8 +36,6 @@ return new class extends Migration {
             $table->text('notes')->nullable();
             $table->unsignedBigInteger('project_id');
             $table->unsignedBigInteger('creator_id');
-
-            $table->index('code');
 
             $table->timestamps();
             $table->softDeletes();

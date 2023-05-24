@@ -30,7 +30,7 @@
 					                </div>
 					                <div class="list-timeline-content">
 					                  <div class="list-timeline-time"> {{ date('M d, Y', strtotime($log->created_at)) }} <span class="text-muted">{{ date('H:i A', strtotime($log->created_at)) }}</span></div>
-									  
+
                                       @if(Route::has(userSide(). '.' . underscoreToDash($log->log_name). '.show'))
 										@php
 											if($log->subject->category == 'service'){

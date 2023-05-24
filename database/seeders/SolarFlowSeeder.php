@@ -60,6 +60,7 @@ class SolarFlowSeeder extends Seeder
                 array_push($permissions, $perm);
             }
         }
+        array_push($permissions, 'list users');
         $mgr->syncPermissions($permissions);
 
         // $permissions = [];

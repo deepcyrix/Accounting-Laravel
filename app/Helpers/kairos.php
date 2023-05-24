@@ -23,6 +23,19 @@ function weekDay($date)
     return date('N', strtotime($date));
 }
 
+function getRangePeriod($string)
+{
+    $dateParts = explode(' - ', $string);
+    if(count($dateParts) == 2){
+        $startDate = trim($dateParts[0]);
+        $endDate = trim($dateParts[1]);
+        $dateParts = [date('Y-m-d', strtotime($startDate)), date('Y-m-d', strtotime($endDate))];
+    } else {
+        $dateParts = [date('Y-m-d'), date('Y-m-d')];
+    }
+    return $dateParts;
+}
+
 function getCycleCount($startDate, $endDate, $cycleType)
 {
     $start = Carbon::createFromFormat('Y-m-d', $startDate);
@@ -43,6 +56,26 @@ function getCycleCount($startDate, $endDate, $cycleType)
         default:
             return 0;
     }
+}
+
+function getValidMonthsForQuarter($quarter)
+{
+    $validMonths = [];
+    switch ($quarter) {
+        case 1:
+            $validMonths = [1, 2, 3];
+            break;
+        case 2:
+            $validMonths = [4, 5, 6];
+            break;
+        case 3:
+            $validMonths = [7, 8, 9];
+            break;
+        case 4:
+            $validMonths = [10, 11, 12];
+            break;
+    }
+    return $validMonths;
 }
 
 function getMonthName($monthNumber)

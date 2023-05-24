@@ -8,6 +8,7 @@ use App\Http\Requests\Portal\OtherInflowUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\Inflows\OtherInflow;
+use App\Models\Inflows\OtherInflowItem;
 use App\Models\MediaFile;
 use App\Models\Project;
 use Carbon\Carbon;
@@ -89,6 +90,39 @@ class OtherInflowController extends Controller
         return view('portal.inflows.other-inflows.create', compact('breadcrumbs', 'org', 'customers', 'projects'));
     }
 
+    public function storeInflows($request, $startDate = null, $endDate = null)
+    {
+        $ot = new OtherInflow();
+        $ot->organization_id = auser()->active_organization_id;
+        $ot->description = $request->description;
+        $ot->total_expected_amt = $request->total_amt_breakdown_inp;
+        $ot->frequency = $request->frequency;
+        $ot->expected_date = $request->expected_date;
+        $ot->start_date = $startDate;
+        $ot->end_date = $endDate;
+        $ot->project_id = $request->project;
+        $ot->customer_id = $request->customer;
+        $ot->notes = $request->notes;
+        $ot->status = 'active';
+        $ot->creator_id = auser()->id;
+        $ot->save();
+        tracelog($ot, 'created');
+
+        $inflowItems = json_decode($request->brk_lines);
+        $count = count($inflowItems);
+        if ($count > 0) {
+            foreach ($inflowItems as $oi) {
+                $oii = new OtherInflowItem();
+                $oii->organization_id = auser()->active_organization_id;
+                $oii->other_inflow_id = $ot->id;
+                $oii->inflow_item = $oi->inflow_item;
+                $oii->expected_amt = $oi->expected_amt;
+                $oii->save();
+                tracelog($oii, 'created');
+            }
+        }
+    }
+
     /**
      * Store a newly created resource in storage.
      *
@@ -97,41 +131,61 @@ class OtherInflowController extends Controller
      */
     public function store(OtherInflowStoreRequest $request)
     {
+        $isValidJson = Str::isJson($request->brk_lines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Other inflow items contain invalid format.');
+        }
+
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
-            $ot = new OtherInflow();
-            $ot->organization_id = $org->id;
-            $ot->description = $request->description;
+            // $project = Project::firstOrNew(['name' => $request->project]);
+            // if (!$project->exists) {
+            //     $project->save();
+            //     tracelog($project, 'created');
+            // }
 
-            $ot->expected_amt = $request->expected_amt;
-            $ot->actual_amt = $request->actual_amt;
-            $ot->frequency = $request->frequency;
-
-            if ($request->frequency == 'onetime') {
-                $ot->expected_date = $request->expected_date;
-            } else {
-                $ranges = explode(' - ', $request->range_date);
-                $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-                $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-
-                $ot->start_date = $startdate;
-                $ot->end_date = $enddate;
+            // $customer = Customer::firstOrNew(['name' => $request->customer]);
+            // if (!$customer->exists) {
+            //     $customer->save();
+            //     tracelog($customer, 'created');
+            // }
+            switch($request->frequency){
+                case 'onetime':
+                    $this->storeInflows($request);
+                    break;
+                case 'daily':
+                    $dateParts = getRangePeriod($request->range_date);
+                    $entries_cnt = getCycleCount($dateParts[0], $dateParts[1], 'daily');
+                    for ($i = 0; $i < $entries_cnt; $i++) {
+                        $this->storeInflows($request, $dateParts[0], $dateParts[1]);
+                    }
+                    break;
+                case 'weekly':
+                    $dateParts = getRangePeriod($request->range_date);
+                    $entries_cnt = getCycleCount($dateParts[0], $dateParts[1], 'weekly');
+                    for ($i = 0; $i < $entries_cnt; $i++) {
+                        $this->storeInflows($request, $dateParts[0], $dateParts[1]);
+                    }
+                    break;
+                case 'monthly':
+                    $dateParts = getRangePeriod($request->range_date);
+                    $entries_cnt = getCycleCount($dateParts[0], $dateParts[1], 'monthly');
+                    for ($i = 0; $i < $entries_cnt; $i++) {
+                        $this->storeInflows($request, $dateParts[0], $dateParts[1]);
+                    }
+                    break;
+                case 'quarterly':
+                    break;
+                case 'yearly':
+                    break;
+                default:
+                    break;
             }
-
-            $ot->notes = $request->notes;
-            $ot->project_id = $request->project_id;
-            $ot->customer_id = $request->customer_id;
-            $ot->status = 'active';
-            $ot->creator_id = auser()->id;
-            $ot->save();
-
             DB::commit();
 
-            return redirect()->route('portal.other-inflows.show', vaultin($ot->code))
-                ->with('success', 'Other Inflow entry saved!');
-            // return redirect()->route('portal.other-inflows.index')
-            //         ->with('success', 'Other Inflow entry saved!');
+            return redirect()->route('portal.other-inflows.index')
+                ->with('success', 'Other Inflow entries created!');
         } catch (\Exception $e) {
             DB::rollback();
 

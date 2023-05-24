@@ -43,32 +43,36 @@
               <div class="col-1"></div>
               <div class="col-10">
                 <div class="card-table table-responsive">
-                  <table class="table table-bordered table-vcenter" style="border-color:black;">
+                  <table class="table table-vcenter">
                     <tbody>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Requested By:</td>
-                        <td class="col-8 ps-2" id="ca_requestor_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="requestor_hidden" id="requestor_readonly"> --}}
-                          <span id="requestor_readonly_span"></span>
+                        <td class="col-4 trlabel ps-2">Project/Client Name:</td>
+                        <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
+                          <span id="project_readonly_span"></span>
                         </td>
-                        <td class="col-8 p-1" id="ca_requestor_required">
-                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ old('requestor') }}" id="requestor-input" placeholder="Enter requestor name.." required>
-                          @error('requestor')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                        <td class="col-8 p-1" id="ca_project_required">
+                          <select id="dynamic-option" name="project" class="form-control projselect" required>
+                            @foreach($projects as $project)
+                              <option value="{{ $project->id }}">{{ $project->name }}</option>
+                            @endforeach
+                          </select>
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Request Date:</td>
+                        <td class="col-4 trlabel ps-2">Customer Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
+                        <td class="col-8 p-2">
+                          <select class="form-control custselect" name="customer" id="payee-select">
+                            <option selected disabled>Select Customer</option>
+                            @foreach($customers as $cust)
+                              <option id="{{ $cust->code }}" value="{{ $cust->id }}">{{ $cust->entry }}</option>
+                            @endforeach
+                          </select>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="col-4 trlabel ps-2">Description:</td>
                         <td class="col-8 p-1">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ date('Y-m-d') }}">
-                          @error('request_date')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          <textarea class="form-control" data-bs-toggle="autosize" name="description" placeholder="Write description here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
                         </td>
                       </tr>
                       <tr>
@@ -85,12 +89,31 @@
                           </select>
                         </td>
                       </tr>
-                      <tr>
+                      <tr id="approx-date-tr">
                         <td class="col-4 trlabel ps-2">Approximate Date:</td>
                         <td class="col-8 p-1">
-                          <input id="approx-date-input" type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required value="{{ date('Y-m-d') }}">
+                          <input id="approx-date-input" type="date" class="form-control @error('expected_date') is-invalid @enderror" name="expected_date" required value="{{ date('Y-m-d') }}">
                           <i><small id="date-small" class="text-muted"></small></i>
-                          @error('approx_date')
+                          @error('expected_date')
+                            <span class="invalid-feedback" role="alert">
+                              <strong>{{ $message }}</strong>
+                            </span>
+                          @enderror
+                        </td>
+                      </tr>
+                      <tr id="approx-date-weekly-tr">
+                        <td class="col-4 trlabel ps-2">Weekday:</td>
+                        <td class="col-8 p-1">
+                          <select id="weekday-select" name="weekday" class="form-control @error('weekday') is-invalid @enderror" role="select" required>
+                            <option selected disabled>Select Weekday</option>
+                            <option value="monday">Monday</option>
+                            <option value="tuesday">Tuesday</option>
+                            <option value="wednesday">Wednesday</option>
+                            <option value="thursday">Thursday</option>
+                            <option value="friday">Friday</option>
+                          </select>
+                          <i><small id="weekday-small" class="text-muted"></small></i>
+                          @error('weekday')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
                             </span>
@@ -109,45 +132,19 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Purpose:</td>
-                        <td class="col-8 ps-2" id="ca_purpose_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="purpose_hidden" id="purpose_readonly"> --}}
-                          <span id="purpose_readonly_span"></span>
-                        </td>
-                        <td class="col-8 p-1" id="ca_purpose_required">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ old('purpose') }}" placeholder="Enter purpose.." required>
-                          @error('purpose')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Customer Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
-                        <td class="col-8 p-2">
-                          <select class="form-control custselect" name="customer" id="payee-select">
-                            <option selected disabled>Select Customer</option>
-                            @foreach($customers as $cust)
-                              <option id="{{ $cust->code }}" value="{{ $cust->id }}">{{ $cust->entry }}</option>
-                            @endforeach
-                          </select>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Expense Description and Breakdown:<br><i class="trnorm">(as applicable)</i></td>
+                        <td class="col-4 trlabel ps-2">Inflow Breakdown:<br><i class="trnorm">(as applicable)</i></td>
                         <td class="col-8 pritem-repeater m-0 pb-0 pt-1">
                         <div>
                           <div class="row">
                             <div class="col-12 mb-1">
-                              <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'></i>Add Expense Item</button>
+                              <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'></i>Add inflow Item</button>
                             </div>
                           </div>
                           <div class="row mb-1" data-bind='foreach: lines'>
                             <div class="col-md-11 col-11">
                               <div class="input-group">
-                                <input size="4" type="text" data-bind='value: budget_item' aria-label="Expense Item" name="budget_item" class="form-control @error('budget_item') is-invalid @enderror" placeholder="Expense Item">
-                                @error('budget_item')
+                                <input size="4" type="text" data-bind='value: inflow_item' aria-label="Inflow Item" class="form-control @error('inflow_item') is-invalid @enderror" placeholder="Inflow Item">
+                                @error('inflow_item')
                                   <span class="invalid-feedback" role="alert">
                                     <strong>{{ $message }}</strong>
                                   </span>
@@ -156,8 +153,8 @@
                                   <span class="input-icon-addon" style="width:10px">
                                     ₱
                                   </span>
-                                  <input type="number" data-bind='value: budget_amt, valueUpdate: "afterkeydown"' name="budget_amt" class="form-control budget_amt @error('budget_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
-                                  @error('budget_amt')
+                                  <input type="number" data-bind='value: expected_amt, valueUpdate: "afterkeydown"' class="form-control expected_amt @error('expected_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
+                                  @error('expected_amt')
                                     <span class="invalid-feedback" role="alert">
                                       <strong>{{ $message }}</strong>
                                     </span>
@@ -174,7 +171,7 @@
                         </div>
                         <div class="mb-2">
                           <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" data-bind='value: grandTotal()' >
-                          <input type="hidden" name="so_lines" data-bind='value: soItems'>
+                          <input type="hidden" name="brk_lines" data-bind='value: soItems'>
                           <strong>Total:</strong>
                           <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
                           <strong id="breakdown_cta"></strong>
@@ -186,35 +183,6 @@
                           <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
                         </td>
                       </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Project/Client Name:</td>
-                        <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="project_hidden" id="project_readonly"> --}}
-                          <span id="project_readonly_span"></span>
-                        </td>
-                        <td class="col-8 p-1" id="ca_project_required">
-                          <div class="row">
-                            <div class="col-auto">
-                              <select id="dynamic-option" name="project" class="form-control projselect" required>
-                                @foreach($projects as $project)
-                                  <option value="{{ $project->id }}">{{ $project->name }}</option>
-                                @endforeach
-                              </select>
-                              {{-- <input type="text" class="form-control @error('project') is-invalid @enderror" name="project" value="{{ old('project') }}" size="40" placeholder="Enter project name.." required>
-                              @error('project')
-                              <span class="invalid-feedback" role="alert">
-                                <strong>{{ $message }}</strong>
-                              </span>
-                              @enderror --}}
-                            </div>
-                            <div class="col" style="vertical-align: sub;">
-                              <strong> /{{ $org->name }}</strong>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
-                      <input type="hidden" name="status" value="draft" id="prf_status">
-                      <input type="hidden" value="1" id="ca_selected">
                     </tbody>
                   </table>
                 </div>
@@ -307,53 +275,105 @@
   }
 </script>
 
-{{-- <script>
-  $(document).on('change', '#freq-type', function(){
-    var frequency = $('#freq-type').val();
-    if(frequency == 'onetime'){
-      $('#range-date-row').hide();
-      $("#range-date-row").prop('required',false);
-    } else {
-      $('#approx-tr').hide();
-      $('#range-date-row').show();
-      $("#range-date-row").prop('required',true);
-    }
-  })
-</script> --}}
-
 <script>
+  var weekdayRow = document.getElementById('approx-date-weekly-tr');
+  var weekdaySelect = document.getElementById('weekday-select');
+  var approxDateRow = document.getElementById('approx-date-tr');
   var approxDateInput = document.getElementById('approx-date-input');
   var applicablePeriodRow = document.getElementById('rangedate-tr');
+  var reportRangeInput = document.getElementById('reportrange');
   var dateSmall = document.getElementById('date-small');
   var now = new Date();
   var todayDate = now.toISOString().slice(0, 10);
 
+  weekdayRow.style.display = 'none';
+  weekdaySelect.removeAttribute('required');
+  approxDateRow.style.display = 'table-row';
+  approxDateInput.setAttribute('required', 'required');
+
   $(document).on('change', '#freq-type', function(){
     var frequency = this.value;
     approxDateInput.value = todayDate;
-    if (frequency === 'onetime') {
-      applicablePeriodRow.style.display = 'none';
-      dateSmall.textContent = '';
-    } else {
-      dateSmall.textContent = '';
-      if(frequency !== 'daily'){
-        var modifiedFrequency = frequency.replace(/ly$/, '');
-        var smallText = 'Set date of the ' + modifiedFrequency.toLowerCase();
+    var modifiedFrequency = frequency.replace(/ly$/, '');
+    var smallText = 'Set date of the ' + modifiedFrequency.toLowerCase();
+
+    switch(frequency) {
+      case 'onetime':
+        weekdayRow.style.display = 'none';
+        weekdaySelect.removeAttribute('required');
+        approxDateRow.style.display = 'table-row';
+        approxDateInput.setAttribute('required', 'required');
+        applicablePeriodRow.style.display = 'none';
+        reportRangeInput.removeAttribute('required');
+        break;
+      case 'daily':
+        weekdayRow.style.display = 'none';
+        weekdaySelect.removeAttribute('required');
+        approxDateRow.style.display = 'none';
+        approxDateInput.removeAttribute('required');
+        applicablePeriodRow.style.display = 'table-row';
+        reportRangeInput.setAttribute('required', 'required');
+        break;
+      case 'weekly':
         dateSmall.textContent = smallText;
-      }
-      applicablePeriodRow.style.display = 'table-row';
+        weekdayRow.style.display = 'table-row';
+        weekdaySelect.setAttribute('required', 'required');
+        approxDateRow.style.display = 'none';
+        approxDateInput.removeAttribute('required');
+        applicablePeriodRow.style.display = 'table-row';
+        reportRangeInput.setAttribute('required', 'required');
+        break;
+      case 'monthly':
+        dateSmall.textContent = smallText;
+        weekdayRow.style.display = 'none';
+        weekdaySelect.removeAttribute('required');
+        approxDateRow.style.display = 'table-row';
+        approxDateInput.setAttribute('required', 'required');
+        applicablePeriodRow.style.display = 'table-row';
+        reportRangeInput.setAttribute('required', 'required');
+        break;
+      case 'quarterly':
+        dateSmall.textContent = smallText;
+        weekdayRow.style.display = 'none';
+        weekdaySelect.removeAttribute('required');
+        approxDateRow.style.display = 'table-row';
+        approxDateInput.setAttribute('required', 'required');
+        applicablePeriodRow.style.display = 'table-row';
+        reportRangeInput.setAttribute('required', 'required');
+        break;
+      case 'yearly':
+        dateSmall.textContent = smallText;
+        weekdayRow.style.display = 'none';
+        weekdaySelect.removeAttribute('required');
+        approxDateRow.style.display = 'table-row';
+        approxDateInput.setAttribute('required', 'required');
+        applicablePeriodRow.style.display = 'table-row';
+        reportRangeInput.setAttribute('required', 'required');
+        break;
+      default:
+        break;
     }
   });
+</script>
+
+<script>
+  var approxDateRow = document.getElementById('approx-date-tr');
+  var approxDateInput = document.getElementById('approx-date-input');
+
+  if (approxDateRow.style.display !== 'none') {
+    approxDateInput.addEventListener('change', function() {
+      var selectedDate = this.value;
+      console.log("Approximate Date changed to: " + selectedDate);
+      // Perform additional actions or logic based on the selected date
+    });
+  }
 </script>
 
 <script type="text/javascript">
   var ItemLine = function() {
     var self = this;
-    self.budget_item = ko.observable();
-    self.budget_amt = ko.observable(1);
-    // self.subtotal = ko.pureComputed(function() {
-    //   return self.budget_amt();
-    // });
+    self.inflow_item = ko.observable();
+    self.expected_amt = ko.observable(1);
   };
 
   var ItemTotal = function() {
@@ -362,11 +382,11 @@
     self.lines = ko.observableArray([new ItemLine()]);
     self.grandTotal = ko.pureComputed(function() {
         let total = 0;
-        $.each(self.lines(), function() { total += parseInt(this.budget_amt()) });
+        $.each(self.lines(), function() { total += parseInt(this.expected_amt()) });
         var dataToSave = $.map(self.lines(), function(line) {
           return {
-            budget_item: line.budget_item(),
-            budget_amt: line.budget_amt(),
+            inflow_item: line.inflow_item(),
+            expected_amt: line.expected_amt(),
             //subtotal: line.subtotal()
           }
         });

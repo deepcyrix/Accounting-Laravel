@@ -82,6 +82,22 @@ function initials($str)
     return $ret;
 }
 
+function determineNameType($name) {
+    if (empty($name)) {
+        return 'Invalid';
+    }
+
+    $nameComponents = determineName($name);
+    $firstName = $nameComponents[0];
+    $lastName = $nameComponents[1];
+
+    if (!empty($firstName) && !empty($lastName)) {
+        return 'Person';
+    }
+
+    return 'Company';
+}
+
 function determineName($name)
 {
     $full_name = $name;
