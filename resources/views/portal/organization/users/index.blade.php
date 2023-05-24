@@ -3,6 +3,9 @@
 @section('title', $organization->name. ' Users')
 
 @section('vendor-styles')
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 @endsection
 
 @section('page-styles')
@@ -49,14 +52,16 @@
                 @include('_partials.search-form')
               </div>
               <div class="col-auto ms-auto">
-                <a data-bs-toggle="modal" href="#inviteUsers" role="button" 
+                <a data-bs-toggle="modal" href="#editUser" role="button" 
                   href="#" class="btn btn-primary store-record">
                     <i class="ti ti-user-plus icon"></i>
                   Invite User
                 </a>
               </div>
             </div>
-            @include('portal.organization.users.table')
+            <div id="tag_container">
+              @include('portal.organization.users.table')
+            </div>
           </div>
         </div>
       </div>
@@ -72,7 +77,10 @@
           <h5 class="modal-title" id="editUserLabel">Edit User</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-       <div class="modal-body">
+      <form class="needs-validation" id="offcanvas-form" novalidate action="" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PATCH')
+      <div class="modal-body">
         <div class="scroll-track-visible">
           <div class="row">
             <div class="col-md-4 mb-3">
@@ -87,7 +95,7 @@
             </div>
             <div class="col-md-4 mb-3">
               <label class="form-label required">Middle Name</label>
-              <input type="text" class="form-control" name="last_name" placeholder="Last Name">
+              <input type="text" class="form-control" name="middle_name" placeholder="Last Name">
               <div class="valid-feedback">
                 Looks good!
               </div>
@@ -117,17 +125,17 @@
             </div>
             <div class="col-md-6 mb-3">
               <label class="form-label">Contact No.</label>
-              <input type="text" class="form-control" name="position" placeholder="Position">
+              <input type="text" class="form-control" name="phone" placeholder="Contact no.">
               <div class="valid-feedback">
                 Looks good!
               </div>
               <div class="invalid-feedback">
-                Please enter position
+                Please enter Contact number
               </div>
             </div>
             <div class="col-md-6 mb-3">
               <label class="form-label">Position</label>
-              <input type="text" class="form-control" name="position" placeholder="Position">
+              <input type="text" class="form-control" name="bio" placeholder="Position">
               <div class="valid-feedback">
                 Looks good!
               </div>
@@ -138,10 +146,10 @@
             <div class="col-md-6 mb-3">
               <label class="form-label required">Role</label>
               <select id="role-select" class="roleselect" name="roles[]" multiple required>
-                {{-- @foreach($roles as $role) --}}
-                  <option value="value{{-- {{ $role->id }} --}}">User{{-- {{ $role->name }} --}}</option>
-                  <option value="value{{-- {{ $role->id }} --}}">Manager{{-- {{ $role->name }} --}}</option>
-                {{-- @endforeach --}}
+                @foreach($roles as $role)
+                  <option value="{{ $role->id }}"> {{-- User --}} {{ $role->name }}</option>
+                  {{-- <option value="value{{ $role->id }}"> Manager {{ $role->name }}</option> --}}
+                @endforeach
               </select>
               <div class="valid-feedback">
                 Looks good!
@@ -157,6 +165,7 @@
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
           <button type="button" class="btn btn-primary">Save changes</button>
         </div>
+      </form>
       </div>
     </div>
   </div>
@@ -1393,18 +1402,48 @@
 @endsection
 
 @section('vendor-scripts')
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
 @include('_partials.validation-js')
+@include('_partials.checkbox-js')
 @include('_partials.ajax-table-js')
 @include('_partials.search-js')
+@include('_partials.batch-delete-js')
+@include('_partials.delete-js')
+@include('_partials.calendar-js')
 <script type="text/javascript">
   $(".roleselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select Roles..",
-    dropdownParent: $('#inviteUsers')
+    dropdownParent: $('#editUser')
+  });
+</script>
+<script>
+  $(document).on('click', '.update-record', function () {
+    var user_id = $(this).data('id');
+    var offcanvas = $('#offcanvas-form');
+    var url = route('deep.users.update', user_id);
+
+    $('#form-title').text('Edit User');
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('PATCH');
+
+    $.get(route('portal.organization.users.edit', user_id), function (data) {
+      console.log(data.roles);
+      offcanvas.find('input[name="first_name"]').val(data.user.first_name);
+      offcanvas.find('input[name="middle_name"]').val(data.user.middle_name);
+      offcanvas.find('input[name="last_name"]').val(data.user.last_name);
+      offcanvas.find('input[name="email"]').val(data.user.email);
+      offcanvas.find('input[name="phone"]').val(data.user.phone);
+      offcanvas.find('input[name="bio"]').val(data.user.bio);
+      offcanvas.find('#role-select').val(data.roles).trigger('change');
+      offcanvas.find('#form-submit-btn').text('UPDATE');
+    });
   });
 </script>
 @endsection

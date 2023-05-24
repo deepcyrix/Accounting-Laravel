@@ -20,7 +20,13 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::group(['prefix'=>'organization', 'as' => 'organization.'], function () {
         Route::get('/', [OrganizationController::class, 'index'])->name('index');
         Route::get('/activity-log', [OrganizationLogController::class, 'index'])->name('logs');
+
+        /**
+         * Organization User Management
+         */
         Route::get('/users', [OrganizationUserController::class, 'index'])->name('users');
+        Route::get('/users/{user}/edit', [OrganizationUserController::class, 'edit'])->name('users.edit');
+        Route::put('/users', [OrganizationUserController::class, 'update'])->name('users.update');
     });
 
     Route::post('/company/refresh-permissions-cache', [OrganizationController::class, 'refresh'])->name('company.refresh');

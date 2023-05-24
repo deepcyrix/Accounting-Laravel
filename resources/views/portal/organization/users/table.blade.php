@@ -17,7 +17,10 @@
         <td>
           <div class="me-auto d-flex align-items-center">
             <div class="d-inline-block position-relative me-2">
-              <span class="avatar avatar-sm rounded-circle" style="background-image: url({{ getPrimeFile($user->avatar) }})"></span>
+              <span class="avatar avatar-sm rounded-circle" 
+              {{-- style="background-image: url({{ getPrimeFile($user->avatar) }})" --}}
+              >
+            </span>
             </div>
             <div class="d-inline-block">
               <div class="text-reset fw-bold">{{ $user->full_name }}</div>
@@ -31,7 +34,7 @@
         </td>
         <td>
           <div class="text-center">
-            <span class="badge bg-{{ $user->isOnline() == 'online' ? 'green':'muted' }}-lt text-capitalize fw-normal fs-6 mt-1 mb-2">{{ $user->isOnline() }}</span>
+            <span class="badge bg-{{ $user->isOnline() == 'online' ? 'green':'muted' }}-lt text-capitalize fw-normal fs-6 mt-1 mb-2">{{ $user->isOnline() == 'online' ? 'online':'offline' }}</span>
           </div>
         </td>
         <td>
@@ -55,7 +58,7 @@
                 <i class="ti ti-dots-vertical icon"></i>
               </a>
               <div class="dropdown-menu dropdown-menu-end">
-                <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#editUser" href="#">Edit user</a>
+                <a class="dropdown-item update-record" data-id="{{ $user->id }}" data-bs-toggle="modal" data-bs-target="#editUser" href="#">Edit user</a>
                 <a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#modal-danger">Disable user</a>
               </div>
             </div>
@@ -79,4 +82,7 @@
       @endforelse
     </tbody>
   </table>
+</div>
+<div class="px-3">
+  {!! $users->render() !!}
 </div>
