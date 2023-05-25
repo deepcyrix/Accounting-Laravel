@@ -86,12 +86,7 @@ class RollingCashController extends Controller
         $otherInflows = OtherInflow::organizationWide()
         ->where('status', 'active')
         ->where(function ($query) use ($rangeFromNow) {
-            $query->whereBetween('expected_date', [$rangeFromNow[0], end($rangeFromNow)])
-                  ->orWhere(function ($query) use ($rangeFromNow) {
-                      $query->whereNull('expected_date')
-                            ->whereBetween('start_date', [$rangeFromNow[0], end($rangeFromNow)])
-                            ->whereBetween('end_date', [$rangeFromNow[0], end($rangeFromNow)]);
-                  });
+            $query->whereBetween('expected_date', [$rangeFromNow[0], end($rangeFromNow)]);
         })
         ->get();
 
@@ -126,14 +121,7 @@ class RollingCashController extends Controller
         $budgetAllocations = BudgetAllocation::organizationWide()
             ->whereIn('status', ['uploaded', 'submitted'])
             ->where(function ($query) use ($rangeFromNow) {
-                $query->whereBetween('approx_date', [$rangeFromNow[0], end($rangeFromNow)])
-                      ->orWhere(function ($query) use ($rangeFromNow) {
-                          $query->whereNull('approx_date')
-                                ->where(function ($query) use ($rangeFromNow) {
-                                    $query->whereBetween('start_date', [$rangeFromNow[0], end($rangeFromNow)])
-                                          ->orWhereBetween('end_date', [$rangeFromNow[0], end($rangeFromNow)]);
-                                });
-                      });
+                $query->whereBetween('approx_date', [$rangeFromNow[0], end($rangeFromNow)]);
             })
             ->get();
 
