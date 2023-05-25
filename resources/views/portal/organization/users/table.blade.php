@@ -59,7 +59,17 @@
               </a>
               <div class="dropdown-menu dropdown-menu-end">
                 <a class="dropdown-item update-record" data-id="{{ $user->id }}" data-bs-toggle="modal" data-bs-target="#editUser" href="#">Edit user</a>
-                <a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#modal-danger">Disable user</a>
+                @if($user->is_active)
+                  <a class="dropdown-item text-danger status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-danger"
+                  data-url="{{ route('portal.organization.users.deactivate', $user->id) }}">
+                    Disable user
+                  </a>
+                @else
+                  <a class="dropdown-item text-danger status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-primary"
+                  data-url="{{ route('portal.organization.users.activate', $user->id) }}">
+                    Activate user
+                  </a>
+                @endif
               </div>
             </div>
           </div>

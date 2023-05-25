@@ -31,8 +31,7 @@ class Invitation extends Model
             'last_name',
             'token',
             'roles',
-            'team_id',
-            'organization_id',
+            'organizations',
         ])
         ->dontLogIfAttributesChangedOnly(['token'])
         ->logOnlyDirty();

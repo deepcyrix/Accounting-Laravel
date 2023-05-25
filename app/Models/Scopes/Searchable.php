@@ -34,6 +34,9 @@ trait Searchable
     {
         $query->where(function ($query) use ($search) {
             foreach ($this->getSearchableFields() as $field) {
+                if ($field === 'id' || $field === 'created_at' || $field === 'updated_at' || $field === 'deleted_at') {
+                    continue; // Skip the current iteration if field has 'ambigous' for belongsToMany
+                }
                 if (str_contains($field, '.')) {
                     $relationArray = explode('.', $field);
                     $query->orwhereHas($relationArray[0], function ($q) use ($relationArray, $search) {
