@@ -53,6 +53,23 @@ function countDayInPeriod($start, $end, $dayOfWeek) {
     return $count;
 }
 
+function getQuarterlyRecurrences($startDate, $endDate, $expectedDate)
+{
+    $recurrences = [];
+    $currentDate = Carbon::parse($expectedDate);
+    $endDate = Carbon::parse($endDate);
+
+    if ($currentDate->between($startDate, $endDate)) {
+        $recurrences[] = $currentDate->toDateString();
+    }
+
+    while ($currentDate->addMonths(3)->lte($endDate)) {
+        $recurrences[] = $currentDate->toDateString();
+    }
+
+    return $recurrences;
+}
+
 function getCycleCount($startDate, $endDate, $cycleType)
 {
     $start = Carbon::createFromFormat('Y-m-d', $startDate);

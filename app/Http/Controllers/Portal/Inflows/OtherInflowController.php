@@ -90,14 +90,14 @@ class OtherInflowController extends Controller
         return view('portal.inflows.other-inflows.create', compact('breadcrumbs', 'org', 'customers', 'projects'));
     }
 
-    public function storeInflows($request, $startDate = null, $endDate = null)
+    public function storeInflows($request, $expectedDate, $startDate = null, $endDate = null)
     {
         $ot = new OtherInflow();
         $ot->organization_id = auser()->active_organization_id;
         $ot->description = $request->description;
         $ot->total_expected_amt = $request->total_amt_breakdown_inp;
         $ot->frequency = $request->frequency;
-        $ot->expected_date = $request->expected_date;
+        $ot->expected_date = $expectedDate;
         $ot->start_date = $startDate;
         $ot->end_date = $endDate;
         $ot->project_id = $request->project;
@@ -139,6 +139,20 @@ class OtherInflowController extends Controller
 
         DB::beginTransaction();
         try {
+            // Check if expected_date is within range_date if provided
+            $startDate = null;
+            $endDate = null;
+            if (!empty($request->expected_date) && !empty($request->range_date)) {
+                $rangeParts = getRangePeriod($request->range_date);
+                $startDate = Carbon::parse($rangeParts[0]);
+                $endDate = Carbon::parse($rangeParts[1]);
+                $expectedDate = Carbon::parse($request->expected_date);
+
+                if (!$expectedDate->between($startDate, $endDate)) {
+                    return redirect()->back()
+                        ->with('danger', 'Expected date should be within the range date.');
+                }
+            }
             // $project = Project::firstOrNew(['name' => $request->project]);
             // if (!$project->exists) {
             //     $project->save();
@@ -152,32 +166,57 @@ class OtherInflowController extends Controller
             // }
             switch($request->frequency){
                 case 'onetime':
-                    $this->storeInflows($request);
+                    $this->storeInflows($request, $request->expected_date);
                     break;
                 case 'daily':
-                    $dateParts = getRangePeriod($request->range_date);
-                    $entries_cnt = getCycleCount($dateParts[0], $dateParts[1], 'daily');
-                    for ($i = 0; $i < $entries_cnt; $i++) {
-                        $this->storeInflows($request, $dateParts[0], $dateParts[1]);
+                    $interval = $startDate->diffInDays($endDate);
+                    $entriesCount = $interval + 1;
+
+                    for ($i = 0; $i < $entriesCount; $i++) {
+                        $currentDate = $startDate->copy()->addDays($i);
+                        $this->storeInflows($request, $currentDate, $startDate, $endDate);
                     }
                     break;
                 case 'weekly':
-                    $dateParts = getRangePeriod($request->range_date);
-                    $entries_cnt = countDayInPeriod($dateParts[0], $dateParts[1], $request->weekday);
-                    for ($i = 0; $i < $entries_cnt; $i++) {
-                        $this->storeInflows($request, $dateParts[0], $dateParts[1]);
+                    $currentDate = $startDate->copy();
+                    $selectedWeekday = $request->weekday;
+                    $x = $currentDate->addDay();
+
+                    while ($currentDate->lte($endDate)) {
+                        if ($currentDate->format('N') == $selectedWeekday) {
+                            $this->storeInflows($request, $currentDate, $startDate, $endDate);
+                        }
+                        $currentDate->addDay();
                     }
                     break;
                 case 'monthly':
-                    $dateParts = getRangePeriod($request->range_date);
-                    $entries_cnt = getCycleCount($dateParts[0], $dateParts[1], 'monthly');
-                    for ($i = 0; $i < $entries_cnt; $i++) {
-                        $this->storeInflows($request, $dateParts[0], $dateParts[1]);
+                    $currentDate = Carbon::parse($request->expected_date)->copy();
+                    $selectedDay = $currentDate->day;
+
+                    while ($currentDate->lte($endDate)) {
+                        if ($currentDate->day === $selectedDay) {
+                            $this->storeInflows($request, $currentDate, $startDate, $endDate);
+                        }
+                        $currentDate->addMonth();
                     }
                     break;
                 case 'quarterly':
+                    $expectedDate = Carbon::parse($request->expected_date);
+                    $recurrences = getQuarterlyRecurrences($startDate, $endDate, $expectedDate);
+                    foreach ($recurrences as $recurrence) {
+                        $this->storeInflows($request, $recurrence, $startDate, $endDate);
+                    }
                     break;
                 case 'yearly':
+                    $startYear = Carbon::parse($startDate)->year;
+                    $endYear = Carbon::parse($endDate)->year;
+                    $expectedDate = Carbon::parse($request->expected_date)->copy();
+                    $currentDate = Carbon::parse($expectedDate)->setYear($startYear);
+
+                    while ($currentDate->year <= $endYear) {
+                        $this->storeInflows($request, $currentDate, $startDate, $endDate);
+                        $currentDate->addYear();
+                    }
                     break;
                 default:
                     break;

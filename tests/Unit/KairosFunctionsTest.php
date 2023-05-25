@@ -35,6 +35,57 @@ class KairosFunctionsTest extends TestCase
         }
     }
 
+    function testGetQuarterlyRecurrences()
+    {
+        $startDate = '2023-01-27';
+        $endDate = '2023-12-12';
+        $expectedDate = '2023-05-25';
+        $recurrences = getQuarterlyRecurrences($startDate, $endDate, $expectedDate);
+        var_dump($recurrences);
+        assert(count($recurrences) === 3);
+        assert($recurrences[0] === '2023-05-25');
+        assert($recurrences[1] === '2023-08-25');
+        assert($recurrences[2] === '2023-11-25');
+
+        $startDate = '2023-01-27';
+        $endDate = '2023-12-12';
+        $expectedDate = '2023-05-25';
+        $recurrences = getQuarterlyRecurrences($startDate, $endDate, $expectedDate);
+        assert(count($recurrences) === 3);
+        assert($recurrences[0] === '2023-05-25');
+        assert($recurrences[1] === '2023-08-25');
+        assert($recurrences[2] === '2023-11-25');
+
+        $startDate = '2022-01-01';
+        $endDate = '2022-12-31';
+        $expectedDate = '2022-03-15';
+        $recurrences = getQuarterlyRecurrences($startDate, $endDate, $expectedDate);
+        assert(count($recurrences) === 4);
+        assert($recurrences[0] === '2022-03-15');
+        assert($recurrences[1] === '2022-06-15');
+        assert($recurrences[2] === '2022-09-15');
+        assert($recurrences[3] === '2022-12-15');
+
+        $startDate = '2023-04-01';
+        $endDate = '2024-03-31';
+        $expectedDate = '2023-12-31';
+        $recurrences = getQuarterlyRecurrences($startDate, $endDate, $expectedDate);
+        assert(count($recurrences) === 4);
+        assert($recurrences[0] === '2023-12-31');
+        assert($recurrences[1] === '2024-03-31');
+        assert($recurrences[2] === '2024-06-30');
+        assert($recurrences[3] === '2024-09-30');
+
+        // Test case with no recurrences
+        $startDate = '2023-01-01';
+        $endDate = '2023-12-31';
+        $expectedDate = '2023-02-28';
+        $recurrences = getQuarterlyRecurrences($startDate, $endDate, $expectedDate);
+        assert(count($recurrences) === 0);
+
+        echo "All test cases passed successfully!";
+    }
+
     public function testGetCycleCount()
     {
         // Test Case 1

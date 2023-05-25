@@ -33,6 +33,7 @@ class OtherInflowStoreRequest extends FormRequest
 
             'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
             'expected_date' => 'nullable|required_if:frequency,!=weekly|date',
+            'weekday' => 'nullable|required_if:frequency,weekly|in:1,2,3,4,5,6,7|numeric',
             'range_date' => [
                 'nullable',
                 function ($attribute, $value, $fail) {
@@ -71,26 +72,6 @@ class OtherInflowStoreRequest extends FormRequest
                     }
                 },
             ],
-
-            'weekday' => 'nullable|in:1,2,3,4,5,6,7|numeric',
-            'year' => 'nullable|required_if:frequency,yearly|date_format:Y',
-            //quarter required variables
-            'quarter' => 'nullable|required_if:frequency,quarterly|integer|between:1,4',
-            'day' => 'nullable|required_if:frequency,quarterly|integer|between:1,31',
-            'month' => [
-                'nullable',
-                'required_if:frequency,quarterly',
-                'integer',
-                'between:1,12',
-                function ($attribute, $value, $fail) {
-                    $quarter = $this->input('quarter');
-                    $validMonths = $this->getValidMonthsForQuarter($quarter);
-                    if (!in_array($value, $validMonths)) {
-                        $fail('Invalid month for the selected quarter.');
-                    }
-                }
-            ],
-
             'received_date' => 'nullable|date',
             'notes' => 'nullable|string',
         ];
