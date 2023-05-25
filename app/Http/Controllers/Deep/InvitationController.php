@@ -145,8 +145,9 @@ class InvitationController extends Controller
 
     public function complete(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'password' => 'required|string|min:6',
+            'email' => 'required|exists:mysql2.invitations,email',
         ]);
         //|regex:/[a-z]/|regex:/[A-Z]/|regex:/[0-9]/|regex:/[@$!%*#?&]/
         $invitation = Invitation::whereEmail($request->email)->first();
@@ -169,23 +170,33 @@ class InvitationController extends Controller
 
                 if (count($organizations) > 1) {
                     foreach ($organizations as $org) {
-                        $user->organizations()->attach([intval($org)]);
+                        $user->organizations()->attach($org);
                     }
-                    $user->active_organization_id = intval($organizations[0]);
+                    $user->active_organization_id = $org;
                     $user->save();
                 } else {
-                    $user->organizations()->attach([intval($organizations)]);
-                    $user->active_organization_id = intval($organizations);
+                    $user->organizations()->attach($organizations[0]);
+                    $user->active_organization_id = $organizations[0];
                     $user->save();
                 }
 
                 setPermissionsTeamId($user->active_organization_id);
                 $rolex = explode(', ', $invitation->roles);
+                //dd($rolex);
                 $roles = Role::wherein('id', $rolex)->pluck('name');
-
-                foreach ($roles as $role) {
-                    $user->assignRole($role);
+                foreach ($user->organizations as $org) {
+                    setPermissionsTeamId($org->id);
+                    foreach ($roles as $roleName) {
+                        $role = \App\Models\Role::where('name', $roleName)->whereActiveOrganizationId($org->id)->first();
+                        if ($role) {
+                            $user->assignRole($role);
+                        }
+                    }
                 }
+
+                // foreach ($roles as $role) {
+                //     $user->assignRole($role);
+                // }
                 $user->markEmailAsVerified();
 
                 $invitation->delete();
@@ -200,7 +211,7 @@ class InvitationController extends Controller
                 DB::rollback();
 
                 return redirect()->route('login')
-                    ->with('success', $e . 'Something went wrong. Please try again.');
+                    ->with('danger', $e . 'Something went wrong. Please try again.');
             }
         }
     }

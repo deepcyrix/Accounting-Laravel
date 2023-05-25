@@ -3,6 +3,9 @@
 @section('title', $organization->name. ' Users')
 
 @section('vendor-styles')
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 @endsection
 
 @section('page-styles')
@@ -49,14 +52,16 @@
                 @include('_partials.search-form')
               </div>
               <div class="col-auto ms-auto">
-                <a data-bs-toggle="modal" href="#inviteUsers" role="button" 
+                <a data-bs-toggle="modal" href="#editUser" role="button" 
                   href="#" class="btn btn-primary store-record">
                     <i class="ti ti-user-plus icon"></i>
                   Invite User
                 </a>
               </div>
             </div>
-            @include('portal.organization.users.table')
+            <div id="tag_container">
+              @include('portal.organization.users.table')
+            </div>
           </div>
         </div>
       </div>
@@ -72,7 +77,10 @@
           <h5 class="modal-title" id="editUserLabel">Edit User</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-       <div class="modal-body">
+      <form class="needs-validation" id="offcanvas-form" novalidate action="" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PATCH')
+      <div class="modal-body">
         <div class="scroll-track-visible">
           <div class="row">
             <div class="col-md-4 mb-3">
@@ -87,7 +95,7 @@
             </div>
             <div class="col-md-4 mb-3">
               <label class="form-label required">Middle Name</label>
-              <input type="text" class="form-control" name="last_name" placeholder="Last Name">
+              <input type="text" class="form-control" name="middle_name" placeholder="Middle Name">
               <div class="valid-feedback">
                 Looks good!
               </div>
@@ -117,17 +125,17 @@
             </div>
             <div class="col-md-6 mb-3">
               <label class="form-label">Contact No.</label>
-              <input type="text" class="form-control" name="position" placeholder="Position">
+              <input type="text" class="form-control" id="phone-mask" name="phone" placeholder="Contact no.">
               <div class="valid-feedback">
                 Looks good!
               </div>
               <div class="invalid-feedback">
-                Please enter position
+                Please enter Contact number
               </div>
             </div>
             <div class="col-md-6 mb-3">
               <label class="form-label">Position</label>
-              <input type="text" class="form-control" name="position" placeholder="Position">
+              <input type="text" class="form-control" name="bio" placeholder="Position">
               <div class="valid-feedback">
                 Looks good!
               </div>
@@ -138,10 +146,10 @@
             <div class="col-md-6 mb-3">
               <label class="form-label required">Role</label>
               <select id="role-select" class="roleselect" name="roles[]" multiple required>
-                {{-- @foreach($roles as $role) --}}
-                  <option value="value{{-- {{ $role->id }} --}}">User{{-- {{ $role->name }} --}}</option>
-                  <option value="value{{-- {{ $role->id }} --}}">Manager{{-- {{ $role->name }} --}}</option>
-                {{-- @endforeach --}}
+                @foreach($roles as $role)
+                  <option value="{{ $role->id }}"> {{-- User --}} {{ $role->name }}</option>
+                  {{-- <option value="value{{ $role->id }}"> Manager {{ $role->name }}</option> --}}
+                @endforeach
               </select>
               <div class="valid-feedback">
                 Looks good!
@@ -155,12 +163,14 @@
       </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          <button type="button" class="btn btn-primary">Save changes</button>
+          <button type="submit" class="btn btn-primary" id="form-submit-btn">Save changes</button>
         </div>
+      </form>
       </div>
     </div>
   </div>
 
+  <!-- DEACTIVATE MODAL -->
   <div class="modal modal-blur fade" id="modal-danger" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
       <div class="modal-content">
@@ -178,15 +188,54 @@
               <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
                   Cancel
                 </a></div>
-              <div class="col"><a href="#" class="btn btn-danger w-100" data-bs-dismiss="modal">
-                  Yes, disable this user
-                </a></div>
+              <div class="col">
+                <form class="entity-status-form" method="POST">
+                  @csrf
+                  <button class="btn btn-danger w-100 status-btn" data-bs-dismiss="modal">
+                    Yes, disable this user
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         </div>
       </div>
     </div>
   </div>
+
+  <!-- ACTIVATE MODAL -->
+  <div class="modal modal-blur fade" id="modal-primary" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-primary"></div>
+        <div class="modal-body text-center py-4">
+          <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-primary icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
+          <h3>Are you sure you want to activate this user?</h3>
+          <div class="text-muted">This user will be able to access your organization's account when activated.</div>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a></div>
+              <div class="col">
+                <form class="entity-status-form" method="POST">
+                  @csrf
+                  <button class="btn btn-primary w-100 status-btn" data-bs-dismiss="modal">
+                    Yes, activate this user
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="modal fade scroll-out" id="modal-permissions" tabindex="-1" role="dialog" aria-labelledby="modal-permissions" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable short modal-dialog-centered">
       <div class="modal-content">
@@ -1393,18 +1442,82 @@
 @endsection
 
 @section('vendor-scripts')
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
 @include('_partials.validation-js')
+@include('_partials.checkbox-js')
 @include('_partials.ajax-table-js')
 @include('_partials.search-js')
+@include('_partials.batch-delete-js')
+@include('_partials.delete-js')
+@include('_partials.calendar-js')
+<script>
+  var phoneMask = IMask(
+    document.getElementById('phone-mask'), {
+      mask: '+{63}(000)000-00-00'
+    });
+</script>
 <script type="text/javascript">
   $(".roleselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select Roles..",
-    dropdownParent: $('#inviteUsers')
+    dropdownParent: $('#editUser')
+  });
+</script>
+<script>
+  $(document).on('click', '.status-change', function () {
+    var url = $(this).data('url');
+    var offcanvas = $('.entity-status-form');
+
+    offcanvas.attr('action', url);
+  });
+</script>
+<script>
+  $(document).on('click', '.store-record', function () {
+    var url = route('portal.organization.users.process');
+    var offcanvas = $('#offcanvas-form');
+
+    $('#editUserLabel').text('Invite a User');
+
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('POST');
+    offcanvas.find('#form-submit-btn').text('Invite');
+    $("#role-select").val('').trigger('change');
+
+    //Clears out the whole inputs in the form
+    $('#offcanvas-form')[0].reset();
+    $(':input','#offcanvas-form')
+      .not(':button, :submit, :reset, :hidden')
+      .val('')
+      .prop('checked', false)
+      .prop('selected', false);
+  });
+</script>
+<script>
+  $(document).on('click', '.update-record', function () {
+    var user_id = $(this).data('id');
+    var offcanvas = $('#offcanvas-form');
+    var url = route('portal.organization.users.update', user_id);
+
+    $('#editUserLabel').text('Edit User');
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('PATCH');
+
+    $.get(route('portal.organization.users.edit', user_id), function (data) {
+      offcanvas.find('input[name="first_name"]').val(data.user.first_name);
+      offcanvas.find('input[name="middle_name"]').val(data.user.middle_name);
+      offcanvas.find('input[name="last_name"]').val(data.user.last_name);
+      offcanvas.find('input[name="email"]').val(data.user.email);
+      offcanvas.find('input[name="phone"]').val(data.user.phone);
+      offcanvas.find('input[name="bio"]').val(data.user.bio);
+      offcanvas.find('#role-select').val(data.roles).trigger('change');
+      offcanvas.find('#form-submit-btn').text('Save changes');
+    });
   });
 </script>
 @endsection

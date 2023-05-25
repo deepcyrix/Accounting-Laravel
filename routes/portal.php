@@ -20,7 +20,16 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::group(['prefix'=>'organization', 'as' => 'organization.'], function () {
         Route::get('/', [OrganizationController::class, 'index'])->name('index');
         Route::get('/activity-log', [OrganizationLogController::class, 'index'])->name('logs');
+
+        /**
+         * Organization User Management
+         */
         Route::get('/users', [OrganizationUserController::class, 'index'])->name('users');
+        Route::post('/users/invitation', [OrganizationUserController::class, 'process'])->name('users.process');
+        Route::get('/users/{user}/edit', [OrganizationUserController::class, 'edit'])->name('users.edit');
+        Route::patch('/users/{user}', [OrganizationUserController::class, 'update'])->name('users.update');
+        Route::post('/users/{user}/activate', [OrganizationUserController::class, 'activate'])->name('users.activate');
+        Route::post('/users/{user}/deactivate', [OrganizationUserController::class, 'deactivate'])->name('users.deactivate');
     });
 
     Route::post('/company/refresh-permissions-cache', [OrganizationController::class, 'refresh'])->name('company.refresh');

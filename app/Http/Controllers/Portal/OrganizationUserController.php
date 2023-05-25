@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\SendInvitationEmail;
 use App\Models\User;
+use App\Models\Invitation;
+use App\Models\Role;
 use Illuminate\Http\Request;
+use Str;
 
 class OrganizationUserController extends Controller
 {
@@ -18,15 +22,120 @@ class OrganizationUserController extends Controller
         ];
 
         $search = $request->get('search', '');
-        $users = User::organizationWide()
+        $users = User::find(auser()->id)
+            ->organizationWide()
             ->sortable()
             ->search($search)
-            ->get();
-
+            ->orderBy('last_seen', 'desc')
+            ->paginate(10);
+        // $users = $organization
+        //     ->users()
+        //     ->sortable()
+        //     ->search($search)
+        //     ->paginate(10);
+            
+        setPermissionsTeamId($organization->id);
+        $roles = Role::where('active_organization_id', $organization->id)->get();
         if ($request->ajax()) {
             return view('portal.organization.users.table', compact('users'));
         }
 
-        return view('portal.organization.users.index', compact('breadcrumbs', 'organization', 'users', 'search'));
+        return view('portal.organization.users.index', compact('breadcrumbs', 'organization', 'users', 'search','roles'));
+    }
+
+    public function process(Request $request)
+    {
+        $organization = auser()->organization;
+        $this->authorize('create', User::class);
+
+        do {
+            $token = Str::random(16);
+        } while (Invitation::where('token', $token)->first());
+
+        $details = Invitation::create([
+            'first_name' => $request->first_name,
+            'middle_name' => $request->middle_name,
+            'last_name' => $request->last_name,
+            'email' => $request->email,
+            'position' => $request->bio,
+            'roles' => implode(', ', $request->roles),
+            'organizations' => $organization->id,
+            'token' => $token,
+        ]);
+
+        dispatch(new SendInvitationEmail($details->email, $details));
+
+        return redirect()->route('portal.organization.users')
+        ->withSuccess('New user has been invited!');
+    }
+
+    public function edit($id)
+    {
+        $user = User::find($id);
+        $roles = $user->roles()->pluck('id');
+
+        return response()->json([
+            'user' => $user,
+            'roles' => $roles,
+        ]);
+        //return response()->json($user);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $user = User::find($id);
+        $this->authorize('update', $user);
+
+        $validated = $request->validate([
+            'first_name' => 'required|string|max:40',
+            'middle_name' => 'nullable|string|max:50',
+            'last_name' => 'required|string|max:50',
+            'email' => 'required|email|max:255|unique:mysql2.users,email,'.$user->id,
+            'roles' => 'required|array|min:1',
+            'bio' => 'nullable|string',
+            'phone' => 'nullable|unique:mysql2.users,phone|max:255|string'
+        ]);
+
+        if ($user->email != $request->email) {
+            $user->email_verified_at = null;
+            $user->save();
+        }
+        $user->update($validated);
+        $exrole = $user->getRoleNames();
+        if ($exrole == $request->roles) {
+        } else {
+            $user->roles()->detach();
+            $user->assignRole($request->roles);
+        }
+
+        session()->flash('success', 'Selected user has been updated!');
+
+        return redirect()->route('portal.organization.users');
+    }
+
+    public function activate($id)
+    {
+        $user = User::find($id);
+        $this->authorize('update', $user);
+        if (!$user->is_active) {
+            $user->is_active = 1;
+        }
+        $user->save();
+        session()->flash('success', 'User has been updated!');
+
+        return redirect()->route('portal.organization.users');
+    }
+
+    public function deactivate($id)
+    {
+        $user = User::find($id);
+        $this->authorize('update', $user);
+        if ($user->is_active) {
+            $user->is_active = 0;
+        }
+        $user->save();
+        session()->flash('success', 'User has been updated!');
+
+        return redirect()->route('portal.organization.users');
     }
 }
