@@ -90,7 +90,7 @@
                         </td>
                       </tr>
                       <tr id="approx-date-tr">
-                        <td class="col-4 trlabel ps-2">Approximate Date:</td>
+                        <td class="col-4 trlabel ps-2">Expected Date:</td>
                         <td class="col-8 p-1">
                           <input id="approx-date-input" type="date" class="form-control @error('expected_date') is-invalid @enderror" name="expected_date" required value="{{ date('Y-m-d') }}">
                           <i><small id="date-small" class="text-muted"></small></i>
@@ -106,11 +106,11 @@
                         <td class="col-8 p-1">
                           <select id="weekday-select" name="weekday" class="form-control @error('weekday') is-invalid @enderror" role="select" required>
                             <option selected disabled>Select Weekday</option>
-                            <option value="monday">Monday</option>
-                            <option value="tuesday">Tuesday</option>
-                            <option value="wednesday">Wednesday</option>
-                            <option value="thursday">Thursday</option>
-                            <option value="friday">Friday</option>
+                            <option value="1">Monday</option>
+                            <option value="2">Tuesday</option>
+                            <option value="3">Wednesday</option>
+                            <option value="4">Thursday</option>
+                            <option value="5">Friday</option>
                           </select>
                           <i><small id="weekday-small" class="text-muted"></small></i>
                           @error('weekday')

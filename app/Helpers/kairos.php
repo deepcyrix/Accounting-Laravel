@@ -36,6 +36,23 @@ function getRangePeriod($string)
     return $dateParts;
 }
 
+function countDayInPeriod($start, $end, $dayOfWeek) {
+    $startDate = new DateTime($start);
+    $endDate = new DateTime($end);
+
+    $interval = new DateInterval('P1D'); // 1 day interval
+    $period = new DatePeriod($startDate, $interval, $endDate->modify('+1 day'));
+
+    $count = 0;
+    foreach ($period as $date) {
+        if ($date->format('N') == $dayOfWeek) { // N represents day of the week (1 - Monday, 7 - Sunday)
+            $count++;
+        }
+    }
+
+    return $count;
+}
+
 function getCycleCount($startDate, $endDate, $cycleType)
 {
     $start = Carbon::createFromFormat('Y-m-d', $startDate);

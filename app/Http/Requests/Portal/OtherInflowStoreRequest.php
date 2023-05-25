@@ -72,7 +72,7 @@ class OtherInflowStoreRequest extends FormRequest
                 },
             ],
 
-            'weekday' => 'nullable|in:monday,tuesday,wednesday,thursday,friday,saturday,sunday|string',
+            'weekday' => 'nullable|in:1,2,3,4,5,6,7|numeric',
             'year' => 'nullable|required_if:frequency,yearly|date_format:Y',
             //quarter required variables
             'quarter' => 'nullable|required_if:frequency,quarterly|integer|between:1,4',

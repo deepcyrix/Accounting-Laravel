@@ -163,7 +163,7 @@ class OtherInflowController extends Controller
                     break;
                 case 'weekly':
                     $dateParts = getRangePeriod($request->range_date);
-                    $entries_cnt = getCycleCount($dateParts[0], $dateParts[1], 'weekly');
+                    $entries_cnt = countDayInPeriod($dateParts[0], $dateParts[1], $request->weekday);
                     for ($i = 0; $i < $entries_cnt; $i++) {
                         $this->storeInflows($request, $dateParts[0], $dateParts[1]);
                     }
