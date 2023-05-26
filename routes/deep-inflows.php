@@ -131,7 +131,7 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
 
     Route::resource('acknowledgement-receipts', AcknowledgementReceiptController::class);
 
-    Route::resource('other-inflows', OtherInflowController::class)->except(['create']);
+    Route::resource('other-inflows', OtherInflowController::class);
     Route::post('/other-inflows/batch-delete', [OtherInflowController::class, 'batchDelete'])->name('other-inflows.batchDelete');
     Route::post('/other-inflows/{cipher}/upload', [OtherInflowController::class, 'upload'])->name('other-inflows.upload');
     Route::post('/other-inflows/{cipher}/submit', [OtherInflowController::class, 'submit'])->name('other-inflows.submit');
