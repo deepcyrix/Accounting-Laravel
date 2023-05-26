@@ -193,7 +193,9 @@ function getDynamicFile($file)
         $filePath = public_path($file);
         $fileUrl = '';
 
-        if (file_exists(basename($filePath))) {
+        $fileExists = Storage::disk('public')->exists($file);
+
+        if ($fileExists) {
             $fileUrl = url($file);
         } else {
             $fileUrl = config('solarflow.primecc_url') . '/' . $file;

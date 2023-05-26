@@ -21,35 +21,43 @@ class BudgetAllocation extends Model
     use Sortable;
 
     protected $fillable = [
+        'organization_id',
+        'creator_id',
+        'project_id',
+        'payee_id',
         'code',
         'requestor',
         'purpose',
         'request_date',
+        'frequency',
         'approx_date',
-        'payee',
+        'start_date',
+        'end_date',
+        'processed_date',
         'total_amt',
-        'project_id',
         'status',
-        'creator_id',
         'notes',
-        'organization_id',
     ];
 
     protected $searchableFields = ['project.name'];
 
     protected $sortable = [
+        'organization_id',
+        'creator_id',
+        'project_id',
+        'payee_id',
         'code',
         'requestor',
         'purpose',
         'request_date',
+        'frequency',
         'approx_date',
-        'payee',
+        'start_date',
+        'end_date',
+        'processed_date',
         'total_amt',
-        'project_id',
         'status',
-        'creator_id',
         'notes',
-        'organization_id',
     ];
 
     public function hasFormFile()

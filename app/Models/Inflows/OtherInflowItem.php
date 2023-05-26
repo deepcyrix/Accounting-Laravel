@@ -2,6 +2,7 @@
 
 namespace App\Models\Inflows;
 
+use App\Models\Organization;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -26,6 +27,11 @@ class OtherInflowItem extends Model
     public function inflow()
     {
         return $this->belongsTo(OtherInflow::class);
+    }
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
     }
 
     public function scopeOrganizationWide($query)

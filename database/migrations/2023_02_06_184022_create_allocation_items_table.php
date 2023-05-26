@@ -16,18 +16,11 @@ return new class extends Migration {
             $table->id();
             $table->unsignedBigInteger('organization_id');
             $table->unsignedBigInteger('budget_allocation_id');
-            $table->string('code')->unique()->nullable();
-            $table->string('supplier')->nullable();
-            $table->date('date')->nullable();
-            $table->decimal('budget_amt', 10, 2)->default(0);
-            $table->decimal('actual_amt', 10, 2)->nullable();
+            $table->string('code')->unique()->index();
 
             $table->string('ref_no')->nullable();
-            $table->string('budget_item');
-            $table->enum('variance', ['over', 'under'])->nullable();
-            $table->decimal('variance_value', 10, 2)->nullable();
-            $table->string('purpose')->nullable();
-
+            $table->string('allocation_item')->nullable();
+            $table->decimal('approx_amt', 10, 2)->default(0);
             $table
                 ->foreign('budget_allocation_id')
                 ->references('id')

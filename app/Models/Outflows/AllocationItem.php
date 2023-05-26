@@ -13,18 +13,12 @@ class AllocationItem extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'organization_id',
         'budget_allocation_id',
         'code',
-        'supplier',
-        'date',
-        'budget_amt',
-        'actual_amt',
         'ref_no',
-        'budget_item',
-        'variance',
-        'variance_value',
-        'purpose',
-        'organization_id',
+        'allocation_item',
+        'approx_amt',
     ];
 
     public function scopeOrganizationWide($query)
@@ -40,5 +34,15 @@ class AllocationItem extends Model
     public function budgetAllocation()
     {
         return $this->belongsTo(BudgetAllocation::class);
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($model) {
+            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        });
     }
 }

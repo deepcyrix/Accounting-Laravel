@@ -34,7 +34,7 @@
               <div class="col-3">
               </div>
               <div class="col-6 text-center">
-                <h1 style="font-weight:800">Other Inflow Form</h1>
+                <h1 style="font-weight:800">OTHER INFLOW FORM</h1>
               </div>
               <div class="col-3">
               </div>
@@ -59,7 +59,7 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Customer Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
+                        <td class="col-4 trlabel ps-2">Customer Name:</td>
                         <td class="col-8 p-2">
                           <select class="form-control custselect" name="customer" id="payee-select">
                             <option selected disabled>Select Customer</option>
