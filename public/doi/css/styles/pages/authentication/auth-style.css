@@ -41,3 +41,24 @@
   background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
     url('/doi/assets/backgrounds/coffeebean-desk.jpeg') no-repeat center center / cover;
 }
+/*========== Lock Screen ==========*/
+#two-factor-auth {
+  background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
+    url('/doi/images/backgrounds/qr-code.jpeg') no-repeat right center / cover;
+}
+.passInput {
+  text-align: center;
+  width: 45px;
+  height: 50px;
+  border-radius: 5px;
+  font-weight: bold;
+  font-size: 1.8em;
+  margin: 7px;
+  display: inline;
+}
+.passInput:focus{
+  outline: none !important;
+  border: 2px solid #206bc4 !important;
+  color: #206bc4;
+  background-color: #1ea1f11A;
+}
