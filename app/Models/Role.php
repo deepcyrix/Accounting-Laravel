@@ -9,4 +9,5 @@ class Role extends SpatieRole
 {
     use HasFactory;
     protected $connection = 'mysql2';
+    protected $fillable = ['name', 'guard', 'active_organization_id'];
 }
