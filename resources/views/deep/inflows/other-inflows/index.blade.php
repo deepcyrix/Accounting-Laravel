@@ -16,12 +16,11 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
-			href="#" class="btn btn-primary store-record">
+      <a href="{{ route('deep.other-inflows.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New Other Inflow
       </a>
-      <a href="{{ route('deep.other-inflows.archives') }}" class="btn btn-outline-primary">
+      <a href="{{ route('portal.other-inflows.archives') }}" class="btn btn-outline-primary" id="archive-btn">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>

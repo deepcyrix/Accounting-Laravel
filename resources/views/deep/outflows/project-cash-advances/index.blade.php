@@ -14,8 +14,8 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      @include('_particles.pca-multi-new', ['side' => 'deep'])
-      <a href="{{ route('deep.project-cash-advances.archives') }}" id="archive-btn" class="btn btn-outline-primary">
+      @include('_particles.pca-multi-new', ['side' => 'portal'])
+      <a id="archive-btn" href="{{ route('deep.project-cash-advances.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
@@ -36,7 +36,6 @@
 @endsection
 
 @section('modals')
-@include('_partials.search-form')
 @include('_partials.batch-delete-modal', ['url' => route('deep.project-cash-advances.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Project Cash Advance'])
 @endsection

@@ -61,17 +61,12 @@ class BudgetAllocationController extends Controller
         return view('deep.outflows.budget-allocations.create', compact('breadcrumbs', 'org', 'payees', 'projects'));
     }
 
-    public function store(AllocationStoreRequest $request)
+    public function storeAllocation($request, $approxDate, $startDate = null, $endDate = null)
     {
-        $this->authorize('create', BudgetAllocation::class);
-        $org = auser()->organization;
-        $validated = $request->validated();
-        DB::beginTransaction();
-        try {
             if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
                 if (!$project) {
-                    return redirect()->route('deep.budget-allocations.index')
+                return redirect()->route('deep.budget-allocations.index')
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
@@ -81,30 +76,26 @@ class BudgetAllocationController extends Controller
             }
 
             $ba = new BudgetAllocation();
-            $ba->organization_id = $org->id;
+        $ba->organization_id = auser()->active_organization_id;
+        $ba->creator_id = auser()->id;
+        $ba->project_id = $project->id;
+        $ba->payee_id = getPayee($request->payee);
+
             $ba->requestor = $request->requestor;
             $ba->purpose = $request->purpose;
             $ba->request_date = $request->request_date;
-            $ba->payee_id = getPayee($request->payee);
-            $ba->frequency = $request->frequency;
 
-            if ($request->frequency == 'onetime') {
-                $ba->approx_date = $request->approx_date;
-            } else {
-                $ranges = explode(' - ', $request->range_date);
-                $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-                $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+        $ba->frequency = $request->frequency;
 
-                $ba->start_date = $startdate;
-                $ba->end_date = $enddate;
-            }
+        $ba->approx_date = $approxDate;
+        $ba->start_date = $startDate;
+        $ba->end_date = $endDate;
 
             $ba->total_amt = $request->total_amt_breakdown_inp;
-            $ba->project_id = $project->id;
-            $ba->creator_id = auser()->id;
+        $ba->status = 'active';
             $ba->notes = $request->notes;
-            $ba->status = $request->status;
             $ba->save();
+        tracelog($ba, 'created');
 
             $items = json_decode($request->so_lines);
             $count = count($items);
@@ -112,30 +103,106 @@ class BudgetAllocationController extends Controller
                 foreach ($items as $item) {
                     $soi = new AllocationItem();
                     $soi->budget_allocation_id = $ba->id;
-                    $soi->budget_item = $item->budget_item;
-                    $soi->budget_amt = $item->budget_amt;
-                    $soi->organization_id = $org->id;
+                $soi->allocation_item = $item->budget_item;
+                $soi->approx_amt = $item->budget_amt;
+                $soi->organization_id = auser()->active_organization_id;
                     $soi->save();
+                tracelog($soi, 'created');
+            }
                 }
+            }
+
+    public function store(AllocationStoreRequest $request)
+    {
+        $this->authorize('create', BudgetAllocation::class);
+        $isValidJson = Str::isJson($request->so_lines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Budget Allocation items contain invalid format.');
+            }
+
+        DB::beginTransaction();
+        try {
+            // Check if approx_date is within range_date if provided
+            $startDate = null;
+            $endDate = null;
+            if (!empty($request->approx_date) && !empty($request->range_date)) {
+                $rangeParts = getRangePeriod($request->range_date);
+                $startDate = Carbon::parse($rangeParts[0]);
+                $endDate = Carbon::parse($rangeParts[1]);
+                $approxDate = Carbon::parse($request->approx_date);
+
+                if (!$approxDate->between($startDate, $endDate)) {
+                    return redirect()->back()
+                        ->with('danger', 'Expected date should be within the range date.');
+                }
+            }
+            switch($request->frequency){
+                case 'onetime':
+                    $this->storeAllocation($request, $request->approx_date);
+                    break;
+                case 'daily':
+                    $interval = $startDate->diffInDays($endDate);
+                    $entriesCount = $interval + 1;
+
+                    for ($i = 0; $i < $entriesCount; $i++) {
+                        $currentDate = $startDate->copy()->addDays($i);
+                        $this->storeAllocation($request, $currentDate, $startDate, $endDate);
+                    }
+                    break;
+                case 'weekly':
+                    $currentDate = $startDate->copy();
+                    $selectedWeekday = $request->weekday;
+                    $x = $currentDate->addDay();
+
+                    while ($currentDate->lte($endDate)) {
+                        if ($currentDate->format('N') == $selectedWeekday) {
+                            $this->storeAllocation($request, $currentDate, $startDate, $endDate);
+                        }
+                        $currentDate->addDay();
+                    }
+                    break;
+                case 'monthly':
+                    $currentDate = Carbon::parse($request->approx_date)->copy();
+                    $selectedDay = $currentDate->day;
+
+                    while ($currentDate->lte($endDate)) {
+                        if ($currentDate->day === $selectedDay) {
+                            $this->storeAllocation($request, $currentDate, $startDate, $endDate);
+                        }
+                        $currentDate->addMonth();
+                    }
+                    break;
+                case 'quarterly':
+                    $approxDate = Carbon::parse($request->approx_date);
+                    $recurrences = getQuarterlyRecurrences($startDate, $endDate, $approxDate);
+                    foreach ($recurrences as $recurrence) {
+                        $this->storeAllocation($request, $recurrence, $startDate, $endDate);
+                    }
+                    break;
+                case 'yearly':
+                    $startYear = Carbon::parse($startDate)->year;
+                    $endYear = Carbon::parse($endDate)->year;
+                    $approxDate = Carbon::parse($request->approx_date)->copy();
+                    $currentDate = Carbon::parse($approxDate)->setYear($startYear);
+
+                    while ($currentDate->year <= $endYear) {
+                        $this->storeAllocation($request, $currentDate, $startDate, $endDate);
+                        $currentDate->addYear();
+                    }
+                    break;
+                default:
+                    break;
             }
             DB::commit();
 
-            if ($ba->status == 'draft') {
-                tracelog($ba, 'drafted');
-            } else {
-                tracelog($ba, 'submitted');
-            }
-
-            $status_msg = [
-                'draft' => 'Budget Allocation form saved as draft!',
-                'submitted' => 'Budget Allocation form saved for printing!',
-            ];
-
-            return redirect()->route('deep.budget-allocations.index')->withSuccess($status_msg[$request->status]);
+            return redirect()->route('deep.budget-allocations.index')
+                ->with('success', 'Budget Allocation entries created!');
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('deep.budget-allocations.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()->route('deep.budget-allocations.index')
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 

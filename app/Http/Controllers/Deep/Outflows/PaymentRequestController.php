@@ -243,6 +243,7 @@ class PaymentRequestController extends Controller
                 ['name'=>   'Payment Request Form details'],
             ];
 
+            $statuses = listStatuses('prf', $pr);
             $activities = Activity::where('subject_type', PaymentRequest::class)->where('subject_id', $pr->id)->get();
 
             $model = $pr;
@@ -255,6 +256,7 @@ class PaymentRequestController extends Controller
                 'org',
                 'pr',
                 'cipher',
+                'statuses',
                 'activities',
                 'cashVouchers',
                 'checkVouchers',

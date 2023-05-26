@@ -14,11 +14,11 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a href="{{ route('deep.sales-invoices.create') }}" id="create-btn" class="btn btn-primary store-record">
+      <a id="create-btn" href="{{ route('deep.sales-invoices.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New Sales Invoice
       </a>
-      <a href="{{ route('deep.sales-invoices.archives') }}" class="btn btn-outline-primary">
+      <a id="archive-btn" href="{{ route('deep.sales-invoices.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>

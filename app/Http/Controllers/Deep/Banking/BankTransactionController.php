@@ -56,33 +56,14 @@ class BankTransactionController extends Controller
         $bankAcctId = $request->bank_account_id;
 
         $reqDate = Carbon::parse($request->date);
-        // if($reqDate->isPast()){
-        //     return redirect()->back()
-        //     ->withDanger('Cannot create entry when request date is in the past.');
-        // }
-
-        // $bx = BankBalance::accountWide($bankAcctId)->where('date', $request->date)->whereStatus('confirmed')->whereNull('remarks')->count();
-        // if($bx > 0){
-        //     return redirect()->back()
-        //     ->withDanger('Cannot create entry when ending balance has been confirmed.');
-        // }
-
         $latest_bb = BankBalance::accountWide($bankAcctId)
             ->where('remarks', 'beginning balance')->first();
-        //dd($latest_bb->date >= Carbon::parse($request->date));
 
         if ($latest_bb->balance == 0 && $request->txntype == 'withdrawal') {
             return redirect()->back()
             ->withDanger('Cannot create withdraw entry when ending balance has 0.00.');
         }
-        // else if($latest_bb && $request->txntype == 'deposit'){
-        //     $latest_bb->balance = $request->balance;
-        //     $latest_bb->date = $request->date;
-        //     $latest_bb->status = 'confirmed';
-        //     $latest_bb->save();
-        // }
         elseif (Carbon::parse($latest_bb->date) > Carbon::parse($request->date)) {
-            //dd('success');
             return redirect()->back()
             ->withDanger('Cannot create entry when entered date overlaps the latest bank balance date');
         }
@@ -101,21 +82,6 @@ class BankTransactionController extends Controller
                 'remarks' => 'Running Balance',
             ]);
         }
-
-        // $bt_cnt = BankTransaction::accountWide($bankAcctId)->count();
-        // $bb_cnt = BankBalance::accountWide($bankAcctId)->count();
-
-        // if($bt_cnt > 0){
-        //     $latestbb = BankTransaction::accountWide($bankAcctId)
-        //         ->latest('date')->latest()->first();
-        // } else {
-        //     if($bb_cnt > 0 && $bb_cnt < 2){
-        //         $latestbb = $latest_bb;
-        //     } else {
-        //         $latestbb = BankBalance::accountWide($bankAcctId)
-        //         ->latest('date')->latest()->first();
-        //     }
-        // }
 
         $bt = new BankTransaction();
         $bt->organization_id = auser()->active_organization_id;
@@ -137,7 +103,7 @@ class BankTransactionController extends Controller
                 if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
                     Storage::disk('attachments')->delete($btsd->attachment);
                 }
-                //$file = request()->file('source_doc');
+
                 $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
                 $path = $file->storeAs('attachments', $path);
@@ -178,7 +144,6 @@ class BankTransactionController extends Controller
                 if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
                     Storage::disk('attachments')->delete($btsd->attachment);
                 }
-                //$file = request()->file('source_doc');
                 $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
                 $path = $file->storeAs('attachments', $path);

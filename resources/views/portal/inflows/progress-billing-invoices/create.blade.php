@@ -281,17 +281,13 @@
                         <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
                         <div class="input-group" style="width:30%">
                           <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' max="100" maxlength="3" placeholder="%" step="0.1" />
-                          <span class="">%</span>
+                          <span class="me-1">%</span>
                         </div>
-
-                        {{-- <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div> --}}
-                        {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span> --}}
-                        {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span> --}}
                         <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" />
                         <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
                       </div>
                     </div>
-                    <a href='#' data-bind='click: $root.addDownline'>Add Downpayment</a>
+                    <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a>
                     
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
@@ -324,7 +320,7 @@
           <div class="col-12">
             <div class="d-grid gap-2">
               <button id="draft-btn" class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Save as Draft</span></button>
-              <butto id="submit-btn"n class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
+              <button id="submit-btn" class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
               <button id="reset-btn" data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
             </div>
           </div>

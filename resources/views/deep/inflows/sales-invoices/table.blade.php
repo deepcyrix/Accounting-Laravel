@@ -21,7 +21,7 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('deep.sales-invoices.show',vaultin($item->code)) }}">{{ $item->code }}</a>
+            <a class="show-record" href="{{ route('deep.sales-invoices.show',vaultin($item->code)) }}">{{ $item->code }}</a>
           </td>
           <td class="text-start">
             @switch($item->currentStatus()->name)

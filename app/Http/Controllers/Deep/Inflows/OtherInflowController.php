@@ -8,6 +8,7 @@ use App\Http\Requests\Deep\OtherInflowUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\Inflows\OtherInflow;
+use App\Models\Inflows\OtherInflowItem;
 use App\Models\MediaFile;
 use App\Models\Project;
 use Carbon\Carbon;
@@ -17,6 +18,11 @@ use Str;
 
 class OtherInflowController extends Controller
 {
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
     public function index(Request $request)
     {
         //$this->authorize('view-any', SalesOrder::class);
@@ -62,43 +68,163 @@ class OtherInflowController extends Controller
         return view('deep.inflows.other-inflows.index', compact('breadcrumbs', 'otherinflows', 'projects', 'customers'));
     }
 
-    public function store(OtherInflowStoreRequest $request)
+    /**
+     * Show the form for creating a new resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function create()
     {
-        DB::beginTransaction();
-        try {
+        // $this->authorize('create', OtherInflow::class);
             $org = auser()->organization;
-            $ot = new OtherInflow();
-            $ot->organization_id = $org->id;
-            $ot->description = $request->description;
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('deep.other-inflows.index'), 'name'=>'Other Inflows'],
+            ['name'=> 'Create Other Inflows Entry for ' . $org->name],
+        ];
 
-            $ot->expected_amt = $request->expected_amt;
-            $ot->actual_amt = $request->actual_amt;
-            $ot->frequency = $request->frequency;
+        $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
 
-            if ($request->frequency == 'onetime') {
-                $ot->expected_date = $request->expected_date;
-            } else {
-                $ranges = explode(' - ', $request->range_date);
-                $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
-                $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
-
-                $ot->start_date = $startdate;
-                $ot->end_date = $enddate;
+        return view('deep.inflows.other-inflows.create', compact('breadcrumbs', 'org', 'customers', 'projects'));
             }
 
+    public function storeInflows($request, $expectedDate, $startDate = null, $endDate = null)
+    {
+        $ot = new OtherInflow();
+        $ot->organization_id = auser()->active_organization_id;
+        $ot->description = $request->description;
+        $ot->total_expected_amt = $request->total_amt_breakdown_inp;
+        $ot->frequency = $request->frequency;
+        $ot->expected_date = $expectedDate;
+        $ot->start_date = $startDate;
+        $ot->end_date = $endDate;
+        $ot->project_id = $request->project;
+        $ot->customer_id = $request->customer;
             $ot->notes = $request->notes;
-            $ot->project_id = $request->project_id;
-            $ot->customer_id = $request->customer_id;
             $ot->status = 'active';
             $ot->creator_id = auser()->id;
             $ot->save();
+        tracelog($ot, 'created');
 
+        $inflowItems = json_decode($request->brk_lines);
+        $count = count($inflowItems);
+        if ($count > 0) {
+            foreach ($inflowItems as $oi) {
+                $oii = new OtherInflowItem();
+                $oii->organization_id = auser()->active_organization_id;
+                $oii->other_inflow_id = $ot->id;
+                $oii->inflow_item = $oi->inflow_item;
+                $oii->expected_amt = $oi->expected_amt;
+                $oii->save();
+                tracelog($oii, 'created');
+            }
+        }
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(OtherInflowStoreRequest $request)
+    {
+        $isValidJson = Str::isJson($request->brk_lines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Other inflow items contain invalid format.');
+        }
+
+        DB::beginTransaction();
+        try {
+            // Check if expected_date is within range_date if provided
+            $startDate = null;
+            $endDate = null;
+            if (!empty($request->expected_date) && !empty($request->range_date)) {
+                $rangeParts = getRangePeriod($request->range_date);
+                $startDate = Carbon::parse($rangeParts[0]);
+                $endDate = Carbon::parse($rangeParts[1]);
+                $expectedDate = Carbon::parse($request->expected_date);
+
+                if (!$expectedDate->between($startDate, $endDate)) {
+                    return redirect()->back()
+                        ->with('danger', 'Expected date should be within the range date.');
+                }
+            }
+            // $project = Project::firstOrNew(['name' => $request->project]);
+            // if (!$project->exists) {
+            //     $project->save();
+            //     tracelog($project, 'created');
+            // }
+
+            // $customer = Customer::firstOrNew(['name' => $request->customer]);
+            // if (!$customer->exists) {
+            //     $customer->save();
+            //     tracelog($customer, 'created');
+            // }
+            switch($request->frequency){
+                case 'onetime':
+                    $this->storeInflows($request, $request->expected_date);
+                    break;
+                case 'daily':
+                    $interval = $startDate->diffInDays($endDate);
+                    $entriesCount = $interval + 1;
+
+                    for ($i = 0; $i < $entriesCount; $i++) {
+                        $currentDate = $startDate->copy()->addDays($i);
+                        $this->storeInflows($request, $currentDate, $startDate, $endDate);
+                    }
+                    break;
+                case 'weekly':
+                    $currentDate = $startDate->copy();
+                    $selectedWeekday = $request->weekday;
+                    $x = $currentDate->addDay();
+
+                    while ($currentDate->lte($endDate)) {
+                        if ($currentDate->format('N') == $selectedWeekday) {
+                            $this->storeInflows($request, $currentDate, $startDate, $endDate);
+                        }
+                        $currentDate->addDay();
+                    }
+                    break;
+                case 'monthly':
+                    $currentDate = Carbon::parse($request->expected_date)->copy();
+                    $selectedDay = $currentDate->day;
+
+                    while ($currentDate->lte($endDate)) {
+                        if ($currentDate->day === $selectedDay) {
+                            $this->storeInflows($request, $currentDate, $startDate, $endDate);
+                        }
+                        $currentDate->addMonth();
+                    }
+                    break;
+                case 'quarterly':
+                    $expectedDate = Carbon::parse($request->expected_date);
+                    $recurrences = getQuarterlyRecurrences($startDate, $endDate, $expectedDate);
+                    foreach ($recurrences as $recurrence) {
+                        $this->storeInflows($request, $recurrence, $startDate, $endDate);
+                    }
+                    break;
+                case 'yearly':
+                    $startYear = Carbon::parse($startDate)->year;
+                    $endYear = Carbon::parse($endDate)->year;
+                    $expectedDate = Carbon::parse($request->expected_date)->copy();
+                    $currentDate = Carbon::parse($expectedDate)->setYear($startYear);
+
+                    while ($currentDate->year <= $endYear) {
+                        $this->storeInflows($request, $currentDate, $startDate, $endDate);
+                        $currentDate->addYear();
+                    }
+                    break;
+                default:
+                    break;
+            }
             DB::commit();
 
-            return redirect()->route('deep.other-inflows.show', vaultin($ot->code))
-                ->with('success', 'Other Inflow entry saved!');
-            // return redirect()->route('deep.other-inflows.index')
-            //         ->with('success', 'Other Inflow entry saved!');
+            return redirect()->route('deep.other-inflows.index')
+                ->with('success', 'Other Inflow entries created!');
         } catch (\Exception $e) {
             DB::rollback();
 

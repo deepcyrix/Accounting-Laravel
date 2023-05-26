@@ -148,9 +148,10 @@ class AcknowledgementReceiptController extends Controller
 
     public function destroy($id)
     {
-        $receipt = AcknowledgementReceipt::organizationWide()
-            ->where('id', $id)->first();
+        $receipt = AcknowledgementReceipt::find($id);
         $receipt->delete();
+
+        tracelog($receipt, 'deleted');
 
         return redirect()->route('deep.acknowledgement-receipts.index')
                 ->with('success', 'Receipt entry deleted!');
@@ -168,8 +169,8 @@ class AcknowledgementReceiptController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $receipts = AcknowledgementReceipt::find($bulkids);
         foreach ($receipts as $ack) {
-            //$so->salesOrderItems()->delete();
             $ack->delete();
+            tracelog($ack, 'deleted');
         }
 
         return redirect()->route('deep.acknowledgement-receipts.index')
@@ -192,21 +193,11 @@ class AcknowledgementReceiptController extends Controller
                 $file = request()->file('attachment');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs('receipts/' . $receipt->organization->code, $path, 's3');
+                $path = $file->storeAs('receipts/' . $receipt->organization->code, $path);
                 $receipt->attachment = $path;
             }
             $receipt->saveQuietly();
             $receipt->uploaded();
-
-            // notify approver here
-            // $recipient = User::find($request->approver);
-            // $details = [
-            //     'full_name' => $recipient->full_name,
-            //     'code' => $inv->code,
-            // ];
-            // dispatch(new SendSubmittedCashAdvanceEmail($recipient->email, $details));
-            // Notification::send(auser(), new CashAdvanceSubmittedNotification($inv));
-            // Notification::send($recipient, new CashAdvanceForApprovalNotification($inv));
         }
 
         return redirect()->route('deep.acknowledgement-receipts.show', $cipher)->withSuccess('Receipt offline file has been uploaded.');

@@ -88,6 +88,7 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.validation-js')
 @include('_partials.checkbox-js')
 @include('_partials.ajax-table-js')
 @include('_partials.search-js')
