@@ -44,7 +44,7 @@
 /*========== Lock Screen ==========*/
 #two-factor-auth {
   background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
-    url('/doi/images/backgrounds/qr-code.jpeg') no-repeat right center / cover;
+    url('/doi/assets/backgrounds/qr-code.jpeg') no-repeat right center / cover;
 }
 .passInput {
   text-align: center;
