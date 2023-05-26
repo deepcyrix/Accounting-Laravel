@@ -18,6 +18,7 @@ class LockScreenCheck
     {
         if (auth()->check() && session('locked') === true) {
             session()->put('url.intended', $request->url());
+
             return redirect()->route('lock-screen')->with('warning', 'Enter your password');
         }
 

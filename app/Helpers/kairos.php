@@ -26,17 +26,19 @@ function weekDay($date)
 function getRangePeriod($string)
 {
     $dateParts = explode(' - ', $string);
-    if(count($dateParts) == 2){
+    if (count($dateParts) == 2) {
         $startDate = trim($dateParts[0]);
         $endDate = trim($dateParts[1]);
         $dateParts = [date('Y-m-d', strtotime($startDate)), date('Y-m-d', strtotime($endDate))];
     } else {
         $dateParts = [date('Y-m-d'), date('Y-m-d')];
     }
+
     return $dateParts;
 }
 
-function countDayInPeriod($start, $end, $dayOfWeek) {
+function countDayInPeriod($start, $end, $dayOfWeek)
+{
     $startDate = new DateTime($start);
     $endDate = new DateTime($end);
 
@@ -82,6 +84,7 @@ function getCycleCount($startDate, $endDate, $cycleType)
             return $start->diffInWeeks($end, false) + 1;
         case 'monthly':
             $monthDiff = $start->diffInMonths($end);
+
             return $monthDiff >= 0 ? ($monthDiff + 1) : 0;
         case 'quarterly':
             return $start->quarter <= $end->quarter ? ($end->quarter - $start->quarter + 1) : 0;
@@ -109,6 +112,7 @@ function getValidMonthsForQuarter($quarter)
             $validMonths = [10, 11, 12];
             break;
     }
+
     return $validMonths;
 }
 
@@ -117,6 +121,7 @@ function getMonthName($monthNumber)
     if ($monthNumber < 1 || $monthNumber > 12) {
         return false;
     }
+
     return date('M', mktime(0, 0, 0, $monthNumber, 1));
 }
 
@@ -481,7 +486,7 @@ function yearsFromNow($numYears = 5, $date = null)
 function tracelog($model, $log, $group = null, $event = null)
 {
     //$groups = ['inflows', 'outflows', 'banks', 'funds', 'reports', 'settings', 'users', 'databases', 'others'];
-    $inflows = ['sales_orders', 'invoices','acknowledgement_receipts','other_inflows'];
+    $inflows = ['sales_orders', 'invoices', 'acknowledgement_receipts', 'other_inflows'];
     $outflows = ['cash_advances', 'project_cash_advances', 'payment_requests', 'cash_vouchers', 'petty_cash_vouchers', 'check_vouchers'];
     $funds = ['custodians', 'fund_accounts', 'fund_balances', 'fund_transactions'];
     $banks = ['bank_accounts', 'bank_balances', 'bank_statements', 'bank_transactions'];

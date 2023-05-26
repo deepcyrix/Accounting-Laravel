@@ -76,7 +76,7 @@ class OtherInflowController extends Controller
     public function create()
     {
         // $this->authorize('create', OtherInflow::class);
-            $org = auser()->organization;
+        $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
@@ -88,7 +88,7 @@ class OtherInflowController extends Controller
         $projects = Project::organizationWide()->get();
 
         return view('deep.inflows.other-inflows.create', compact('breadcrumbs', 'org', 'customers', 'projects'));
-            }
+    }
 
     public function storeInflows($request, $expectedDate, $startDate = null, $endDate = null)
     {
@@ -102,10 +102,10 @@ class OtherInflowController extends Controller
         $ot->end_date = $endDate;
         $ot->project_id = $request->project;
         $ot->customer_id = $request->customer;
-            $ot->notes = $request->notes;
-            $ot->status = 'active';
-            $ot->creator_id = auser()->id;
-            $ot->save();
+        $ot->notes = $request->notes;
+        $ot->status = 'active';
+        $ot->creator_id = auser()->id;
+        $ot->save();
         tracelog($ot, 'created');
 
         $inflowItems = json_decode($request->brk_lines);
@@ -164,7 +164,7 @@ class OtherInflowController extends Controller
             //     $customer->save();
             //     tracelog($customer, 'created');
             // }
-            switch($request->frequency){
+            switch($request->frequency) {
                 case 'onetime':
                     $this->storeInflows($request, $request->expected_date);
                     break;

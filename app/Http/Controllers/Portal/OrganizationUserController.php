@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Jobs\SendInvitationEmail;
-use App\Models\User;
 use App\Models\Invitation;
 use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Str;
 
@@ -33,14 +33,14 @@ class OrganizationUserController extends Controller
         //     ->sortable()
         //     ->search($search)
         //     ->paginate(10);
-            
+
         setPermissionsTeamId($organization->id);
         $roles = Role::where('active_organization_id', $organization->id)->get();
         if ($request->ajax()) {
             return view('portal.organization.users.table', compact('users'));
         }
 
-        return view('portal.organization.users.index', compact('breadcrumbs', 'organization', 'users', 'search','roles'));
+        return view('portal.organization.users.index', compact('breadcrumbs', 'organization', 'users', 'search', 'roles'));
     }
 
     public function process(Request $request)
@@ -90,10 +90,10 @@ class OrganizationUserController extends Controller
             'first_name' => 'required|string|max:40',
             'middle_name' => 'nullable|string|max:50',
             'last_name' => 'required|string|max:50',
-            'email' => 'required|email|max:255|unique:mysql2.users,email,'.$user->id,
+            'email' => 'required|email|max:255|unique:mysql2.users,email,' . $user->id,
             'roles' => 'required|array|min:1',
             'bio' => 'nullable|string',
-            'phone' => 'nullable|unique:mysql2.users,phone|max:255|string'
+            'phone' => 'nullable|unique:mysql2.users,phone|max:255|string',
         ]);
 
         if ($user->email != $request->email) {

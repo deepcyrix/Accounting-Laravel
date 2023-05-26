@@ -46,17 +46,20 @@ class AllocationStoreRequest extends FormRequest
 
                     if (empty($value)) {
                         $fail('The date range is required for the selected frequency.');
+
                         return;
                     }
 
                     if (!preg_match('/^\d{2}\/\d{2}\/\d{4}\s*-\s*\d{2}\/\d{2}\/\d{4}$/', $value)) {
                         $fail('Invalid date range format. Check the format MM/DD/YYYY - MM/DD/YYYY');
+
                         return;
                     }
 
                     $dateParts = explode(' - ', $value);
                     if (count($dateParts) !== 2) {
                         $fail('Missing date range.');
+
                         return;
                     }
 

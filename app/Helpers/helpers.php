@@ -82,7 +82,8 @@ function initials($str)
     return $ret;
 }
 
-function determineNameType($name) {
+function determineNameType($name)
+{
     if (empty($name)) {
         return 'Invalid';
     }
@@ -209,12 +210,14 @@ function getDynamicFile($file)
 function getPrimeFile($url)
 {
     $pathToFile = config('solarflow.primecc_url') . '/storage/' . $url;
+
     return $pathToFile;
 }
 
 function getLocalFile($url)
 {
     $pathToFile = url('/') . '/storage/' . $url;
+
     return $pathToFile;
 }
 

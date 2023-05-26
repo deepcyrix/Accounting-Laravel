@@ -164,7 +164,7 @@ class OtherInflowController extends Controller
             //     $customer->save();
             //     tracelog($customer, 'created');
             // }
-            switch($request->frequency){
+            switch($request->frequency) {
                 case 'onetime':
                     $this->storeInflows($request, $request->expected_date);
                     break;

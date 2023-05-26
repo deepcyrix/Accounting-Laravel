@@ -31,6 +31,7 @@ class LockScreenController extends Controller
 
         if (auth()->attempt(['email' => auth()->user()->email, 'password' => $request->password])) {
             session()->forget('locked');
+
             return redirect()->intended(session()->pull('url.intended'));
         }
 

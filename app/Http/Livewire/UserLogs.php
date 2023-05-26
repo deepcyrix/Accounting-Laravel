@@ -2,9 +2,9 @@
 
 namespace App\Http\Livewire;
 
-use Livewire\Component;
 use App\Models\Activity;
 use App\Models\User;
+use Livewire\Component;
 
 class UserLogs extends Component
 {
@@ -24,7 +24,6 @@ class UserLogs extends Component
             ->where('causer_id', auser()->id)
             ->latest()
             ->paginate($this->amount);
-
 
         return view('livewire.user-logs', compact('activities'));
     }

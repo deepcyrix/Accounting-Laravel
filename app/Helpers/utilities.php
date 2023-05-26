@@ -1,10 +1,10 @@
 <?php
 
-use App\Models\Customer;
-use App\Models\Vendor;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankStatement;
+use App\Models\Customer;
 use App\Models\Permission;
+use App\Models\Vendor;
 
 function hasBankBalance($date)
 {

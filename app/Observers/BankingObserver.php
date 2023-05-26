@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class BankingObserver
 {
-        /**
+    /**
      * Handle the model "updated" event.
      *
      * @param $model

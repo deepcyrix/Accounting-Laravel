@@ -63,27 +63,27 @@ class BudgetAllocationController extends Controller
 
     public function storeAllocation($request, $approxDate, $startDate = null, $endDate = null)
     {
-            if (is_numeric($request->project)) {
-                $project = Project::find($request->project);
-                if (!$project) {
+        if (is_numeric($request->project)) {
+            $project = Project::find($request->project);
+            if (!$project) {
                 return redirect()->route('deep.budget-allocations.index')
                         ->withDanger('Invalid Project ID received');
-                }
-            } else {
-                $project = Project::create([
-                    'name' => $request->project,
-                ]);
             }
+        } else {
+            $project = Project::create([
+                'name' => $request->project,
+            ]);
+        }
 
-            $ba = new BudgetAllocation();
+        $ba = new BudgetAllocation();
         $ba->organization_id = auser()->active_organization_id;
         $ba->creator_id = auser()->id;
         $ba->project_id = $project->id;
         $ba->payee_id = getPayee($request->payee);
 
-            $ba->requestor = $request->requestor;
-            $ba->purpose = $request->purpose;
-            $ba->request_date = $request->request_date;
+        $ba->requestor = $request->requestor;
+        $ba->purpose = $request->purpose;
+        $ba->request_date = $request->request_date;
 
         $ba->frequency = $request->frequency;
 
@@ -91,26 +91,26 @@ class BudgetAllocationController extends Controller
         $ba->start_date = $startDate;
         $ba->end_date = $endDate;
 
-            $ba->total_amt = $request->total_amt_breakdown_inp;
+        $ba->total_amt = $request->total_amt_breakdown_inp;
         $ba->status = 'active';
-            $ba->notes = $request->notes;
-            $ba->save();
+        $ba->notes = $request->notes;
+        $ba->save();
         tracelog($ba, 'created');
 
-            $items = json_decode($request->so_lines);
-            $count = count($items);
-            if ($count > 0) {
-                foreach ($items as $item) {
-                    $soi = new AllocationItem();
-                    $soi->budget_allocation_id = $ba->id;
+        $items = json_decode($request->so_lines);
+        $count = count($items);
+        if ($count > 0) {
+            foreach ($items as $item) {
+                $soi = new AllocationItem();
+                $soi->budget_allocation_id = $ba->id;
                 $soi->allocation_item = $item->budget_item;
                 $soi->approx_amt = $item->budget_amt;
                 $soi->organization_id = auser()->active_organization_id;
-                    $soi->save();
+                $soi->save();
                 tracelog($soi, 'created');
             }
-                }
-            }
+        }
+    }
 
     public function store(AllocationStoreRequest $request)
     {
@@ -119,7 +119,7 @@ class BudgetAllocationController extends Controller
         if (!$isValidJson) {
             return redirect()->back()
                 ->with('danger', 'Budget Allocation items contain invalid format.');
-            }
+        }
 
         DB::beginTransaction();
         try {
@@ -137,7 +137,7 @@ class BudgetAllocationController extends Controller
                         ->with('danger', 'Expected date should be within the range date.');
                 }
             }
-            switch($request->frequency){
+            switch($request->frequency) {
                 case 'onetime':
                     $this->storeAllocation($request, $request->approx_date);
                     break;

@@ -137,7 +137,7 @@ class BudgetAllocationController extends Controller
                         ->with('danger', 'Expected date should be within the range date.');
                 }
             }
-            switch($request->frequency){
+            switch($request->frequency) {
                 case 'onetime':
                     $this->storeAllocation($request, $request->approx_date);
                     break;
