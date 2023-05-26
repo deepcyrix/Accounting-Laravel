@@ -1,6 +1,6 @@
-@extends('__layouts.auth.auth')
+@extends('_layouts.auth')
 
-@section('title', 'Login')
+@section('title', 'Two Factor Authentication')
 
 @section('page-styles')
   <link href="{{ asset('doi/css/styles/pages/authentication/auth-style.css') }}" rel="stylesheet"/>
@@ -21,7 +21,7 @@
           <div class="mb-4">
             <div class="text-muted">Please confirm your account by entering the confirmation code you can see in your authentication app.</div>
           </div>
-          <form method="POST" action="" id="passForm" role="form">
+          <form method="POST" action="{{ route('two-factor.login') }}" id="passForm" role="form">
             @csrf
             <div class="mb-3">
               <input type="text" class="form-control passInput" name="pass" maxlength="1" autocomplete="off" autofocus>
@@ -34,25 +34,25 @@
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
                 </span>
-              @enderror  
+              @enderror
             </div>
             <div class="form-footer px-lg-4">
               <button id="otpBtn" type="submit" class="btn btn-primary w-100">Submit</button>
             </div>
 
             <div class="text-muted mt-3 px-lg-4">
-              If you lost access to your Google Authentication App you can use <a href="{{ route('2FA.recovery-code') }}">Recovery Code</a> instead.
+              If you lost access to your Google Authentication App you can use <a href="{{ route('twofactor.recovery') }}">Recovery Code</a> instead.
             </div>
           </form>
         </div>
       </div>
-     
+
     </div>
   </div>
 @endsection
 
 @section("page-scripts")
-  <script src="{{ asset('doi/js/scripts/functions/show-pass.js') }}"></script>
+  {{-- <script src="{{ asset('doi/js/scripts/functions/show-pass.js') }}"></script> --}}
   <script>
   const $inp = $(".passInput");
 
@@ -63,7 +63,7 @@
       // Split string to Array or characters
       const s = [...clip];
       // Populate inputs. Focus last input.
-      $inp.val(i => s[i]).eq(5).focus(); 
+      $inp.val(i => s[i]).eq(5).focus();
     },
     input(ev) { // For Typing
       const i = $inp.index(this);
@@ -73,7 +73,7 @@
       const i = $inp.index(this);
       if (!this.value && ev.key === "Backspace" && i) $inp.eq(i - 1).focus();
     }
-    
+
   });
 </script>
 <script>

@@ -33,6 +33,11 @@ class ProfileController extends Controller
         return view('account.activities');
     }
 
+    public function recovery()
+    {
+        return view('auth.two-factor-auth.recovery-code');
+    }
+
     public function uploadAvatar(Request $request)
     {
         $validatedData = $request->validate([

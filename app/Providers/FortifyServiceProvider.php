@@ -86,7 +86,7 @@ class FortifyServiceProvider extends ServiceProvider
         });
 
         Fortify::twoFactorChallengeView(function () {
-            return view('auth.two-factor-challenge');
+            return view('auth.two-factor-auth.confirmation-code');
         });
 
         Fortify::verifyEmailView(function () {

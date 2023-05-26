@@ -30,6 +30,8 @@ Route::get('/email-received', [ForgotPasswordController::class, 'received'])->na
 Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])->name('password.email');
 Route::get('/email-changed', [ForgotPasswordController::class, 'changed'])->name('password.changed');
 
+Route::get('/two-factor-recovery', [ProfileController::class, 'recovery'])->name('twofactor.recovery');
+
 Route::get('invitations/accept/{token}', [InvitationController::class, 'accept'])->name('invitations.accept');
 Route::post('invitations/complete', [InvitationController::class, 'complete'])->name('invitations.complete');
 
