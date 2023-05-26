@@ -251,7 +251,7 @@ class ExcelController extends Controller
         }
 
         $receipts = AcknowledgementReceipt::query()->organizationWide();
-        $receipts = dateRangeSession($receipts, 'date');
+        $receipts = dateRangeSession($receipts, 'received_date');
         $headers = [
                 'ARID',
                 'Received From',
