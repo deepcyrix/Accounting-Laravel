@@ -64,6 +64,7 @@ crossorigin="anonymous"></script>
 <script type="text/javascript">
   var lockScreenTimeout;
   var timelock = 600000;
+  var idleDuration = 300000; // 5 minutes
 
   function startLockScreenTimeout() {
     if (window.location.pathname !== '/lock-screen' && window.location.pathname !== '/login') {
@@ -73,13 +74,20 @@ crossorigin="anonymous"></script>
     }
   }
 
+  var activityTimer; // Timer to track user activity
+  function resetActivityTimer() {
+    clearTimeout(activityTimer);
+    activityTimer = setTimeout(function() {
+      clearTimeout(lockScreenTimeout);
+      startLockScreenTimeout();
+    }, idleDuration);
+  }
+
   $(document).ready(function() {
     startLockScreenTimeout();
-    // Clear the timeout when the user interacts with the page
+
     $(document).on('mousemove click keydown', function() {
-      clearTimeout(lockScreenTimeout);
-      timelock = 600000; // Reset the value of timelock
-      startLockScreenTimeout();
+      resetActivityTimer();
     });
   });
 </script>
