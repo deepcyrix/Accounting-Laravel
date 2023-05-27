@@ -72,12 +72,7 @@
         <div class="card-body py-4">
           <div id="invoice-header">
             <div class="invoice-to px-4" style="float:left">
-              <p class="fw-bold fs-3 mb-1">Bill To:</p>
-              <p class="mb-1">Thomas shelby</p>
-              <p class="mb-1">Shelby Company Limited</p>
-              <p class="mb-1">Small Heath, B10 0HF, UK</p>
-              <p class="mb-1">718-986-6062</p>
-              <p class="mb-0">peakyFBlinders@gmail.com</p>
+              @include('_partials.customer-address', $invoice->customer)
             </div>
             <div class="invoice-info px-4" style="float:right">
               <span class="fw-bold" style="font-size: 2.2rem">SALES INVOICE</span>
@@ -162,7 +157,7 @@
         <div id="invoice-total" class="d-flex px-4">
           <div id="invoice-total" class="ms-auto px-2 py-1 fw-bold" style="background:rgba(32, 107, 196, 0.05) !important;font-size:0.9rem">
             <div class="d-flex">
-              <div class="ps-2 pe-2 text-end">                 
+              <div class="ps-2 pe-2 text-end">
                 <p class="mb-0">Total Amount Due for Non withholding Tax Agent:</p>
               </div>
               <div class="text-end">
@@ -189,7 +184,7 @@
         <div id="invoice-total" class="d-flex px-4">
           <div id="invoice-total" class="border-top ms-auto px-2 py-1 fw-bold" style="background:rgba(32, 107, 196, 0.05) !important;font-size:0.9rem">
             <div class="d-flex">
-              <div class="ps-2 pe-2 text-end">                 
+              <div class="ps-2 pe-2 text-end">
                 <p class="mb-0">Total Amount Due For Withholding Tax Agent:</p>
               </div>
               <div class="text-end">
@@ -235,13 +230,13 @@
                 <form action="{{ route('deep.collection-histories.store', $cipher) }}" method="POST">
                   @csrf
                   <div class="d-grid gap-2">
-                    <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" 
+                    <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
                       href="#" class="btn btn-outline-primary store-record">
                         <i class="ti ti-file-plus icon"></i>
                       Add Collection History
                     </a>
                   </div>
-                </form> 
+                </form>
               </div>
             </div>
           @else
@@ -257,13 +252,13 @@
               <form action="{{ route('deep.collection-histories.store', $cipher) }}" method="POST">
                 @csrf
                 <div class="d-grid gap-2">
-                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" 
+                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
                     href="#" class="btn btn-outline-primary store-record">
                       <i class="ti ti-file-plus icon"></i>
                     Add Collection History
                   </a>
                 </div>
-              </form> 
+              </form>
             </div>
           </div>
           @break
@@ -313,7 +308,7 @@
           </div>
         </div>
       </div>
-      
+
 
       @if($invoice->currentStatus()->name != 'Draft')
       <div class="card border-0 mb-3">
@@ -323,7 +318,7 @@
               <div class="mt-1">
                 <div class="form-label">Multiple Upload</div>
               </div>
-              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($invoice),'id' => vaultin($invoice->code)]) }}" 
+              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($invoice),'id' => vaultin($invoice->code)]) }}"
               class="btn btn-primary">Upload</a>
             </div>
           </div>

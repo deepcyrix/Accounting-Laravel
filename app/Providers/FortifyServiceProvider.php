@@ -42,7 +42,7 @@ class FortifyServiceProvider extends ServiceProvider
                 $isLockScreen = $previousUrl === route('lock-screen');
                 $isUnlockScreen = $previousUrl === route('unlock-screen');
                 if ($isLockScreen || $isUnlockScreen) {
-                    return Redirect::to('/');
+                    return redirect()->to('/');
                 } elseif ($role == 'deepend' || $role == 'clientend') {
                     return redirect()->intended();
                 }
