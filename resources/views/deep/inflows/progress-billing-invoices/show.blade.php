@@ -72,7 +72,7 @@
         <div class="card-body py-4">
           <div id="invoice-header">
             <div class="invoice-to px-4" style="float:left">
-              @include('_partials.customer-address', $invoice->customer)
+              @include('_partials.customer-address', ['customer' => $invoice->customer])
             </div>
             <div class="invoice-info px-4" style="float:right">
               <span class="fw-bold" style="font-size: 2.2rem">PROGRESS BILLING INVOICE</span>
