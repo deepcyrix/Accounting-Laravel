@@ -281,7 +281,8 @@
                       optionsText: 'atc_entry',
                       optionsCaption: 'Select..', 
                       optionsValue: 'id',
-                      value:atcPercent">
+                      value:atcPercent,
+                      event: { change: clearSelection }">
                         {{-- <option selected disabled></option>
                         @foreach($taxcodes as $taxcode)
                           <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
@@ -808,6 +809,13 @@ var ItemTotal = function() {
         }
       });
     }
+    self.clearSelection = function() {
+      // Check if the selected option is the default caption
+      if (self.atcPercent() === 0) {
+        // Clear the selection
+        self.atcPercent(null);
+      }
+    };
 };
 
 ko.applyBindings(new ItemTotal());

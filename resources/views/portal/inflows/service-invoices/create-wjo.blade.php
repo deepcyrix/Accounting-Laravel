@@ -280,7 +280,8 @@
                       optionsText: 'atc_entry',
                       optionsCaption: 'Select..', 
                       optionsValue: 'id',
-                      value:atcPercent">
+                      value:atcPercent,
+                      event: { change: clearSelection }">
                       </select>
                     </div>
                     <div class="d-flex justify-content-end mb-2">
@@ -722,6 +723,13 @@ var ItemTotal = function() {
         }
       });
     }
+    self.clearSelection = function() {
+      // Check if the selected option is the default caption
+      if (self.atcPercent() === 0) {
+        // Clear the selection
+        self.atcPercent(null);
+      }
+    };
 };
 
 ko.applyBindings(new ItemTotal());
