@@ -99,6 +99,14 @@ class SalesOrder extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    public function getTableName()
+    {
+        if($this->category == 'service'){
+            return 'job_orders';
+        }
+        return $this->getTable();
+    }
+
     /**Start Custom Events here */
     // public function drafted()
     // {

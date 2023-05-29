@@ -23,12 +23,21 @@ class MediaController extends Controller
         //$modelClass = "App\\Models\\" .$model;
         $modelClass = $modelClass::where('code', $decipher)->first();
 
+        // $breadcrumbs = [
+        //     ['link' => '/', 'name'=>'Home'],
+        //     ['name' => 'Documents'],
+        //     ['name' => $folder],
+        //     ['name' => $modelClass->organization->name],
+        //     ['name' => $model . ' Entry for ' . $model . ' #' . $modelClass->code],
+        // ];
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Documents'],
             ['name' => $folder],
             ['name' => $modelClass->organization->name],
-            ['name' => $model . ' Entry for ' . $model . ' #' . $modelClass->code],
+            ['name' => snakeToWords(singularize(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
+            . ' Entry for ' . snakeToWords(singularize(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
+            . ' #' . $modelClass->code],
         ];
 
         return view('core.uploader', compact('breadcrumbs', 'modelClass', 'folder'));
