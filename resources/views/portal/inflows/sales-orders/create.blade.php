@@ -44,7 +44,7 @@
                   <table class="table">
                     <tbody>
                       <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
+                        {{-- <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <select id="customer-select" class="customerselect" name="customer_id" required>
                             <option value="" disabled selected>--Select--</option>
@@ -52,7 +52,27 @@
                               <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
                             @endforeach
                           </select>
-                        </td>
+                          <p class="text-muted form-text">
+                            can't find the customer? <a href="javascript:void(0)">Click Here</a> to create.
+                          </p>
+                        </td> --}}
+                        <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
+                        <td class="col-9 p-1 no-bb">
+                          <div class="position-relative">
+                            <select id="customer-select" class="customerselect" name="customer_id" required>
+                              <option value="" disabled selected>--Select--</option>
+                              @foreach($customers as $customer)
+                                <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
+                              @endforeach
+                            </select>
+                            <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                              <div class="spinner-border" role="status"></div>
+                            </div>
+                          </div>
+                          <p class="text-muted form-text">
+                            can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
+                          </p>
+                        </td>                        
                       </tr>
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
@@ -186,6 +206,7 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
+  @include('_particles.customer-select')
 @endsection
 
 @section('page-scripts')
