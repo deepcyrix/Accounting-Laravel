@@ -274,11 +274,25 @@ class OtherInflowController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit($cipher)
     {
-        $ot = OtherInflow::find($id);
+        $org = auser()->organization;
+        $ot = OtherInflow::with('items')->whereCode(vaultout($cipher))->first();
 
-        return response()->json($ot);
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('portal.other-inflows.index'), 'name'=>'Other Inflow'],
+            ['name'=> 'Edit Other Inflow Entry for ' . $org->name . ' #' . $ot->code],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
+
+        return view(
+            'portal.inflows.other-inflows.edit',
+            compact('breadcrumbs', 'org', 'projects', 'ot', 'customers')
+        );
     }
 
     /**
