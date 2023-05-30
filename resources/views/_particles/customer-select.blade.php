@@ -135,6 +135,10 @@
         data: formData,
         processData: false,
         contentType: false,
+        beforeSend: function () 
+        { 
+          $('#form-submit-btn').prop('disabled', true);
+        },
         success: function(response) {
 
           toastr.success(''+response.message, 'Success!', { "progressBar": true });
@@ -145,6 +149,10 @@
           $('#create-customer-form')[0].reset();
 
           rePopulate();
+        },
+        complete: function ()
+        { 
+          $('#form-submit-btn').prop('disabled', false);
         },
         error: function(xhr, status, error) {
           // Handle the error response from the server
