@@ -51,7 +51,7 @@
                           <span id="project_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_project_required">
-                          <select id="dynamic-option" name="project" class="form-control projselect" required>
+                          <select id="dynamic-option" name="project_id" class="form-control projselect" required>
                             @foreach($projects as $project)
                               <option value="{{ $project->id }}">{{ $project->name }}</option>
                             @endforeach
@@ -61,7 +61,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Customer Name:</td>
                         <td class="col-8 p-2">
-                          <select class="form-control custselect" name="customer" id="payee-select">
+                          <select class="form-control custselect" name="customer_id" id="payee-select">
                             <option selected disabled>Select Customer</option>
                             @foreach($customers as $cust)
                               <option id="{{ $cust->code }}" value="{{ $cust->id }}">{{ $cust->entry }}</option>

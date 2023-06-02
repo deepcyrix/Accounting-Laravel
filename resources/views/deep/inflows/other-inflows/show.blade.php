@@ -60,6 +60,12 @@
                         </td>
                       </tr>
                       <tr>
+                        <td class="col-4 trlabel ps-2">Customer:</td>
+                        <td class="col-8 p-1">
+                          {{ $ot->customer ? $ot->customer->entry : '-' }}
+                        </td>
+                      </tr>
+                      <tr>
                         <td class="col-4 trlabel ps-2">Description:</td>
                         <td class="col-8 p-1">
                           {{ $ot->description }}
@@ -82,9 +88,29 @@
                       </tr>
                       @endif
                       <tr>
-                        <td class="col-4 trlabel ps-2">Expected Amount:</td>
+                        <td class="col-4 trlabel ps-2">Inflow Breakdown:</td>
                         <td class="col-8 p-1">
-                          {{ monefy($ot->expected_amt) }}
+                          <div class="row">
+                            <div class="col-6 fw-bold">Item</div>
+                            <div class="col-3 fw-bold">SD ID</div>
+                            <div class="col-3 fw-bold text-end">Amount</div>
+                          </div>
+                          <hr class="m-0 mt-0">
+                          @foreach($ot->items as $pri)
+                            <div class="row">
+                              <div class="col-6">{{ $pri->inflow_item }}</div>
+                              <div class="col-3">SD{{ $pri->code }}</div>
+                              <div class="col-3 text-end">{{ monefy($pri->expected_amt) }}</div>
+                            </div>
+                          @endforeach
+                          <hr class="m-0 mt-0">
+                          <div class="row">
+                            {{-- <div class="col-6"></div> --}}
+                            <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
+                            <div class="col-3 text-end" style="border-bottom-style: double;">
+                              {{ monefy($ot->total_expected_amt) }}
+                            </div>
+                          </div>
                         </td>
                       </tr>
                       <tr>

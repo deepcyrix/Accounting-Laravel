@@ -42,21 +42,29 @@ class OtherInflowsControllerTest extends TestCase
     public function test_stores_the_other_inflow()
     {
         $frequency = $this->faker->randomElement(['onetime','daily','weekly','monthly','quarterly','yearly']);
+        $weekday = null;
         if($frequency == 'onetime'){
             $expected_date = date('Y-m-d');
             $range_date = null;
-        }elseif($frequency == 'weekly'){
-            $weekday = $this->faker->randomElement(['1','2','3','4','5']);
-            $startDate = $this->faker->dateTimeBetween('-1 month', 'now');
-            $endDate = $this->faker->dateTimeBetween($startDate, '+1 month');
-            $arr = array($startDate->format('m/d/Y'), $endDate->format('m/d/Y'));
-            $range_date = implode(' - ', $arr);
-        } else {
+        }
+        else if($frequency == "weekly"){
+            $weekday = $this->faker->randomElement(['1','2','3','4','5','6','7']);
             $startDate = $this->faker->dateTimeBetween('-1 month', 'now');
             $endDate = $this->faker->dateTimeBetween($startDate, '+1 month');
             $arr = array($startDate->format('m/d/Y'), $endDate->format('m/d/Y'));
             $range_date = implode(' - ', $arr);
         }
+        else {
+            $startDate = $this->faker->dateTimeBetween('-1 month', 'now');
+            $endDate = $this->faker->dateTimeBetween($startDate, '+1 month');
+            $arr = array($startDate->format('m/d/Y'), $endDate->format('m/d/Y'));
+            $range_date = implode(' - ', $arr);
+        }
+
+        $brk_lines = [[
+            'inflow_item' => $this->faker->text(5),
+            'expected_amt' => $this->faker->randomNumber(2)
+        ]];
 
         $brk_lines = [[
             'inflow_item' => $this->faker->text(5),

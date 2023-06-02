@@ -100,8 +100,8 @@ class OtherInflowController extends Controller
         $ot->expected_date = $expectedDate;
         $ot->start_date = $startDate;
         $ot->end_date = $endDate;
-        $ot->project_id = $request->project;
-        $ot->customer_id = $request->customer;
+        $ot->project_id = $request->project_id;
+        $ot->customer_id = $request->customer_id;
         $ot->notes = $request->notes;
         $ot->status = 'active';
         $ot->creator_id = auser()->id;
@@ -274,11 +274,25 @@ class OtherInflowController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function edit($id)
+    public function edit($cipher)
     {
-        $ot = OtherInflow::find($id);
+        $org = auser()->organization;
+        $ot = OtherInflow::with('items')->whereCode(vaultout($cipher))->first();
 
-        return response()->json($ot);
+        $breadcrumbs = [
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
+            ['link'=> route('deep.other-inflows.index'), 'name'=>'Other Inflow'],
+            ['name'=> 'Edit Other Inflow Entry for ' . $org->name . ' #' . $ot->code],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
+
+        return view(
+            'deep.inflows.other-inflows.edit',
+            compact('breadcrumbs', 'org', 'projects', 'ot', 'customers')
+        );
     }
 
     /**
@@ -290,6 +304,12 @@ class OtherInflowController extends Controller
      */
     public function update(OtherInflowUpdateRequest $request, $cipher)
     {
+        $isValidJson = Str::isJson($request->brk_lines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->with('danger', 'Other inflow items contain invalid format.');
+        }
+
         DB::beginTransaction();
         try {
             $org = auser()->organization;
@@ -297,8 +317,7 @@ class OtherInflowController extends Controller
             $ot->organization_id = $org->id;
             $ot->description = $request->description;
 
-            $ot->expected_amt = $request->expected_amt;
-            $ot->actual_amt = $request->actual_amt;
+            $ot->total_expected_amt = $request->total_amt_breakdown_inp;
             $ot->frequency = $request->frequency;
 
             if ($request->frequency == 'onetime') {
@@ -318,8 +337,30 @@ class OtherInflowController extends Controller
             $ot->notes = $request->notes;
             $ot->project_id = $request->project_id;
             $ot->customer_id = $request->customer_id;
+            $ot->status = 'active';
             $ot->creator_id = auser()->id;
             $ot->save();
+
+            $items = json_decode($request->brk_lines);
+            $count = count($items);
+            if ($count > 0) {
+                $existingIds = [];
+                foreach ($items as $item) {
+                    $existingIds[] = $item->id;
+                    $soi = OtherInflowItem::updateOrCreate(
+                        ['id' => $item->id],
+                        [
+                            'other_inflow_id' => $ot->id,
+                            'inflow_item' => $item->inflow_item,
+                            'expected_amt' => $item->expected_amt,
+                            'organization_id' => $org->id,
+                        ]
+                    );
+                }
+                OtherInflowItem::where('other_inflow_id', $ot->id)
+                    ->whereNotIn('id', $existingIds)
+                    ->delete();
+            }
 
             DB::commit();
             tracelog($ot, 'updated');
