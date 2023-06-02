@@ -344,7 +344,9 @@ class OtherInflowController extends Controller
             $items = json_decode($request->brk_lines);
             $count = count($items);
             if ($count > 0) {
+                $existingIds = [];
                 foreach ($items as $item) {
+                    $existingIds[] = $item->id;
                     $soi = OtherInflowItem::updateOrCreate(
                         ['id' => $item->id],
                         [
@@ -355,6 +357,9 @@ class OtherInflowController extends Controller
                         ]
                     );
                 }
+                OtherInflowItem::where('other_inflow_id', $ot->id)
+                    ->whereNotIn('id', $existingIds)
+                    ->delete();
             }
 
             DB::commit();
