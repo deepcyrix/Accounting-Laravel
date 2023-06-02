@@ -358,7 +358,6 @@ var ItemTotal = function() {
     }
 
     self.resetForm = function(event){
-      event.preventDefault();
       Swal.fire({
         title: "Are you sure to reset form?",
         text: "You will lose unsaved changes..",

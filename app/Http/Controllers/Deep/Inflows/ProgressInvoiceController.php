@@ -61,6 +61,7 @@ class ProgressInvoiceController extends InvoiceController
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = Taxcode::all();
+        $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
 
         return view(userSide() . '.inflows.progress-billing-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects'));
     }
@@ -114,6 +115,7 @@ class ProgressInvoiceController extends InvoiceController
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = Taxcode::all();
+        $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
 
         return view(
             userSide() . '.inflows.progress-billing-invoices.edit',

@@ -43,8 +43,14 @@ class OtherInflowsControllerTest extends TestCase
     {
         $frequency = $this->faker->randomElement(['onetime','daily','weekly','monthly','quarterly','yearly']);
         if($frequency == 'onetime'){
-            $expected_date = $this->faker->date;
+            $expected_date = date('Y-m-d');
             $range_date = null;
+        }elseif($frequency == 'weekly'){
+            $weekday = $this->faker->randomElement(['1','2','3','4','5']);
+            $startDate = $this->faker->dateTimeBetween('-1 month', 'now');
+            $endDate = $this->faker->dateTimeBetween($startDate, '+1 month');
+            $arr = array($startDate->format('m/d/Y'), $endDate->format('m/d/Y'));
+            $range_date = implode(' - ', $arr);
         } else {
             $startDate = $this->faker->dateTimeBetween('-1 month', 'now');
             $endDate = $this->faker->dateTimeBetween($startDate, '+1 month');
@@ -52,12 +58,22 @@ class OtherInflowsControllerTest extends TestCase
             $range_date = implode(' - ', $arr);
         }
 
+        $brk_lines = [[
+            'inflow_item' => $this->faker->text(5),
+            'expected_amt' => $this->faker->randomNumber(3),
+        ]];
+
         $data = OtherInflow::factory()
             ->make([
                 'frequency' => $frequency,
-                'range_date' => $range_date,
+                'range_date' => $range_date ?? null,
                 'start_date' => null,
-                'end_date' => null
+                'end_date' => null,
+                'project' => "1",
+                'customer' => $this->faker->randomElement(['1','2','3','4','5']),
+                'brk_lines' => json_encode($brk_lines),
+                'total_amt_breakdown_inp' => $this->faker->randomNumber(3),
+                'weekday' => $weekday ?? null
                 ]) //needs improvement on other frequency
             ->toArray();
         $response = $this->post(route('deep.other-inflows.store'), $data);

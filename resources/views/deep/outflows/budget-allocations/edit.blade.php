@@ -369,8 +369,8 @@
   var ItemLine = function(allocItem) {
     var self = this;
     self.id = ko.observable(allocItem? allocItem.id : '');
-    self.budget_item = ko.observable(allocItem ? allocItem.budget_item : '');
-    self.budget_amt = ko.observable(allocItem ? allocItem.budget_amt: '');
+    self.budget_item = ko.observable(allocItem ? allocItem.allocation_item : '');
+    self.budget_amt = ko.observable(allocItem ? allocItem.approx_amt : '');
     // self.subtotal = ko.pureComputed(function() {
     //   return self.budget_amt();
     // });
@@ -471,7 +471,6 @@
     }
   
     self.resetForm = function(event){
-      event.preventDefault();
       Swal.fire({
         title: "Are you sure to reset form?",
         text: "You will lose unsaved changes..",
