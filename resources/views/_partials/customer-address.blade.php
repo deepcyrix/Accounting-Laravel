@@ -1,5 +1,5 @@
 <p class="fw-bold fs-3 mb-1">Bill To:</p>
-<p class="mb-1">{{ $customer->entry  }}</p>
+<p class="mb-1">{{ $customer->entry ?? '-'  }}</p>
 @if($customer && $customer->primaryAddress())
     <p class="mb-1">{{ $customer->primaryAddress->entry }}</p>
 @else

@@ -128,7 +128,7 @@
               <div id="invoice-header">
                 <div class="invoice-to px-4" style="float:left">
                   <p class="fw-bold fs-3 mb-1">Customer:</p>
-                  <p class="mb-1">{{ $so->customer->entry }}</p>
+                  <p class="mb-1">{{ $so->customer ? $so->customer->entry : '-' }}</p>
                 </div>
                 <div class="invoice-info px-4" style="float:right">
                   <span class="fw-bold" style="font-size: 2rem">SALES ORDER FORM</span>
@@ -299,7 +299,7 @@
               <div class="col-12">
                 <div class="fs-3">Related Sales Invoice No.:</div>
                 <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', vaultin($so->invoice->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
-                  < {{ $so->invoice->customer->entry }} >: {{ monefy($so->invoice->balance) }}
+                  < {{ $so->invoice->customer ? $so->invoice->customer->entry : '-' }} >: {{ monefy($so->invoice->balance) }}
                 </div>
               </div>
             </div>

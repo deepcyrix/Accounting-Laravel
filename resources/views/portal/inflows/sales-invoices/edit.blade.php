@@ -117,15 +117,20 @@
                   <h4 class="pb-2">Invoice To: </h4>
                 </div>
                 <div class="col-md-5 col-sm-7">
-                  <select id="customer-select" class="customerselect" name="customer_id" required>
-                    <option value="" disabled selected>--Select--</option>
-                    @foreach($customers as $customer)
-                      <option value="{{ $customer->id }}"
-                        {{ $customer->id == $inv->customer_id? 'selected':'' }}>
-                        {{ $customer->entry }}
-                      </option>
-                    @endforeach
-                  </select>
+                  <div class="position-relative">
+                    <select id="customer-select" class="customerselect" name="customer_id" required>
+                      <option value="" disabled selected>--Select--</option>
+                      @foreach($customers as $customer)
+                        <option value="{{ $customer->id }}" {{ $customer->id == $inv->customer_id? 'selected':'' }}>{{ $customer->entry }}</option>
+                      @endforeach
+                    </select>
+                    <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                      <div class="spinner-border" role="status"></div>
+                    </div>
+                  </div>
+                  <p class="text-muted form-text">
+                    can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
+                  </p>
                 </div>
               </div>
 
@@ -352,7 +357,7 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
-
+  @include('_particles.customer-select')
 @endsection
 
 @section('page-scripts')

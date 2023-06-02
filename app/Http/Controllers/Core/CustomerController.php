@@ -88,6 +88,30 @@ class CustomerController extends Controller
         return redirect()->route('core.customers.index')->with('success', 'Successfully Updated Customer');
     }
 
+    public function ajaxStore(CustomerStoreRequest $request)
+    {
+        $cus = new Customer();
+        $cus->organization_id = $request->organization_id;
+        $cus->company_name = $request->company_name;
+        $cus->first_name = $request->first_name;
+        $cus->middle_name = $request->middle_name;
+        $cus->last_name = $request->last_name;
+        $cus->email = $request->email;
+        $cus->tin = $request->tin;
+        $cus->save();
+
+        return response()->json(['message' => 'Customer created successfully']);
+    }
+
+    public function fetch(Request $request)
+    {
+        // Retrieve the options data from the database or any other source
+        $customers = Customer::organizationWide()->get();
+
+        // Return the options data as JSON response
+        return response()->json($customers);
+    }
+
     /**
      * Remove the specified resource from storage.
      *

@@ -13,6 +13,9 @@ class OrderController extends Controller
 {
     protected function storeOrder($order, $request)
     {
+        $request->validate([
+            'item' => 'required|string'
+        ]);
         $order->organization_id = auser()->active_organization_id;
         $order->creator_id = auser()->id;
         $order->date = $request->date;
@@ -43,7 +46,7 @@ class OrderController extends Controller
                 $soi = new SalesOrderItem();
                 $soi->sales_order_id = $order->id;
                 $soi->item = $si->item;
-                $soi->description = $si->description;
+                $soi->description = $si->description ?? '';
                 $soi->qty = $si->quantity;
                 $soi->unit_cost = $si->unit_cost;
                 $soi->amount = $si->subtotal;
@@ -54,6 +57,9 @@ class OrderController extends Controller
 
     protected function updateOrder($order, $request)
     {
+        $request->validate([
+            'item' => 'required|string'
+        ]);
         $order->date = $request->date;
         $order->amount = $request->total_amount;
         $order->customer_id = $request->customer_id;
@@ -84,7 +90,7 @@ class OrderController extends Controller
                     [
                         'sales_order_id' => $order->id,
                         'item'=> $si->item,
-                        'description'=> $si->description,
+                        'description'=> $si->description ?? '',
                         'qty'=>$si->quantity,
                         'unit_cost'=> $si->unit_cost,
                         'amount'=> $si->subtotal,
