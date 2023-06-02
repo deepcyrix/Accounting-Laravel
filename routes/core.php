@@ -106,11 +106,6 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/vendors', VendorController::class)->except(['create', 'show', 'edit']);
     Route::post('/vendors/batch-delete', [VendorController::class, 'batchDelete'])->name('vendors.batchDelete');
 
-    //Multiple Upload
-    Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
-    Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
-    Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
-    Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
 
     //Excel Report
     Route::controller(ExcelController::class)->prefix('reports')
@@ -118,4 +113,15 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
             Route::get('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
             Route::get('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
         });
+});
+
+Route::group(['prefix'=>'core', 'middleware'=> [ 'auth', 'verified', 'caffeinated', 'lock'], 'as'=>'core.'], function () {
+    //Multiple Upload
+    Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
+    Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');
+    Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
+    Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
+
+    Route::get('/customers/fetch', [CustomerController::class, 'fetch'])->name('customers.fetch');
+    Route::post('/customers/ajaxStore', [CustomerController::class, 'ajaxStore'])->name('customers.ajaxStore');
 });

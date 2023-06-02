@@ -61,6 +61,7 @@ class SalesInvoiceController extends InvoiceController
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = Taxcode::all();
+        $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
 
         if ($request->has('soid')) {
             $soid_cipher = $request->soid;
@@ -135,6 +136,7 @@ class SalesInvoiceController extends InvoiceController
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = Taxcode::all();
+        $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
 
         return view(
             userSide() . '.inflows.sales-invoices.edit',

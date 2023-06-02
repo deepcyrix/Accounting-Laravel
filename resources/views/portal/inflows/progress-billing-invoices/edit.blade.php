@@ -117,15 +117,20 @@
                   <h4 class="pb-2">Invoice To: </h4>
                 </div>
                 <div class="col-md-5 col-sm-7">
-                  <select id="customer-select" class="customerselect" name="customer_id" required>
-                    <option value="" disabled selected>--Select--</option>
-                    @foreach($customers as $customer)
-                      <option value="{{ $customer->id }}"
-                        {{ $customer->id == $inv->customer_id? 'selected':'' }}>
-                        {{ $customer->entry }}
-                      </option>
-                    @endforeach
-                  </select>
+                  <div class="position-relative">
+                    <select id="customer-select" class="customerselect" name="customer_id" required>
+                      <option value="" disabled selected>--Select--</option>
+                      @foreach($customers as $customer)
+                        <option value="{{ $customer->id }}" {{ $customer->id == $inv->customer_id? 'selected':'' }}>{{ $customer->entry }}</option>
+                      @endforeach
+                    </select>
+                    <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                      <div class="spinner-border" role="status"></div>
+                    </div>
+                  </div>
+                  <p class="text-muted form-text">
+                    can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
+                  </p>
                 </div>
               </div>
 
@@ -274,32 +279,34 @@
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
                     </div>
                     <input type="hidden" data-bind="value: percentTotal()">
-                    {{-- <div class="d-flex justify-content-start mb-2">
+                    <div class="d-flex justify-content-start mb-2">
                       <div class="d-inline">Select ATC</div>
                       <select name="tax_code_id" class="atcselect form-control" 
                       data-bind="options:taxcodes, 
                       optionsText: 'atc_entry',
                       optionsCaption: 'Select..', 
                       optionsValue: 'id',
-                      value:atcPercent">
+                      value:atcPercent,
+                      event: { change: clearSelection }">
                       </select>
-                    </div> --}}
+                    </div>
+                    <div class="d-flex justify-content-end mb-2">
+                      <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div>
+                      <input type="hidden" name="ewt" data-bind='value: $root.lessEwt()'>
+                      <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
+                    </div>
                     <div data-bind="foreach: downlines">
                       <div class="d-flex justify-content-end mb-2">
                         <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
                         <div class="input-group" style="width:30%">
                           <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' max="100" maxlength="3" placeholder="%" step="0.1" />
-                          <span class="">%</span>
+                          <span class="me-1">%</span>
                         </div>
-
-                        {{-- <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div> --}}
-                        {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span> --}}
-                        {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span> --}}
                         <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" />
                         <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
                       </div>
                     </div>
-                    <a href='#' data-bind='click: $root.addDownline'>Add Downpayment</a>
+                    <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a>
                     
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
@@ -331,9 +338,9 @@
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
-              <button id="draft-btn" class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Update Draft</span></button>
-              <button id="submit-btn" class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Update and Send to Client</span></button>
-              <button id="reset-btn" data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
+              <button class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Update Draft</span></button>
+              <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Update and Send to Client</span></button>
+              <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
             </div>
           </div>
         </div>
@@ -348,7 +355,7 @@
   <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
   {{-- knockout validation extension remove if problem occurs --}}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
-
+  @include('_particles.customer-select')
 @endsection
 
 @section('page-scripts')
@@ -805,6 +812,13 @@ var ItemTotal = function() {
         }
       });
     }
+    self.clearSelection = function() {
+      // Check if the selected option is the default caption
+      if (self.atcPercent() === 0) {
+        // Clear the selection
+        self.atcPercent(null);
+      }
+    };
 };
 
 ko.applyBindings(new ItemTotal());

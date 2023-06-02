@@ -1,6 +1,7 @@
-@extends('_layouts.portal')
+@extends('_layouts.'. userSide())
 
-@section('title', 'Media Uploader for '. class_basename($modelClass))
+@section('title', 'Media Uploader for '. snakeToWords(singularize(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable())))
+{{-- @section('title', 'Media Uploader for '. class_basename($modelClass)) --}}
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
@@ -14,6 +15,9 @@
 
 @section('content')
 <div class="container-fluid">
+  <a href="{{ route(userSide().'.'.underscoreToDash(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', vaultin($modelClass->code)) }}" class="btn btn-primary">
+    Go Back
+  </a>
   <form action="">
     <label>Attachment Files </label>
       <div class="dropzone" id="myDropzone"></div>

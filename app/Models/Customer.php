@@ -31,6 +31,7 @@ class Customer extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+    protected $appends = ['entry'];
 
     // Add the following method to override the connection
     public function getConnectionName()
