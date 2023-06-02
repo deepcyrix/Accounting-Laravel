@@ -19,70 +19,54 @@ class SolarFlowSeeder extends Seeder
      */
     public function run()
     {
-        $inflows = [
-            'Sales Order', 'Invoice', 'Acknowledgment Receipt',
-        ];
+        $inflows = ['Sales Order', 'Invoice', 'Acknowledgment Receipt'];
+        $outflows = ['Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation'];
+        $banking = ['Bank Account', 'Bank Transaction'];
+        $funds = ['Custodian', 'Fund Account', 'Fund Transaction'];
+        $reports = ['Cash Position', 'Rolling Cash Forecast'];
 
-        $outflows = [
-            'Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation',
-        ];
-
-        //refresh related entries on primecc
-        $modules = array_merge($inflows, $outflows);
+        // Refresh related entries on primecc
+        $modules = array_merge($inflows, $outflows, $banking, $funds, $reports);
+        // Delete modules
         Module::whereIn('name', $modules)->delete();
-        foreach ($modules as $element) {
-            Permission::where('name', 'like', '%' . pluralize($element))->delete();
-        }
+
+        // Delete permissions based on module names
+        Permission::where(function ($query) use ($modules) {
+            foreach ($modules as $module) {
+                $query->orWhere('name', 'like', '%' . pluralize($module));
+            }
+        })->delete();
 
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         setPermissionsTeamId(1);
         $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
-        $user = Role::whereName('User')->whereActiveOrganizationId(1)->first();
-        $verbs = Verb::select('id')->get();
+        $userRole = Role::whereName('User')->whereActiveOrganizationId(1)->first();
+        $verbs = Verb::pluck('id');
 
         $permissions = [];
-        foreach ($inflows as $inflow) {
-            $mod = Module::whereName($inflow)->first();
-            if (!$mod) {
-                $mod = Module::create(['name' => $inflow, 'type' => 'inflows']);
-            }
-            $module = $mod->name;
-            $mod->verbs()->attach($verbs);
 
-            $vers = Verb::all();
-            foreach ($vers as $vrb) {
-                $pername = $vrb->name . ' ' . pluralize($module);
-                $perm = Permission::whereName($pername)->first();
-                if (!$perm) {
-                    $perm = Permission::create(['name' => $pername]);
+        // Helper function to create modules, attach verbs, and create permissions
+        $createModulePermissions = function ($modules, $type) use (&$permissions, $verbs) {
+            foreach ($modules as $moduleName) {
+                $mod = Module::firstOrCreate(['name' => $moduleName, 'type' => $type]);
+                $mod->verbs()->sync($verbs);
+
+                foreach ($verbs as $verbId) {
+                    $pername = Verb::find($verbId)->name . ' ' . pluralize($moduleName);
+                    $perm = Permission::firstOrCreate(['name' => $pername]);
+                    $permissions[] = $perm;
                 }
-                array_push($permissions, $perm);
             }
-        }
-        array_push($permissions, 'list users');
-        $mgr->syncPermissions($permissions);
+        };
 
-        // $permissions = [];
-        foreach ($outflows as $outflow) {
-            $mod = Module::whereName($outflow)->first();
-            if (!$mod) {
-                $mod = Module::create(['name' => $outflow, 'type' => 'outflows']);
-            }
-            $module = $mod->name;
-            $mod->verbs()->attach($verbs);
+        $createModulePermissions($inflows, 'inflows');
+        $createModulePermissions($outflows, 'outflows');
+        $createModulePermissions($banking, 'banking');
+        $createModulePermissions($funds, 'funds');
+        $createModulePermissions($reports, 'reports');
 
-            $vers = Verb::all();
-            foreach ($vers as $vrb) {
-                $pername = $vrb->name . ' ' . pluralize($module);
-                $perm = Permission::whereName($pername)->first();
-                if (!$perm) {
-                    $perm = Permission::create(['name' => $pername]);
-                }
-                $perm = Permission::whereName($pername)->first();
-                array_push($permissions, $perm);
-            }
-        }
+        $permissions[] = 'list users';
         $mgr->syncPermissions($permissions);
 
         $org = Organization::find(1);

@@ -2,15 +2,13 @@
 
 @section('title', 'Rolling Cash Flow Forecast')
 
-@section('vendor-styles')	
+@section('vendor-styles')
 	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 	<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
 @endsection
 
 @section('page-styles')
 	<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
-	<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-	<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 	<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 	<style>
 		section#cash-pos-report .col-auto .report-totals {
@@ -90,7 +88,7 @@
 	<div class="container-fluid">
 	  <div class="row px-2">
 	  	<div id="form-printable" class="col-lg-9">
-			  <div class="card pb-0 mb-3">  
+			  <div class="card pb-0 mb-3">
 			    <div class="card-body my-4 mx-3">
 			    	<div class="d-flex">
 			    		<div>
@@ -122,7 +120,7 @@
 										    	@php
 										    	$ba = App\Models\Banking\BankAccount::find($bb->bank_account_id);
 										    	@endphp
-									    	<tr>        
+									    	<tr>
 									        <th>{{ $ba->bank_filter }}</th>
 									        <td>{{ decimy($bb->balance) }}</td>
 									      </tr>
@@ -130,7 +128,7 @@
 									    </tbody>
 
 									    <tbody class="summary">
-									      <tr class="fw-bold">        
+									      <tr class="fw-bold">
 									        <th class="vheader-label text-end pe-4 fw-bold">Total</th>
 									        <td>{{ decimy($bankBalances->sum('balance')) }}</td>
 									      </tr>
@@ -156,34 +154,34 @@
 									      </tr>
 									    </thead>
 									    <tbody>
-									      <tr>        
+									      <tr>
 									        <th class="vheader-label">Cash Position</th>
 				              		<td data-column="rcf-totals">{{ decimy($bankBalanceAmt) }}</td>
 									      </tr>
-									      <tr>            
+									      <tr>
 									       	<th class="vheader-label">Expected Inflows (Schedule 1)</th>
 				              		<td data-column="rcf-totals">{{ decimy($invoiceBalanceAmt) }}</td>
 									      </tr>
-									      <tr>         
+									      <tr>
 									       	<th class="vheader-label">Other Expected Inflows (Schedule 2)</th>
 				              		<td data-column="rcf-totals">{{ decimy($otherInflowAmt) }}</td>
 									      </tr>
-									      <tr id="expected-cash">         
+									      <tr id="expected-cash">
 									       	<th class="vheader-label fw-bold">Expected Available Cash</th>
 				              		<td data-column="rcf-totals" class="fw-bold">{{ decimy($availableCashAmt) }}</td>
 									      </tr>
-									      <tr>          
+									      <tr>
 									       	<th class="vheader-label">Anticipated Disbursements (Schedule 3)</th>
 				              		<td data-column="rcf-totals">({{ decimy($paymentRequestAmt) }})</td>
 									      </tr>
-									      <tr>          
+									      <tr>
 									       	<th class="vheader-label">Budget Allocations (Schedule 4)</th>
 				              		<td data-column="rcf-totals">({{ decimy($budgetAllocationAmt) }})</td>
 									      </tr>
 									    </tbody>
 
 									    <tbody class="summary">
-									      <tr>        
+									      <tr>
 									        <th id="rolling-cash fw-bold" class="vheader-label fw-bold pe-4">Rolling Cash Flow Forecast <span class="text-green fw-bold">Surplus </span>/<span class="text-pink fw-bold"> (Deficit)</span></th>
 									        <td data-column="rcf-totals"><span class="text-{{ $forecastAmt > 0? 'green':'pink' }} fw-bold">{{ $forecastAmt > 0? decimy($forecastAmt): accting_format($forecastAmt) }}</span></td>
 									      </tr>
@@ -196,7 +194,7 @@
 			    </div>
 			  </div>
 			  <div class="pagebreak"></div>
-			  <div class="card pb-0 mb-3">  
+			  <div class="card pb-0 mb-3">
 			    <div class="card-body my-4 mx-3">
 			    	<div class="mb-3 text-muted"><i>All figures in PHP unless stated</i></div>
 			    	<section class="mb-4">
@@ -215,7 +213,7 @@
 				          </thead>
 				          <tbody>
 				          	@foreach($invoices as $invoice)
-				            <tr>        
+				            <tr>
 				              <td>{{ $invoice->project->name }}</td>
 				              <td>{{ $invoice->customer->entry }}</td>
 				              <td>{{ $invoice->code }}</td>
@@ -234,10 +232,10 @@
 				            @endforeach
 				          </tbody>
 				          <tbody class="summary">
-				            <tr class="fw-bold">        
-				              <td></td>      
-				              <td></td>      
-				              <td></td>      
+				            <tr class="fw-bold">
+				              <td></td>
+				              <td></td>
+				              <td></td>
 				              <td></td>
 				              <td class="lbl-sch-totals ps-3">Total</td>
 				              <td class="sch-totals align-amounts">{{ decimy($invoiceBalanceAmt) }}</td>
@@ -262,7 +260,7 @@
 				            </tr>
 				          </thead>
 				          <tbody>
-				            <tr>        
+				            <tr>
 				              <td>Contigo Integrated</td>
 				              <td>IAX Integration Corp.</td>
 				              <td class="text-wrap">Loan Repayment</td>
@@ -271,7 +269,7 @@
 				              <td class="align-amounts">55,122.07</td>
 		            			</td>
 				            </tr>
-				            <tr>            
+				            <tr>
 				              <td>ABC Industries</td>
 				              <td>Karen Isante</td>
 				              <td class="text-wrap">Investment Interests</td>
@@ -289,10 +287,10 @@
 				            </tr>
 				          </tbody>
 				          <tbody class="summary">
-				            <tr class="fw-bold">             
-				              <td></td>      
-				              <td></td>      
-				              <td></td>      
+				            <tr class="fw-bold">
+				              <td></td>
+				              <td></td>
+				              <td></td>
 				              <td></td>
 				              <td class="lbl-sch-totals ps-3">Total</td>
 				              <td class="sch-totals align-amounts">239,111.49</td>
@@ -317,7 +315,7 @@
 				            </tr>
 				          </thead>
 				          <tbody>
-				            <tr>        
+				            <tr>
 				              <td>San Miguel Corporation</td>
 				              <td>Juan Dela Cruz</td>
 				              <td>PRF#0000001</td>
@@ -329,7 +327,7 @@
 				              <td class="align-amounts">55,122.07</td>
 		            			</td>
 				            </tr>
-				            <tr>            
+				            <tr>
 				              <td>San Miguel Corporation</td>
 				              <td>Alyssa De Guzman</td>
 				              <td>PRF#0000001</td>
@@ -353,7 +351,7 @@
 				              <td><span class="date">Feb 15, 2023</span></td>
 				              <td class="align-amounts">55,122.07</td>
 				            </tr>
-				            <tr>        
+				            <tr>
 				              <td>Nutri-Asia Inc</td>
 				              <td>Bid Bernabe</td>
 				              <td>PRF#0000005</td>
@@ -361,7 +359,7 @@
 				              <td><span class="date">Feb 15, 2023</span>3</td>
 				              <td class="align-amounts">55,122.07</td>
 				            </tr>
-				            <tr>        
+				            <tr>
 				              <td>P&G Philippines</td>
 				              <td>Conrad Sembrandt</td>
 				              <td>PRF#0000006</td>
@@ -371,8 +369,8 @@
 				            </tr>
 				          </tbody>
 				          <tbody class="summary">
-				            <tr class="fw-bold">                  
-				              <td colspan="4"></td>  
+				            <tr class="fw-bold">
+				              <td colspan="4"></td>
 				              <td class="lbl-sch-totals ps-3">Total</td>
 				              <td class="sch-totals align-amounts">960,234.00</td>
 				            </tr>
@@ -396,7 +394,7 @@
 				            </tr>
 				          </thead>
 				          <tbody>
-				            <tr>        
+				            <tr>
 				              <td>SolarNRG</td>
 				              <td>SolarNRG</td>
 				              <td>Macbook Air</td>
@@ -405,7 +403,7 @@
 				              <td class="align-amounts">55,122.07</td>
 		            			</td>
 				            </tr>
-				            <tr>            
+				            <tr>
 				              <td>SolarNRG</td>
 				              <td>SolarNRG</td>
 				              <td>Macbook PRO</td>
@@ -431,10 +429,10 @@
 				            </tr>
 				          </tbody>
 				          <tbody class="summary">
-				            <tr class="fw-bold">                        
-				              <td></td>      
-				              <td></td>      
-				              <td></td>      
+				            <tr class="fw-bold">
+				              <td></td>
+				              <td></td>
+				              <td></td>
 				              <td></td>
 				              <td class="lbl-sch-totals ps-3">Total</td>
 				              <td class="sch-totals align-amounts">1,070,455.03</td>

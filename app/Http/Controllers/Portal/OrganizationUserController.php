@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Jobs\SendInvitationEmail;
 use App\Models\Invitation;
+use App\Models\Module;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Verb;
 use Illuminate\Http\Request;
 use Str;
 
@@ -21,6 +23,9 @@ class OrganizationUserController extends Controller
             ['name' => $organization->name],
         ];
 
+        $modules = Module::all();
+        $verbs = Verb::all();
+
         $search = $request->get('search', '');
         $users = User::find(auser()->id)
             ->organizationWide()
@@ -28,11 +33,6 @@ class OrganizationUserController extends Controller
             ->search($search)
             ->orderBy('last_seen', 'desc')
             ->paginate(10);
-        // $users = $organization
-        //     ->users()
-        //     ->sortable()
-        //     ->search($search)
-        //     ->paginate(10);
 
         setPermissionsTeamId($organization->id);
         $roles = Role::where('active_organization_id', $organization->id)->get();
@@ -40,7 +40,7 @@ class OrganizationUserController extends Controller
             return view('portal.organization.users.table', compact('users'));
         }
 
-        return view('portal.organization.users.index', compact('breadcrumbs', 'organization', 'users', 'search', 'roles'));
+        return view('portal.organization.users.index', compact('breadcrumbs', 'organization', 'users', 'search', 'roles', 'modules', 'verbs'));
     }
 
     public function process(Request $request)
