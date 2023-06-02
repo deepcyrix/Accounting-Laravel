@@ -24,8 +24,8 @@ class OtherInflowStoreRequest extends FormRequest
     public function rules()
     {
         return [
-            'project' => 'required|string',
-            'customer' => 'required|string',
+            'project_id' => 'required|numeric',
+            'customer_id' => 'required|numeric',
             'description' => 'required|string',
 
             'brk_lines' => 'required|json',

@@ -28,7 +28,7 @@ class OtherInflowFactory extends Factory
 
         return [
             'description' => $this->faker->text(10),
-            'expected_date' => $this->faker->date,
+            'expected_date' => date('Y-m-d'),
             'start_date' => $startDate,
             'end_date' => $endDate,
             'total_expected_amt' => $this->faker->randomNumber(3),

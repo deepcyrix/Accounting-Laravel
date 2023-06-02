@@ -100,8 +100,8 @@ class OtherInflowController extends Controller
         $ot->expected_date = $expectedDate;
         $ot->start_date = $startDate;
         $ot->end_date = $endDate;
-        $ot->project_id = $request->project;
-        $ot->customer_id = $request->customer;
+        $ot->project_id = $request->project_id;
+        $ot->customer_id = $request->customer_id;
         $ot->notes = $request->notes;
         $ot->status = 'active';
         $ot->creator_id = auser()->id;
@@ -335,8 +335,8 @@ class OtherInflowController extends Controller
             }
 
             $ot->notes = $request->notes;
-            $ot->project_id = $request->project;
-            $ot->customer_id = $request->customer;
+            $ot->project_id = $request->project_id;
+            $ot->customer_id = $request->customer_id;
             $ot->status = 'active';
             $ot->creator_id = auser()->id;
             $ot->save();
