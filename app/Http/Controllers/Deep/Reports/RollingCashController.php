@@ -21,29 +21,31 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
         ];
 
-        $rangeBefore = daysBefore();
-        $rangeFromNow = daysFromNow();
+        $reportDate = request()->reportDate?  date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $rangeBefore = daysBefore(5, $reportDate);
+        $rangeFromNow = daysFromNow(5, $reportDate);
+
         $title = 'Daily Rolling Cash Flow Forecast';
         if ($request->rcf_type) {
             switch($request->rcf_type) {
                 case 'weekly':
-                    $rangeBefore = weeksBefore();
-                    $rangeFromNow = weeksFromNow();
+                    $rangeBefore = weeksBefore(5, $reportDate);
+                    $rangeFromNow = weeksFromNow(5, $reportDate);
                     $title = 'Weekly Rolling Cash Flow Forecast';
                     break;
                 case 'monthly':
-                    $rangeBefore = monthsBefore(5);
-                    $rangeFromNow = monthsFromNow();
+                    $rangeBefore = monthsBefore(5, $reportDate);
+                    $rangeFromNow = monthsFromNow(5, $reportDate);
                     $title = 'Monthly Rolling Cash Flow Forecast';
                     break;
                 case 'quarterly':
-                    $rangeBefore = quartersBefore(5);
-                    $rangeFromNow = quartersFromNow();
+                    $rangeBefore = quartersBefore(4, $reportDate);
+                    $rangeFromNow = quartersFromNow(4, $reportDate);
                     $title = 'Quarterly Rolling Cash Flow Forecast';
                     break;
                 case 'yearly':
-                    $rangeBefore = yearsBefore();
-                    $rangeFromNow = yearsFromNow();
+                    $rangeBefore = yearsBefore(4, $reportDate);
+                    $rangeFromNow = yearsFromNow(4, $reportDate);
                     $title = 'Yearly Rolling Cash Flow Forecast';
                     break;
                 default:
@@ -51,23 +53,31 @@ class RollingCashController extends Controller
             }
         }
 
-        $latestDate = BankBalance::organizationWide()
-            ->where('organization_id', '=', $organization->id)
+        if(request()->reportDate) {
+            $latestDate = $rangeFromNow[0];
+        } else {
+            $latestDate = BankBalance::organizationWide()
             ->where('status', '=', 'confirmed')
             ->max('date');
+        }
 
         $bankBalances = BankBalance::organizationWide()
             ->where(function ($query) use ($rangeBefore, $latestDate) {
                 $query->whereIn('date', $rangeBefore)
                     ->orWhere('date', $latestDate);
             })
-            ->where('organization_id', '=', $organization->id)
             ->where('status', '=', 'confirmed')
             ->orderBy('date', 'asc')
             ->get();
 
-        $lastBankBalanceTotal = $bankBalances->where('date', $latestDate)->first()->balance;
-
+        $lastBankBalanceTotal = $bankBalances->where('date', $latestDate)->sum('balance');
+        // $lastBankBalanceTotal = $bankBalances->first()->balance;
+        // dd($lastBankBalance, $latestDate);
+        // // $lastBankBalanceTotal = 0;
+        // if($lastBankBalance){
+        //     $lastBankBalanceTotal = $lastBankBalance->balance;
+        // }
+        // dd($latestDate, $lastBankBalance);
         $invoices = Invoice::organizationWide()
             ->whereBetween('due_date', [$rangeFromNow[0], end($rangeFromNow)])
             ->whereIn('collection_status', ['unpaid', 'partial'])
