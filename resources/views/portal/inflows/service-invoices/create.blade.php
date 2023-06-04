@@ -165,11 +165,11 @@
                         <tbody data-bind="foreach: breakdowns">
                             <tr>
                               <td>
-                                <input placeholder="description" data-bind='value: brk_desc' 
+                                <input placeholder="description" data-bind='value: brk_desc'
                                 class="form-control form-control-sm d-inline" style="width: 100%" />
                               </td>
                               <td>
-                                <input type="number" placeholder="quantity" data-bind='value: brk_qty' 
+                                <input type="number" placeholder="quantity" data-bind='value: brk_qty'
                                 class="form-control form-control-sm d-inline" style="width: 100%" />
                               </td>
                               <td class="text-center">
@@ -200,6 +200,7 @@
                           </span>
                         @enderror
                       </div>
+                      <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
                     </td>
                     <td>
                       <input type="hidden" data-bind='value: subtotal()'>
@@ -268,17 +269,17 @@
                     <input type="hidden" data-bind="value: percentTotal()">
                     <div class="d-flex justify-content-start mb-2">
                       <div class="d-inline">Select ATC</div>
-                      <select name="tax_code_id" class="atcselect form-control" 
-                      data-bind="options:taxcodes, 
+                      <select name="tax_code_id" class="atcselect form-control"
+                      data-bind="options:taxcodes,
                       optionsText: 'atc_entry',
-                      optionsCaption: 'Select..', 
+                      optionsCaption: 'Select..',
                       optionsValue: 'id',
                       value:atcPercent,
                       event: { change: clearSelection }">
                       </select>
                     </div>
                       <div class="d-flex justify-content-end mb-2">
-                        <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div>
+                        <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)<i><small><i class="ti ti-info-circle"></i> Based on Subtotal Sales</small></i></div>
                       <input type="hidden" name="ewt" data-bind='value: $root.lessEwt()'>
                         <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
                       </div>
@@ -387,16 +388,16 @@ var ItemBreakdown = function(){
   //self.brk_qty = ko.observable().extend({ required: true });
   // self.itemLine.subscribe(function(newValue) {
   //   console.log(self.itemLine(),newValue);
-    
+
   // });
-  self.brk_qty = ko.observable().extend({ 
-    required: {message:'Quantity Breakdown is required '} , 
-    // notGreater: { 
+  self.brk_qty = ko.observable().extend({
+    required: {message:'Quantity Breakdown is required '} ,
+    // notGreater: {
     //   params:self.itemLine(),
     //   message: 'Quantity Breakdown must not be greater than quantity'
     // }
   });
-  
+
 
   self.errors = ko.validation.group(self);
 }
@@ -424,14 +425,14 @@ var ItemLine = function() {
     $.each(self.breakdowns(), function() { vat += parseFloat(this.brk_qty())});
     return vat
   }).extend({
-    notGreater: { 
+    notGreater: {
       params: self.quantity,
       message: 'Quantity Breakdown must not be greater than quantity '
     }
   }).extend({validatable: true});
-  
+
   self.errors = ko.validation.group(self);
-  
+
   self.vat_type = ko.observable();
   self.vatableTotal = ko.computed(function() {
       var rtn = 0;
@@ -519,7 +520,7 @@ var ItemTotal = function() {
 
   //subtotal sales
   self.subtotalSales = ko.pureComputed(function() {
-    var rtn = parseFloat(self.vaTable()) + parseFloat(self.zeroRated()) 
+    var rtn = parseFloat(self.vaTable()) + parseFloat(self.zeroRated())
       + parseFloat(self.vatExempt());
     return rtn.toFixed(2);
   });
@@ -530,7 +531,7 @@ var ItemTotal = function() {
     var atc = $('.atcselect option:selected').text();
     const numx = parseInt(atc.split(": ")[1]);
     if(numx){
-      less = rtn * ( numx /100); 
+      less = rtn * ( numx /100);
     }
     else{
       less = 0;
@@ -544,12 +545,12 @@ var ItemTotal = function() {
       // var vat = 0;
       // var vatx = 0;
       // var vatr = 0;
-      // $.each(self.lines(), function() { 
+      // $.each(self.lines(), function() {
       //   vat += this.vatableTotal()
       //   vatx += this.zeroRated()
       //   vatr += this.vatExempt()
       // });
-      // var rtn = parseFloat(vat) + parseFloat(vatr) + parseFloat(vatx) 
+      // var rtn = parseFloat(vat) + parseFloat(vatr) + parseFloat(vatx)
       // + parseFloat(self.grandVatTotal());
       // return rtn.toFixed(2);var vat = 0;
     rtn = parseFloat(self.grandSubtotal());
@@ -609,7 +610,7 @@ var ItemTotal = function() {
         return {
           length: length,
           messages: messages
-        } 
+        }
       });
       return brkdowns
     })
@@ -650,7 +651,7 @@ var ItemTotal = function() {
         else {
           toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
-        
+
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }

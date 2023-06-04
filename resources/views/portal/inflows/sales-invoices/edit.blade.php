@@ -88,7 +88,7 @@
                       <select name="project_id" class="projectselect form-control">
                         <option selected disabled></option>
                         @foreach($projects as $project)
-                          <option value="{{ $project->id }}" 
+                          <option value="{{ $project->id }}"
                             {{ $project->id == $inv->project_id? 'selected':'' }}>
                             {{ $project->name }}
                           </option>
@@ -209,6 +209,7 @@
                           </span>
                         @enderror
                       </div>
+                      <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
                     </td>
                     <td>
                       <input type="hidden" data-bind='value: subtotal()'>
@@ -232,7 +233,7 @@
                 <div class="col-md-6 mb-md-0 mb-3">
                   <div class="mb-3">
                     <label class="form-label fw-semibold">Private Notes:</label>
-                    <textarea class="form-control" name="private_notes" rows="4" 
+                    <textarea class="form-control" name="private_notes" rows="4"
                     id="note" placeholder="Invoice private notes..">{{$inv->private_notes}}</textarea>
                   </div>
                   {{-- <input type="text" class="form-control" id="invoiceMsg" placeholder="Thanks for your business" /> --}}
@@ -281,37 +282,21 @@
                     <input type="hidden" data-bind="value: percentTotal()">
                     <div class="d-flex justify-content-start mb-2">
                       <div class="d-inline">Select ATC</div>
-                      <select name="tax_code_id" class="atcselect form-control" 
-                      data-bind="options:taxcodesx, 
+                      <select name="tax_code_id" class="atcselect form-control"
+                      data-bind="options:taxcodesx,
                       optionsText: 'atc_entry',
-                      optionsCaption: 'Select..', 
+                      optionsCaption: 'Select..',
                       optionsValue: 'id',
                       value:atcPercent,
                       event: { change: clearSelection }">
-                        {{-- <option selected disabled></option>
-                        @foreach($taxcodes as $taxcode)
-                          <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
-                        @endforeach --}}
                       </select>
                     </div>
                     <div data-bind="foreach: downlines">
                       <div class="d-flex justify-content-end mb-2">
-                        {{-- <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
-                        {{-- <input type="number" placeholder="%" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:20%" /> --}}
-                        {{-- <div class="input-group" style="width:30%">
-                          <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' max="100" maxlength="3" placeholder="%" step="0.1" />
-                          <span class="">%</span>
-                        </div> --}}
-
-                        <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)</div>
-                        {{-- <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span> --}}
+                        <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)<i><small><i class="ti ti-info-circle"></i> Based on Subtotal Sales</small></i></div>
                         <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
-                        {{-- <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" /> --}}
-                        {{-- <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a> --}}
                       </div>
                     </div>
-                    {{-- <a href='#' data-bind='click: $root.addDownline'>Add Downpayment</a> --}}
-                    
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
                       <input type="hidden" name="totalDue" data-bind='value: decimaly(amtDueTotal())' required>
@@ -321,8 +306,6 @@
                   </div>
                 </div>
               </div>
-
-              {{-- <hr class="mb-1 mt-0" /> --}}
 
               <div class="row">
                 <div class="col-12">
@@ -366,7 +349,7 @@
     dropdownAutoWidth: true,
     width: '100%'
   });
-  
+
   $(".projectselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
@@ -425,10 +408,10 @@ var DownLine = function(item){
   self.dwn_percent = ko.observable( item ? item.amt_percentage : parseFloat(0));
   self.dwn_amt = ko.observable( item ? item.amount : parseFloat(0));
 }
-  
+
 var ItemLine = function(invItem) {
   var self = this;
-  
+
   self.id = ko.observable(invItem ? invItem.id : '');
   self.item = ko.observable(invItem ? invItem.item : '');
   self.description = ko.observable(invItem ? invItem.description : '');
@@ -450,14 +433,14 @@ var ItemLine = function(invItem) {
     $.each(self.breakdowns(), function() { vat += parseFloat(this.brk_qty())});
     return vat
   }).extend({
-    notGreater: { 
+    notGreater: {
       params: self.quantity,
       message: 'Quantity Breakdown must not be greater than quantity '
     }
   }).extend({validatable: true});
-  
+
   self.errors = ko.validation.group(self);
-  
+
   self.vat_type = ko.observable(invItem ? invItem.vat_type : '');
   self.vatableTotal = ko.computed(function() {
       var rtn = 0;
@@ -553,7 +536,7 @@ var ItemTotal = function() {
 
   //subtotal sales
   self.subtotalSales = ko.pureComputed(function() {
-    var rtn = parseFloat(self.vaTable()) + parseFloat(self.zeroRated()) 
+    var rtn = parseFloat(self.vaTable()) + parseFloat(self.zeroRated())
       + parseFloat(self.vatExempt());
     return rtn.toFixed(2);
   });
@@ -564,7 +547,7 @@ var ItemTotal = function() {
     var atc = $('.atcselect option:selected').text();
     const numx = parseInt(atc.split(": ")[1]);
     if(numx){
-      less = rtn * ( numx /100); 
+      less = rtn * ( numx /100);
     }
     else{
       less = 0;
@@ -623,15 +606,15 @@ var ItemTotal = function() {
                 url: route('portal.sales-invoices.removeDown',downline.id()),
                 type: 'DELETE',
                 success: function(result){
-                  self.downlines.remove(downline) 
+                  self.downlines.remove(downline)
                 }
               });
             } else if (result.dismiss === "cancel") {
             }
         });
       }
-      else{ 
-        self.downlines.remove(downline) 
+      else{
+        self.downlines.remove(downline)
       }
     })
   };
@@ -659,7 +642,7 @@ var ItemTotal = function() {
   };
 
   self.addLine = function() { self.lines.push(new ItemLine()) };
-  self.removeLine = function(line) { 
+  self.removeLine = function(line) {
     if(line.id()){
         Swal.fire({
         title: "Are you sure to delete this item?",
@@ -675,12 +658,12 @@ var ItemTotal = function() {
               url: route('portal.sales-invoices.removeItem',line.id()),
               type: 'DELETE',
               success: function(result){
-                self.lines.remove(line) 
+                self.lines.remove(line)
               }
             });
           } else if (result.dismiss === "cancel") {
           }
-        }); 
+        });
       }
       else{
         self.lines.remove(line);
@@ -695,7 +678,7 @@ var ItemTotal = function() {
         return {
           length: length,
           messages: messages
-        } 
+        }
       });
       return brkdowns
     })
@@ -771,7 +754,7 @@ var ItemTotal = function() {
             } else if (result.dismiss === "cancel") {
             }
           });
-        } 
+        }
         else {
           toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
