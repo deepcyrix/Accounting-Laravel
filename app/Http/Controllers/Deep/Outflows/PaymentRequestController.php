@@ -278,9 +278,16 @@ class PaymentRequestController extends Controller
             ['name'=> 'Edit Payment Request Entry for ' . $org->name],
         ];
 
+        $payees = Vendor::organizationWide()->get();
+        $projects = Project::all();
         $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
+
+        $taxCodes = TaxCode::all();
+        $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
+        $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
-            return view('deep.outflows.payment-requests.edit', compact('breadcrumbs', 'org', 'pr'));
+            return view('deep.outflows.payment-requests.edit', 
+            compact('breadcrumbs', 'org', 'pr','payees','projects','cashAdvances','projectCashAdvances','taxCodes'));
         } else {
             return redirect()->back()
                 ->with('danger', 'Invalid action..');
