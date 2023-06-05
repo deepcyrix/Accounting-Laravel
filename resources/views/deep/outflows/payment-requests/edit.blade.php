@@ -72,7 +72,9 @@
                             <option selected disabled>Select</option>
                             @foreach($projectCashAdvances as $pca)
                               <option id="{{ $pca->code }}" value="{{ $pca->id }}"
-                                {{ isset($pr->projectCashAdvance->id) ? ($pca->id == $pr->projectCashAdvance->id ? 'selected' : '') : ''}}>{{ $pca->project_cash_advance_entry }}</option>
+                                >
+                                {{ $pca->cash_advance_entry }}
+                              </option>
                             @endforeach
                           </select>
                         </td>
@@ -226,6 +228,24 @@
                               <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                               <div class="col-3 text-end" style="border-bottom-style: double;">
                                 {{ monefy($pr->cashAdvance->budget_amt) }}
+                              </div>
+                            </div>
+                          @endif
+                          @if($pr->projectCashAdvance)
+                            @foreach($pr->projectCashAdvance->liquidations as $lq)
+                            <div class="row">
+                              <div class="col-5">{{ $lq->budget_item }}</div>
+                              <div class="col-5">SD{{ $lq->purpose }}</div>
+                              <div class="col-2 text-end">{{ monefy($lq->budget_amt) }}</div>
+                            </div>
+                            @endforeach
+                          
+                            <hr class="m-0 mt-0">
+                            <div class="row">
+                              {{-- <div class="col-6"></div> --}}
+                              <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
+                              <div class="col-3 text-end" style="border-bottom-style: double;">
+                                {{ monefy($pr->projectCashAdvance->budget_amt) }}
                               </div>
                             </div>
                           @endif
@@ -447,6 +467,13 @@
     }
   });
 </script>
+@if(isset($pr->projectCashAdvance->id))
+<script>
+    $(document).ready(function() {
+        $('#pca-select').val({{ $pr->projectCashAdvance->id }}).trigger('change');
+    });
+</script>
+@endif
 <script type="text/javascript">
   $(document).on("change", "#pca-select", function (e) {
     clearform(1);
@@ -456,11 +483,11 @@
       style: 'currency',
       currency: 'PHP',
     });
-
+    console.log(selectOption);
     switch (selectOption) {
       @foreach($projectCashAdvances as $pca)
         case "{{ $pca->id }}":
-          $('#project_readonly_span').html("{{ $pca->project }}/<strong>{{ $org->name }}</strong>");
+          $('#project_readonly_span').html("{{ $pca->project->name }}/<strong>{{ $org->name }}</strong>");
           $('#requestor_readonly_span').text("{{ $pca->requestor }}");
           $('#purpose_readonly_span').text("{{ $pca->purpose }}");
           $('#budget-total-amt-double').text("{{ monefy($pca->budget_amt) }}");
