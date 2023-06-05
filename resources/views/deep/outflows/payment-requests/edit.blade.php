@@ -15,7 +15,7 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="prf-form" action="{{ route('deep.payment-requests.update',$pr->code) }}" method="POST" enctype="multipart/form-data">
+        <form id="prf-form" action="{{ route('deep.payment-requests.update',vaultin($pr->code)) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
         <div class="card card-lg">
@@ -59,7 +59,8 @@
                           <select class="form-control calfselect" name="cash_advance_id" id="ca-select">
                             <option selected disabled>Select</option>
                             @foreach($cashAdvances as $ca)
-                              <option id="{{ $ca->code }}" value="{{ $ca->id }}">{{ $ca->cash_advance_entry }}</option>
+                              <option id="{{ $ca->code }}" value="{{ $ca->id }}"
+                                {{ isset($pr->cashAdvance->id) ? ($ca->id == $pr->cashAdvance->id ? 'selected' : '') : ''}}>{{ $ca->cash_advance_entry }}</option>
                             @endforeach
                           </select>
                         </td>
@@ -70,7 +71,8 @@
                           <select class="form-control calfselect" name="project_cash_advance_id" id="pca-select">
                             <option selected disabled>Select</option>
                             @foreach($projectCashAdvances as $pca)
-                              <option id="{{ $pca->code }}" value="{{ $pca->id }}">{{ $pca->project_cash_advance_entry }}</option>
+                              <option id="{{ $pca->code }}" value="{{ $pca->id }}"
+                                {{ isset($pr->projectCashAdvance->id) ? ($pca->id == $pr->projectCashAdvance->id ? 'selected' : '') : ''}}>{{ $pca->project_cash_advance_entry }}</option>
                             @endforeach
                           </select>
                         </td>
@@ -209,14 +211,24 @@
                             <div class="col-2 fw-bold text-end">Amount</div>
                           </div>
                           <hr class="m-0 mt-0">
-                          <div class="row" id="liquid-breakdown"></div>
-                          <hr class="m-0 mt-0">
-                          <div class="row">
-                            {{-- <div class="col-6"></div> --}}
-                            <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
-                            <div class="col-3 text-end" id="budget-total-amt-double" style="border-bottom-style: double;">
+                          @if($pr->cashAdvance)
+                            @foreach($pr->cashAdvance->liquidations as $lq)
+                            <div class="row">
+                              <div class="col-5">{{ $lq->budget_item }}</div>
+                              <div class="col-5">SD{{ $lq->purpose }}</div>
+                              <div class="col-2 text-end">{{ monefy($lq->budget_amt) }}</div>
                             </div>
-                          </div>
+                            @endforeach
+                          
+                            <hr class="m-0 mt-0">
+                            <div class="row">
+                              {{-- <div class="col-6"></div> --}}
+                              <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
+                              <div class="col-3 text-end" style="border-bottom-style: double;">
+                                {{ monefy($pr->cashAdvance->budget_amt) }}
+                              </div>
+                            </div>
+                          @endif
                         </td>
                       </tr>
 
@@ -231,6 +243,7 @@
                             </div>
                             @foreach($pr->paymentRequestItems as $item)
                               <div class="row mb-1" data-repeater-item>
+                                <input type="hidden" aria-label="Particular Item" name="particular_id" value="{{ $item->id }}">
                                 <div class="col-md-11 col-11">
                                   <div class="input-group">
                                     <input size="4" type="text" aria-label="Expense Item" name="expense_item" value="{{ $item->name }}" class="form-control @error('expense_item') is-invalid @enderror" placeholder="Expense Item">
@@ -268,9 +281,9 @@
                             @endforeach
                           </div>
                           <div class="mb-2">
-                            <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" value="0.00">
+                            <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" value="{{ $pr->total_amt ?? '0.00' }}">
                               <strong>Total:</strong>
-                              <strong id="total_amt_breakdown" style="border-bottom-style: double;">0.00</strong>
+                              <strong id="total_amt_breakdown" style="border-bottom-style: double;">{{ $pr->total_amt ?? '0.00' }}</strong>
                               <strong id="breakdown_cta"></strong>
                             </div>
                         </td>
@@ -295,7 +308,7 @@
                                   <select size="3" name="tax_code_id" class="calfselect" id="taxcode-selector">
                                     <option value="" disabled selected>--Select--</option>
                                     @foreach($taxCodes as $atc)
-                                      <option value="{{ $atc->id }}" {{ $atc->id == $pr->taxCode->id ? 'selected' : '' }}>{{ $atc->atc_entry }}</option>
+                                      <option value="{{ $atc->id }}" {{ isset($pr->taxCode->id) ? ($atc->id == $pr->taxCode->id ? 'selected' : '') : ''}}>{{ $atc->atc_entry }}</option>
                                     @endforeach
                                   </select>
                                 </div>

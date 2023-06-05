@@ -14,7 +14,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      @include('_particles.pca-multi-new', ['side' => 'portal'])
+      @include('_particles.pca-multi-new', ['side' => 'deep'])
       <a id="archive-btn" href="{{ route('deep.project-cash-advances.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
