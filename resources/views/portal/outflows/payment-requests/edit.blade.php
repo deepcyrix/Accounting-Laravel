@@ -112,21 +112,21 @@
                             <tbody>
                               <tr>
                                 <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="caid" name="request_type" value="ca" {{ $pr->type == 'ca' ? 'checked' : '' }} required>
+                                  <input class="cb-custom me-1" type="radio" id="caid" name="request_type" value="ca" {{ $pr->type == 'ca' ? 'checked' : 'disabled' }} required>
                                   <label for="caid">Cash Advance (For Liquidation)</label>
                                 </td>
                                 <td class="ps-1">
-                                  <input class="cb-custom me-1" type="radio" id="invp" name="request_type" value="ip" {{ $pr->type == 'ip' ? 'checked' : '' }} required>
+                                  <input class="cb-custom me-1" type="radio" id="invp" name="request_type" value="ip" {{ $pr->type == 'ip' ? 'checked' : 'disabled' }} required>
                                   <label for="invp">Invoice Payment</label>
                                 </td>
                               </tr>
                               <tr>
                                 <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="pcaid" name="request_type" value="pca" {{ $pr->type == 'pca' ? 'checked' : '' }} required>
+                                  <input class="cb-custom me-1" type="radio" id="pcaid" name="request_type" value="pca" {{ $pr->type == 'pca' ? 'checked' : 'disabled' }} required>
                                   <label for="pcaid">Project Cash Advance (For Liquidation)</label>
                                 </td>
                                 <td class="ps-1">
-                                  <input class="cb-custom me-1" type="radio" id="reid" name="request_type" value="re" {{ $pr->type == 're' ? 'checked' : '' }} required>
+                                  <input class="cb-custom me-1" type="radio" id="reid" name="request_type" value="re" {{ $pr->type == 're' ? 'checked' : 'disabled' }} required>
                                   <label for="reid">Reimbursement</label>
                                 </td>
                               </tr>

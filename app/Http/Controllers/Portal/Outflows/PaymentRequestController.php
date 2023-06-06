@@ -75,22 +75,31 @@ class PaymentRequestController extends Controller
                     return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this cash advance entry.');
                 }
             } else {
-                return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this cash advance entry.');
-            }
-        }
+                $pca = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
+                if ($pca && $pca->payment_request_id == null) {
+                    if ($pca->status == 'uploaded') {
+                        $pcaid = $request->caid;
+                    }
 
-        if ($request->has('pcaid')) {
-            $pca = ProjectCashAdvance::whereCode($request->pcaid)->first();
-            if ($pca && $pca->payment_request_id == null) {
-                if ($pca->status == 'submitted') {
-                    $pcaid = $request->pcaid;
+                    return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
+                } else {
+                    return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this project cash advance entry.');
                 }
-
-                return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
-            } else {
-                return redirect()->route('portal.project-payment-requests.show', $request->pcaid)->withDanger('Cannot create payment request for this project cash advance entry.');
             }
         }
+
+        // if ($request->has('pcaid')) {
+        //     $pca = ProjectCashAdvance::whereCode($request->pcaid)->first();
+        //     if ($pca && $pca->payment_request_id == null) {
+        //         if ($pca->status == 'submitted') {
+        //             $pcaid = $request->pcaid;
+        //         }
+
+        //         return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
+        //     } else {
+        //         return redirect()->route('portal.project-payment-requests.show', $request->pcaid)->withDanger('Cannot create payment request for this project cash advance entry.');
+        //     }
+        // }
 
         $taxCodes = TaxCode::all();
         $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();

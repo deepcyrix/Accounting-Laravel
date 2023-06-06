@@ -75,22 +75,31 @@ class PaymentRequestController extends Controller
                     return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this cash advance entry.');
                 }
             } else {
-                return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this cash advance entry.');
-            }
-        }
+                $pca = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
+                if ($pca && $pca->payment_request_id == null) {
+                    if ($pca->status == 'uploaded') {
+                        $pcaid = $request->caid;
+                    }
 
-        if ($request->has('pcaid')) {
-            $pca = ProjectCashAdvance::whereCode($request->pcaid)->first();
-            if ($pca && $pca->payment_request_id == null) {
-                if ($pca->status == 'submitted') {
-                    $pcaid = $request->pcaid;
+                    return view('deep.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
+                } else {
+                    return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this project cash advance entry.');
                 }
-
-                return view('deep.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
-            } else {
-                return redirect()->route('deep.project-payment-requests.show', $request->pcaid)->withDanger('Cannot create payment request for this project cash advance entry.');
             }
         }
+
+        // if ($request->has('pcaid')) {
+        //     $pca = ProjectCashAdvance::whereCode($request->pcaid)->first();
+        //     if ($pca && $pca->payment_request_id == null) {
+        //         if ($pca->status == 'submitted') {
+        //             $pcaid = $request->pcaid;
+        //         }
+
+        //         return view('deep.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
+        //     } else {
+        //         return redirect()->route('deep.project-payment-requests.show', $request->pcaid)->withDanger('Cannot create payment request for this project cash advance entry.');
+        //     }
+        // }
 
         $taxCodes = TaxCode::all();
         $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
@@ -506,6 +515,22 @@ class PaymentRequestController extends Controller
 
         // return redirect()->route('deep.payment-requests.show', $cipher)
         //     ->withSuccess($status_msg[$request->status]);
+    }
+
+    public function submit($cipher)
+    {
+        $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+        if ($pr && $pr->creator_id == auser()->id) {
+            $status = new StatusFlag([
+                'name' => 'For Printing',
+                'remarks' => 'Payment Request form saved for printing',
+            ]);
+            $pr->statusFlags()->save($status);
+            $pr->save();
+            tracelog($pr, 'saved for printing');
+        }
+
+        return redirect()->route('deep.payment-requests.show', vaultin($pr->code))->withSuccess('Payment Request Entry has been submitted for printing.');
     }
 
     public function upload(Request $request, $cipher)
