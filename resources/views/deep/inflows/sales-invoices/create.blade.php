@@ -433,7 +433,7 @@ var ItemLine = function() {
   self.subtotal = ko.pureComputed(function() {
     return self.quantity() * self.unit_cost();
   });
-  self.breakdowns = ko.observableArray([new ItemBreakdown()]);
+  self.breakdowns = ko.observableArray();
   // Subscribe to changes in the quantity value and update the breakdowns
   self.total_breakdown = ko.pureComputed(function(){
     var vat = 0;
