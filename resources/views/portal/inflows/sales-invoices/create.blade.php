@@ -180,8 +180,9 @@
                                 class="form-control form-control-sm d-inline" style="width: 100%" />
                               </td>
                               <td>
-                                <input type="number" placeholder="quantity" data-bind='value: brk_qty'
-                                class="form-control form-control-sm d-inline" style="width: 100%" />
+                                <input type="text" placeholder="quantity" data-bind='value: brk_qty'
+                                class="form-control form-control-sm d-inline" style="width: 100%"
+                                onkeypress="validateInput(event)" />
                               </td>
                               <td class="text-center">
                                 <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
@@ -325,9 +326,9 @@
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
-              <button id="draft-btn" class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Save as Draft</span></button>
-              <button id="submit-btn" class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
-              <button id="reset-btn" data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
+              <button class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Save as Draft</span></button>
+              <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
+              <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
             </div>
           </div>
         </div>
@@ -365,6 +366,15 @@
   });
 </script>
 <script type="text/javascript">
+function validateInput(event) {
+  const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
+  const input = event.key;
+  
+  if (specialChars.test(input)) {
+    event.preventDefault();
+  }
+}
+
 function decimaly(value) {
   return value.toFixed(2);
 }
@@ -424,8 +434,12 @@ var DownLine = function(){
 
 var ItemLine = function() {
   var self = this;
-  self.item = ko.observable();
-  self.description = ko.observable();
+  self.item = ko.observable().extend({
+    required: {message:'Item Name is required '} ,
+  });
+  self.description = ko.observable().extend({
+    required: {message:'Item Description is required '} ,
+  });
   self.quantity = ko.observable(1);
   self.unit_cost = ko.observable(1.0);
   self.subtotal = ko.pureComputed(function() {
@@ -435,7 +449,12 @@ var ItemLine = function() {
   // Subscribe to changes in the quantity value and update the breakdowns
   self.total_breakdown = ko.pureComputed(function(){
     var vat = 0;
-    $.each(self.breakdowns(), function() { vat += parseFloat(this.brk_qty())});
+    $.each(self.breakdowns(), function() {
+      var brkQty = parseFloat(this.brk_qty());
+      if (!isNaN(brkQty)) {
+        vat += brkQty;
+      }
+    });
     return vat
   }).extend({
     notGreater: {
