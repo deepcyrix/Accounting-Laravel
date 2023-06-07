@@ -28,10 +28,10 @@
           </td>
           <td>
             @switch($pr->status)
-              @case('draft')
+              @case('Draft')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
-              @case('submitted')
+              @case('For Printing')
                 <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">For Printing</span>
                 @break
               @case('uploaded')
@@ -99,8 +99,10 @@
           <td class="text-center">{{ $pr->creator->full_name }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $pr->id }}" data-bs-toggle="offcanvas" href="#add-ca" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
-              </a>
+              @if($pr->status == 'Draft')
+                <a class="me-1 update-record" href="{{ route('deep.payment-requests.edit', vaultin($pr->code)) }}" ><i class="ti ti-edit"></i>
+                </a>
+              @endif
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.payment-requests.destroy', $pr->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>

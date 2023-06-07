@@ -69,7 +69,7 @@
                           <select class="form-control calfselect" name="project_cash_advance_id" id="pca-select">
                             <option selected disabled>Select</option>
                             @foreach($projectCashAdvances as $pca)
-                              <option id="{{ $pca->code }}" value="{{ $pca->id }}">{{ $pca->project_cash_advance_entry }}</option>
+                              <option id="{{ $pca->code }}" value="{{ $pca->id }}">{{ $pca->cash_advance_entry }}</option>
                             @endforeach
                           </select>
                         </td>
@@ -435,7 +435,7 @@
     switch (selectOption) {
       @foreach($projectCashAdvances as $pca)
         case "{{ $pca->id }}":
-          $('#project_readonly_span').html("{{ $pca->project }}/<strong>{{ $org->name }}</strong>");
+          $('#project_readonly_span').html("{{ $pca->project->name }}/<strong>{{ $org->name }}</strong>");
           $('#requestor_readonly_span').text("{{ $pca->requestor }}");
           $('#purpose_readonly_span').text("{{ $pca->purpose }}");
           $('#budget-total-amt-double').text("{{ monefy($pca->budget_amt) }}");

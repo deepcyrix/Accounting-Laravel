@@ -438,6 +438,7 @@
           @include('_particles.cta-draft', [
             'edit_url' => route('portal.payment-requests.edit', $cipher),
             'submit_url' => route('portal.payment-requests.submit', $cipher),
+            //'submit_url' => null,
             'entity' => 'Payment Request',
             'entry' => $pr
           ])

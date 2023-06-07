@@ -200,7 +200,7 @@
                         <td class="col-4 trlabel ps-2">Project/Client Name:</td>
                         <td class="col-8 ps-2">
                           <input type="hidden" name="project" value="{{ $pca->project }}">
-                          {{ $pca->project }}/<strong>{{ $org->name }}</strong>
+                          {{ $pca->project->name }}/<strong>{{ $org->name }}</strong>
                         </td>
                       </tr>
                       <input type="hidden" name="status" value="draft" id="prf_status">

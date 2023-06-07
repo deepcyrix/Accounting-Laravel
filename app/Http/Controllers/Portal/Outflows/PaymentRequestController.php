@@ -75,22 +75,31 @@ class PaymentRequestController extends Controller
                     return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this cash advance entry.');
                 }
             } else {
-                return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this cash advance entry.');
-            }
-        }
+                $pca = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
+                if ($pca && $pca->payment_request_id == null) {
+                    if ($pca->status == 'uploaded') {
+                        $pcaid = $request->caid;
+                    }
 
-        if ($request->has('pcaid')) {
-            $pca = ProjectCashAdvance::whereCode($request->pcaid)->first();
-            if ($pca && $pca->payment_request_id == null) {
-                if ($pca->status == 'submitted') {
-                    $pcaid = $request->pcaid;
+                    return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
+                } else {
+                    return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this project cash advance entry.');
                 }
-
-                return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
-            } else {
-                return redirect()->route('portal.project-payment-requests.show', $request->pcaid)->withDanger('Cannot create payment request for this project cash advance entry.');
             }
         }
+
+        // if ($request->has('pcaid')) {
+        //     $pca = ProjectCashAdvance::whereCode($request->pcaid)->first();
+        //     if ($pca && $pca->payment_request_id == null) {
+        //         if ($pca->status == 'submitted') {
+        //             $pcaid = $request->pcaid;
+        //         }
+
+        //         return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
+        //     } else {
+        //         return redirect()->route('portal.project-payment-requests.show', $request->pcaid)->withDanger('Cannot create payment request for this project cash advance entry.');
+        //     }
+        // }
 
         $taxCodes = TaxCode::all();
         $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
@@ -278,9 +287,16 @@ class PaymentRequestController extends Controller
             ['name'=> 'Edit Payment Request Entry for ' . $org->name],
         ];
 
+        $payees = Vendor::organizationWide()->get();
+        $projects = Project::all();
         $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
+
+        $taxCodes = TaxCode::all();
+        $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
+        $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
-            return view('portal.outflows.payment-requests.edit', compact('breadcrumbs', 'org', 'pr'));
+            return view('portal.outflows.payment-requests.edit', 
+            compact('breadcrumbs', 'org', 'pr','payees','projects','cashAdvances','projectCashAdvances','taxCodes'));
         } else {
             return redirect()->back()
                 ->with('danger', 'Invalid action..');
@@ -289,73 +305,216 @@ class PaymentRequestController extends Controller
 
     public function update(PrfStoreRequest $request, $cipher)
     {
-        $organization = auser()->organization;
-        $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
-        $pr->organization_id = $organization->id;
-        $pr->request_date = $request->request_date;
-        $pr->requestor = $request->requestor;
-        $pr->type = $request->request_type;
-        $pr->purpose = $request->purpose;
-        // $pr->status = $request->status;
-        $pr->req_payment_date = $request->req_payment_date;
-        $pr->instructions = $request->instructions;
-        $pr->payee = $request->payee;
-        $pr->project = $request->project;
-        $pr->save();
-
-        if ($request->cash_advance_id) {
-            $ca = CashAdvance::find($request->cash_advance_id);
-            $ca->payment_request_id = $pr->id;
-            $ca->save();
-        } else {
-            $pr->total_amt = $request->total_amt_breakdown_inp;
+        DB::beginTransaction();
+        try {
+            $org = auser()->organization;
+            $pr = PaymentRequest::organizationWide()->where('code',vaultout($cipher))->first();
+            $pr->organization_id = $org->id;
+            $pr->creator_id = auser()->id;
+            $pr->request_date = $request->request_date;
+            $pr->mop = $request->mop;
+            $pr->type = $request->request_type;
+            // $pr->status = $request->status;
+            $pr->req_payment_date = $request->req_payment_date;
+            $pr->instructions = $request->instructions;
+            $pr->payee_id = getPayee($request->payee);
+            $pr->tax_code_id = $request->tax_code_id;
             $pr->save();
-            PaymentRequestItem::where('payment_request_id', $pr->id)->delete();
-            $count = count($request->pr_item_group);
-            for ($i = 0; $i < $count; $i++) {
-                $pri = new PaymentRequestItem();
-                $pri->organization_id = $organization->id;
-                $pri->payment_request_id = $pr->id;
-                $pri->name = $request->pr_item_group[$i]['expense_item'];
-                $pri->amt = $request->pr_item_group[$i]['expense_item_amt'];
-                $pri->attachment = $request->pr_item_group[$i]['expense_item_file'];
-                $pri->save();
 
-                $uuid = Str::uuid();
-
-                $strFile = 'pr_item_group.' . $i . '.expense_item_file';
-                if ($request->hasFile($strFile)) {
-                    $file = $request->file($strFile);
-                    $filename = str_replace(' ', '_', $uuid) . '.' . $file->getorganizationOriginalExtension();
-                    $path = '/' . $organization->cipher . '/' . date('Y') . '/' . date('Y.m') . '/pri/' . $filename;
-                    $request->pr_item_group[$i]['expense_item_file']->storeAs('prf-items', $path);
-                    $pri->attachment = $path;
+            if (is_numeric($request->project)) {
+                $project = Project::find($request->project);
+                if (!$project) {
+                    return redirect()->route('portal.payment-requests.index')
+                        ->withDanger('Invalid Project ID received');
                 }
+            } else {
+                $project = Project::create([
+                    'name' => $request->project,
+                ]);
             }
+
+            switch($request->request_type) {
+                case 'ca':
+                    $ca = CashAdvance::find($request->cash_advance_id);
+                    $ca->payment_request_id = $pr->id;
+                    $ca->save();
+
+                    $pr->total_amt = $ca->budget_amt;
+                    $pr->purpose = $ca->purpose;
+                    $pr->requestor = $ca->requestor;
+                    $pr->project_id = $project->id;
+                    $pr->save();
+
+                    tracelog($pr, 'created from cash advance');
+                    tracelog($ca, 'linked with payment request');
+                    break;
+                case 'pca':
+                    $pca = ProjectCashAdvance::find($request->project_cash_advance_id);
+                    $pca->payment_request_id = $pr->id;
+                    $pca->save();
+
+                    $pr->total_amt = $pca->budget_amt;
+                    $pr->purpose = $pca->purpose;
+                    $pr->requestor = $pca->requestor;
+                    $pr->project_id = $project->id;
+                    $pr->save();
+
+                    tracelog($pr, 'created from project cash advance');
+                    tracelog($pca, 'linked with payment request');
+                    break;
+                default:
+                    $pr->requestor = $request->requestor;
+                    $pr->purpose = $request->purpose;
+                    $pr->project_id = $project->id;
+                    $pr->total_amt = $request->total_amt_breakdown_inp;
+                    $pr->save();
+
+                    if ($request->mop == 'ip') {
+                        tracelog($pr, 'created from invoice payment');
+                    }
+
+                    if ($request->mop == 'wt') {
+                        tracelog($pr, 'created from wire transfer');
+                    }
+
+                    // Get the IDs of the PaymentRequestItem that are included in the request
+                    $particularIds = collect($request->pr_item_group)->pluck('particular_id')->filter();
+
+                    // Delete the PaymentRequestItem that are not in the request
+                    PaymentRequestItem::where('payment_request_id', $pr->id)
+                        ->whereNotIn('id', $particularIds)
+                        ->delete();
+                    $count = count($request->pr_item_group);
+                    for ($i = 0; $i < $count; $i++) {
+                        $pri = PaymentRequestItem::updateOrCreate(
+                            ['id' => $request->pr_item_group[$i]['particular_id'] ?? ''],
+                            [
+                                'organization_id' => $org->id,
+                                'payment_request_id' => $pr->id,
+                                'name' => $request->pr_item_group[$i]['expense_item'],
+                                'amt' => $request->pr_item_group[$i]['expense_item_amt'],
+                                'purpose' => $request->pr_item_group[$i]['expense_item_purpose'],
+                            ]
+                        );
+                        
+                        $strFile = 'pr_item_group.' . $i . '.expense_item_file';
+                        $uuid = Str::uuid();
+                        $pri->save();
+                        if ($request->has($strFile)) {
+                            // Delete existing file
+                            // $existingFile = $pri->attachments()->first();
+                            // if ($existingFile) {
+                            //     dd($existingFile);
+                            //     $existingFile->delete();
+                            // }
+                            $file = request()->file($strFile);
+                            $filename = $pri->organization->code . '/payment-request-items/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                            $path = $filename;
+                            $path = $file->storeAs('prf-items', $path);
+                            $media = new MediaFile([
+                                'name' => $filename,
+                                'uuid' => $uuid,
+                                'attachment' => $path,
+                                'type' => 'ff',
+                            ]);
+                            $pri->attachments()->save($media);
+                        }
+                    }
+                    break;
+            }
+
+            if ($request->status == 'draft') {
+                $status = new StatusFlag([
+                    'name' => 'Draft',
+                    'remarks' => 'Payment Request form saved as draft',
+                ]);
+                $pr->statusFlags()->save($status);
+                DB::commit();
+                tracelog($pr, 'drafted');
+
+                return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
+            } else {
+                $status = new StatusFlag([
+                    'name' => 'For Printing',
+                    'remarks' => 'Payment Request form saved for printing',
+                ]);
+                $pr->statusFlags()->save($status);
+                DB::commit();
+                tracelog($pr, 'saved for printing');
+
+                return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
+            }
+
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route('portal.payment-requests.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
+        // $pr->organization_id = $organization->id;
+        // $pr->request_date = $request->request_date;
+        // $pr->requestor = $request->requestor;
+        // $pr->type = $request->request_type;
+        // $pr->purpose = $request->purpose;
+        // // $pr->status = $request->status;
+        // $pr->req_payment_date = $request->req_payment_date;
+        // $pr->instructions = $request->instructions;
+        // $pr->payee = $request->payee;
+        // $pr->project = $request->project;
+        // $pr->save();
 
-        if ($request->status == 'draft') {
-            $status = new StatusFlag([
-                'name' => 'Drafted',
-            ]);
-            $pr->statusFlags()->save($status);
-            tracelog($pr, 'drafted');
-        } else {
-            $status = new StatusFlag([
-                'name' => 'For Printing',
-                'remarks' => 'Payment Request form saved for printing',
-            ]);
-            $pr->statusFlags()->save($status);
-            tracelog($pr, 'saved for printing');
-        }
+        // if ($request->cash_advance_id) {
+        //     $ca = CashAdvance::find($request->cash_advance_id);
+        //     $ca->payment_request_id = $pr->id;
+        //     $ca->save();
+        // } else {
+        //     $pr->total_amt = $request->total_amt_breakdown_inp;
+        //     $pr->save();
+        //     PaymentRequestItem::where('payment_request_id', $pr->id)->delete();
+        //     $count = count($request->pr_item_group);
+        //     for ($i = 0; $i < $count; $i++) {
+        //         $pri = new PaymentRequestItem();
+        //         $pri->organization_id = $organization->id;
+        //         $pri->payment_request_id = $pr->id;
+        //         $pri->name = $request->pr_item_group[$i]['expense_item'];
+        //         $pri->amt = $request->pr_item_group[$i]['expense_item_amt'];
+        //         $pri->attachment = $request->pr_item_group[$i]['expense_item_file'];
+        //         $pri->save();
 
-        $status_msg = [
-            'draft' => 'Payment Request form saved as draft!',
-            'submitted' => 'Payment Request form saved for printing!',
-        ];
+        //         $uuid = Str::uuid();
 
-        return redirect()->route('portal.payment-requests.show', $cipher)
-            ->withSuccess($status_msg[$request->status]);
+        //         $strFile = 'pr_item_group.' . $i . '.expense_item_file';
+        //         if ($request->hasFile($strFile)) {
+        //             $file = $request->file($strFile);
+        //             $filename = str_replace(' ', '_', $uuid) . '.' . $file->getorganizationOriginalExtension();
+        //             $path = '/' . $organization->cipher . '/' . date('Y') . '/' . date('Y.m') . '/pri/' . $filename;
+        //             $request->pr_item_group[$i]['expense_item_file']->storeAs('prf-items', $path);
+        //             $pri->attachment = $path;
+        //         }
+        //     }
+        // }
+
+        // if ($request->status == 'draft') {
+        //     $status = new StatusFlag([
+        //         'name' => 'Drafted',
+        //     ]);
+        //     $pr->statusFlags()->save($status);
+        //     tracelog($pr, 'drafted');
+        // } else {
+        //     $status = new StatusFlag([
+        //         'name' => 'For Printing',
+        //         'remarks' => 'Payment Request form saved for printing',
+        //     ]);
+        //     $pr->statusFlags()->save($status);
+        //     tracelog($pr, 'saved for printing');
+        // }
+
+        // $status_msg = [
+        //     'draft' => 'Payment Request form saved as draft!',
+        //     'submitted' => 'Payment Request form saved for printing!',
+        // ];
+
+        // return redirect()->route('portal.payment-requests.show', $cipher)
+        //     ->withSuccess($status_msg[$request->status]);
     }
 
     public function upload(Request $request, $cipher)

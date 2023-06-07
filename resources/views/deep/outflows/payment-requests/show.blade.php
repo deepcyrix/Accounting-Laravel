@@ -438,6 +438,7 @@
           @include('_particles.cta-draft', [
             'edit_url' => route('deep.payment-requests.edit', $cipher),
             'submit_url' => route('deep.payment-requests.submit', $cipher),
+            //'submit_url' => null,
             'entity' => 'Payment Request',
             'entry' => $pr
           ])
