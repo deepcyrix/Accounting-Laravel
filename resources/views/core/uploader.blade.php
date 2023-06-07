@@ -15,9 +15,9 @@
 
 @section('content')
 <div class="container-fluid">
-  <a href="{{ route(userSide().'.'.underscoreToDash(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', vaultin($modelClass->code)) }}" class="btn btn-primary">
+  {{-- <a href="{{ route(userSide().'.'.underscoreToDash(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', vaultin($modelClass->code)) }}" class="btn btn-primary">
     Go Back
-  </a>
+  </a> --}}
   <form action="">
     <label>Attachment Files </label>
       <div class="dropzone" id="myDropzone"></div>
