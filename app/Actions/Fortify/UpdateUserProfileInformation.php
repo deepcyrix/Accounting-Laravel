@@ -22,7 +22,9 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
     {
         Validator::make($input, [
             'first_name' => ['required', 'string', 'max:50'],
+            'middle_name' => ['nullable', 'string', 'max:50'],
             'last_name' => ['required', 'string', 'max:50'],
+            'suffix' => ['nullable', 'string', 'max:10'],
             'email' => [
                 'required',
                 'string',
@@ -63,7 +65,9 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
         } else {
             $user->forceFill([
                 'first_name' => $input['first_name'],
+                'middle_name' => $input['middle_name'],
                 'last_name' => $input['last_name'],
+                'suffix' => $input['suffix'],
                 'email' => $input['email'],
                 'birthday' => $input['birthday'],
                 'phone' => $input['phone'],
@@ -85,7 +89,9 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
     {
         $user->forceFill([
             'first_name' => $input['first_name'],
+            'middle_name' => $input['middle_name'],
             'last_name' => $input['last_name'],
+            'suffix' => $input['suffix'],
             'email' => $input['email'],
             'birthday' => $input['birthday'],
             'phone' => $input['phone'],
