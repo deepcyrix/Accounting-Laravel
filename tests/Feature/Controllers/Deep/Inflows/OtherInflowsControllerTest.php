@@ -95,8 +95,14 @@ class OtherInflowsControllerTest extends TestCase
     public function test_updates_the_other_inflow()
     {
         $ot = OtherInflow::factory()->create();
+        $brk_lines = [[
+            'inflow_item' => $this->faker->text(5),
+            'expected_amt' => $this->faker->randomNumber(3),
+        ]];
         $data = OtherInflow::factory()
         ->make([
+            'brk_lines' => json_encode($brk_lines),
+            'total_amt_breakdown_inp' => $this->faker->randomNumber(3),
             'start_date' => null,
             'end_date' => null
         ])
