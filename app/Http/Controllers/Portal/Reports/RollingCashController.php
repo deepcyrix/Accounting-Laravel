@@ -25,7 +25,7 @@ class RollingCashController extends Controller
         $rangeBefore = daysBefore(5, $reportDate);
         $rangeFromNow = daysFromNow(5, $reportDate);
 
-        dd($rangeBefore, $rangeFromNow);
+        // dd($rangeBefore, $rangeFromNow);
         $title = 'Daily Rolling Cash Flow Forecast';
         if ($request->rcf_type) {
             switch($request->rcf_type) {

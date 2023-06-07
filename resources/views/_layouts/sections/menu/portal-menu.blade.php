@@ -147,6 +147,9 @@
               <a class="dropdown-item {{ activeMenu('portal.cash-positions.index') }}" href="{{ route('portal.cash-positions.index') }}">
                 <span class="nav-link-title">Cash Position</span>
               </a>
+              <a class="dropdown-item {{ activeMenu('portal.reports.rolling-forecast') }}" href="{{ route('portal.reports.rolling-forecast') }}">
+                <span class="nav-link-title">Rolling Cash Forecast</span>
+              </a>
             </div>
           </li>
           {{-- <li class="nav-item dropdown {{ activeSettingsMenu() }}">

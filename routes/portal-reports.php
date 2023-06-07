@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Portal\Reports\CashPositionController;
+use App\Http\Controllers\Portal\Reports\RollingCashController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
@@ -15,4 +16,6 @@ Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
     Route::get('cash-positions-allbank', [CashPositionController::class, 'allbank'])->name('cash-positions.allbank');
     Route::get('cash-positions-phpbank', [CashPositionController::class, 'phpbank'])->name('cash-positions.phpbank');
     Route::get('cash-positions-usdbank', [CashPositionController::class, 'usdbank'])->name('cash-positions.usdbank');
+
+    Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
 });
