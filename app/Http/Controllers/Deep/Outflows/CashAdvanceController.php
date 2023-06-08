@@ -85,6 +85,10 @@ class CashAdvanceController extends Controller
             $ca->status = $request->status;
             $ca->budget_amt = $request->budget_amt;
             $ca->purpose = $request->purpose;
+            $ca->approved_by = $request->approved_by;
+            $ca->released_by = $request->released_by;
+            $ca->validated_by = $request->validated_by;
+            $ca->liquidated_by = $request->liquidated_by;
             $ca->save();
 
             if ($ca->status == 'draft') {
@@ -242,15 +246,17 @@ class CashAdvanceController extends Controller
             $ca->save();
 
             Liquidation::where('cash_advance_id', $ca->id)->delete();
-            $count = count($request->lq_item_group);
-            for ($i = 0; $i < $count; $i++) {
-                $lq = new Liquidation();
-                $lq->organization_id = $organization->id;
-                $lq->cash_advance_id = $ca->id;
-                $lq->budget_item = $request->lq_item_group[$i]['lq_budget_item'];
-                $lq->budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
-                $lq->purpose = $request->lq_item_group[$i]['lq_purpose'];
-                $lq->save();
+            if($request->lq_item_group){
+                $count = count($request->lq_item_group);
+                for ($i = 0; $i < $count; $i++) {
+                    $lq = new Liquidation();
+                    $lq->organization_id = $organization->id;
+                    $lq->cash_advance_id = $ca->id;
+                    $lq->budget_item = $request->lq_item_group[$i]['lq_budget_item'];
+                    $lq->budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
+                    $lq->purpose = $request->lq_item_group[$i]['lq_purpose'];
+                    $lq->save();
+                }
             }
 
             if ($ca->status == 'draft') {
