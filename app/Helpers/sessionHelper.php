@@ -7,7 +7,7 @@ function setSessionDateRangePaginate(Request $request, $key, $model, $column_nam
 {
     $request->session()->forget([$key, 'startdate', 'enddate', 'category']);
 
-    if ($request->has('daterange')) {
+    if ($request->daterange) {
         $ranges = explode(' - ', $request->daterange);
         $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0])->startOfDay();
         $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1])->endOfDay();
