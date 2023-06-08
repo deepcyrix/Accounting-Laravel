@@ -66,7 +66,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('portal.sales-orders.show', $so->code) }}">
+                <a class="dropdown-item" href=" {{ route('portal.sales-orders.show', vaultin($so->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
