@@ -63,7 +63,7 @@
             confirmButtonText: "Ok, I Understand!",
             reverseButtons: true,
           });
-          this.removeAllFiles(true); 
+          this.removeFile(file); 
         }
         $('#added-form').append(`<div class="row" id="`+file.upload.uuid+`">
               <div class="col-12">
@@ -131,20 +131,30 @@
         formData.append('remarks', remarks);
       });
       this.on("complete", function (file, response) {
-        $('#added-form').html('');
+        $('#'+file.upload.uuid).html('');
       });
       this.on("error", function(file, errorMessage) {
             // Remove the file from the Dropzone instance
             this.removeFile(file);
-            Swal.fire({
+            // Check the error message to display appropriate error
+            if (errorMessage.includes("File is too big")) {
+                Swal.fire({
+                    title: "Error",
+                    text: "Please upload a file smaller than 5MB",
+                    icon: "error",
+                    confirmButtonText: "Ok",
+                    reverseButtons: true,
+                });
+            }
+            else{
+              Swal.fire({
                 title: "Error",
                 text: "Something went wrong, check if the file is corrupted",
                 icon: "error",
                 confirmButtonText: "Ok",
                 reverseButtons: true,
-            });
-            // Display or handle the error message as desired
-            console.error("Error uploading file: " + errorMessage);
+              });
+            }
         });
     }
   });
