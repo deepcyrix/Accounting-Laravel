@@ -536,7 +536,7 @@ class PaymentRequestController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file',
+            'entity_upload_file' => 'required|file|max:5120',
         ]);
 
         DB::beginTransaction();
@@ -584,7 +584,7 @@ class PaymentRequestController extends Controller
     public function uploadwt(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file',
+            'entity_upload_file' => 'required|file|max:5120',
         ]);
 
         DB::beginTransaction();
@@ -632,7 +632,7 @@ class PaymentRequestController extends Controller
     public function release(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file',
+            'entity_upload_file' => 'required|file|max:5120',
         ]);
 
         DB::beginTransaction();
