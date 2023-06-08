@@ -61,7 +61,12 @@ crossorigin="anonymous"></script>
 @endif
 
 @auth
-<script type="text/javascript">
+<!-- 
+============================================================================
+Lock Screen Feature Backlog June 08, 2023
+============================================================================
+-->
+{{-- <script type="text/javascript">
   var lockScreenTimeout;
   var timelock = 600000;
   var idleDuration = 300000; // 5 minutes
@@ -90,7 +95,7 @@ crossorigin="anonymous"></script>
       resetActivityTimer();
     });
   });
-</script>
+</script> --}}
 @endauth
 
 <script>

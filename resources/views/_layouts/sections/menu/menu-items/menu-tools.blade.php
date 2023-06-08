@@ -1,9 +1,9 @@
 <div class="navbar-nav flex-row order-md-last">
   <div class="d-none d-md-flex">
     <div class="nav-item d-none d-md-flex">
-      <a class="nav-link nav-link-expand px-0" title="Lock Screen">
+      {{-- <a class="nav-link nav-link-expand px-0" title="Lock Screen">
         <i class="ti ti-lock icon"></i>
-      </a>
+      </a> --}}
     </div>
     <div class="nav-item d-none d-md-flex">
       <a class="nav-link nav-link-expand px-0" title="Maximize">

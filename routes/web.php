@@ -21,8 +21,8 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-Route::get('/lock-screen', [LockScreenController::class, 'lock'])->name('lock-screen')->middleware('auth', 'lock.bypass');
-Route::post('/unlock-screen', [LockScreenController::class, 'unlock'])->name('unlock-screen');
+// Route::get('/lock-screen', [LockScreenController::class, 'lock'])->name('lock-screen')->middleware('auth', 'lock.bypass');
+// Route::post('/unlock-screen', [LockScreenController::class, 'unlock'])->name('unlock-screen');
 
 Route::redirect('/', 'login')->middleware(['caffeinated']);
 
@@ -41,7 +41,7 @@ Route::group(['prefix'=>'jobs', 'middleware'=> ['role:Administrator', 'auth', 'v
 });
 
 //account settings for both deepend and clientend
-Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 'verified', 'lock']], function () {
+Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 'verified']], function () {
     Route::get('/settings/profile', [ProfileController::class, 'profile'])->name('profile');
     Route::get('/settings/password-change', [ProfileController::class, 'passwordChange'])->name('password-change');
     Route::get('/settings/2fa', [ProfileController::class, 'twoFactorAuth'])->name('2fa');
