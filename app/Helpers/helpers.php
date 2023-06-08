@@ -25,6 +25,19 @@ function userSide()
     return auser()->type == 'deepend' ? 'deep' : 'portal';
 }
 
+function permissionsCheck($searchValue)
+{
+    $currentUser = session('current_user');
+    // $permissions = $currentUser->getAllPermissions();
+    // if (in_array($searchValue, $permissions)) {
+    //     return true;
+    // } else {
+    //     return false;
+    // }
+
+    return $currentUser && $currentUser->can($searchValue);
+}
+
 //String Manipulation and Formatting:
 function getDocPrefix($model)
 {

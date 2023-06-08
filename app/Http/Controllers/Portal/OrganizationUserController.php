@@ -26,9 +26,9 @@ class OrganizationUserController extends Controller
         $modules = Module::all();
         $verbs = Verb::all();
 
+        $userIds = $organization->users->pluck('id');
         $search = $request->get('search', '');
-        $users = User::find(auser()->id)
-            ->organizationWide()
+        $users = User::whereIn('id', $userIds)
             ->sortable()
             ->search($search)
             ->orderBy('last_seen', 'desc')
@@ -74,11 +74,13 @@ class OrganizationUserController extends Controller
         $user = User::find($id);
         $roles = $user->roles()->pluck('id');
 
+        session()->forget('current_user');
+        session()->put('current_user', $user);
+
         return response()->json([
             'user' => $user,
             'roles' => $roles,
         ]);
-        //return response()->json($user);
     }
 
     public function update(Request $request, $id)

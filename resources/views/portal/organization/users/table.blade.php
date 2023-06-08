@@ -3,10 +3,11 @@
     <thead>
       <tr class="text-primary">
         <th class="text-center">User</th>
+        <th>Birthday</th>
         <th>Position</th>
         <th class="text-center">Online Status</th>
-        <th>Last Activity</th>
         <th>Role</th>
+        <th>Last Activity</th>
         <th class="text-center">Account Status</th>
         <th></th>
       </tr>
@@ -17,9 +18,11 @@
         <td>
           <div class="me-auto d-flex align-items-center">
             <div class="d-inline-block position-relative me-2">
-              <span class="avatar avatar-sm rounded-circle" 
-              {{-- style="background-image: url({{ getPrimeFile($user->avatar) }})" --}}
-              >
+              @if($user->avatar)
+              <span class="avatar avatar-sm rounded-circle" style="background-image: url(/{{ $user->avatar }})">
+              @else
+              <span class="avatar avatar-sm rounded-circle">{{ initials($user->full_name) }}</span>
+              @endif
             </span>
             </div>
             <div class="d-inline-block">
@@ -30,6 +33,9 @@
           </div>
         </td>
         <td>
+          {{ $user->birthday? date('M d, Y', strtotime($user->birthday)) : 'Not set' }}
+        </td>
+        <td>
           {{ $user->bio ?? 'Not set' }}
         </td>
         <td>
@@ -38,13 +44,13 @@
           </div>
         </td>
         <td>
-          {{ lastLoggedIn($user) }}
-        </td>
-        <td>
           @foreach($user->getRoleNames() as $role)
-            <a href="#" data-bs-toggle="modal" data-bs-target="#modal-permissions">{{ $role }}</a>
+            <a href="#" class="role-permissions" data-bs-toggle="modal" data-role="{{ $role }}" data-id="{{ $user->id }}" data-bs-target="#modal-permissions">{{ $role }}</a>
             @if(!$loop->last), @endif
           @endforeach
+        </td>
+        <td>
+          {{ lastLoggedIn($user) }}
         </td>
         <td>
           <div class="text-center">

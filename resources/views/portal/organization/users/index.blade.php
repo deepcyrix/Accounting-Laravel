@@ -240,607 +240,91 @@
         <div class="modal-body">
           <div class="scroll-track-visible">
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            <div class="user-info mb-3 text-center">
-              <span class="avatar avatar-xl mb-3 avatar-rounded" style="background-image: url({{ asset('static/avatars/001m.jpg') }})">
-              </span>
-              <h3 class="m-0 mb-1"><a href="#">Mike Consenheim</a></h3>
-              <div class="text-muted">CEO/Owner</div>
-              <div class="mt-3">
-                <span class="badge bg-blue-lt">Admin</span>
-              </div>
-            </div>
-            <div class="roles">
-              <h3>Role Permissions</h3>
-
-              <div class="alert alert-important bg-warning-lt" role="alert">
-                <div class="d-flex">
+            {{-- <span class="avatar avatar-xl mb-3 avatar-rounded" id="user_avatar" style="background-image: url({{ asset('static/avatars/001m.jpg') }})">
+            </span> --}}
+            <div class="container text-center">
+              <div class="d-flex justify-content-center">
+                <div class="user-info mb-3 d-flex align-items-center">
                   <div class="me-3">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-alert-triangle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                      <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
-                      <path d="M12 9v2m0 4v.01"></path>
-                      <path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75"></path>
-                    </svg>
+                    <span class="avatar avatar-xl mb-3" id="user_avatar"></span>
                   </div>
-                  <div class="text-muted">
-                    If you require a change to your role permissions, please reach out to the system administrator for assistance.
+                  <div class="user-details mt-0" style="text-align: left;">
+                    <h3 class="m-0 mb-1" id="user_name">User Name</h3>
+                    <span class="badge bg-blue-lt" id="user_role">Admin</span>
+                    <span class="text-muted" id="user_position">CEO/Owner</span>
                   </div>
                 </div>
               </div>
-              <div class="table-responsive">
-                <table class="table table-vcenter mb-3">
-                  <tbody>
-                    @foreach ($modules->groupBy('type') as $type => $modules)
-                      <tr class="row-subheader">
-                        <td colspan="5">
-                          <h4 class="mt-1 text-primary">{{ ucfirst($type) }}</h4>
-                        </td>
-                      </tr>
-                      @foreach ($modules as $module)
-                      <tr>
-                        <td>{{ $module->name }}</td>
-                      </tr>
-                      @endforeach
-                    @endforeach
-                  </tbody>
-                </table>
-              </div>
-              <div class="table-responsive">
-                <table class="table table-vcenter mb-3">
-                  <tbody>
-                    <tr class="row-subheader">
-                      <td colspan="5">
-                        <h4 class="mt-1 text-primary">Inflows</h4>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Sales Orders</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Job Orders</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Sales Invoice</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Service Invoice</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Progress Billing Invoices</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Acknowledgement Receipts</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Other Inflows</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr class="row-subheader">
-                      <td colspan="5">
-                        <h4 class="mt-1 text-primary">Outflows</h4>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Payment Requests</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Cash Advances</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Project Cash Advances</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Cash Vouchers</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Check Vouchers</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Petty Cash Vouchers</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Budget Allocations</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr class="row-subheader">
-                      <td colspan="5">
-                        <h4 class="mt-1 text-primary">Banking</h4>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Bank Accounts</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Bank Transactions</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr class="row-subheader">
-                      <td colspan="5">
-                        <h4 class="mt-1 text-primary">Funds</h4>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Custodians</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Fund Accounts</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Fund Transactions</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Create</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Update</span>
-                        </label>
-                      </td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Delete</span>
-                        </label>
-                      </td>
-                    </tr>
-                    <tr class="row-subheader">
-                      <td colspan="5">
-                        <h4 class="mt-1 text-primary">Reports</h4>
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Cash Position</td>
-                      <td>
-                        <label class="form-check">
-                          <input class="form-check-input" type="checkbox" checked disabled>
-                          <span class="form-check-label">Read</span>
-                        </label>
-                      </td>
-                      <td></td>
-                      <td></td>
-                      <td></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
             </div>
+            <form class="needs-validation" id="modal-permissions-form" novalidate action="" method="POST" enctype="multipart/form-data">
+              @csrf
+              @method('PATCH')
+              <div class="roles">
+                <h3>Role Permissions</h3>
+
+                <div class="alert alert-important bg-warning-lt" role="alert">
+                  <div class="d-flex">
+                    <div class="me-3">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-alert-triangle" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                        <path d="M12 9v2m0 4v.01"></path>
+                        <path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75"></path>
+                      </svg>
+                    </div>
+                    <div class="text-muted">
+                      If you require a change to your role permissions, please reach out to the system administrator for assistance.
+                    </div>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-vcenter mb-3">
+                    <tbody>
+                      @foreach ($modules->groupBy('type') as $type => $modules)
+                        <tr class="row-subheader">
+                          <td colspan="5">
+                            <h4 class="mt-1 text-primary">{{ ucfirst($type) }}</h4>
+                          </td>
+                        </tr>
+                        @foreach ($modules as $module)
+                        <tr>
+                          <td>{{ $module->name }}</td>
+                          <td>
+                            <label class="form-check">
+                              <input class="form-check-input" type="checkbox" {{ permissionsCheck('create ' . pluralize($module->name))? 'checked':'' }} disabled>
+                              <span class="form-check-label">Create</span>
+                            </label>
+                          </td>
+                          <td>
+                            <label class="form-check">
+                              <input class="form-check-input" type="checkbox" {{ permissionsCheck('list ' . pluralize($module->name))? 'checked':'' }} disabled>
+                              <span class="form-check-label">Read</span>
+                            </label>
+                          </td>
+                          <td>
+                            <label class="form-check">
+                              <input class="form-check-input" type="checkbox" {{ permissionsCheck('update ' . pluralize($module->name))? 'checked':'' }} disabled>
+                              <span class="form-check-label">Update</span>
+                            </label>
+                          </td>
+                          @if($type != 'reports')
+                          <td>
+                            <label class="form-check">
+                              <input class="form-check-input" type="checkbox" {{ permissionsCheck('delete ' . pluralize($module->name))? 'checked':'' }} disabled>
+                              <span class="form-check-label">Delete</span>
+                            </label>
+                          </td>
+                          @else
+                          <td>
+                          </td>
+                          @endif
+                        </tr>
+                        @endforeach
+                      @endforeach
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </form>
           </div>
         </div>
         <div class="modal-footer">
@@ -869,6 +353,48 @@
     document.getElementById('phone-mask'), {
       mask: '+{63}(000)000-00-00'
     });
+</script>
+<script type="text/javascript">
+  function getInitials(name) {
+    var words = name.split(' ');
+    var initials = '';
+    for (var i = 0; i < words.length; i++) {
+      var word = words[i];
+      if (word.length > 0) {
+        initials += word[0].toUpperCase();
+      }
+    }
+    return initials;
+  }
+
+  $(document).on('click', '.role-permissions', function () {
+    var modal = $('#modal-permissions-form');
+    var user_id = $(this).data('id');
+    var role = $(this).data('role');
+
+    $.get(route('portal.organization.users.edit', user_id), function (data) {
+      var userAvatar = document.getElementById('user_avatar');
+      if(data.user.avatar) {
+        userAvatar.style.backgroundImage = "url(/" + data.user.avatar + ")";
+        userAvatar.textContent = "";
+      } else {
+        fname = data.user.first_name;
+        lname = data.user.last_name;
+        userAvatar.style.backgroundImage = "";
+        userAvatar.textContent = fname.charAt(0).toUpperCase() + lname.charAt(0).toUpperCase();
+      }
+
+      $('#user_name').text(data.user.full_name);
+      $('#user_position').text(data.user.bio);
+      $('#user_role').text(role);
+    });
+
+    // $.get(route('portal.organization.users.permissions', user_id), function (data) {
+      // console.console.log(data.permissions);
+      // sessionStorage.removeItem('userperms');
+      // sessionStorage.setItem('userperms', data.permissions);
+    // });
+  });
 </script>
 <script type="text/javascript">
   $(".roleselect").select2({
