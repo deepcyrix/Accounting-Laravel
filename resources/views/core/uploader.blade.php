@@ -47,6 +47,7 @@
     parallelUploads: 10,
     maxFiles: 10,
     maxFilesize: 5, // MB
+    acceptedFiles: 'image/*',
     paramName: "attachment", // this will be the parameter name of the dropzone
     headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" }, // generate another csrf_token as this is another url
     init: function(){
@@ -92,7 +93,23 @@
       });
       $("#submit-all").click(function (e) {
         e.preventDefault();
-        dzClosure.processQueue();
+        // Check if any name field is empty
+        var emptyFields = $('.form-control[name="name"]').filter(function() {
+            return $(this).val().trim() === '';
+        });
+
+        if (emptyFields.length > 0) {
+            // Display an error message or perform any desired action
+            Swal.fire({
+                title: "Error",
+                text: "Please fill in all the name fields",
+                icon: "error",
+                confirmButtonText: "Ok",
+                reverseButtons: true,
+            });
+        } else {
+            dzClosure.processQueue();
+        }
       });
       this.on('maxfilesexceeded',file=>{
         Swal.fire({
@@ -116,6 +133,19 @@
       this.on("complete", function (file, response) {
         $('#added-form').html('');
       });
+      this.on("error", function(file, errorMessage) {
+            // Remove the file from the Dropzone instance
+            this.removeFile(file);
+            Swal.fire({
+                title: "Error",
+                text: "Something went wrong, check if the file is corrupted",
+                icon: "error",
+                confirmButtonText: "Ok",
+                reverseButtons: true,
+            });
+            // Display or handle the error message as desired
+            console.error("Error uploading file: " + errorMessage);
+        });
     }
   });
     
