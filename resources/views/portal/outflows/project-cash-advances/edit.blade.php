@@ -71,8 +71,8 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="datetime" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ $cashAdvance->request_date ?? date('Y-m-d') }}">
-                          @error('applied_date')
+                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ $cashAdvance->request_date ?? date('Y-m-d') }}">
+                          @error('request_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
                             </span>
@@ -94,6 +94,7 @@
                         <td class="col-3"></td>
                         <td class="col-9"></td>
                       </tr>
+                      @if(count($cashAdvance->liquidations) > 0)
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Budget Breakdown:<x-req /><br><i class="trnorm">(as estimated)</i></td>
                         <td class="col-9 lqitem-repeater m-0 pb-0 pt-1 no-bb">
@@ -160,6 +161,25 @@
                             </div>
                         </td>
                       </tr>
+                      @else
+                      <tr>
+                        <td class="col-3 trlabel ps-2 no-bb">Budget Amount:<x-req /></td>
+                        <td class="col-9 p-1 no-bb">
+                          <div class="input-icon">
+                            <span class="input-icon-addon" style="width:10px">
+                              ₱
+                            </span>
+                            <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror" size="40" placeholder="Budget Amount"
+                            value="{{ $cashAdvance->budget_amt }}" step="0.1">
+                            @error('budget_amt')
+                              <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                              </span>
+                            @enderror
+                          </div>
+                        </td>
+                      </tr>
+                      @endif
                       <input type="hidden" name="liquidation_flag" value="1" id="liquidation_flag">
                       <input type="hidden" name="status" value="draft" id="ca_status">
                     </tbody>

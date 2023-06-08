@@ -78,7 +78,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href="{{ route('deep.sales-invoices.show',vaultin($item->code)) }}">{{ $item->code }}">
+                <a class="dropdown-item" href="{{ route('deep.sales-invoices.show',vaultin($item->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>

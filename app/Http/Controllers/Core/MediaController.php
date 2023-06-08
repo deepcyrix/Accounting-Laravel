@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MediaFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
+use Intervention\Image\Facades\Image;
 use Str;
 
 class MediaController extends Controller
@@ -58,6 +59,11 @@ class MediaController extends Controller
         if ($request->hasFile('attachment')) {
             $uuid = Str::uuid();
             $file = $request->file('attachment');
+            if (!getimagesize($file->path())) {
+                // Invalid image file, handle the error
+                File::delete($path);
+                return response()->json(['error' => 'Invalid image file.']);
+            }
             $filename = str_replace(' ', '_', $uuid) . '.' . $file->getClientOriginalExtension();
 
             // $path = '/' . auser()->id . '/' . date('Y') . '/' . date('Y.m') . '/' . $filename;
@@ -108,6 +114,25 @@ class MediaController extends Controller
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
 
             return response()->download($pathToFile, null, [], null);
+        }
+    }
+
+    private function isImageValid($path)
+    {
+        try {
+            // Open the image using Intervention Image
+            $image = Image::make($path);
+
+            // Perform an operation to check image integrity
+            // For example, accessing width and height to trigger any potential errors
+            $width = $image->width();
+            $height = $image->height();
+
+            // If the code execution reaches here without any exception, the image is valid
+            return true;
+        } catch (\Exception $e) {
+            // An exception occurred, indicating the image is corrupted or invalid
+            return false;
         }
     }
 }
