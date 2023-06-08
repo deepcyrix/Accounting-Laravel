@@ -21,11 +21,10 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
         ];
 
-        $reportDate = request()->reportDate? request()->reportDate : date('Y-m-d');
+        $reportDate = request()->reportDate?  date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         $rangeBefore = daysBefore(5, $reportDate);
         $rangeFromNow = daysFromNow(5, $reportDate);
 
-        // dd($rangeBefore, $rangeFromNow);
         $title = 'Daily Rolling Cash Flow Forecast';
         if ($request->rcf_type) {
             switch($request->rcf_type) {
@@ -53,15 +52,11 @@ class RollingCashController extends Controller
                     break;
             }
         }
+
         if(request()->reportDate) {
-            $latestDate = BankBalance::organizationWide()
-            ->where('organization_id', '=', $organization->id)
-            ->where('status', '=', 'confirmed')
-            ->where('date', '=', $reportDate)
-            ->first();
+            $latestDate = $rangeFromNow[0];
         } else {
             $latestDate = BankBalance::organizationWide()
-            ->where('organization_id', '=', $organization->id)
             ->where('status', '=', 'confirmed')
             ->max('date');
         }
@@ -71,13 +66,18 @@ class RollingCashController extends Controller
                 $query->whereIn('date', $rangeBefore)
                     ->orWhere('date', $latestDate);
             })
-            ->where('organization_id', '=', $organization->id)
             ->where('status', '=', 'confirmed')
             ->orderBy('date', 'asc')
             ->get();
 
-        $lastBankBalanceTotal = $bankBalances->where('date', $latestDate)->first()->balance;
-
+        $lastBankBalanceTotal = $bankBalances->where('date', $latestDate)->sum('balance');
+        // $lastBankBalanceTotal = $bankBalances->first()->balance;
+        // dd($lastBankBalance, $latestDate);
+        // // $lastBankBalanceTotal = 0;
+        // if($lastBankBalance){
+        //     $lastBankBalanceTotal = $lastBankBalance->balance;
+        // }
+        // dd($latestDate, $lastBankBalance);
         $invoices = Invoice::organizationWide()
             ->whereBetween('due_date', [$rangeFromNow[0], end($rangeFromNow)])
             ->whereIn('collection_status', ['unpaid', 'partial'])
@@ -202,17 +202,5 @@ class RollingCashController extends Controller
         $rollingCash5 = [$f2, $f5, $f8, $f67];
 
         return view('portal.reports.rolling-cash', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5'));
-    }
-
-    public function viewing(Request $request)
-    {
-        $org = auser()->organization;
-        $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Reports'],
-            ['name'=>'Rolling Cash Flow Forecast Report for GFTG Property Holdings Corporation'],
-        ];
-
-        return view('portal.reports.forda-screenshots.rcff-daily', compact('breadcrumbs'));
     }
 }
