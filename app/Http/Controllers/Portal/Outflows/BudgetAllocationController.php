@@ -497,8 +497,8 @@ class BudgetAllocationController extends Controller
                         ['id' => $item->id],
                         [
                             'budget_allocation_id' => $ba->id,
-                            'budget_item' => $item->budget_item,
-                            'budget_amt' => $item->budget_amt,
+                            'allocation_item' => $item->budget_item,
+                            'approx_amt' => $item->budget_amt,
                             'organization_id' => $org->id,
                         ]
                     );
