@@ -13,14 +13,14 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
+      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-building-bank icon"></i>
         Add Bank Account
       </a>
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.bank-accounts-xlsx')])
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -126,7 +126,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script></script>
 @endsection
 
 @section('page-scripts')
@@ -136,6 +135,19 @@
 @include('_partials.search-js')
 @include('_partials.batch-delete-js')
 @include('_partials.delete-js')
+
+<script>
+  $("#bank_id").select2({
+    placeholder: "Select Bank",
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
+  $("#currency_id").select2({
+    placeholder: "Select Currency",
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
+</script>
 
 <script>
   $(document).on('click', '.store-record', function () {
@@ -168,12 +180,14 @@
 
     $.get(route('portal.bank-accounts.edit', mod_id), function (data) {
       // console.log(data);
-      offcanvas.find('#bank_id').val(data[0].bank_id).attr('selected', 'selected');
+      // offcanvas.find('#bank_id').val(data[0].bank_id).attr('selected', 'selected');
+      offcanvas.find('#bank_id').val(data[0].bank_id).trigger('change');
       offcanvas.find('#account_number').val(data[1]);
       offcanvas.find('#routing_number').val(data[0].routing_number);
       offcanvas.find('#account_label').val(data[0].label);
       offcanvas.find('#account_type_id').val(data[0].account_type_id).attr('selected', 'selected');
-      offcanvas.find('#currency_id').val(data[0].currency_id).attr('selected', 'selected');
+      // offcanvas.find('#currency_id').val(data[0].currency_id).attr('selected', 'selected');
+      offcanvas.find('#currency_id').val(data[0].bank_id).trigger('change');
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });
