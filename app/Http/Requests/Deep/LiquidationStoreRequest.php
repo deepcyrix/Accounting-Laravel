@@ -33,7 +33,7 @@ class LiquidationStoreRequest extends FormRequest
             'lq_item_group.*.lq_date' => 'nullable|date',
             'lq_item_group.*.lq_budget_amt' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
             'lq_item_group.*.lq_actual_amt' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
-            'lq_item_group.*.lq_attachment' => 'nullable|file',
+            'lq_item_group.*.lq_attachment' => 'nullable|file|mimes:jpg,jpeg,png',
             'lq_item_group.*.lq_purpose' => 'nullable|string',
         ];
     }
@@ -42,6 +42,7 @@ class LiquidationStoreRequest extends FormRequest
     {
         return [
             'ca_actual_amt.required' => 'Total Actual Amount is required.',
+            'lq_item_group.*.lq_attachment.mimes' => 'The file must be a JPG, JPEG, or PNG file.',
             // 'lq_item_group.*.lq_budget_item.required' => 'Budget Item is required.',
             // 'lq_item_group.*.lq_supplier.required' => 'Supplier is required.',
             // 'lq_item_group.*.lq_budget_amt.required' => 'Budget Amount is required.',
