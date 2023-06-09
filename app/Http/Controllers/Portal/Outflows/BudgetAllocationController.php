@@ -485,7 +485,8 @@ class BudgetAllocationController extends Controller
             $ba->project_id = $project->id;
             $ba->creator_id = auser()->id;
             $ba->notes = $request->notes;
-            $ba->status = $request->status;
+            // $ba->status = $request->status;
+            $ba->status = 'active';
             $ba->save();
 
             $items = json_decode($request->item_group);
