@@ -7,7 +7,7 @@
         <div class="flex-fill">
           <div class="form-label required">{{ $entity }} File</div>
           <input type="file" name="entity_upload_file" id="file-uploader" class="form-control" required />
-          <span>Please upload image less than 5MB.</span>
+          <span>Please upload file less than 5MB.</span>
         </div>
       </div>
       <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">UPLOAD</button>
