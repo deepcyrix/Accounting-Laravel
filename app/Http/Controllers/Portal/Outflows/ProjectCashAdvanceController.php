@@ -520,7 +520,12 @@ class ProjectCashAdvanceController extends Controller
 
     public function restore($id)
     {
-        ProjectCashAdvance::organizationWide()->withTrashed()->find($id)->restore();
+        ProjectCashAdvance::organizationWide()->withTrashed()->find($id);
+        if($cv->hasExistingRelatedToPaymentRequest()){
+            return redirect()->route('portal.project-cash-advances.archives')
+                ->with('warning','Project Cash Advance entry cannot be restored!');
+        }
+        $cv->restore();
 
         return redirect()->route('portal.project-cash-advances.archives')
             ->withSuccess('Project Cash Advance entry has been restored successfully!');
@@ -537,6 +542,10 @@ class ProjectCashAdvanceController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $projectCashAdvances = ProjectCashAdvance::withTrashed()->find($bulkids);
         foreach ($projectCashAdvances as $lq) {
+            if($lq->hasExistingRelatedToPaymentRequest()){
+                return redirect()->route('portal.project-cash-advances.archives')
+                    ->with('warning','Project Cash Advance entry '. $lq->code. ' cannot be restored!');
+            }
             $lq->liquidations()->restore();
             $lq->restore();
         }

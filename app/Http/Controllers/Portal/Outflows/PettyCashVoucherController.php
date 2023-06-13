@@ -442,7 +442,12 @@ class PettyCashVoucherController extends Controller
 
     public function restore($id)
     {
-        PettyCashVoucher::organizationWide()->withTrashed()->find($id)->restore();
+        PettyCashVoucher::organizationWide()->withTrashed()->find($id);
+        if($cv->hasExistingRelatedToPaymentRequest()){
+            return redirect()->route('portal.petty-cash-vouchers.archives')
+                ->with('warning','Cash Voucher entry cannot be restored!');
+        }
+        $cv->restore();
 
         return redirect()->route('portal.petty-cash-vouchers.archives')
             ->withSuccess('Petty Cash Voucher entry has been restored successfully!');
@@ -459,6 +464,10 @@ class PettyCashVoucherController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $pettyCashVouchers = PettyCashVoucher::withTrashed()->find($bulkids);
         foreach ($pettyCashVouchers as $lq) {
+            if($lq->hasExistingRelatedToPaymentRequest()){
+                return redirect()->route('portal.petty-cash-vouchers.archives')
+                    ->with('warning','Petty Cash Voucher entry '. $lq->code. ' cannot be restored!');
+            }
             $lq->restore();
         }
 

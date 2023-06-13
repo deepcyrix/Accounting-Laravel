@@ -134,6 +134,12 @@ class CashAdvance extends Model
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
+    public function hasExistingRelatedToPaymentRequest()
+    {
+        $pr = $this->paymentRequest->cashAdvance()->count();
+        return $pr > 0 ? true : false;
+    }
+
     public static function boot()
     {
         parent::boot();
