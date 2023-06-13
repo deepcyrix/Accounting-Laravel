@@ -798,10 +798,11 @@ function load_table(xbank_account_id, xyear) {
           var bankStatementAttached = false;//hasStatement(group);
           var confirmedBEB = false; //hasConfirmedBeb(group);
           var bankAcctId = $('#sel_bank_account').val();
+          var that_data = null;
           
           rows.every(function () {
             var data = this.data();
-
+            that_data = data;
             if(data.with_bank_statement){
               bankStatementAttached = true;
             }
@@ -830,7 +831,7 @@ function load_table(xbank_account_id, xyear) {
 
           if (bankStatementAttached) {
             html += '<div class="ms-auto">' +
-                  '<a id="view-bs">' +
+                  '<a href="'+ route('portal.media-files.retrieve', that_data.bank_statement_file.uuid) +'" id="view-bs" target="_blank">' +
                     '<i class="ti ti-file-invoice"></i>  View Bank Statement' +
                   '</a>' +
                 '</div>';
@@ -893,7 +894,14 @@ function load_table(xbank_account_id, xyear) {
         {
           targets: 9,
           render: function(data, type, full, meta) {
-              return '<td class="text-center"><a href="#" class="file-attach "><i class="ti ti-file" data-bs-toggle="tooltip" data-bs-placement="top" title="'  + data + '"></i></a></td>';
+            if(data == 'No File Attached'){
+              return 'No File Attached';
+            }
+              return `<td class="text-center">
+                <a href="`+ route('portal.media-files.retrieve', data.uuid) +`" class="file-attach" target="_blank">
+                  <i class="ti ti-file" data-bs-toggle="tooltip" data-bs-placement="top" title="`  + data + `"></i>
+                </a>
+              </td>`;
           }
         },
         // {
@@ -1380,8 +1388,9 @@ $(document).on('change', '#sel_year', function() {
             response.grouped[key].forEach(function(item) {
               // output the filename property
               //console.log(item.filename);
+              url = route('portal.media-files.retrieve', item.uuid);
               htmlList += `<div class="mb-2">
-                            <a href="" id="bs-file-item" target="_blank">
+                            <a href="`+ url +`" id="bs-file-item" target="_blank">
                               <i class="ti ti-file-text me-2"></i>
                               `+ item.filename +`
                             </a>
