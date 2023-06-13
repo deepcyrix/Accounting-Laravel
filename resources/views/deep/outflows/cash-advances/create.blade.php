@@ -273,8 +273,21 @@
   $('#caf-draft').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
-      $('#ca_status').val('draft');
-      $("#ca-form")[0].submit();
+      Swal.fire({
+        title: "Are you sure to submit form?",
+        text: "Confirm to proceed..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes, submit!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+      }).then(function(result) {
+        if (result.value) {
+          $('#ca_status').val('draft');
+          $("#ca-form")[0].submit();
+        } else if (result.dismiss === "cancel") {
+        }
+      });
     } else {
       toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }

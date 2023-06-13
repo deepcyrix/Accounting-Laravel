@@ -47,6 +47,9 @@ class MediaController extends Controller
 
     public function multipleStore(Request $request, $folder, $model, $cipher)
     {
+        $request->validate([
+            'attachment' => 'required|mimes:jpg,jpeg,png,pdf,doc,docx,txt'
+        ]);
         $decipher = vaultout($cipher);
         $modelClass = 'App\\Models\\' . $folder . '\\' . ucfirst($model);
 

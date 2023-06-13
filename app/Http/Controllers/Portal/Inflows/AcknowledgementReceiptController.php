@@ -180,7 +180,7 @@ class AcknowledgementReceiptController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'attachment' => 'required|file',
+            'attachment' => 'required|file|max:5120|mimes:pdf',
         ]);
 
         $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->firstOrFail();

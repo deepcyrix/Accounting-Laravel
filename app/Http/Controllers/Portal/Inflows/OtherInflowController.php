@@ -392,7 +392,7 @@ class OtherInflowController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120',
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
 
         $ot = OtherInflow::whereCode(vaultout($cipher))->firstOrFail();
