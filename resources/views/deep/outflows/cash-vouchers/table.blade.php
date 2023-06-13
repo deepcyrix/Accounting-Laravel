@@ -51,7 +51,7 @@
             {{ ucwords($cv->receiver) }}
           </td>
           <td>
-            @if($cv->payment_request_id)
+            @if($cv->payment_request_id && $cv->paymentRequest)
             <strong>
               <a target="_blank" href="{{ route('deep.payment-requests.show', vaultin($cv->paymentRequest->code)) }}">{{ $cv->paymentRequest->code }}</a>
             </strong>

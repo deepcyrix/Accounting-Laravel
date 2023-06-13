@@ -311,4 +311,15 @@
       }
     });
   </script>
+  <script>
+    $(document).on('click', '.upload-btn', function() {
+      var label = $(this);
+      var fileInput = label.next('input[type="file"]');
+      
+      var uniqueId = 'file_' + Date.now(); // Generate a unique ID for the file input
+      
+      label.attr('for', uniqueId); // Update the 'for' attribute of the label
+      fileInput.attr('id', uniqueId); // Update the 'id' attribute of the file input
+    });
+  </script>
 @endsection

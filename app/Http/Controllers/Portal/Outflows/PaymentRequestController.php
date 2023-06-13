@@ -868,7 +868,6 @@ class PaymentRequestController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $paymentRequests = PaymentRequest::withTrashed()->find($bulkids);
         foreach ($paymentRequests as $pri) {
-            $pri->paymentRequestItems()->restore();
             $pri->restore();
         }
 

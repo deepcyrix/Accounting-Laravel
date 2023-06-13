@@ -766,6 +766,9 @@ class PaymentRequestController extends Controller
     public function destroy($id)
     {
         PaymentRequest::findOrFail($id)->delete();
+
+        return redirect()->route('deep.payment-requests.index')
+                ->withSuccess('Payment Request entry deleted!');
     }
 
     public function batchDelete(Request $request)
@@ -868,7 +871,6 @@ class PaymentRequestController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $paymentRequests = PaymentRequest::withTrashed()->find($bulkids);
         foreach ($paymentRequests as $pri) {
-            $pri->paymentRequestItems()->restore();
             $pri->restore();
         }
 

@@ -228,11 +228,12 @@ class BankTransactionController extends Controller
                 $dataItem['balance'] = format2Dec($bankTran->balance);
                 $dataItem['remarks'] = $bankTran->remarks;
                 $dataItem['bank_account_id'] = $bankTran->bank_account_id;
-                $dataItem['source_doc'] = $bankTran->source_doc ?? 'No File Attached';
+                $dataItem['source_doc'] = $bankTran->attachments()->first() ?? 'No File Attached';
                 $dataItem['vat_input'] = format2Dec($bankTran->vat_input);
                 $dataItem['vat_output'] = format2Dec($bankTran->vat_output);
                 $dataItem['confirmed_beb'] = $bankTran->confirmedBeb();
                 $dataItem['with_bank_statement'] = $bankTran->hasBankStatement();
+                $dataItem['bank_statement_file'] = $bankTran->hasBankStatementFile();
                 $dataItem['created_at'] = $bankTran->created_at->diffForHumans();
                 $dataItem['vaultInCode'] = $bankTran->vaultInCode;
                 $data[] = $dataItem;
@@ -261,7 +262,7 @@ class BankTransactionController extends Controller
     public function uploadStatement(Request $request, $id)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
+            'entity_upload_file' => 'required|file|max:5120|mimes:jpg,jpeg,png,pdf,docs,txt',
         ]);
 
         DB::beginTransaction();
@@ -379,6 +380,7 @@ class BankTransactionController extends Controller
                 foreach ($record->attachments as $media) {
                     $list[$key][] = [
                         'filename' => $media->name,
+                        'uuid' => $media->uuid
                     ];
                 }
             }

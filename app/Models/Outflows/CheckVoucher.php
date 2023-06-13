@@ -115,6 +115,12 @@ class CheckVoucher extends Model
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
+    public function hasExistingRelatedToPaymentRequest()
+    {
+        $pr = $this->paymentRequest->checkVoucher->count();
+        return $pr > 0 ? true : false;
+    }
+
     // public function bank()
     // {
     //     return $this->belongsTo(Bank::class);

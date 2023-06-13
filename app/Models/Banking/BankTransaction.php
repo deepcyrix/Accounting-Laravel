@@ -78,6 +78,16 @@ class BankTransaction extends Model
         return $bx ? ($bx->status == 'confirmed' ? true : false) : false;
     }
 
+    public function hasBankStatementFile()
+    {
+        $bs = BankStatement::accountWide($this->bank_account_id)->dateWide($this->date)->first();
+        if ($bs && $bs->attachments()->exists()) {
+            return $bs->attachments()->first();
+        }
+    
+        return null;
+    }
+
     public function hasSourceDoc()
     {
         return $this->attachments()->whereType('ff')->first() ? true : false;

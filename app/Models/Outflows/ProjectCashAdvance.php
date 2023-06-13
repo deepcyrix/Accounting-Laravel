@@ -142,6 +142,12 @@ class ProjectCashAdvance extends Model
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
+    public function hasExistingRelatedToPaymentRequest()
+    {
+        $pr = $this->paymentRequest->projectCashAdvance()->count();
+        return $pr > 0 ? true : false;
+    }
+
     public static function boot()
     {
         parent::boot();

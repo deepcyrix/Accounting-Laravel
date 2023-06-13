@@ -102,6 +102,10 @@ class ProjectCashAdvanceController extends Controller
             $ca->status = $request->status;
             $ca->budget_amt = $request->budget_amt;
             $ca->purpose = $request->purpose;
+            $ca->approved_by = $request->approved_by;
+            $ca->released_by = $request->released_by;
+            $ca->validated_by = $request->validated_by;
+            $ca->liquidated_by = $request->liquidated_by;
             $ca->save();
 
             if ($ca->status == 'draft') {
@@ -264,21 +268,8 @@ class ProjectCashAdvanceController extends Controller
     {
         DB::beginTransaction();
         try {
-            if (is_numeric($request->project)) {
-                $project = Project::find($request->project);
-                if (!$project) {
-                    return redirect()->route('deep.payment-requests.index')
-                        ->withDanger('Invalid Project ID received');
-                }
-            } else {
-                $project = Project::create([
-                    'name' => $request->project,
-                ]);
-            }
-
             $organization = auser()->organization;
             $ca = ProjectCashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
-            $pr->project_id = $project->id;
             $ca->request_date = $request->request_date;
             $ca->requestor = $request->requestor;
             $ca->status = $request->status;
@@ -291,15 +282,17 @@ class ProjectCashAdvanceController extends Controller
             $ca->save();
 
             ProjectLiquidation::where('project_cash_advance_id', $ca->id)->delete();
-            $count = count($request->lq_item_group);
-            for ($i = 0; $i < $count; $i++) {
-                $lq = new ProjectLiquidation();
-                $lq->organization_id = $organization->id;
-                $lq->cash_advance_id = $ca->id;
-                $lq->budget_item = $request->lq_item_group[$i]['lq_budget_item'];
-                $lq->budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
-                $lq->purpose = $request->lq_item_group[$i]['lq_purpose'];
-                $lq->save();
+            if($request->lq_item_group){
+                $count = count($request->lq_item_group);
+                for ($i = 0; $i < $count; $i++) {
+                    $lq = new ProjectLiquidation();
+                    $lq->organization_id = $organization->id;
+                    $lq->cash_advance_id = $ca->id;
+                    $lq->budget_item = $request->lq_item_group[$i]['lq_budget_item'];
+                    $lq->budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
+                    $lq->purpose = $request->lq_item_group[$i]['lq_purpose'];
+                    $lq->save();
+                }
             }
 
             if ($ca->status == 'draft') {
@@ -319,7 +312,7 @@ class ProjectCashAdvanceController extends Controller
             ];
 
             return redirect()->route('deep.project-cash-advances.show', $cipher)
-                ->with('success', $status_msg[$request->status]);
+                ->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -527,7 +520,12 @@ class ProjectCashAdvanceController extends Controller
 
     public function restore($id)
     {
-        ProjectCashAdvance::organizationWide()->withTrashed()->find($id)->restore();
+        ProjectCashAdvance::organizationWide()->withTrashed()->find($id);
+        if($cv->hasExistingRelatedToPaymentRequest()){
+            return redirect()->route('deep.project-cash-advances.archives')
+                ->with('warning','Project Cash Advance entry cannot be restored!');
+        }
+        $cv->restore();
 
         return redirect()->route('deep.project-cash-advances.archives')
             ->withSuccess('Project Cash Advance entry has been restored successfully!');
@@ -544,6 +542,10 @@ class ProjectCashAdvanceController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $projectCashAdvances = ProjectCashAdvance::withTrashed()->find($bulkids);
         foreach ($projectCashAdvances as $lq) {
+            if($lq->hasExistingRelatedToPaymentRequest()){
+                return redirect()->route('deep.project-cash-advances.archives')
+                    ->with('warning','Project Cash Advance entry '. $lq->code. ' cannot be restored!');
+            }
             $lq->liquidations()->restore();
             $lq->restore();
         }

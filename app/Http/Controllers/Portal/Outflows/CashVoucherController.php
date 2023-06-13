@@ -392,7 +392,12 @@ class CashVoucherController extends Controller
 
     public function restore($id)
     {
-        CashVoucher::organizationWide()->withTrashed()->find($id)->restore();
+        $cv = CashVoucher::organizationWide()->withTrashed()->find($id);
+        if($cv->hasExistingRelatedToPaymentRequest()){
+            return redirect()->route('portal.cash-vouchers.archives')
+                ->with('warning','Cash Voucher entry cannot be restored!');
+        }
+        $cv->restore();
 
         return redirect()->route('portal.cash-vouchers.archives')
             ->withSuccess('Cash Voucher entry has been restored successfully!');
@@ -409,6 +414,10 @@ class CashVoucherController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $cashVouchers = CashVoucher::withTrashed()->find($bulkids);
         foreach ($cashVouchers as $lq) {
+            if($lq->hasExistingRelatedToPaymentRequest()){
+                return redirect()->route('portal.cash-vouchers.archives')
+                    ->with('warning','Cash Voucher entry '. $lq->code. ' cannot be restored!');
+            }
             $lq->restore();
         }
 

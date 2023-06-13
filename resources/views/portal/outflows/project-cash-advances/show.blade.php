@@ -400,7 +400,13 @@
       
       <div class="col-lg-3">
         @if($pca->status == 'draft')
-          @include('_particles.outflows-cta.ca-draft', ['side' => 'deep','ca'=> $pca])
+          @include('_particles.cta-draft', [
+            'edit_url' => route('portal.project-cash-advances.edit', $cipher),
+            'submit_url' => route('portal.project-cash-advances.submit', $cipher),
+            //'submit_url' => null,
+            'entity' => 'Project Cash Advance',
+            'entry' => $pca
+          ])
         @endif
 
         @if($pca->status == 'liquidated')

@@ -503,7 +503,12 @@ class CashAdvanceController extends Controller
 
     public function restore($id)
     {
-        CashAdvance::organizationWide()->withTrashed()->find($id)->restore();
+        $cv = CashAdvance::organizationWide()->withTrashed()->find($id);
+        if($cv->hasExistingRelatedToPaymentRequest()){
+            return redirect()->route('deep.cash-advances.archives')
+                ->with('warning','Cash Advance entry cannot be restored!');
+        }
+        $cv->restore();
 
         return redirect()->route('deep.cash-advances.archives')
             ->withSuccess('Project Cash Advance entry has been restored successfully!');
@@ -520,6 +525,10 @@ class CashAdvanceController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $cashAdvances = CashAdvance::withTrashed()->find($bulkids);
         foreach ($cashAdvances as $lq) {
+            if($lq->hasExistingRelatedToPaymentRequest()){
+                return redirect()->route('deep.cash-advances.archives')
+                    ->with('warning','Cash Advance Voucher entry '. $lq->code. ' cannot be restored!');
+            }
             $lq->liquidations()->restore();
             $lq->restore();
         }
