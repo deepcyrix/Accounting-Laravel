@@ -196,6 +196,58 @@ class PaymentRequest extends Model
     {
         parent::boot();
 
+        //observer for model after soft deleting will also delete the child related data
+        static::deleting(function ($model) {
+            //Only applicable in Has One instance s
+            $relationships = [
+                'checkVoucher',
+                'cashAdvance',
+                'cashVoucher',
+                'pettyCashVoucher',
+                'projectCashAdvance'
+                // Add other child models here
+            ];
+    
+            foreach ($relationships as $relationship) {
+                if (method_exists($model, $relationship)) {
+                    $relatedModel = $model->{$relationship};
+    
+                    if ($relatedModel) {
+                        $relatedModel->delete();
+                    }
+                }
+            }
+        });
+        static::forceDeleted(function ($model) {
+            $model->attachments()->delete();
+            //applicable for Has Many
+            foreach ($model->paymentRequestItems() as $entry) {
+                $entry->delete();
+            }
+        });
+        //observer for model after restoring will also restore the child related data
+        static::restoring(function ($model) {
+            //Only applicable in Has One instance
+            $relationships = [
+                'checkVoucher',
+                'cashAdvance',
+                'cashVoucher',
+                'pettyCashVoucher',
+                'projectCashAdvance'
+                // Add other child models here
+            ];
+    
+            foreach ($relationships as $relationship) {
+                if (method_exists($model, $relationship)) {
+                    $relatedModel = $model->{$relationship}()->onlyTrashed()->first();
+    
+                    if ($relatedModel) {
+                        $relatedModel->restore();
+                    }
+                }
+            }
+        });
+
         static::creating(function ($model) {
             $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
             $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
