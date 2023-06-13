@@ -24,7 +24,7 @@ class BankTransactionController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => $org->name],
-            ['name' => 'Banks List'],
+            ['link' => '/portal/banking/bank-accounts', 'name' => 'Banks Accounts'],
             ['name' => 'Bank Transactions'],
         ];
 
@@ -309,7 +309,7 @@ class BankTransactionController extends Controller
     public function multipleUpload(Request $request, $id)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120',
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
         ]);
 
         DB::beginTransaction();

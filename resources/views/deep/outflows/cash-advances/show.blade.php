@@ -435,6 +435,15 @@
                   <a id="attach-liquidation-link" href="{{ route('deep.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else
+                  <button id="attach-liquidation-link" class="btn btn-outline-primary mb-1" disabled>
+                    <i class="ti ti-layout-grid-add icon"></i> 
+                    <span>
+                      {{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation
+                    </span>
+                  </button>
+                    <p class="text-muted">
+                      Please Complete the Liquidation Requirements
+                    </p>
                   @endif
                 </div>
               </div>

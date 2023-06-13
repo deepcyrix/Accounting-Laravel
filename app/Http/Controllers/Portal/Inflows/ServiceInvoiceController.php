@@ -256,7 +256,7 @@ class ServiceInvoiceController extends InvoiceController
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120',
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
         $this->uploadForm($cipher);
 
@@ -266,7 +266,7 @@ class ServiceInvoiceController extends InvoiceController
     public function uploadCert(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120',
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
         ]);
         $this->uploadForm($cipher, 0, 'EWT 2307 Tax certificate file');
 

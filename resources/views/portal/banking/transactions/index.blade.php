@@ -19,7 +19,7 @@
     width: 60px;
   }
   table#dt-bank-trans tbody tr:hover,
-  #dt-bank-trans tr:hover > .dtfc-fixed-left { 
+  #dt-bank-trans tr:hover > .dtfc-fixed-left {
     background-color: #f0f6fc; !important;
     z-index: 555;
   }
@@ -86,7 +86,7 @@
   #dt-bank-trans .dtfc-fixed-left {
     z-index: 5;
     background-color: #fff;
-  } 
+  }
   a.file-attach {
     text-decoration: none;
     font-size: 1rem;
@@ -167,16 +167,16 @@
       {{-- </div> --}}
     </div>
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
 <div class="container-fluid">
   <div class="row">
 
-    
 
-    
+
+
 
    <!-- ========================================================================
       // ==
@@ -209,7 +209,7 @@
       // ==
       // == WITH BEGINNING BAL
       // ==
-      // ======================================================================== -->   
+      // ======================================================================== -->
     {{-- @if($latestAcct->hasBeginningEntry()) --}}
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
@@ -241,7 +241,7 @@
           </div>
         </div>
       </div>
-    </div>  
+    </div>
 
     <div class="col-sm-12 mb-3">
       <div class="card">
@@ -299,8 +299,8 @@
         <label class="form-label required">Transaction Date</label>
         <div class="row mx-1">
             <input type="date" class="form-control
-            @error('date') is-invalid @enderror" 
-            name="date" 
+            @error('date') is-invalid @enderror"
+            name="date"
             id="date"
             required value="{{ date('Y-m-d') }}">
         </div>
@@ -452,7 +452,7 @@
         // ======================================================================== -->
         <div class="text-center none" id="loader">
           <div class="spinner-grow text-blue" role="status"></div>
-        </div> 
+        </div>
         <!-- ========================================================================
         // == END LOADER
         // ======================================================================== -->
@@ -475,13 +475,13 @@
 
         <!-- ========================================================================
         // == WITH FILES LIST
-        // ======================================================================== --> 
-            
+        // ======================================================================== -->
+
         <div class="scroll-track-visible ms-3" id="bank-statement-list">
-          
+
           {{-- <div class="group group-start">
             <h4>06-May-00</h4>
-          </div>      
+          </div>
           <div class="mb-2">
             <a href="" id="bs-file-item" target="_blank">
               <i class="ti ti-file-text me-2"></i>OCT_BDO-Bank-Statements
@@ -528,8 +528,8 @@
             <label class="form-label required">Balance Date</label>
             <div class="row mx-1">
                 <input type="date" class="form-control
-                @error('date') is-invalid @enderror" 
-                name="date" 
+                @error('date') is-invalid @enderror"
+                name="date"
                 required value="{{ date('Y-m-d') }}">
             </div>
           </div>
@@ -558,7 +558,7 @@
       <div class="modal-body">
         <div class="scroll-track-visible">
           <h4>Uploading on Date: <span id="group_datex"></span> </h4>
-          <form class="needs-validation upload-file" 
+          <form class="needs-validation upload-file"
           id="upload-bank" novalidate action="" method="POST"
           enctype="multipart/form-data">
             <input type="text" name="code" id="cipher_code" hidden>
@@ -639,7 +639,7 @@
       </div>
       <div class="modal-body">
         <div class="scroll-track-visible">
-          <form class="needs-validation upload-file" 
+          <form class="needs-validation upload-file"
           id="date-period-form" novalidate action="" method="POST"
           enctype="multipart/form-data">
             <input type="text" name="code" class="cipher_code" hidden>
@@ -799,7 +799,6 @@ function load_table(xbank_account_id, xyear) {
           var confirmedBEB = false; //hasConfirmedBeb(group);
           var bankAcctId = $('#sel_bank_account').val();
           var that_data = null;
-          
           rows.every(function () {
             var data = this.data();
             that_data = data;
@@ -824,7 +823,7 @@ function load_table(xbank_account_id, xyear) {
                           '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
                         '</a>' +
                       '</div>';
-          
+
           var html = '<tr><td colspan="14" style="background-color:#d9e7f3">' +
                       '<div class="d-flex">' +
                         '<div>' + group + '</div>';
@@ -835,7 +834,7 @@ function load_table(xbank_account_id, xyear) {
                     '<i class="ti ti-file-invoice"></i>  View Bank Statement' +
                   '</a>' +
                 '</div>';
-                    
+
             if (confirmedBEB) {
               html += afterConfirm;
             } else {
@@ -859,7 +858,26 @@ function load_table(xbank_account_id, xyear) {
         },
         dataSrc: 'date',
         sort: true, // enable sorting
-        endRender: null
+        endRender: function (rows, group) {
+          // Custom sorting function for the row groups
+          var sortedGroups = rows
+            .data()
+            .pluck('date')
+            .sort(function (a, b) {
+              var sortableDateA = a.split('-').reverse().join('');
+              var sortableDateB = b.split('-').reverse().join('');
+              return sortableDateA.localeCompare(sortableDateB);
+            })
+            .unique();
+
+          return sortedGroups.map(function (group) {
+            return '<tr><td colspan="14" style="background-color:#d9e7f3">' +
+              '<div class="d-flex">' +
+              '<div>' + group + '</div>' +
+              '</div>' +
+              '</td></tr>';
+          });
+        }
       },
       dom: '<"row"<"col-12 col-md-4 d-flex justify-content-start"l<"ms-1 filtre">><"col-12 col-md-2"><"col-12 col-md-6 d-flex justify-content-end"<"me-1"f><"toolbar">>>t<"row"<"col-12 col-md-6"i><"col-12 col-md-6"p>>',
       pageLength: 50,
@@ -867,7 +885,7 @@ function load_table(xbank_account_id, xyear) {
         // { width: 100, targets: 3 },
         {
           targets: 0,
-          orderable: false, 
+          orderable: false,
           searchable: false,
           checkboxes: true,
           render: function (data, type, full, meta) {
@@ -947,7 +965,7 @@ function load_table(xbank_account_id, xyear) {
         sLengthMenu: '_MENU_',
         search: '',
         searchPlaceholder: 'Search..',
-        emptyTable: 
+        emptyTable:
           `<div class="empty">
               <div class="mb-4">
                 <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
@@ -960,7 +978,7 @@ function load_table(xbank_account_id, xyear) {
       },
       lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]]
   });
-  
+
 
     var filtre = `
     <ul class="list-inline mb-0">
@@ -1203,8 +1221,8 @@ $(document).on('change', '#sel_year', function() {
     $.get(route('portal.bank-transactions.edit', id), function (data) {
       $('input[name="date"]').val(data.formattedDate);
       $('textarea[name="desc"]').val(data.desc);
-      
-      
+
+
       $('input[name="balance"]').val(data.balance);
       $('textarea[name="remarks"]').val(data.remarks);
       $('input[name="vat_input"]').val(data.vat_input);
@@ -1260,13 +1278,13 @@ $(document).on('change', '#sel_year', function() {
     $('.cipher_code').val($(this).data('id'));
     let bank_id = $('.cipher_code').val();
     myDropzone2.options.url = route('portal.bank-transactions.multipleUpload', bank_id);
-    
+
   });
 </script>
 <script>
   var myDropzoneOptions = {
     url: "#", // This will be the url where the action attribute
-    autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data 
+    autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data
     addRemoveLinks: true, // This include the remove button
     parallelUploads: 1,
     maxFiles: 1,
@@ -1287,7 +1305,7 @@ $(document).on('change', '#sel_year', function() {
             confirmButtonText: "Ok, I Understand!",
             reverseButtons: true,
           });
-          this.removeAllFiles(true); 
+          this.removeAllFiles(true);
         }
       });
       $(".submit-all").click(function (e) {
@@ -1336,7 +1354,7 @@ $(document).on('change', '#sel_year', function() {
         .val('')
         .prop('checked', false)
         .prop('selected', false);
-        
+
         $('#datePeriod').modal('hide');
         $(':input','#date-period-form')
         .not(':button, :submit, :reset, :hidden')
@@ -1355,7 +1373,7 @@ $(document).on('change', '#sel_year', function() {
   //let id = $('#cipher_code').val();
   var myDropzone = new Dropzone("div#myDropzone", myDropzoneOptions);
   var myDropzone2 = new Dropzone("div#myDropzone2", myDropzoneOptions);
-    
+
   Dropzone.autoDiscover = false;
 </script>
 
@@ -1371,8 +1389,8 @@ $(document).on('change', '#sel_year', function() {
         bank_account_id: bank_account_id,
       },
       dataType:"json",
-      beforeSend: function () 
-      { 
+      beforeSend: function ()
+      {
         $('#loader').show();
         $('#bank-statement-list')[0].innerHTML = '';
       },
@@ -1411,10 +1429,10 @@ $(document).on('change', '#sel_year', function() {
                   </p>
                 </div>`;
         }
-        
+
       },
       complete: function ()
-      { 
+      {
         $('#loader').hide();
       },
       error: function(data){

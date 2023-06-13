@@ -274,7 +274,7 @@ class BudgetAllocationController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120',
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
 
         DB::beginTransaction();
@@ -485,7 +485,8 @@ class BudgetAllocationController extends Controller
             $ba->project_id = $project->id;
             $ba->creator_id = auser()->id;
             $ba->notes = $request->notes;
-            $ba->status = $request->status;
+            // $ba->status = $request->status;
+            $ba->status = 'active';
             $ba->save();
 
             $items = json_decode($request->item_group);
@@ -496,8 +497,8 @@ class BudgetAllocationController extends Controller
                         ['id' => $item->id],
                         [
                             'budget_allocation_id' => $ba->id,
-                            'budget_item' => $item->budget_item,
-                            'budget_amt' => $item->budget_amt,
+                            'allocation_item' => $item->budget_item,
+                            'approx_amt' => $item->budget_amt,
                             'organization_id' => $org->id,
                         ]
                     );

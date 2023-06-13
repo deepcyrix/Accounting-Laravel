@@ -68,7 +68,7 @@ class ProjectCashAdvanceController extends Controller
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('portal.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
-            ['name'=> 'Create Project Cash Advance Entry for ' . $org->name],
+            ['name'=> 'Create project Cash Advance Entry for ' . $org->name],
         ];
         $projects = Project::all();
 
@@ -140,7 +140,7 @@ class ProjectCashAdvanceController extends Controller
             if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
                 if (!$project) {
-                    return redirect()->route('portal.payment-requests.index')
+                    return redirect()->route('portal.project-cash-advances.index')
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
@@ -189,7 +189,7 @@ class ProjectCashAdvanceController extends Controller
 
             $status_msg = [
                 'draft' => 'Project Cash Advance entry saved as draft!',
-                'submitted' => 'Project Cash Advance entry saved and is set for printing!',
+                'submitted' => 'Project Cash Advance entry saved for printing!',
             ];
 
             return redirect()->route('portal.project-cash-advances.show', vaultin($ca->code))->withSuccess($status_msg[$request->status]);
@@ -337,7 +337,7 @@ class ProjectCashAdvanceController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120',
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
 
         DB::beginTransaction();

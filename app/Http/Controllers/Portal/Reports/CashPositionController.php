@@ -143,6 +143,47 @@ class CashPositionController extends Controller
         ]);
     }
 
+    public function perbankDaily(Request $request)
+    {
+        // $balancesPerDay = DB::table('bank_balances')
+        //     ->select('bank_account_id', 'date', 'status', DB::raw('MAX(balance) as balance'))
+        //     ->where('organization_id', auser()->active_organization_id)
+        //     ->whereIn('status', ['confirmed', 'beginning'])
+        //     ->where('date', '>=', now()->subDays(30)->toDateString())
+        //     ->orderBy('bank_account_id', 'asc')
+        //     ->groupBy('bank_account_id', 'date', 'status')
+        //     ->orderByRaw('FIELD(status, "confirmed", "running", "beginning")')
+        //     ->orderBy('date', 'asc')
+        //     ->get();
+
+        // return response()->json([
+        //   'html' => view('portal.reports.cash-position.summary.daily')->with(compact('balancesPerDay'))->render(),
+        // ]);
+
+        $date = now()->subDays(30)->format('Y-m-d');
+        $perBankBalances = DB::table('bank_balances')
+            ->where('bank_balances.organization_id', auser()->active_organization_id)
+            ->select(
+                'bank_balances.bank_account_id',
+                'bank_balances.date',
+                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'),
+                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
+                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
+                DB::raw('SUM(bank_transactions.deposit) as deposits')
+            )
+            ->leftJoin('bank_transactions', function ($join) {
+                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
+                     ->on('bank_transactions.date', '=', 'bank_balances.date');
+            })
+            ->where('bank_balances.date', '>=', $date)
+            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
+            ->get();
+
+        return response()->json([
+          'html' => view('portal.reports.cash-position.perbank.daily')->with(compact('perBankBalances'))->render(),
+        ]);
+    }
+
     public function allbank(Request $request)
     {
         $date = now()->subDays(30)->format('Y-m-d');

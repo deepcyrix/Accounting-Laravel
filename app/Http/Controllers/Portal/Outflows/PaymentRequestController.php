@@ -517,10 +517,26 @@ class PaymentRequestController extends Controller
         //     ->withSuccess($status_msg[$request->status]);
     }
 
+    public function submit($cipher)
+    {
+        $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+        if ($pr && $pr->creator_id == auser()->id) {
+            $status = new StatusFlag([
+                'name' => 'For Printing',
+                'remarks' => 'Payment Request form saved for printing',
+            ]);
+            $pr->statusFlags()->save($status);
+            $pr->save();
+            tracelog($pr, 'saved for printing');
+        }
+
+        return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess('Payment Request Entry has been submitted for printing.');
+    }
+
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120',
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
 
         DB::beginTransaction();
@@ -568,7 +584,7 @@ class PaymentRequestController extends Controller
     public function uploadwt(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120',
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
         ]);
 
         DB::beginTransaction();
@@ -616,7 +632,7 @@ class PaymentRequestController extends Controller
     public function release(Request $request, $cipher)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120',
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
         ]);
 
         DB::beginTransaction();

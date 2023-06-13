@@ -13,14 +13,14 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
+      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-flag icon"></i>
         Add Fund Account
       </a>
       @include('_partials.drop-actions')
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -125,7 +125,7 @@
 
 <script>
   $(".basic").select2({
-    placeholder: "Select Custodian",
+    placeholder: "Select",
     dropdownAutoWidth: true,
     allowClear: true,
     width: '100%',

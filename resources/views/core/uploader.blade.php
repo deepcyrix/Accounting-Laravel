@@ -47,7 +47,7 @@
     parallelUploads: 10,
     maxFiles: 10,
     maxFilesize: 5, // MB
-    acceptedFiles: 'image/*',
+    acceptedFiles: "image/jpeg,image/png,application/pdf,.doc,.docx,.txt",
     paramName: "attachment", // this will be the parameter name of the dropzone
     headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" }, // generate another csrf_token as this is another url
     init: function(){
@@ -89,7 +89,7 @@
       });
       //upon removing the file it will also remove the form
       this.on('removedfile', file =>{
-        $('#'+file.upload.uuid).removeClass('row').hide();
+        $('#'+file.upload.uuid).html('');
       });
       $("#submit-all").click(function (e) {
         e.preventDefault();

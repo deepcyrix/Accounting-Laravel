@@ -45,11 +45,9 @@
         <div class="mb-3">
           <label class="form-label required">Bank</label>
           <select class="basic form-select" name="bank_id" id="bank_id" required>
-            <option value="" selected disabled>Select Bank</option>
+            <option selected></option>
             @foreach ($banks as $bank)
-              <option value="{{$bank->id}}">
-                {{$bank->name}}
-              </option>
+              <option value="{{$bank->id}}">{{$bank->name}}</option>
             @endforeach
           </select>
           @include('_particles.validation', [
@@ -137,15 +135,12 @@
 @include('_partials.delete-js')
 
 <script>
-  $("#bank_id").select2({
-    placeholder: "Select Bank",
+  $(".basic").select2({
+    placeholder: "Select",
     dropdownAutoWidth: true,
-    width: '100%'
-  });
-  $("#currency_id").select2({
-    placeholder: "Select Currency",
-    dropdownAutoWidth: true,
-    width: '100%'
+    allowClear: true,
+    width: '100%',
+    dropdownParent: $('#entity-add')
   });
 </script>
 
@@ -157,9 +152,14 @@
     $('#form-title').text('Add Bank Account');
 
     offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('POST');``
+    offcanvas.find('input[name=_method]').val('POST');
+    offcanvas.find('#bank_id').val('').trigger('change');
+    offcanvas.find('#account_number').val('');
+    offcanvas.find('#routing_number').val('');
+    offcanvas.find('#account_label').val('');
+    offcanvas.find('#account_type_id').val('').trigger('change');
+    offcanvas.find('#currency_id').val('').trigger('change');
 
-    //Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
       .not(':button, :submit, :reset, :hidden')
       .val('')
@@ -179,14 +179,11 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('portal.bank-accounts.edit', mod_id), function (data) {
-      // console.log(data);
-      // offcanvas.find('#bank_id').val(data[0].bank_id).attr('selected', 'selected');
       offcanvas.find('#bank_id').val(data[0].bank_id).trigger('change');
       offcanvas.find('#account_number').val(data[1]);
       offcanvas.find('#routing_number').val(data[0].routing_number);
       offcanvas.find('#account_label').val(data[0].label);
-      offcanvas.find('#account_type_id').val(data[0].account_type_id).attr('selected', 'selected');
-      // offcanvas.find('#currency_id').val(data[0].currency_id).attr('selected', 'selected');
+      offcanvas.find('#account_type_id').val(data[0].account_type_id).trigger('change');
       offcanvas.find('#currency_id').val(data[0].bank_id).trigger('change');
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });

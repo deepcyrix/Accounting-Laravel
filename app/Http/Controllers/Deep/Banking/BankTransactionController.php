@@ -309,7 +309,7 @@ class BankTransactionController extends Controller
     public function multipleUpload(Request $request, $id)
     {
         $request->validate([
-            'entity_upload_file' => 'required|file|max:5120',
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
         ]);
 
         DB::beginTransaction();
