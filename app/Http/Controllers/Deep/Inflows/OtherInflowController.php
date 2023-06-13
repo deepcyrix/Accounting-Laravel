@@ -346,7 +346,6 @@ class OtherInflowController extends Controller
             if ($count > 0) {
                 $existingIds = [];
                 foreach ($items as $item) {
-                    $existingIds[] = $item->id;
                     $soi = OtherInflowItem::updateOrCreate(
                         ['id' => $item->id],
                         [
@@ -356,6 +355,7 @@ class OtherInflowController extends Controller
                             'organization_id' => $org->id,
                         ]
                     );
+                    $existingIds[] = $soi->id;
                 }
                 OtherInflowItem::where('other_inflow_id', $ot->id)
                     ->whereNotIn('id', $existingIds)

@@ -165,9 +165,9 @@
                             <hr class="m-0 mt-0">
                             @foreach($allocation->allocationItems as $pri)
                             <div class="row">
-                              <div class="col-6">{{ $pri->budget_item }}</div>
+                              <div class="col-6">{{ $pri->allocation_item }}</div>
                               <div class="col-3">SD{{ $pri->code }}</div>
-                              <div class="col-3 text-end">{{ monefy($pri->budget_amt) }}</div>
+                              <div class="col-3 text-end">{{ monefy($pri->approx_amt) }}</div>
                             </div>
                             @endforeach
                             <hr class="m-0 mt-0">
