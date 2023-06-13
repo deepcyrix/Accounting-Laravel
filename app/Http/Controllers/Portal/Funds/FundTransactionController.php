@@ -8,8 +8,10 @@ use App\Http\Requests\Portal\FundTransactionUpdateRequest;
 use App\Models\Funds\FundAccount;
 use App\Models\Funds\FundBalance;
 use App\Models\Funds\FundTransaction;
+use App\Models\MediaFile;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Str;
 
 class FundTransactionController extends Controller
 {
@@ -188,7 +190,7 @@ class FundTransactionController extends Controller
                 $dataItem['balance'] = format2Dec($fundTran->balance);
                 $dataItem['remarks'] = $fundTran->remarks;
                 $dataItem['fund_account_id'] = $fundTran->fund_account_id;
-                $dataItem['source_doc'] = $fundTran->source_doc ?? 'No File Attached';
+                $dataItem['source_doc'] = $fundTran->attachments()->first()?? 'No File Attached';
                 $dataItem['vat_input'] = format2Dec($fundTran->vat_input);
                 $dataItem['vat_output'] = format2Dec($fundTran->vat_output);
                 $dataItem['confirmed_beb'] = $fundTran->confirmedBeb();

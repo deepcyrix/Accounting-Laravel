@@ -893,7 +893,14 @@ function load_table(xfund_account_id, xyear) {
         {
           targets: 9,
           render: function(data, type, full, meta) {
-              return '<td class="text-center"><a href="#" class="file-attach "><i class="ti ti-file" data-bs-toggle="tooltip" data-bs-placement="top" title="'  + data + '"></i></a></td>';
+            if(data == 'No File Attached'){
+              return 'No File Attached';
+            }
+              return `<td class="text-center">
+                <a href="`+ route('deep.media-files.retrieve', data.uuid) +`" class="file-attach" target="_blank">
+                  <i class="ti ti-file" data-bs-toggle="tooltip" data-bs-placement="top" title="`  + data + `"></i>
+                </a>
+              </td>`;
           }
         },
         // {
