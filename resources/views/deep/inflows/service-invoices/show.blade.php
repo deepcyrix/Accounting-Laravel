@@ -262,10 +262,13 @@
           </div>
           @break
         @case('Fully collected')
-          @include('_particles.upload-file', [
-              'url' => route('deep.service-invoices.uploadCert', $cipher),
-              'entity' => 'Tax Certificate'
-            ])
+          @if($invoice->tax_code_id)
+            @include('_particles.upload-file', [
+                'url' => route('deep.sales-invoices.uploadCert', $cipher),
+                'entity' => 'Tax Certificate'
+              ])
+          @else
+          @endif
           @break
         @default
           @break
