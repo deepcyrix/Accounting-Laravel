@@ -24,7 +24,7 @@ class BankTransactionController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => $org->name],
-            ['name' => 'Banks List'],
+            ['link' => '/portal/banking/bank-accounts', 'name' => 'Banks Accounts'],
             ['name' => 'Bank Transactions'],
         ];
 

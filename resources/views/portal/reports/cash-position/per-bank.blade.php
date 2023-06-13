@@ -68,15 +68,25 @@
         <i class="ti ti-database-export me-1"></i> Export
       </a>
     </div>
-    <div class="ms-auto">
-      <span class="h3 badge badge-btn bg-blue"><a href="#">Day</a></span>
-      <span class="h3 badge badge-btn bg-blue-lt"><a href="#">Week</a></span>
-      <span class="h3 badge badge-btn bg-blue-lt"><a href="">Month</a></span>
-      <span class="h3 badge badge-btn bg-blue-lt"><a href="">Quarter</a></span>
-      <span class="h3 badge badge-btn bg-blue-lt"><a href="">Annual</a></span>
-    </div>
+    {{-- <div class="ms-auto">
+      <span class="h3 badge badge-btn bg-blue" id="daily-btn">
+        <a href="javascript:void(0);" onclick="tablerswitchPerBank('daily')">Day</a>
+      </span>
+      <span class="h3 badge badge-btn bg-blue-lt" id="weekly-btn">
+        <a href="javascript:void(0);" onclick="tablerswitchPerBank('weekly')">Week</a>
+      </span>
+      <span class="h3 badge badge-btn bg-blue-lt" id="monthly-btn">
+        <a href="javascript:void(0);" onclick="tablerswitchPerBank('monthly')">Month</a>
+      </span>
+      <span class="h3 badge badge-btn bg-blue-lt" id="quarterly-btn">
+        <a href="javascript:void(0);" onclick="tablerswitchPerBank('quarterly')">Quarter</a>
+      </span>
+      <span class="h3 badge badge-btn bg-blue-lt" id="yearly-btn">
+        <a href="javascript:void(0);" onclick="tablerswitchPerBank('yearly')">Annual</a>
+      </span>
+    </div> --}}
   </div>
-  
+
   <div id="main-table-perbank-report">
     <div class="text-center none" id="loader">
       <div class="spinner-grow text-blue" role="status"></div><br>

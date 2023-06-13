@@ -14,7 +14,7 @@
 
 <style type="text/css">
   .table thead tr th {
-    background: #f4f7fb; 
+    background: #f4f7fb;
     color: #206bc4;
   }
   .table-scroll {
@@ -72,7 +72,7 @@
     color: #206bc4;
     font-weight: normal;
     background: #fafbfc;
-  } 
+  }
   th.vheader-label {
     vertical-align: bottom;
   }
@@ -105,15 +105,15 @@
     color: #fff;
     text-decoration: none !important;
   }
-  th.year-header:not(:last-child), 
-  .month-view th:nth-child(12):not(:last-child), 
+  th.year-header:not(:last-child),
+  .month-view th:nth-child(12):not(:last-child),
   .month-view td:nth-child(13):not(:last-child),
-  .quarter-view th:nth-child(4):not(:last-child), 
+  .quarter-view th:nth-child(4):not(:last-child),
   .quarter-view td:nth-child(5):not(:last-child),
   .annual-view th:not(:last-child),
   .annual-view td:not(:last-child) {
     border-right: 1px solid #ccd6e6;
-  } 
+  }
 </style>
 @endsection
 
@@ -169,7 +169,7 @@
   <!-- ========================================================================
       // == WIDGET STATS AREA END
       // ======================================================================== -->
-  
+
     <div class="cash-pos-tabs">
       <ul class="nav nav-tabs-primary tabs-line" data-bs-toggle="tabs">
         <li class="nav-item ">
@@ -244,8 +244,8 @@
     badgeBtns.click(function() {
       badgeBtns.removeClass('bg-blue');
       badgeBtns.addClass('bg-blue-lt');
-      $(this).addClass('bg-blue-lt');
-      $(this).addClass('bg-blue');
+      $(this).closest('span').removeClass('bg-blue-lt');
+      $(this).closest('span').addClass('bg-blue');
     });
   }
 
@@ -285,6 +285,30 @@
       }
     });
   }
+
+  // SwitchPerBank(null);
+  // function tablerswitchPerBank(viewType){
+  //   switchActiveBtn();
+  //   $('#activeReportType').val(viewType);
+  //   SwitchPerBank(viewType);
+  // }
+
+  // function SwitchPerBank(viewType)
+  // {
+  //   $.ajax({
+  //     url: '/portal/reports/cash-positions-perbank-' + viewType,
+  //     type: 'GET',
+  //     success: function(response) {
+  //       $('#loader').hide();
+  //       $('#main-table-perbank-report').empty();
+  //       $('#main-table-perbank-report').html(response.html);
+  //     },
+  //     error: function(xhr, status, error) {
+  //       $('#loader').hide();
+  //       console.log(xhr.responseText);
+  //     }
+  //   });
+  // }
 
   function Consolidate()
   {
