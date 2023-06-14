@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Models\Bank;
+use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -76,6 +77,14 @@ class AcknowledgementReceipt extends Model
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
+    }
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
+    }
+    public function hasFormFile()
+    {
+        return $this->attachments()->whereType('ff')->first() ? true : false;
     }
 
     /**Start Custom Events here */
