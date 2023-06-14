@@ -66,25 +66,28 @@ class PaymentRequestController extends Controller
         $projects = Project::all();
         if ($request->has('caid')) {
             $ca = CashAdvance::whereCode(vaultout($request->caid))->first();
+            $pca = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
+            $cv = CashVoucher::whereCode(vaultout($request->caid))->first();
             if ($ca && $ca->payment_request_id == null) {
                 if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
-
                     return view('deep.outflows.payment-requests.wca', compact('breadcrumbs', 'payees', 'caid', 'ca', 'org', 'projects'));
-                } else {
-                    return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this cash advance entry.');
                 }
-            } else {
-                $pca = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
-                if ($pca && $pca->payment_request_id == null) {
-                    if ($pca->status == 'uploaded') {
-                        $pcaid = $request->caid;
-                    }
-
-                    return view('deep.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
-                } else {
-                    return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this project cash advance entry.');
+            } 
+            if ($pca && $pca->payment_request_id == null) {
+                if ($pca->status == 'uploaded') {
+                    $pcaid = $request->caid;
                 }
+                return view('deep.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
+            }
+            if ($cv && $cv->payment_request_id == null) {
+                if ($cv->status == 'uploaded') {
+                    $cvid = $request->caid;
+                }
+                return view('deep.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'org', 'projects'));
+            }
+            if (!$pca && !$ca && !$cv){
+                return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this project cash advance entry.');
             }
         }
 
