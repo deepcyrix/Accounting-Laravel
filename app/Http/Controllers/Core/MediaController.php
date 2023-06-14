@@ -103,10 +103,17 @@ class MediaController extends Controller
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
         if ($file->attachment != null) {
             $pathToFile = storage_path('app/' . $file->attachment);
-
-            return response()->file($pathToFile, [
-                'Content-Type' => 'application/pdf',
-            ]);
+            $extension = pathinfo($pathToFile, PATHINFO_EXTENSION);
+            if ($extension === 'pdf') {
+                return response()->file($pathToFile, [
+                    'Content-Type' => 'application/pdf',
+                ]);
+            }
+            else{
+                return response()->file($pathToFile, [
+                    'Content-Type' => 'image/' . $extension,
+                ]);
+            }
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
 
