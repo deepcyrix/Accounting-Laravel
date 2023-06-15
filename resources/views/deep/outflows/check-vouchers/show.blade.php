@@ -265,6 +265,13 @@
             'side' => 'deep',
             'pr' => $cv->paymentRequest
           ])
+        @else
+          @if($cv->status == 'uploaded' || $cv->status == 'approved')
+            @include('_particles.create-prf', [
+              'side' => 'deep',
+              'ca' => $cv
+            ])
+          @endif
         @endif
 
         @if($cv->status == 'submitted')

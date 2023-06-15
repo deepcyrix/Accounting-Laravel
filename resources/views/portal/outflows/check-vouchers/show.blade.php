@@ -261,10 +261,17 @@
       <div class="col-lg-3">
 
         @if($cv->paymentRequest)
-          @include('_particles.related-prf', [
-            'side' => 'portal',
-            'pr' => $cv->paymentRequest
-          ])
+        @include('_particles.related-prf', [
+          'side' => 'portal',
+          'pr' => $cv->paymentRequest
+        ])
+        @else
+          @if($cv->status == 'uploaded' || $cv->status == 'approved')
+            @include('_particles.create-prf', [
+              'side' => 'portal',
+              'ca' => $cv
+            ])
+          @endif
         @endif
 
         @if($cv->status == 'submitted')
