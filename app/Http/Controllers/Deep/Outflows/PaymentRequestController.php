@@ -73,6 +73,7 @@ class PaymentRequestController extends Controller
             $pca = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
             $cv = CashVoucher::whereCode(vaultout($request->caid))->first();
             $chv = CheckVoucher::whereCode(vaultout($request->caid))->first();
+            $pcv = PettyCashVoucher::whereCode(vaultout($request->caid))->first();
             if ($ca && $ca->payment_request_id == null) {
                 if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
@@ -97,7 +98,13 @@ class PaymentRequestController extends Controller
                 }
                 return view('deep.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'org', 'projects','cashAdvances','projectCashAdvances','taxCodes'));
             }
-            if (!$pca && !$ca && !$cv && !$chv){
+            if ($pcv && $pcv->payment_request_id == null) {
+                if ($pcv->status == 'uploaded') {
+                    $pcvid = $request->caid;
+                }
+                return view('deep.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'org', 'projects','cashAdvances','projectCashAdvances','taxCodes'));
+            }
+            if (!$pca && !$ca && !$cv && !$chv && !$pcv){
                 return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this project cash advance entry.');
             }
         }
@@ -191,6 +198,13 @@ class PaymentRequestController extends Controller
                         $cv->payment_request_id = $pr->id;
                         $cv->save();
                         tracelog($pr, 'created from check voucher');
+                        tracelog($cv, 'linked with payment request');
+                    }
+                    if($request->petty_cash_voucher_id){
+                        $cv = PettyCashVoucher::find($request->petty_cash_voucher_id);
+                        $cv->payment_request_id = $pr->id;
+                        $cv->save();
+                        tracelog($pr, 'created from petty cash voucher');
                         tracelog($cv, 'linked with payment request');
                     }
                     $pr->requestor = $request->requestor;
