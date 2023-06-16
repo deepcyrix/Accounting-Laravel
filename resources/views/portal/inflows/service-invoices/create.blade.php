@@ -26,7 +26,7 @@
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-    <div class="col-9">
+    <div class="col-lg-9">
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
@@ -309,7 +309,7 @@
         </div>
       </div>
     </div>
-    <div class="col-3">
+    <div class="col-lg-3">
       <div class="card border-0 mb-3 ms-2">
         <div class="card-body row m-1">
           <div class="col-12">
