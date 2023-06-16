@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\AckReceiptStoreRequest;
 use  App\Models\Activity;
 use App\Models\Bank;
+use App\Models\MediaFile;
 use App\Models\Inflows\AcknowledgementReceipt;
 use Illuminate\Http\Request;
 use Str;
@@ -19,7 +20,7 @@ class AcknowledgementReceiptController extends Controller
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['name'=>'Acknowledgment Receipts for ' . $org->name],
+            ['name'=>'Acknowledgement Receipts for ' . $org->name],
         ];
 
         $search = $request->get('search', '');
@@ -45,8 +46,8 @@ class AcknowledgementReceiptController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgment Receipts'],
-            ['name'=> 'Create Acknowledgment Receipt Entry for ' . $org->name],
+            ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
+            ['name'=> 'Create Acknowledgement Receipt Entry for ' . $org->name],
         ];
 
         $banks = Bank::all();
@@ -72,7 +73,7 @@ class AcknowledgementReceiptController extends Controller
             'received_date' => $request->received_date ?? date('Y-m-d'),
         ]);
 
-        return redirect()->route('portal.acknowledgement-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgment Receipt saved!');
+        return redirect()->route('portal.acknowledgement-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgement Receipt saved!');
     }
 
     public function show(Request $request, $cipher)
@@ -85,8 +86,8 @@ class AcknowledgementReceiptController extends Controller
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgment Receipts'],
-                ['name'=>   'Acknowledgment Receipt Entry details'],
+                ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
+                ['name'=>   'Acknowledgement Receipt Entry details'],
             ];
 
             $activities = Activity::where('subject_type', AcknowledgementReceipt::class)
@@ -96,7 +97,7 @@ class AcknowledgementReceiptController extends Controller
             return view('portal.inflows.acknowledgement-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities'));
         } else {
             return redirect()->route('portal.acknowledgement-receipts.index')
-                ->with('danger', 'Invalid Acknowledgment Receipt entry..');
+                ->with('danger', 'Invalid Acknowledgement Receipt entry..');
         }
     }
 
@@ -108,7 +109,7 @@ class AcknowledgementReceiptController extends Controller
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgment Receipts'],
+            ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
             ['name'=> 'Edit Receipt Entry for ' . $org->name . ' #' . $receipt->code],
         ];
 
@@ -143,7 +144,7 @@ class AcknowledgementReceiptController extends Controller
 
         tracelog($receipt, 'updated');
 
-        return redirect()->route('portal.acknowledgement-receipts.show', $cipher)->with('success', 'Acknowledgment Receipt updated!');
+        return redirect()->route('portal.acknowledgement-receipts.show', $cipher)->with('success', 'Acknowledgement Receipt updated!');
     }
 
     public function destroy($id)
@@ -180,7 +181,7 @@ class AcknowledgementReceiptController extends Controller
     public function upload(Request $request, $cipher)
     {
         $request->validate([
-            'attachment' => 'required|file|max:5120|mimes:pdf',
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
 
         $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->firstOrFail();
@@ -189,11 +190,18 @@ class AcknowledgementReceiptController extends Controller
 
             $uuid = Str::uuid();
             $receipt->uuid = $uuid;
-            if (request()->hasFile('attachment')) {
-                $file = request()->file('attachment');
+            if (request()->hasFile('entity_upload_file')) {
+                $file = request()->file('entity_upload_file');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
                 $path = $file->storeAs('receipts/' . $receipt->organization->code, $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'ff',
+                ]);
+                $receipt->attachments()->save($media);
                 $receipt->attachment = $path;
             }
             $receipt->saveQuietly();

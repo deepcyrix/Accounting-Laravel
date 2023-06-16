@@ -7,6 +7,7 @@ use App\Models\MediaFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Intervention\Image\Facades\Image;
+use Illuminate\Support\Facades\Storage;
 use Str;
 
 class MediaController extends Controller
@@ -62,11 +63,18 @@ class MediaController extends Controller
         if ($request->hasFile('attachment')) {
             $uuid = Str::uuid();
             $file = $request->file('attachment');
-            if (!getimagesize($file->path())) {
-                // Invalid image file, handle the error
-                File::delete($path);
-                return response()->json(['error' => 'Invalid image file.']);
+            $extension = $file->getClientOriginalExtension();
+            // Check if the file is an image
+            if (in_array($extension, ['jpg', 'jpeg', 'png'])) {
+                try {
+                    $imageSize = getimagesize($file->path());
+                } catch (\Exception $e) {
+                    // Error occurred while checking image size
+                    Storage::delete($file->path());
+                    return response()->json(['error' => 'Invalid image file.'],400);
+                }
             }
+            
             $filename = str_replace(' ', '_', $uuid) . '.' . $file->getClientOriginalExtension();
 
             // $path = '/' . auser()->id . '/' . date('Y') . '/' . date('Y.m') . '/' . $filename;
@@ -95,10 +103,17 @@ class MediaController extends Controller
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
         if ($file->attachment != null) {
             $pathToFile = storage_path('app/' . $file->attachment);
-
-            return response()->file($pathToFile, [
-                'Content-Type' => 'application/pdf',
-            ]);
+            $extension = pathinfo($pathToFile, PATHINFO_EXTENSION);
+            if ($extension === 'pdf') {
+                return response()->file($pathToFile, [
+                    'Content-Type' => 'application/pdf',
+                ]);
+            }
+            else{
+                return response()->file($pathToFile, [
+                    'Content-Type' => 'image/' . $extension,
+                ]);
+            }
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
 
