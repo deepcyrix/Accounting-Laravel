@@ -88,7 +88,7 @@
 @section('content')
   <div class="container-xl">
     <div class="row">
-      <div class="col-lg-9">
+      <div class="col-xl-9 mb-3">
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
@@ -209,7 +209,7 @@
           </div>
         </div>
       </div>
-      <div class="col-lg-3">
+      <div class="col-xl-3">
         @switch($so->currentStatus()->name)
           @case('Draft')
             @include('_particles.inflows-cta.so-draft', [

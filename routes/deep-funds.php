@@ -28,7 +28,7 @@ Route::group(['prefix'=>'deep/funds', 'middleware'=> ['type:deepend',
     ->name('fund-transactions.')->group(function () {
         // Route::post('upload/multiple/{id}', 'multipleUpload')->name('multipleUpload');
         Route::post('upload/{id}', 'uploadStatement')->name('uploadStatement');
-        // Route::post('fetch/statement', 'fetchFundStatement')->name('fetchFundStatement');
+        Route::post('fetch/statement', 'fetchFundStatement')->name('fetchFundStatement');
         Route::post('table/fetch', 'fetch')->name('fetch');
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
     });

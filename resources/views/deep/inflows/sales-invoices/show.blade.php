@@ -302,6 +302,9 @@
               <div class="form-label">Supporting Files</div>
               @foreach($invoice->attachments as $file)
               @if($file->type == 'sf')
+                @if(strpos($file->remarks, 'Tax certificate') !== false)
+                  @continue
+                @endif
                 <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
                   target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
                   <br>

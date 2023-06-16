@@ -8,9 +8,11 @@ use App\Http\Requests\Portal\FundTransactionUpdateRequest;
 use App\Models\Funds\FundAccount;
 use App\Models\Funds\FundBalance;
 use App\Models\Funds\FundTransaction;
+use App\Models\Funds\FundStatement;
 use App\Models\MediaFile;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use DB;
 use Str;
 
 class FundTransactionController extends Controller
@@ -65,7 +67,7 @@ class FundTransactionController extends Controller
         } elseif (Carbon::parse($latest_bb->date) > Carbon::parse($request->date)) {
             //dd('success');
             return redirect()->back()
-            ->withDanger('Cannot create entry when entered date overlaps the latest bank balance date');
+            ->withDanger('Cannot create entry when entered date overlaps the latest fund balance date');
         }
 
         $previousBalance = FundBalance::where('fund_account_id', $fundAcctId)
@@ -190,13 +192,14 @@ class FundTransactionController extends Controller
                 $dataItem['balance'] = format2Dec($fundTran->balance);
                 $dataItem['remarks'] = $fundTran->remarks;
                 $dataItem['fund_account_id'] = $fundTran->fund_account_id;
-                $dataItem['source_doc'] = $fundTran->attachments()->first()?? 'No File Attached';
+                $dataItem['source_doc'] = $fundTran->attachments()->first() ?? 'No File Attached';
                 $dataItem['vat_input'] = format2Dec($fundTran->vat_input);
                 $dataItem['vat_output'] = format2Dec($fundTran->vat_output);
                 $dataItem['confirmed_beb'] = $fundTran->confirmedBeb();
-                // $dataItem['with_fund_statement'] = $fundTran->hasfundStatement();
+                $dataItem['with_fund_statement'] = $fundTran->hasFundStatement();
+                $dataItem['fund_statement_file'] = $fundTran->hasFundStatementFile();
                 $dataItem['created_at'] = $fundTran->created_at->diffForHumans();
-                $dataItem['vaultInCode'] = vaultin($fundTran->code);
+                $dataItem['vaultInCode'] = $fundTran->vaultInCode;
                 $data[] = $dataItem;
             }
         }
@@ -218,6 +221,81 @@ class FundTransactionController extends Controller
             'data' => [],
             ]);
         }
+    }
+
+    public function uploadStatement(Request $request, $id)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file|max:5120|mimes:jpg,jpeg,png,pdf,docs,txt',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $group = date('Y-m-d', strtotime($request->group_date));
+            $bt = FundTransaction::where('fund_account_id', $id)
+                ->where('date', $group)
+                ->firstOrFail();
+
+            if ($bt) {
+                $uuid = Str::uuid();
+                $bs = new FundStatement();
+                $bs->date = $group;
+                $bs->ref = $request->ref;
+                $bs->description = $request->description;
+                $bs->remarks = $request->remarks;
+                $bs->fund_account_id = $id;
+                $bs->save();
+
+                if (request()->hasFile('entity_upload_file')) {
+                    $file = request()->file('entity_upload_file');
+                    $filename = $bt->organization->code . '/fund-transaction/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $path = $filename;
+                    $path = $file->storeAs('attachments', $path);
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'sf',
+                    ]);
+                    $bs->attachments()->save($media);
+                }
+                DB::commit();
+
+                return response()->json(['status'=>'success']);
+            }
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return response()->json($e);
+        }
+    }
+
+    public function fetchFundStatement(Request $request)
+    {
+        $xyear = $request->input('xyear');
+        $statements = FundStatement::where('fund_account_id', $request->fund_account_id)
+            ->whereHas('attachments')
+            ->whereYear('date',$xyear)
+            ->with('attachments')
+            ->get()
+            ->groupBy(function ($statement) {
+                return $statement->date;
+            });
+
+        $list = [];
+        foreach ($statements as $key => $records) {
+            foreach ($records as $record) {
+                foreach ($record->attachments as $media) {
+                    $list[$key][] = [
+                        'filename' => $media->name,
+                        'uuid' => $media->uuid
+                    ];
+                }
+            }
+        }
+        $grouped = collect($list);
+
+        return response()->json(['grouped'=>$grouped]);
     }
 
     public function edit($cipher)
