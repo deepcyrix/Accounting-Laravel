@@ -3,6 +3,7 @@
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 //Authentication and User Management
@@ -223,6 +224,14 @@ function getDynamicFile($file)
 function getPrimeFile($url)
 {
     $pathToFile = config('solarflow.primecc_url') . '/storage/' . $url;
+    $response = Http::head($pathToFile);
+    if ($response->ok()) {
+        return $pathToFile;
+    }
+    else{
+        return $pathToFile = asset('doi/assets/branding/fw-logo-icon-resize.png');
+    }
+    //$pathToFile = asset('static/avatars/003f.jpg');
 
     return $pathToFile;
 }
