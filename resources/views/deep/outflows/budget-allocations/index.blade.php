@@ -31,7 +31,7 @@
 
 @section('content')
 <div class="container-fluid">
-  @widget('ba_widget')
+  {{-- @widget('ba_widget') --}}
   <div id="tag_container">
     @include('deep.outflows.budget-allocations.table')
   </div>
