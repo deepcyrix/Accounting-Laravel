@@ -70,7 +70,7 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Label</label>
-          <input type="text" class="form-control" maxlength="15" name="label" placeholder="Enter account label" id="account_label" required>
+          <input type="text" class="form-control" maxlength="20" name="label" placeholder="Enter account label" id="account_label" required>
           @include('_particles.validation', [
             'invalid' => 'enter account label'
           ])
@@ -97,13 +97,29 @@
             <select class="basic form-select" name="currency_id" id="currency_id" required>
               <option value="" selected disabled>Select currency</option>
               @foreach ($currencies as $currency)
-                <option value="{{$currency->id}}">
-                  {{$currency->name}}
+                <option value="{{$currency->id}}" data-iso_code="{{ $currency->iso_code }}">
+                  {{$currency->name}} ({{ $currency->iso_code }})
                 </option>
               @endforeach
             </select>
             @include('_particles.validation', [
               'invalid' => 'select currency'
+            ])
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="mb-3">
+            <label class="form-label">Balance Date</label>
+            <input type="date" id="bb_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
+            @include('_particles.validation', [
+              'invalid' => 'select balance date'
+            ])
+          </div>
+          <div class="mb-3">
+            <label class="form-label" id="bb-label">Balance</label>
+            <input type="number" id="bb_balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="0.00">
+            @include('_particles.validation', [
+              'invalid' => 'enter beginning balance'
             ])
           </div>
         </div>
@@ -135,6 +151,14 @@
 @include('_partials.delete-js')
 
 <script>
+  $(document).on('change', '#currency_id', function () {
+    var selectedCurrency = $(this).val();
+    var selectedOption = $(this).find('option:selected');
+    var isoCode = selectedOption.data('iso_code') || 'PHP';
+    $('#bb-label').text('Balance (' + isoCode + ')');
+  });
+</script>
+<script>
   $(".basic").select2({
     placeholder: "Select",
     dropdownAutoWidth: true,
@@ -159,6 +183,8 @@
     offcanvas.find('#account_label').val('');
     offcanvas.find('#account_type_id').val('').trigger('change');
     offcanvas.find('#currency_id').val('').trigger('change');
+    offcanvas.find('#bb_date').val('');
+    offcanvas.find('#bb_balance').val('');
 
     $(':input','#offcanvas-form')
       .not(':button, :submit, :reset, :hidden')
@@ -184,7 +210,9 @@
       offcanvas.find('#routing_number').val(data[0].routing_number);
       offcanvas.find('#account_label').val(data[0].label);
       offcanvas.find('#account_type_id').val(data[0].account_type_id).trigger('change');
-      offcanvas.find('#currency_id').val(data[0].bank_id).trigger('change');
+      offcanvas.find('#currency_id').val(data[0].currency_id).trigger('change');
+      offcanvas.find('#bb_date').val(data[3]);
+      offcanvas.find('#bb_balance').val(data[2]);
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });

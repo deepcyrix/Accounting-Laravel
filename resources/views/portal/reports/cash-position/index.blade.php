@@ -253,6 +253,7 @@
     if (viewType === undefined || viewType === null) {
       viewType = 'daily';
     }
+    console.log(viewType);
     $('#loader').show();
     $.ajax({
       url: '/portal/reports/cash-positions-' + viewType,
@@ -261,6 +262,7 @@
         $('#loader').hide();
         $('#main-table-report').empty();
         $('#main-table-report').html(response.html);
+        console.log('table updated');
       },
       error: function(xhr, status, error) {
         $('#loader').hide();

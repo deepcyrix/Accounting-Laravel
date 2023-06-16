@@ -29,7 +29,7 @@ class BankAccountController extends Controller
 
         $accountTypes = AccountType::all();
         $banks = Bank::all();
-        $currencies = Currency::select('id', 'name')->get();
+        $currencies = Currency::select('id', 'name', 'iso_code', 'symbol')->get();
         $search = $request->get('search', '');
         $bankAccounts = BankAccount::organizationWide()
             ->search($search)
@@ -66,8 +66,9 @@ class BankAccountController extends Controller
             ->firstOrCreate([
                 'organization_id' => $org->id,
                 'bank_account_id' => $ba->id,
-                'date' => date('Y-m-d'),
-                'balance' => 0,
+                'date' => $request->date ?? date('Y-m-d'),
+                'balance' => $request->balance ?? 0,
+                'status' => 'beginning',
                 'remarks' => 'beginning balance',
             ]);
 
@@ -89,6 +90,13 @@ class BankAccountController extends Controller
         $ba->currency_id = $request->currency_id;
         $ba->save();
 
+        if($request->balance && $request->balance > 0) {
+            $bb = $ba->beginning_entry;
+            $bb->date = $request->date;
+            $bb->balance = $request->balance;
+            $bb->save();
+        }
+
         return redirect()->route('portal.bank-accounts.index')
             ->withSuccess('Successfully Updated Bank Account');
     }
@@ -96,7 +104,6 @@ class BankAccountController extends Controller
     public function destroy($id)
     {
         BankAccount::find($id)->delete();
-
         return redirect()->route('portal.bank-accounts.index')
             ->withSuccess('Successfully Deleted Bank Account');
     }
@@ -105,8 +112,9 @@ class BankAccountController extends Controller
     {
         $ba = BankAccount::find($id);
         $account_number = vaultout($ba->account_number);
-
-        return response()->json([$ba, $account_number]);
+        $bbalance = $ba->beginning_entry->balance ?? 0;
+        $bbdate = $ba->beginning_entry->date;
+        return response()->json([$ba, $account_number, $bbalance, $bbdate]);
     }
 
     public function confirm(Request $request)
@@ -121,7 +129,7 @@ class BankAccountController extends Controller
         $bankAccountId = $request->bank_account_id;
 
         $bankAccount = BankAccount::with('organization')->find($bankAccountId);
-        $latestTransaction = BankTransaction::bank($bankAccountId)->todate($date)->latest()->first();
+        $latestTransaction = BankTransaction::bank($bankAccountId)->dateWide($date)->latest()->first();
         $balanceEntry = BankBalance::accountWide($bankAccountId)->dateWide($date)->first();
 
         if (!$balanceEntry) {

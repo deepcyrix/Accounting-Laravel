@@ -15,6 +15,8 @@ Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
     Route::post('/bank-accounts/batch-delete', [BankAccountController::class, 'batchDelete'])->name('bank-accounts.batchDelete');
     Route::resource('bank-accounts', BankAccountController::class)->except(['create', 'show']);
 
+    Route::post('bank-transactions/fetch/balance-history', [BankTransactionController::class, 'fetchBalanceHistory'])->name('bank-transactions.fetchBalanceHistory');
+
     Route::post('bank-transactions-upload/multiple/{id}', [BankTransactionController::class, 'multipleUpload'])->name('bank-transactions.multipleUpload');
     Route::post('bank-transactions-upload/{id}', [BankTransactionController::class, 'uploadStatement'])->name('bank-transactions.uploadStatement');
     Route::post('bank-transactions-upload/fetch/statement', [BankTransactionController::class, 'fetchBankStatement'])->name('bank-transactions.fetchBankStatement');

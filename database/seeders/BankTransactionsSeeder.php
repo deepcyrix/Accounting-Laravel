@@ -19,26 +19,26 @@ class BankTransactionsSeeder extends Seeder
         foreach ($dates as $date) {
             foreach ($bankAccountIds as $bankAccountId) {
                 $balance = rand(10000, 1000000);
-                $balance1 = [
-                    'organization_id' => 1,
-                    'bank_account_id' => $bankAccountId,
-                    'date' => $date->toDateString(),
-                    'balance' => $balance,
-                    'status' => 'beginning',
-                    'remarks' => 'Beginning balance',
-                    'created_at' => Carbon::now(),
-                    'updated_at' => Carbon::now(),
-                ];
-                $balance2 = [
-                    'organization_id' => 1,
-                    'bank_account_id' => $bankAccountId,
-                    'date' => $date->toDateString(),
-                    'balance' => $balance,
-                    'status' => 'running',
-                    'remarks' => 'Running balance',
-                    'created_at' => Carbon::now(),
-                    'updated_at' => Carbon::now(),
-                ];
+                // $balance1 = [
+                //     'organization_id' => 1,
+                //     'bank_account_id' => $bankAccountId,
+                //     'date' => $date->toDateString(),
+                //     'balance' => $balance,
+                //     'status' => 'beginning',
+                //     'remarks' => 'Beginning balance',
+                //     'created_at' => Carbon::now(),
+                //     'updated_at' => Carbon::now(),
+                // ];
+                // $balance2 = [
+                //     'organization_id' => 1,
+                //     'bank_account_id' => $bankAccountId,
+                //     'date' => $date->toDateString(),
+                //     'balance' => $balance,
+                //     'status' => 'running',
+                //     'remarks' => 'Running balance',
+                //     'created_at' => Carbon::now(),
+                //     'updated_at' => Carbon::now(),
+                // ];
                 $balance3 = [
                     'organization_id' => 1,
                     'bank_account_id' => $bankAccountId,
@@ -51,10 +51,10 @@ class BankTransactionsSeeder extends Seeder
                 ];
 
                 // Generate transaction code
-                $bankBalanceModel = new \App\Models\Banking\BankBalance($balance1);
-                $bankBalanceModel->save();
-                $bankBalanceModel = new \App\Models\Banking\BankBalance($balance2);
-                $bankBalanceModel->save();
+                // $bankBalanceModel = new \App\Models\Banking\BankBalance($balance1);
+                // $bankBalanceModel->save();
+                // $bankBalanceModel = new \App\Models\Banking\BankBalance($balance2);
+                // $bankBalanceModel->save();
                 $bankBalanceModel = new \App\Models\Banking\BankBalance($balance3);
                 $bankBalanceModel->save();
             }

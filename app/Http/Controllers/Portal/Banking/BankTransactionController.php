@@ -38,6 +38,14 @@ class BankTransactionController extends Controller
             $latestAcct = BankAccount::find(vaultout($request->bank_account_id));
         }
 
+        if($latestAcct->balances()->count() > 1){
+            $acctDate = $latestAcct->latest_entry->date;
+            $acctBalance = $latestAcct->latest_entry->balance;
+        } else {
+            $acctDate = $latestAcct->beginning_entry->date;
+            $acctBalance = $latestAcct->beginning_entry->balance;
+        }
+
         $bankAcctId = $latestAcct->id;
         $year = date('Y');
 
@@ -45,7 +53,7 @@ class BankTransactionController extends Controller
 
         return view(
             'portal.banking.transactions.index',
-            compact('breadcrumbs', 'org', 'bankAccounts', 'latestAcct', 'year')
+            compact('breadcrumbs', 'org', 'bankAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year')
         );
     }
 
@@ -157,7 +165,13 @@ class BankTransactionController extends Controller
             }
         }
 
-        return redirect()->route('portal.bank-transactions.index')->with('success', 'Successfully Updated Bank Transaction');
+        $bb = BankBalance::accountWide($request->bank_account_id)
+            ->dateWide($request->date)->latest()->first();
+        $bb->balance = $request->balance;
+        $bb->save();
+
+        return redirect()->route('portal.bank-transactions.index')
+            ->with('success', 'Successfully Updated Bank Transaction');
     }
 
     public function destroy($id)
@@ -362,6 +376,28 @@ class BankTransactionController extends Controller
 
             return response()->json($e);
         }
+    }
+
+    public function fetchBalanceHistory(Request $request)
+    {
+        $balances = BankBalance::accountWide($request->bank_account_id)
+            ->get()
+            ->groupBy(function ($balance) {
+                return $balance->date;
+            });
+
+        $list = [];
+        foreach ($balances as $key => $records) {
+            foreach ($records as $record) {
+                $list[$key][] = [
+                    'date' => $record->date,
+                    'balance' => $record->balance
+                ];
+            }
+        }
+        $grouped = collect($list);
+
+        return response()->json(['grouped'=>$grouped]);
     }
 
     public function fetchBankStatement(Request $request)
