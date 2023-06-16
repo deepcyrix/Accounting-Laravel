@@ -64,27 +64,48 @@ class PaymentRequestController extends Controller
 
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
+        $taxCodes = TaxCode::all();
+        $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
+        $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
+
         if ($request->has('caid')) {
             $ca = CashAdvance::whereCode(vaultout($request->caid))->first();
+            $pca = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
+            $cv = CashVoucher::whereCode(vaultout($request->caid))->first();
+            $chv = CheckVoucher::whereCode(vaultout($request->caid))->first();
+            $pcv = PettyCashVoucher::whereCode(vaultout($request->caid))->first();
             if ($ca && $ca->payment_request_id == null) {
                 if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
-
                     return view('portal.outflows.payment-requests.wca', compact('breadcrumbs', 'payees', 'caid', 'ca', 'org', 'projects'));
-                } else {
-                    return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this cash advance entry.');
                 }
-            } else {
-                $pca = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
-                if ($pca && $pca->payment_request_id == null) {
-                    if ($pca->status == 'uploaded') {
-                        $pcaid = $request->caid;
-                    }
-
-                    return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
-                } else {
-                    return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this project cash advance entry.');
+            } 
+            if ($pca && $pca->payment_request_id == null) {
+                if ($pca->status == 'uploaded') {
+                    $pcaid = $request->caid;
                 }
+                return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
+            }
+            if ($cv && $cv->payment_request_id == null) {
+                if ($cv->status == 'uploaded') {
+                    $cvid = $request->caid;
+                }
+                return view('portal.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'org', 'projects','cashAdvances','projectCashAdvances','taxCodes'));
+            }
+            if ($chv && $chv->payment_request_id == null) {
+                if ($chv->status == 'uploaded') {
+                    $chvid = $request->caid;
+                }
+                return view('portal.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'org', 'projects','cashAdvances','projectCashAdvances','taxCodes'));
+            }
+            if ($pcv && $pcv->payment_request_id == null) {
+                if ($pcv->status == 'uploaded') {
+                    $pcvid = $request->caid;
+                }
+                return view('portal.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'org', 'projects','cashAdvances','projectCashAdvances','taxCodes'));
+            }
+            if (!$pca && !$ca && !$cv && !$chv && !$pcv){
+                return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this project cash advance entry.');
             }
         }
 
@@ -101,9 +122,6 @@ class PaymentRequestController extends Controller
         //     }
         // }
 
-        $taxCodes = TaxCode::all();
-        $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
-        $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
 
         return view('portal.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'payees', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects'));
     }
@@ -168,6 +186,27 @@ class PaymentRequestController extends Controller
                     tracelog($pca, 'linked with payment request');
                     break;
                 default:
+                    if($request->cash_voucher_id){
+                        $cv = CashVoucher::find($request->cash_voucher_id);
+                        $cv->payment_request_id = $pr->id;
+                        $cv->save();
+                        tracelog($pr, 'created from cash voucher');
+                        tracelog($cv, 'linked with payment request');
+                    }
+                    if($request->check_voucher_id){
+                        $cv = CheckVoucher::find($request->check_voucher_id);
+                        $cv->payment_request_id = $pr->id;
+                        $cv->save();
+                        tracelog($pr, 'created from check voucher');
+                        tracelog($cv, 'linked with payment request');
+                    }
+                    if($request->petty_cash_voucher_id){
+                        $cv = PettyCashVoucher::find($request->petty_cash_voucher_id);
+                        $cv->payment_request_id = $pr->id;
+                        $cv->save();
+                        tracelog($pr, 'created from petty cash voucher');
+                        tracelog($cv, 'linked with payment request');
+                    }
                     $pr->requestor = $request->requestor;
                     $pr->purpose = $request->purpose;
                     $pr->project_id = $project->id;

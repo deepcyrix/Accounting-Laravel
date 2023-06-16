@@ -53,7 +53,7 @@
           <td>
             @if($chv->payment_request_id && $chv->paymentRequest)
             <strong>
-              <a target="_blank" href="{{ route('portal.payment-requests.show', vaultin($chv->paymentRequest->code)) }}">{{ $chv->payment_request_id }}</a>
+              <a target="_blank" href="{{ route('portal.payment-requests.show', vaultin($chv->paymentRequest->code)) }}">{{ $chv->paymentRequest->code }}</a>
             </strong>
             @else
             -

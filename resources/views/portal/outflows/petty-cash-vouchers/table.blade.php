@@ -53,7 +53,7 @@
           <td>
             @if($pcv->paymentRequest)
             <strong>
-              <a target="_blank" href="{{ route('portal.payment-requests.show', vaultin($pcv->paymentRequest->code)) }}">{{ $pcv->prid }}</a>
+              <a target="_blank" href="{{ route('portal.payment-requests.show', vaultin($pcv->paymentRequest->code)) }}">{{ $pcv->paymentRequest->code }}</a>
             </strong>
             @else
             -

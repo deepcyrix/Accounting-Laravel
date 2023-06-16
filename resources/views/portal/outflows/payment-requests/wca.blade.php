@@ -56,7 +56,7 @@
                         <td class="col-4 trlabel ps-2">Related CALF Entry:</td>
                         <td class="col-8 p-1">
                           <input type="hidden" name="cash_advance_id" value="{{ $ca->id }}">
-                          <a href="{{ route('portal.cash-advances.show', $ca->code) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $ca->code }}</a>
+                          <a href="{{ route('portal.cash-advances.show', vaultin($ca->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $ca->code }}</a>
                         </td>
                       </tr>
                       <tr>

@@ -180,6 +180,13 @@
             'side' => 'portal',
             'pr' => $cv->paymentRequest
           ])
+        @else
+          @if($cv->status == 'uploaded' || $cv->status == 'approved')
+            @include('_particles.create-prf', [
+              'side' => 'portal',
+              'ca' => $cv
+            ])
+          @endif
         @endif
 
         @if($cv->status == 'submitted')
