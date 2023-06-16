@@ -98,7 +98,7 @@
   /*td:nth-child(3) {
     width: 20px !important;
   }*/
-  /*td#bank-desc {
+  /*td#fund-desc {
     width: 20px !important;
   }*/
 </style>
@@ -109,7 +109,7 @@
     <div class="btn-list">
       <div class="col-12 mb-3" id="filter-zone">
       {{-- <div class="card"> --}}
-        <form id="selform" action="{{-- {{ route('portal.bank-trans') }} --}}" method="GET">
+        <form id="selform" action="{{-- {{ route('portal.fund-trans') }} --}}" method="GET">
         @csrf
           {{-- <div class="card-body"> --}}
             <div class="row">
@@ -151,7 +151,7 @@
             </div>
             {{-- <div class="row align-items-center">
               <div class="col">
-                <h3><i class="ti ti-filter"></i> Bank Transaction Filter</h3>
+                <h3><i class="ti ti-filter"></i> fund Transaction Filter</h3>
               </div>
               <div class="col-auto">
                 <button type="reset" class="btn btn-secondary">
@@ -190,7 +190,7 @@
           <div class="d-flex align-items-center">
             <div class="text-primary fw-bold me-5" style="font-size: 0.89rem">Beginning Balance: </div>
             <div class="fs-3 ms-auto me-2 w-50">
-              <input type="number" class="form-control text-line" name="beg_bal" placeholder="Add Bank Beginning Balance">
+              <input type="number" class="form-control text-line" name="beg_bal" placeholder="Add fund Beginning Balance">
             </div>
             <a href="#" class="btn btn-primary btn-pill">
              Save
@@ -231,17 +231,17 @@
       // == END
       // ======================================================================== -->
 
-    {{-- <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
+    <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
             <a href="" id="view-bs-files" class="text-blue fw-bold my-auto" data-bs-toggle="modal" data-bs-target="#bs-files-list" style="font-size: 0.89rem">
-              <i class="ti ti-eye me-2"></i>View All Bank Statement Attachments
+              <i class="ti ti-eye me-2"></i>View All Fund Statement Attachments
             </a>
           </div>
         </div>
       </div>
-    </div>   --}}
+    </div>  
 
     <div class="col-sm-12 mb-3">
       <div class="card">
@@ -279,9 +279,9 @@
 @endsection
 
 @section('offcanvas')
-<div class="offcanvas offcanvas-end" tabindex="-1" id="addFundTrans" aria-labelledby="addFundTransLabel">
+<div class="offcanvas offcanvas-end" tabindex="-1" id="addfundTrans" aria-labelledby="addfundTransLabel">
   <div class="offcanvas-header">
-    <h2 class="offcanvas-title" id="addFundTransLabel">Add Fund Transaction</h2>
+    <h2 class="offcanvas-title" id="addfundTransLabel">Add fund Transaction</h2>
     <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
@@ -292,8 +292,8 @@
     <div>
       <input type="hidden" name="txntype" id="txntype">
       <div class="mb-3">
-        <label class="form-label">Fund Code</label>
-        <h4 class="fund_filter">{{ $latestAcct->label }}</h4>
+        <label class="form-label">fund Code</label>
+        <h4 class="fund_filter">{{ $latestAcct->fund_filter }}</h4>
       </div>
       <div class="mb-3">
         <label class="form-label required">Transaction Date</label>
@@ -319,7 +319,7 @@
       </div>
       <div class="mb-3">
         <label class="form-label required">Balance</label>
-        <input type="number" step="0.1" class="form-control" id="balance" name="balance" placeholder="Balance">
+        <input type="number" step="0.1" id="balance" class="form-control" name="balance" placeholder="Balance">
       </div>
       <div class="mb-3">
         <label class="form-label">Remarks</label>
@@ -466,7 +466,7 @@
             </div>
             <p class="empty-title">No attachments found</p>
             <p class="empty-subtitle text-muted">
-              No bank statement files are uploaded yet for this bank.
+              No fund statement files are uploaded yet for this fund.
             </p>
           </div> --}}
         <!-- ========================================================================
@@ -477,7 +477,7 @@
         // == WITH FILES LIST
         // ======================================================================== --> 
             
-        <div class="scroll-track-visible ms-3" id="bank-statement-list">
+        <div class="scroll-track-visible ms-3" id="fund-statement-list">
           
           {{-- <div class="group group-start">
             <h4>06-May-00</h4>
@@ -520,9 +520,9 @@
         @csrf
         <div class="modal-body">
           <div class="mb-3">
-            <label class="form-label">Bank Code</label>
+            <label class="form-label">Fund Code</label>
             <input type="hidden" name="fund_account_id" value="{{ vaultin($latestAcct->id) }}">
-            <h4 class="fund_filter">{{ $latestAcct->bank_filter }}</h4>
+            <h4 class="fund_filter">{{ $latestAcct->fund_filter }}</h4>
           </div>
           <div class="mb-3">
             <label class="form-label required">Balance Date</label>
@@ -547,12 +547,12 @@
   </div>
 </div>
 
-<!-- Upload Bank Statement -->
+<!-- Upload fund Statement -->
 <div class="modal fade scroll-out align-top" id="uploadFile" tabindex="-1" role="dialog" aria-labelledby="overlayInviteUsersLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-scrollable short">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="overlayInviteUsersLabel"><i class="ti ti-user-plus icon"></i> Upload Fund Statement</h5>
+        <h5 class="modal-title" id="overlayInviteUsersLabel"><i class="ti ti-user-plus icon"></i> Upload fund Statement</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -565,7 +565,7 @@
             <input type="text" name="group_date" id="group_date" hidden>
             <div class="row">
               <div class="col-12 mb-3">
-                <label class="form-label required">Fund Statement File</label>
+                <label class="form-label required">fund Statement File</label>
                 <div class="dropzone" id="myDropzone"></div>
               </div>
               <div class="row">
@@ -627,14 +627,14 @@
 </div>
 
 <!-- ===================================================================
-  DATE PERIOD UPLOAD BANK STATEMENT
+  DATE PERIOD UPLOAD fund STATEMENT
 ========================================================================-->
 
 <div class="modal fade scroll-out align-top" id="datePeriod" tabindex="-1" role="dialog" aria-labelledby="overlayInviteUsersLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-scrollable short">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="overlayInviteUsersLabel"><i class="ti ti-user-plus icon"></i> Upload Fund Statement</h5>
+        <h5 class="modal-title" id="overlayInviteUsersLabel"><i class="ti ti-user-plus icon"></i> Upload fund Statement</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
@@ -645,7 +645,7 @@
             <input type="text" name="code" class="cipher_code" hidden>
             <div class="row">
               <div class="col-12 mb-3">
-                <label class="form-label required">Fund Statement File</label>
+                <label class="form-label required">fund Statement File</label>
                 <div class="dropzone" id="myDropzone2"></div>
               </div>
               <div class="row">
@@ -728,18 +728,18 @@
 @include('_partials.checkbox-js')
 @include('_partials.batch-delete-js')
 @include('_partials.delete-js')
-{{-- <script>
-  $(".banksel").select2({
-    placeholder: "Select Fund",
+<script>
+  $(".fundsel").select2({
+    placeholder: "Select fund",
     dropdownAutoWidth: true,
     allowClear: true,
     width: '100%',
-    dropdownParent: $('#addBankTrans')
+    dropdownParent: $('#addfundTrans')
   });
-</script> --}}
+</script>
 {{-- <script type="text/javascript">
   $('select[name="filter_year"]').select2();
-  $('select[name="filter_bank_account"]').select2();
+  $('select[name="filter_fund_account"]').select2();
 </script> --}}
 @include('_partials.calendar-js')
 <script type="text/javascript">
@@ -761,7 +761,7 @@ function load_table(xfund_account_id, xyear) {
      //  serverSide: true,
      //  ajax: 'asset('doi/json/dt-ra.json'',
     ajax: {
-      // url: '{{ asset('doi/json/bank-transactions.json') }}',
+      // url: '{{ asset('doi/json/fund-transactions.json') }}',
       url:"{{ route('deep.fund-transactions.fetch') }}",
       type:"POST",
       data:{
@@ -798,10 +798,11 @@ function load_table(xfund_account_id, xyear) {
           var fundStatementAttached = false;//hasStatement(group);
           var confirmedBEB = false; //hasConfirmedBeb(group);
           var fundAcctId = $('#sel_fund_account').val();
+          var that_data = null;
           
           rows.every(function () {
             var data = this.data();
-
+            that_data = data;
             if(data.with_fund_statement){
               fundStatementAttached = true;
             }
@@ -830,7 +831,7 @@ function load_table(xfund_account_id, xyear) {
 
           if (fundStatementAttached) {
             html += '<div class="ms-auto">' +
-                  '<a id="view-bs">' +
+                  '<a href="'+ route('deep.media-files.retrieve', that_data.fund_statement_file.uuid) +'" id="view-bs" target="_blank">' +
                     '<i class="ti ti-file-invoice"></i>  View Fund Statement' +
                   '</a>' +
                 '</div>';
@@ -843,7 +844,7 @@ function load_table(xfund_account_id, xyear) {
           } else {
             html += '<label id="upload-bs" class="ms-auto">' +
                       '<input id="input-upload-bs" type="file" style="display:none" />' +
-                      '<a data-id="'+ fundAcctId +'" data-group="' + group + '" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadFund">' +
+                      '<a data-id="'+ fundAcctId +'" data-group="' + group + '" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadfund">' +
                         '<i class="ti ti-upload"></i>  Upload Fund Statement' +
                       '</a></label>';
               if (confirmedBEB) {
@@ -922,7 +923,7 @@ function load_table(xfund_account_id, xyear) {
           orderable: false,
           render: function (data, type, full, meta) {
             return (
-              `<span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addFundTrans"
+              `<span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addfundTrans"
                data-id="` + full['vaultInCode'] + `"><i class="ti ti-edit"></i></a>
               <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('deep.fund-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
@@ -953,7 +954,7 @@ function load_table(xfund_account_id, xyear) {
               </div>
               <p class="empty-title">No data found</p>
               <p class="empty-subtitle text-muted">
-                Click on <span class="text-primary"><i class="ti ti-plus"></i> Create Entry</span> button to add Fund Transactions.
+                Click on <span class="text-primary"><i class="ti ti-plus"></i> Create Entry</span> button to add fund Transactions.
               </p>
             </div>`,
       },
@@ -985,10 +986,10 @@ function load_table(xfund_account_id, xyear) {
               <i class="ti ti-plus me-1"></i> Create Entry
             </button>
             <div class="dropdown-menu dropdown-menu-end">
-              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleDeposit()" role="button" aria-controls="#addFundTrans">
+              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addfundTrans" onclick="toggleDeposit()" role="button" aria-controls="#addfundTrans">
                 <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
               </a>
-              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addFundTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addFundTrans" id="withdrawal-link">
+              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addfundTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addfundTrans" id="withdrawal-link">
                 <i class="ti ti-chart-arrows me-2"></i> Withdrawal
               </a>
             </div>
@@ -1045,7 +1046,7 @@ function load_table(xfund_account_id, xyear) {
 };
 </script>
 <script type="text/javascript">
-// var fieldx = $('#sel_bank_account, #sel_year'); //#sel_txn_daterange
+// var fieldx = $('#sel_fund_account, #sel_year'); //#sel_txn_daterange
 $(document).on('change', '#sel_fund_account', function() {
     $('#rec_fund_account').val($('#sel_fund_account').val());
     xfund_account_id = $('#rec_fund_account').val();
@@ -1057,7 +1058,7 @@ $(document).on('change', '#sel_fund_account', function() {
     // hidden input in form
     $('input[name=fund_account_id]').val($('#sel_fund_account').val());
 
-    //Change Bank Filter in create
+    //Change fund Filter in create
     var dropdown = document.getElementById("sel_fund_account");
     var selectedOption = dropdown.options[dropdown.selectedIndex];
     var customAttributeValue = selectedOption.dataset.filter;
@@ -1212,13 +1213,13 @@ $(document).on('change', '#sel_year', function() {
       if(data.withdrawal){
         toggleWithdrawal();
         $('input[name="withdrawal"]').val(data.withdrawal);
-        $('#addFundTransLabel').text('Edit Withdrawal Transaction');
+        $('#addfundTransLabel').text('Edit Withdrawal Transaction');
         $('input[name="deposit"]').val('');
       }
       if(data.deposit){
         toggleDeposit();
         $('input[name="deposit"]').val(data.deposit);
-        $('#addFundTransLabel').text('Edit Deposit Transaction');
+        $('#addfundTransLabel').text('Edit Deposit Transaction');
         $('input[name="withdrawal"]').val('');
       }
       // $('#fund_account_id').val([data.fund_account_id]);
@@ -1230,7 +1231,7 @@ $(document).on('change', '#sel_year', function() {
   function toggleWithdrawal(){
     $('#withdrawal-div').show();
     $('#deposit-div').hide();
-    $('#addFundTransLabel').text('Add Withdrawal Transaction');
+    $('#addfundTransLabel').text('Add Withdrawal Transaction');
     $('#txntype').val('withdrawal');
     $("#withdrawal-field").prop('required',true);
     $("#deposit-field").prop('required',false);
@@ -1239,14 +1240,14 @@ $(document).on('change', '#sel_year', function() {
   function toggleDeposit(){
     $('#withdrawal-div').hide();
     $('#deposit-div').show();
-    $('#addFundTransLabel').text('Add Deposit Transaction');
+    $('#addfundTransLabel').text('Add Deposit Transaction');
     $('#txntype').val('deposit');
     $("#withdrawal-field").prop('required',false);
     $("#deposit-field").prop('required',true);
   }
 </script>
 <script>
-  $(document).on('click','#uploadFund',function(e){
+  $(document).on('click','#uploadfund',function(e){
     $('#cipher_code').val($(this).data('id'));
     $('#group_date').val($(this).data('group'));
     $('#group_datex').html($(this).data('group'));
@@ -1328,7 +1329,7 @@ $(document).on('change', '#sel_year', function() {
       });
       this.on("success", function (file, response) {
         this.removeAllFiles(true);
-        toastr.success('Successfully Uploaded Fund Statement', 'Success!', { "progressBar": true });
+        toastr.success('Successfully Uploaded fund Statement', 'Success!', { "progressBar": true });
         $('#uploadFile').modal('hide');
         $(':input','#upload-fund')
         .not(':button, :submit, :reset, :hidden')
@@ -1362,12 +1363,14 @@ $(document).on('change', '#sel_year', function() {
   $(document).on('click','#view-bs-files', function(e){
     e.preventDefault();
     fund_account_id = $('#rec_fund_account').val();
+    xyear = $('#sel_year').val();
     var htmlList ='';
     $.ajax({
       url: route('deep.fund-transactions.fetchFundStatement'),
       type: "POST",
       data:{
         fund_account_id: fund_account_id,
+        xyear: xyear
       },
       dataType:"json",
       beforeSend: function () 
@@ -1387,8 +1390,9 @@ $(document).on('change', '#sel_year', function() {
             response.grouped[key].forEach(function(item) {
               // output the filename property
               //console.log(item.filename);
+              url = route('deep.media-files.retrieve', item.uuid);
               htmlList += `<div class="mb-2">
-                            <a href="" id="bs-file-item" target="_blank">
+                            <a href="`+ url +`" id="bs-file-item" target="_blank">
                               <i class="ti ti-file-text me-2"></i>
                               `+ item.filename +`
                             </a>
