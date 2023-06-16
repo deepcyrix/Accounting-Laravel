@@ -142,17 +142,25 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 p-2">
-                          <select class="form-control payeeselect" name="payee" id="payee-select">
-                            <option selected disabled>Select Payee</option>
-                            @foreach($payees as $payee)
+                          <div class="position-relative">
+                            <select class="form-control payeeselect" name="payee" id="payee-select">
+                              <option selected disabled>Select Payee</option>
+                              @foreach($payees as $payee)
                               <option id="{{ $payee->code }}" 
-                              value="{{ $payee->id }}"
-                              {{ $ba->payee->id == $payee->id ? 'selected':''}}
-                              >
-                                {{ $payee->entry }}
-                              </option>
-                            @endforeach
-                          </select>
+                                value="{{ $payee->id }}"
+                                {{ $ba->payee->id == $payee->id ? 'selected':''}}
+                                >
+                                  {{ $payee->entry }}
+                                </option>
+                              @endforeach
+                            </select>
+                            <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                              <div class="spinner-border" role="status"></div>
+                            </div>
+                          </div>
+                          <p class="text-muted form-text">
+                            can't find the payee? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
+                          </p>
                         </td>
                       </tr>
                       <tr>
@@ -281,6 +289,7 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
+  @include('_particles.payee-select')
 @endsection
 
 @section('page-scripts')
