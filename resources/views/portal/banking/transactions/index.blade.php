@@ -708,7 +708,7 @@ function load_table(xbank_account_id, xyear) {
         { "data": "deposit" },
         { "data": "balance" },
         { "data": "remarks" },
-        { "data": "bank_account_id" },
+        { "data": "reference" },
         { "data": "source_doc" },
         { "data": "vat_input" },
         { "data": "vat_output" },
@@ -839,8 +839,8 @@ function load_table(xbank_account_id, xyear) {
         {
           targets: 9,
           render: function(data, type, full, meta) {
-            if(data == 'No File Attached'){
-              return 'No File Attached';
+            if(data == 'None'){
+              return '-';
             }
               return `<td class="text-center">
                 <a href="`+ route('portal.media-files.retrieve', data.uuid) +`" class="file-attach" target="_blank">

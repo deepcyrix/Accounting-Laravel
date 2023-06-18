@@ -66,7 +66,7 @@ class BankAccount extends Model
 
     public function getLatestEntryAttribute()
     {
-        return $this->balances()->latest()->first();
+        return $this->balances()->latest('date')->first();
     }
 
     public function organization()

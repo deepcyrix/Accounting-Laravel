@@ -269,8 +269,9 @@ class BankTransactionController extends Controller
                 $dataItem['deposit'] = emptyFlag($bankTran->deposit) ? null : format2Dec($bankTran->deposit);
                 $dataItem['balance'] = format2Dec($bankTran->balance);
                 $dataItem['remarks'] = $bankTran->remarks;
+                $dataItem['reference'] = $bankTran->reference;
                 $dataItem['bank_account_id'] = $bankTran->bank_account_id;
-                $dataItem['source_doc'] = $bankTran->attachments()->first() ?? 'No File Attached';
+                $dataItem['source_doc'] = $bankTran->attachments()->first() ?? 'None';
                 $dataItem['vat_input'] = format2Dec($bankTran->vat_input);
                 $dataItem['vat_output'] = format2Dec($bankTran->vat_output);
                 $dataItem['confirmed_beb'] = $bankTran->confirmedBeb();
