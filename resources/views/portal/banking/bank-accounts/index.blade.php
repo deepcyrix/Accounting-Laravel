@@ -97,7 +97,7 @@
             <select class="basic form-select" name="currency_id" id="currency_id" required>
               <option value="" selected disabled>Select currency</option>
               @foreach ($currencies as $currency)
-                <option value="{{$currency->id}}" data-iso_code="{{ $currency->iso_code }}">
+                <option value="{{$currency->id}}" {{ $currency->iso_code == 'PHP'? 'selected':'' }} data-iso_code="{{ $currency->iso_code }}">
                   {{$currency->name}} ({{ $currency->iso_code }})
                 </option>
               @endforeach

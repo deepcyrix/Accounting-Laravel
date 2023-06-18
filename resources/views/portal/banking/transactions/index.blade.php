@@ -95,12 +95,6 @@
     width: 20px !important;
     z-index: 999;
   }
-  /*td:nth-child(3) {
-    width: 20px !important;
-  }*/
-  /*td#bank-desc {
-    width: 20px !important;
-  }*/
 </style>
 @endsection
 
@@ -108,10 +102,8 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       <div class="col-12 mb-3" id="filter-zone">
-      {{-- <div class="card"> --}}
         <form id="selform" action="{{-- {{ route('portal.bank-trans') }} --}}" method="GET">
         @csrf
-          {{-- <div class="card-body"> --}}
             <div class="row">
               <div class="col-5 me-0">
                 <div class="form-floating">
@@ -149,22 +141,7 @@
                 </div>
               </div>
             </div>
-            {{-- <div class="row align-items-center">
-              <div class="col">
-                <h3><i class="ti ti-filter"></i> Bank Transaction Filter</h3>
-              </div>
-              <div class="col-auto">
-                <button type="reset" class="btn btn-secondary">
-                  Reset
-                </button>
-                <button type="submit" class="btn btn-primary">
-                  Generate
-                </button>
-              </div>
-            </div> --}}
-          {{-- </div> --}}
         </form>
-      {{-- </div> --}}
     </div>
     </div>
   </div>
@@ -173,10 +150,6 @@
 @section('content')
 <div class="container-fluid">
   <div class="row">
-
-
-
-
 
    <!-- ========================================================================
       // ==
@@ -219,7 +192,11 @@
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
             <div class="fw-bold" style="font-size: 0.89rem">
-              <span class="text-blue">{{ $latestAcct->balances()->count() > 1? 'Running': 'Beginning' }} Balance:</span>
+              @if($latestAcct->latestEntry->status == 'confirmed')
+                <span class="text-blue">Confirmed Balance:</span>
+              @else
+                <span class="text-blue">{{ $latestAcct->balances()->count() > 1? 'Running': 'Beginning' }} Balance:</span>
+              @endif
               <span class="text-azure">{{ date('F j, Y', strtotime($acctDate)) }}</span>
               <a class="fs-3 edit-bal" id="view-balance-history" data-bs-toggle="modal" data-bs-target="#balance-history"><i class="ti ti-list-search" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="View Account Balance History"></i></a>
             </div>
@@ -474,61 +451,11 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-
-        <!-- ========================================================================
-        // == LOADER
-        // ======================================================================== -->
         <div class="text-center none" id="loader">
           <div class="spinner-grow text-blue" role="status"></div>
         </div>
-        <!-- ========================================================================
-        // == END LOADER
-        // ======================================================================== -->
-
-        <!-- ========================================================================
-        // == EMPTY STATE - No files uploaded yet
-        // ======================================================================== -->
-          {{-- <div class="empty">
-            <div class="mb-4">
-              <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
-            </div>
-            <p class="empty-title">No attachments found</p>
-            <p class="empty-subtitle text-muted">
-              No bank statement files are uploaded yet for this bank.
-            </p>
-          </div> --}}
-        <!-- ========================================================================
-        // == END EMPTY STATE
-        // ======================================================================== -->
-
-        <!-- ========================================================================
-        // == WITH FILES LIST
-        // ======================================================================== -->
-
         <div class="scroll-track-visible ms-3" id="bank-statement-list">
-
-          {{-- <div class="group group-start">
-            <h4>06-May-00</h4>
-          </div>
-          <div class="mb-2">
-            <a href="" id="bs-file-item" target="_blank">
-              <i class="ti ti-file-text me-2"></i>OCT_BDO-Bank-Statements
-            </a>
-          </div>
-          <div class="mb-2">
-            <a href="" id="bs-file-item" target="_blank">
-              <i class="ti ti-file-text me-2"></i>NOV_BDO-Bank-Statements
-            </a>
-          </div>
-          <div class="mb-2">
-            <a href="" id="bs-file-item" target="_blank">
-              <i class="ti ti-file-text me-2"></i>DEC_BDO-Bank-Statements
-            </a>
-          </div> --}}
         </div>
-        <!-- ========================================================================
-        // == END WITH FILES LIST
-        // ======================================================================== -->
       </div>
       <div class="modal-footer">
         <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
@@ -596,16 +523,6 @@
                 <div class="dropzone" id="myDropzone"></div>
               </div>
               <div class="row">
-                {{-- <div class="col-md-6 mb-3">
-                  <label class="form-label">Date</label>
-                  <input type="date" class="form-control" name="date" id="mdate" required>
-                  <div class="valid-feedback">
-                    Looks good!
-                  </div>
-                  <div class="invalid-feedback">
-                    Please enter date
-                  </div>
-                </div> --}}
                 <div class="col-md-6 mb-3">
                   <label class="form-label">Reference</label>
                   <input type="text" class="form-control" name="ref" id="mref" placeholder="Reference">
@@ -638,10 +555,6 @@
                 </div>
               </div>
             </div>
-            {{-- <div class="row">
-              <label class="form-label required">Bank Statement File</label>
-              <div class="dropzone" id="myDropzone"></div>
-            </div> --}}
         </div>
       </div>
       <div class="modal-footer">
@@ -718,10 +631,6 @@
                 </div>
               </div>
             </div>
-            {{-- <div class="row">
-              <label class="form-label required">Bank Statement File</label>
-              <div class="dropzone" id="myDropzone"></div>
-            </div> --}}
         </div>
       </div>
       <div class="modal-footer">
@@ -753,6 +662,7 @@
 @include('_partials.checkbox-js')
 @include('_partials.batch-delete-js')
 @include('_partials.delete-js')
+@include('_partials.format-currency-js')
 <script>
   $(".banksel").select2({
     placeholder: "Select Bank",
@@ -809,11 +719,10 @@ function load_table(xbank_account_id, xyear) {
       fixedColumns: {
         left: 4
       },
-      // autoWidth: false,
       rowGroup: {
         startRender: function (rows, group) {
-          var bankStatementAttached = false;//hasStatement(group);
-          var confirmedBEB = false; //hasConfirmedBeb(group);
+          var bankStatementAttached = false;
+          var confirmedBEB = false;
           var bankAcctId = $('#sel_bank_account').val();
           var that_data = null;
           rows.every(function () {
@@ -1191,12 +1100,16 @@ $(document).on('change', '#sel_year', function() {
       },
       success: function(response) {
         $('#modal-confirm-beb').modal('hide');
-        toastr.success(response.msg, 'Success!', { "progressBar": true });
-        $('#dt-bank-trans').DataTable().destroy();
-        load_table($('#rec_bank_account').val(), $('#sel_year').val());
+        if(response.type == 'success') {
+          toastr.success(response.msg, 'Success!', { "progressBar": true });
+          $('#dt-bank-trans').DataTable().destroy();
+          load_table($('#rec_bank_account').val(), $('#sel_year').val());
+        } else {
+          toastr.error(response.msg, 'Error!', { "progressBar": false });
+        }
       },
       error: function(jqXHR, textStatus, errorThrown) {
-        toastr.error('Error with confirming bank ending balance..', 'Error!', { "progressBar": true });
+        toastr.error('Error with confirming bank ending balance..', 'Error!', { "progressBar": false });
       }
     });
   });
@@ -1417,7 +1330,7 @@ $(document).on('change', '#sel_year', function() {
                         </div>`
             response.grouped[key].forEach(function(item) {
               htmlList += `<div class="mb-1">
-                            <span>` + item.balance + `</span>
+                            <span>` + formatCurrency(item.balance) + `</span>(` + item.status + ` balance)
                           </div>`
             });
           }
@@ -1435,13 +1348,11 @@ $(document).on('change', '#sel_year', function() {
                   </p>
                 </div>`;
         }
-
       },
-      complete: function ()
-      {
+      complete: function() {
         $('#loader').hide();
       },
-      error: function(data){
+      error: function(data) {
         console.log('Error');
       }
     });

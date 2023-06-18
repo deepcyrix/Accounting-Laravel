@@ -26,6 +26,7 @@ class BankTransaction extends Model
         'vat_output',
         'remarks',
         'balance',
+        'reference',
         'bank_account_id',
         'source_doc',
         'transaction_status_id',
@@ -43,6 +44,7 @@ class BankTransaction extends Model
         'vat_output',
         'remarks',
         'balance',
+        'reference',
         'bank_account_id',
         'source_doc',
         'transaction_status_id',
@@ -84,7 +86,7 @@ class BankTransaction extends Model
         if ($bs && $bs->attachments()->exists()) {
             return $bs->attachments()->first();
         }
-    
+
         return null;
     }
 
@@ -123,14 +125,14 @@ class BankTransaction extends Model
         return $query->where('date', $date);
     }
 
-    public function scopeBank($query, $accountId)
-    {
-        return $query->where('bank_account_id', $accountId);
-    }
-
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function scopeDateWide($query, $date)
+    {
+        return $query->where('date', $date);
     }
 
     public function scopeAccountWide($query, $acctId)
