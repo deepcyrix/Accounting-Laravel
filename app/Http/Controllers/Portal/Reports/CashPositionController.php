@@ -127,7 +127,7 @@ class CashPositionController extends Controller
             ->select(
                 'bank_balances.bank_account_id',
                 'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'),
+                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
                 DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
                 DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
                 DB::raw('SUM(bank_transactions.deposit) as deposits')
@@ -193,7 +193,7 @@ class CashPositionController extends Controller
             ->where('bank_balances.organization_id', auser()->active_organization_id)
             ->select(
                 'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'),
+                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
                 DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
                 DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
                 DB::raw('SUM(bank_transactions.deposit) as deposits')
@@ -219,7 +219,7 @@ class CashPositionController extends Controller
             ->select(
                 'bank_balances.bank_account_id',
                 'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'),
+                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
                 DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
                 DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
                 DB::raw('SUM(bank_transactions.deposit) as deposits')
@@ -252,7 +252,7 @@ class CashPositionController extends Controller
             ->select(
                 'bank_balances.bank_account_id',
                 'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'),
+                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
                 DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
                 DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
                 DB::raw('SUM(bank_transactions.deposit) as deposits')

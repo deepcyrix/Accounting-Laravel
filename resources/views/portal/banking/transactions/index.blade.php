@@ -719,6 +719,7 @@ function load_table(xbank_account_id, xyear) {
       fixedColumns: {
         left: 4
       },
+      // autoWidth: false,
       rowGroup: {
         startRender: function (rows, group) {
           var bankStatementAttached = false;

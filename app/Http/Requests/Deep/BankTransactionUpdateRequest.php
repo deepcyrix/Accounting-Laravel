@@ -32,6 +32,7 @@ class BankTransactionUpdateRequest extends FormRequest
             'vat_output' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'remarks' => ['nullable', 'max:255', 'string'],
+            'reference' => ['nullable', 'max:255', 'string'],
             'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
         ];

@@ -29,7 +29,7 @@ class BankAccountController extends Controller
 
         $accountTypes = AccountType::all();
         $banks = Bank::all();
-        $currencies = Currency::select('id', 'name')->get();
+        $currencies = Currency::select('id', 'name', 'iso_code', 'symbol')->get();
         $search = $request->get('search', '');
         $bankAccounts = BankAccount::organizationWide()
             ->search($search)
@@ -66,8 +66,9 @@ class BankAccountController extends Controller
             ->firstOrCreate([
                 'organization_id' => $org->id,
                 'bank_account_id' => $ba->id,
-                'date' => date('Y-m-d'),
-                'balance' => 0,
+                'date' => $request->date ?? date('Y-m-d'),
+                'balance' => $request->balance ?? 0,
+                'status' => 'beginning',
                 'remarks' => 'beginning balance',
             ]);
 
@@ -89,7 +90,14 @@ class BankAccountController extends Controller
         $ba->currency_id = $request->currency_id;
         $ba->save();
 
-        return redirect()->route('deep.bank-accounts.index')
+        if($request->balance && $request->balance > 0) {
+            $bb = $ba->beginning_entry;
+            $bb->date = $request->date;
+            $bb->balance = $request->balance;
+            $bb->save();
+        }
+
+        return redirect()->route('portal.bank-accounts.index')
             ->withSuccess('Successfully Updated Bank Account');
     }
 
@@ -105,8 +113,9 @@ class BankAccountController extends Controller
     {
         $ba = BankAccount::find($id);
         $account_number = vaultout($ba->account_number);
-
-        return response()->json([$ba, $account_number]);
+        $bbalance = $ba->beginning_entry->balance ?? 0;
+        $bbdate = $ba->beginning_entry->date;
+        return response()->json([$ba, $account_number, $bbalance, $bbdate]);
     }
 
     public function confirm(Request $request)
@@ -117,24 +126,32 @@ class BankAccountController extends Controller
         ]);
 
         $date = $request->beb_date;
-        $dateFormatted = Carbon::parse($date)->format('M d, Y');
+        $requestDate = Carbon::createFromFormat('d-M-y', $date)->format('Y-m-d');
         $bankAccountId = $request->bank_account_id;
 
-        $bankAccount = BankAccount::with('organization')->find($bankAccountId);
-        $latestTransaction = BankTransaction::bank($bankAccountId)->todate($date)->latest()->first();
-        $balanceEntry = BankBalance::accountWide($bankAccountId)->dateWide($date)->first();
+        $bankAccount = BankAccount::find($bankAccountId);
+        $balanceEntry = BankBalance::accountWide($bankAccountId)
+            ->dateWide($requestDate)->whereStatus('running')->first();
+        $latestTransaction = BankTransaction::accountWide($bankAccountId)
+            ->dateWide($requestDate)->latest()->first();
 
-        if (!$balanceEntry) {
-            $balanceEntry = BankBalance::create([
-                'organization_id' => $bankAccount->organization->id,
+        if ($balanceEntry) {
+            BankBalance::create([
+                'organization_id' => $bankAccount->organization_id,
                 'balance' => $latestTransaction->balance,
-                'date' => $date,
+                'date' => $requestDate,
                 'bank_account_id' => $bankAccountId,
                 'status' => 'confirmed',
             ]);
+        } else {
+            return response()->json(['type' => 'error', 'msg' => 'Balance entry not found.']);
         }
 
-        return response()->json(['msg' => 'Bank Ending Balance for ' . $dateFormatted . ' has been confirmed with amount, ' . $bankAcct->currency->symbol . $balanceEntry->balance]);
+        $dateFormatted = Carbon::parse($date)->format('M d, Y');
+        return response()->json([
+            'type' => 'success',
+            'msg' => 'Bank Ending Balance for ' . $dateFormatted . ' has been confirmed with amount, ' . $bankAccount->currency->symbol . $balanceEntry->balance
+        ]);
     }
 
     public function unconfirm(Request $request)
@@ -220,12 +237,11 @@ class BankAccountController extends Controller
         ]);
 
         $bb = BankBalance::accountWide(vaultout($request->bank_account_id))
-            ->where('remarks', 'beginning balance')->first();
+            ->whereStatus('beginning')->first();
 
         if ($bb) {
             $bb->balance = $request->balance;
             $bb->date = $request->date;
-            $bb->status = 'confirmed';
             $bb->save();
 
             return redirect()->back()

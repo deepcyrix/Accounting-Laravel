@@ -30,6 +30,8 @@ class BankAccountUpdateRequest extends FormRequest
             'account_number' => 'required|min:4|max:40',
             'routing_number' => 'nullable|min:4|max:40',
             'label' => 'nullable|min:3|max:20|string',
+            'date' => 'nullable|date',
+            'balance' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/'
         ];
     }
 }

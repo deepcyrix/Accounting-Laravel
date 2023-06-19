@@ -24,7 +24,7 @@ class BankTransactionController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => $org->name],
-            ['name' => 'Banks List'],
+            ['link' => '/deep/banking/bank-accounts', 'name' => 'Banks Accounts'],
             ['name' => 'Bank Transactions'],
         ];
 
@@ -38,6 +38,14 @@ class BankTransactionController extends Controller
             $latestAcct = BankAccount::find(vaultout($request->bank_account_id));
         }
 
+        if($latestAcct->balances()->count() > 1){
+            $acctDate = $latestAcct->latest_entry->date;
+            $acctBalance = $latestAcct->latest_entry->balance;
+        } else {
+            $acctDate = $latestAcct->beginning_entry->date;
+            $acctBalance = $latestAcct->beginning_entry->balance;
+        }
+
         $bankAcctId = $latestAcct->id;
         $year = date('Y');
 
@@ -45,7 +53,7 @@ class BankTransactionController extends Controller
 
         return view(
             'deep.banking.transactions.index',
-            compact('breadcrumbs', 'org', 'bankAccounts', 'latestAcct', 'year')
+            compact('breadcrumbs', 'org', 'bankAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year')
         );
     }
 
@@ -55,23 +63,35 @@ class BankTransactionController extends Controller
         $org = auser()->organization;
         $bankAcctId = $request->bank_account_id;
 
-        $reqDate = Carbon::parse($request->date);
-        $latest_bb = BankBalance::accountWide($bankAcctId)
-            ->where('remarks', 'beginning balance')->first();
+        $beginningEntry = BankBalance::accountWide($bankAcctId)->whereStatus('beginning')->first();
+        $runningEntry = BankBalance::accountWide($bankAcctId)
+            ->dateWide($request->date) //get runing entry by date
+            ->whereStatus('running')->latest()->first();
+        $confirmedEntry = BankBalance::accountWide($bankAcctId)
+            ->dateWide($request->date) //get runing entry by date
+            ->whereStatus('confirmed')->latest()->first();
 
-        if ($latest_bb->balance == 0 && $request->txntype == 'withdrawal') {
+        $requestDate = Carbon::parse($request->date);
+        if ($confirmedEntry) {
+            //case: balance for date has been confirmed, abort new transaction entry for this date
             return redirect()->back()
-            ->withDanger('Cannot create withdraw entry when ending balance has 0.00.');
-        } elseif (Carbon::parse($latest_bb->date) > Carbon::parse($request->date)) {
-            return redirect()->back()
-            ->withDanger('Cannot create entry when entered date overlaps the latest bank balance date');
+                    ->withDanger('Cannot create entry when entered date has confirmed balance already.');
         }
 
-        $previousBalance = BankBalance::where('bank_account_id', $bankAcctId)
-                ->where('date', $request->date)
-                ->value('balance');
-
-        if ($previousBalance === null) {
+        if($beginningEntry){
+            $beginningDate = Carbon::parse($beginningEntry->date);
+            //case: request date should be greater than or equal to beginning balance date
+            if($beginningDate > $requestDate) {
+                return redirect()->back()
+                    ->withDanger('Cannot create entry when entered date is less than beginning balance date');
+            }
+            //case: transaction type is withdrawal and balance is zero
+            if($request->txntype == 'withdrawal' && $beginningEntry->balance == 0) {
+                return redirect()->back()
+                    ->withDanger('Cannot create withdraw entry when beginning balance is 0.00');
+            }
+            //case: craete first running entry when there is none
+            if(!$runningEntry) {
             BankBalance::create([
                 'organization_id' => $org->id,
                 'bank_account_id' => $bankAcctId,
@@ -80,6 +100,21 @@ class BankTransactionController extends Controller
                 'status' => 'running',
                 'remarks' => 'Running Balance',
             ]);
+        }
+        } else {
+            return redirect()->back()
+                ->withDanger('Cannot create entry when beginning balance date is invalid.');
+        }
+
+        if($runningEntry){
+            //case: transaction type is withdrawal and balance is zero
+            if($request->txntype == 'withdrawal' && $runningEntry->balance == 0) {
+                return redirect()->back()
+                    ->withDanger('Cannot create withdraw entry when running balance is 0.00');
+            }
+            //case: when there is latest running entry, update it
+            $runningEntry->balance = $request->balance;
+            $runningEntry->save();
         }
 
         $bt = new BankTransaction();
@@ -93,6 +128,7 @@ class BankTransactionController extends Controller
         $bt->vat_output = $request->vat_output;
         $bt->remarks = $request->remarks;
         $bt->balance = $request->balance;
+        $bt->reference = $request->reference;
 
         $bt->save();
         if (request()->hasFile('source_doc')) {
@@ -118,7 +154,7 @@ class BankTransactionController extends Controller
         }
 
         return redirect()->back()
-            ->withSuccess('Successfully Created Bank Transaction');
+            ->withSuccess('Successfully Created Bank Transaction and updated bank balance for ' . date('F j, Y', strtotime($request->date)));
     }
 
     public function edit($cipher)
@@ -157,7 +193,13 @@ class BankTransactionController extends Controller
             }
         }
 
-        return redirect()->route('deep.bank-transactions.index')->with('success', 'Successfully Updated Bank Transaction');
+        $bb = BankBalance::accountWide($request->bank_account_id)
+            ->dateWide($request->date)->latest()->first();
+        $bb->balance = $request->balance;
+        $bb->save();
+
+        return redirect()->route('deep.bank-transactions.index')
+            ->with('success', 'Successfully Updated Bank Transaction');
     }
 
     public function destroy($id)
@@ -227,8 +269,9 @@ class BankTransactionController extends Controller
                 $dataItem['deposit'] = emptyFlag($bankTran->deposit) ? null : format2Dec($bankTran->deposit);
                 $dataItem['balance'] = format2Dec($bankTran->balance);
                 $dataItem['remarks'] = $bankTran->remarks;
+                $dataItem['reference'] = $bankTran->reference;
                 $dataItem['bank_account_id'] = $bankTran->bank_account_id;
-                $dataItem['source_doc'] = $bankTran->attachments()->first() ?? 'No File Attached';
+                $dataItem['source_doc'] = $bankTran->attachments()->first() ?? 'None';
                 $dataItem['vat_input'] = format2Dec($bankTran->vat_input);
                 $dataItem['vat_output'] = format2Dec($bankTran->vat_output);
                 $dataItem['confirmed_beb'] = $bankTran->confirmedBeb();
@@ -313,7 +356,6 @@ class BankTransactionController extends Controller
         ]);
 
         DB::beginTransaction();
-
         try {
             $ranges = explode(' - ', $request->group_date2);
             $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
@@ -355,13 +397,34 @@ class BankTransactionController extends Controller
                 }
             }
             DB::commit();
-
             return response()->json(['status'=>'success']);
         } catch (\Exception $e) {
             DB::rollback();
 
             return response()->json($e);
         }
+    }
+
+    public function fetchBalanceHistory(Request $request)
+    {
+        $balances = BankBalance::accountWide($request->bank_account_id)
+            ->get()
+            ->groupBy(function ($balance) {
+                return $balance->date;
+            })->reverse();
+
+        $list = [];
+        foreach ($balances as $key => $records) {
+            foreach ($records as $record) {
+                $list[$key][] = [
+                    'date' => $record->date,
+                    'balance' => $record->balance,
+                    'status' => $record->status
+                ];
+            }
+        }
+        $grouped = collect($list);
+        return response()->json(['grouped'=>$grouped]);
     }
 
     public function fetchBankStatement(Request $request)

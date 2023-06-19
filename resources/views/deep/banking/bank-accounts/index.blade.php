@@ -13,7 +13,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
+      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-building-bank icon"></i>
         Add Bank Account
@@ -45,11 +45,9 @@
         <div class="mb-3">
           <label class="form-label required">Bank</label>
           <select class="basic form-select" name="bank_id" id="bank_id" required>
-            <option value="" selected disabled>Select Bank</option>
+            <option selected></option>
             @foreach ($banks as $bank)
-              <option value="{{$bank->id}}">
-                {{$bank->name}}
-              </option>
+              <option value="{{$bank->id}}">{{$bank->name}}</option>
             @endforeach
           </select>
           @include('_particles.validation', [
@@ -72,7 +70,7 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Label</label>
-          <input type="text" class="form-control" maxlength="15" name="label" placeholder="Enter account label" id="account_label" required>
+          <input type="text" class="form-control" maxlength="20" name="label" placeholder="Enter account label" id="account_label" required>
           @include('_particles.validation', [
             'invalid' => 'enter account label'
           ])
@@ -99,13 +97,29 @@
             <select class="basic form-select" name="currency_id" id="currency_id" required>
               <option value="" selected disabled>Select currency</option>
               @foreach ($currencies as $currency)
-                <option value="{{$currency->id}}">
-                  {{$currency->name}}
+                <option value="{{$currency->id}}" {{ $currency->iso_code == 'PHP'? 'selected':'' }} data-iso_code="{{ $currency->iso_code }}">
+                  {{$currency->name}} ({{ $currency->iso_code }})
                 </option>
               @endforeach
             </select>
             @include('_particles.validation', [
               'invalid' => 'select currency'
+            ])
+          </div>
+        </div>
+        <div class="col-12">
+          <div class="mb-3">
+            <label class="form-label">Balance Date</label>
+            <input type="date" id="bb_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
+            @include('_particles.validation', [
+              'invalid' => 'select balance date'
+            ])
+          </div>
+          <div class="mb-3">
+            <label class="form-label" id="bb-label">Balance</label>
+            <input type="number" id="bb_balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="0.00">
+            @include('_particles.validation', [
+              'invalid' => 'enter beginning balance'
             ])
           </div>
         </div>
@@ -126,7 +140,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script></script>
 @endsection
 
 @section('page-scripts')
@@ -138,6 +151,24 @@
 @include('_partials.delete-js')
 
 <script>
+  $(document).on('change', '#currency_id', function () {
+    var selectedCurrency = $(this).val();
+    var selectedOption = $(this).find('option:selected');
+    var isoCode = selectedOption.data('iso_code') || 'PHP';
+    $('#bb-label').text('Balance (' + isoCode + ')');
+  });
+</script>
+<script>
+  $(".basic").select2({
+    placeholder: "Select",
+    dropdownAutoWidth: true,
+    allowClear: true,
+    width: '100%',
+    dropdownParent: $('#entity-add')
+  });
+</script>
+
+<script>
   $(document).on('click', '.store-record', function () {
     var url = route('deep.bank-accounts.store');
     var offcanvas = $('#offcanvas-form');
@@ -145,9 +176,16 @@
     $('#form-title').text('Add Bank Account');
 
     offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('POST');``
+    offcanvas.find('input[name=_method]').val('POST');
+    offcanvas.find('#bank_id').val('').trigger('change');
+    offcanvas.find('#account_number').val('');
+    offcanvas.find('#routing_number').val('');
+    offcanvas.find('#account_label').val('');
+    offcanvas.find('#account_type_id').val('').trigger('change');
+    offcanvas.find('#currency_id').val('').trigger('change');
+    offcanvas.find('#bb_date').val('');
+    offcanvas.find('#bb_balance').val('');
 
-    //Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
       .not(':button, :submit, :reset, :hidden')
       .val('')
@@ -167,13 +205,14 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('deep.bank-accounts.edit', mod_id), function (data) {
-      // console.log(data);
-      offcanvas.find('#bank_id').val(data[0].bank_id).attr('selected', 'selected');
+      offcanvas.find('#bank_id').val(data[0].bank_id).trigger('change');
       offcanvas.find('#account_number').val(data[1]);
       offcanvas.find('#routing_number').val(data[0].routing_number);
       offcanvas.find('#account_label').val(data[0].label);
-      offcanvas.find('#account_type_id').val(data[0].account_type_id).attr('selected', 'selected');
-      offcanvas.find('#currency_id').val(data[0].currency_id).attr('selected', 'selected');
+      offcanvas.find('#account_type_id').val(data[0].account_type_id).trigger('change');
+      offcanvas.find('#currency_id').val(data[0].currency_id).trigger('change');
+      offcanvas.find('#bb_date').val(data[3]);
+      offcanvas.find('#bb_balance').val(data[2]);
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });

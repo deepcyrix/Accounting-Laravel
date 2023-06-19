@@ -95,12 +95,6 @@
     width: 20px !important;
     z-index: 999;
   }
-  /*td:nth-child(3) {
-    width: 20px !important;
-  }*/
-  /*td#bank-desc {
-    width: 20px !important;
-  }*/
 </style>
 @endsection
 
@@ -108,10 +102,8 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       <div class="col-12 mb-3" id="filter-zone">
-      {{-- <div class="card"> --}}
         <form id="selform" action="{{-- {{ route('portal.bank-trans') }} --}}" method="GET">
         @csrf
-          {{-- <div class="card-body"> --}}
             <div class="row">
               <div class="col-5 me-0">
                 <div class="form-floating">
@@ -149,22 +141,7 @@
                 </div>
               </div>
             </div>
-            {{-- <div class="row align-items-center">
-              <div class="col">
-                <h3><i class="ti ti-filter"></i> Bank Transaction Filter</h3>
-              </div>
-              <div class="col-auto">
-                <button type="reset" class="btn btn-secondary">
-                  Reset
-                </button>
-                <button type="submit" class="btn btn-primary">
-                  Generate
-                </button>
-              </div>
-            </div> --}}
-          {{-- </div> --}}
         </form>
-      {{-- </div> --}}
     </div>
     </div>
   </div>
@@ -173,10 +150,6 @@
 @section('content')
 <div class="container-fluid">
   <div class="row">
-
-
-
-
 
    <!-- ========================================================================
       // ==
@@ -211,17 +184,28 @@
       // ==
       // ======================================================================== -->
     {{-- @if($latestAcct->hasBeginningEntry()) --}}
+    {{-- <a href="" id="view-bs-files" class="text-blue fw-bold my-auto" data-bs-toggle="modal" data-bs-target="#bs-files-list" style="font-size: 0.89rem">
+      <i class="ti ti-eye me-2"></i>View All Bank Statement Attachments
+    </a> --}}
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
           <div class="my-2 d-flex align-items-center">
-            <div class="fw-bold" style="font-size: 0.89rem"><span class="text-blue">Running Balance:</span> <span class="text-azure">{{ date('M d, Y') }}</span></div>
+            <div class="fw-bold" style="font-size: 0.89rem">
+              @if($latestAcct->latestEntry->status == 'confirmed')
+                <span class="text-blue">Confirmed Balance:</span>
+              @else
+                <span class="text-blue">{{ $latestAcct->balances()->count() > 1? 'Running': 'Beginning' }} Balance:</span>
+              @endif
+              <span class="text-azure">{{ date('F j, Y', strtotime($acctDate)) }}</span>
+              <a class="fs-3 edit-bal" id="view-balance-history" data-bs-toggle="modal" data-bs-target="#balance-history"><i class="ti ti-list-search" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="View Account Balance History"></i></a>
+            </div>
             <div id="beg_bal" class="fs-3 ms-auto me-2">
               {{ $latestAcct->currency->symbol }}
-              <span id="current_bal">{{ format2dec($latestAcct->current_balance) }}
+              <span id="current_bal">{{ format2dec($acctBalance) }}
               </span>
             </div>
-            <a class="fs-3 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb"><i class="ti ti-edit"></i></a>
+            <a class="fs-3 me-1 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb"><i class="ti ti-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Edit Latest Running Balance"></i></a>
           </div>
         </div>
       </div>
@@ -438,6 +422,27 @@
   </div>
 </div>
 
+<div class="modal modal-blur fade" id="balance-history" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable" role="balance-history">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Balance History</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="text-center none" id="loader">
+          <div class="spinner-grow text-blue" role="status"></div>
+        </div>
+        <div class="scroll-track-visible ms-3" id="balance-history-list">
+            </div>
+          </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
+          </div>
+          </div>
+        </div>
+</div>
+
 <div class="modal modal-blur fade" id="bs-files-list" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="bs-files-list">
     <div class="modal-content">
@@ -446,61 +451,11 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-
-        <!-- ========================================================================
-        // == LOADER
-        // ======================================================================== -->
         <div class="text-center none" id="loader">
           <div class="spinner-grow text-blue" role="status"></div>
         </div>
-        <!-- ========================================================================
-        // == END LOADER
-        // ======================================================================== -->
-
-        <!-- ========================================================================
-        // == EMPTY STATE - No files uploaded yet
-        // ======================================================================== -->
-          {{-- <div class="empty">
-            <div class="mb-4">
-              <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
-            </div>
-            <p class="empty-title">No attachments found</p>
-            <p class="empty-subtitle text-muted">
-              No bank statement files are uploaded yet for this bank.
-            </p>
-          </div> --}}
-        <!-- ========================================================================
-        // == END EMPTY STATE
-        // ======================================================================== -->
-
-        <!-- ========================================================================
-        // == WITH FILES LIST
-        // ======================================================================== -->
-
         <div class="scroll-track-visible ms-3" id="bank-statement-list">
-
-          {{-- <div class="group group-start">
-            <h4>06-May-00</h4>
-          </div>
-          <div class="mb-2">
-            <a href="" id="bs-file-item" target="_blank">
-              <i class="ti ti-file-text me-2"></i>OCT_BDO-Bank-Statements
-            </a>
-          </div>
-          <div class="mb-2">
-            <a href="" id="bs-file-item" target="_blank">
-              <i class="ti ti-file-text me-2"></i>NOV_BDO-Bank-Statements
-            </a>
-          </div>
-          <div class="mb-2">
-            <a href="" id="bs-file-item" target="_blank">
-              <i class="ti ti-file-text me-2"></i>DEC_BDO-Bank-Statements
-            </a>
-          </div> --}}
         </div>
-        <!-- ========================================================================
-        // == END WITH FILES LIST
-        // ======================================================================== -->
       </div>
       <div class="modal-footer">
         <button type="button" class="btn" data-bs-dismiss="modal">Close</button>
@@ -529,13 +484,12 @@
             <div class="row mx-1">
                 <input type="date" class="form-control
                 @error('date') is-invalid @enderror"
-                name="date"
-                required value="{{ date('Y-m-d') }}">
+                name="date" required value="{{ $acctDate }}">
             </div>
           </div>
           <div class="mb-3">
             <label class="form-label required">Balance ({{ $latestAcct->currency->iso_code }})</label>
-            <input type="number" id="modal-bb-balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="{{ $latestAcct->current_balance }}">
+            <input type="number" id="modal-bb-balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="{{ $acctBalance }}">
           </div>
         </div>
         <div class="modal-footer">
@@ -569,16 +523,6 @@
                 <div class="dropzone" id="myDropzone"></div>
               </div>
               <div class="row">
-                {{-- <div class="col-md-6 mb-3">
-                  <label class="form-label">Date</label>
-                  <input type="date" class="form-control" name="date" id="mdate" required>
-                  <div class="valid-feedback">
-                    Looks good!
-                  </div>
-                  <div class="invalid-feedback">
-                    Please enter date
-                  </div>
-                </div> --}}
                 <div class="col-md-6 mb-3">
                   <label class="form-label">Reference</label>
                   <input type="text" class="form-control" name="ref" id="mref" placeholder="Reference">
@@ -611,10 +555,6 @@
                 </div>
               </div>
             </div>
-            {{-- <div class="row">
-              <label class="form-label required">Bank Statement File</label>
-              <div class="dropzone" id="myDropzone"></div>
-            </div> --}}
         </div>
       </div>
       <div class="modal-footer">
@@ -691,10 +631,6 @@
                 </div>
               </div>
             </div>
-            {{-- <div class="row">
-              <label class="form-label required">Bank Statement File</label>
-              <div class="dropzone" id="myDropzone"></div>
-            </div> --}}
         </div>
       </div>
       <div class="modal-footer">
@@ -718,16 +654,15 @@
 <script src="https://cdn.datatables.net/plug-ins/1.12.1/sorting/natural.js"></script>
 <script src="https://cdn.datatables.net/fixedcolumns/4.2.1/js/dataTables.fixedColumns.min.js"></script>
 <script src="{{asset('doi/js/vendors/dropzone/dropzone.min.js')}}"></script>
-{{-- <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script> --}}
 @endsection
 
 @section('page-scripts')
 <script src="{{ asset('doi/js/scripts/interface/plugins/sweet-alert2.js')}}"></script>
-{{-- <script src="{{asset('doi/js/scripts/forms/select2.js')}}"></script> --}}
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
 @include('_partials.batch-delete-js')
 @include('_partials.delete-js')
+@include('_partials.format-currency-js')
 <script>
   $(".banksel").select2({
     placeholder: "Select Bank",
@@ -737,10 +672,6 @@
     dropdownParent: $('#addBankTrans')
   });
 </script>
-{{-- <script type="text/javascript">
-  $('select[name="filter_year"]').select2();
-  $('select[name="filter_bank_account"]').select2();
-</script> --}}
 @include('_partials.calendar-js')
 <script type="text/javascript">
   $(document).on('click', '#filter-btn', function () {
@@ -757,11 +688,7 @@ $(document).ready(function(){
 function load_table(xbank_account_id, xyear) {
   // $('[data-toggle="tooltip"]').tooltip();
   var table = $('#dt-bank-trans').removeAttr('width').DataTable( {
-     //  processing: true,
-     //  serverSide: true,
-     //  ajax: 'asset('doi/json/dt-ra.json'',
     ajax: {
-      // url: '{{ asset('doi/json/bank-transactions.json') }}',
       url:"{{ route('deep.bank-transactions.fetch') }}",
       type:"POST",
       data:{
@@ -781,7 +708,7 @@ function load_table(xbank_account_id, xyear) {
         { "data": "deposit" },
         { "data": "balance" },
         { "data": "remarks" },
-        { "data": "bank_account_id" },
+        { "data": "reference" },
         { "data": "source_doc" },
         { "data": "vat_input" },
         { "data": "vat_output" },
@@ -795,11 +722,10 @@ function load_table(xbank_account_id, xyear) {
       // autoWidth: false,
       rowGroup: {
         startRender: function (rows, group) {
-          var bankStatementAttached = false;//hasStatement(group);
-          var confirmedBEB = false; //hasConfirmedBeb(group);
+          var bankStatementAttached = false;
+          var confirmedBEB = false;
           var bankAcctId = $('#sel_bank_account').val();
           var that_data = null;
-
           rows.every(function () {
             var data = this.data();
             that_data = data;
@@ -859,7 +785,7 @@ function load_table(xbank_account_id, xyear) {
         },
         dataSrc: 'date',
         sort: true, // enable sorting
-        endRender: null
+        endRender: false
       },
       dom: '<"row"<"col-12 col-md-4 d-flex justify-content-start"l<"ms-1 filtre">><"col-12 col-md-2"><"col-12 col-md-6 d-flex justify-content-end"<"me-1"f><"toolbar">>>t<"row"<"col-12 col-md-6"i><"col-12 col-md-6"p>>',
       pageLength: 50,
@@ -894,8 +820,8 @@ function load_table(xbank_account_id, xyear) {
         {
           targets: 9,
           render: function(data, type, full, meta) {
-            if(data == 'No File Attached'){
-              return 'No File Attached';
+            if(data == 'None'){
+              return '-';
             }
               return `<td class="text-center">
                 <a href="`+ route('deep.media-files.retrieve', data.uuid) +`" class="file-attach" target="_blank">
@@ -1054,8 +980,6 @@ $(document).on('change', '#sel_bank_account', function() {
 
     $('#dt-bank-trans').DataTable().destroy();
     load_table(xbank_account_id, xyear);
-
-    // hidden input in form
     $('input[name=bank_account_id]').val($('#sel_bank_account').val());
 
     //Change Bank Filter in create
@@ -1089,7 +1013,6 @@ $(document).on('change', '#sel_year', function() {
 <script type="text/javascript">
   function fetchActiveBalance(acct_id){
     $.get(route('deep.bank-accounts.fetchBalance', acct_id), function (data) {
-      // console.log(data);
       var formatter = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: data[1].iso_code,
@@ -1159,12 +1082,16 @@ $(document).on('change', '#sel_year', function() {
       },
       success: function(response) {
         $('#modal-confirm-beb').modal('hide');
+        if(response.type == 'success') {
         toastr.success(response.msg, 'Success!', { "progressBar": true });
         $('#dt-bank-trans').DataTable().destroy();
         load_table($('#rec_bank_account').val(), $('#sel_year').val());
+        } else {
+          toastr.error(response.msg, 'Error!', { "progressBar": false });
+        }
       },
       error: function(jqXHR, textStatus, errorThrown) {
-        toastr.error('Error with confirming bank ending balance..' + errorThrown, 'Error!', { "progressBar": true });
+        toastr.error('Error with confirming bank ending balance..', 'Error!', { "progressBar": false });
       }
     });
   });
@@ -1357,6 +1284,61 @@ $(document).on('change', '#sel_year', function() {
   var myDropzone2 = new Dropzone("div#myDropzone2", myDropzoneOptions);
 
   Dropzone.autoDiscover = false;
+</script>
+
+<script>
+  $(document).on('click','#view-balance-history', function(e){
+    e.preventDefault();
+    bank_account_id = $('#rec_bank_account').val();
+    var htmlList ='';
+    $.ajax({
+      url: route('portal.bank-transactions.fetchBalanceHistory'),
+      type: "POST",
+      data:{
+        bank_account_id: bank_account_id,
+      },
+      dataType:"json",
+      beforeSend: function ()
+      {
+        $('#loader').show();
+        $('#balance-history-list')[0].innerHTML = '';
+      },
+      //<span>` + item.date + `:</span>
+      success: function (response) {
+        if(response.grouped.length != 0){
+          for (var key in response.grouped) {
+            htmlList += `<div class="group group-start">
+                          <h4>`+ key +`</h4>
+                        </div>`
+            response.grouped[key].forEach(function(item) {
+              htmlList += `<div class="mb-1">
+                            <span>` + formatCurrency(item.balance) + `</span>(` + item.status + ` balance)
+                          </div>`
+            });
+          }
+          $('#balance-history-list')[0].innerHTML = htmlList;
+        }
+        else{
+          $('#balance-history-list')[0].innerHTML =
+                `<div class="empty">
+                  <div class="mb-4">
+                    <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
+                  </div>
+                  <p class="empty-title">No history found</p>
+                  <p class="empty-subtitle text-muted">
+                    No bank balance history found on this account.
+                  </p>
+                </div>`;
+        }
+      },
+      complete: function() {
+        $('#loader').hide();
+      },
+      error: function(data) {
+        console.log('Error');
+      }
+    });
+  });
 </script>
 
 <script>
