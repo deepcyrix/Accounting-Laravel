@@ -121,6 +121,9 @@ Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated
     Route::get('/media-files/{uuid}/attachment', [MediaController::class, 'retrieve'])->name('media-files.retrieve');
     Route::get('/media-files/{uuid}/attachment-img', [MediaController::class, 'retrieveImg'])->name('media-files.retrieveImg');
 
+    Route::get('/vendors/fetch', [VendorController::class, 'fetch'])->name('vendors.fetch');
+    Route::post('/vendors/ajaxStore', [VendorController::class, 'ajaxStore'])->name('vendors.ajaxStore');
+
     Route::get('/customers/fetch', [CustomerController::class, 'fetch'])->name('customers.fetch');
     Route::post('/customers/ajaxStore', [CustomerController::class, 'ajaxStore'])->name('customers.ajaxStore');
 });

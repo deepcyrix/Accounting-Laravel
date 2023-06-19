@@ -94,6 +94,30 @@ class VendorController extends Controller
         return redirect()->route('core.vendors.index')->with('success', 'Successfully updated vendor');
     }
 
+    public function ajaxStore(VendorStoreRequest $request)
+    {
+        $vendor = new Vendor();
+        $vendor->organization_id = $request->organization_id;
+        $vendor->company_name = $request->company_name;
+        $vendor->first_name = $request->first_name;
+        $vendor->middle_name = $request->middle_name;
+        $vendor->last_name = $request->last_name;
+        $vendor->email = $request->email;
+        $vendor->tin = $request->tin;
+        $vendor->save();
+
+        return response()->json(['message' => 'Vendor created successfully']);
+    }
+
+    public function fetch(Request $request)
+    {
+        // Retrieve the options data from the database or any other source
+        $vendors = Vendor::organizationWide()->get();
+
+        // Return the options data as JSON response
+        return response()->json($vendors);
+    }
+
     /**
      * Remove the specified resource from storage.
      *
