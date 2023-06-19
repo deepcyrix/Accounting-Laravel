@@ -78,10 +78,12 @@ class AcknowledgementReceipt extends Model
     {
         return $query->where('organization_id', auser()->active_organization_id);
     }
+
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
     }
+
     public function hasFormFile()
     {
         return $this->attachments()->whereType('ff')->first() ? true : false;

@@ -145,6 +145,7 @@ class ProjectCashAdvance extends Model
     public function hasExistingRelatedToPaymentRequest()
     {
         $pr = $this->paymentRequest->projectCashAdvance()->count();
+
         return $pr > 0 ? true : false;
     }
 

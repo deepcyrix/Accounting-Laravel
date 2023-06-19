@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\MediaFile;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
-use Intervention\Image\Facades\Image;
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Facades\Image;
 use Str;
 
 class MediaController extends Controller
@@ -35,12 +35,11 @@ class MediaController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Documents'],
-            ['link'=> route(userSide().'.'.underscoreToDash(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.index')
-            , 'name'=> snakeToWords(singularize(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
-            ['link' => route(userSide().'.'.underscoreToDash(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', vaultin($modelClass->code)),'name' => snakeToWords(singularize(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
-            . ' Entry for ' . snakeToWords(singularize(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
-            . ' #' . $modelClass->code],
-            ['name'=> 'Media Upload']
+            ['link'=> route(userSide() . '.' . underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()) . '.index'), 'name'=> snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
+            ['link' => route(userSide() . '.' . underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()) . '.show', vaultin($modelClass->code)), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
+            . ' Entry for ' . snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
+            . ' #' . $modelClass->code, ],
+            ['name'=> 'Media Upload'],
         ];
 
         return view('core.uploader', compact('breadcrumbs', 'modelClass', 'folder'));
@@ -49,7 +48,7 @@ class MediaController extends Controller
     public function multipleStore(Request $request, $folder, $model, $cipher)
     {
         $request->validate([
-            'attachment' => 'required|mimes:jpg,jpeg,png,pdf,doc,docx,txt'
+            'attachment' => 'required|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
         ]);
         $decipher = vaultout($cipher);
         $modelClass = 'App\\Models\\' . $folder . '\\' . ucfirst($model);
@@ -71,10 +70,11 @@ class MediaController extends Controller
                 } catch (\Exception $e) {
                     // Error occurred while checking image size
                     Storage::delete($file->path());
-                    return response()->json(['error' => 'Invalid image file.'],400);
+
+                    return response()->json(['error' => 'Invalid image file.'], 400);
                 }
             }
-            
+
             $filename = str_replace(' ', '_', $uuid) . '.' . $file->getClientOriginalExtension();
 
             // $path = '/' . auser()->id . '/' . date('Y') . '/' . date('Y.m') . '/' . $filename;
@@ -108,8 +108,7 @@ class MediaController extends Controller
                 return response()->file($pathToFile, [
                     'Content-Type' => 'application/pdf',
                 ]);
-            }
-            else{
+            } else {
                 return response()->file($pathToFile, [
                     'Content-Type' => 'image/' . $extension,
                 ]);

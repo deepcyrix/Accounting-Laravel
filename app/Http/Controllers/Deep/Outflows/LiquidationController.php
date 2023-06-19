@@ -68,6 +68,7 @@ class LiquidationController extends Controller
                     if (!getimagesize(request()->file($strFile)->path())) {
                         // Invalid image file, handle the error
                         File::delete($path);
+
                         return response()->json(['error' => 'Invalid image file.']);
                     }
                     foreach ($lq->attachments()->whereType('sf') as $lqsf) {

@@ -101,9 +101,10 @@ class SalesOrder extends Model
 
     public function getTableName()
     {
-        if($this->category == 'service'){
+        if ($this->category == 'service') {
             return 'job_orders';
         }
+
         return $this->getTable();
     }
 

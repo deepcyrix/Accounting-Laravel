@@ -77,34 +77,39 @@ class PaymentRequestController extends Controller
             if ($ca && $ca->payment_request_id == null) {
                 if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
+
                     return view('deep.outflows.payment-requests.wca', compact('breadcrumbs', 'payees', 'caid', 'ca', 'org', 'projects'));
                 }
-            } 
+            }
             if ($pca && $pca->payment_request_id == null) {
                 if ($pca->status == 'uploaded') {
                     $pcaid = $request->caid;
                 }
+
                 return view('deep.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
             }
             if ($cv && $cv->payment_request_id == null) {
                 if ($cv->status == 'uploaded') {
                     $cvid = $request->caid;
                 }
-                return view('deep.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'org', 'projects','cashAdvances','projectCashAdvances','taxCodes'));
+
+                return view('deep.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
             }
             if ($chv && $chv->payment_request_id == null) {
                 if ($chv->status == 'uploaded') {
                     $chvid = $request->caid;
                 }
-                return view('deep.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'org', 'projects','cashAdvances','projectCashAdvances','taxCodes'));
+
+                return view('deep.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
             }
             if ($pcv && $pcv->payment_request_id == null) {
                 if ($pcv->status == 'uploaded') {
                     $pcvid = $request->caid;
                 }
-                return view('deep.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'org', 'projects','cashAdvances','projectCashAdvances','taxCodes'));
+
+                return view('deep.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
             }
-            if (!$pca && !$ca && !$cv && !$chv && !$pcv){
+            if (!$pca && !$ca && !$cv && !$chv && !$pcv) {
                 return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this project cash advance entry.');
             }
         }
@@ -121,7 +126,6 @@ class PaymentRequestController extends Controller
         //         return redirect()->route('deep.project-payment-requests.show', $request->pcaid)->withDanger('Cannot create payment request for this project cash advance entry.');
         //     }
         // }
-
 
         return view('deep.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'payees', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects'));
     }
@@ -186,21 +190,21 @@ class PaymentRequestController extends Controller
                     tracelog($pca, 'linked with payment request');
                     break;
                 default:
-                    if($request->cash_voucher_id){
+                    if ($request->cash_voucher_id) {
                         $cv = CashVoucher::find($request->cash_voucher_id);
                         $cv->payment_request_id = $pr->id;
                         $cv->save();
                         tracelog($pr, 'created from cash voucher');
                         tracelog($cv, 'linked with payment request');
                     }
-                    if($request->check_voucher_id){
+                    if ($request->check_voucher_id) {
                         $cv = CheckVoucher::find($request->check_voucher_id);
                         $cv->payment_request_id = $pr->id;
                         $cv->save();
                         tracelog($pr, 'created from check voucher');
                         tracelog($cv, 'linked with payment request');
                     }
-                    if($request->petty_cash_voucher_id){
+                    if ($request->petty_cash_voucher_id) {
                         $cv = PettyCashVoucher::find($request->petty_cash_voucher_id);
                         $cv->payment_request_id = $pr->id;
                         $cv->save();
@@ -334,8 +338,10 @@ class PaymentRequestController extends Controller
         $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
         $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
-            return view('deep.outflows.payment-requests.edit', 
-            compact('breadcrumbs', 'org', 'pr','payees','projects','cashAdvances','projectCashAdvances','taxCodes'));
+            return view(
+                'deep.outflows.payment-requests.edit',
+                compact('breadcrumbs', 'org', 'pr', 'payees', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
+            );
         } else {
             return redirect()->back()
                 ->with('danger', 'Invalid action..');
@@ -347,7 +353,7 @@ class PaymentRequestController extends Controller
         DB::beginTransaction();
         try {
             $org = auser()->organization;
-            $pr = PaymentRequest::organizationWide()->where('code',vaultout($cipher))->first();
+            $pr = PaymentRequest::organizationWide()->where('code', vaultout($cipher))->first();
             $pr->organization_id = $org->id;
             $pr->creator_id = auser()->id;
             $pr->request_date = $request->request_date;
@@ -435,7 +441,7 @@ class PaymentRequestController extends Controller
                                 'purpose' => $request->pr_item_group[$i]['expense_item_purpose'],
                             ]
                         );
-                        
+
                         $strFile = 'pr_item_group.' . $i . '.expense_item_file';
                         $uuid = Str::uuid();
                         $pri->save();
@@ -483,7 +489,6 @@ class PaymentRequestController extends Controller
 
                 return redirect()->route('deep.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
             }
-
         } catch (\Exception $e) {
             DB::rollback();
 

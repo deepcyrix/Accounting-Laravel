@@ -106,7 +106,6 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/vendors', VendorController::class)->except(['create', 'show', 'edit']);
     Route::post('/vendors/batch-delete', [VendorController::class, 'batchDelete'])->name('vendors.batchDelete');
 
-
     //Excel Report
     Route::controller(ExcelController::class)->prefix('reports')
         ->name('reports.')->group(function () {
@@ -115,7 +114,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
         });
 });
 
-Route::group(['prefix'=>'core', 'middleware'=> [ 'auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {
+Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {
     //Multiple Upload
     Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');
     Route::post('/media-files/multiple/store/{folder}/{model}/{id}', [MediaController::class, 'multipleStore'])->name('media-files.multipleStore');

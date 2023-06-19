@@ -102,6 +102,7 @@ class PettyCashVoucher extends Model
     public function hasExistingRelatedToPaymentRequest()
     {
         $pr = $this->paymentRequest->pettyCashVoucher()->count();
+
         return $pr > 0 ? true : false;
     }
 

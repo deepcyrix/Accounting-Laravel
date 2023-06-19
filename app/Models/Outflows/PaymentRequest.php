@@ -204,14 +204,14 @@ class PaymentRequest extends Model
                 'cashAdvance',
                 'cashVoucher',
                 'pettyCashVoucher',
-                'projectCashAdvance'
+                'projectCashAdvance',
                 // Add other child models here
             ];
-    
+
             foreach ($relationships as $relationship) {
                 if (method_exists($model, $relationship)) {
                     $relatedModel = $model->{$relationship};
-    
+
                     if ($relatedModel) {
                         $relatedModel->delete();
                     }
@@ -233,14 +233,14 @@ class PaymentRequest extends Model
                 'cashAdvance',
                 'cashVoucher',
                 'pettyCashVoucher',
-                'projectCashAdvance'
+                'projectCashAdvance',
                 // Add other child models here
             ];
-    
+
             foreach ($relationships as $relationship) {
                 if (method_exists($model, $relationship)) {
                     $relatedModel = $model->{$relationship}()->onlyTrashed()->first();
-    
+
                     if ($relatedModel) {
                         $relatedModel->restore();
                     }

@@ -65,13 +65,14 @@ class FundTransaction extends Model
 
         return $bx > 0 ? true : false;
     }
+
     public function hasFundStatementFile()
     {
         $bs = FundStatement::accountWide($this->fund_account_id)->dateWide($this->date)->first();
         if ($bs && $bs->attachments()->exists()) {
             return $bs->attachments()->first();
         }
-    
+
         return null;
     }
 

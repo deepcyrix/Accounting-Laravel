@@ -183,10 +183,11 @@ class Invoice extends Model
     {
         $this->fireModelEvent('submitted');
     }
+
     /**End Custom Events here */
     public function getTableName()
     {
-        return $this->category.'_'.$this->getTable();
+        return $this->category . '_' . $this->getTable();
     }
 
     public static function boot()

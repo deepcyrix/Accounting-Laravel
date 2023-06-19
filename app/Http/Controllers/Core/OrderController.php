@@ -14,7 +14,7 @@ class OrderController extends Controller
     protected function storeOrder($order, $request)
     {
         $request->validate([
-            'so_lines.*.item' => 'required|string'
+            'so_lines.*.item' => 'required|string',
         ]);
         $order->organization_id = auser()->active_organization_id;
         $order->creator_id = auser()->id;
@@ -58,7 +58,7 @@ class OrderController extends Controller
     protected function updateOrder($order, $request)
     {
         $request->validate([
-            'item' => 'required|string'
+            'item' => 'required|string',
         ]);
         $order->date = $request->date;
         $order->amount = $request->total_amount;

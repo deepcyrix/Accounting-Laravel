@@ -7,12 +7,12 @@ use App\Http\Requests\Deep\FundTransactionStoreRequest;
 use App\Http\Requests\Deep\FundTransactionUpdateRequest;
 use App\Models\Funds\FundAccount;
 use App\Models\Funds\FundBalance;
-use App\Models\Funds\FundTransaction;
 use App\Models\Funds\FundStatement;
+use App\Models\Funds\FundTransaction;
 use App\Models\MediaFile;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
 use DB;
+use Illuminate\Http\Request;
 use Str;
 
 class FundTransactionController extends Controller
@@ -275,7 +275,7 @@ class FundTransactionController extends Controller
         $xyear = $request->input('xyear');
         $statements = FundStatement::where('fund_account_id', $request->fund_account_id)
             ->whereHas('attachments')
-            ->whereYear('date',$xyear)
+            ->whereYear('date', $xyear)
             ->with('attachments')
             ->get()
             ->groupBy(function ($statement) {
@@ -288,7 +288,7 @@ class FundTransactionController extends Controller
                 foreach ($record->attachments as $media) {
                     $list[$key][] = [
                         'filename' => $media->name,
-                        'uuid' => $media->uuid
+                        'uuid' => $media->uuid,
                     ];
                 }
             }

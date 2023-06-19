@@ -393,9 +393,9 @@ class CashVoucherController extends Controller
     public function restore($id)
     {
         $cv = CashVoucher::organizationWide()->withTrashed()->find($id);
-        if($cv->hasExistingRelatedToPaymentRequest()){
+        if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('deep.cash-vouchers.archives')
-                ->with('warning','Cash Voucher entry cannot be restored!');
+                ->with('warning', 'Cash Voucher entry cannot be restored!');
         }
         $cv->restore();
 
@@ -414,9 +414,9 @@ class CashVoucherController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $cashVouchers = CashVoucher::withTrashed()->find($bulkids);
         foreach ($cashVouchers as $lq) {
-            if($lq->hasExistingRelatedToPaymentRequest()){
+            if ($lq->hasExistingRelatedToPaymentRequest()) {
                 return redirect()->route('deep.cash-vouchers.archives')
-                    ->with('warning','Cash Voucher entry '. $lq->code. ' cannot be restored!');
+                    ->with('warning', 'Cash Voucher entry ' . $lq->code . ' cannot be restored!');
             }
             $lq->restore();
         }

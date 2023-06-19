@@ -90,7 +90,7 @@ class BankAccountController extends Controller
         $ba->currency_id = $request->currency_id;
         $ba->save();
 
-        if($request->balance && $request->balance > 0) {
+        if ($request->balance && $request->balance > 0) {
             $bb = $ba->beginning_entry;
             $bb->date = $request->date;
             $bb->balance = $request->balance;
@@ -115,6 +115,7 @@ class BankAccountController extends Controller
         $account_number = vaultout($ba->account_number);
         $bbalance = $ba->beginning_entry->balance ?? 0;
         $bbdate = $ba->beginning_entry->date;
+
         return response()->json([$ba, $account_number, $bbalance, $bbdate]);
     }
 
@@ -148,9 +149,10 @@ class BankAccountController extends Controller
         }
 
         $dateFormatted = Carbon::parse($date)->format('M d, Y');
+
         return response()->json([
             'type' => 'success',
-            'msg' => 'Bank Ending Balance for ' . $dateFormatted . ' has been confirmed with amount, ' . $bankAccount->currency->symbol . $balanceEntry->balance
+            'msg' => 'Bank Ending Balance for ' . $dateFormatted . ' has been confirmed with amount, ' . $bankAccount->currency->symbol . $balanceEntry->balance,
         ]);
     }
 

@@ -21,7 +21,7 @@ class RollingCashController extends Controller
             ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
         ];
 
-        $reportDate = request()->reportDate?  date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         $rangeBefore = daysBefore(5, $reportDate);
         $rangeFromNow = daysFromNow(5, $reportDate);
 
@@ -53,7 +53,7 @@ class RollingCashController extends Controller
             }
         }
 
-        if(request()->reportDate) {
+        if (request()->reportDate) {
             $latestDate = $rangeFromNow[0];
         } else {
             $latestDate = BankBalance::organizationWide()

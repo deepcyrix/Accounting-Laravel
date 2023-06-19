@@ -38,7 +38,7 @@ class BankTransactionController extends Controller
             $latestAcct = BankAccount::find(vaultout($request->bank_account_id));
         }
 
-        if($latestAcct->balances()->count() > 1){
+        if ($latestAcct->balances()->count() > 1) {
             $acctDate = $latestAcct->latest_entry->date;
             $acctBalance = $latestAcct->latest_entry->balance;
         } else {
@@ -78,20 +78,20 @@ class BankTransactionController extends Controller
                     ->withDanger('Cannot create entry when entered date has confirmed balance already.');
         }
 
-        if($beginningEntry){
+        if ($beginningEntry) {
             $beginningDate = Carbon::parse($beginningEntry->date);
             //case: request date should be greater than or equal to beginning balance date
-            if($beginningDate > $requestDate) {
+            if ($beginningDate > $requestDate) {
                 return redirect()->back()
                     ->withDanger('Cannot create entry when entered date is less than beginning balance date');
             }
             //case: transaction type is withdrawal and balance is zero
-            if($request->txntype == 'withdrawal' && $beginningEntry->balance == 0) {
+            if ($request->txntype == 'withdrawal' && $beginningEntry->balance == 0) {
                 return redirect()->back()
                     ->withDanger('Cannot create withdraw entry when beginning balance is 0.00');
             }
             //case: craete first running entry when there is none
-            if(!$runningEntry) {
+            if (!$runningEntry) {
                 BankBalance::create([
                     'organization_id' => $org->id,
                     'bank_account_id' => $bankAcctId,
@@ -106,9 +106,9 @@ class BankTransactionController extends Controller
                 ->withDanger('Cannot create entry when beginning balance date is invalid.');
         }
 
-        if($runningEntry){
+        if ($runningEntry) {
             //case: transaction type is withdrawal and balance is zero
-            if($request->txntype == 'withdrawal' && $runningEntry->balance == 0) {
+            if ($request->txntype == 'withdrawal' && $runningEntry->balance == 0) {
                 return redirect()->back()
                     ->withDanger('Cannot create withdraw entry when running balance is 0.00');
             }
@@ -397,6 +397,7 @@ class BankTransactionController extends Controller
                 }
             }
             DB::commit();
+
             return response()->json(['status'=>'success']);
         } catch (\Exception $e) {
             DB::rollback();
@@ -419,11 +420,12 @@ class BankTransactionController extends Controller
                 $list[$key][] = [
                     'date' => $record->date,
                     'balance' => $record->balance,
-                    'status' => $record->status
+                    'status' => $record->status,
                 ];
             }
         }
         $grouped = collect($list);
+
         return response()->json(['grouped'=>$grouped]);
     }
 
@@ -443,7 +445,7 @@ class BankTransactionController extends Controller
                 foreach ($record->attachments as $media) {
                     $list[$key][] = [
                         'filename' => $media->name,
-                        'uuid' => $media->uuid
+                        'uuid' => $media->uuid,
                     ];
                 }
             }

@@ -246,7 +246,7 @@ class CashAdvanceController extends Controller
             $ca->save();
 
             Liquidation::where('cash_advance_id', $ca->id)->delete();
-            if($request->lq_item_group){
+            if ($request->lq_item_group) {
                 $count = count($request->lq_item_group);
                 for ($i = 0; $i < $count; $i++) {
                     $lq = new Liquidation();
@@ -504,9 +504,9 @@ class CashAdvanceController extends Controller
     public function restore($id)
     {
         $cv = CashAdvance::organizationWide()->withTrashed()->find($id);
-        if($cv->hasExistingRelatedToPaymentRequest()){
+        if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('portal.cash-advances.archives')
-                ->with('warning','Cash Advance entry cannot be restored!');
+                ->with('warning', 'Cash Advance entry cannot be restored!');
         }
         $cv->restore();
 
@@ -525,9 +525,9 @@ class CashAdvanceController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $cashAdvances = CashAdvance::withTrashed()->find($bulkids);
         foreach ($cashAdvances as $lq) {
-            if($lq->hasExistingRelatedToPaymentRequest()){
+            if ($lq->hasExistingRelatedToPaymentRequest()) {
                 return redirect()->route('portal.cash-advances.archives')
-                    ->with('warning','Cash Advance Voucher entry '. $lq->code. ' cannot be restored!');
+                    ->with('warning', 'Cash Advance Voucher entry ' . $lq->code . ' cannot be restored!');
             }
             $lq->liquidations()->restore();
             $lq->restore();

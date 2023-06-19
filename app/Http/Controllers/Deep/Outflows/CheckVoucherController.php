@@ -408,9 +408,9 @@ class CheckVoucherController extends Controller
     public function restore($id)
     {
         $cv = CheckVoucher::organizationWide()->withTrashed()->find($id);
-        if($cv->hasExistingRelatedToPaymentRequest()){
+        if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('deep.check-vouchers.archives')
-                ->with('warning','Check Voucher entry cannot be restored!');
+                ->with('warning', 'Check Voucher entry cannot be restored!');
         }
         $cv->restore();
 
@@ -429,9 +429,9 @@ class CheckVoucherController extends Controller
         $bulkids = explode(',', $request->bulkids);
         $checkVouchers = CheckVoucher::withTrashed()->find($bulkids);
         foreach ($checkVouchers as $lq) {
-            if($lq->hasExistingRelatedToPaymentRequest()){
+            if ($lq->hasExistingRelatedToPaymentRequest()) {
                 return redirect()->route('deep.check-vouchers.archives')
-                    ->with('warning','Check Voucher entry '. $lq->code. ' cannot be restored!');
+                    ->with('warning', 'Check Voucher entry ' . $lq->code . ' cannot be restored!');
             }
             $lq->restore();
         }
