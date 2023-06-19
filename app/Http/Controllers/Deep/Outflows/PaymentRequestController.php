@@ -82,32 +82,33 @@ class PaymentRequestController extends Controller
                 }
             }
             if ($pca && $pca->payment_request_id == null) {
-                if ($pca->status == 'uploaded') {
+                if ($pca->status == 'submitted' || $pca->status == 'uploaded') {
                     $pcaid = $request->caid;
+
+                    return view('deep.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
                 }
 
-                return view('deep.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
             }
             if ($cv && $cv->payment_request_id == null) {
-                if ($cv->status == 'uploaded') {
+                if ($cv->status == 'submitted' || $cv->status == 'uploaded') {
                     $cvid = $request->caid;
+                    return view('deep.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
                 }
 
-                return view('deep.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
             }
             if ($chv && $chv->payment_request_id == null) {
-                if ($chv->status == 'uploaded') {
+                if ($chv->status == 'submitted' || $chv->status == 'uploaded') {
                     $chvid = $request->caid;
+                    return view('deep.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
                 }
 
-                return view('deep.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
             }
             if ($pcv && $pcv->payment_request_id == null) {
-                if ($pcv->status == 'uploaded') {
+                if ($pcv->status == 'submitted' || $pcv->status == 'uploaded') {
                     $pcvid = $request->caid;
+                    return view('deep.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
                 }
 
-                return view('deep.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
             }
             if (!$pca && !$ca && !$cv && !$chv && !$pcv) {
                 return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this project cash advance entry.');
