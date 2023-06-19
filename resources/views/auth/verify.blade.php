@@ -39,7 +39,7 @@
         <div class="card border-0">
           <div class="card-body">
             <div class="text-center">
-              <img src="{{ asset('doi/envelope-img.png') }}" width="250">
+              <img src="{{ asset('doi/assets/illustrations/verify-email3.png') }}" width="250">
             </div>
             <h2 class="text-center mt-2">{{ __('Verify Your Email Address') }}</h2>
             

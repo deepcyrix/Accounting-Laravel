@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Jobs\SendEmailUpdate;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Validator;
@@ -42,22 +43,22 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
             $user instanceof MustVerifyEmail) {
             // $this->updateVerifiedUser($user, $input);
             // Implement additional security measures for email updates
-            $cooldownPeriodInMinutes = 60;
-            $lastUpdateTimestamp = $user->last_email_update_at;
-            $cooldownTimestamp = Carbon::parse($lastUpdateTimestamp)->addMinutes($cooldownPeriodInMinutes);
-            if ($cooldownTimestamp->isFuture()) {
-                throw ValidationException::withMessages([
-                    'email' => 'You can update your email again after the cooldown period.',
-                ]);
-            }
+            // $cooldownPeriodInMinutes = 60;
+            // $lastUpdateTimestamp = $user->last_email_update_at;
+            // $cooldownTimestamp = Carbon::parse($lastUpdateTimestamp)->addMinutes($cooldownPeriodInMinutes);
+            // if ($cooldownTimestamp->isFuture()) {
+            //     throw ValidationException::withMessages([
+            //         'email' => 'You can update your email again after the cooldown period.',
+            //     ]);
+            // }
 
-            $emailUpdateLimit = 10;
-            $emailUpdatesCount = $user->email_updates_count;
-            if ($emailUpdatesCount >= $emailUpdateLimit) {
-                throw ValidationException::withMessages([
-                    'email' => 'You have reached the maximum limit for email updates.',
-                ]);
-            }
+            // $emailUpdateLimit = 10;
+            // $emailUpdatesCount = $user->email_updates_count;
+            // if ($emailUpdatesCount >= $emailUpdateLimit) {
+            //     throw ValidationException::withMessages([
+            //         'email' => 'You have reached the maximum limit for email updates.',
+            //     ]);
+            // }
 
             $this->updateVerifiedUser($user, $input);
             $user->email_updates_count++;
@@ -87,6 +88,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
      */
     protected function updateVerifiedUser($user, array $input)
     {
+        dispatch(new SendEmailUpdate($user->email, $input['email']));
         $user->forceFill([
             'first_name' => $input['first_name'],
             'middle_name' => $input['middle_name'],
