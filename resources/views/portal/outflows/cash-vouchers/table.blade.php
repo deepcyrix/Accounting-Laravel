@@ -65,13 +65,18 @@
             @if(!$cv->deleted_at)
               <span class="text-nowrap">
                 @if($cv->status == 'draft')
+                  @can('update cashvouchers')
                   <a href="{{ route('portal.cash-vouchers.edit', vaultin($cv->code)) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
+                  @endcan
                 @endif
+                @can('delete cashvouchers')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.cash-vouchers.destroy', $cv->id) }}"><i class="ti ti-trash"></i>
                 </a>
+                @endcan
               </span>
+              @can('view cashvouchers')
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                 <i class="ti ti-dots-vertical"></i>
               </a>
@@ -82,20 +87,25 @@
                   </a>
                 </li>
               </ul>
+              @endcan
             @else
               <span class="text-nowrap">
+                @can('restore cashvouchers')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.cash-vouchers.restore', $cv->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
                 </a>
+                @endcan
+                @can('permanent-delete cashvouchers')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.cash-vouchers.forceDelete', $cv->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>
                 </a>
+                @endcan
               </span>
             @endif
           </td>
