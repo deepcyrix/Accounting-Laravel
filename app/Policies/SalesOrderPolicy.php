@@ -69,6 +69,18 @@ class SalesOrderPolicy
     }
 
     /**
+     * Determine whether the user can access the archives of the model.
+     *
+     * @param  App\Models\User  $user
+     * @param  App\Models\CashAdvance  $model
+     * @return mixed
+     */
+    public function archive(User $user)
+    {
+        return $user->hasPermissionTo('delete salesorders');
+    }
+
+    /**
      * Determine whether the user can delete multiple instances of the model.
      *
      * @param  App\Models\User  $user
@@ -113,6 +125,11 @@ class SalesOrderPolicy
      */
     public function forceDelete(User $user, SalesOrder $salesOrder)
     {
-        //
+        return $user->hasPermissionTo('permanent-delete salesorders');
+    }
+
+    public function forceDeleteAny(User $user)
+    {
+        return $user->hasPermissionTo('batch-permanent-delete salesorders');
     }
 }

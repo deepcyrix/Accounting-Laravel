@@ -193,7 +193,7 @@ class SalesOrderController extends OrderController
         $salesOrder = SalesOrder::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('delete', $salesOrder, SalesOrder::class);
+        $this->authorize('force-delete', $salesOrder, SalesOrder::class);
         foreach ($salesOrder->salesOrderItems() as $so) {
             $so->withTrashed()->forceDelete();
         }
@@ -205,7 +205,7 @@ class SalesOrderController extends OrderController
 
     public function batchForceDelete(Request $request)
     {
-        $this->authorize('delete-any', SalesOrder::class);
+        $this->authorize('forece-delete-any', SalesOrder::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -284,6 +284,7 @@ class SalesOrderController extends OrderController
     public function approve($cipher)
     {
         $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
+        $this->authorize('update', $order, SalesOrder::class);
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Approved by client',
@@ -300,6 +301,7 @@ class SalesOrderController extends OrderController
     public function fulfill($cipher)
     {
         $order = SalesOrder::whereCode(vaultout($cipher))->firstOrFail();
+        $this->authorize('update', $order, SalesOrder::class);
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Fulfilled',
@@ -315,6 +317,7 @@ class SalesOrderController extends OrderController
 
     public function archives(Request $request)
     {
+        $this->authorize('archive',SalesOrder::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
