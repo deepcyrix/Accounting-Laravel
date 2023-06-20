@@ -263,7 +263,7 @@ class BankTransactionController extends Controller
             foreach ($bankTrans as $bankTran) {
                 $dataItem['id'] = $bankTran->id;
                 $dataItem['code'] = $bankTran->code;
-                $dataItem['date'] = date('d-M-y', strtotime($bankTran->date));
+                $dataItem['date'] = date('Y-m-d', strtotime($bankTran->date));
                 $dataItem['desc'] = $bankTran->desc;
                 $dataItem['withdrawal'] = emptyFlag($bankTran->withdrawal) ? null : format2Dec($bankTran->withdrawal);
                 $dataItem['deposit'] = emptyFlag($bankTran->deposit) ? null : format2Dec($bankTran->deposit);

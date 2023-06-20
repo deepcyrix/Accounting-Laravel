@@ -685,6 +685,20 @@ $(document).ready(function(){
   $('#dt-bank-trans').DataTable().destroy();
   load_table(xbank_account_id, xyear);
 });
+
+function formatDate(dateString) {
+  const dateParts = dateString.split('-');
+  const year = dateParts[0].slice(-2);
+  const month = getMonthName(parseInt(dateParts[1]));
+  const day = dateParts[2];
+  return `${day}-${month}-${year}`;
+}
+
+function getMonthName(month) {
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return monthNames[month - 1];
+}
+
 function load_table(xbank_account_id, xyear) {
   // $('[data-toggle="tooltip"]').tooltip();
   var table = $('#dt-bank-trans').removeAttr('width').DataTable( {
@@ -750,10 +764,10 @@ function load_table(xbank_account_id, xyear) {
                           '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
                         '</a>' +
                       '</div>';
-
+          var formattedDate = formatDate(group);
           var html = '<tr><td colspan="14" style="background-color:#d9e7f3">' +
                       '<div class="d-flex">' +
-                        '<div>' + group + '</div>';
+                        '<div>' + formattedDate + '</div>';
 
           if (bankStatementAttached) {
             html += '<div class="ms-auto">' +

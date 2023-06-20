@@ -685,6 +685,20 @@ $(document).ready(function(){
   $('#dt-bank-trans').DataTable().destroy();
   load_table(xbank_account_id, xyear);
 });
+
+function formatDate(dateString) {
+  const dateParts = dateString.split('-');
+  const year = dateParts[0].slice(-2);
+  const month = getMonthName(parseInt(dateParts[1]));
+  const day = dateParts[2];
+  return `${day}-${month}-${year}`;
+}
+
+function getMonthName(month) {
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return monthNames[month - 1];
+}
+
 function load_table(xbank_account_id, xyear) {
   // $('[data-toggle="tooltip"]').tooltip();
   var table = $('#dt-bank-trans').removeAttr('width').DataTable( {
@@ -750,10 +764,10 @@ function load_table(xbank_account_id, xyear) {
                           '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
                         '</a>' +
                       '</div>';
-
+          var formattedDate = formatDate(group);
           var html = '<tr><td colspan="14" style="background-color:#d9e7f3">' +
                       '<div class="d-flex">' +
-                        '<div>' + group + '</div>';
+                        '<div>' + formattedDate + '</div>';
 
           if (bankStatementAttached) {
             html += '<div class="ms-auto">' +
@@ -786,26 +800,6 @@ function load_table(xbank_account_id, xyear) {
         dataSrc: 'date',
         sort: true,
         endRender: false,
-        // function (rows, group) {
-        //   // Custom sorting function for the row groups
-        //   var sortedGroups = rows
-        //     .data()
-        //     .pluck('date')
-        //     .sort(function (a, b) {
-        //       var sortableDateA = a.split('-').reverse().join('');
-        //       var sortableDateB = b.split('-').reverse().join('');
-        //       return sortableDateA.localeCompare(sortableDateB);
-        //     })
-        //     .unique();
-
-        //   return sortedGroups.map(function (group) {
-        //     return '<tr><td colspan="14" style="background-color:#d9e7f3">' +
-        //       '<div class="d-flex">' +
-        //       '<div>' + group + '</div>' +
-        //       '</div>' +
-        //       '</td></tr>';
-        //   });
-        // }
       },
       dom: '<"row"<"col-12 col-md-4 d-flex justify-content-start"l<"ms-1 filtre">><"col-12 col-md-2"><"col-12 col-md-6 d-flex justify-content-end"<"me-1"f><"toolbar">>>t<"row"<"col-12 col-md-6"i><"col-12 col-md-6"p>>',
       pageLength: 50,
