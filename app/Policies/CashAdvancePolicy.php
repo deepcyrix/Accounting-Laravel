@@ -69,6 +69,18 @@ class CashAdvancePolicy
     }
 
     /**
+     * Determine whether the user can access the archives of the model.
+     *
+     * @param  App\Models\User  $user
+     * @param  App\Models\OtherInflow  $model
+     * @return mixed
+     */
+    public function archive(User $user)
+    {
+        return $user->hasPermissionTo('delete cashadvances');
+    }
+
+    /**
      * Determine whether the user can delete multiple instances of the model.
      *
      * @param  App\Models\User  $user
@@ -77,30 +89,39 @@ class CashAdvancePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('delete cashadvances');
+        return $user->hasPermissionTo('batch-delete cashadvances');
+    }
+
+    public function restore(User $user, PaymentRequest $model)
+    {
+        return $user->hasPermissionTo('restore cashadvances');
     }
 
     /**
-     * Determine whether the module can restore the model.
+     * Determine whether the user can restore the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\CashAdvance  $model
-     * @return mixed
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\PaymentRequest  $salesOrder
+     * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function restore(User $user, CashAdvance $model)
+    public function restoreAny(User $user)
     {
-        return false;
+        return $user->hasPermissionTo('batch-restore cashadvances');
     }
 
     /**
      * Determine whether the module can permanently delete the model.
      *
      * @param  App\Models\User  $user
-     * @param  App\Models\CashAdvance  $model
+     * @param  App\Models\PaymentRequest  $model
      * @return mixed
      */
-    public function forceDelete(User $user, CashAdvance $model)
+    public function forceDelete(User $user, PaymentRequest $model)
     {
-        return false;
+        return $user->hasPermissionTo('permanent-delete cashadvances');
+    }
+    public function forceDeleteAny(User $user)
+    {
+        return $user->hasPermissionTo('batch-permanent-delete cashadvances');
     }
 }

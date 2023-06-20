@@ -91,13 +91,18 @@
             @if(!$ca->deleted_at)
               <span class="text-nowrap">
                 @if($ca->status == 'draft')
+                  @can('update cashadvances')
                   <a href="{{ route('deep.cash-advances.edit', vaultin($ca->code)) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
+                  @endcan
                 @endif
+                @can('delete cashadvances')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.cash-advances.destroy', $ca->id) }}"><i class="ti ti-trash"></i>
                 </a>
+                @endcan
               </span>
+              @can('view cashadvances')
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                 <i class="ti ti-dots-vertical"></i>
               </a>
@@ -108,27 +113,32 @@
                   </a>
                 </li>
               </ul>
+              @endcan
             @else
               <span class="text-nowrap">
+                @can('restore cashadvances')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('deep.cash-advances.restore', $ca->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
                 </a>
+                @endcan
+                @can('permanent-delete cashadvances')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('deep.cash-advances.forceDelete', $ca->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>
                 </a>
+                @endcan
               </span>
             @endif
           </td>
         </tr>
         @empty
         <tr>
-          <td colspan="14" class="text-center">
+          <td colspan="13" class="text-center">
             <div class="empty">
               <div class="mb-3">
                 <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
