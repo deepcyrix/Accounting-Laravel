@@ -29,7 +29,7 @@ class PrfStoreRequest extends FormRequest
             'project_cash_advance_id' => 'required_if:request_type,pca|exists:project_cash_advances,id',
 
             'request_type' => 'required|in:ca,re,pca,ip',
-            'mop' => 'required|in:chv,wt,cav,pcv',
+            'mop' => 'required|in:chv,wt,cav,pcv,txv',
             'status' => 'required|in:draft,submitted',
 
             'purpose' => 'required_if:request_type,re,ip',

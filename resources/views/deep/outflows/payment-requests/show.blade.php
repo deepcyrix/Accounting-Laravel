@@ -103,7 +103,7 @@
                                 </td>
                                 <td class="ps-1">
                                   <input class="cb-custom me-1" type="radio" id="reid" name="request_type" value="re" {{ $pr->type == 're'? 'checked':'' }} disabled>
-                                  <label for="reid">Reimbursement</label>       
+                                  <label for="reid">Reimbursement</label>
                                 </td>
                               </tr>
                             </tbody>
@@ -122,17 +122,23 @@
                                 </td>
                                 <td class="ps-3">
                                   <input class="cb-custom me-1" type="radio" id="cvid" name="mop" value="cav" {{ $pr->mop == 'cav'? 'checked':'' }} disabled>
-                                  <label for="cpid">Cash Payment</label>
+                                  <label for="cvid">Cash Payment</label>
                                 </td>
                               </tr>
                               <tr>
                                 <td class="ps-0">
                                   <input class="cb-custom me-1" type="radio" id="pcvid" name="mop" value="pcv" {{ $pr->mop == 'pcv'? 'checked':'' }} disabled>
-                                  <label for="cpid">Petty Cash Voucher</label>
+                                  <label for="pcvid">Petty Cash Voucher</label>
                                 </td>
                                 <td class="ps-3">
                                   <input class="cb-custom me-1" type="radio" id="wtid" name="mop" value="wt" {{ $pr->mop == 'wt'? 'checked':'' }} disabled>
                                   <label for="wtid">Bank/Wire Transfer</label>
+                                </td>
+                              </tr>
+                              <tr>
+                                <td class="ps-0">
+                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="tvx" {{ $pr->mop == 'txv'? 'checked':'' }} disabled>
+                                  <label for="txvid">Telex Voucher</label>
                                 </td>
                               </tr>
                             </tbody>
@@ -485,6 +491,18 @@
                       @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher does not exist'])
                     @endif
                     @break
+                  @case('txv')
+                    @if($pr->telexVoucher)
+                      @include('_particles.span-check', ['log' => 'Related Telex Voucher exists'])
+                      @if($pr->telexVoucher->status == 'closed')
+                        @include('_particles.span-x', ['log' => 'Related Telex Voucher is not closed'])
+                      @else
+                        @include('_particles.span-check', ['log' => 'Related TelexVoucher is closed'])
+                      @endif
+                    @else
+                      @include('_particles.span-x', ['log' => 'Related Telex Voucher does not exist'])
+                    @endif
+                    @break
                   @case('wt')
                     @if($pr->hasWtFile())
                       @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
@@ -553,6 +571,23 @@
               @endif
             @endif
             @break
+          @case('txv')
+            @if($pr->telexVoucher)
+              @include('_particles.related-voucher', [
+                'entity' => 'Telex Voucher',
+                'url' => route('deep.telex-vouchers.show', vaultin($pr->telexVoucher->code)),
+                'voucher' => $pr->telexVoucher
+              ])
+            @else
+              @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
+                @include('_particles.create-voucher', [
+                  'entity' => 'Telex Voucher',
+                  'url' => route('deep.telex-vouchers.create'),
+                  'cipher' => $cipher
+                ])
+              @endif
+            @endif
+            @break
           @case('wt')
             @if($pr->currentStatus()->name == 'WT File Uploaded' && $pr->hasWtFile())
               @include('_particles.approve-entry', ['url' => route('deep.payment-requests.approve', $cipher)])
@@ -610,7 +645,7 @@
           @endif
         @endif
 
-        @if($pr->currentStatus()->name == 'Closed')
+        @if($pr->currentStatus()->name == 'Closed' && auser()->type == 'deepend')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <label class="form-label">For Doc Review Requirements</label>

@@ -159,6 +159,12 @@
                                   <label for="wtid">Bank/Wire Transfer</label>
                                 </td>
                               </tr>
+                              <tr>
+                                <td class="ps-0">
+                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" {{ $pr->mop == 'txv' ? 'checked' : '' }} required>
+                                  <label for="txvid">Telex Voucher</label>
+                                </td>
+                              </tr>
                             </tbody>
                           </table>
                         </td>

@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Models\Outflows;
+
+use App\Models\MediaFile;
+use App\Models\Organization;
+use App\Models\Scopes\Searchable;
+use App\Models\User;
+use App\Models\Vendor;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class TelexVoucher extends Model
+{
+    use HasFactory;
+    use Searchable;
+    use SoftDeletes;
+
+    protected $fillable = [
+        'code',
+        'date',
+        'status',
+        'address',
+        'payment_request_id',
+        'organization_id',
+        'payee_id',
+        'total_amt',
+        'receiver',
+        'tax_code_id',
+        'creator_id',
+        'drafted_date',
+        'submitted_date',
+        'uploaded_date',
+        'approved_date',
+    ];
+
+    protected $searchableFields = ['*'];
+
+    protected $table = 'telex_vouchers';
+
+    protected $casts = [
+        'drafted_date' => 'datetime',
+        'submitted_date' => 'datetime',
+        'uploaded_date' => 'datetime',
+        'approved_date' => 'datetime',
+    ];
+
+    public function hasFormFile()
+    {
+        return $this->attachments()->whereType('ff')->first() ? true : false;
+    }
+
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid ?? '';
+    }
+
+    public function getVoucherEntryAttribute()
+    {
+        return $this->code . '<' . $this->payee->entry . '>: ' . monefy($this->total_amt);
+    }
+
+    public function getVoucherDetailAttribute()
+    {
+        return '<' . $this->payee->entry . '>: ' . monefy($this->total_amt);
+    }
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function payee()
+    {
+        return $this->belongsTo(Vendor::class, 'payee_id');
+    }
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    public function telexItems()
+    {
+        return $this->hasMany(TelexItem::class);
+    }
+
+    public function paymentRequest()
+    {
+        return $this->belongsTo(PaymentRequest::class);
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function hasExistingRelatedToPaymentRequest()
+    {
+        $pr = $this->paymentRequest->telexVoucher()->count();
+
+        return $pr > 0 ? true : false;
+    }
+
+    public static function boot()
+    {
+        parent::boot();
+
+        static::deleting(function ($model) {
+        });
+
+        static::forceDeleted(function ($model) {
+            $model->attachments()->delete();
+
+            foreach ($model->telexItems as $entry) {
+                $entry->delete();
+            }
+        });
+
+        static::creating(function ($model) {
+            $num = self::withTrashed()->whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $model->code = date('ymd') . str_pad($num, 6, '0', STR_PAD_LEFT);
+        });
+    }
+}

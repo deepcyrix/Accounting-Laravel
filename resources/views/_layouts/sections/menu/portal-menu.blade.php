@@ -98,6 +98,9 @@
               <a class="dropdown-item {{ activeMenu('portal.petty-cash-vouchers.index') }}" href="{{ route('portal.petty-cash-vouchers.index') }}">
                 <span class="nav-link-title">Petty Cash Vouchers</span>
               </a>
+              <a class="dropdown-item {{ activeMenu('portal.telex-vouchers.index') }}" href="{{ route('portal.telex-vouchers.index') }}">
+                <span class="nav-link-title">Telex Vouchers</span>
+              </a>
               <a class="dropdown-item {{ activeMenu('portal.budget-allocations.index') }}" href="{{ route('portal.budget-allocations.index') }}">
                 <span class="nav-link-title">Budget Allocations</span>
               </a>

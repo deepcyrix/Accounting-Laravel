@@ -23,7 +23,7 @@ return new class extends Migration {
             $table->string('code')->unique()->index();
             $table->string('requestor')->nullable();
             $table->enum('type', ['ca', 'pca', 're', 'ip']);
-            $table->enum('mop', ['chv', 'wt', 'cav', 'pcv']);
+            $table->enum('mop', ['chv', 'wt', 'cav', 'pcv', 'txv']);
             $table->string('purpose')->nullable();
             $table->date('request_date');
             $table->date('req_payment_date')->nullable();

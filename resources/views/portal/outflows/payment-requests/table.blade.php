@@ -27,18 +27,27 @@
             <a href="{{ route('portal.payment-requests.show', vaultin($pr->code)) }}">{{ $pr->code }}</a>
           </td>
           <td>
-            @switch($pr->status)
-              @case('draft')
+            @switch($pr->currentStatus()->name)
+              @case('Draft')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
-              @case('submitted')
+              @case('For Printing')
                 <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">For Printing</span>
                 @break
-              @case('uploaded')
-                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Uploaded</span>
+              @case('Approved/Uploaded PDF')
+                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Approved/Uploaded PDF</span>
                 @break
-              @case('approved')
+              @case('Closed')
                 <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Approved</span>
+                @break
+              @case('WT File Uploaded')
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">WT File Uploaded</span>
+                @break
+              @case('Document Reviewed')
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Document Reviewed</span>
+                @break
+              @case('EWT File Uploaded')
+                <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">EWT File Uploaded</span>
                 @break
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">None</span>
@@ -75,6 +84,9 @@
                 @break
               @case('pcv')
                 <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Petty Cash Voucher</span>
+                @break
+              @case('txv')
+                <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Telex Voucher</span>
                 @break
               @case('wt')
                 <span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Wire Transfer</span>
@@ -120,13 +132,13 @@
               @else
               <span class="text-nowrap">
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.payment-requests.restore', $pr->id) }}" 
+                  data-url="{{ route('portal.payment-requests.restore', $pr->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
                 </a>
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.payment-requests.forceDelete', $pr->id) }}" 
+                  data-url="{{ route('portal.payment-requests.forceDelete', $pr->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>

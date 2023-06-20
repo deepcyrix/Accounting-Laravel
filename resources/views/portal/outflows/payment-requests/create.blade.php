@@ -154,6 +154,11 @@
                                   <label for="wtid">Bank/Wire Transfer</label>
                                 </td>
                               </tr>
+                              <tr>
+                                <td class="ps-0">
+                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" required>
+                                  <label for="txvid">Telex Voucher</label>
+                                </td>
                             </tbody>
                           </table>
                         </td>
@@ -345,7 +350,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -392,7 +397,7 @@
   function clearform($flag){
     if($flag){
       // $('#project_readonly').val('');
-      $('#project_readonly_span').text('');  
+      $('#project_readonly_span').text('');
     }
     // $('#requestor_readonly').val('');
     $('#requestor_readonly_span').text('');
@@ -508,7 +513,7 @@
     }
   });
   $("#atc_conf input:radio:first").prop("checked", true).trigger("click");
-  
+
 </script>
 <script type="text/javascript">
   $("#rtype_conf input:radio").click(() => {
@@ -572,7 +577,7 @@
           $('#expense-portion').show();
           $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
         },
-        hide: function(deleteElement) {      
+        hide: function(deleteElement) {
         Swal.fire({
             title: "Are you sure to delete this item?",
             text: "You will not able to revert this",
@@ -588,7 +593,7 @@
               // $(this).slideUp(deleteElement);
             } else if (result.dismiss === "cancel") {
             }
-        });                                                  
+        });
         }
       });
     }

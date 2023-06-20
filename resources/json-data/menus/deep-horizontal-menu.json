@@ -103,11 +103,19 @@
           "name": "Check Vouchers",
           "slug": "deep.check-vouchers.index",
           "icon": "layout-grid"
-        },{
+        },
+        {
           "dropend": false,
           "url": "/deep/outflows/petty-cash-vouchers",
           "name": "Petty Cash Vouchers",
           "slug": "deep.petty-cash-vouchers.index",
+          "icon": "layout-grid"
+        },
+        {
+          "dropend": false,
+          "url": "/deep/outflows/telex-vouchers",
+          "name": "Telex Vouchers",
+          "slug": "deep.telex-vouchers.index",
           "icon": "layout-grid"
         },
         {

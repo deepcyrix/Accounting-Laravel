@@ -65,7 +65,9 @@ class PaymentRequest extends Model
     public function hasApprovedVoucherFile()
     {
         $voucherFlag = false;
-        if ($this->cashVoucher && $this->cashVoucher->status == 'approved' || $this->checkVoucher && $this->checkVoucher->status == 'approved' || $this->pettyCashVoucher && $this->pettyCashVoucher->status == 'approved' || $this->hasWtFile()) {
+        if ($this->cashVoucher && $this->cashVoucher->status == 'approved' || $this->checkVoucher && $this->checkVoucher->status == 'approved' || $this->pettyCashVoucher && $this->pettyCashVoucher->status == 'approved' ||
+        $this->telexVoucher && $this->telexVoucher->status == 'approved' ||
+        $this->hasWtFile()) {
             $voucherFlag = true;
         }
 
@@ -180,6 +182,11 @@ class PaymentRequest extends Model
     public function pettyCashVoucher()
     {
         return $this->hasOne(PettyCashVoucher::class);
+    }
+
+    public function telexVoucher()
+    {
+        return $this->hasOne(TelexVoucher::class);
     }
 
     public function project()

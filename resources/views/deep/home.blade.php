@@ -51,7 +51,7 @@
               <div class="h1 mb-0 me-2">1,224</div>
               <div class="me-auto">
                 <span class="text-green d-inline-flex align-items-center lh-1">
-                  8% 
+                  8%
                   <svg xmlns="http://www.w3.org/2000/svg" class="icon ms-1" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><polyline points="3 17 9 11 13 15 21 7" /><polyline points="14 7 21 7 21 14" /></svg>
                 </span>
               </div>
@@ -98,7 +98,7 @@
             </a>
             <div class="cc-widget ms-auto"><i class="ti ti-building-bank text-muted"></i></div>
           </div>
-        </div>       
+        </div>
       </div>
 
       <div class="col-sm-3 col-lg-4">
@@ -130,17 +130,11 @@
         </div>
       </div>
     </div>
-
-    <div class="card">
-      <div class="card-body">
-        
-      </div>
-    </div>
   </div>
 @endsection
 
 @section('modals')
-<!-- =========================== Users Invitation modal ========================= --> 
+<!-- =========================== Users Invitation modal ========================= -->
   <div class="modal fade scroll-out align-top" id="inviteUser" tabindex="-1" role="dialog" aria-labelledby="overlayInviteUserLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable short">
       <div class="modal-content">
@@ -205,7 +199,7 @@
     </div>
   </div>
 
-<!-- =========================== Add Organization modal ========================= --> 
+<!-- =========================== Add Organization modal ========================= -->
   <div class="modal fade scroll-out align-top" id="addOrg" tabindex="-1" role="dialog" aria-labelledby="overlayAddOrgLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable short">
       <div class="modal-content">
@@ -256,7 +250,7 @@
                 </div>
                 <div class="col-md-12 mb-3">
                   <label class="form-label required">Platform Subscriptions</label>
-                  <div class="row"> 
+                  <div class="row">
                     <div class="col-md-6 mb-3">
                       <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column">
                         <label class="form-selectgroup-item flex-fill">
@@ -411,7 +405,7 @@
 
 @section('page-scripts')
   <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
-  <script type="text/javascript">   
+  <script type="text/javascript">
     $("#select-org").select2({
       placeholder: "Select Organization",
       templateResult: formatResult,
@@ -420,21 +414,21 @@
       allowClear: true,
       width: '100%',
       dropdownParent: $('#inviteUser')
-    });        
+    });
     $("#system-role").select2({
       placeholder: "Select System Role",
       dropdownAutoWidth: true,
       allowClear: true,
       width: '100%',
       dropdownParent: $('#inviteUser')
-    });         
+    });
     $("#industry-type").select2({
       placeholder: "Select Industry Type",
       dropdownAutoWidth: true,
       allowClear: true,
       width: '100%',
       dropdownParent: $('#addOrg')
-    });     
+    });
     $("#org-status").select2({
       placeholder: "Select Status",
       dropdownAutoWidth: true,

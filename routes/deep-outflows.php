@@ -6,6 +6,7 @@ use App\Http\Controllers\Deep\Outflows\CashAdvanceController;
 use App\Http\Controllers\Deep\Outflows\CashReturnController;
 use App\Http\Controllers\Deep\Outflows\CashVoucherController;
 use App\Http\Controllers\Deep\Outflows\CheckVoucherController;
+use App\Http\Controllers\Deep\Outflows\TelexVoucherController;
 use App\Http\Controllers\Deep\Outflows\LiquidationController;
 use App\Http\Controllers\Deep\Outflows\PaymentRequestController;
 use App\Http\Controllers\Deep\Outflows\PettyCashVoucherController;
@@ -100,6 +101,20 @@ Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:deepend',
         Route::post('batch-restore', 'batchRestore')->name('batchRestore');
     });
     Route::resource('cash-vouchers', CashVoucherController::class);
+
+    Route::controller(TelexVoucherController::class)->prefix('telex-vouchers')
+    ->name('telex-vouchers.')->group(function () {
+        Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+        Route::post('{cipher}/upload', 'upload')->name('upload');
+        Route::post('{cipher}/approve', 'approve')->name('approve');
+
+        Route::get('archives', 'archives')->name('archives');
+        Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
+        Route::get('restore/{id}', 'restore')->name('restore');
+        Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
+        Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+    });
+    Route::resource('telex-vouchers', TelexVoucherController::class);
 
     Route::controller(CheckVoucherController::class)->prefix('check-vouchers')
     ->name('check-vouchers.')->group(function () {

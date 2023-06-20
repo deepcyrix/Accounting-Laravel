@@ -17,6 +17,7 @@ use App\Models\Outflows\PaymentRequestItem;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
+use App\Models\Outflows\TelexVoucher;
 use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
@@ -74,6 +75,7 @@ class PaymentRequestController extends Controller
             $cv = CashVoucher::whereCode(vaultout($request->caid))->first();
             $chv = CheckVoucher::whereCode(vaultout($request->caid))->first();
             $pcv = PettyCashVoucher::whereCode(vaultout($request->caid))->first();
+            $txv = TelexVoucher::whereCode(vaultout($request->caid))->first();
             if ($ca && $ca->payment_request_id == null) {
                 if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
@@ -109,8 +111,15 @@ class PaymentRequestController extends Controller
 
                 return view('portal.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
             }
-            if (!$pca && !$ca && !$cv && !$chv && !$pcv) {
-                return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this project cash advance entry.');
+            if ($txv && $txv->payment_request_id == null) {
+                if ($txv->status == 'uploaded') {
+                    $txvid = $request->caid;
+                }
+
+                return view('portal.outflows.payment-requests.wtxv', compact('breadcrumbs', 'txvid', 'payees', 'txv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
+            }
+            if (!$pca && !$ca && !$cv && !$chv && !$pcv && !$txv) {
+                return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this entry.');
             }
         }
 
@@ -211,13 +220,20 @@ class PaymentRequestController extends Controller
                         tracelog($pr, 'created from petty cash voucher');
                         tracelog($cv, 'linked with payment request');
                     }
+                    if ($request->telex_voucher_id) {
+                        $cv = TelexVoucher::find($request->telex_voucher_id);
+                        $cv->payment_request_id = $pr->id;
+                        $cv->save();
+                        tracelog($pr, 'created from telex voucher');
+                        tracelog($cv, 'linked with payment request');
+                    }
                     $pr->requestor = $request->requestor;
                     $pr->purpose = $request->purpose;
                     $pr->project_id = $project->id;
                     $pr->total_amt = $request->total_amt_breakdown_inp;
                     $pr->save();
 
-                    if ($request->mop == 'ip') {
+                    if ($request->request_type == 'ip') {
                         tracelog($pr, 'created from invoice payment');
                     }
 
@@ -302,6 +318,7 @@ class PaymentRequestController extends Controller
             $cashVouchers = CashVoucher::organizationWide()->whereStatus('approved')->get();
             $checkVouchers = CheckVoucher::organizationWide()->whereStatus('approved')->get();
             $pettyCashVouchers = PettyCashVoucher::organizationWide()->whereStatus('approved')->get();
+            $telexVouchers = TelexVoucher::organizationWide()->whereStatus('approved')->get();
 
             return view('portal.outflows.payment-requests.show', compact(
                 'breadcrumbs',
@@ -312,7 +329,8 @@ class PaymentRequestController extends Controller
                 'activities',
                 'cashVouchers',
                 'checkVouchers',
-                'pettyCashVouchers'
+                'pettyCashVouchers',
+                'telexVouchers'
             ));
         } else {
             return redirect()->route('portal.payment-requests.index')
@@ -414,7 +432,7 @@ class PaymentRequestController extends Controller
                     $pr->total_amt = $request->total_amt_breakdown_inp;
                     $pr->save();
 
-                    if ($request->mop == 'ip') {
+                    if ($request->request_type == 'ip') {
                         tracelog($pr, 'created from invoice payment');
                     }
 
