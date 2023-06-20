@@ -50,24 +50,36 @@
               </span>
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
+              @can('list salesorders')
               <a class="dropdown-item {{ activeMenu('portal.sales-orders.index') }}" href="{{ route('portal.sales-orders.index') }}">
                 <span class="nav-link-title">Sales Orders</span>
               </a>
+              @endcan
+              @can('list salesorders')
               <a class="dropdown-item {{ activeMenu('portal.job-orders.index') }}" href="{{ route('portal.job-orders.index') }}">
                 <span class="nav-link-title">Job Orders</span>
               </a>
+              @endcan
+              @can('list invoices')
               <a class="dropdown-item {{ activeMenu('portal.sales-invoices.index') }}" href="{{ route('portal.sales-invoices.index') }}">
                 <span class="nav-link-title">Sales Invoices</span>
               </a>
+              @endcan
+              @can('list invoices')
               <a class="dropdown-item {{ activeMenu('portal.service-invoices.index') }}" href="{{ route('portal.service-invoices.index') }}">
                 <span class="nav-link-title">Service Invoices</span>
               </a>
+              @endcan
+              @can('list invoices')
               <a class="dropdown-item {{ activeMenu('portal.progress-billing-invoices.index') }}" href="{{ route('portal.progress-billing-invoices.index') }}">
                 <span class="nav-link-title">Progress Billing Invoices</span>
               </a>
+              @endcan
+              @can('list acknowledgmentreceipts')
               <a class="dropdown-item {{ activeMenu('portal.acknowledgement-receipts.index') }}" href="{{ route('portal.acknowledgement-receipts.index') }}">
                 <span class="nav-link-title">Acknowledgement Receipts</span>
               </a>
+              @endcan
               <a class="dropdown-item {{ activeMenu('portal.other-inflows.index') }}" href="{{ route('portal.other-inflows.index') }}">
                 <span class="nav-link-title">Other Inflows</span>
               </a>

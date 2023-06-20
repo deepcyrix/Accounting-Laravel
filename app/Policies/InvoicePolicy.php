@@ -69,6 +69,18 @@ class InvoicePolicy
     }
 
     /**
+     * Determine whether the user can access the archives of the model.
+     *
+     * @param  App\Models\User  $user
+     * @param  App\Models\CashAdvance  $model
+     * @return mixed
+     */
+    public function archive(User $user)
+    {
+        return $user->hasPermissionTo('delete invoices');
+    }
+
+    /**
      * Determine whether the user can delete multiple instances of the model.
      *
      * @param  App\Models\User  $user
@@ -111,8 +123,13 @@ class InvoicePolicy
      * @param  \App\Models\Invoice  $invoice
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function forceDelete(User $user, Invoice $invoice)
+    public function forceDelete(User $user, SalesOrder $salesOrder)
     {
-        //
+        return $user->hasPermissionTo('permanent-delete invoices');
+    }
+
+    public function forceDeleteAny(User $user)
+    {
+        return $user->hasPermissionTo('batch-permanent-delete invoices');
     }
 }

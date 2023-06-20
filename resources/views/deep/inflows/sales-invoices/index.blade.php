@@ -14,17 +14,23 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
+      @can('create invoices')
       <a id="create-btn" href="{{ route('deep.sales-invoices.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New Sales Invoice
       </a>
+      @endcan
+      @canany(['delete invoices','restore invoices','permanent-delete invoices'])
       <a id="archive-btn" href="{{ route('deep.sales-invoices.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
+      @endcanany
+      @canany(['batch-delete invoices','export invoices'])
       @include('_partials.drop-actions', [
         'xlxs' => route('deep.reports.invoices-xlsx')
       ])
+      @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
     </div>
