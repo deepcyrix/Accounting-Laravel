@@ -92,7 +92,7 @@ class CashAdvancePolicy
         return $user->hasPermissionTo('batch-delete cashadvances');
     }
 
-    public function restore(User $user, PaymentRequest $model)
+    public function restore(User $user, CashAdvance $model)
     {
         return $user->hasPermissionTo('restore cashadvances');
     }
@@ -116,7 +116,7 @@ class CashAdvancePolicy
      * @param  App\Models\PaymentRequest  $model
      * @return mixed
      */
-    public function forceDelete(User $user, PaymentRequest $model)
+    public function forceDelete(User $user, CashAdvance $model)
     {
         return $user->hasPermissionTo('permanent-delete cashadvances');
     }

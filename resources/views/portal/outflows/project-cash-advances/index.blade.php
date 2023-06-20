@@ -14,12 +14,18 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
+      @can('create projectcashadvances')
       @include('_particles.pca-multi-new', ['side' => 'portal'])
+      @endcan
+      @canany(['delete projectcashadvances','restore projectcashadvances','permanent-delete projectcashadvances'])
       <a id="archive-btn" href="{{ route('portal.project-cash-advances.archives') }}" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
+      @endcanany
+      @canany(['batch-delete projectcashadvances','export projectcashadvances'])
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.pca-xlsx')])
+      @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
     </div>

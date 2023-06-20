@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
@@ -17,19 +18,19 @@ class ProjectCashAdvancePolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list cashadvances');
+        return $user->hasPermissionTo('list projectcashadvances');
     }
 
     /**
      * Determine whether the module can view the model.
      *
      * @param  App\Models\User  $user
-     * @param  App\Models\CashAdvance  $model
+     * @param  App\Models\ProjectCashAdvance  $model
      * @return mixed
      */
-    public function view(User $user, CashAdvance $model)
+    public function view(User $user, ProjectCashAdvance $model)
     {
-        return $user->hasPermissionTo('view cashadvances');
+        return $user->hasPermissionTo('view projectcashadvances');
     }
 
     /**
@@ -40,31 +41,43 @@ class ProjectCashAdvancePolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create cashadvances');
+        return $user->hasPermissionTo('create projectcashadvances');
     }
 
     /**
      * Determine whether the module can update the model.
      *
      * @param  App\Models\User  $user
-     * @param  App\Models\CashAdvance  $model
+     * @param  App\Models\ProjectCashAdvance  $model
      * @return mixed
      */
-    public function update(User $user, CashAdvance $model)
+    public function update(User $user, ProjectCashAdvance $model)
     {
-        return $user->hasPermissionTo('update cashadvances');
+        return $user->hasPermissionTo('update projectcashadvances');
     }
 
     /**
      * Determine whether the module can delete the model.
      *
      * @param  App\Models\User  $user
-     * @param  App\Models\CashAdvance  $model
+     * @param  App\Models\ProjectCashAdvance  $model
      * @return mixed
      */
-    public function delete(User $user, CashAdvance $model)
+    public function delete(User $user, ProjectCashAdvance $model)
     {
-        return $user->hasPermissionTo('delete cashadvances');
+        return $user->hasPermissionTo('delete projectcashadvances');
+    }
+
+    /**
+     * Determine whether the user can access the archives of the model.
+     *
+     * @param  App\Models\User  $user
+     * @param  App\Models\ProjectCashAdvance  $model
+     * @return mixed
+     */
+    public function archive(User $user)
+    {
+        return $user->hasPermissionTo('delete projectcashadvances');
     }
 
     /**
@@ -76,30 +89,39 @@ class ProjectCashAdvancePolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('delete cashadvances');
+        return $user->hasPermissionTo('batch-delete projectcashadvances');
+    }
+
+    public function restore(User $user, ProjectCashAdvance $model)
+    {
+        return $user->hasPermissionTo('restore projectcashadvances');
     }
 
     /**
-     * Determine whether the module can restore the model.
+     * Determine whether the user can restore the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\CashAdvance  $model
-     * @return mixed
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\ProjectCashAdvance  $salesOrder
+     * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function restore(User $user, CashAdvance $model)
+    public function restoreAny(User $user)
     {
-        return false;
+        return $user->hasPermissionTo('batch-restore projectcashadvances');
     }
 
     /**
      * Determine whether the module can permanently delete the model.
      *
      * @param  App\Models\User  $user
-     * @param  App\Models\CashAdvance  $model
+     * @param  App\Models\ProjectCashAdvance  $model
      * @return mixed
      */
-    public function forceDelete(User $user, CashAdvance $model)
+    public function forceDelete(User $user, ProjectCashAdvance $model)
     {
-        return false;
+        return $user->hasPermissionTo('permanent-delete projectcashadvances');
+    }
+    public function forceDeleteAny(User $user)
+    {
+        return $user->hasPermissionTo('batch-permanent-delete projectcashadvances');
     }
 }

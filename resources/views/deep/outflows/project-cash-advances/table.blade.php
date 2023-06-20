@@ -91,13 +91,18 @@
             @if(!$pca->deleted_at)
               <span class="text-nowrap">
                 @if($pca->status == 'draft')
+                  @can('update projectcashadvances')
                   <a href="{{ route('deep.project-cash-advances.edit', vaultin($pca->code)) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
+                  @endcan
                 @endif
+                @can('delete projectcashadvances')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.project-cash-advances.destroy', $pca->id) }}"><i class="ti ti-trash"></i>
                 </a>
+                @endcan
               </span>
+              @can('view projectcashadvances')
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                 <i class="ti ti-dots-vertical"></i>
               </a>
@@ -108,20 +113,25 @@
                   </a>
                 </li>
               </ul>
+              @endcan
             @else
               <span class="text-nowrap">
+                @can('restore projectcashadvances')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('deep.project-cash-advances.restore', $pca->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
                 </a>
+                @endcan
+                @can('permanent-delete projectcashadvances')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('deep.project-cash-advances.forceDelete', $pca->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>
                 </a>
+                @endcan
               </span>
             @endif
           </td>

@@ -205,6 +205,7 @@ class ProjectCashAdvanceController extends Controller
     {
         $org = auser()->organization;
         $pca = ProjectCashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
+        $this->authorize('view',$pca, ProjectCashAdvance::class);
 
         if ($pca && $pca->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -256,6 +257,7 @@ class ProjectCashAdvanceController extends Controller
         $projects = Project::all();
 
         $projectCashAdvance = ProjectCashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
+        $this->authorize('update',$projectCashAdvance, ProjectCashAdvance::class);
         if ($projectCashAdvance && $projectCashAdvance->status == 'draft' && $projectCashAdvance->organization_id == auser()->active_organization_id) {
             return view('deep.outflows.project-cash-advances.edit', compact('breadcrumbs', 'organization', 'projectCashAdvance', 'cipher', 'projects'));
         } else {
@@ -270,6 +272,7 @@ class ProjectCashAdvanceController extends Controller
         try {
             $organization = auser()->organization;
             $ca = ProjectCashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
+            $this->authorize('update',$ca, ProjectCashAdvance::class);
             $ca->request_date = $request->request_date;
             $ca->requestor = $request->requestor;
             $ca->status = $request->status;
@@ -428,6 +431,7 @@ class ProjectCashAdvanceController extends Controller
     public function destroy($id)
     {
         $cashAdvance = ProjectCashAdvance::findOrFail($id);
+        $this->authorize('delete',$cashAdvance, ProjectCashAdvance::class);
         foreach ($cashAdvance->liquidations() as $lq) {
             $lq->delete();
         }
@@ -439,6 +443,7 @@ class ProjectCashAdvanceController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', ProjectCashAdvance::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -461,6 +466,7 @@ class ProjectCashAdvanceController extends Controller
 
     public function archives(Request $request)
     {
+        $this->authorize('archive', ProjectCashAdvance::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -490,6 +496,7 @@ class ProjectCashAdvanceController extends Controller
         $projectCashAdvance = ProjectCashAdvance::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
+        $this->authorize('force-delete',$projectCashAdvance, ProjectCashAdvance::class);
         foreach ($projectCashAdvance->liquidations() as $lq) {
             $lq->withTrashed()->forceDelete();
         }
@@ -501,6 +508,7 @@ class ProjectCashAdvanceController extends Controller
 
     public function batchForceDelete(Request $request)
     {
+        $this->authorize('force-delete-any', ProjectCashAdvance::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -520,7 +528,8 @@ class ProjectCashAdvanceController extends Controller
 
     public function restore($id)
     {
-        ProjectCashAdvance::organizationWide()->withTrashed()->find($id);
+        $cv = ProjectCashAdvance::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore',$cv, ProjectCashAdvance::class);
         if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('deep.project-cash-advances.archives')
                 ->with('warning', 'Project Cash Advance entry cannot be restored!');
@@ -533,6 +542,7 @@ class ProjectCashAdvanceController extends Controller
 
     public function batchRestore(Request $request)
     {
+        $this->authorize('restore-any', ProjectCashAdvance::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
