@@ -25,7 +25,7 @@ class OtherInflowController extends Controller
      */
     public function index(Request $request)
     {
-        //$this->authorize('view-any', SalesOrder::class);
+        $this->authorize('view-any', OtherInflow::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -75,7 +75,7 @@ class OtherInflowController extends Controller
      */
     public function create()
     {
-        // $this->authorize('create', OtherInflow::class);
+        $this->authorize('create', OtherInflow::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -131,6 +131,7 @@ class OtherInflowController extends Controller
      */
     public function store(OtherInflowStoreRequest $request)
     {
+        $this->authorize('create', OtherInflow::class);
         $isValidJson = Str::isJson($request->brk_lines);
         if (!$isValidJson) {
             return redirect()->back()
@@ -244,7 +245,7 @@ class OtherInflowController extends Controller
         $org = auser()->organization;
         $decipher = vaultout($cipher);
         $ot = OtherInflow::where('code', $decipher)->first();
-        //$this->authorize('view', $so, OtherInflow::class);
+        $this->authorize('view', $ot, OtherInflow::class);
 
         if ($ot && $ot->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -278,6 +279,7 @@ class OtherInflowController extends Controller
     {
         $org = auser()->organization;
         $ot = OtherInflow::with('items')->whereCode(vaultout($cipher))->first();
+        $this->authorize('update',$ot, OtherInflow::class);
 
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -314,6 +316,7 @@ class OtherInflowController extends Controller
         try {
             $org = auser()->organization;
             $ot = OtherInflow::where('code', vaultout($cipher))->first();
+            $this->authorize('update',$ot, OtherInflow::class);
             $ot->organization_id = $org->id;
             $ot->description = $request->description;
 
@@ -432,7 +435,7 @@ class OtherInflowController extends Controller
     {
         $ot = OtherInflow::organizationWide()
             ->where('id', $id)->first();
-        //$this->authorize('delete', $salesOrder, SalesOrder::class);
+        $this->authorize('delete', $ot, OtherInflow::class);
         $ot->delete();
 
         return redirect()->route('portal.other-inflows.index')
@@ -441,7 +444,7 @@ class OtherInflowController extends Controller
 
     public function batchDelete(Request $request)
     {
-        //$this->authorize('delete-any', SalesOrder::class);
+        $this->authorize('delete-any', OtherInflow::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -460,6 +463,7 @@ class OtherInflowController extends Controller
 
     public function archives(Request $request)
     {
+        $this->authorize('archive', OtherInflow::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -489,7 +493,7 @@ class OtherInflowController extends Controller
         $otherinflow = OtherInflow::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        //$this->authorize('delete', $salesOrder, SalesOrder::class);
+        $this->authorize('force-delete', $otherinflow, OtherInflow::class);
         $otherinflow->forceDelete();
 
         return redirect()->route('portal.other-inflows.archives')
@@ -498,7 +502,7 @@ class OtherInflowController extends Controller
 
     public function batchForceDelete(Request $request)
     {
-        //$this->authorize('delete-any', SalesOrder::class);
+        $this->authorize('force-delete-any', OtherInflow::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -518,7 +522,7 @@ class OtherInflowController extends Controller
     public function restore($id)
     {
         $ot = OtherInflow::organizationWide()->withTrashed()->find($id);
-        //$this->authorize('restore', $so, OtherInflow::class);
+        $this->authorize('restore', $ot, OtherInflow::class);
         $ot->restore();
 
         session()->flash('success', 'Other Inflow entry has been restored successfully!');
@@ -528,7 +532,7 @@ class OtherInflowController extends Controller
 
     public function batchRestore(Request $request)
     {
-        //$this->authorize('restore-any', SalesOrder::class);
+        $this->authorize('restore-any', OtherInflow::class);
         $request->validate([
             'bulkids' => 'required',
         ], [

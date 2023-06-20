@@ -16,15 +16,21 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
+      @can('create otherinflows')
       <a href="{{ route('portal.other-inflows.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New Other Inflow
       </a>
+      @endcan
+      @canany(['delete otherinflows','restore otherinflows','permanent-delete otherinflows'])
       <a href="{{ route('portal.other-inflows.archives') }}" class="btn btn-outline-primary" id="archive-btn">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
+      @endcanany
+      @canany(['batch-delete otherinflows','export otherinflows'])
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.others-xlsx')])
+      @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
     </div>

@@ -80,9 +80,11 @@
                 <span class="nav-link-title">Acknowledgement Receipts</span>
               </a>
               @endcan
+              @can('list otherinflows')
               <a class="dropdown-item {{ activeMenu('portal.other-inflows.index') }}" href="{{ route('portal.other-inflows.index') }}">
                 <span class="nav-link-title">Other Inflows</span>
               </a>
+              @endcan
             </div>
           </li>
           <li class="nav-item dropdown {{ activeOutflowMenu() }}">
