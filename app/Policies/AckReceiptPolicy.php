@@ -18,7 +18,7 @@ class AckReceiptPolicy
      */
     public function viewAny(User $user)
     {
-        return $user->hasPermissionTo('list acknowledgementreceipts');
+        return $user->hasPermissionTo('list acknowledgmentreceipts');
     }
 
     /**
@@ -30,7 +30,7 @@ class AckReceiptPolicy
      */
     public function view(User $user, AcknowledgementReceipt $acknowledgementReceipt)
     {
-        return $user->hasPermissionTo('view acknowledgementreceipts');
+        return $user->hasPermissionTo('view acknowledgmentreceipts');
     }
 
     /**
@@ -41,7 +41,7 @@ class AckReceiptPolicy
      */
     public function create(User $user)
     {
-        return $user->hasPermissionTo('create acknowledgementreceipts');
+        return $user->hasPermissionTo('create acknowledgmentreceipts');
     }
 
     /**
@@ -53,7 +53,7 @@ class AckReceiptPolicy
      */
     public function update(User $user, AcknowledgementReceipt $acknowledgementReceipt)
     {
-        return $user->hasPermissionTo('update acknowledgementreceipts');
+        return $user->hasPermissionTo('update acknowledgmentreceipts');
     }
 
     /**
@@ -65,7 +65,19 @@ class AckReceiptPolicy
      */
     public function delete(User $user, AcknowledgementReceipt $acknowledgementReceipt)
     {
-        return $user->hasPermissionTo('delete acknowledgementreceipts');
+        return $user->hasPermissionTo('delete acknowledgmentreceipts');
+    }
+
+    /**
+     * Determine whether the user can access the archives of the model.
+     *
+     * @param  App\Models\User  $user
+     * @param  App\Models\CashAdvance  $model
+     * @return mixed
+     */
+    public function archive(User $user)
+    {
+        return $user->hasPermissionTo('delete acknowledgmentreceipts');
     }
 
     /**
@@ -77,7 +89,7 @@ class AckReceiptPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('batch-delete acknowledgementreceipts');
+        return $user->hasPermissionTo('batch-delete acknowledgmentreceipts');
     }
 
     /**
@@ -89,7 +101,7 @@ class AckReceiptPolicy
      */
     public function restore(User $user, AcknowledgementReceipt $acknowledgementReceipt)
     {
-        return $user->hasPermissionTo('restore acknowledgementreceipts');
+        return $user->hasPermissionTo('restore acknowledgmentreceipts');
     }
 
     /**
@@ -101,7 +113,7 @@ class AckReceiptPolicy
      */
     public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('batch-restore acknowledgementreceipts');
+        return $user->hasPermissionTo('batch-restore acknowledgmentreceipts');
     }
 
     /**
@@ -111,8 +123,13 @@ class AckReceiptPolicy
      * @param  \App\Models\AcknowledgementReceipt  $acknowledgementReceipt
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function forceDelete(User $user, AcknowledgementReceipt $acknowledgementReceipt)
+    public function forceDelete(User $user, SalesOrder $salesOrder)
     {
-        //
+        return $user->hasPermissionTo('permanent-delete acknowledgmentreceipts');
+    }
+
+    public function forceDeleteAny(User $user)
+    {
+        return $user->hasPermissionTo('batch-permanent-delete acknowledgmentreceipts');
     }
 }
