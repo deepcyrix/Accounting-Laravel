@@ -2,6 +2,7 @@
 
 namespace App\Actions\Fortify;
 
+use App\Jobs\SendEmailUpdate;
 use Carbon\Carbon;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Support\Facades\Validator;
@@ -87,6 +88,7 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
      */
     protected function updateVerifiedUser($user, array $input)
     {
+        dispatch(new SendEmailUpdate($user->email, $input['email']));
         $user->forceFill([
             'first_name' => $input['first_name'],
             'middle_name' => $input['middle_name'],
