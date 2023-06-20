@@ -89,28 +89,27 @@ class PaymentRequestController extends Controller
 
                     return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
                 }
-
             }
             if ($cv && $cv->payment_request_id == null) {
                 if ($cv->status == 'submitted' || $cv->status == 'uploaded') {
                     $cvid = $request->caid;
+
                     return view('portal.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
                 }
-
             }
             if ($chv && $chv->payment_request_id == null) {
                 if ($chv->status == 'submitted' || $chv->status == 'uploaded') {
                     $chvid = $request->caid;
+
                     return view('portal.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
                 }
-
             }
             if ($pcv && $pcv->payment_request_id == null) {
                 if ($pcv->status == 'submitted' || $pcv->status == 'uploaded') {
                     $pcvid = $request->caid;
+
                     return view('portal.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
                 }
-
             }
             if ($txv && $txv->payment_request_id == null) {
                 if ($txv->status == 'uploaded') {

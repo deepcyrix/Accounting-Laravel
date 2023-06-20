@@ -3,7 +3,6 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -21,7 +20,7 @@ class EmailUpdate extends Mailable
      *
      * @return void
      */
-    public function __construct($details,$newEmail)
+    public function __construct($details, $newEmail)
     {
         $this->details = $details;
         $this->newEmail = $newEmail;
@@ -50,7 +49,7 @@ class EmailUpdate extends Mailable
             view: 'emails.update-email',
             with: [
                 'details' => $this->details,
-                'newEmail' => $this->newEmail
+                'newEmail' => $this->newEmail,
             ]
         );
     }

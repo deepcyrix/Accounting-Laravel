@@ -6,12 +6,12 @@ use App\Http\Controllers\Deep\Outflows\CashAdvanceController;
 use App\Http\Controllers\Deep\Outflows\CashReturnController;
 use App\Http\Controllers\Deep\Outflows\CashVoucherController;
 use App\Http\Controllers\Deep\Outflows\CheckVoucherController;
-use App\Http\Controllers\Deep\Outflows\TelexVoucherController;
 use App\Http\Controllers\Deep\Outflows\LiquidationController;
 use App\Http\Controllers\Deep\Outflows\PaymentRequestController;
 use App\Http\Controllers\Deep\Outflows\PettyCashVoucherController;
 use App\Http\Controllers\Deep\Outflows\ProjectCashAdvanceController;
 use App\Http\Controllers\Deep\Outflows\ReimbursementController;
+use App\Http\Controllers\Deep\Outflows\TelexVoucherController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'deep/outflows', 'middleware'=> ['type:deepend',

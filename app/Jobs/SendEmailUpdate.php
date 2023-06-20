@@ -4,7 +4,6 @@ namespace App\Jobs;
 
 use App\Mail\EmailUpdate;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
@@ -38,6 +37,6 @@ class SendEmailUpdate implements ShouldQueue
     public function handle()
     {
         //Mail::to($this->sendmail)->send(new InvitationCreated($this->details));
-        Mail::to($this->sendmail)->later(now()->addSeconds(5), new EmailUpdate($this->sendmail,$this->newEmail));
+        Mail::to($this->sendmail)->later(now()->addSeconds(5), new EmailUpdate($this->sendmail, $this->newEmail));
     }
 }
