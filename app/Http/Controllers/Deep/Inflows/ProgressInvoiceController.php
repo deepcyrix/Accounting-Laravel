@@ -141,6 +141,7 @@ class ProgressInvoiceController extends InvoiceController
         try {
             $organization = auser()->organization;
             $invoice = Invoice::where('code', vaultout($cipher))->first();
+            $this->authorize('update', $invoice, Invoice::class);
             $invoice->category = 'progress-billing';
 
             $this->updateInvoice($invoice, $request);
@@ -260,6 +261,7 @@ class ProgressInvoiceController extends InvoiceController
 
     public function archives(Request $request)
     {
+        $this->authorize('archive', Invoice::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -290,7 +292,7 @@ class ProgressInvoiceController extends InvoiceController
         $invoice = Invoice::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('delete', $invoice, Invoice::class);
+        $this->authorize('force-delete', $invoice, Invoice::class);
         foreach ($invoice->downpayments() as $dw) {
             $dw->delete();
         }
@@ -303,7 +305,7 @@ class ProgressInvoiceController extends InvoiceController
 
     public function batchForceDelete(Request $request)
     {
-        $this->authorize('delete-any', Invoice::class);
+        $this->authorize('force-delete-any', Invoice::class);
         $request->validate([
             'bulkids' => 'required',
         ], [

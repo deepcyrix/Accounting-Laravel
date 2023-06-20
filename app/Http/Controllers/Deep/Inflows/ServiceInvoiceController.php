@@ -156,6 +156,7 @@ class ServiceInvoiceController extends InvoiceController
         try {
             $organization = auser()->organization;
             $invoice = Invoice::where('code', vaultout($cipher))->first();
+            $this->authorize('update', $invoice, Invoice::class);
             $invoice->category = 'service';
             $id = isset($request->sales_order_id) ? vaultout($request->sales_order_id) : null;
             $order = SalesOrder::where('code', $id)->first();
@@ -285,6 +286,7 @@ class ServiceInvoiceController extends InvoiceController
 
     public function archives(Request $request)
     {
+        $this->authorize('archive', Invoice::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -315,7 +317,7 @@ class ServiceInvoiceController extends InvoiceController
         $invoice = Invoice::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('delete', $invoice, Invoice::class);
+        $this->authorize('force-delete', $invoice, Invoice::class);
         foreach ($invoice->downpayments() as $dw) {
             $dw->delete();
         }
@@ -328,7 +330,7 @@ class ServiceInvoiceController extends InvoiceController
 
     public function batchForceDelete(Request $request)
     {
-        $this->authorize('delete-any', Invoice::class);
+        $this->authorize('force-delete-any', Invoice::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
