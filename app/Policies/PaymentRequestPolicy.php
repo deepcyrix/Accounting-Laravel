@@ -69,6 +69,18 @@ class PaymentRequestPolicy
     }
 
     /**
+     * Determine whether the user can access the archives of the model.
+     *
+     * @param  App\Models\User  $user
+     * @param  App\Models\OtherInflow  $model
+     * @return mixed
+     */
+    public function archive(User $user)
+    {
+        return $user->hasPermissionTo('delete paymentrequests');
+    }
+
+    /**
      * Determine whether the user can delete multiple instances of the model.
      *
      * @param  App\Models\User  $user
@@ -77,7 +89,7 @@ class PaymentRequestPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('delete paymentrequests');
+        return $user->hasPermissionTo('batch-delete paymentrequests');
     }
 
     /**
@@ -89,7 +101,19 @@ class PaymentRequestPolicy
      */
     public function restore(User $user, PaymentRequest $model)
     {
-        return false;
+        return $user->hasPermissionTo('restore paymentrequests');
+    }
+
+    /**
+     * Determine whether the user can restore the model.
+     *
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\PaymentRequest  $salesOrder
+     * @return \Illuminate\Auth\Access\Response|bool
+     */
+    public function restoreAny(User $user)
+    {
+        return $user->hasPermissionTo('batch-restore paymentrequests');
     }
 
     /**
@@ -101,6 +125,10 @@ class PaymentRequestPolicy
      */
     public function forceDelete(User $user, PaymentRequest $model)
     {
-        return false;
+        return $user->hasPermissionTo('permanent-delete paymentrequests');
+    }
+    public function forceDeleteAny(User $user)
+    {
+        return $user->hasPermissionTo('batch-permanent-delete paymentrequests');
     }
 }

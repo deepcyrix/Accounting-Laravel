@@ -54,6 +54,7 @@ class PaymentRequestController extends Controller
 
     public function create(Request $request)
     {
+        $this->authorize('create', PaymentRequest::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -132,6 +133,7 @@ class PaymentRequestController extends Controller
 
     public function store(PrfStoreRequest $request)
     {
+        $this->authorize('create', PaymentRequest::class);
         $org = auser()->organization;
         DB::beginTransaction();
         try {
@@ -286,6 +288,7 @@ class PaymentRequestController extends Controller
     {
         $org = auser()->organization;
         $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
+        $this->authorize('view',$pr, PaymentRequest::class);
 
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -333,6 +336,7 @@ class PaymentRequestController extends Controller
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
         $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
+        $this->authorize('update',$pr, PaymentRequest::class);
 
         $taxCodes = TaxCode::all();
         $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
@@ -354,6 +358,7 @@ class PaymentRequestController extends Controller
         try {
             $org = auser()->organization;
             $pr = PaymentRequest::organizationWide()->where('code', vaultout($cipher))->first();
+            $this->authorize('update',$pr, PaymentRequest::class);
             $pr->organization_id = $org->id;
             $pr->creator_id = auser()->id;
             $pr->request_date = $request->request_date;
@@ -809,7 +814,11 @@ class PaymentRequestController extends Controller
 
     public function destroy($id)
     {
-        PaymentRequest::findOrFail($id)->delete();
+        //PaymentRequest::findOrFail($id)->delete();
+        $pr = PaymentRequest::organizationWide()
+                ->where('id', $id)->first();
+        $this->authorize('delete',$pr, PaymentRequest::class);
+        $pr->delete();
 
         return redirect()->route('deep.payment-requests.index')
                 ->withSuccess('Payment Request entry deleted!');
@@ -817,6 +826,7 @@ class PaymentRequestController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', PaymentRequest::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -839,6 +849,7 @@ class PaymentRequestController extends Controller
 
     public function archives(Request $request)
     {
+        $this->authorize('archive', PaymentRequest::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -868,6 +879,7 @@ class PaymentRequestController extends Controller
         $paymentRequest = PaymentRequest::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
+        $this->authorize('force-delete',$paymentRequest, PaymentRequest::class);
         foreach ($paymentRequest->paymentRequestItems() as $pri) {
             $pri->withTrashed()->forceDelete();
         }
@@ -879,6 +891,7 @@ class PaymentRequestController extends Controller
 
     public function batchForceDelete(Request $request)
     {
+        $this->authorize('force-delete-any', PaymentRequest::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -898,7 +911,9 @@ class PaymentRequestController extends Controller
 
     public function restore($id)
     {
-        PaymentRequest::organizationWide()->withTrashed()->find($id)->restore();
+        $pr = PaymentRequest::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore',$pr, PaymentRequest::class);
+        $pr->restore();
 
         return redirect()->route('deep.payment-requests.archives')
             ->withSuccess('Payment Request entry has been restored successfully!');
@@ -906,6 +921,7 @@ class PaymentRequestController extends Controller
 
     public function batchRestore(Request $request)
     {
+        $this->authorize('restore-any',$paymentRequest, PaymentRequest::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
