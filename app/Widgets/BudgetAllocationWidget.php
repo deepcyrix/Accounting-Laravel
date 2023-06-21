@@ -5,7 +5,7 @@ namespace App\Widgets;
 use App\Models\Outflows\BudgetAllocation;
 use Arrilot\Widgets\AbstractWidget;
 
-class baWidget extends AbstractWidget
+class BudgetAllocationWidget extends AbstractWidget
 {
     /**
      * The configuration array.
