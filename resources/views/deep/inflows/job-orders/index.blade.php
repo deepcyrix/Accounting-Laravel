@@ -14,15 +14,21 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
+      @can('create salesorders')
       <a href="{{ route('deep.job-orders.create') }}" id="create-btn" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New Job Order
       </a>
+      @endcan
+      @canany(['delete salesorders','restore salesorders','permanent-delete salesorders'])
       <a id="archive-btn" href="{{ route('deep.job-orders.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
+      @endcanany
+      @canany(['batch-delete salesorders','export salesorders'])
       @include('_partials.drop-actions', ['xlxs' => route('deep.reports.sales-xlsx')])
+      @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
     </div>

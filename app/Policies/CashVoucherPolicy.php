@@ -69,6 +69,18 @@ class CashVoucherPolicy
     }
 
     /**
+     * Determine whether the user can access the archives of the model.
+     *
+     * @param  App\Models\User  $user
+     * @param  App\Models\OtherInflow  $model
+     * @return mixed
+     */
+    public function archive(User $user)
+    {
+        return $user->hasPermissionTo('delete cashvouchers');
+    }
+
+    /**
      * Determine whether the user can delete multiple instances of the model.
      *
      * @param  App\Models\User  $user
@@ -77,30 +89,39 @@ class CashVoucherPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('delete cashvouchers');
+        return $user->hasPermissionTo('batch-delete cashvouchers');
+    }
+
+    public function restore(User $user, CashAdvance $model)
+    {
+        return $user->hasPermissionTo('restore cashvouchers');
     }
 
     /**
-     * Determine whether the module can restore the model.
+     * Determine whether the user can restore the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\CashVoucher  $model
-     * @return mixed
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\PaymentRequest  $salesOrder
+     * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function restore(User $user, CashVoucher $model)
+    public function restoreAny(User $user)
     {
-        return false;
+        return $user->hasPermissionTo('batch-restore cashvouchers');
     }
 
     /**
      * Determine whether the module can permanently delete the model.
      *
      * @param  App\Models\User  $user
-     * @param  App\Models\CashVoucher  $model
+     * @param  App\Models\PaymentRequest  $model
      * @return mixed
      */
     public function forceDelete(User $user, CashVoucher $model)
     {
-        return false;
+        return $user->hasPermissionTo('permanent-delete cashvouchers');
+    }
+    public function forceDeleteAny(User $user)
+    {
+        return $user->hasPermissionTo('batch-permanent-delete cashvouchers');
     }
 }

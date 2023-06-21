@@ -31,7 +31,7 @@
               @case('Draft')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
-              @case('For Printing')
+              @case('submitted')
                 <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">For Printing</span>
                 @break
               @case('Approved/Uploaded PDF')
@@ -113,12 +113,17 @@
             @if(!$pr->deleted_at)
               <span class="text-nowrap">
                 @if($pr->status == 'Draft')
+                  @can('update paymentrequests')
                   <a class="me-1 update-record" href="{{ route('deep.payment-requests.edit', vaultin($pr->code)) }}" ><i class="ti ti-edit"></i>
                   </a>
+                  @endcan
                 @endif
+                @can('delete paymentrequests')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.payment-requests.destroy', $pr->id) }}"><i class="ti ti-trash"></i>
                 </a>
+                @endcan
               </span>
+              @can('list paymentrequests')
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
                 <i class="ti ti-dots-vertical"></i>
               </a>
@@ -129,20 +134,25 @@
                   </a>
                 </li>
               </ul>
+              @endcan
               @else
               <span class="text-nowrap">
+                @can('restore paymentrequests')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('deep.payment-requests.restore', $pr->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
                 </a>
+                @endcan
+                @can('permanent-delete paymentrequests')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('deep.payment-requests.forceDelete', $pr->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>
                 </a>
+                @endcan
               </span>
             @endif
           </td>

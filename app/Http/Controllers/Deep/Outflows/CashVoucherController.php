@@ -19,7 +19,7 @@ class CashVoucherController extends Controller
 {
     public function index(Request $request)
     {
-        // $this->authorize('view-any', CashVoucher::class);
+        $this->authorize('view-any', CashVoucher::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -42,6 +42,7 @@ class CashVoucherController extends Controller
 
     public function create(Request $request)
     {
+        $this->authorize('create', CashVoucher::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
@@ -64,6 +65,7 @@ class CashVoucherController extends Controller
 
     public function store(CashVoucherStoreRequest $request)
     {
+        $this->authorize('create', CashVoucher::class);
         DB::beginTransaction();
         try {
             $org = auser()->organization;
@@ -134,6 +136,7 @@ class CashVoucherController extends Controller
         }
 
         $cashVoucher = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $this->authorize('update',$cashVoucher, CashVoucher::class);
 
         if ($cashVoucher && $cashVoucher->status == 'draft' && $cashVoucher->organization_id == auser()->active_organization_id) {
             return view(
@@ -152,6 +155,7 @@ class CashVoucherController extends Controller
         try {
             $org = auser()->organization;
             $cv = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+            $this->authorize('update',$cv, CashVoucher::class);
             $cv->payment_request_id = $request->prid ?? null;
 
             $cv->organization_id = $org->id;
@@ -264,6 +268,7 @@ class CashVoucherController extends Controller
     {
         $org = auser()->organization;
         $cv = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $this->authorize('view',$cv, CashVoucher::class);
 
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $appStatuses = ['submitted', 'reviewed', 'approved'];
@@ -307,6 +312,7 @@ class CashVoucherController extends Controller
     public function destroy($id)
     {
         $cv = CashVoucher::findOrFail($id);
+        $this->authorize('delete',$cv, CashVoucher::class);
         $cv->delete();
 
         return redirect()->route('deep.cash-vouchers.index')
@@ -315,6 +321,7 @@ class CashVoucherController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', CashVoucher::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -337,6 +344,7 @@ class CashVoucherController extends Controller
 
     public function archives(Request $request)
     {
+        $this->authorize('archives', CashVoucher::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -365,6 +373,7 @@ class CashVoucherController extends Controller
         $cashVoucher = CashVoucher::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
+        $this->authorize('force-delete',$cashVoucher, CashVoucher::class);
 
         $cashVoucher->forceDelete();
 
@@ -374,6 +383,7 @@ class CashVoucherController extends Controller
 
     public function batchForceDelete(Request $request)
     {
+        $this->authorize('force-delete-any', CashVoucher::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -393,6 +403,7 @@ class CashVoucherController extends Controller
     public function restore($id)
     {
         $cv = CashVoucher::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore',$cv, CashVoucher::class);
         if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('deep.cash-vouchers.archives')
                 ->with('warning', 'Cash Voucher entry cannot be restored!');
@@ -405,6 +416,7 @@ class CashVoucherController extends Controller
 
     public function batchRestore(Request $request)
     {
+        $this->authorize('restore-any', CashVoucher::class);
         $request->validate([
             'bulkids' => 'required',
         ], [

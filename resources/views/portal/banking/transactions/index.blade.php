@@ -451,7 +451,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
-        <div class="text-center none" id="loader">
+        <div class="text-center none" id="loader2">
           <div class="spinner-grow text-blue" role="status"></div>
         </div>
         <div class="scroll-track-visible ms-3" id="bank-statement-list">
@@ -1368,7 +1368,7 @@ $(document).on('change', '#sel_year', function() {
       dataType:"json",
       beforeSend: function ()
       {
-        $('#loader').show();
+        $('#loader2').show();
         $('#bank-statement-list')[0].innerHTML = '';
       },
       success: function (response) {
@@ -1410,7 +1410,7 @@ $(document).on('change', '#sel_year', function() {
       },
       complete: function ()
       {
-        $('#loader').hide();
+        $('#loader2').hide();
       },
       error: function(data){
         console.log('Error');

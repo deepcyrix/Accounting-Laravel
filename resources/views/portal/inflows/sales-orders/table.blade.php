@@ -56,11 +56,16 @@
             @if(!$so->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
+              @can('update salesorders')
               <a class="me-1 update-record" data-id="{{ $so->id }}" href="{{route('portal.sales-orders.edit',vaultin($so->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
+              @endcan
+              @can('delete salesorders')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.sales-orders.destroy', $so->id) }}"><i class="ti ti-trash"></i>
               </a>
+              @endcan
             </span>
+            @can('view salesorders')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
@@ -71,22 +76,27 @@
                 </a>
               </li>
             </ul>
+            @endcan
             <!-- End of Index Actions -->
             @else
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
+                @can('permanent-delete salesorders')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.sales-orders.forceDelete', $so->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash icon"></i>
                 </a>
+                @endcan
+                @can('restore salesorders')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.sales-orders.restore', $so->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat icon"></i>
                 </a>
+                @endcan
               </span>
               <!--End of Archive Actions -->
             @endif

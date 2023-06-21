@@ -27,12 +27,18 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
+      @can('create cashadvances')
       @include('_particles.ca-multi-new', ['side' => 'portal'])
+      @endcan
+      @canany(['delete cashadvances','restore cashadvances','permanent-delete cashadvances'])
       <a id="archive-btn" href="{{ route('portal.cash-advances.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
+      @endcanany
+      @canany(['batch-delete cashadvances','export cashadvances'])
       @include('_partials.drop-actions', ['xlxs' => route('portal.reports.calf-xlsx')])
+      @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
     </div>

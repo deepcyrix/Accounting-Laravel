@@ -55,6 +55,8 @@ class ProjectController extends Controller
         $project->due = $request->due;
         $project->remarks = $request->remarks;
         $project->save();
+        $project->organization_id = $request->organization_id;
+        $project->save();
 
         return redirect()->route('core.projects.index')->with('success', 'Successfully Created Project');
     }
