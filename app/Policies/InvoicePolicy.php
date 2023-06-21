@@ -108,7 +108,7 @@ class InvoicePolicy
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\SalesOrder  $salesOrder
+     * @param  \App\Models\Invoice  $salesOrder
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function restoreAny(User $user)
@@ -123,7 +123,7 @@ class InvoicePolicy
      * @param  \App\Models\Invoice  $invoice
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function forceDelete(User $user, SalesOrder $salesOrder)
+    public function forceDelete(User $user, Invoice $invoice)
     {
         return $user->hasPermissionTo('permanent-delete invoices');
     }
