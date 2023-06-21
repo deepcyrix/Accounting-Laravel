@@ -986,7 +986,6 @@ function load_table(xbank_account_id, xyear) {
 };
 </script>
 <script type="text/javascript">
-// var fieldx = $('#sel_bank_account, #sel_year'); //#sel_txn_daterange
 $(document).on('change', '#sel_bank_account', function() {
     $('#rec_bank_account').val($('#sel_bank_account').val());
     xbank_account_id = $('#rec_bank_account').val();

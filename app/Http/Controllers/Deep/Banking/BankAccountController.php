@@ -159,27 +159,29 @@ class BankAccountController extends Controller
     public function unconfirm(Request $request)
     {
         $request->validate([
-            'beb_date' => 'required|date_format:Y-m-d',
+            'beb_date' => 'required|date:Y-m-d',
             'bank_account_id' => 'required|numeric|exists:bank_accounts,id',
         ]);
 
         $date = $request->beb_date;
-        $dateFormatted = Carbon::parse($date)->format('M d, Y');
         $bankAccountId = $request->bank_account_id;
 
         $bankAccount = BankAccount::find($bankAccountId);
-        $latestTransaction = BankTransaction::bank($bankAccountId)->todate($date)->latest()->first();
-        $balanceEntry = BankBalance::accountWide($bankAccountId)->dateWide($date)->first();
+        $balanceEntry = BankBalance::accountWide($bankAccountId)
+            ->dateWide($date)->whereStatus('confirmed')->first();
 
-        if ($balanceEntry && $balanceEntry->status == 'confirmed') {
-            $balanceEntry->update(['status' => 'running']);
+        if ($balanceEntry) {
+            $balanceEntry->status = 'running';
+            $balanceEntry->save();
+        } else {
+            return response()->json(['type' => 'error', 'msg' => 'Balance entry not found.']);
         }
 
-        if ($latestTransaction && $latestTransaction->status == 'confirmed') {
-            $latestTransaction->update(['status' => 'running']);
-        }
-
-        return response()->json(['msg' => 'Bank Ending Balance for ' . $dateFormatted . ' has been unconfirmed..']);
+        $dateFormatted = Carbon::parse($date)->format('M d, Y');
+        return response()->json([
+            'type' => 'success',
+            'msg' => 'Bank Ending Balance for ' . $dateFormatted . ' with amount, ' . $bankAccount->currency->symbol . $balanceEntry->balance . ' has been unconfirmed.',
+        ]);
     }
 
     public function fetchBalance($id)

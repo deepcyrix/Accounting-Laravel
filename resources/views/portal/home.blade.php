@@ -28,6 +28,8 @@
 
 @section('content')
   <div class="container-fluid">
+    {{-- <iframe src="https://my.deepoffice.net/dashboards/1043077/64920601d10ff100614281675903" allowfullscreen="true" width="100%" height="100%"></iframe> --}}
+
     <div id="widgets" class="row row-deck row-cards">
       <div class="col-sm-3 col-lg-4">
         <div class="card">
