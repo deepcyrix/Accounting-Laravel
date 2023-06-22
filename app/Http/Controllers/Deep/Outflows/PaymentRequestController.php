@@ -67,7 +67,8 @@ class PaymentRequestController extends Controller
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
         $taxCodes = TaxCode::all();
-        $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
+        $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')
+        ->where('payment_request_id',null)->get();
         $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
 
         if ($request->has('caid')) {
@@ -174,6 +175,10 @@ class PaymentRequestController extends Controller
             switch($request->request_type) {
                 case 'ca':
                     $ca = CashAdvance::find($request->cash_advance_id);
+                    if($ca->hasExistingRelatedToPaymentRequest()){
+                        return redirect()->route('deep.payment-requests.index')
+                            ->withDanger('Cash Advance already has payment request');
+                    }
                     $ca->payment_request_id = $pr->id;
                     $ca->save();
 
@@ -188,6 +193,10 @@ class PaymentRequestController extends Controller
                     break;
                 case 'pca':
                     $pca = ProjectCashAdvance::find($request->project_cash_advance_id);
+                    if($pca->hasExistingRelatedToPaymentRequest()){
+                        return redirect()->route('deep.payment-requests.index')
+                            ->withDanger('Project Cash Advance already has payment request');
+                    }
                     $pca->payment_request_id = $pr->id;
                     $pca->save();
 
