@@ -19,9 +19,7 @@
       <div class="col-lg-9 mb-3">
         <!-- statuses -->
         <div class="row m-0 p-0">
-          <div class="col-12 text-center">
-            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $pca])
-          </div>
+          @include('_partials.activity-steps', ['steps' => $steps, 'model' => $pca])
         </div>
         <!-- /statuses -->
         <div class="card card-lg">
@@ -310,7 +308,7 @@
               <div class="row mt-3 mb-3">
                 <div class="col-1"></div>
                 <div class="col-10">
-                  @foreach($pca->liquidations as $lq)
+                @foreach($pca->liquidations as $lq)
                     @if(!is_null($lq->attachments()->count() > 0))
                       <h3>PCA{{ $pca->code }}.{{ $pca->liquidations()->count() > 0? 'LQ'.$pca->code:'' }}.SD{{ $lq->code }}</h3>
                     @if(!$loop->last)
@@ -425,7 +423,7 @@
           </div>
         @endif
 
-        @if($pca->status == 'liquidated' && $pca->paymentRequest && $pca->paymentRequest->status == 'approved' && $pca->liquidations->whereNotNull('actual_amt')->count() > 0)
+        @if($pca->status == 'liquidated' && $pca->paymentRequest && $pca->paymentRequest->status == 'Closed' && $pca->liquidations->whereNotNull('actual_amt')->count() > 0)
           @if($pca->reimbursement || $pca->cashReturn)
             @include('_particles.approve-entry', [
               'url' => route('deep.project-cash-advances.approve', $cipher)
@@ -438,7 +436,7 @@
                 <label class="form-label">For Liquidation Requirements</label>
                 @if($pca->paymentRequest)
                   @include('_particles.span-check', ['log' => 'Payment Request exists'])
-                  @if($pca->paymentRequest->status != 'approved')
+                  @if($pca->paymentRequest->status != 'Closed')
                     @include('_particles.span-x', ['log' => 'Payment Request is not yet closed'])
                     @include('_particles.outflows-cta.ca-switcher', ['ca' => $pca])
                   @else
@@ -486,7 +484,7 @@
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
                 <div class="d-grid gap-2">
-                  @if($pca->paymentRequest && $pca->paymentRequest->status == 'approved')
+                  @if($pca->paymentRequest && $pca->paymentRequest->status == 'Closed')
                   <a id="attach-liquidation-link" href="{{ route('deep.project-cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else

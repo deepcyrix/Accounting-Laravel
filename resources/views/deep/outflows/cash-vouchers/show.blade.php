@@ -165,7 +165,7 @@
             'pr' => $cv->paymentRequest
           ])
         @else
-          @if($cv->status == 'uploaded' || $cv->status == 'approved')
+          @if($cv->status == 'uploaded')
             @include('_particles.create-prf', [
               'side' => 'deep',
               'ca' => $cv
@@ -194,7 +194,7 @@
           </div>
         @endif
 
-        @if($cv->status == 'uploaded')
+        @if($cv->status == 'uploaded' && $cv->paymentRequest)
           @if($cv->creator_id == auser()->id)
             @include('_particles.approve-entry', ['url' => route('deep.cash-vouchers.approve', $cipher)])
           @endif

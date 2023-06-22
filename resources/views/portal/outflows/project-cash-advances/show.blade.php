@@ -423,7 +423,7 @@
           </div>
         @endif
 
-        @if($pca->status == 'liquidated' && $pca->paymentRequest && $pca->paymentRequest->status == 'approved' && $pca->liquidations->whereNotNull('actual_amt')->count() > 0)
+        @if($pca->status == 'liquidated' && $pca->paymentRequest && $pca->paymentRequest->status == 'Closed' && $pca->liquidations->whereNotNull('actual_amt')->count() > 0)
           @if($pca->reimbursement || $pca->cashReturn)
             @include('_particles.approve-entry', [
               'url' => route('portal.project-cash-advances.approve', $cipher)
@@ -436,7 +436,7 @@
                 <label class="form-label">For Liquidation Requirements</label>
                 @if($pca->paymentRequest)
                   @include('_particles.span-check', ['log' => 'Payment Request exists'])
-                  @if($pca->paymentRequest->status != 'approved')
+                  @if($pca->paymentRequest->status != 'Closed')
                     @include('_particles.span-x', ['log' => 'Payment Request is not yet closed'])
                     @include('_particles.outflows-cta.ca-switcher', ['ca' => $pca])
                   @else
@@ -453,12 +453,12 @@
 
         @if($pca->payment_request_id)
           @include('_particles.related-prf', [
-            'side' => 'deep',
+            'side' => 'portal',
             'pr' => $pca->paymentRequest
           ])
         @else
           @if($pca->status == 'uploaded')
-            @include('_particles.create-prf', ['side' => 'deep','ca'=>$pca])
+            @include('_particles.create-prf', ['side' => 'portal','ca'=>$pca])
           @endif
         @endif
 
@@ -476,7 +476,7 @@
             ])
           @else
         @endif --}}
-          @include('_partials.cash-end', ['ca' => $pca, 'side' => 'deep'])
+          @include('_partials.cash-end', ['ca' => $pca, 'side' => 'portal'])
         @endif
 
         @if($pca->status == 'uploaded')
@@ -484,7 +484,7 @@
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
                 <div class="d-grid gap-2">
-                  @if($pca->paymentRequest && $pca->paymentRequest->status == 'approved')
+                  @if($pca->paymentRequest && $pca->paymentRequest->status == 'Closed')
                   <a id="attach-liquidation-link" href="{{ route('portal.project-cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else

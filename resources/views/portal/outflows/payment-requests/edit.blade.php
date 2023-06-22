@@ -72,7 +72,7 @@
                             <option selected disabled>Select</option>
                             @foreach($projectCashAdvances as $pca)
                               <option id="{{ $pca->code }}" value="{{ $pca->id }}"
-                                >
+                                {{ isset($pr->projectCashAdvance->id) ? ($ca->id == $pr->projectCashAdvance->id ? 'selected' : '') : ''}}>
                                 {{ $pca->cash_advance_entry }}
                               </option>
                             @endforeach
@@ -227,7 +227,7 @@
                             <div class="col-2 fw-bold text-end">Amount</div>
                           </div>
                           <hr class="m-0 mt-0">
-                          @if($pr->cashAdvance)
+                          {{-- @if($pr->cashAdvance)
                             @foreach($pr->cashAdvance->liquidations as $lq)
                             <div class="row">
                               <div class="col-5">{{ $lq->budget_item }}</div>
@@ -238,14 +238,22 @@
 
                             <hr class="m-0 mt-0">
                             <div class="row">
-                              {{-- <div class="col-6"></div> --}}
                               <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
-                              <div class="col-3 text-end" style="border-bottom-style: double;">
+                              <div class="col-3 text-end" id="budget-total-amt-double" style="border-bottom-style: double;">
                                 {{ monefy($pr->cashAdvance->budget_amt) }}
                               </div>
                             </div>
-                          @endif
-                          @if($pr->projectCashAdvance)
+                            @else --}}
+                            <div class="row" id="liquid-breakdown"></div>
+                            <hr class="m-0 mt-0">
+                            <div class="row">
+                              {{-- <div class="col-6"></div> --}}
+                              <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
+                              <div class="col-3 text-end" id="budget-total-amt-double" style="border-bottom-style: double;">
+                              </div>
+                            </div>
+                          {{-- @endif --}}
+                          {{-- @if($pr->projectCashAdvance)
                             @foreach($pr->projectCashAdvance->liquidations as $lq)
                             <div class="row">
                               <div class="col-5">{{ $lq->budget_item }}</div>
@@ -256,13 +264,12 @@
 
                             <hr class="m-0 mt-0">
                             <div class="row">
-                              {{-- <div class="col-6"></div> --}}
                               <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                               <div class="col-3 text-end" style="border-bottom-style: double;">
                                 {{ monefy($pr->projectCashAdvance->budget_amt) }}
                               </div>
                             </div>
-                          @endif
+                          @endif --}}
                         </td>
                       </tr>
 
@@ -564,9 +571,11 @@
   $(document).ready(function() {
     if(document.getElementById('caid').checked) {
       $('#caid').click();
+      $('#ca-select').trigger('change');
     }
     else if(document.getElementById('pcaid').checked){
       $('#pcaid').click();
+      $('#pca-select').trigger('change');
     }
     else if (document.getElementById('invp').checked){
       $('#invp').click();

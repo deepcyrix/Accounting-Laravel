@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Deep\Outflows;
+namespace App\Http\Controllers\deep\Outflows;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Deep\CashVoucherStoreRequest;
+use App\Http\Requests\deep\CashVoucherStoreRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashItem;
@@ -344,7 +344,7 @@ class CashVoucherController extends Controller
 
     public function archives(Request $request)
     {
-        $this->authorize('archives', CashVoucher::class);
+        $this->authorize('archive', CashVoucher::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],

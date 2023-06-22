@@ -196,7 +196,7 @@
           ])
         @endif
 
-        @if($cv->status == 'uploaded')
+        @if($cv->status == 'uploaded' && $cv->paymentRequest)
           @if($cv->creator_id == auser()->id)
             @include('_particles.approve-entry', ['url' => route('deep.petty-cash-vouchers.approve', $cipher)])
           @endif
@@ -217,7 +217,7 @@
                           <br>
                       @endif  
                     @endforeach  
-                </span>
+                  </span>
               </div>
             </div>
           </div>

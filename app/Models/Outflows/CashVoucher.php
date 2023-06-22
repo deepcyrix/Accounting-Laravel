@@ -104,7 +104,10 @@ class CashVoucher extends Model
 
     public function hasExistingRelatedToPaymentRequest()
     {
-        $pr = $this->paymentRequest->cashVoucher()->count();
+        $pr = 0;
+        if($this->paymentRequest){
+            $pr = $this->paymentRequest->cashVoucher()->count();
+        }
 
         return $pr > 0 ? true : false;
     }

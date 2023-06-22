@@ -72,7 +72,7 @@
                             <option selected disabled>Select</option>
                             @foreach($projectCashAdvances as $pca)
                               <option id="{{ $pca->code }}" value="{{ $pca->id }}"
-                                >
+                                {{ isset($pr->projectCashAdvance->id) ? ($ca->id == $pr->projectCashAdvance->id ? 'selected' : '') : ''}}>
                                 {{ $pca->cash_advance_entry }}
                               </option>
                             @endforeach
@@ -227,7 +227,7 @@
                             <div class="col-2 fw-bold text-end">Amount</div>
                           </div>
                           <hr class="m-0 mt-0">
-                          @if($pr->cashAdvance)
+                          {{-- @if($pr->cashAdvance)
                             @foreach($pr->cashAdvance->liquidations as $lq)
                             <div class="row">
                               <div class="col-5">{{ $lq->budget_item }}</div>
@@ -235,17 +235,25 @@
                               <div class="col-2 text-end">{{ monefy($lq->budget_amt) }}</div>
                             </div>
                             @endforeach
-                          
+
+                            <hr class="m-0 mt-0">
+                            <div class="row">
+                              <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
+                              <div class="col-3 text-end" id="budget-total-amt-double" style="border-bottom-style: double;">
+                                {{ monefy($pr->cashAdvance->budget_amt) }}
+                              </div>
+                            </div>
+                            @else --}}
+                            <div class="row" id="liquid-breakdown"></div>
                             <hr class="m-0 mt-0">
                             <div class="row">
                               {{-- <div class="col-6"></div> --}}
                               <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
-                              <div class="col-3 text-end" style="border-bottom-style: double;">
-                                {{ monefy($pr->cashAdvance->budget_amt) }}
+                              <div class="col-3 text-end" id="budget-total-amt-double" style="border-bottom-style: double;">
                               </div>
                             </div>
-                          @endif
-                          @if($pr->projectCashAdvance)
+                          {{-- @endif --}}
+                          {{-- @if($pr->projectCashAdvance)
                             @foreach($pr->projectCashAdvance->liquidations as $lq)
                             <div class="row">
                               <div class="col-5">{{ $lq->budget_item }}</div>
@@ -253,16 +261,15 @@
                               <div class="col-2 text-end">{{ monefy($lq->budget_amt) }}</div>
                             </div>
                             @endforeach
-                          
+
                             <hr class="m-0 mt-0">
                             <div class="row">
-                              {{-- <div class="col-6"></div> --}}
                               <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                               <div class="col-3 text-end" style="border-bottom-style: double;">
                                 {{ monefy($pr->projectCashAdvance->budget_amt) }}
                               </div>
                             </div>
-                          @endif
+                          @endif --}}
                         </td>
                       </tr>
 
@@ -396,7 +403,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -443,7 +450,7 @@
   function clearform($flag){
     if($flag){
       // $('#project_readonly').val('');
-      $('#project_readonly_span').text('');  
+      $('#project_readonly_span').text('');
     }
     // $('#requestor_readonly').val('');
     $('#requestor_readonly_span').text('');
@@ -564,9 +571,11 @@
   $(document).ready(function() {
     if(document.getElementById('caid').checked) {
       $('#caid').click();
+      $('#ca-select').trigger('change');
     }
     else if(document.getElementById('pcaid').checked){
       $('#pcaid').click();
+      $('#pca-select').trigger('change');
     }
     else if (document.getElementById('invp').checked){
       $('#invp').click();
@@ -588,7 +597,7 @@
     }
   });
   //$("#atc_conf input:radio:first").prop("checked", true).trigger("click");
-  
+
 </script>
 <script type="text/javascript">
   $("#rtype_conf input:radio").click(() => {
@@ -652,7 +661,7 @@
           $('#expense-portion').show();
           $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
         },
-        hide: function(deleteElement) {      
+        hide: function(deleteElement) {
         Swal.fire({
             title: "Are you sure to delete this item?",
             text: "You will not able to revert this",
@@ -668,7 +677,7 @@
               // $(this).slideUp(deleteElement);
             } else if (result.dismiss === "cancel") {
             }
-        });                                                  
+        });
         }
       });
     }
