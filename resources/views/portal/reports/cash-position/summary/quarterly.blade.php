@@ -22,7 +22,9 @@
     <tr>
       <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">
         {{ $ba->bank_filter }}</a>
+        @if($ba->latest_entry->status != 'confirmed')
         <span class="text-yellow">*</span>
+        @endif
       </th>
       @foreach($balancesPerQuarter->pluck('year')->unique() as $year)
       @for($quarter = 1; $quarter <= 4; $quarter++)
