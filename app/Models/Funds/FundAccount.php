@@ -34,9 +34,19 @@ class FundAccount extends Model
         'label',
     ];
 
+    public function getBeginningEntryAttribute()
+    {
+        return $this->balances()->oldest()->first();
+    }
+
     public function getCurrentBalanceAttribute()
     {
         return $this->balances()->confirmed()->first() ? $this->balances()->confirmed()->first()->balance : ($this->balances()->running()->first() ? $this->balances()->running()->first()->balance : $this->balances()->beginning()->first()->balance);
+    }
+
+    public function getLatestEntryAttribute()
+    {
+        return $this->balances()->latest('date')->first();
     }
 
     public function organization()

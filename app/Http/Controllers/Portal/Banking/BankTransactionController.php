@@ -199,7 +199,7 @@ class BankTransactionController extends Controller
         $bb->save();
 
         return redirect()->route('portal.bank-transactions.index')
-            ->with('success', 'Successfully Updated Bank Transaction');
+            ->withSuccess('Successfully Updated Bank Transaction');
     }
 
     public function destroy($id)
@@ -384,7 +384,7 @@ class BankTransactionController extends Controller
                 $bs->save();
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $filename = $bt->organization->code . '/bank-statement/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $filename = $bt->organization->code . '/bank-statements/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
                     $path = $file->storeAs('attachments', $path);
                     $media = new MediaFile([
@@ -431,8 +431,10 @@ class BankTransactionController extends Controller
 
     public function fetchBankStatement(Request $request)
     {
+        $xyear = $request->input('xyear');
         $statements = BankStatement::where('bank_account_id', $request->bank_account_id)
             ->whereHas('attachments')
+            ->whereYear('date', $xyear)
             ->with('attachments')
             ->get()
             ->groupBy(function ($statement) {

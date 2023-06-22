@@ -184,9 +184,6 @@
       // ==
       // ======================================================================== -->
     {{-- @if($latestAcct->hasBeginningEntry()) --}}
-    {{-- <a href="" id="view-bs-files" class="text-blue fw-bold my-auto" data-bs-toggle="modal" data-bs-target="#bs-files-list" style="font-size: 0.89rem">
-      <i class="ti ti-eye me-2"></i>View All Bank Statement Attachments
-    </a> --}}
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">

@@ -22,6 +22,10 @@ Route::group(['prefix'=>'portal/funds', 'middleware'=> ['type:clientend',
         Route::get('{id}/balance-today', 'fetchBalance')->name('fetchBalance');
     });
 
+    Route::post('fund-transactions/fetch/balance-history', [FundTransactionController::class, 'fetchBalanceHistory'])->name('fund-transactions.fetchBalanceHistory');
+
+    Route::post('fund-transactions-upload/multiple/{id}', [FundTransactionController::class, 'multipleUpload'])->name('fund-transactions.multipleUpload');
+
     Route::resource('fund-accounts', FundAccountController::class)->except(['create', 'show']);
 
     Route::controller(FundTransactionController::class)->prefix('fund-transactions')

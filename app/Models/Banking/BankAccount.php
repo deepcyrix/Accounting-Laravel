@@ -56,7 +56,7 @@ class BankAccount extends Model
 
     public function getBeginningEntryAttribute()
     {
-        return $this->balances()->first();
+        return $this->balances()->oldest()->first();
     }
 
     public function getCurrentBalanceAttribute()
