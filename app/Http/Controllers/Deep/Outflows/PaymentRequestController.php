@@ -117,7 +117,7 @@ class PaymentRequestController extends Controller
                     $txvid = $request->caid;
                 }
 
-                return view('deep.outflows.payment-requests.wtxv', compact('breadcrumbs', 'txvid', 'payees', 'txv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
+                return view('deep.outflows.payment-requests.wtv', compact('breadcrumbs', 'txvid', 'payees', 'txv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
             }
             if (!$pca && !$ca && !$cv && !$chv && !$pcv && !$txv) {
                 return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this entry.');
