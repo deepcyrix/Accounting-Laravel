@@ -33,7 +33,7 @@ class PcvStoreRequest extends FormRequest
             'cv_item_group' => 'required|array|min:1',
             'cv_item_group.*.particular_item' => 'required|string',
             'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
-            'cv_item_group.*.attachment' => 'nullable|file',
+            'cv_item_group.*.attachment' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
         ];
     }
 }

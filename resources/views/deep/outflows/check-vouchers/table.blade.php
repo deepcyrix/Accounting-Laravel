@@ -65,7 +65,7 @@
             @if(!$chv->deleted_at)
               <span class="text-nowrap">
                 @if($chv->status == 'draft')
-                  <a href="{{ route('deep.check-vouchers.edit', ['check_voucher'=>vaultin($chv->code),'prid'=> vaultin($chv->paymentRequest->code)]) }}" class="me-1">
+                  <a href="{{ route('deep.check-vouchers.edit', ['check_voucher'=>vaultin($chv->code),'prid'=> $chv->paymentRequest ? vaultin($chv->paymentRequest->code) : null]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                 @endif

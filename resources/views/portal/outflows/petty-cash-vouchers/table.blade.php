@@ -65,7 +65,7 @@
             @if(!$pcv->deleted_at)
               <span class="text-nowrap">
                 @if($pcv->status == 'draft')
-                  <a href="{{ route('portal.petty-cash-vouchers.edit', ['petty_cash_voucher'=>vaultin($pcv->code), 'prid'=>vaultin($pcv->paymentRequest->code)]) }}" class="me-1">
+                  <a href="{{ route('portal.petty-cash-vouchers.edit', ['petty_cash_voucher'=>vaultin($pcv->code), 'prid'=> $pcv->paymentRequest ? vaultin($pcv->paymentRequest->code) : null]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                 @endif
