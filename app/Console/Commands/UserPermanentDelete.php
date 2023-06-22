@@ -13,7 +13,7 @@ class UserPermanentDelete extends Command
      *
      * @var string
      */
-    protected $signature = 'User:Permanent-Delete';
+    protected $signature = 'user:permanent-delete';
 
     /**
      * The console command description.
