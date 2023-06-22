@@ -14,7 +14,7 @@
 
 <style type="text/css">
   .table thead tr th {
-    background: #f4f7fb; 
+    background: #f4f7fb;
     color: #206bc4;
   }
   .table-scroll {
@@ -125,51 +125,12 @@
       // == WIDGET STATS AREA START
       // ======================================================================== -->
 
-    <div class="col-12">
-      <div class="row d-flex justify-content-center">
-        <div class="col-auto mb-4">
-          <div class="card border-0">
-            <div class="card-body">
-              <div class="d-flex align-items-center">
-                <div class="subheader me-4">Current Overall Cash in Bank Balance</div>
-              </div>
-              <div class="text-center">
-                <span class="h2 mb-0 me-2">
-                  ₱4,086,219.34 <span class="text-muted fs-4">PHP</span>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-auto mb-3">
-          <div class="card border-0">
-            <div class="card-body">
-              <div class="subheader text-center">Total Bank Accounts</div>
-              <div class="text-center">
-                <div class="h2 mb-0 me-2">7</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-auto mb-3">
-          <div class="card border-0">
-            <div class="card-body">
-              <div class="subheader text-center">With Pending Bank Update</div>
-              <div class="text-center">
-                <div class="h2 mb-0 me-2">4</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+      @widget('cash_position_widgets')
 
   <!-- ========================================================================
       // == WIDGET STATS AREA END
       // ======================================================================== -->
-  
+
     <div class="cash-pos-tabs">
       <ul class="nav nav-tabs-primary tabs-line" data-bs-toggle="tabs">
         <li class="nav-item ">
@@ -244,8 +205,8 @@
     badgeBtns.click(function() {
       badgeBtns.removeClass('bg-blue');
       badgeBtns.addClass('bg-blue-lt');
-      $(this).addClass('bg-blue-lt');
-      $(this).addClass('bg-blue');
+      $(this).closest('span').removeClass('bg-blue-lt');
+      $(this).closest('span').addClass('bg-blue');
     });
   }
 
@@ -253,6 +214,7 @@
     if (viewType === undefined || viewType === null) {
       viewType = 'daily';
     }
+    console.log(viewType);
     $('#loader').show();
     $.ajax({
       url: '/deep/reports/cash-positions-' + viewType,
@@ -261,6 +223,7 @@
         $('#loader').hide();
         $('#main-table-report').empty();
         $('#main-table-report').html(response.html);
+        console.log('table updated');
       },
       error: function(xhr, status, error) {
         $('#loader').hide();

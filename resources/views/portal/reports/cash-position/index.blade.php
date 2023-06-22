@@ -125,46 +125,7 @@
       // == WIDGET STATS AREA START
       // ======================================================================== -->
 
-    <div class="col-12">
-      <div class="row d-flex justify-content-center">
-        <div class="col-auto mb-4">
-          <div class="card border-0">
-            <div class="card-body">
-              <div class="d-flex align-items-center">
-                <div class="subheader me-4">Current Overall Cash in Bank Balance</div>
-              </div>
-              <div class="text-center">
-                <span class="h2 mb-0 me-2">
-                  ₱4,086,219.34 <span class="text-muted fs-4">PHP</span>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-auto mb-3">
-          <div class="card border-0">
-            <div class="card-body">
-              <div class="subheader text-center">Total Bank Accounts</div>
-              <div class="text-center">
-                <div class="h2 mb-0 me-2">7</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="col-auto mb-3">
-          <div class="card border-0">
-            <div class="card-body">
-              <div class="subheader text-center">With Pending Bank Update</div>
-              <div class="text-center">
-                <div class="h2 mb-0 me-2">4</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+      @widget('cash_position_widgets')
 
   <!-- ========================================================================
       // == WIDGET STATS AREA END
