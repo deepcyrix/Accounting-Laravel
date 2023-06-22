@@ -65,7 +65,7 @@
             @if(!$cv->deleted_at)
               <span class="text-nowrap">
                 @if($cv->status == 'draft')
-                  <a href="{{ route('deep.telex-vouchers.edit', vaultin($cv->code)) }}" class="me-1">
+                  <a href="{{ route('deep.telex-vouchers.edit', ['telex_voucher'=>vaultin($cv->code), 'prid'=>vaultin($cv->paymentRequest->code)]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                 @endif
