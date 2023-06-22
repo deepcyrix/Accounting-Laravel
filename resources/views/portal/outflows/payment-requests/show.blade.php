@@ -60,7 +60,8 @@
                 <div class="card-table table-responsive">
                   <table class="table table-bordered table-vcenter" style="border-color:black;">
                     <tbody>
-                      @if($pr->type == 'ca')
+                      @if($pr->type == 'ca' || $pr->type == 'pca')
+                      @if($pr->type == 'ca' && $pr->cashAdvance)
                       <tr>
                         <td class="col-4 trlabel ps-2">Related CALF Entry:</td>
                         <td class="col-8 ps-2">
@@ -68,6 +69,24 @@
                           <a id="cash-advance-link" href="{{ route('portal.cash-advances.show', vaultin($pr->cashAdvance->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance->code }}</a>
                         </td>
                       </tr>
+                      @elseif($pr->type == 'pca' && $pr->projectCashAdvance)
+                      <tr>
+                        <td class="col-4 trlabel ps-2">Related CALF Entry:</td>
+                        <td class="col-8 ps-2">
+                          <input type="hidden" name="cash_advance_id" value="{{ $pr->projectCashAdvance->id }}">
+                          <a id="cash-advance-link" href="{{ route('portal.cash-advances.show', vaultin($pr->projectCashAdvance->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pr->projectCashAdvance->code }}</a>
+                        </td>
+                      </tr>
+                      @else
+                        <tr>
+                          <td class="col-4 trlabel ps-2">Related CALF Entry:</td>
+                          <td class="col-8 ps-2">
+                            <p class="text-warning">Missing Cash Advance Entry delete or edit this entry.
+                              <a href="{{ route('portal.payment-requests.editx', vaultin($pr->code)) }}"> Click Here</a>
+                            </p>
+                          </td>
+                        </tr>
+                      @endif
                       @endif
                       <tr>
                         <td class="col-4 trlabel ps-2">Requested By:</td>
@@ -188,7 +207,9 @@
                                 {{-- <div class="col-6"></div> --}}
                                 <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                                 <div class="col-3 text-end" style="border-bottom-style: double;">
-                                  {{ monefy($pr->cashAdvance->budget_amt) }}
+                                  @if($pr->cashAdvance)
+                                    {{ monefy($pr->cashAdvance->budget_amt) }}
+                                  @endif
                                 </div>
                               </div>
                             </td>

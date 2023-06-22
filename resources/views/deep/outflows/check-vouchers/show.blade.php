@@ -261,10 +261,10 @@
       <div class="col-lg-3">
 
         @if($cv->paymentRequest)
-          @include('_particles.related-prf', [
-            'side' => 'deep',
-            'pr' => $cv->paymentRequest
-          ])
+        @include('_particles.related-prf', [
+          'side' => 'deep',
+          'pr' => $cv->paymentRequest
+        ])
         @else
           @if($cv->status == 'uploaded' || $cv->status == 'approved')
             @include('_particles.create-prf', [
@@ -281,7 +281,7 @@
           ])
         @endif
 
-        @if($cv->status == 'uploaded')
+        @if($cv->status == 'uploaded' && $cv->paymentRequest)
           @if($cv->creator_id == auser()->id)
             @include('_particles.approve-entry', ['url' => route('deep.check-vouchers.approve', $cipher)])
           @endif
@@ -302,7 +302,7 @@
                           <br>
                       @endif  
                     @endforeach  
-                </span>
+                  </span>
               </div>
             </div>
           </div>

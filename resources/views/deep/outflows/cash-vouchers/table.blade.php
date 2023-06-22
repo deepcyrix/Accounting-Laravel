@@ -66,7 +66,7 @@
               <span class="text-nowrap">
                 @if($cv->status == 'draft')
                   @can('update cashvouchers')
-                  <a href="{{ route('deep.cash-vouchers.edit', vaultin($cv->code)) }}" class="me-1">
+                  <a href="{{ route('deep.cash-vouchers.edit', ['cash_voucher'=>vaultin($cv->code), 'prid'=>$cv->paymentRequest ? vaultin($cv->paymentRequest->code) : null]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan

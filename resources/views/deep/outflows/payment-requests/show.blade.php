@@ -60,7 +60,7 @@
                 <div class="card-table table-responsive">
                   <table class="table table-bordered table-vcenter" style="border-color:black;">
                     <tbody>
-                      @if($pr->type == 'ca')
+                      @if($pr->type == 'ca' && $pr->cashAdvance)
                       <tr>
                         <td class="col-4 trlabel ps-2">Related CALF Entry:</td>
                         <td class="col-8 ps-2">

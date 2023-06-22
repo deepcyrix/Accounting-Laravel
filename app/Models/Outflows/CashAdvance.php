@@ -136,7 +136,10 @@ class CashAdvance extends Model
 
     public function hasExistingRelatedToPaymentRequest()
     {
-        $pr = $this->paymentRequest->cashAdvance()->count();
+        $pr = 0;
+        if($this->paymentRequest){
+            $pr = $this->paymentRequest->cashAdvance()->count();
+        }
 
         return $pr > 0 ? true : false;
     }

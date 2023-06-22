@@ -65,9 +65,9 @@
             @if(!$chv->deleted_at)
             <span class="text-nowrap">
                 @if($chv->status == 'draft')
-                  <a href="{{ route('portal.check-vouchers.edit', vaultin($chv->code)) }}" class="me-1">
+                  <a href="{{ route('portal.check-vouchers.edit', ['check_voucher'=>vaultin($chv->code),'prid'=> $chv->paymentRequest ? vaultin($chv->paymentRequest->code) : null]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
-              </a>
+                  </a>
                 @endif
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.check-vouchers.destroy', $chv->id) }}"><i class="ti ti-trash"></i>
               </a>

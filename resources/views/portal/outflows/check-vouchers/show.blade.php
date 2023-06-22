@@ -281,7 +281,7 @@
           ])
         @endif
 
-        @if($cv->status == 'uploaded')
+        @if($cv->status == 'uploaded' && $cv->paymentRequest)
           @if($cv->creator_id == auser()->id)
             @include('_particles.approve-entry', ['url' => route('portal.check-vouchers.approve', $cipher)])
           @endif

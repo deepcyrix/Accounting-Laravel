@@ -55,8 +55,8 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Related TV Entry:</td>
                         <td class="col-8 p-1">
-                          <input type="hidden" name="telex_voucher_id" value="{{ $cv->id }}">
-                          <a href="{{ route('portal.telex-vouchers.show', vaultin($cv->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $cv->code }}</a>
+                          <input type="hidden" name="telex_voucher_id" value="{{ $txv->id }}">
+                          <a href="{{ route('portal.telex-vouchers.show', vaultin($txv->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $txv->code }}</a>
                         </td>
                       </tr>
                       <tr id="ca-widget" style="display:none;">
@@ -147,7 +147,7 @@
                                   <label for="cpid">Check Payment</label>
                                 </td>
                                 <td class="ps-3">
-                                  <input class="cb-custom me-1" type="radio" id="cvid" name="mop" value="cav" checked readonly required>
+                                  <input class="cb-custom me-1" type="radio" id="cvid" name="mop" value="cav" disabled required>
                                   <label for="cvid">Cash Payment</label>
                                 </td>
                               </tr>
@@ -159,6 +159,12 @@
                                 <td class="ps-3">
                                   <input class="cb-custom me-1" type="radio" id="wtid" name="mop" value="wt" disabled required>
                                   <label for="wtid">Bank/Wire Transfer</label>
+                                </td>
+                              </tr>
+                              <tr>
+                                <td class="ps-0">
+                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" checked readonly required>
+                                  <label for="txvid">Telex Voucher</label>
                                 </td>
                               </tr>
                             </tbody>

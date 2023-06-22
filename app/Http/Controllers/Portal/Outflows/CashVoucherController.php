@@ -344,7 +344,7 @@ class CashVoucherController extends Controller
 
     public function archives(Request $request)
     {
-        $this->authorize('archives', CashVoucher::class);
+        $this->authorize('archive', CashVoucher::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],

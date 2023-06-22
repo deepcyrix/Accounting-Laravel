@@ -92,7 +92,7 @@ class CashVoucherPolicy
         return $user->hasPermissionTo('batch-delete cashvouchers');
     }
 
-    public function restore(User $user, CashAdvance $model)
+    public function restore(User $user, CashVoucher $model)
     {
         return $user->hasPermissionTo('restore cashvouchers');
     }
