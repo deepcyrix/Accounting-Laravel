@@ -13,6 +13,7 @@ use App\Models\MediaFile;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
+use Storage;
 use Str;
 
 class FundTransactionController extends Controller
@@ -23,6 +24,7 @@ class FundTransactionController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => $org->name],
+            ['link' => '/deep/funds/fund-transactions', 'name' => 'Fund Accounts'],
             ['name' => 'Fund Transactions'],
         ];
 
@@ -36,6 +38,14 @@ class FundTransactionController extends Controller
             $latestAcct = FundAccount::find(vaultout($request->fund_account_id));
         }
 
+        if ($latestAcct->balances()->count() > 1) {
+            $acctDate = $latestAcct->latest_entry->date;
+            $acctBalance = $latestAcct->latest_entry->balance;
+        } else {
+            $acctDate = $latestAcct->beginning_entry->date;
+            $acctBalance = $latestAcct->beginning_entry->balance;
+        }
+
         $fundAcctId = $latestAcct->id;
         $year = date('Y');
 
@@ -43,7 +53,7 @@ class FundTransactionController extends Controller
 
         return view(
             'deep.funds.fund-transactions.index',
-            compact('breadcrumbs', 'org', 'fundAccounts', 'latestAcct', 'year')
+            compact('breadcrumbs', 'org', 'fundAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year')
         );
     }
 
@@ -53,28 +63,35 @@ class FundTransactionController extends Controller
         $org = auser()->organization;
         $fundAcctId = $request->fund_account_id;
 
-        $reqDate = Carbon::parse($request->date);
+        $beginningEntry = FundBalance::accountWide($fundAcctId)->whereStatus('beginning')->first();
+        $runningEntry = FundBalance::accountWide($fundAcctId)
+            ->dateWide($request->date) //get runing entry by date
+            ->whereStatus('running')->latest()->first();
+        $confirmedEntry = FundBalance::accountWide($fundAcctId)
+            ->dateWide($request->date) //get runing entry by date
+            ->whereStatus('confirmed')->latest()->first();
 
-        $reqDate = Carbon::parse($request->date);
-
-        $latest_bb = FundBalance::accountWide($fundAcctId)
-            ->where('remarks', 'beginning balance')->first();
-        //dd($latest_bb->date >= Carbon::parse($request->date));
-
-        if ($latest_bb->balance == 0 && $request->txntype == 'withdrawal') {
+        $requestDate = Carbon::parse($request->date);
+        if ($confirmedEntry) {
+            //case: balance for date has been confirmed, abort new transaction entry for this date
             return redirect()->back()
-            ->withDanger('Cannot create withdraw entry when ending balance has 0.00.');
-        } elseif (Carbon::parse($latest_bb->date) > Carbon::parse($request->date)) {
-            //dd('success');
-            return redirect()->back()
-            ->withDanger('Cannot create entry when entered date overlaps the latest fund balance date');
+                    ->withDanger('Cannot create entry when entered date has confirmed balance already.');
         }
 
-        $previousBalance = FundBalance::where('fund_account_id', $fundAcctId)
-                ->where('date', $request->date)
-                ->value('balance');
-
-        if ($previousBalance === null) {
+        if ($beginningEntry) {
+            $beginningDate = Carbon::parse($beginningEntry->date);
+            //case: request date should be greater than or equal to beginning balance date
+            if ($beginningDate > $requestDate) {
+            return redirect()->back()
+                    ->withDanger('Cannot create entry when entered date is less than beginning balance date');
+            }
+            //case: transaction type is withdrawal and balance is zero
+            if ($request->txntype == 'withdrawal' && $beginningEntry->balance == 0) {
+            return redirect()->back()
+                    ->withDanger('Cannot create withdraw entry when beginning balance is 0.00');
+        }
+            //case: craete first running entry when there is none
+            if (!$runningEntry) {
             FundBalance::create([
                 'organization_id' => $org->id,
                 'fund_account_id' => $fundAcctId,
@@ -83,6 +100,21 @@ class FundTransactionController extends Controller
                 'status' => 'running',
                 'remarks' => 'Running Balance',
             ]);
+        }
+        } else {
+            return redirect()->back()
+                ->withDanger('Cannot create entry when beginning balance date is invalid.');
+        }
+
+        if ($runningEntry) {
+            //case: transaction type is withdrawal and balance is zero
+            if ($request->txntype == 'withdrawal' && $runningEntry->balance == 0) {
+                return redirect()->back()
+                    ->withDanger('Cannot create withdraw entry when running balance is 0.00');
+            }
+            //case: when there is latest running entry, update it
+            $runningEntry->balance = $request->balance;
+            $runningEntry->save();
         }
 
         $ft = new FundTransaction();
@@ -119,6 +151,11 @@ class FundTransactionController extends Controller
                 $ft->attachments()->save($media);
             }
         }
+        
+        $fb = FundBalance::accountWide($request->fund_account_id)
+            ->dateWide($request->date)->latest()->first();
+        $fb->balance = $request->balance;
+        $fb->save();
 
         return redirect()->route('deep.fund-transactions.index')
             ->withSuccess('Successfully Created Fund Transaction');
@@ -185,14 +222,14 @@ class FundTransactionController extends Controller
             foreach ($fundTrans as $fundTran) {
                 $dataItem['id'] = $fundTran->id;
                 $dataItem['code'] = $fundTran->code;
-                $dataItem['date'] = date('d-M-y', strtotime($fundTran->date));
+                $dataItem['date'] = date('Y-m-d', strtotime($fundTran->date));
                 $dataItem['desc'] = $fundTran->desc;
                 $dataItem['withdrawal'] = emptyFlag($fundTran->withdrawal) ? null : format2Dec($fundTran->withdrawal);
                 $dataItem['deposit'] = emptyFlag($fundTran->deposit) ? null : format2Dec($fundTran->deposit);
                 $dataItem['balance'] = format2Dec($fundTran->balance);
                 $dataItem['remarks'] = $fundTran->remarks;
                 $dataItem['fund_account_id'] = $fundTran->fund_account_id;
-                $dataItem['source_doc'] = $fundTran->attachments()->first() ?? 'No File Attached';
+                $dataItem['source_doc'] = $fundTran->attachments()->first() ?? 'None';
                 $dataItem['vat_input'] = format2Dec($fundTran->vat_input);
                 $dataItem['vat_output'] = format2Dec($fundTran->vat_output);
                 $dataItem['confirmed_beb'] = $fundTran->confirmedBeb();
@@ -270,6 +307,86 @@ class FundTransactionController extends Controller
         }
     }
 
+    public function multipleUpload(Request $request, $id)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $ranges = explode(' - ', $request->group_date2);
+            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+
+            $bts = FundTransaction::where('fund_account_id', 1)
+                ->whereBetween('date', [$startdate->startOfDay(), $enddate->endOfDay()])
+                ->get()
+                ->groupBy(function ($statement) {
+                    return Carbon::parse($statement->date)->format('Y-m-d');
+                });
+
+            foreach ($bts as $key => $rows) {
+                foreach ($rows as $bt) {
+                    if ($bt->hasFundStatement) {
+                        continue;
+                    }
+                }
+                $uuid = Str::uuid();
+                $bs = new FundStatement();
+                $bs->date = $key;
+                $bs->ref = $request->ref2;
+                $bs->description = $request->description2;
+                $bs->remarks = $request->remarks2;
+                $bs->fund_account_id = $id;
+                $bs->save();
+                if (request()->hasFile('entity_upload_file')) {
+                    $file = request()->file('entity_upload_file');
+                    $filename = $bt->organization->code . '/fund-statements/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $path = $filename;
+                    $path = $file->storeAs('attachments', $path);
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'sf',
+                    ]);
+                    $bs->attachments()->save($media);
+                }
+            }
+            DB::commit();
+
+            return response()->json(['status'=>'success']);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return response()->json($e);
+        }
+    }
+
+    public function fetchBalanceHistory(Request $request)
+    {
+        $balances = FundBalance::accountWide($request->fund_account_id)
+            ->get()
+            ->groupBy(function ($balance) {
+                return $balance->date;
+            })->reverse();
+
+        $list = [];
+        foreach ($balances as $key => $records) {
+            foreach ($records as $record) {
+                $list[$key][] = [
+                    'date' => $record->date,
+                    'balance' => $record->balance,
+                    'status' => $record->status,
+                ];
+            }
+        }
+        $grouped = collect($list);
+
+        return response()->json(['grouped'=>$grouped]);
+    }
+
     public function fetchFundStatement(Request $request)
     {
         $xyear = $request->input('xyear');
@@ -296,67 +413,5 @@ class FundTransactionController extends Controller
         $grouped = collect($list);
 
         return response()->json(['grouped'=>$grouped]);
-    }
-
-    public function edit($cipher)
-    {
-        $ba = FundTransaction::whereCode(vaultout($cipher))->first();
-
-        return response()->json($ba);
-    }
-
-    public function update(FundTransactionUpdateRequest $request, $cipher)
-    {
-        $validated = $request->validated();
-        $org = auser()->organization;
-        $fundAcctId = $request->fund_account_id;
-        $decipher = vaultout($cipher);
-
-        $reqDate = Carbon::parse($request->date);
-
-        // $latest_bb = BankBalance::accountWide($fundAcctId)
-        //     ->where('remarks', 'beginning balance')->first();
-        // if(!$latest_bb){
-        //     return redirect()->back()
-        //     ->withDanger('Cannot create entry when ending balance has no beginning balance.');
-        // }
-
-        $ft = FundTransaction::organizationWide()->where('code', $decipher)->first();
-        $ft->organization_id = auser()->active_organization_id;
-        $ft->fund_account_id = $fundAcctId;
-        $ft->date = $request->date;
-        $ft->desc = $request->desc;
-        $ft->withdrawal = $request->withdrawal;
-        $ft->deposit = $request->deposit;
-        $ft->vat_input = $request->vat_input;
-        $ft->vat_output = $request->vat_output;
-        $ft->remarks = $request->remarks;
-        $ft->balance = $request->balance;
-
-        $ft->save();
-        if (request()->hasFile('source_doc')) {
-            foreach ($request->file('source_doc') as $file) {
-                $uuid = Str::uuid();
-                $btsd = $ft->attachments()->whereType('ff')->first();
-                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
-                    Storage::disk('attachments')->delete($btsd->attachment);
-                }
-                //$file = request()->file('source_doc');
-                $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-                $path = $filename;
-                $path = $file->storeAs('attachments', $path);
-                $media = new MediaFile([
-                    'name' => $filename,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                ]);
-                $ft->source_doc = $path;
-                $ft->attachments()->save($media);
-            }
-        }
-
-        return redirect()->route('deep.fund-transactions.index')
-            ->withSuccess('Successfully Updated Fund Transaction');
     }
 }
