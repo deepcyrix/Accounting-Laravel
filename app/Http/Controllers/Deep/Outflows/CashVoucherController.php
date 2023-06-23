@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\deep\Outflows;
+namespace App\Http\Controllers\Deep\Outflows;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\deep\CashVoucherStoreRequest;
+use App\Http\Requests\Deep\CashVoucherStoreRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashItem;
