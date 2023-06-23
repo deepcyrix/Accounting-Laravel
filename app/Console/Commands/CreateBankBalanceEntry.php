@@ -32,30 +32,21 @@ class CreateBankBalanceEntry extends Command
     {
         $accounts = BankAccount::all();
         foreach ($accounts as $account) {
-            $previousDay = BankBalance::where('bank_account_id', $account->id)
-                ->orderBy('date', 'desc')
-                ->value('date');
+            $latestTransaction = $account->latest_entry;
+            $latestDate = Carbon::parse($latestTransaction->date);
+            $currentDate = Carbon::now();
 
-            if ($previousDay === null) {
-                // If there is no confirmed balance history for this account, use yesterday's date as the previous day
-                $previousDay = Carbon::yesterday()->toDateString();
-            }
-
-            $previousBalance = BankBalance::where('bank_account_id', $account->id)
-                ->where('date', $previousDay)
-                ->value('balance');
-
-            if ($previousBalance !== null) {
-                $history = BankBalance::create([
+            while ($latestDate->lessThanOrEqualTo($currentDate)) {
+                $bb = BankBalance::create([
+                    'organization_id' => $account->organization_id,
                     'bank_account_id' => $account->id,
-                    'date' => $previousDay,
-                    'balance' => $previousBalance,
+                    'date' => $latestDate,
+                    'balance' => $latestTransaction->balance,
                     'status' => 'running',
                 ]);
+                $latestDate->addDay();
 
-                if ($history->wasRecentlyCreated) {
-                    Log::notice('Bank balance history created for bank account #' . $account->code . ' on ' . $history->date);
-                }
+                tracelog($bb, 'Bank balance history created for bank account ' . $account->bank_filter . ' on ' . $latestDate);
             }
         }
     }
