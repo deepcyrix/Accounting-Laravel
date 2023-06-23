@@ -139,7 +139,7 @@
 							        <tr>
 							            <th>{{ $ba->bank_filter }}</th>
 							            @foreach($bankBalances->pluck('date')->unique() as $date)
-	           								<td class="text-end">{{ decimy($bankBalances->where('bank_account_id', $ba->id)->where('date', $date)->first()->balance) }}</td>
+	           								<td class="text-end">{{ decimy($bankBalances->where('bank_account_id', $ba->id)->where('date', $date)->first()? $bankBalances->where('bank_account_id', $ba->id)->where('date', $date)->first()->balance : 0) }}</td>
 	           							@endforeach
 							        </tr>
 							        @endforeach
