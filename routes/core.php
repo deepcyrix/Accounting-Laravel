@@ -100,10 +100,10 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/projects', ProjectController::class)->except(['create', 'show', 'edit']);
     Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
 
-    Route::resource('/customers', CustomerController::class)->except(['create', 'show', 'edit']);
+    Route::resource('/customers', CustomerController::class)->except(['create', 'show']);
     Route::post('/customers/batch-delete', [CustomerController::class, 'batchDelete'])->name('customers.batchDelete');
 
-    Route::resource('/vendors', VendorController::class)->except(['create', 'show', 'edit']);
+    Route::resource('/vendors', VendorController::class)->except(['create', 'show']);
     Route::post('/vendors/batch-delete', [VendorController::class, 'batchDelete'])->name('vendors.batchDelete');
 
     //Excel Report
@@ -112,6 +112,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
             Route::get('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
             Route::get('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
         });
+    Route::post('/customers/import', [CustomerController::class, 'import'])->name('customers.import');
 });
 
 Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {
