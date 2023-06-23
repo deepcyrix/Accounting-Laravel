@@ -37,8 +37,6 @@ class UserCreate extends Command
 
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
         $org = Organization::find(1);
-        $org->platforms()->attach(5);
-
         setPermissionsTeamId($org->id);
         $user = User::factory()->create($userAttributes);
         $user->organizations()->attach(1);
