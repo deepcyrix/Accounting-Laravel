@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/sales-order.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -86,42 +87,90 @@
 @endsection
 
 @section('content')
-  <div class="container-xl">
+  <div class="container-fluid px-4">
     <div class="row">
-      <div class="col-xl-9 mb-3">
+      <div class="col-md-12 col-xl-9 mb-3">
         <!-- statuses -->
-        <div class="row m-0 p-0">
-          <div class="col-12 text-center">
+        <div class="row">
+          <div class="col-12 text-center px-2">
             @include('_partials.steps', ['statuses' => $statuses, 'model' => $so])
           </div>
         </div>
         <!-- /statuses -->
-        <div class="card card-lg" id="form-printable">
-          <div class="show-print card-body">
-            <div class="row">
-              <div class="col-md-10 col-print-12">
-                <div class="row">
-                  <div class="col-md-12 col-lg-5 col-print-4 my-2">
-                    <img class="print-logo" id="client_logo" src="{{ getPrimeFile($org->logo) }}">
-                  </div>
-                  <div class="col col-print-4 my-2">
-                      <div>TIN 010-088-875</div>
-                      <div>https://deepofficegroup.com</div>
-                      <div>p.esquivel@deepofficegroup.com</div>
-                      <div>+632 683 7565</div>
-                  </div>
-                  <div class="col col-print-4 my-2">
-                      <div>7th Flr 8 Rockwell, Hidalgo Drive,</div>
-                      <div>Rockwell Center</div>
-                      <div>Makati, Metro Manila 1210</div>
-                      <div>Philippines</div>
-                  </div>
+        <div id="salesorder-preview" class="card border-0 mb-3">
+          <div class="card-body" id="form-printable">
+            <section id="company-header">
+              <div class="row mb-0">
+                <div id="company-identity" class="col-xs-6 d-flex align-items-center my-2 pe-5">
+
+                  {{-- !! Note !! If there is logo set up in Invoice Settings, show this --}}
+                  <img id="print-logo" class="client-logo" src="{{ getPrimeFile($org->logo) }}">
+
+                  {{-- If there is no image set up in Invoice Settings, set this as default: --}}
+                  {{-- <span id="company-name">DeepOffice, Inc.</span> --}}
+
+
+                </div>
+                <div id="company-info" class="col-xs-6 my-2">
+                  <div>TIN: <strong>010-088-875</strong></div>
+                  <div>https://deepofficegroup.com</div>
+                  <div>cfo@deepofficegroup.com</div>
+                  <div>+632 683 7565</div>
+                </div>
+                <div id="company-address" class="col-xs-6 my-2">
+                  <div>7th Flr 8 Rockwell, Hidalgo Drive, Rockwell Center</div>
+                  <div>Makati, Metro Manila 1210</div>
+                  <div>Philippines</div>
                 </div>
               </div>
-            </div>
+            </section>
+            <hr class="mt-2">
+
+            <section id="invoice-header">
+              <div class="d-flex justify-content-between">
+                <div class="invoice-to px-4">
+                  <p class="fw-bold fs-3 mb-1 subtitle">Customer:</p>
+                  <p id="customer-name" class="fw-bold mb-1">{{ $so->customer ? ucwords($so->customer->entry) : '-' }}</p>
+                  <div class="mb-1">
+                    <span class="me-1">Address:</span>
+                    <span id="customer-address1"  class="fw-semibold">Shelby Company Limited</span>
+                    <div id="customer-address2" class="fw-semibold" style="">Small Heath, B10 0HF, UK</div>
+                  </div>
+                  <div class="mb-1">
+                     <span class="me-1">TIN:</span>
+                     <span id="customer-tin">718-986-606</span>
+                  </div>
+                  <div class="mb-1">
+                     <span class="me-1">Email:</span>
+                     <span id="customer-email">peakyFBlinders@gmail.com</span>
+                  </div>
+                  <div class="mb-1">
+                     <span class="me-1">Contact:</span>
+                     <span id="customer-contact">0929-123-3456</span>
+                  </div>
+                </div>
+                <div class="invoice-info px-4" style="margin-top:-6px;">
+                  <span class="fw-bold form-title">SALES ORDER</span>
+                  <p id="form-control-no" class="subtitle mb-2"><strong>SO#{{ $so->code }}</strong></p>
+                  <div class="mb-2">
+                    <span class="me-1">Date Issued:</span>
+                    <span class="fw-semibold">{{ date('Y-m-d', strtotime($so->date)) }}</span>
+                  </div>
+                  <div class="mb-2">
+                    <span class="me-1">Project:</span>
+                    <span class="fw-semibold">New Era University</span>
+                  </div>
+                  <div class="mb-2">
+                    <span class="me-1">Status:</span>
+                    <span class="fw-semibold">{{ $so->currentStatus()->name }}</span>
+                  </div>
+
+                </div>
+              </div>
+            </section>
           </div>
           <div class="card-body p-3">
-            <div class="row mb-3">
+            {{-- <div class="row mb-3">
               <div id="invoice-header">
                 <div class="invoice-to px-4" style="float:left">
                   <p class="fw-bold fs-3 mb-1">Customer:</p>
@@ -143,10 +192,10 @@
                 </div>
               </div>
               <div class="col-1"></div>
-            </div>
+            </div> --}}
             @if($so->salesOrderItems()->count() > 0)
             <div id="liquidation-formx">
-              <div class="row mt-3">
+             {{--  <div class="row mt-3">
                 <div class="col-3">
                 </div>
                 <div class="col-6 text-center">
@@ -154,8 +203,83 @@
                 </div>
                 <div class="col-3">
                 </div>
-              </div>
-              <div class="row mb-3">
+              </div> --}}
+              <section id="invoice-items" class="pt-4">
+                <div class="table-responsive px-2">
+                  <table id="invoice-items-list" class="table border-top">
+                    <thead{{--  class="bg-primary-lt" --}}>
+                      <tr>
+                        <th>Item</th>
+                        <th>Description</th>
+                        <th class="text-center">Qty</th>
+                        <th class="text-center">Unit Price</th>
+                        <th class="text-center">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @foreach($so->salesOrderItems as $soi)
+                      <tr>
+                        <td>{{ $soi->item }}</td>
+                        <td>{{ $soi->description ?? '-' }}</td>
+                        <td class="text-center">{{ $soi->qty }} {{ $soi->unit_type }}</td>
+                        <td class="text-center">{{ monefy($soi->unit_cost) }}</td>
+                        <td class="text-end">{{ monefy($soi->amount) }}</td>
+                      </tr>
+                      @endforeach
+                      {{-- <tr>
+                        <td class="fw-bold">12960</td>
+                        <td>
+                          <div class="main-item fw-bold">12.96kWp Solar Grid-tied System</div>
+                          <div class="sub-item">Jinko Solar 530-540Wp</div>
+                          <div class="sub-item">Growatt 5000X</div>
+                          <div class="sub-item">Mounting System Clenergy</div>
+                          <div class="sub-item">Online Monitoring</div>
+                          <div class="sub-item">DC & AC Components</div>
+                          <div class="sub-item">Design, Engineering, Installation</div>
+                          <div class="sub-item">Rapid Shutdown Components</div>
+                        </td>
+                        <td class="text-center">
+                          <div class="main-item">1</div>
+                          <div class="sub-item">24</div>
+                          <div class="sub-item">2</div>
+                          <div class="sub-item">LOT</div>
+                          <div class="sub-item">LOT</div>
+                          <div class="sub-item">LOT</div>
+                          <div class="sub-item">LOT</div>
+                          <div class="sub-item">LOT</div>
+                        </td>
+                        <td class="text-center">₱600,000</td>
+                        <td class="text-end">₱600,000</td>
+                      </tr> --}}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section id="payment-info">
+                <div class="d-flex justify-content-between">
+                  {{-- <div id="invoice-notes" class="mt-5 ps-3 pe-4">
+                    <p>
+                      <strong>Payment Options:</strong>
+                      <p>*Cash : deposit to Asian United Bank (AUB): SolarNRG Philippines Inc. - 059-01-000063-1 <br>
+                      **Check : please make checks payable to SOLARNRG PHILIPPINES INC.</p>
+                    </p>
+                  </div> --}}
+                  <div id="total-breakdown" class="ms-auto pt-4 px-2">
+                    <table id="breakdowns" class="ms-auto text-end ps-5 mb-5"{{--  style="table-layout: auto; width: auto;" --}}>
+                      <tbody>
+                        
+                        <tr id="total-1">
+                          <td>Total Amount:</td> 
+                          <td>{{ monefy($so->amount) }}</td>
+                        </tr>
+                        
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </section>
+              <!--div class="row mb-3">
                 <div class="col-12">
                   <div class="card-table table-responsive">
                     <table id="sales-order-items-list" class="table table-bordered table-vcenter">
@@ -203,13 +327,13 @@
                     </div>
                   </div>
                 </div>
-              </div>
+              </div-->
             </div>
             @endif
           </div>
         </div>
       </div>
-      <div class="col-xl-3">
+      <div class="col-md-5 col-lg-3">
         @switch($so->currentStatus()->name)
           @case('Draft')
             @include('_particles.inflows-cta.so-draft', [
@@ -306,21 +430,71 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  function docprint(){
-    $("#form-printable").print({
-      addGlobalStyles : true,
-      stylesheet : null,
-      rejectWindow : true,
-      noPrintSelector : ".no-print",
-      iframe : true,
-      append : null,
-      prepend : null,
-      title: '{{ 'SO'.$org->code .' '.$org->name }}',
+<script>
+/* Ensures all the styles && scripts are loaded before enabling print */
+  $(document).ready(function() {
+    var printButton = $('#btn-print');
+    var spinner = $('#spinner');
+
+    printButton.on('click', function() {
+
+      spinner.show();
+
+      printButton.prop('disabled', true);
+
+      setTimeout(function() {
+        $("#form-printable").print({
+          addGlobalStyles : true,
+          stylesheet : null,
+          rejectWindow : true,
+          noPrintSelector : ".no-print",
+          iframe : true,
+          append : null,
+          prepend : null,
+        });
+
+        spinner.hide();
+
+        printButton.prop('disabled', false);
+      }, 500); 
     });
-  }
+  });
+</script>
+
+<script>
+  /* For resizing company name if it overflows the given max-height */
+  $(document).ready(function() {
+    var fontSizeScreen = 25; 
+    var fontSizePrint = 17; 
+
+    adjustFontSize();
+
+    function adjustFontSize() {
+      var divHeight = $('#company-identity').height();
+      var textHeight = $('#company-name').height();
+      var currentFontSize = parseInt($('#company-name').css('font-size'));
+
+      // Check if the text exceeds the div height
+      if (textHeight > divHeight) {
+        while (textHeight > divHeight && currentFontSize > fontSizePrint) {
+          currentFontSize -= 0.5; // Reduce font size by 0.5 pixels at a time
+          $('#company-name').css('font-size', currentFontSize + 'px');
+          textHeight = $('#company-name').height();
+        }
+      } else if (currentFontSize < fontSizeScreen) {
+        while (textHeight <= divHeight && currentFontSize < fontSizeScreen) {
+          currentFontSize += 0.5; // Increase font size by 0.5 pixels at a time
+          $('#company-name').css('font-size', currentFontSize + 'px');
+          textHeight = $('#company-name').height();
+        }
+      } else if (textHeight <= divHeight && currentFontSize > fontSizeScreen) {
+        $('#company-name').css('font-size', fontSizeScreen + 'px');
+      }
+    }
+  });
 </script>
 @endsection
