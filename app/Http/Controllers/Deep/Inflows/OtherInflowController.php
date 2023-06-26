@@ -416,7 +416,7 @@ class OtherInflowController extends Controller
                     'attachment' => $path,
                     'type' => 'ff',
                 ]);
-                $ot->mediaFiles()->save($media);
+                $ot->attachments()->save($media);
             }
             $ot->saveQuietly();
             $ot->uploaded();
