@@ -113,6 +113,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
             Route::get('/reports/vendors-xlsx', 'generateVendors')->name('vendors-xlsx');
         });
     Route::post('/customers/import', [CustomerController::class, 'import'])->name('customers.import');
+    Route::post('/vendors/import', [VendorController::class, 'import'])->name('vendors.import');
 });
 
 Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {

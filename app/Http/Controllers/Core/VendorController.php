@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\VendorStoreRequest;
 use App\Http\Requests\VendorUpdateRequest;
+use App\Models\Address;
 use App\Models\Organization;
 use App\Models\Vendor;
+use Rap2hpoutre\FastExcel\Exceptions\SheetNotFoundException;
+use Rap2hpoutre\FastExcel\FastExcel;
 use Illuminate\Http\Request;
 
 class VendorController extends Controller
@@ -148,5 +151,92 @@ class VendorController extends Controller
 
         return redirect()->route('core.vendors.index')
             ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'importfile' => 'required|file|mimes:xlsx',
+        ]);
+
+        if ($request->hasFile('importfile')) {
+            $file = $request->file('importfile');
+            $filePath = $file->path();
+            $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
+            //Add here the validation header here
+            $requiredHeaders = ['Vendor Code', 'Company', 'First Name', 'Middle Name', 'Last Name', 'Email',
+            'TIN', 'Organization','Address ID','Address Type','Line 1','Line 2','City','Region','Country'
+            ,'Zip','Default'];
+
+            $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
+
+            if (count($missingHeaders) > 0) {
+                session()->flash('danger', 'Invalid file format. Missing headers: ' . implode(', ', $missingHeaders));
+                return redirect()->back();
+            }
+            $vendor = (new FastExcel())->sheet(1)->import($file, function ($line) {
+                $vendor = Vendor::where('code', '=', $line['Vendor Code'])->first();
+                //$address = Address::find($line['Address ID']);
+                $org = Organization::where('name', 'LIKE',"%{$line['Organization']}%")->first();
+                if ($vendor) {
+                    $vendor->code = $line['Vendor Code'];
+                    $vendor->company_name = $line['Company'];
+                    $vendor->first_name = $line['First Name'];
+                    $vendor->middle_name = $line['Middle Name'];
+                    $vendor->last_name = $line['Last Name'];
+                    $vendor->email = $line['Email'];
+                    $vendor->tin = $line['TIN'];
+                    $vendor->organization_id = $org->id ?? '';
+                    $vendor->save();
+                } else {
+                    $vendor = Vendor::create(
+                        [
+                            'code' => $line['Vendor Code'] ?? '',
+                            'company_name' => $line['Company'],
+                            'first_name' => $line['First Name'],
+                            'middle_name' => $line['Middle Name'],
+                            'last_name' => $line['Last Name'],
+                            'email' => $line['Email'],
+                            'tin' => $line['TIN'],
+                            'organization_id' => $org->id ?? ''
+                        ]
+                    );
+                }
+                if($line['Address ID'] != null){
+                    $address = Address::find($line['Address ID']);
+                    if($address){
+                        $address->type = $line['Address Type'];
+                        $address->line = $line['Line 1'];
+                        $address->line2 = $line['Line 2'];
+                        $address->city = $line['City'];
+                        $address->region = $line['Region'];
+                        $address->country = $line['Country'];
+                        $address->zip = $line['Zip'];
+                        $address->is_active = $line['Default'] == 'yes' ? true : false;
+                        $address->save();
+                        
+                    }
+                    else{
+                        $address = Address::create(
+                            [
+                                'type' => $line['Address Type'],
+                                'line' => $line['Line 1'],
+                                'line2' => $line['Line 2'],
+                                'city' => $line['City'],
+                                'region' => $line['Region'],
+                                'country' => $line['Country'],
+                                'is_active'=> $line['Default'] == 'yes' ? true : false, 
+                                'zip' => $line['Zip'] ?? null,
+                            ]
+                        );
+                    }
+                    $vendor->addresses()->save($address);
+                    //$vendor->addresses()->update(['is_active' => $line['Default'] == 'yes' ? true : false]);
+                }
+                return $vendor;
+            });
+        }
+        session()->flash('success', 'Vendor data has been imported! Existing entries were updated!');
+        return redirect()->route('core.vendors.index');
     }
 }

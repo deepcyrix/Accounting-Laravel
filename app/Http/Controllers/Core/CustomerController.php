@@ -198,7 +198,7 @@ class CustomerController extends Controller
                         ]
                     );
                 }
-                if($line['Address ID'] > 0){
+                if($line['Address ID'] != null){
                     $address = Address::find($line['Address ID']);
                     if($address){
                         $address->type = $line['Address Type'];
@@ -213,7 +213,7 @@ class CustomerController extends Controller
                         
                     }
                     else{
-                        $address = Address::update(
+                        $address = Address::create(
                             [
                                 'type' => $line['Address Type'],
                                 'line' => $line['Line 1'],

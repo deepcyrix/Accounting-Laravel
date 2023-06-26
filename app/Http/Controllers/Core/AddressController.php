@@ -168,8 +168,8 @@ class AddressController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Documents'],
-            ['name' => $modelClass->organization->name],
-            ['name' => $model . ' Entry for ' . $model . ' #' . $modelClass->entry],
+            ['link'=> route('core.' . underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()) . '.index'), 'name'=> snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
+            ['name'=> 'Media Upload'],
         ];
 
         return view('core.address-book', compact('breadcrumbs', 'modelClass'));
