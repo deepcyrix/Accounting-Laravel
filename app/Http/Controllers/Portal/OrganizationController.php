@@ -3,20 +3,45 @@
 namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\PortalOrganizationUpdateRequest;
 use App\Models\Organization;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class OrganizationController extends Controller
 {
     public function index()
     {
+        /** @var Organization */
         $organization = auser()->organization;
+
+        $this->authorize('update', $organization);
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Organization'],
             ['name' => $organization->name],
         ];
 
-        return view('portal.organization.index', compact('breadcrumbs', 'organization'));
+        $profile = $organization->profile;
+        $primaryAddress = $organization->addresses?->where('type', 'primary')->first();
+
+        $hasAddress = $primaryAddress->exists;
+
+        $countries = world_get_countries();
+        $regions = $hasAddress ? world_get_states_by_country($primaryAddress->country) : [];
+        $cities = $hasAddress ? world_get_city_by_states_and_country($primaryAddress->country, $primaryAddress->region) : [];
+
+        return view('portal.organization.index', compact(
+            'organization',
+            'breadcrumbs',
+            'profile',
+            'primaryAddress',
+            'hasAddress',
+            'countries',
+            'regions',
+            'cities'
+        ));
     }
 
     public function refresh()
@@ -37,6 +62,53 @@ class OrganizationController extends Controller
 
         return redirect()->route('portal.organization.index')
             ->withSuccess('Successfully switch active organization to ' . $organization->name);
+    }
+
+    public function update(PortalOrganizationUpdateRequest $request)
+    {
+        $organization = Organization::query()->find($request->org_id);
+
+        abort_if(!$organization, 404);
+        $this->authorize('update', $organization);
+
+        $address = $organization->addresses->where('type', 'primary')->first();
+        $profile = $organization->profile;
+        DB::beginTransaction();
+        try {
+            if (!$profile) {
+                $organization->profile()->create([
+                    'tin' => $request->tin,
+                    'website' => $request->website,
+                    'email' => $request->email,
+                    'telephone' => $request->contact_number,
+                ]);
+            } else {
+                $profile->update([
+                    'tin' => $request->tin,
+                    'website' => $request->website,
+                    'email' => $request->email,
+                    'telephone' => $request->contact_number,
+                ]);
+            }
+            $organization->update(['name' => $request->organization_name]);
+            $address->update([
+                'line' => $request->line_one,
+                'line2' => $request->line_two,
+                'city' => $request->city,
+                'region' => $request->region,
+                'country' => $request->country,
+                'zip' => $request->zip,
+            ]);
+
+            DB::commit();
+        } catch (QueryException $exception) {
+            DB::rollBack();
+            Log::error($exception->getMessage());
+
+            return redirect()->route('portal.organization.index')->with('error', 'Something went wrong please try again');
+        }
+
+        return redirect()->route('portal.home')->with('success', 'Organization updated successfully');
     }
 
     public function retrieve($uuid)
