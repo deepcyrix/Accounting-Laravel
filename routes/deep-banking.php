@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'deep/banking', 'middleware'=> ['type:deepend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'deep.'], function () {
+    Route::patch('/bank-accounts/{id}/toggle', [BankAccountController::class, 'toggleActive'])->name('bank-accounts.toggleActive');
     Route::get('/bank-accounts/{id}/balance-today', [BankAccountController::class, 'fetchBalance'])->name('bank-accounts.fetchBalance');
     Route::get('/bank-accounts/{id}/balance/{day}', [BankAccountController::class, 'fetchDateBalance'])->name('bank-accounts.fetchDateBalance');
     Route::get('/bank-accounts/{id}/statement/{day}', [BankAccountController::class, 'fetchStatement'])->name('bank-accounts.fetchStatement');
@@ -14,6 +15,8 @@ Route::group(['prefix'=>'deep/banking', 'middleware'=> ['type:deepend',
     Route::post('bank-transactions-unconfirm', [BankAccountController::class, 'unconfirm'])->name('bank-accounts.unconfirm');
     Route::post('/bank-accounts/batch-delete', [BankAccountController::class, 'batchDelete'])->name('bank-accounts.batchDelete');
     Route::resource('bank-accounts', BankAccountController::class)->except(['create', 'show']);
+
+    Route::post('bank-transactions/fetch/balance-history', [BankTransactionController::class, 'fetchBalanceHistory'])->name('bank-transactions.fetchBalanceHistory');
 
     Route::post('bank-transactions-upload/multiple/{id}', [BankTransactionController::class, 'multipleUpload'])->name('bank-transactions.multipleUpload');
     Route::post('bank-transactions-upload/{id}', [BankTransactionController::class, 'uploadStatement'])->name('bank-transactions.uploadStatement');

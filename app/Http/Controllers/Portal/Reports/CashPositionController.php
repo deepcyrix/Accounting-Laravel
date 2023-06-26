@@ -12,7 +12,7 @@ class CashPositionController extends Controller
 {
     public function index()
     {
-        $latestAcct = BankAccount::organizationWide()->latest()->first();
+        $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (!$latestAcct) {
             return redirect()->route('portal.bank-accounts.index')
             ->with('info', 'Please create Bank Account first..');

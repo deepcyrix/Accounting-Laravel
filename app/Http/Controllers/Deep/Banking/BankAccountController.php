@@ -255,4 +255,16 @@ class BankAccountController extends Controller
             ->withDanger('Something went wrong!');
         }
     }
+
+    public function toggleActive($id)
+    {
+        $ba = BankAccount::findOrFail(vaultout($id));
+        $ba->is_active = !$ba->is_active;
+        $ba->save();
+
+        $msg = 'Bank account ' . $ba->bank_filter . ' has been '. ($ba->is_active? 'reactivated':'closed') . '!';
+
+        return redirect()->route('portal.bank-accounts.index')
+            ->withSuccess($msg);
+    }
 }

@@ -28,7 +28,7 @@ class BankTransactionController extends Controller
             ['name' => 'Bank Transactions'],
         ];
 
-        $latestAcct = BankAccount::organizationWide()->latest()->first();
+        $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (!$latestAcct) {
             return redirect()->route('deep.bank-accounts.index')
             ->with('info', 'Please create Bank Account first..');
@@ -49,7 +49,7 @@ class BankTransactionController extends Controller
         $bankAcctId = $latestAcct->id;
         $year = date('Y');
 
-        $bankAccounts = BankAccount::organizationWide()->get();
+        $bankAccounts = BankAccount::organizationWide()->active()->get();
 
         return view(
             'deep.banking.transactions.index',
@@ -431,8 +431,10 @@ class BankTransactionController extends Controller
 
     public function fetchBankStatement(Request $request)
     {
+        $xyear = $request->input('xyear');
         $statements = BankStatement::where('bank_account_id', $request->bank_account_id)
             ->whereHas('attachments')
+            ->whereYear('date', $xyear)
             ->with('attachments')
             ->get()
             ->groupBy(function ($statement) {

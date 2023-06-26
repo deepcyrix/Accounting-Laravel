@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
+    Route::patch('/bank-accounts/{id}/toggle', [BankAccountController::class, 'toggleActive'])->name('bank-accounts.toggleActive');
     Route::get('/bank-accounts/{id}/balance-today', [BankAccountController::class, 'fetchBalance'])->name('bank-accounts.fetchBalance');
     Route::get('/bank-accounts/{id}/balance/{day}', [BankAccountController::class, 'fetchDateBalance'])->name('bank-accounts.fetchDateBalance');
     Route::get('/bank-accounts/{id}/statement/{day}', [BankAccountController::class, 'fetchStatement'])->name('bank-accounts.fetchStatement');

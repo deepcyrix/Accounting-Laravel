@@ -28,7 +28,7 @@ class BankTransactionController extends Controller
             ['name' => 'Bank Transactions'],
         ];
 
-        $latestAcct = BankAccount::organizationWide()->latest()->first();
+        $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (!$latestAcct) {
             return redirect()->route('portal.bank-accounts.index')
             ->with('info', 'Please create Bank Account first..');
@@ -49,7 +49,7 @@ class BankTransactionController extends Controller
         $bankAcctId = $latestAcct->id;
         $year = date('Y');
 
-        $bankAccounts = BankAccount::organizationWide()->get();
+        $bankAccounts = BankAccount::organizationWide()->active()->get();
 
         return view(
             'portal.banking.transactions.index',

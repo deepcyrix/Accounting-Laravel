@@ -184,9 +184,6 @@
       // ==
       // ======================================================================== -->
     {{-- @if($latestAcct->hasBeginningEntry()) --}}
-    {{-- <a href="" id="view-bs-files" class="text-blue fw-bold my-auto" data-bs-toggle="modal" data-bs-target="#bs-files-list" style="font-size: 0.89rem">
-      <i class="ti ti-eye me-2"></i>View All Bank Statement Attachments
-    </a> --}}
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
@@ -798,8 +795,8 @@ function load_table(xbank_account_id, xyear) {
           return $(html).get(0);
         },
         dataSrc: 'date',
-        sort: true, // enable sorting
-        endRender: false
+        sort: true,
+        endRender: false,
       },
       dom: '<"row"<"col-12 col-md-4 d-flex justify-content-start"l<"ms-1 filtre">><"col-12 col-md-2"><"col-12 col-md-6 d-flex justify-content-end"<"me-1"f><"toolbar">>>t<"row"<"col-12 col-md-6"i><"col-12 col-md-6"p>>',
       pageLength: 50,

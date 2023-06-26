@@ -20,7 +20,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('Query:Follow-Up-Email')->dailyAt('8:00');
         $schedule->command('User:Permanent-Delete')->monthly();
         $schedule->command('bank-balances:create')
-             ->dailyAt('01:00');
+             ->dailyAt('05:00');
         // $schedule->command('Query:followup-confirmation --force')->dailyAt('17:23')->timezone('Asia/Singapore');
         // $schedule->command('Query:followup-confirmation')->hourly();
     }
