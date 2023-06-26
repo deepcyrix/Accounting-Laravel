@@ -56,10 +56,12 @@
             @if(!$so->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              @can('update salesorders')
-              <a class="me-1 update-record" data-id="{{ $so->id }}" href="{{route('deep.sales-orders.edit',vaultin($so->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
-              </a>
-              @endcan
+              @if($so->currentStatus()->name == 'Draft')
+                @can('update salesorders')
+                <a class="me-1 update-record" data-id="{{ $so->id }}" href="{{route('deep.sales-orders.edit',vaultin($so->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+                </a>
+                @endcan
+              @endif
               @can('delete salesorders')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.sales-orders.destroy', $so->id) }}"><i class="ti ti-trash"></i>
               </a>

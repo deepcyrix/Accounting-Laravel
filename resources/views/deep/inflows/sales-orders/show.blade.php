@@ -323,7 +323,7 @@
               </div>
               <span class="text-center">
                 @if($so->hasFormFile())
-                  <a href="{{ route('deep.media-files.retrieve', $so->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                  <a href="{{ route('deep.media-files.retrieve', $so->uuidx) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
                 @endif
                 <hr>
                 <div class="form-label">Supporting Files</div>
