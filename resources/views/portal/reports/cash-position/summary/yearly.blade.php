@@ -12,8 +12,9 @@
     @php
     $ba = App\Models\Banking\BankAccount::find($bankAccountId);
     @endphp
+    @if($ba->is_active)
     <tr>
-      <th data-column="bank-account"><a href="{{-- {{ route('portal.bank-trans.index') }} --}}" target="_blank">
+      <th data-column="bank-account"><a href="/portal/banking/bank-transactions?bank_account_id={{ vaultin($ba->id) }}">
         {{ $ba->bank_filter }}</a>
         @if($ba->latest_entry->status != 'confirmed')
         <span class="text-yellow">*</span>
@@ -27,6 +28,7 @@
       </td>
       @endforeach
     </tr>
+    @endif
     @endforeach
   </tbody>
   <tfoot>

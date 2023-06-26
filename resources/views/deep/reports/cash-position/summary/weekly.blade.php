@@ -29,8 +29,9 @@
       @php
         $ba = App\Models\Banking\BankAccount::find($bankAccountId);
       @endphp
+      @if($ba->is_active)
       <tr>
-        <th data-column="bank-account"><a href="{{-- {{ route('deep.bank-trans.index') }} --}}" target="_blank">{{ $ba->bank_filter }}</a>
+        <th data-column="bank-account"><a href="/deep/banking/bank-transactions?bank_account_id={{ vaultin($ba->id) }}">{{ $ba->bank_filter }}</a>
           @if($ba->latest_entry->status != 'confirmed')
             <span class="text-yellow">*</span>
           @endif
@@ -50,6 +51,7 @@
           @endif
         @endforeach
       </tr>
+      @endif
     @endforeach
   </tbody>
   <tfoot>

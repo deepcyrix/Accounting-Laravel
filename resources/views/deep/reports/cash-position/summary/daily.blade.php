@@ -19,10 +19,13 @@
     @php
     $ba = App\Models\Banking\BankAccount::find($bankAccountId);
     @endphp
+    @if($ba->is_active)
     <tr>
       <th data-column="bank-account">
-        <a href="{{-- {{ route('bank-tranx-link') }} --}}" target="_blank">{{ $ba->bank_filter }}</a>
+        <a href="/deep/banking/bank-transactions?bank_account_id={{ vaultin($ba->id) }}">{{ $ba->bank_filter }}</a>
+        @if($ba->latest_entry->status != 'confirmed')
         <span class="text-yellow">*</span>
+        @endif
       </th>
       @foreach($balancesPerDay->pluck('date')->unique() as $date)
         <td data-column="bank-ending">
@@ -38,6 +41,7 @@
       </td>
       @endforeach
     </tr>
+    @endif
     @endforeach
   </tbody>
   <tfoot>
