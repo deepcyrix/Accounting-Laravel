@@ -5,8 +5,13 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CustomerStoreRequest;
 use App\Http\Requests\CustomerUpdateRequest;
+use App\Models\Address;
 use App\Models\Customer;
 use App\Models\Organization;
+use Maatwebsite\Excel\Facades\Excel;
+use Maatwebsite\Excel\Validators\ValidationException;
+use Rap2hpoutre\FastExcel\Exceptions\SheetNotFoundException;
+use Rap2hpoutre\FastExcel\FastExcel;
 use Illuminate\Http\Request;
 
 class CustomerController extends Controller
@@ -142,5 +147,92 @@ class CustomerController extends Controller
 
         return redirect()->route('core.customers.index')
             ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'importfile' => 'required|file|mimes:xlsx',
+        ]);
+
+        if ($request->hasFile('importfile')) {
+            $file = $request->file('importfile');
+            $filePath = $file->path();
+            $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
+            //Add here the validation header here
+            $requiredHeaders = ['Code', 'Company', 'First Name', 'Middle Name', 'Last Name', 'Email',
+            'TIN', 'Organization','Address ID','Address Type','Line 1','Line 2','City','Region','Country'
+            ,'Zip','Default'];
+
+            $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
+
+            if (count($missingHeaders) > 0) {
+                session()->flash('danger', 'Invalid file format. Missing headers: ' . implode(', ', $missingHeaders));
+                return redirect()->back();
+            }
+            $customer = (new FastExcel())->sheet(1)->import($file, function ($line) {
+                $customer = Customer::where('code', '=', $line['Code'])->first();
+                //$address = Address::find($line['Address ID']);
+                $org = Organization::where('name', 'LIKE',"%{$line['Organization']}%")->first();
+                if ($customer) {
+                    $customer->code = $line['Code'];
+                    $customer->company_name = $line['Company'];
+                    $customer->first_name = $line['First Name'];
+                    $customer->middle_name = $line['Middle Name'];
+                    $customer->last_name = $line['Last Name'];
+                    $customer->email = $line['Email'];
+                    $customer->tin = $line['TIN'];
+                    $customer->organization_id = $org->id ?? '';
+                    $customer->save();
+                } else {
+                    $customer = Customer::create(
+                        [
+                            'code' => $line['Code'] ?? '',
+                            'company_name' => $line['Company'],
+                            'first_name' => $line['First Name'],
+                            'middle_name' => $line['Middle Name'],
+                            'last_name' => $line['Last Name'],
+                            'email' => $line['Email'],
+                            'tin' => $line['TIN'],
+                            'organization_id' => $org->id ?? ''
+                        ]
+                    );
+                }
+                if($line['Address ID'] != null){
+                    $address = Address::find($line['Address ID']);
+                    if($address){
+                        $address->type = $line['Address Type'];
+                        $address->line = $line['Line 1'];
+                        $address->line2 = $line['Line 2'];
+                        $address->city = $line['City'];
+                        $address->region = $line['Region'];
+                        $address->country = $line['Country'];
+                        $address->zip = $line['Zip'];
+                        $address->is_active = $line['Default'] == 'yes' ? true : false;
+                        $address->save();
+                        
+                    }
+                    else{
+                        $address = Address::create(
+                            [
+                                'type' => $line['Address Type'],
+                                'line' => $line['Line 1'],
+                                'line2' => $line['Line 2'],
+                                'city' => $line['City'],
+                                'region' => $line['Region'],
+                                'country' => $line['Country'],
+                                'is_active'=> $line['Default'] == 'yes' ? true : false, 
+                                'zip' => $line['Zip'] ?? null,
+                            ]
+                        );
+                    }
+                    $customer->addresses()->save($address);
+                    //$customer->addresses()->update(['is_active' => $line['Default'] == 'yes' ? true : false]);
+                }
+                return $customer;
+            });
+        }
+        session()->flash('success', 'Customer data has been imported! Existing entries were updated!');
+        return redirect()->route('core.customers.index');
     }
 }

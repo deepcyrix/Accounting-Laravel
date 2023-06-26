@@ -18,6 +18,10 @@
           <i class="ti ti-tag icon"></i>
         Add Customer
       </a>
+      <a data-bs-toggle="modal" data-bs-target="#entity-import"
+      class="btn btn-outline-primary">
+        Import
+      </a>
       @include('_partials.drop-actions', [
         'xlxs' => route('core.reports.customers-xlsx')
       ])
@@ -135,6 +139,46 @@
 @section('modals')
 @include('_partials.batch-delete-modal', ['url' => route('core.customers.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Customer'])
+
+<div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+    <form id="batch-approve-form" action="{{ route('core.customers.import') }}" method="POST" enctype="multipart/form-data">
+    @csrf
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-primary"></div>
+        <div class="modal-body text-center py-4">
+          <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-primary icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+            <path d="M14 3v4a1 1 0 0 0 1 1h4"></path>
+            <path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3"></path>
+         </svg>
+          <h3>Import a xlsx format file.</h3>
+          <div class="modal-body">
+            <div class="input-group custom-file-button">
+              <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
+              <input type="file" class="form-control" name="importfile" id="inputGroupFile">
+            </div>
+            <small class="text-muted form-text">Please upload file less than 25 MB.</small>
+        </div>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a></div>
+              <div class="col"><button type="submit" class="btn btn-primary w-100" data-bs-dismiss="modal">
+                  <i class="ti ti-file-import me-1"></i> Upload
+                </button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
 @endsection
 
 @section('vendor-scripts')
@@ -210,7 +254,7 @@
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
 
-    $.get(route('core.vendors.edit', mod_id), function (data) {
+    $.get(route('core.customers.edit', mod_id), function (data) {
       offcanvas.find('input[name="company_name"]').val(data.company_name);
       offcanvas.find('input[name="first_name"]').val(data.first_name);
       offcanvas.find('input[name="middle_name"]').val(data.middle_name);
