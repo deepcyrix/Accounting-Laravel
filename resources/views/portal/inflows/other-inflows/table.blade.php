@@ -65,8 +65,10 @@
               {{-- <a class="me-1 update-record" data-id="{{ $record->id }}" data-code="{{ vaultin($record->code) }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a> --}}
               @can('update otherinflows')
-              <a class="me-1 update-recordx" href="{{ route('portal.other-inflows.edit', vaultin($record->code)) }}"><i class="ti ti-edit"></i>
-              </a>
+                @if($record->status != 'received')
+                <a class="me-1 update-recordx" href="{{ route('portal.other-inflows.edit', vaultin($record->code)) }}"><i class="ti ti-edit"></i>
+                </a>
+                @endif
               @endcan
               @can('delete otherinflows')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.other-inflows.destroy', $record->id) }}"><i class="ti ti-trash"></i>

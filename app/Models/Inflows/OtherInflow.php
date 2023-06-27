@@ -81,6 +81,16 @@ class OtherInflow extends Model
         return date('Y-m-d', strtotime($this->received_date));
     }
 
+    public function hasFormFile()
+    {
+        return $this->attachments()->whereType('ff')->first() ? true : false;
+    }
+
+    public function getUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()->uuid;
+    }
+
     public function items()
     {
         return $this->hasMany(OtherInflowItem::class);
@@ -91,7 +101,7 @@ class OtherInflow extends Model
         return $this->belongsTo(User::class, 'creator_id');
     }
 
-    public function mediaFiles()
+    public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
     }
