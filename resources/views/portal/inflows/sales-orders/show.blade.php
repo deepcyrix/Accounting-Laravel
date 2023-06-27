@@ -89,7 +89,7 @@
 @section('content')
   <div class="container-fluid px-4">
     <div class="row">
-      <div class="col-md-12 col-lg-9 mb-3">
+      <div class="col-md-12 col-xl-9 mb-3">
         <!-- statuses -->
         <div class="row">
           <div class="col-12 text-center px-2">
@@ -126,11 +126,13 @@
               <div id="invoice-header">
                 <div class="invoice-to px-4" style="float:left">
                   <p class="fw-bold fs-3 mb-1">Customer:</p>
-                  <p class="mb-1">{{ $so->customer ? $so->customer->entry : '-' }}</p>
+                  <p class="mb-1">{{ $so->customer ? ucwords($so->customer->entry) : '-' }}</p>
                 </div>
                 <div class="invoice-info px-4" style="float:right">
                   <span class="fw-bold" style="font-size: 2rem">SALES ORDER</span>
-
+                  <div class="mb-2">
+                    <span class="me-1">SO#{{ $so->code }}</span>
+                  </div>
                   <div class="mb-2">
                     <span class="me-1">Date:</span>
                     <span class="fw-semibold"> {{ date('Y-m-d', strtotime($so->date)) }}</span>
@@ -141,39 +143,6 @@
                   </div>
                 </div>
               </div>
-              {{-- <div class="col-1"></div>
-              <div class="col-10">
-                <div class="card-table table-responsive">
-                  <table  class="table">
-                    <tbody>
-                      <tr>
-                        <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <span class="ms-1">
-                            {{ $so->customer->entry }}
-                          </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <span class="ms-1">
-                            {{ $so->date }}
-                          </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Status:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <span class="ms-1">
-                            {{ ucfirst($so->currentStatus()->name) }}
-                          </span>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div> --}}
               <div class="col-1"></div>
             </div>
             @if($so->salesOrderItems()->count() > 0)
@@ -253,7 +222,7 @@
             @if($so->hasFormFile())
               <div class="card border-0 mb-3">
                 <div class="card-body row m-1">
-                  <form action="{{ route('deep.sales-orders.approve', $cipher) }}" method="POST">
+                  <form action="{{ route('portal.sales-orders.approve', $cipher) }}" method="POST">
                     @csrf
                     <div class="d-grid gap-2">
                       <button type="submit" id="approve-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
@@ -263,14 +232,14 @@
               </div>
             @else
               @include('_particles.upload-file', [
-                'url' => route('deep.sales-orders.upload', $cipher),
+                'url' => route('portal.sales-orders.upload', $cipher),
                 'entity' => 'Sales Order'
               ])
             @endif
             @break
           @case('Approved by client')
             @include('_particles.create-invoice', [
-              'url' => route('deep.sales-invoices.create'),
+              'url' => route('portal.sales-invoices.create'),
               'entity' => 'Sales Invoice',
               'cipher' => $cipher
             ])
@@ -278,7 +247,7 @@
           @case('With sales invoice')
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
-                <form action="{{ route('deep.sales-orders.fulfill', $cipher) }}" method="POST">
+                <form action="{{ route('portal.sales-orders.fulfill', $cipher) }}" method="POST">
                   @csrf
                   <div class="d-grid gap-2">
                     <button type="submit" id="fulfill-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as fulfilled</button>
@@ -309,34 +278,10 @@
         @endif
 
         @if($so->currentStatus()->name == 'done')
-          <x-cardBorder.done url="{{ route('deep.sales-orders.submit', vaultin($so->code)) }}"
+          <x-cardBorder.done url="{{ route('portal.sales-orders.submit', vaultin($so->code)) }}"
             message="Attach File">
           </x-cardBorder.done>
         @endif
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="d-grid gap-2">
-              <div class="mt-1">
-                <div class="form-label">List of Files</div>
-              </div>
-              <span class="text-center">
-                @if($so->hasFormFile())
-                  <a href="{{ route('deep.media-files.retrieve', $so->uuidx) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                @endif
-                <hr>
-                <div class="form-label">Supporting Files</div>
-                @foreach($so->attachments as $file)
-                @if($file->type == 'sf')
-                  <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
-                    target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                    <br>
-                @endif
-                @endforeach
-              </span>
-            </div>
-          </div>
-        </div>
-
         <div class="card border-0 mb-3">
           <div class="card-body row">
             <div class="col">
@@ -365,18 +310,6 @@
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  function docprint(){
-    $("#form-printable").print({
-      addGlobalStyles : true,
-      stylesheet : null,
-      rejectWindow : true,
-      noPrintSelector : ".no-print",
-      iframe : true,
-      append : null,
-      prepend : null,
-      title: '{{ 'SO'.$org->code .' '.$org->name }}',
-    });
-  }
-</script>
+  <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+  <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection
