@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.portal')
 
 @section('title', 'New Payment Request From Petty Cash Voucher')
 
@@ -15,7 +15,7 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="prf-form" action="{{ route('deep.payment-requests.store') }}" method="POST" enctype="multipart/form-data">
+        <form id="prf-form" action="{{ route('portal.payment-requests.store') }}" method="POST" enctype="multipart/form-data">
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
@@ -56,7 +56,7 @@
                         <td class="col-4 trlabel ps-2">Related PCV Entry:</td>
                         <td class="col-8 p-1">
                           <input type="hidden" name="petty_cash_voucher_id" value="{{ $pcv->id }}">
-                          <a href="{{ route('deep.petty-cash-vouchers.show', vaultin($pcv->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pcv->code }}</a>
+                          <a href="{{ route('portal.petty-cash-vouchers.show', vaultin($pcv->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pcv->code }}</a>
                         </td>
                       </tr>
                       <tr id="ca-widget" style="display:none;">
