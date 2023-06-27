@@ -107,7 +107,7 @@ class OtherInflowPolicy
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\SalesOrder  $salesOrder
+     * @param  \App\Models\OtherInflow  $otherinflow
      * @return \Illuminate\Auth\Access\Response|bool
      */
     public function restoreAny(User $user)
@@ -122,7 +122,7 @@ class OtherInflowPolicy
      * @param  \App\Models\OtherInflow  $otherInflow
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function forceDelete(User $user, SalesOrder $salesOrder)
+    public function forceDelete(User $user, OtherInflow $otherInflow)
     {
         return $user->hasPermissionTo('permanent-delete otherinflows');
     }

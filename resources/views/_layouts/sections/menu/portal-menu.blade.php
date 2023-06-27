@@ -89,6 +89,7 @@
             </div>
           </li>
           @endcanany
+          @canany(['list paymentrequests', 'list cashadvances','list projectcashadvances','list cashvouchers','list checkvouchers','list pettycashvouchers','list telexvouchers','list budgetallocations'])
           <li class="nav-item dropdown {{ activeOutflowMenu() }}">
             <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
               <span class="nav-link-title">
@@ -96,32 +97,49 @@
               </span>
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
+              @can('list paymentrequests')
               <a class="dropdown-item {{ activeMenu('portal.payment-requests.index') }}" href="{{ route('portal.payment-requests.index') }}">
                 <span class="nav-link-title">Payment Requests</span>
               </a>
+              @endcan
+              @can('list cashadvances')
               <a class="dropdown-item {{ activeMenu('portal.cash-advances.index') }}" href="{{ route('portal.cash-advances.index') }}">
                 <span class="nav-link-title">Cash Advances</span>
               </a>
+              @endcan
+              @can('list projectcashadvances')
               <a class="dropdown-item {{ activeMenu('portal.project-cash-advances.index') }}" href="{{ route('portal.project-cash-advances.index') }}">
                 <span class="nav-link-title">Project Cash Advances</span>
               </a>
+              @endcan
+              @can('list cashvouchers')
               <a class="dropdown-item {{ activeMenu('portal.cash-vouchers.index') }}" href="{{ route('portal.cash-vouchers.index') }}">
                 <span class="nav-link-title">Cash Vouchers</span>
               </a>
+              @endcan
+              @can('list checkvouchers')
               <a class="dropdown-item {{ activeMenu('portal.check-vouchers.index') }}" href="{{ route('portal.check-vouchers.index') }}">
                 <span class="nav-link-title">Check Vouchers</span>
               </a>
+              @endcan
+              @can('list pettycashvouchers')
               <a class="dropdown-item {{ activeMenu('portal.petty-cash-vouchers.index') }}" href="{{ route('portal.petty-cash-vouchers.index') }}">
                 <span class="nav-link-title">Petty Cash Vouchers</span>
               </a>
+              @endcan
+              @can('list telexvouchers')
               <a class="dropdown-item {{ activeMenu('portal.telex-vouchers.index') }}" href="{{ route('portal.telex-vouchers.index') }}">
                 <span class="nav-link-title">Telex Vouchers</span>
               </a>
+              @endcan
+              @can('list budgetallocations')
               <a class="dropdown-item {{ activeMenu('portal.budget-allocations.index') }}" href="{{ route('portal.budget-allocations.index') }}">
                 <span class="nav-link-title">Budget Allocations</span>
               </a>
+              @endcan
             </div>
           </li>
+          @endcanany
           <li class="nav-item dropdown {{ activeBankingMenu() }}">
             <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
               <span class="nav-link-title">
