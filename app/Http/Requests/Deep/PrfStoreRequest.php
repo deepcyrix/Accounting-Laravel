@@ -63,7 +63,7 @@ class PrfStoreRequest extends FormRequest
             'requestor.required' => 'Requested By is required.',
             'pr_item_group.*.expense_item.required' => 'Expense Item is required.',
             'pr_item_group.*.expense_item_amt.required' => 'Expense Amount is required.',
-            'pr_item_group.*.expense_item_file.required' => 'Expense file is required.',
+            'pr_item_group.*.expense_item_file.required_if' => 'Expense file is required, when type of request is Invoice Payment or Reimbursement',
             'pr_item_group.*.expense_item_file.mimes' => 'The file must be a JPG, JPEG, or PNG file.',
         ];
     }
