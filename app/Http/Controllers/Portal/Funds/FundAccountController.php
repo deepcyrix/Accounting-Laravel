@@ -57,6 +57,7 @@ class FundAccountController extends Controller
         $fa->category = $request->category;
         $fa->currency_id = $request->currency_id;
         $fa->custodian_id = $request->custodian_id;
+        $fa->creator_id = auser()->id;
         $fa->save();
 
         $bbf = FundBalance::accountWide($fa->id)

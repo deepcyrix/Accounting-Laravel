@@ -23,6 +23,7 @@ class BankAccountsTableSeeder extends Seeder
                 'label' => $faker->optional()->word,
                 'created_at' => now(),
                 'updated_at' => now(),
+                'creator_id' => 2
             ]);
         }
     }

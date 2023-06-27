@@ -20,6 +20,7 @@ class MediaFile extends Model
         'attachment',
         'type',
         'remarks',
+        'creator_id'
     ];
 
     public function mediable()

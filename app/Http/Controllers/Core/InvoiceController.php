@@ -236,6 +236,7 @@ class InvoiceController extends Controller
                     'attachment' => $path,
                     'type' => $isForm ? 'ff' : 'sf',
                     'remarks' => $remarks,
+                    'creator_id' => auser()->id
                 ]);
                 $invoice->attachments()->save($media);
             }
