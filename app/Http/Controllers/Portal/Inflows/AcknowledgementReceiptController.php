@@ -71,6 +71,7 @@ class AcknowledgementReceiptController extends Controller
             'receiver' => $request->receiver,
             'receiver_position' => $request->receiver_position,
             'received_date' => $request->received_date ?? date('Y-m-d'),
+            'creator_id' => auser()->id
         ]);
 
         return redirect()->route('portal.acknowledgement-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgement Receipt saved!');
@@ -203,6 +204,7 @@ class AcknowledgementReceiptController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
+                    'creator_id' => auser()->id
                 ]);
                 $receipt->attachments()->save($media);
                 $receipt->attachment = $path;

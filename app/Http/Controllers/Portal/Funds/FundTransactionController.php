@@ -128,6 +128,7 @@ class FundTransactionController extends Controller
         $ft->vat_output = $request->vat_output;
         $ft->remarks = $request->remarks;
         $ft->balance = $request->balance;
+        $ft->creator_id = auser()->id;
 
         $ft->save();
         if (request()->hasFile('source_doc')) {
@@ -146,6 +147,7 @@ class FundTransactionController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
+                    'creator_id' => auser()->id
                 ]);
                 $ft->source_doc = $path;
                 $ft->attachments()->save($media);
@@ -187,6 +189,7 @@ class FundTransactionController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
+                    'creator_id' => auser()->id
                 ]);
                 $ft->source_doc = $path;
                 $ft->attachments()->save($media);
@@ -334,6 +337,7 @@ class FundTransactionController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
+                        'creator_id' => auser()->id
                     ]);
                     $bs->attachments()->save($media);
                 }
@@ -391,6 +395,7 @@ class FundTransactionController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
+                        'creator_id' => auser()->id
                     ]);
                     $bs->attachments()->save($media);
                 }

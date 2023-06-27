@@ -24,6 +24,7 @@ class BankAccount extends Model
         'currency_id',
         'label',
         'routing_number',
+        'creator_id'
     ];
 
     protected $searchableFields = ['*'];

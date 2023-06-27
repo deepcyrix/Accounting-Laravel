@@ -415,6 +415,7 @@ class OtherInflowController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
+                    'creator_id' => auser()->id
                 ]);
                 $ot->attachments()->save($media);
             }

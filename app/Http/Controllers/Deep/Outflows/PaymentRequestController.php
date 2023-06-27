@@ -274,6 +274,7 @@ class PaymentRequestController extends Controller
                                 'uuid' => $uuid,
                                 'attachment' => $path,
                                 'type' => 'ff',
+                                'creator_id' => auser()->id
                             ]);
                             $pri->attachments()->save($media);
                         }
@@ -525,6 +526,7 @@ class PaymentRequestController extends Controller
                                 'uuid' => $uuid,
                                 'attachment' => $path,
                                 'type' => 'ff',
+                                'creator_id' => auser()->id
                             ]);
                             $pri->attachments()->save($media);
                         }
@@ -742,6 +744,7 @@ class PaymentRequestController extends Controller
                                 'uuid' => $uuid,
                                 'attachment' => $path,
                                 'type' => 'ff',
+                                'creator_id' => auser()->id
                             ]);
                             $pri->attachments()->save($media);
                         }
@@ -822,6 +825,7 @@ class PaymentRequestController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'ff',
+                        'creator_id' => auser()->id
                     ]);
                     $pr->attachments()->save($media);
                 }
@@ -871,6 +875,7 @@ class PaymentRequestController extends Controller
                         'attachment' => $path,
                         'type' => 'sf',
                         'remarks' => 'wt_doc',
+                        'creator_id' => auser()->id
                     ]);
                     $pr->attachments()->save($media);
                 }
@@ -919,6 +924,7 @@ class PaymentRequestController extends Controller
                         'attachment' => $path,
                         'type' => 'sf',
                         'remarks' => 'ewt_doc',
+                        'creator_id' => auser()->id
                     ]);
                     $pr->attachments()->save($media);
                 }

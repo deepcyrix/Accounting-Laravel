@@ -299,6 +299,7 @@ class BudgetAllocationController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'ff',
+                        'creator_id' => auser()->id
                     ]);
                     $ba->attachments()->save($media);
                 }

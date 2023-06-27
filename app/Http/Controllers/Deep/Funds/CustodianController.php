@@ -49,6 +49,7 @@ class CustodianController extends Controller
         $cd->position = $request->position;
         $cd->email = $request->email;
         $cd->contact_num = $request->contact_num;
+        $cd->creator_id = auser()->id;
         $cd->save();
 
         return redirect()->route('deep.custodians.index')
