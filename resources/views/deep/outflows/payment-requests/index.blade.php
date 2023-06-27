@@ -52,7 +52,6 @@
 @endsection
 
 @section('modals')
-@include('_partials.search-form')
 @include('_partials.batch-delete-modal', ['url' => route('deep.payment-requests.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Payment Request'])
 @endsection

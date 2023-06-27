@@ -125,7 +125,7 @@
       // == WIDGET STATS AREA START
       // ======================================================================== -->
 
-      @widget('cash_position_widgets')
+      {{-- @widget('cash_position_widgets') --}}
 
   <!-- ========================================================================
       // == WIDGET STATS AREA END

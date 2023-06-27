@@ -1101,6 +1101,7 @@ $(document).on('change', '#sel_year', function() {
         }
       },
       error: function(jqXHR, textStatus, errorThrown) {
+        console.log(errorThrown);
         toastr.error('Error with confirming bank ending balance..', 'Error!', { "progressBar": false });
       }
     });

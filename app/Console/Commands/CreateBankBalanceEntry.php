@@ -32,7 +32,7 @@ class CreateBankBalanceEntry extends Command
     {
         $accounts = BankAccount::all();
         foreach ($accounts as $account) {
-            $latestTransaction = $account->latest_entry;
+            $latestTransaction = $account->latest_transaction_entry;
             $latestDate = Carbon::parse($latestTransaction->date);
             $currentDate = Carbon::now();
 
