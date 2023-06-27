@@ -98,7 +98,7 @@
         </div>
         <!-- /statuses -->
         <div id="salesorder-doc" class="doc-preview card border-0 mb-3">
-          <div class="card-body" id="form-printable">
+          <div id="form-printable" class="card-body">
             <section id="company-header">
               <div class="row mb-0">
                 <div id="company-identity" class="col-xs-6 d-flex align-items-center my-2 pe-5">
@@ -307,20 +307,21 @@
             @endswitch
           </div>
 
+          
+          @if($so->invoice)
           <div class="col-md-6 col-lg-12">
-            @if($so->invoice)
-              <div class="card border-0 mb-3">
-                <div class="card-body row m-1">
-                  <div class="col-12">
-                    <div class="fs-3">Related Sales Invoice No.:</div>
-                    <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', vaultin($so->invoice->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
-                      < {{ $so->invoice->customer ? $so->invoice->customer->entry : '-' }} >: {{ monefy($so->invoice->balance) }}
-                    </div>
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="col-12">
+                  <div class="fs-3">Related Sales Invoice No.:</div>
+                  <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', vaultin($so->invoice->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
+                    < {{ $so->invoice->customer ? $so->invoice->customer->entry : '-' }} >: {{ monefy($so->invoice->balance) }}
                   </div>
                 </div>
               </div>
-            @endif
+            </div>
           </div>
+          @endif
 
           <div class="col-md-6 col-lg-12">
             @if($so->currentStatus()->name != 'Draft')
@@ -348,7 +349,7 @@
           <div class="col-md-12">
             <!--Start of Activity Log -->
             <h3>Document Activity</h3>
-            <div class="card" style="height: 35rem">
+            <div class="card" style="max-height: 35rem">
               <div class="card-body card-body-scrollable card-body-scrollable-shadow">
                 @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
               </div>
@@ -366,66 +367,6 @@
 @endsection
 
 @section('page-scripts')
-<script>
-/* Ensures all the styles && scripts are loaded before enabling print */
-  $(document).ready(function() {
-    var printButton = $('#btn-print');
-    var spinner = $('#spinner');
-
-    printButton.on('click', function() {
-
-      spinner.show();
-
-      printButton.prop('disabled', true);
-
-      setTimeout(function() {
-        $("#form-printable").print({
-          addGlobalStyles : true,
-          stylesheet : null,
-          rejectWindow : true,
-          noPrintSelector : ".no-print",
-          iframe : true,
-          append : null,
-          prepend : null,
-        });
-
-        spinner.hide();
-
-        printButton.prop('disabled', false);
-      }, 500); 
-    });
-  });
-</script>
-<script>
-/* For resizing company name if it overflows the given max-height */
-  $(document).ready(function() {
-    var fontSizeScreen = 25; 
-    var fontSizePrint = 17; 
-
-    adjustFontSize();
-
-    function adjustFontSize() {
-      var divHeight = $('#company-identity').height();
-      var textHeight = $('#company-name').height();
-      var currentFontSize = parseInt($('#company-name').css('font-size'));
-
-      // Check if the text exceeds the div height
-      if (textHeight > divHeight) {
-        while (textHeight > divHeight && currentFontSize > fontSizePrint) {
-          currentFontSize -= 0.5; // Reduce font size by 0.5 pixels at a time
-          $('#company-name').css('font-size', currentFontSize + 'px');
-          textHeight = $('#company-name').height();
-        }
-      } else if (currentFontSize < fontSizeScreen) {
-        while (textHeight <= divHeight && currentFontSize < fontSizeScreen) {
-          currentFontSize += 0.5; // Increase font size by 0.5 pixels at a time
-          $('#company-name').css('font-size', currentFontSize + 'px');
-          textHeight = $('#company-name').height();
-        }
-      } else if (textHeight <= divHeight && currentFontSize > fontSizeScreen) {
-        $('#company-name').css('font-size', fontSizeScreen + 'px');
-      }
-    }
-  });
-</script>
+  <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+  <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection
