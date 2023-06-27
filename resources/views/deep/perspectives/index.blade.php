@@ -65,11 +65,11 @@
         Create DIP Template
       </a>
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
-  <div class="container-fluid">   
+  <div class="container-fluid">
     <div class="search-dip mb-3">
       <div class="row">
         <div class="col input-icon">
@@ -140,7 +140,7 @@
                       <i class="ti ti-dots-vertical icon"></i>
                     </a>
                     <div class="dropdown-menu dropdown-menu-end">
-                      <a class="dropdown-item text-primary" href="{{ route('deep.settings.dip-create') }}"><i class="ti ti-eye me-2"></i> View</a>
+                      <a class="dropdown-item text-primary" href="{{ route('deep.settings.perspectives.create') }}"><i class="ti ti-eye me-2"></i> View</a>
                       <a class="dropdown-item text-green" href="{{ route('deep.settings.perspectives.edit', vaultin($perspective->id)) }}"><i class="ti ti-pencil me-2"></i>Edit</a>
                       <a class="dropdown-item text-danger" href="#"><i class="ti ti-trash me-2"></i>Delete</a>
                     </div>
@@ -160,7 +160,7 @@
                 </div>
               </div>
             </div>
-          </div> 
+          </div>
 
           @empty
 

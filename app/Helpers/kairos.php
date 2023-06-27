@@ -23,6 +23,13 @@ function weekDay($date)
     return date('N', strtotime($date));
 }
 
+function ymdDateFormat($dateString) {
+    $format = 'Y-m-d';
+    $date = Carbon::createFromFormat($format, $dateString);
+
+    return $date && $date->format($format) === $dateString;
+}
+
 function getRangePeriod($string)
 {
     $dateParts = explode(' - ', $string);
