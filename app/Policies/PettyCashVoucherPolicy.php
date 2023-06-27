@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\Outflows\PettyCashVoucher;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
@@ -68,6 +69,18 @@ class PettyCashVoucherPolicy
     }
 
     /**
+     * Determine whether the user can access the archives of the model.
+     *
+     * @param  App\Models\User  $user
+     * @param  App\Models\PettyCashVoucher  $model
+     * @return mixed
+     */
+    public function archive(User $user)
+    {
+        return $user->hasPermissionTo('delete pettycashvouchers');
+    }
+
+    /**
      * Determine whether the user can delete multiple instances of the model.
      *
      * @param  App\Models\User  $user
@@ -76,19 +89,24 @@ class PettyCashVoucherPolicy
      */
     public function deleteAny(User $user)
     {
-        return $user->hasPermissionTo('delete pettycashvouchers');
+        return $user->hasPermissionTo('batch-delete pettycashvouchers');
+    }
+
+    public function restore(User $user, PettyCashVoucher $model)
+    {
+        return $user->hasPermissionTo('restore pettycashvouchers');
     }
 
     /**
-     * Determine whether the module can restore the model.
+     * Determine whether the user can restore the model.
      *
-     * @param  App\Models\User  $user
-     * @param  App\Models\PettyCashVoucher  $model
-     * @return mixed
+     * @param  \App\Models\User  $user
+     * @param  \App\Models\PettyCashVoucher  $salesOrder
+     * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function restore(User $user, PettyCashVoucher $model)
+    public function restoreAny(User $user)
     {
-        return false;
+        return $user->hasPermissionTo('batch-restore pettycashvouchers');
     }
 
     /**
@@ -100,6 +118,10 @@ class PettyCashVoucherPolicy
      */
     public function forceDelete(User $user, PettyCashVoucher $model)
     {
-        return false;
+        return $user->hasPermissionTo('permanent-delete pettycashvouchers');
+    }
+    public function forceDeleteAny(User $user)
+    {
+        return $user->hasPermissionTo('batch-permanent-delete pettycashvouchers');
     }
 }

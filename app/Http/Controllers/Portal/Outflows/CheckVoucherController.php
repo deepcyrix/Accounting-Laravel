@@ -388,6 +388,7 @@ class CheckVoucherController extends Controller
         $checkVoucher = CheckVoucher::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
+        $this->authorize('force-delete',$checkVoucher, CheckVoucher::class);
 
         $checkVoucher->forceDelete();
 
@@ -397,6 +398,7 @@ class CheckVoucherController extends Controller
 
     public function batchForceDelete(Request $request)
     {
+        $this->authorize('force-delete-any', CheckVoucher::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -416,6 +418,7 @@ class CheckVoucherController extends Controller
     public function restore($id)
     {
         $cv = CheckVoucher::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore',$cv, CheckVoucher::class);
         if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('portal.check-vouchers.archives')
                 ->with('warning', 'Check Voucher entry cannot be restored!');
@@ -428,6 +431,7 @@ class CheckVoucherController extends Controller
 
     public function batchRestore(Request $request)
     {
+        $this->authorize('restore-any', CheckVoucher::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
