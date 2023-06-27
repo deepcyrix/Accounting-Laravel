@@ -60,14 +60,16 @@
             @if(!$item->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              @can('update invoices')
-              <a class="me-1 update-record" data-id="{{ $item->id }}" 
-                href="
-                {{ route('deep.service-invoices.edit',vaultin($item->code)) }}
-                " 
-                role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
-              </a>
-              @endcan
+              @if($item->currentStatus()->name == 'Draft')
+                @can('update invoices')
+                <a class="me-1 update-record" data-id="{{ $item->id }}" 
+                  href="
+                  {{ route('deep.service-invoices.edit',vaultin($item->code)) }}
+                  " 
+                  role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+                </a>
+                @endcan
+              @endif
               @can('delete invoices')
               <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.service-invoices.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
