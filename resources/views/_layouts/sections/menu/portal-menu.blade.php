@@ -43,6 +43,7 @@
               </span>
             </a>
           </li>
+          @canany(['list salesorders', 'list invoices','list acknowledgmentreceipts','list otherinflows'])
           <li class="nav-item dropdown {{ activeInflowMenu() }}">
             <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
               <span class="nav-link-title">
@@ -87,6 +88,7 @@
               @endcan
             </div>
           </li>
+          @endcanany
           <li class="nav-item dropdown {{ activeOutflowMenu() }}">
             <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
               <span class="nav-link-title">
