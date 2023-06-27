@@ -17,7 +17,7 @@
         </button>
       </form>
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -27,168 +27,149 @@
     <li>{{ $perm->name }}</li>
   @endforeach
 </div> --}}
-  <div class="container-xl">
-    <div class="card">
-      <div class="row g-0">
-        <div class="col-3 d-md-block border-end">
-          @include('portal.organization._partials.sidemenu')
-        </div>
-        <div class="col d-flex flex-column">
-          <div class="card-body">
-            <div class="mb-4">
-              <h2 class="mt-1">Billing Invoice Setting</h2> 
-              <p>All information here will be shown in your Organization's Invoice as headings</p>
+<div class="container-xl">
+  <div class="card">
+    <div class="row g-0">
+      <div class="col-3 d-md-block border-end">
+        @include('portal.organization._partials.sidemenu')
+      </div>
+      <div class="col d-flex flex-column">
+        <div class="card-body">
+          <div class="mb-4">
+            <h2 class="mt-1">Billing Invoice Setting</h2>
+            <p>All information here will be shown in your Organization's Invoice as headings</p>
+          </div>
+          <div class="px-3">
+            <div class="d-flex py-1 align-items-center mb-3">
+              <form id="upload-logo-form" action="{{ route('portal.uploadLogo') }}" method="post"
+                enctype="multipart/form-data">
+                @csrf
+                <div class="me-3">
+                  <label class="form-label">Upload Business Logo</label>
+                  <input type="file" class="form-control" name="logo" id="logo" accept="image/*" required>
+                  <small class="text-muted">Kindly upload a PNG file with no background for your logo</small>
+                </div>
+              </form>
+
+              @if($organization->logo)
+              <img class="avatar avatar-xl" id="attachment-img-tag" src="{{ getDynamicFile($organization->logo) }}"
+                height="40">
+              @else
+              <a href="javascript::void(0);"><img
+                  src="https://via.placeholder.com/300x112/cfd2d5/fff?text=No+Image+Uploaded"></a>
+              @endif
+
             </div>
-            <div class="px-3">
-              <div class="d-flex py-1 align-items-center mb-3">
-                <form id="upload-logo-form" action="{{ route('portal.uploadLogo') }}" method="post" enctype="multipart/form-data">
-                  @csrf
-                  <div class="me-3">
-                    <label class="form-label">Upload Business Logo</label>
-                    <input type="file" class="form-control" name="logo" id="logo" accept="image/*" required>
-                    <small class="text-muted">Kindly upload a PNG file with no background for your logo</small>
-                  </div>
-                </form>
+            <div class="d-flex py-1 align-items-center mb-3">
+              <form id="upload-icon-form" action="{{ route('portal.uploadIcon') }}" method="post"
+                enctype="multipart/form-data">
+                <div class="me-3">
+                  <label class="form-label">Upload Business Icon</label>
+                  <input type="file" class="form-control" name="icon" id="icon" accept="image/*" required>
+                  <small class="text-muted">Kindly upload a PNG file with no background for your icon</small>
+                </div>
+              </form>
+              @if($organization->icon_logo)
+              <img class="avatar avatar-xl" id="attachment-img-tag" src="{{ getDynamicFile($organization->icon_logo) }}"
+                height="40">
+              @else
+              <a href="javascript::void(0);"><img
+                  src="https://via.placeholder.com/112/cfd2d5/fff?text=No+Image+Uploaded"></a>
+              @endif
+            </div>
+            <h3 class="card-title mt-4 text-primary">Billing Information</h3>
+            <form class="row g-3 mb-3" action="{{ route('portal.organization.update') }}" method="POST">
+              @csrf
+              @method('PUT')
+              <input type="hidden" name="org_id" value="{{ $organization->id }}">
 
-                @if($organization->logo)
-                  <img class="avatar avatar-xl" 
-                  id="attachment-img-tag" 
-                  src="{{ getDynamicFile($organization->logo) }}" 
-                  height="40">
-                @else
-                  <a href="javascript::void(0);"><img src="https://via.placeholder.com/300x112/cfd2d5/fff?text=No+Image+Uploaded"></a>
-                @endif
-
+              <div class="col-12 col-md-6 px-3">
+                <div class="form-group mb-2">
+                  <div class="form-label">Billing Name: </div>
+                  <input type="text" class="form-control" placeholder="Billing Name" name="organization_name"
+                    value="{{ $organization->name ?? '' }}">
+                </div>
+                <div class="form-group mb-2">
+                  <div class="form-label">TIN No.: </div>
+                  <input type="text" class="form-control" placeholder="TIN No." value="{{ $profile->tin ?? '' }}" name="tin">
+                </div>
+                <div class="form-group mb-2">
+                  <div class="form-label">Website: </div>
+                  <input type="text" class="form-control" placeholder="Website" value="{{ $profile->website ?? '' }}" name="website">
+                </div>
+                <div class="form-group mb-2">
+                  <div class="form-label">Billing Email: </div>
+                  <input type="text" class="form-control" placeholder="Billing Email"
+                    value="{{ $profile->email ?? '' }}" name="email">
+                </div>
+                <div class="form-group mb-2">
+                  <div class="form-label">Company Contact No.:</div>
+                  <input type="text" class="form-control" placeholder="Company Contact No."
+                    value="{{ $profile->telephone ?? '' }}" name="contact_number">
+                </div>
               </div>
-              <div class="d-flex py-1 align-items-center mb-3">
-                <form id="upload-icon-form" action="{{ route('portal.uploadIcon') }}" method="post" enctype="multipart/form-data">
-                  @csrf
-                  <div class="me-3">
-                    <label class="form-label">Upload Business Icon</label>
-                    <input type="file" class="form-control" name="icon" id="icon" accept="image/*" required>
-                    <small class="text-muted">Kindly upload a PNG file with no background for your icon</small>
-                  </div>
-                </form>
-                @if($organization->icon_logo)
-                  <img class="avatar avatar-xl" 
-                  id="attachment-img-tag" 
-                  src="{{ getDynamicFile($organization->icon_logo) }}" 
-                  height="40">
-                @else
-                  <a href="javascript::void(0);"><img src="https://via.placeholder.com/112/cfd2d5/fff?text=No+Image+Uploaded"></a>
-                @endif
-              </div>               
-              <h3 class="card-title mt-4 text-primary">Billing Information</h3>
-              <div class="row g-3 mb-3">
-                <div class="col-12 col-md-6 px-3">
-                  <div class="form-group mb-2">
-                    <div class="form-label">Billing Name: </div>
-                    <input type="text" class="form-control" placeholder="Billing Name" value="{{ $organization->name }}">
-                  </div>
-                  <div class="form-group mb-2">
-                    <div class="form-label">TIN No.: </div>
-                    <input type="text" class="form-control" placeholder="TIN No." value="{{ $organization->profile? $organization->profile->tin:'' }}">
-                  </div>
-                  <div class="form-group mb-2">
-                    <div class="form-label">Website: </div>
-                    <input type="text" class="form-control" placeholder="Website" value="{{ $organization->profile? $organization->profile->website:'' }}">
-                  </div>
-                  <div class="form-group mb-2">
-                    <div class="form-label">Billing Email: </div>
-                    <input type="text" class="form-control" placeholder="Billing Email" value="{{ $organization->profile? $organization->profile->email:'' }}">
-                  </div>
-                  <div class="form-group mb-2">
-                    <div class="form-label">Company Contact No.:</div>
-                    <input type="text" class="form-control" placeholder="Company Contact No." value="{{ $organization->profile? $organization->profile->telephone:'' }}">
+              {{-- If Billing Address is Philippines --}}
+              <div class="col-12 col-md-6 px-3">
+                <div class="form-group mb-2">
+                  <div class="form-label">Line 1: </div>
+                  <input type="text" class="form-control" placeholder="Line One" name="line_one" value="{{ $primaryAddress->line }}">
+                </div>
+                <div class="form-group mb-2">
+                  <div class="form-label">Line 2: </div>
+                  <input type="text" class="form-control" placeholder="Line Two" name="line_two" value="{{ $primaryAddress->line2 }}">
+                </div>
+                <div class="form-group mb-2">
+                  <div class="form-label">Country: </div>
+                  <select class="form-select" name="country" id="country">
+                    <option disabled @selected(! $hasAddress)> --SELECT COUNTRY-- </option>
+                    @foreach ($countries as $country)
+                    <option value="{{ $country }}" @selected($hasAddress && $primaryAddress->country == $country)>{{
+                      $country }}</option>
+                    @endforeach
+                  </select>
+                </div>
+                <div class="form-group mb-2">
+                  <div class="form-label">Region: </div>
+                  <select class="form-select" name="region" id="region" @disabled(! $hasAddress)>
+                    <option disabled @selected(! $hasAddress)> --SELECT REGION-- </option>
+                    @if ($hasAddress)
+                    @foreach ($regions as $region)
+                    <option value="{{ $region['name'] }}" id="region-option" @selected($hasAddress && $primaryAddress->
+                      region == $region['name'])> {{ $region['name'] }} </option>
+                    @endforeach
+                    @endif
+                  </select>
+                </div>
+                <div class="form-group mb-2">
+                  <div class="form-label">City: </div>
+                  <select class="form-select" name="city" id="city">
+                    <option disabled @selected(! $hasAddress)> --SELECT CITY-- </option>
+                    @if ($hasAddress)
+                    @foreach ($cities as $city)
+                    <option value="{{ $city['name'] }}" id="city-option" @selected($hasAddress && $primaryAddress->city
+                      == $city['name'])> {{ $city['name'] }} </option>
+                    @endforeach
+                    @endif
+                  </select>
+                </div>
+                <div class="form-group mb-2">
+                  <div class="form-label">Zip: </div>
+                  <input type="text" name="zip" class="form-control" placeholder="Zip code"
+                    value="{{ $primaryAddress->zip ?? '' }}">
+                </div>
+                <div class="card-footer bg-transparent mt-auto">
+                  <div class="btn-list justify-content-end">
+                    <input type="submit" value="Update" class="btn btn-primary">
                   </div>
                 </div>
-
-                @if($organization->type == 'foreign')
-                  {{-- If Billing Address is Foreign --}}
-                  <div class="col-12 col-md-6 px-3">
-                    <div class="form-group mb-2">
-                      <div class="form-label">Billing Address: </div>
-                      <input type="text" class="form-control" placeholder="Billing Address" value="">
-                    </div>
-                    <div class="form-group mb-2">
-                      <div class="form-label">Country: </div>
-                      <select class="form-select" >
-                        <option value="1">Philippines</option>
-                        <option value="2">Canada</option>
-                        <option value="3">Macao</option>
-                      </select>
-                    </div>
-                    <div class="form-group mb-2">
-                      <div class="form-label">State/City: </div>
-                      <select class="form-select" >
-                        <option value="1">Angeles</option>
-                        <option value="2">Clark</option>
-                        <option value="3">Mexico</option>
-                      </select>
-                    </div>
-                  </div>
-                @else
-                  {{-- If Billing Address is Philippines --}}
-                  <div class="col-12 col-md-6 px-3">
-                    <div class="form-group mb-2">
-                      <div class="form-label">Street Address: </div>
-                      <input type="text" class="form-control" placeholder="Street Address" value="">
-                    </div>
-                    <div class="form-group mb-2">
-                      <div class="form-label">Country: </div>
-                      <select class="form-select" >
-                        <option value="1">Philippines</option>
-                        <option value="2">Canada</option>
-                        <option value="3">Macao</option>
-                      </select>
-                    </div>
-                    <div class="form-group mb-2">
-                      <div class="form-label">Region: </div>
-                      <select class="form-select" >
-                        <option value="1">Region I</option>
-                        <option value="2">Region II</option>
-                        <option value="3">Region III</option>
-                      </select>
-                    </div>
-                    <div class="form-group mb-2">
-                      <div class="form-label">City: </div>
-                      <select class="form-select" >
-                        <option value="1">Angeles</option>
-                        <option value="2">Clark</option>
-                        <option value="3">Mexico</option>
-                      </select>
-                    </div>
-                    <div class="row">
-                      <div class="col form-group mb-2">
-                        <div class="form-label">Barangay: </div>
-                        <select class="form-select" >
-                          <option value="1">Poblacion I</option>
-                          <option value="2">Poblacion II</option>
-                          <option value="3">Poblacion III</option>
-                        </select>
-                      </div>
-                      <div class="col-3 form-group mb-2">
-                        <div class="form-label">ZIP: </div>
-                        <input type="text" class="form-control" placeholder="ZIP" value="">
-                      </div>
-                    </div>
-                  </div>
-                @endif
-
-              </div> 
-            </div>
-          </div>
-          <div class="card-footer bg-transparent mt-auto">
-            <div class="btn-list justify-content-end">
-              <a href="#" class="btn btn-primary">
-                Update
-              </a>
-            </div>
+              </div>
+            </form>
           </div>
         </div>
       </div>
     </div>
   </div>
+</div>
 @endsection
 
 @section('vendor-scripts')
@@ -197,6 +178,48 @@
 
 @section('page-scripts')
 <script>
+  $('#country').change(function () {
+    var name = this.value
+    var region = $('#region')
+    var city = $('#city')
+    $.get(route('api.world.states', name), function (data) {
+      region
+        .find('option')
+        .remove()
+        .end()
+        .append('<option disabled selected> --SELECT REGION-- </option>')
+      city
+        .find('option')
+        .remove()
+        .end()
+        .append('<option disabled selected> --SELECT CITY-- </option>')
+      data.forEach(element => {
+        region.append(
+          $('<option></option').attr('id', 'region-option').val(element.name).html(element.name)
+        )
+      });
+    })
+  })
+
+  $('#region').change(function () {
+    var name = this.value
+    var country = $('#country').find(':selected').val()
+    var city = $('#city')
+
+    $.get(route('api.world.cities', {country: country, state: name}), function (data) {
+      city
+        .find('option')
+        .remove()
+        .end()
+        .append('<option disabled selected> --SELECT CITY-- </option>')
+      data.forEach(element => {
+        city.append(
+          $('<option></option').attr('id', 'city-option').val(element.name).html(element.name)
+        )
+      });
+    })
+  })
+
   $(document).ready(function() {
     $('#logo').change(function() {
       var formData = new FormData($('#upload-logo-form')[0]);
