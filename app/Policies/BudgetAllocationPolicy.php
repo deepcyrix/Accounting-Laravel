@@ -57,38 +57,71 @@ class BudgetAllocationPolicy
     }
 
     /**
-     * Determine whether the user can delete the model.
+     * Determine whether the module can delete the model.
      *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\BudgetAllocation  $budgetAllocation
-     * @return \Illuminate\Auth\Access\Response|bool
+     * @param  App\Models\User  $user
+     * @param  App\Models\BudgetAllocation  $model
+     * @return mixed
      */
-    public function delete(User $user, BudgetAllocation $budgetAllocation)
+    public function delete(User $user, BudgetAllocation $model)
     {
         return $user->hasPermissionTo('delete budgetallocations');
+    }
+
+    /**
+     * Determine whether the user can access the archives of the model.
+     *
+     * @param  App\Models\User  $user
+     * @param  App\Models\BudgetAllocation  $model
+     * @return mixed
+     */
+    public function archive(User $user)
+    {
+        return $user->hasPermissionTo('delete budgetallocations');
+    }
+
+    /**
+     * Determine whether the user can delete multiple instances of the model.
+     *
+     * @param  App\Models\User  $user
+     * @param  App\Models\BudgetAllocation  $model
+     * @return mixed
+     */
+    public function deleteAny(User $user)
+    {
+        return $user->hasPermissionTo('batch-delete budgetallocations');
+    }
+
+    public function restore(User $user, BudgetAllocation $model)
+    {
+        return $user->hasPermissionTo('restore budgetallocations');
     }
 
     /**
      * Determine whether the user can restore the model.
      *
      * @param  \App\Models\User  $user
-     * @param  \App\Models\BudgetAllocation  $budgetAllocation
+     * @param  \App\Models\PaymentRequest  $salesOrder
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function restore(User $user, BudgetAllocation $budgetAllocation)
+    public function restoreAny(User $user)
     {
-        return $user->hasPermissionTo('restore budgetallocations');
+        return $user->hasPermissionTo('batch-restore budgetallocations');
     }
 
     /**
-     * Determine whether the user can permanently delete the model.
+     * Determine whether the module can permanently delete the model.
      *
-     * @param  \App\Models\User  $user
-     * @param  \App\Models\BudgetAllocation  $budgetAllocation
-     * @return \Illuminate\Auth\Access\Response|bool
+     * @param  App\Models\User  $user
+     * @param  App\Models\PaymentRequest  $model
+     * @return mixed
      */
-    public function forceDelete(User $user, BudgetAllocation $budgetAllocation)
+    public function forceDelete(User $user, BudgetAllocation $model)
     {
-        //
+        return $user->hasPermissionTo('permanent-delete budgetallocations');
+    }
+    public function forceDeleteAny(User $user)
+    {
+        return $user->hasPermissionTo('batch-permanent-delete budgetallocations');
     }
 }

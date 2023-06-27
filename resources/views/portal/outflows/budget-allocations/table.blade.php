@@ -74,11 +74,16 @@
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
+              @can('update budgetallocations')
               <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', vaultin($record->code)) }}"><i class="ti ti-edit"></i>
               </a>
+              @endcan
+              @can('delete budgetallocations')
               <a class="delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
+              @endcan
             </span>
+            @can('view budgetallocations')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
@@ -89,22 +94,27 @@
                 </a>
               </li>
             </ul>
+            @endcan
             <!-- End of Index Actions -->
             @else
             <!--Start of Archive Actions -->
             <span class="text-nowrap">
+              @can('restore budgetallocations')
               <a class="me-1 delete-record" href="javascript:void(0);"
                 data-url="{{ route('portal.budget-allocations.forceDelete', $record->id) }}"
                 data-bs-toggle="modal" data-bs-target="#entity-delete"
                 data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                 <i class="ti ti-trash icon"></i>
               </a>
+              @endcan
+              @can('permanent-delete budgetallocations')
               <a class="me-1 restore-record" href="javascript:void(0);"
                 data-url="{{ route('portal.budget-allocations.restore', $record->id) }}"
                 data-bs-toggle="modal" data-bs-target="#entity-restore"
                 data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                 <i class="ti ti-repeat icon"></i>
               </a>
+              @endcan
             </span>
             <!--End of Archive Actions -->
             @endif
