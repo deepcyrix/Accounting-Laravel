@@ -2,7 +2,7 @@
 
 namespace App\Policies;
 
-use App\Models\BudgetAllocation;
+use App\Models\Outflows\BudgetAllocation;
 use App\Models\User;
 use Illuminate\Auth\Access\HandlesAuthorization;
 
