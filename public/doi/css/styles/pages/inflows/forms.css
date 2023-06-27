@@ -31,14 +31,13 @@
 .form-title {
   font-size: 2.2rem
 }
-#invoice-items .sub-item {
+#doc-items .sub-item {
   font-style: italic;
 }
-#invoice-notes {
+#doc-notes {
   width: 53%;
 }
-#invoice-preview #total-breakdown,
-#salesorder-preview #total-breakdown {
+.doc-preview #total-breakdown {
   width: 47% !important;
 }
 table#breakdowns tr > td {
@@ -69,7 +68,7 @@ tr#total-2 td {
   font-weight: 600 !important;
   background-color: #f7f7f7;
 }
-section#invoice-footer {
+section#doc-footer {
   padding-bottom: 2em;
 }
 div.admin-section {
@@ -92,7 +91,7 @@ div.admin-section span {
   padding-top: 4em !important;
 }
 #edit-signatories,
-#invoice-footer{
+#doc-footer{
   display: none;
 }
 #btn-print {
@@ -118,7 +117,7 @@ div.admin-section span {
 
 @media print {
   #form-printable, 
-  #invoice-items-list tbody td {
+  #doc-items-list tbody td {
     font-size: 0.6rem;
   }
   .subtitle {
@@ -144,7 +143,7 @@ div.admin-section span {
   .form-title {
     font-size: 1.7rem;
   } 
-  table#invoice-items-list thead th {
+  table#doc-items-list thead th {
     padding-top: 0.7em;
     padding-bottom: 0.6em;
     font-size: 0.8em;
@@ -153,7 +152,7 @@ div.admin-section span {
     border-top: 1px solid #b0b5b8 !important;
     border-bottom: 1px solid #b0b5b8 !important;
   }
-  table#invoice-items-list tbody td {
+  table#doc-items-list tbody td {
     padding-top: 0.5em;
     padding-bottom: 0.5em;
     border-top: 1px solid #b0b5b8 !important;
@@ -174,7 +173,7 @@ div.admin-section span {
   div.admin-section {
     display: none;
   }
-  section#invoice-footer {
+  section#doc-footer {
     position: fixed;
     bottom: 0 !important;
     left: 0;
