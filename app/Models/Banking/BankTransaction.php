@@ -29,7 +29,6 @@ class BankTransaction extends Model
         'reference',
         'bank_account_id',
         'source_doc',
-        'transaction_status_id',
         'creator_id'
     ];
 
@@ -48,7 +47,6 @@ class BankTransaction extends Model
         'reference',
         'bank_account_id',
         'source_doc',
-        'transaction_status_id',
     ];
     protected $table = 'bank_transactions';
     protected $casts = [

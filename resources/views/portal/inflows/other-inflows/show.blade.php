@@ -210,7 +210,7 @@
           </div>
         @endif
         @if($ot->status == 'received')
-          <div class="card border-0 mb-3">
+          {{-- <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <form action="{{ route('portal.other-inflows.submit', vaultin($ot->code)) }}" method="POST">
                 @csrf
@@ -221,8 +221,48 @@
                 </div>
               </form>
             </div>
+          </div> --}}
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <div class="mt-1">
+                  <div class="form-label">List of Files</div>
+                </div>
+                <span class="text-center">
+                    @if($ot->hasFormFile())
+                      <a href="{{ route('portal.media-files.retrieve', $ot->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                    @endif
+                  <hr>
+                  <div class="form-label">Supporting Files</div>
+                  @foreach($ot->attachments as $file)
+                    @if(strpos($file->remarks, 'Tax certificate') !== false)
+                      @continue
+                    @endif
+                  @if($file->type == 'sf')
+                    <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
+                      target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
+                      <br>
+                  @endif
+                  @endforeach
+                  </span>
+              </div>
+            </div>
           </div>
         @endif
+
+        <div class="card border-0 mb-3">
+          <div class="card-body row m-1">
+            <div class="col-12">
+              <div class="d-grid gap-2">
+                <div class="mt-1">
+                  <div class="form-label">Multiple Upload</div>
+                </div>
+                <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($ot),'id' => vaultin($ot->code)]) }}"
+                class="btn btn-primary">Upload</a>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <h3>Document Activity</h3>
         <div class="card">

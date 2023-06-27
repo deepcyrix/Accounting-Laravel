@@ -417,7 +417,7 @@ class OtherInflowController extends Controller
                     'type' => 'ff',
                     'creator_id' => auser()->id
                 ]);
-                $ot->mediaFiles()->save($media);
+                $ot->attachments()->save($media);
             }
             $ot->saveQuietly();
             $ot->uploaded();

@@ -1,5 +1,5 @@
 <div class="card mb-3">
-  <div class="card-body p-0">
+  <div class="card-body">
     <div class="text-center">
       <div class="steps mt-4 mb-3">
         @foreach($statuses as $status)
