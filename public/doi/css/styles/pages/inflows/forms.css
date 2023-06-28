@@ -61,7 +61,7 @@ tr#total-1 td {
   font-size: 1.05em;
 }
 td#less-withholding-title {
-  font-size: 0.95em;
+  font-size: 0.95em; 
 }
 tr#total-2 td {
   border-top: 4px double rgba(98, 105, 118, 0.16) !important;
