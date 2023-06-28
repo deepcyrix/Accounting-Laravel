@@ -63,6 +63,7 @@ class BankAccountController extends Controller
             'label' => $request->label,
             'account_type_id' => $request->account_type_id,
             'currency_id' => $request->currency_id,
+            'creator_id' => auser()->id
         ]);
 
         BankBalance::accountWide($ba->id)
@@ -135,8 +136,10 @@ class BankAccountController extends Controller
             'bank_account_id' => 'required|numeric|exists:bank_accounts,id',
         ]);
 
-        $date = $request->beb_date;
-        $requestDate = Carbon::createFromFormat('d-M-y', $date)->format('Y-m-d');
+        $requestDate = $request->beb_date;
+        if(!ymdDateFormat($requestDate)){
+            $requestDate = Carbon::createFromFormat('d-M-y', $requestDate)->format('Y-m-d');
+        }
         $bankAccountId = $request->bank_account_id;
 
         $bankAccount = BankAccount::find($bankAccountId);
@@ -157,8 +160,7 @@ class BankAccountController extends Controller
             return response()->json(['type' => 'error', 'msg' => 'Balance entry not found.']);
         }
 
-        $dateFormatted = Carbon::parse($date)->format('M d, Y');
-
+        $dateFormatted = Carbon::parse($requestDate)->format('M d, Y');
         return response()->json([
             'type' => 'success',
             'msg' => 'Bank Ending Balance for ' . $dateFormatted . ' has been confirmed with amount, ' . $bankAccount->currency->symbol . $balanceEntry->balance,

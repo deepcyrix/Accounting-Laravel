@@ -24,6 +24,7 @@ class BankAccount extends Model
         'currency_id',
         'label',
         'routing_number',
+        'creator_id'
     ];
 
     protected $searchableFields = ['*'];
@@ -74,6 +75,11 @@ class BankAccount extends Model
         return $this->balances()->latest('date')->first();
     }
 
+    public function getLatestTransactionEntryAttribute()
+    {
+        return $this->transactions()->latest('created_at')->first();
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);
@@ -92,6 +98,11 @@ class BankAccount extends Model
     public function balances()
     {
         return $this->hasMany(BankBalance::class);
+    }
+
+    public function transactions()
+    {
+        return $this->hasMany(BankTransaction::class);
     }
 
     public function currency()

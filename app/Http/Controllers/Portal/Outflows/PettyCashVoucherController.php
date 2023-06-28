@@ -111,6 +111,7 @@ class PettyCashVoucherController extends Controller
                             'uuid' => $uuid,
                             'attachment' => $path,
                             'type' => 'sf',
+                            'creator_id' => auser()->id
                         ]);
                         $ci->attachments()->save($media);
                     }
@@ -279,6 +280,7 @@ class PettyCashVoucherController extends Controller
                             'uuid' => $uuid,
                             'attachment' => $path,
                             'type' => 'sf',
+                            'creator_id' => auser()->id
                         ]);
                         $ci->attachments()->save($media);
                     }
@@ -337,6 +339,7 @@ class PettyCashVoucherController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
+                    'creator_id' => auser()->id
                 ]);
                 $cv->attachments()->save($media);
             }

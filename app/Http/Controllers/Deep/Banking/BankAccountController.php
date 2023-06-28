@@ -59,6 +59,7 @@ class BankAccountController extends Controller
             'label' => $request->label,
             'account_type_id' => $request->account_type_id,
             'currency_id' => $request->currency_id,
+            'creator_id' => auser()->id
         ]);
 
         BankBalance::accountWide($ba->id)

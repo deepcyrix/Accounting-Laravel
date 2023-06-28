@@ -265,7 +265,7 @@
         @case('Fully collected')
           @if($invoice->tax_code_id)
             @include('_particles.upload-file', [
-                'url' => route('deep.sales-invoices.uploadCert', $cipher),
+                'url' => route('portal.sales-invoices.uploadCert', $cipher),
                 'entity' => 'Tax Certificate'
               ])
           @else
@@ -305,7 +305,7 @@
                   @continue
                 @endif
               @if($file->type == 'sf')
-                <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
+                <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
                   target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
                   <br>
               @endif

@@ -15,6 +15,16 @@ class CashPositionController extends Controller
     {
         $this->authorize('view-any', CashPositionPolicy::class);
 
+        $latestEntries = DB::table('bank_balances')
+            ->select('bank_account_id', 'date', 'status', 'balance as latest_entry_balance')
+            ->whereIn('id', function ($query) {
+                $query->select(DB::raw('MAX(id)'))
+                    ->from('bank_balances')
+                    ->groupBy('date');
+            })
+            ->get();
+        // dd($latestEntries);
+
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (!$latestAcct) {
             return redirect()->route('portal.bank-accounts.index')

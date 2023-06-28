@@ -40,7 +40,7 @@ class BankTransactionController extends Controller
             $latestAcct = BankAccount::find(vaultout($request->bank_account_id));
         }
 
-        if ($latestAcct->balances()->count() > 1) {
+        if ($latestAcct->balances && $latestAcct->balances->count() > 1) {
             $acctDate = $latestAcct->latest_entry->date;
             $acctBalance = $latestAcct->latest_entry->balance;
         } else {
@@ -132,6 +132,7 @@ class BankTransactionController extends Controller
         $bt->remarks = $request->remarks;
         $bt->balance = $request->balance;
         $bt->reference = $request->reference;
+        $bt->creator_id = auser()->id;
 
         $bt->save();
         if (request()->hasFile('source_doc')) {
@@ -150,6 +151,7 @@ class BankTransactionController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
+                    'creator_id' => auser()->id
                 ]);
                 $bt->source_doc = $path;
                 $bt->attachments()->save($media);
@@ -192,6 +194,7 @@ class BankTransactionController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
+                    'creator_id' => auser()->id
                 ]);
                 $bt->source_doc = $path;
                 $bt->attachments()->save($media);
@@ -345,6 +348,7 @@ class BankTransactionController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
+                        'creator_id' => auser()->id
                     ]);
                     $bs->attachments()->save($media);
                 }
@@ -404,6 +408,7 @@ class BankTransactionController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
+                        'creator_id' => auser()->id
                     ]);
                     $bs->attachments()->save($media);
                 }

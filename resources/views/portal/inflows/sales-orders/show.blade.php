@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/sales-order.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -80,18 +81,18 @@
   .card-body + .card-body{
     border: none;
   }
-  
+
 
 </style>
 @endsection
 
 @section('content')
-  <div class="container-xl">
+  <div class="container-fluid px-4">
     <div class="row">
-      <div class="col-xl-9 mb-3">
+      <div class="col-md-12 col-xl-9 mb-3">
         <!-- statuses -->
-        <div class="row m-0 p-0">
-          <div class="col-12 text-center">
+        <div class="row">
+          <div class="col-12 text-center px-2">
             @include('_partials.steps', ['statuses' => $statuses, 'model' => $so])
           </div>
         </div>
@@ -187,14 +188,14 @@
                         </tr>
                       </tfoot> --}}
                     </table>
-                    
+
                   </div>
-                  
+
                 </div>
                 <div id="sales-orders-total" class="d-flex">
                   <div id="sales-orders-total" class=" border-top ms-auto px-2 py-1" style="background:rgba(32, 107, 196, 0.05); font-size:0.9rem">
                     <div class="d-flex">
-                      <div class="ps-2 pe-2 text-end">                 
+                      <div class="ps-2 pe-2 text-end">
                         <p class="mb-0">Total Amount:</p>
                       </div>
                       <div class="text-end">
@@ -285,7 +286,7 @@
           <div class="card-body row">
             <div class="col">
               <div class="form-label">Multiple Upload</div>
-              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
+              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}"
                 class="btn btn-primary">Upload</a>
             </div>
           </div>
@@ -309,18 +310,6 @@
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  function docprint(){
-    $("#form-printable").print({
-      addGlobalStyles : true,
-      stylesheet : null,
-      rejectWindow : true,
-      noPrintSelector : ".no-print",
-      iframe : true,
-      append : null,
-      prepend : null,
-      title: '{{ 'SO'.$org->code .' '.$org->name }}',
-    });
-  }
-</script>
+  <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+  <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection

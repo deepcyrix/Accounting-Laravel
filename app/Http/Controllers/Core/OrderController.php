@@ -115,6 +115,7 @@ class OrderController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
+                    'creator_id' => auser()->id
                 ]);
                 $order->attachments()->save($media);
             }

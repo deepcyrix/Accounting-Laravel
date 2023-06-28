@@ -365,6 +365,7 @@ class ProjectCashAdvanceController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'ff',
+                        'creator_id' => auser()->id
                     ]);
                     $ca->attachments()->save($media);
                 }

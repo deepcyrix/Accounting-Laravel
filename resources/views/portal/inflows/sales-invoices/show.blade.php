@@ -265,7 +265,7 @@
         @case('Fully collected')
           @if($invoice->tax_code_id)
             @include('_particles.upload-file', [
-                'url' => route('deep.sales-invoices.uploadCert', $cipher),
+                'url' => route('portal.sales-invoices.uploadCert', $cipher),
                 'entity' => 'Tax Certificate'
               ])
           @else

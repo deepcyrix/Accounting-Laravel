@@ -34,6 +34,7 @@ class AcknowledgementReceipt extends Model
         'attachment',
         'uploaded_date',
         'uuid',
+        'creator_id'
     ];
 
     protected $searchableFields = ['*'];
