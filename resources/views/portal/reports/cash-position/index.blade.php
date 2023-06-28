@@ -139,12 +139,12 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="#tab-per-bank" onclick="SwitchPerBank()" class="nav-link nav-link-title" data-bs-toggle="tab">
+          <a href="#tab-per-bank" onclick="loadTable('daily', 'perbank')" class="nav-link nav-link-title" data-bs-toggle="tab">
             Cash Position (Per Bank)
           </a>
         </li>
         <li class="nav-item">
-          <a href="#tab-conso" onclick="Consolidate()" class="nav-link nav-link-title" data-bs-toggle="tab">
+          <a href="#tab-conso" onclick="loadTable('daily', 'consolidated')" class="nav-link nav-link-title" data-bs-toggle="tab">
             Cash Position (Consolidated)
           </a>
         </li>
@@ -164,7 +164,8 @@
     </div>
   </div>
 </div>
-<input type="hidden" id="activeReportType">
+<input type="hidden" id="activeFrequencyType">
+<input type="hidden" id="activeTabType">
 @endsection
 
 @section('vendor-scripts')
@@ -192,12 +193,13 @@
 </script> --}}
 
 <script type="text/javascript">
-  loadTable(null);
+  loadTable('daily', 'summary');
 
-  function tablerswitch(viewType){
+  function tablerswitch(frequencyType, tabType) {
     switchActiveBtn();
-    $('#activeReportType').val(viewType);
-    loadTable(viewType);
+    $('#activeFrequencyType').val(frequencyType);
+    $('#activeTabType').val(tabType);
+    loadTable(frequencyType, tabType);
   }
 
   function switchActiveBtn(){
@@ -210,56 +212,58 @@
     });
   }
 
-  function loadTable(viewType) {
-    if (viewType === undefined || viewType === null) {
-      viewType = 'daily';
+  function loadTable(frequencyType, tabType) {
+    if (frequencyType === undefined || frequencyType === null) {
+      frequencyType = 'daily';
     }
-    console.log(viewType);
+    if (tabType === undefined || tabType === null) {
+      tabType = 'summary';
+    }
+    console.log(frequencyType);
+    console.log(tabType);
+    var urlPush = '';
+    var tableID = '#main-table-report';
+    if (tabType == 'summary'){
+      urlPush = '/portal/reports/cash-positions-' + frequencyType;
+      tableID = '#main-table-report';
+    } else if (tabType == 'perbank'){
+      urlPush = '/portal/reports/cash-positions-perbank-' + frequencyType;
+      tableID = '#main-table-perbank-report';
+    } else {
+      urlPush = '/portal/reports/cash-positions-consolidated-' + frequencyType;
+    }
+    console.log('to load: ' + urlPush);
     $('#loader').show();
-    $.ajax({
-      url: '/portal/reports/cash-positions-' + viewType,
-      type: 'GET',
-      success: function(response) {
-        $('#loader').hide();
-        $('#main-table-report').empty();
-        $('#main-table-report').html(response.html);
-        console.log('table updated');
-      },
-      error: function(xhr, status, error) {
-        $('#loader').hide();
-        console.log(xhr.responseText);
-      }
-    });
+    if(tabType != 'consolidated'){
+      $.ajax({
+        url: urlPush,
+        type: 'GET',
+        success: function(response) {
+          console.log(response);
+          $('#loader').hide();
+          if (tabType == 'summary'){
+            $('#main-table-report').empty();
+            $('#main-table-report').html(response.html);
+          } else {
+            $('#main-table-perbank-report').empty();
+            $('#main-table-perbank-report').html(response.html);
+          }
+          console.log('table updated');
+        },
+        error: function(xhr, status, error) {
+          $('#loader').hide();
+          console.log(xhr.responseText);
+        }
+      });
+    } else {
+      Consolidate();
+    }
   }
 
-  function SwitchPerBank()
-  {
-    $.ajax({
-      url: '/portal/reports/cash-positions-perbank',
-      type: 'GET',
-      success: function(response) {
-        $('#loader').hide();
-        $('#main-table-perbank-report').empty();
-        $('#main-table-perbank-report').html(response.html);
-      },
-      error: function(xhr, status, error) {
-        $('#loader').hide();
-        console.log(xhr.responseText);
-      }
-    });
-  }
-
-  // SwitchPerBank(null);
-  // function tablerswitchPerBank(viewType){
-  //   switchActiveBtn();
-  //   $('#activeReportType').val(viewType);
-  //   SwitchPerBank(viewType);
-  // }
-
-  // function SwitchPerBank(viewType)
+  // function SwitchPerBank()
   // {
   //   $.ajax({
-  //     url: '/portal/reports/cash-positions-perbank-' + viewType,
+  //     url: '/portal/reports/cash-positions-perbank',
   //     type: 'GET',
   //     success: function(response) {
   //       $('#loader').hide();
@@ -272,6 +276,23 @@
   //     }
   //   });
   // }
+
+  function SwitchPerBank(frequencyType)
+  {
+    $.ajax({
+      url: '/portal/reports/cash-positions-perbank-' + frequencyType,
+      type: 'GET',
+      success: function(response) {
+        $('#loader').hide();
+        $('#main-table-perbank-report').empty();
+        $('#main-table-perbank-report').html(response.html);
+      },
+      error: function(xhr, status, error) {
+        $('#loader').hide();
+        console.log(xhr.responseText);
+      }
+    });
+  }
 
   function Consolidate()
   {
