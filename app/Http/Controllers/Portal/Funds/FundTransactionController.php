@@ -20,6 +20,8 @@ class FundTransactionController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('view-any', FundTransaction::class);
+
         $org = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -59,6 +61,8 @@ class FundTransactionController extends Controller
 
     public function store(FundTransactionStoreRequest $request)
     {
+        $this->authorize('create', FundTransaction::class);
+
         $validated = $request->validated();
         $org = auser()->organization;
         $fundAcctId = $request->fund_account_id;
@@ -165,6 +169,8 @@ class FundTransactionController extends Controller
 
     public function update(FundTransactionUpdateRequest $request, $cipher)
     {
+        $this->authorize('update', FundTransaction::class);
+
         $validated = $request->validated();
         $org = auser()->organization;
         $fundAcctId = $request->fund_account_id;
@@ -192,7 +198,7 @@ class FundTransactionController extends Controller
                 $ft->attachments()->save($media);
             }
         }
-        
+
         $fb = FundBalance::accountWide($request->fund_account_id)
             ->dateWide($request->date)->latest()->first();
         $fb->balance = $request->balance;
@@ -204,6 +210,8 @@ class FundTransactionController extends Controller
 
     public function destroy($id)
     {
+        $this->authorize('delete', FundTransaction::class);
+
         FundTransaction::find($id)->delete();
 
         return redirect()->route('portal.fund-transactions.index')->with('success', 'Successfully Deleted Fund Transaction');
@@ -211,6 +219,8 @@ class FundTransactionController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', FundTransaction::class);
+
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -303,6 +313,8 @@ class FundTransactionController extends Controller
 
     public function uploadStatement(Request $request, $id)
     {
+        $this->authorize('update', FundTransaction::class);
+
         $request->validate([
             'entity_upload_file' => 'required|file|max:5120|mimes:jpg,jpeg,png,pdf,docs,txt',
         ]);
@@ -350,6 +362,8 @@ class FundTransactionController extends Controller
 
     public function multipleUpload(Request $request, $id)
     {
+        $this->authorize('update', FundTransaction::class);
+
         $request->validate([
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
         ]);

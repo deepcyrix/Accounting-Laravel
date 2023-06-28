@@ -19,6 +19,8 @@ class BankAccountController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('view-any', BankAccount::class);
+
         $org = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -50,6 +52,8 @@ class BankAccountController extends Controller
 
     public function store(BankAccountStoreRequest $request)
     {
+        $this->authorize('create', BankAccount::class);
+
         $org = auser()->organization;
         $ba = BankAccount::create([
             'organization_id' => $org->id,
@@ -78,8 +82,11 @@ class BankAccountController extends Controller
 
     public function update(BankAccountUpdateRequest $request, $id)
     {
+        $this->authorize('update', BankAccount::class);
+
         $org = auser()->organization;
         $ba = BankAccount::find($id);
+
 
         $ba->organization_id = $org->id;
         $ba->bank_id = $request->bank_id;
@@ -103,6 +110,8 @@ class BankAccountController extends Controller
 
     public function destroy($id)
     {
+        $this->authorize('delete', BankAccount::class);
+
         BankAccount::find($id)->delete();
 
         return redirect()->route('portal.bank-accounts.index')
@@ -219,6 +228,8 @@ class BankAccountController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', BankAccount::class);
+
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -234,6 +245,8 @@ class BankAccountController extends Controller
 
     public function updateBeginning(Request $request)
     {
+        $this->authorize('update', BankAccount::class);
+
         $request->validate([
             'bank_account_id' => 'required',
             'balance' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
@@ -258,6 +271,8 @@ class BankAccountController extends Controller
 
     public function toggleActive($id)
     {
+        $this->authorize('update', BankAccount::class);
+
         $ba = BankAccount::findOrFail(vaultout($id));
         $ba->is_active = !$ba->is_active;
         $ba->save();

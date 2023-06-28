@@ -13,12 +13,16 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
+      @can('create', \App\Models\Funds\FundAccount::class)
       <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-flag icon"></i>
         Add Fund Account
       </a>
+      @endcan
+      @canany(['deleteAny', 'export'], \App\Models\Funds\FundAccount::class)
       @include('_partials.drop-actions')
+      @endcan
     </div>
   </div>
 @endsection
