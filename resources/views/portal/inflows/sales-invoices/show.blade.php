@@ -355,7 +355,7 @@
           @include('_particles.print-doc')
         </div>
 
-        <div class="col-md-6 col-lg-12">
+        <div class="col-md-6 col-lg-12"> 
           <h3>Collection History</h3>
           <div class="card mb-3">
             <div class="card-body">
