@@ -90,10 +90,10 @@ div.admin-section span {
 .signatory-entry {
   padding-top: 4em !important;
 }
-#edit-signatories,
+/*#edit-signatories,
 #doc-footer{
   display: none;
-}
+}*/
 #btn-print {
   position: relative;
 }
