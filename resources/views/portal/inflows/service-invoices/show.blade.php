@@ -188,7 +188,8 @@
                     </tr>
                     <tr>
                       @if($invoice->tax_code_id)
-                      <td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->taxCode->atc_entry }}):</td> @endif
+                      <td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->taxCode->atc_entry }}):</td>
+                      @endif
                       <td>@if($invoice->tax_code_id){{ monefy($invoice->ewt) }}@endif</td>
                     </tr>
                     @if($invoice->tax_code_id)
@@ -433,6 +434,8 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 <script>
   $(document).on('click', '.store-record', function () {
     var url = route('portal.collection-histories.store');
