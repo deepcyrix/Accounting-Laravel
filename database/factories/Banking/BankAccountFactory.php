@@ -29,6 +29,7 @@ class BankAccountFactory extends Factory
             'bank_id' => $this->faker->numberBetween(1, 20),
             'account_type_id' => $this->faker->numberBetween(1, 5),
             'currency_id' => $this->faker->numberBetween(1, 20),
+            'creator_id' => 1
         ];
     }
 

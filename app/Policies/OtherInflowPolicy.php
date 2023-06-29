@@ -122,7 +122,7 @@ class OtherInflowPolicy
      * @param  \App\Models\OtherInflow  $otherInflow
      * @return \Illuminate\Auth\Access\Response|bool
      */
-    public function forceDelete(User $user, SalesOrder $salesOrder)
+    public function forceDelete(User $user, OtherInflow $otherInflow)
     {
         return $user->hasPermissionTo('permanent-delete otherinflows');
     }

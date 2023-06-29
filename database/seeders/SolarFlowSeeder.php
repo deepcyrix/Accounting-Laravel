@@ -19,7 +19,7 @@ class SolarFlowSeeder extends Seeder
      */
     public function run()
     {
-        $inflows = ['Sales Order', 'Invoice', 'Acknowledgment Receipt'];
+        $inflows = ['Sales Order', 'Invoice', 'Acknowledgment Receipt', 'Other Inflow'];
         $outflows = ['Payment Request', 'Cash Advance', 'Project Cash Advance', 'Cash Voucher', 'Check Voucher', 'Petty Cash Voucher', 'Budget Allocation'];
         $banking = ['Bank Account', 'Bank Transaction'];
         $funds = ['Custodian', 'Fund Account', 'Fund Transaction'];
