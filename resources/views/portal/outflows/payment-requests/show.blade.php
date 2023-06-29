@@ -332,8 +332,18 @@
               <div class="col-10">
               @foreach($pr->paymentRequestItems as $pri)
                 @if(!is_null($pri->attachments))
+                  @php
+                    $extension = pathinfo($pri->attachments()->first()->name, PATHINFO_EXTENSION);
+                    $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
+                    $isDocument = in_array($extension, ['pdf', 'doc', 'docx']);
+                  @endphp
                   <h3>PRF No. {{ $pr->code }}.SD{{ $pri->code }}</h3>
-                  <img src="{{ route('portal.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
+                  @if ($isImage)
+                    <img src="{{ route('portal.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
+                  @else
+                    <a href="{{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}"
+                      target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$pri->attachments()->first()->name}}</a>
+                  @endif
                   @if(!$loop->last)
                   <hr class="mb-3 mt-1">
                   @endif
