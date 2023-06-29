@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
+use App\Models\Inflows\OrderItemBreakdown;
 use App\Models\MediaFile;
 use App\Models\StatusFlag;
 use Str;
@@ -51,6 +52,18 @@ class OrderController extends Controller
                 $soi->unit_cost = $si->unit_cost;
                 $soi->amount = $si->subtotal;
                 $soi->save();
+                $countBrk = count($si->breakdowns);
+                if ($countBrk > 0) {
+                    foreach ($si->breakdowns as $brk) {
+                        if (isset($brk->brk_desc, $brk->brk_qty)) {
+                            $bri = new OrderItemBreakdown();
+                            $bri->sales_order_item_id = $soi->id;
+                            $bri->description = $brk->brk_desc;
+                            $bri->qty = $brk->brk_qty;
+                            $bri->save();
+                        }
+                    }
+                }
             }
         }
     }
@@ -96,6 +109,21 @@ class OrderController extends Controller
                         'amount'=> $si->subtotal,
                     ] // Columns that will be updated/created here
                 );
+                $existingIds = [];
+                foreach ($si->breakdowns as $brk) {
+                    $bri = OrderItemBreakdown::updateOrCreate(
+                        ['id' => $brk->id ?? ''],
+                        [
+                            'sales_order_item_id' => $soi->id,
+                            'description' => $brk->brk_desc,
+                            'qty' => $brk->brk_qty,
+                        ]
+                    );
+                    $existingIds[] = $bri->id;
+                }
+                OrderItemBreakdown::where('sales_order_item_id', $soi->id)
+                    ->whereNotIn('id', $existingIds)
+                    ->delete();
             }
         }
     }
