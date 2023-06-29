@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal\Reports;
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
+use App\Policies\CashPositionPolicy;
 use DB;
 use Illuminate\Http\Request;
 
@@ -12,7 +13,7 @@ class CashPositionController extends Controller
 {
     public function index()
     {
-
+        $this->authorize('view-any', CashPositionPolicy::class);
 
 
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();

@@ -13,12 +13,16 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
+      @can('create bankaccounts')
+        <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
-          <i class="ti ti-building-bank icon"></i>
-        Add Bank Account
-      </a>
-      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.bank-accounts-xlsx')])
+        <i class="ti ti-building-bank icon"></i>
+          Add Bank Account
+        </a>
+      @endcan
+      @canAny(['batch-delete bankaccounts', 'export bankaccounts'])
+        @include('_partials.drop-actions', ['xlxs' => route('portal.reports.bank-accounts-xlsx')])
+      @endcan
     </div>
   </div>
 @endsection

@@ -13,6 +13,8 @@ class CustodianController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('view-any', Custodian::class);
+
         $org = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -42,6 +44,8 @@ class CustodianController extends Controller
 
     public function store(CustodianStoreRequest $request)
     {
+        $this->authorize('create', Custodian::class);
+
         $cd = new Custodian();
 
         $cd->organization_id = auser()->active_organization_id;
@@ -65,6 +69,8 @@ class CustodianController extends Controller
 
     public function update(CustodianUpdateRequest $request, $id)
     {
+        $this->authorize('update', Custodian::class);
+
         $cd = Custodian::find($id);
 
         $cd->organization_id = auser()->active_organization_id;
@@ -80,6 +86,8 @@ class CustodianController extends Controller
 
     public function destroy($id)
     {
+        $this->authorize('delete', Custodian::class);
+
         Custodian::find($id)->deleteQuietly(); //deleteQuietly disable deleted event
 
         return redirect()->route('portal.custodians.index')
@@ -88,6 +96,8 @@ class CustodianController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', Custodian::class);
+
         $request->validate([
             'bulkids' => 'required',
         ], [

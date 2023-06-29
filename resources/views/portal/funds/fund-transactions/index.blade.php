@@ -860,9 +860,14 @@ function load_table(xfund_account_id, xyear) {
           orderable: false,
           render: function (data, type, full, meta) {
             return (
-              `<span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addfundTrans"
+              `
+              @can('update', 'App\\Models\\Funds\\FundTransaction')
+              <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addfundTrans"
                data-id="` + full['vaultInCode'] + `"><i class="ti ti-edit"></i></a>
+              @endcan
+              @can('delete', 'App\\Models\\Funds\\FundTransaction')
               <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('portal.fund-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
+              @endcan
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
                   <ul class="dropdown-menu dropdown-menu-end">
                     <li><a class="dropdown-item" href=""><i class="ti ti-eye me-1"></i>View Details</a></li>
@@ -906,17 +911,20 @@ function load_table(xfund_account_id, xyear) {
             <i class="ti ti-filter icon me-0"></i>
           </button>
       </li>
+      @can('export', 'App\\Models\\Funds\\FundTransaction')
       <li class="list-inline-item mx-0">
         <a class="btn btn-outline-primary" href="`+ route('portal.reports.transactions-xlsx') +`">
           <i class="ti ti-database-export me-1"></i> Export
         </a>
       </li>
+      @endcan
     </ul>
     `;
     var fundAcctId = $('#sel_fund_account').val();
     var currentBalance = $('#current_bal').text();
     var tool = `
     <ul class="list-inline mb-0">
+      @can('create', 'App\\Models\\Funds\\FundTransaction')
         <li class="list-inline-item mx-0">
           <div class="dropdown">
             <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
@@ -932,6 +940,8 @@ function load_table(xfund_account_id, xyear) {
             </div>
           </div>
         </li>
+      @endcan
+      @canany(['import', 'export', 'deleteAny'], 'App\\Models\\Funds\\FundTransaction')
         <li class="list-inline-item mx-0">
           <div class="dropdown">
             <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
@@ -969,6 +979,7 @@ function load_table(xfund_account_id, xyear) {
             </div>
           </div>
         </li>
+        @endcan
       </ul>`;
       // Check if the current balance is 0.00
       if (currentBalance == 0.00) {

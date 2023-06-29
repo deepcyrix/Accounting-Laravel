@@ -8,7 +8,7 @@
       @csrf
         <div class="card-body px-3">
           <div class="row">
-            
+
             <div class="col">
               <div class="form-floating mb-3">
                 <select class="form-select select2" name="filter_year" id="floatingSelect" aria-label="Select Year">
@@ -49,9 +49,11 @@
       <button type="button" class="btn btn-outline-primary" id="filter-btn">
         <i class="ti ti-filter icon me-0"></i>
       </button>
+      @can('export', \App\Policies\CashPositionPolicy::class)
       <a class="btn btn-outline-primary" href="{{-- route('portal.reports.calf-xlsx') --}}">
         <i class="ti ti-database-export me-1"></i> Export
       </a>
+      @endcan
     </div>
     <div class="ms-auto">
       <span class="h3 badge badge-btn bg-blue"><a href="#">Day</a></span>
@@ -61,7 +63,7 @@
       <span class="h3 badge badge-btn bg-blue-lt"><a href="">Annual</a></span>
     </div>
   </div>
-  
+
   <div class="card pb-0 mb-3">
     <div class="mb-0 pt-3 px-3 fs-4 fw-bold">All Bank Accounts</div>
     <div class="card-body m-0">

@@ -26,10 +26,14 @@
           <td class="text-center">{{ $custodian->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
+              @can('update', \App\Models\Funds\Custodian::class)
               <a class="me-1 update-record" data-id="{{ $custodian->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
+              @endcan
+              @can('delete', \App\Models\Funds\Custodian::class)
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.custodians.destroy', $custodian->id) }}"><i class="ti ti-trash"></i>
               </a>
+              @endcan
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>

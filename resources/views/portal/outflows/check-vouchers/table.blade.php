@@ -65,13 +65,18 @@
             @if(!$chv->deleted_at)
             <span class="text-nowrap">
                 @if($chv->status == 'draft')
+                @can('update checkvouchers')
                   <a href="{{ route('portal.check-vouchers.edit', ['check_voucher'=>vaultin($chv->code),'prid'=> $chv->paymentRequest ? vaultin($chv->paymentRequest->code) : null]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
+                @endcan
                 @endif
+                @can('delete checkvouchers')
                 <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.check-vouchers.destroy', $chv->id) }}"><i class="ti ti-trash"></i>
-              </a>
+                </a>
+                @endcan
             </span>
+            @can('view checkvouchers')
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
               <i class="ti ti-dots-vertical"></i>
             </a>
@@ -82,20 +87,25 @@
                 </a>
               </li>
             </ul>
+            @endcan
             @else
               <span class="text-nowrap">
+                @can('restore checkvouchers')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                   data-url="{{ route('portal.check-vouchers.restore', $chv->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
                 </a>
+                @endcan
+                @can('permanent-delete checkvouchers')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.check-vouchers.forceDelete', $chv->id) }}" 
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>
                 </a>
+                @endcan
               </span>
             @endif
           </td>

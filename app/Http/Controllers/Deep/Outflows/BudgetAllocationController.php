@@ -210,6 +210,7 @@ class BudgetAllocationController extends Controller
     {
         $allocation = BudgetAllocation::organizationWide()
             ->where('id', $id)->first();
+        $this->authorize('delete',$allocation, BudgetAllocation::class);
         $allocation->delete();
         tracelog($allocation, 'deleted');
 
@@ -219,6 +220,7 @@ class BudgetAllocationController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', BudgetAllocation::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -240,6 +242,7 @@ class BudgetAllocationController extends Controller
     {
         $org = auser()->organization;
         $allocation = BudgetAllocation::organizationWide()->whereCode(vaultout($cipher))->first();
+        $this->authorize('view',$allocation, BudgetAllocation::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
@@ -333,6 +336,7 @@ class BudgetAllocationController extends Controller
 
     public function archives(Request $request)
     {
+        $this->authorize('archive', BudgetAllocation::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -362,6 +366,7 @@ class BudgetAllocationController extends Controller
         $allocation = BudgetAllocation::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
+        $this->authorize('force-delete',$allocation, BudgetAllocation::class);
         $allocation->forceDelete();
 
         return redirect()->route('deep.budget-allocations.archives')
@@ -370,6 +375,7 @@ class BudgetAllocationController extends Controller
 
     public function batchForceDelete(Request $request)
     {
+        $this->authorize('force-delete-any', BudgetAllocation::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -389,6 +395,7 @@ class BudgetAllocationController extends Controller
     public function restore($id)
     {
         $ba = BudgetAllocation::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore',$ba, BudgetAllocation::class);
         $ba->restore();
         tracelog($ba, 'restored');
 
@@ -399,6 +406,7 @@ class BudgetAllocationController extends Controller
 
     public function batchRestore(Request $request)
     {
+        $this->authorize('restore-any', BudgetAllocation::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -420,6 +428,7 @@ class BudgetAllocationController extends Controller
     {
         $org = auser()->organization;
         $ba = BudgetAllocation::with('allocationItems')->whereCode(vaultout($cipher))->first();
+        $this->authorize('update',$ba, BudgetAllocation::class);
 
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -463,6 +472,7 @@ class BudgetAllocationController extends Controller
             $decipher = vaultout($cipher);
             $ba = BudgetAllocation::organizationWide()
                 ->whereCode($decipher)->first();
+            $this->authorize('update',$ba, BudgetAllocation::class);
             $ba->organization_id = $org->id;
             $ba->requestor = $request->requestor;
             $ba->purpose = $request->purpose;

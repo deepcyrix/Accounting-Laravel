@@ -19,7 +19,7 @@ class PettyCashVoucherController extends Controller
 {
     public function index(Request $request)
     {
-        // $this->authorize('view-any', PettyCashVoucher::class);
+        $this->authorize('view-any', PettyCashVoucher::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -42,6 +42,7 @@ class PettyCashVoucherController extends Controller
 
     public function create(Request $request)
     {
+        $this->authorize('create', PettyCashVoucher::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
@@ -64,6 +65,7 @@ class PettyCashVoucherController extends Controller
 
     public function store(PcvStoreRequest $request)
     {
+        $this->authorize('create', PettyCashVoucher::class);
         DB::beginTransaction();
         try {
             $org = auser()->organization;
@@ -144,6 +146,7 @@ class PettyCashVoucherController extends Controller
     {
         $org = auser()->organization;
         $cv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $this->authorize('view',$cv, PettyCashVoucher::class);
 
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -199,6 +202,7 @@ class PettyCashVoucherController extends Controller
         }
 
         $pcv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $this->authorize('update',$pcv, PettyCashVoucher::class);
 
         if ($pcv && $pcv->status == 'draft' && $pcv->organization_id == auser()->active_organization_id) {
             return view(
@@ -217,6 +221,7 @@ class PettyCashVoucherController extends Controller
         try {
             $org = auser()->organization;
             $pcv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+            $this->authorize('update',$pcv, PettyCashVoucher::class);
 
             $pcv->payment_request_id = $request->prid ?? null;
 
@@ -361,6 +366,7 @@ class PettyCashVoucherController extends Controller
     {
         $pettyCashVouchers = PettyCashVoucher::organizationWide()
             ->whereId($id)->delete();
+        $this->authorize('delete',$pettyCashVouchers, PettyCashVoucher::class);
 
         return redirect()->route('portal.petty-cash-vouchers.index')
             ->with('success', 'Petty Cash Voucher entry deleted!');
@@ -368,6 +374,7 @@ class PettyCashVoucherController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', PettyCashVoucher::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -390,6 +397,7 @@ class PettyCashVoucherController extends Controller
 
     public function archives(Request $request)
     {
+        $this->authorize('archive', PettyCashVoucher::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -418,6 +426,7 @@ class PettyCashVoucherController extends Controller
         $pettyCashVoucher = PettyCashVoucher::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
+        $this->authorize('force-delete',$pettyCashVoucher, PettyCashVoucher::class);
 
         $pettyCashVoucher->forceDelete();
 
@@ -427,6 +436,7 @@ class PettyCashVoucherController extends Controller
 
     public function batchForceDelete(Request $request)
     {
+        $this->authorize('force-delete-any', PettyCashVoucher::class);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -445,7 +455,8 @@ class PettyCashVoucherController extends Controller
 
     public function restore($id)
     {
-        PettyCashVoucher::organizationWide()->withTrashed()->find($id);
+        $cv = PettyCashVoucher::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore',$cv, PettyCashVoucher::class);
         if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('portal.petty-cash-vouchers.archives')
                 ->with('warning', 'Cash Voucher entry cannot be restored!');
@@ -458,6 +469,7 @@ class PettyCashVoucherController extends Controller
 
     public function batchRestore(Request $request)
     {
+        $this->authorize('restore-any', PettyCashVoucher::class);
         $request->validate([
             'bulkids' => 'required',
         ], [

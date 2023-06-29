@@ -20,6 +20,8 @@ class BankTransactionController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('view-any', BankTransaction::class);
+
         $org = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -59,7 +61,8 @@ class BankTransactionController extends Controller
 
     public function store(BankTransactionStoreRequest $request)
     {
-        $validated = $request->validated();
+        $this->authorize('create', BankTransaction::class);
+
         $org = auser()->organization;
         $bankAcctId = $request->bank_account_id;
 
@@ -168,6 +171,8 @@ class BankTransactionController extends Controller
 
     public function update(BankTransactionUpdateRequest $request, $cipher)
     {
+        $this->authorize('update', BankTransaction::class);
+
         $validated = $request->validated();
         $org = auser()->organization;
         $decipher = vaultout($cipher);
@@ -207,6 +212,8 @@ class BankTransactionController extends Controller
 
     public function destroy($id)
     {
+        $this->authorize('delete', BankTransaction::class);
+
         BankTransaction::find($id)->delete();
 
         return redirect()->route('portal.bank-transactions.index')->with('success', 'Successfully Deleted Bank Transaction');
@@ -214,6 +221,8 @@ class BankTransactionController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('deleteAny', BankTransaction::class);
+
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -292,7 +301,7 @@ class BankTransactionController extends Controller
             'recordsTotal' => intval($recordTotal),
             'recordsFiltered' => intval($totalFiltered),
             'code' => 200,
-            'data' => $data,
+            'data' => $data
             ]);
         } else {
             return response()->json([
@@ -307,6 +316,8 @@ class BankTransactionController extends Controller
 
     public function uploadStatement(Request $request, $id)
     {
+        $this->authorize('update', BankTransaction::class);
+
         $request->validate([
             'entity_upload_file' => 'required|file|max:5120|mimes:jpg,jpeg,png,pdf,docs,txt',
         ]);
@@ -355,6 +366,8 @@ class BankTransactionController extends Controller
 
     public function multipleUpload(Request $request, $id)
     {
+        $this->authorize('import', BankTransaction::class);
+
         $request->validate([
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
         ]);

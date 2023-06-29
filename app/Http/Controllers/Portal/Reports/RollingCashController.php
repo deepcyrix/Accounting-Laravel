@@ -8,12 +8,15 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\PaymentRequest;
+use App\Policies\RollingCashPolicy;
 use Illuminate\Http\Request;
 
 class RollingCashController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('view-any', RollingCashPolicy::class);
+
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],

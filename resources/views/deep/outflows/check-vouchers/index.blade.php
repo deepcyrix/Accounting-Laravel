@@ -14,15 +14,21 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
+      @can('create checkvouchers')
       <a href="{{ route('deep.check-vouchers.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
         New Check Voucher
       </a>
+      @endcan
+      @canany(['delete checkvouchers','restore checkvouchers','permanent-delete checkvouchers'])
       <a href="{{ route('deep.check-vouchers.archives') }}" id="archive-btn" class="btn btn-outline-primary">
         <i class="ti ti-archive icon"></i>
         Archive
       </a>
+      @endcanany
+      @canany(['batch-delete cashvouchers','export cashvouchers'])
       @include('_partials.drop-actions', ['xlxs' => route('deep.reports.check-xlsx')])
+      @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
     </div>

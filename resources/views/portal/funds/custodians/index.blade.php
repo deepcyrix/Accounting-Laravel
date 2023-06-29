@@ -13,14 +13,18 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
+      @can('create', \App\Models\Funds\Custodian::class)
+      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-plus icon"></i>
         Add Custodian
       </a>
+      @endcan
+      @canany(['deleteAny', 'import'], \App\Models\Funds\Custodian::class)
       @include('_partials.drop-actions')
+      @endcanany
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')

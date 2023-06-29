@@ -26,6 +26,7 @@ class ProgessBillingInvoiceControllerTest extends TestCase
         $this->seed(\Database\Seeders\CustomerSeeder::class);
         $this->seed(\Database\Seeders\ServiceItemsTableSeeder::class);
         $this->seed(\Database\Seeders\InvoicePeriodsTableSeeder::class);
+        $this->seed(\Database\Seeders\SolarFlowSeeder::class);
 
         $this->withoutExceptionHandling();
     }
