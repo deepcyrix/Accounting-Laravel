@@ -60,7 +60,7 @@
             @if(!$item->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              @if($so->currentStatus()->name == 'Draft')
+              @if($item->currentStatus()->name == 'Draft')
                 @can('update invoices')
                 <a class="me-1 update-record" data-id="{{ $item->id }}" 
                   href="

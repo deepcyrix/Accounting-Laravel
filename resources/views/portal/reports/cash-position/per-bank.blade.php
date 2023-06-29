@@ -70,23 +70,23 @@
       </a>
       @endcan
     </div>
-    {{-- <div class="ms-auto">
+    <div class="ms-auto">
       <span class="h3 badge badge-btn bg-blue" id="daily-btn">
-        <a href="javascript:void(0);" onclick="tablerswitchPerBank('daily')">Day</a>
+        <a href="javascript:void(0);" onclick="tablerswitch('daily', 'perbank')">Day</a>
       </span>
       <span class="h3 badge badge-btn bg-blue-lt" id="weekly-btn">
-        <a href="javascript:void(0);" onclick="tablerswitchPerBank('weekly')">Week</a>
+        <a href="javascript:void(0);" onclick="tablerswitch('weekly', 'perbank')">Week</a>
       </span>
       <span class="h3 badge badge-btn bg-blue-lt" id="monthly-btn">
-        <a href="javascript:void(0);" onclick="tablerswitchPerBank('monthly')">Month</a>
+        <a href="javascript:void(0);" onclick="tablerswitch('monthly', 'perbank')">Month</a>
       </span>
       <span class="h3 badge badge-btn bg-blue-lt" id="quarterly-btn">
-        <a href="javascript:void(0);" onclick="tablerswitchPerBank('quarterly')">Quarter</a>
+        <a href="javascript:void(0);" onclick="tablerswitch('quarterly', 'perbank')">Quarter</a>
       </span>
       <span class="h3 badge badge-btn bg-blue-lt" id="yearly-btn">
-        <a href="javascript:void(0);" onclick="tablerswitchPerBank('yearly')">Annual</a>
+        <a href="javascript:void(0);" onclick="tablerswitch('yearly', 'perbank')">Annual</a>
       </span>
-    </div> --}}
+    </div>
   </div>
 
   <div id="main-table-perbank-report">

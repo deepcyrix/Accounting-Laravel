@@ -25,6 +25,7 @@ class CustodiansSeeder extends Seeder
                 'position' => $faker->word,
                 'email' => $faker->email(),
                 'contact_num' => $faker->phoneNumber(),
+                'creator_id' => 1
             ];
 
             Auth::guard()->setUser($user);
