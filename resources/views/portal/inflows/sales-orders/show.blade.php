@@ -102,14 +102,11 @@
             <section id="company-header">
               <div class="row mb-0">
                 <div id="company-identity" class="col-xs-6 d-flex align-items-center my-2 pe-5">
-
                   {{-- !! Note !! If there is logo set up in Invoice Settings, show this --}}
                   <img id="print-logo" class="client-logo" src="{{ getPrimeFile($org->logo) }}">
 
                   {{-- If there is no image set up in Invoice Settings, set this as default: --}}
                   {{-- <span id="company-name">DeepOffice, Inc.</span> --}}
-
-
                 </div>
                 <div id="company-info" class="col-xs-6 my-2">
                   <div>TIN: <strong>010-088-875</strong></div>
@@ -153,7 +150,7 @@
                   </div>
                 </div>
                 <div class="invoice-info px-4" style="margin-top:-6px;">
-                  <span class="fw-bold form-title">SALES INVOICE</span>
+                  <span class="fw-bold form-title">SALES ORDER</span>
                   <p id="form-control-no" class="subtitle mb-2"><strong>SO#{{ $so->code }}</strong></p>
                   <div class="mb-2">
                     <span class="me-1">Date Issued:</span>
