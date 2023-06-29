@@ -8,6 +8,8 @@ use App\Models\Inflows\SalesOrderItem;
 use App\Models\Inflows\OrderItemBreakdown;
 use App\Models\MediaFile;
 use App\Models\StatusFlag;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use Str;
 
 class OrderController extends Controller

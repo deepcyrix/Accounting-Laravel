@@ -8,6 +8,7 @@ use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
 use App\Models\StatusFlag;
+use App\Models\User;
 use App\Models\TaxCode;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -171,6 +172,11 @@ class Invoice extends Model
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class);
     }
 
     /**Start Custom Events here */
