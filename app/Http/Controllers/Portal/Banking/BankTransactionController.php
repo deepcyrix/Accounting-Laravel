@@ -301,6 +301,7 @@ class BankTransactionController extends Controller
             'recordsTotal' => intval($recordTotal),
             'recordsFiltered' => intval($totalFiltered),
             'code' => 200,
+            'data' => $data
             ]);
         } else {
             return response()->json([
