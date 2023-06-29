@@ -135,26 +135,17 @@
       });
       this.on("error", function(file, errorMessage) {
             // Remove the file from the Dropzone instance
-            this.removeFile(file);
-            // Check the error message to display appropriate error
-            if (errorMessage.includes("File is too big")) {
-                Swal.fire({
-                    title: "Error",
-                    text: "Please upload a file smaller than 5MB",
-                    icon: "error",
-                    confirmButtonText: "Ok",
-                    reverseButtons: true,
-                });
+            if (file.previewElement) {
+            file.previewElement.classList.add("dz-error");
+            if (typeof errorMessage !== "string" && errorMessage.error) {
+              errorMessage = errorMessage.error;
             }
-            else{
-              Swal.fire({
-                title: "Error",
-                text: "Something went wrong, check if the file is corrupted",
-                icon: "error",
-                confirmButtonText: "Ok",
-                reverseButtons: true,
-              });
+            for (let node of file.previewElement.querySelectorAll(
+              "[data-dz-errormessage]"
+            )) {
+              node.textContent = errorMessage;
             }
+          }
         });
     }
   });
