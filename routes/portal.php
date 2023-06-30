@@ -19,7 +19,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
 
     Route::group(['prefix'=>'organization', 'as' => 'organization.'], function () {
         Route::get('/', [OrganizationController::class, 'index'])->name('index');
-        Route::put('/', [OrganizationController::class, 'update'])->name('update');
+        Route::put('/{organization}', [OrganizationController::class, 'update'])->name('update');
         Route::get('/activity-log', [OrganizationLogController::class, 'index'])->name('logs');
 
         /*

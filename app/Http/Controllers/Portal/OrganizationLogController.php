@@ -9,6 +9,7 @@ class OrganizationLogController extends Controller
 {
     public function index()
     {
+        $this->authorize('view-any', Organization::class);
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
