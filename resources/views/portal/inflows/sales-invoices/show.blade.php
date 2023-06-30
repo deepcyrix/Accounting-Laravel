@@ -249,32 +249,29 @@
                     </form>
                   </div>
                 </div>
-              </form>
-            </div>
-          </div>
-          @else
-            @include('_particles.upload-file', [
-              'url' => route('portal.sales-invoices.upload', $cipher),
-              'entity' => 'Sales Invoice'
-            ])
-          @endif
-          @break
-          @case('Partially collected')
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
-                  @csrf
-                  <div class="d-grid gap-2">
-                    <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                      href="#" class="btn btn-outline-primary store-record">
-                        <i class="ti ti-file-plus icon"></i>
-                      Add Collection History
-                    </a>
-                  </div>
-                </form>
+              @else
+                @include('_particles.upload-file', [
+                  'url' => route('portal.sales-invoices.upload', $cipher),
+                  'entity' => 'Sales Invoice'
+                ])
+              @endif
+              @break
+            @case('Partially collected')
+              <div class="card border-0 mb-3">
+                <div class="card-body row m-1">
+                  <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
+                    @csrf
+                    <div class="d-grid gap-2">
+                      <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                        href="#" class="btn btn-outline-primary store-record">
+                          <i class="ti ti-file-plus icon"></i>
+                        Add Collection History
+                      </a>
+                    </div>
+                  </form>
+                </div>
               </div>
-            </div>
-            @break
+              @break
             @case('Fully collected')
               @if($invoice->tax_code_id)
                 @include('_particles.upload-file', [
