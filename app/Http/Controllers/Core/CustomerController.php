@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\CustomerStoreRequest;
 use App\Http\Requests\CustomerUpdateRequest;
 use App\Models\Address;
@@ -130,14 +131,8 @@ class CustomerController extends Controller
         return redirect()->route('core.customers.index')->with('success', 'Successfully Deleted Customer');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to approve.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $customers = Customer::find($bulkids);
 
@@ -210,7 +205,7 @@ class CustomerController extends Controller
                         $address->zip = $line['Zip'];
                         $address->is_active = $line['Default'] == 'yes' ? true : false;
                         $address->save();
-                        
+
                     }
                     else{
                         $address = Address::create(
@@ -221,7 +216,7 @@ class CustomerController extends Controller
                                 'city' => $line['City'],
                                 'region' => $line['Region'],
                                 'country' => $line['Country'],
-                                'is_active'=> $line['Default'] == 'yes' ? true : false, 
+                                'is_active'=> $line['Default'] == 'yes' ? true : false,
                                 'zip' => $line['Zip'] ?? null,
                             ]
                         );

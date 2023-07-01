@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Deep\Inflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Deep\AckReceiptStoreRequest;
 use  App\Models\Activity;
 use App\Models\Bank;
@@ -162,14 +163,9 @@ class AcknowledgementReceiptController extends Controller
                 ->with('success', 'Receipt entry deleted!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', AcknowledgementReceipt::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $receipts = AcknowledgementReceipt::find($bulkids);
@@ -256,14 +252,9 @@ class AcknowledgementReceiptController extends Controller
                 ->with('success', 'Acknowledgement Receipt entry deleted!');
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', AcknowledgementReceipt::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $receipts = AcknowledgementReceipt::withTrashed()->find($bulkids);

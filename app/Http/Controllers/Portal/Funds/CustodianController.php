@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Funds;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Portal\CustodianStoreRequest;
 use App\Http\Requests\Portal\CustodianUpdateRequest;
 use App\Models\Currency;
@@ -94,15 +95,9 @@ class CustodianController extends Controller
             ->withSuccess('Successfully Deleted Custodian');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', Custodian::class);
-
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $records = Custodian::whereIn('id', $bulkids)->get();

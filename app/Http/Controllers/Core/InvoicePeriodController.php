@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Models\Inflows\InvoicePeriod;
 use Illuminate\Http\Request;
 
@@ -119,14 +120,8 @@ class InvoicePeriodController extends Controller
         return redirect()->route('core.invoice-periods.index')->with('success', 'Successfully Deleted Invoice Period');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to approve.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $ips = InvoicePeriod::find($bulkids);
 

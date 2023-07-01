@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Portal\AllocationStoreRequest;
 use App\Http\Requests\Portal\AllocationUpdateRequest;
 use App\Models\Activity;
@@ -218,14 +219,9 @@ class BudgetAllocationController extends Controller
                 ->with('success', 'Budget Allocation entry deleted!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', BudgetAllocation::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $allocations = BudgetAllocation::find($bulkids);
@@ -373,14 +369,9 @@ class BudgetAllocationController extends Controller
                 ->with('success', 'Budget Allocation entry deleted!');
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BatchDeleteRequest $request)
     {
         $this->authorize('force-delete-any', BudgetAllocation::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $allocations = BudgetAllocation::withTrashed()->find($bulkids);

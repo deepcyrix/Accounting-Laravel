@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Deep\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Deep\CaQuickStoreRequest;
 use App\Http\Requests\Deep\CashAdvanceStoreRequest;
 use App\Http\Requests\Deep\CashAdvanceUpdateRequest;
@@ -409,14 +410,9 @@ class CashAdvanceController extends Controller
                 ->withSuccess('Cash Advance entry deleted!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', CashAdvance::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $cashAdvances = CashAdvance::find($bulkids);
@@ -490,14 +486,9 @@ class CashAdvanceController extends Controller
                 ->withSuccess('Project Cash Advance entry deleted!');
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BatchDeleteRequest $request)
     {
         $this->authorize('force-delete-any', CashAdvance::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $cashAdvances = CashAdvance::withTrashed()->find($bulkids);

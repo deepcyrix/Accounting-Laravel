@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Deep;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\UserUpdateRequest;
 use App\Models\Organization;
 use App\Models\Platform;
@@ -156,14 +157,8 @@ class UserController extends Controller
         return redirect()->route('deep.users.index')->with('success', 'Platform has been successfully deleted!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         User::whereIn('id', $bulkids)->delete();
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Funds;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Portal\FundTransactionStoreRequest;
 use App\Http\Requests\Portal\FundTransactionUpdateRequest;
 use App\Models\Funds\FundAccount;
@@ -220,15 +221,9 @@ class FundTransactionController extends Controller
         return redirect()->route('portal.fund-transactions.index')->with('success', 'Successfully Deleted Fund Transaction');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', FundTransaction::class);
-
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to approve.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $bts = FundTransaction::find($bulkids);

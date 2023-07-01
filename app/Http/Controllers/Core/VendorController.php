@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\VendorStoreRequest;
 use App\Http\Requests\VendorUpdateRequest;
 use App\Models\Address;
@@ -134,14 +135,8 @@ class VendorController extends Controller
         return redirect()->route('core.vendors.index')->with('success', 'Successfully deleted vendor');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to approve.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $vendors = Vendor::find($bulkids);
 
@@ -214,7 +209,7 @@ class VendorController extends Controller
                         $address->zip = $line['Zip'];
                         $address->is_active = $line['Default'] == 'yes' ? true : false;
                         $address->save();
-                        
+
                     }
                     else{
                         $address = Address::create(
@@ -225,7 +220,7 @@ class VendorController extends Controller
                                 'city' => $line['City'],
                                 'region' => $line['Region'],
                                 'country' => $line['Country'],
-                                'is_active'=> $line['Default'] == 'yes' ? true : false, 
+                                'is_active'=> $line['Default'] == 'yes' ? true : false,
                                 'zip' => $line['Zip'] ?? null,
                             ]
                         );

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Deep\Funds;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Deep\FundTransactionStoreRequest;
 use App\Http\Requests\Deep\FundTransactionUpdateRequest;
 use App\Models\Funds\FundAccount;
@@ -153,7 +154,7 @@ class FundTransactionController extends Controller
                 $ft->attachments()->save($media);
             }
         }
-        
+
         $fb = FundBalance::accountWide($request->fund_account_id)
             ->dateWide($request->date)->latest()->first();
         $fb->balance = $request->balance;
@@ -170,14 +171,8 @@ class FundTransactionController extends Controller
         return redirect()->route('deep.fund-transactions.index')->with('success', 'Successfully Deleted Fund Transaction');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to approve.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $bts = FundTransaction::find($bulkids);
 

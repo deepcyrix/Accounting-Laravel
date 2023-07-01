@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Portal\PrfReviewRequest;
 use App\Http\Requests\Portal\PrfStoreRequest;
 use App\Models\Activity;
@@ -1043,14 +1044,9 @@ class PaymentRequestController extends Controller
                 ->withSuccess('Payment Request entry deleted!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', PaymentRequest::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $paymentRequestss = PaymentRequest::find($bulkids);
@@ -1108,14 +1104,9 @@ class PaymentRequestController extends Controller
                 ->withSuccess('Payment Request entry deleted!');
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BatchDeleteRequest $request)
     {
         $this->authorize('force-delete-any', PaymentRequest::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $paymentRequests = PaymentRequest::withTrashed()->find($bulkids);

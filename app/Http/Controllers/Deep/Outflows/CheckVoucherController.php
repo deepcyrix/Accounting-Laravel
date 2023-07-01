@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Deep\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Deep\CheckVoucherStoreRequest;
 use App\Models\Activity;
 use App\Models\Bank;
@@ -335,14 +336,9 @@ class CheckVoucherController extends Controller
         ->withSuccess('Check Voucher entry deleted!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', CheckVoucher::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $entries = CheckVoucher::find($bulkids);
@@ -397,14 +393,9 @@ class CheckVoucherController extends Controller
                 ->withSuccess('Check Voucher entry deleted!');
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BatchDeleteRequest $request)
     {
         $this->authorize('force-delete-any', CheckVoucher::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $checkVouchers = CheckVoucher::withTrashed()->find($bulkids);

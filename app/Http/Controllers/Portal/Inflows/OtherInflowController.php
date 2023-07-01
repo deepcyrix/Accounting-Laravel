@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Inflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Portal\OtherInflowStoreRequest;
 use App\Http\Requests\Portal\OtherInflowUpdateRequest;
 use App\Models\Activity;
@@ -443,14 +444,9 @@ class OtherInflowController extends Controller
                 ->with('success', 'Other Inflow entry deleted!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', OtherInflow::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $ots = OtherInflow::find($bulkids);
@@ -501,14 +497,9 @@ class OtherInflowController extends Controller
                 ->with('success', 'Other Inflow entry deleted!');
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BatchDeleteRequest $request)
     {
         $this->authorize('force-delete-any', OtherInflow::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $otherinflows = OtherInflow::withTrashed()->find($bulkids);

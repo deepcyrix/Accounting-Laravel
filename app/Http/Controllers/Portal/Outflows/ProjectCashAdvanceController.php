@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Portal\PcaQuickStoreRequest;
 use App\Http\Requests\Portal\ProjectAdvanceStoreRequest;
 use App\Http\Requests\Portal\ProjectAdvanceUpdateRequest;
@@ -442,14 +443,9 @@ class ProjectCashAdvanceController extends Controller
                 ->withSuccess('Project Cash Advance entry deleted!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', ProjectCashAdvance::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $projectCashAdvances = ProjectCashAdvance::find($bulkids);
@@ -507,14 +503,9 @@ class ProjectCashAdvanceController extends Controller
                 ->with('success', 'Project Cash Advance entry deleted!');
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BatchDeleteRequest $request)
     {
         $this->authorize('force-delete-any', ProjectCashAdvance::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $projectCashAdvances = ProjectCashAdvance::withTrashed()->find($bulkids);

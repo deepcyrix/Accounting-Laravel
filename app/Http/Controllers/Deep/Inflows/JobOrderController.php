@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Deep\Inflows;
 
 use App\Http\Controllers\Core\OrderController;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Deep\SalesOrderStoreRequest;
 use App\Http\Requests\Deep\SalesOrderUpdateRequest;
 use App\Models\Activity;
@@ -167,14 +168,9 @@ class JobOrderController extends OrderController
         }
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', SalesOrder::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $jobOrders = SalesOrder::find($bulkids);
@@ -202,14 +198,9 @@ class JobOrderController extends OrderController
                 ->with('success', 'Job Order entry deleted!');
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BatchDeleteRequest $request)
     {
         $this->authorize('forece-delete-any', SalesOrder::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $jobOrders = SalesOrder::withTrashed()->find($bulkids);

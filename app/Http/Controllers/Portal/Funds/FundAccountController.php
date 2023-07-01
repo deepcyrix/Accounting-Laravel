@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Funds;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Portal\FundAccountStoreRequest;
 use App\Http\Requests\Portal\FundAccountUpdateRequest;
 use App\Models\Currency;
@@ -115,15 +116,9 @@ class FundAccountController extends Controller
             ->withSuccess('Successfully Deleted Fund Account');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', FundAccount::class);
-
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $records = FundAccount::whereIn('id', $bulkids)->get();

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Deep\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Deep\TelexVoucherStoreRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
@@ -320,14 +321,9 @@ class TelexVoucherController extends Controller
                 ->with('success', 'Telex Voucher entry deleted!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', TelexVoucher::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $entries = TelexVoucher::find($bulkids);
@@ -382,14 +378,9 @@ class TelexVoucherController extends Controller
                 ->withSuccess('Telex Voucher entry deleted!');
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BatchDeleteRequest $request)
     {
         $this->authorize('force-delete-any', TelexVoucher::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $telexVouchers = TelexVoucher::withTrashed()->find($bulkids);

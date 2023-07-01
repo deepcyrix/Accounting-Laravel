@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Inflows;
 
 use App\Http\Controllers\Core\InvoiceController;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Portal\InvoiceStoreRequest;
 use App\Http\Requests\Portal\InvoiceUpdateRequest;
 use App\Models\Activity;
@@ -194,14 +195,9 @@ class ProgressInvoiceController extends InvoiceController
                 ->with('success', 'Progress Billing Invoice entry deleted!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', Invoice::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $invoices = Invoice::find($bulkids);
@@ -303,14 +299,9 @@ class ProgressInvoiceController extends InvoiceController
                 ->with('success', 'Progress Billing Invoice entry deleted!');
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BatchDeleteRequest $request)
     {
         $this->authorize('force-delete-any', Invoice::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $invoices = Invoice::withTrashed()->find($bulkids);

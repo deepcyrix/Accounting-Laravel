@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Deep\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Deep\PcvStoreRequest;
 use App\Models\Activity;
 use App\Models\MediaFile;
@@ -372,14 +373,9 @@ class PettyCashVoucherController extends Controller
             ->with('success', 'Petty Cash Voucher entry deleted!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', PettyCashVoucher::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $entries = PettyCashVoucher::find($bulkids);
@@ -434,14 +430,9 @@ class PettyCashVoucherController extends Controller
                 ->withSuccess('Petty Cash Voucher entry deleted!');
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BatchDeleteRequest $request)
     {
         $this->authorize('force-delete-any', PettyCashVoucher::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $pettyCashVouchers = PettyCashVoucher::withTrashed()->find($bulkids);

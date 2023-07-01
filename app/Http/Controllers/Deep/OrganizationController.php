@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Deep;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\OrganizationStoreRequest;
 use App\Http\Requests\OrganizationUpdateRequest;
 use App\Models\Currency;
@@ -207,14 +208,8 @@ class OrganizationController extends Controller
             ->withSuccess('Organization deleted successfully!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         Organization::whereIn('id', $bulkids)->delete();
 

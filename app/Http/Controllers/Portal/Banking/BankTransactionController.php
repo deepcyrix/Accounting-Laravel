@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Banking;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Portal\BankTransactionStoreRequest;
 use App\Http\Requests\Portal\BankTransactionUpdateRequest;
 use App\Models\Banking\BankAccount;
@@ -219,15 +220,9 @@ class BankTransactionController extends Controller
         return redirect()->route('portal.bank-transactions.index')->with('success', 'Successfully Deleted Bank Transaction');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('deleteAny', BankTransaction::class);
-
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to approve.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $bts = BankTransaction::find($bulkids);

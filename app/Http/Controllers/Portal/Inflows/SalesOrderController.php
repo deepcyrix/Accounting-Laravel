@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Inflows;
 
 use App\Http\Controllers\Core\OrderController;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Portal\SalesOrderStoreRequest;
 use App\Http\Requests\Portal\SalesOrderUpdateRequest;
 use App\Models\Activity;
@@ -168,14 +169,9 @@ class SalesOrderController extends OrderController
         }
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
         $this->authorize('delete-any', SalesOrder::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $salesOrders = SalesOrder::find($bulkids);
@@ -203,14 +199,9 @@ class SalesOrderController extends OrderController
                 ->with('success', 'Sales Order entry deleted!');
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BatchDeleteRequest $request)
     {
         $this->authorize('forece-delete-any', SalesOrder::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
 
         $bulkids = explode(',', $request->bulkids);
         $salesOrders = SalesOrder::withTrashed()->find($bulkids);

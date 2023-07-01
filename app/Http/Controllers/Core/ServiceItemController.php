@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Http\Requests\Deep\ServiceItemStoreRequest;
 use App\Http\Requests\Deep\ServiceItemUpdateRequest;
 use App\Models\Inflows\ServiceItem;
@@ -130,14 +131,8 @@ class ServiceItemController extends Controller
         return redirect()->route('core.service-items.index')->with('success', 'Successfully Deleted Service Item');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BatchDeleteRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to approve.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $sis = ServiceItem::find($bulkids);
 
