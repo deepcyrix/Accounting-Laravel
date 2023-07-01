@@ -7,30 +7,20 @@ use Illuminate\Validation\Rule;
 
 class RoleUpdateRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            'name' =>['required', Rule::unique('mysql2.roles')->ignore($this->role)],
-            'permissions' => 'required|exists:mysql2.permissions,name',
+            'name' => ['required', Rule::unique('mysql2.roles')->ignore($this->role)],
+            'permissions' => ['required', 'exists:mysql2.permissions,name'],
         ];
     }
 
-    public function messages()
+    public function messages(): array
     {
         return [
             'role.required' => 'Role field is required!',

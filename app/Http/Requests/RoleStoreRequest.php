@@ -6,30 +6,20 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class RoleStoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            'role' => 'required|unique:mysql2.roles,name',
-            'permissions' => 'required|exists:mysql2.permissions,name',
+            'role' => ['required', 'unique:mysql2.roles,name'],
+            'permissions' => ['required', 'exists:mysql2.permissions,name'],
         ];
     }
 
-    public function messages()
+    public function messages(): array
     {
         return [
             'permissions.exists' => 'Permission Module Does not Exist!',

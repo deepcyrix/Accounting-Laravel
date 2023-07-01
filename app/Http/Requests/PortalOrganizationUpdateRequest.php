@@ -7,28 +7,22 @@ use Illuminate\Validation\Rule;
 
 class PortalOrganizationUpdateRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             'organization_name' => ['required', 'max:255'],
             'tin' => ['required', 'string', 'max:40'],
             'website' => ['required', 'url'],
-            'email' => ['required', 'email', Rule::unique('mysql2.org_profiles', 'email')->ignore($this->org_id)],
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('mysql2.org_profiles', 'email')->ignore($this->org_id)
+            ],
             'contact_number' => ['required', 'max:255'],
             'line_one' => ['required', 'max:255'],
             'line_two' => ['nullable', 'max:255'],
