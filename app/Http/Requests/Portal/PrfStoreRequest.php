@@ -6,22 +6,12 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class PrfStoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             'tax_code_id' => 'nullable|exists:mysql2.tax_codes,id',
@@ -47,11 +37,10 @@ class PrfStoreRequest extends FormRequest
 
             'instructions' => 'nullable|string',
             'approved_by' => 'nullable|string',
-            // 'reviewer_id' => 'nullable|required_if:status,==,submitted|exists:users,id',
         ];
     }
 
-    public function messages()
+    public function messages(): array
     {
         return [
             'project.required' => 'Project Name is required.',

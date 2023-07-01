@@ -6,22 +6,12 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class CheckVoucherStoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             'prid' => 'nullable|exists:payment_requests,id',
@@ -44,6 +34,16 @@ class CheckVoucherStoreRequest extends FormRequest
             // 'ca_item_group' => 'nullable|array',
             // 'ca_item_group.*.debit' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
             // 'ca_item_group.*.credit' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'cv_item_group.*.particular_item.required' => 'Particular item field is required',
+            'cv_item_group.*.particular_item.string' => 'Particular item must only be string',
+            'cv_item_group.*.particular_amt.required' => 'Check Voucher Particular Item is required',
+            'cv_item_group.*.particular_amt.regex' => 'Check Voucher Particular Item is invalid'
         ];
     }
 }

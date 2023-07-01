@@ -6,22 +6,12 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class PcvStoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             'prid' => 'nullable|exists:payment_requests,id',
@@ -34,6 +24,15 @@ class PcvStoreRequest extends FormRequest
             'cv_item_group.*.particular_item' => 'required|string',
             'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'cv_item_group.*.attachment' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'cy_item_group.*.particular_amt.required' => 'Particular amount field is required',
+            'cy_item_group.*.particular_amt.regex' => 'Invalid particular amount field format. Use $XX.XX format',
+            'cv_item_group.*.attachment.mimes' => 'Invalid file format. Please use JPG, PNG, PDF, DOC, DOCX, and TXT files'
         ];
     }
 }

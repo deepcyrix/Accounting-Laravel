@@ -6,22 +6,12 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class CashVoucherStoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             'prid' => 'nullable|exists:payment_requests,id',
@@ -39,7 +29,7 @@ class CashVoucherStoreRequest extends FormRequest
         ];
     }
 
-    public function messages()
+    public function messages(): array
     {
         return [
             'payee.required' => 'Purpose field is required.',
@@ -47,8 +37,14 @@ class CashVoucherStoreRequest extends FormRequest
             'approver_id.required_if' => 'Approver field is required when submitting for approval.',
             'received_payment.regex' => 'Received payment format is not valid',
             'receiver.required' => 'Requestor is required.',
-            'cv_item_group.*.lq_budget_amt.required_if' => 'Atleast 1 Budget Amount is required if liquidation form added.',
+
             'lq_item_group.*.lq_budget_item.required_if' => 'Atleast 1 Budget Item is required.',
+
+            'cv_item_group.*.particular_item.required' => 'Particular item field is required',
+            'cv_item_group.*.particular_item.string' => 'Particular item must only be string',
+            'cv_item_group.*.particular_amt.required' => 'Cash Voucher Particular Item is required',
+            'cv_item_group.*.lq_budget_amt.required_if' => 'Atleast 1 Budget Amount is required if liquidation form added.',
+            'cv_item_group.*.particular_amt.regex' => 'Cash Voucher Particular Item is invalid'
         ];
     }
 }

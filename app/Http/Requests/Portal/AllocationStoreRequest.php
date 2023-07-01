@@ -6,35 +6,25 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class AllocationStoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
-            'project' => 'required|string',
-            'payee' => 'required|string',
-            'purpose' => 'required|string',
-            'requestor' => 'required|string',
+            'project' => ['required', 'string'],
+            'payee' => ['required', 'string'],
+            'purpose' => ['required', 'string'],
+            'requestor' => ['required', 'string'],
 
-            'so_lines' => 'required|json',
-            'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'so_lines' => ['required', 'json'],
+            'total_amt_breakdown_inp' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
 
-            'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
-            'approx_date' => 'nullable|required_if:frequency,!=weekly|date',
-            'weekday' => 'nullable|required_if:frequency,weekly|in:1,2,3,4,5,6,7|numeric',
+            'frequency' => ['required', 'string', 'in:onetime,daily,weekly,monthly,quarterly,yearly'],
+            'approx_date' => ['nullable', 'required_if:frequency,!=weekly', 'date'],
+            'weekday' => ['nullable', 'required_if:frequency,weekly', 'in:1,2,3,4,5,6,7', 'numeric'],
             'range_date' => [
                 'nullable',
                 function ($attribute, $value, $fail) {
@@ -76,8 +66,8 @@ class AllocationStoreRequest extends FormRequest
                     }
                 },
             ],
-            'processed_date' => 'nullable|date',
-            'notes' => 'nullable|string',
+            'processed_date' => ['nullable', 'date'],
+            'notes' => ['nullable', 'string'],
         ];
     }
 }
