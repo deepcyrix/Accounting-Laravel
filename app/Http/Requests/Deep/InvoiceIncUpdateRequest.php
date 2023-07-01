@@ -6,22 +6,12 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class InvoiceIncUpdateRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             'inv_date' => 'required|date',
@@ -38,6 +28,17 @@ class InvoiceIncUpdateRequest extends FormRequest
             'vatx' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'vat' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'total' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'subtotal.regex' => 'Invalid subtotal format, please use $XX.XX format',
+            'vatable.regex' => 'Invalid vatable format, please use $XX.XX format',
+            'vatz.regex' => 'Invalid vatz format, please use $XX.XX format',
+            'vatx.regex' => 'Invalid vatx format, please use $XX.XX format',
+            'total.regex' => 'Invalid total format, please use $XX.XX format',
         ];
     }
 }

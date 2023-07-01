@@ -6,22 +6,12 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class LiquidationStoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             'ca_code' => 'required|numeric',
@@ -38,7 +28,7 @@ class LiquidationStoreRequest extends FormRequest
         ];
     }
 
-    public function messages()
+    public function messages(): array
     {
         return [
             'ca_actual_amt.required' => 'Total Actual Amount is required.',

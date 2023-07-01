@@ -6,22 +6,12 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class TelexVoucherStoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             'prid' => 'nullable|exists:payment_requests,id',
@@ -39,7 +29,7 @@ class TelexVoucherStoreRequest extends FormRequest
         ];
     }
 
-    public function messages()
+    public function messages(): array
     {
         return [
             'payee.required' => 'Purpose field is required.',

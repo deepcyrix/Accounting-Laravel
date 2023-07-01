@@ -7,22 +7,12 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class InvoiceStoreRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, mixed>
-     */
-    public function rules()
+    public function rules(): array
     {
         return [
             'sales_order_id' => 'nullable|string',
@@ -40,6 +30,16 @@ class InvoiceStoreRequest extends FormRequest
             'vat' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'total' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'totalDue' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'subtotal.regex' => 'Invalid subtotal format, please use $XX.XX format',
+            'vat.regex' => 'Invalid vatable format, please use $XX.XX format',
+            'total.regex' => 'Invalid vatz format, please use $XX.XX format',
+            'totalDue.regex' => 'Invalid vatx format, please use $XX.XX format',
         ];
     }
 }
