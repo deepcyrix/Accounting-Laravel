@@ -3,361 +3,378 @@
 @section('title', 'View Progress Billing Invoice')
 
 @section('vendor-styles')
-@endsection
+@endsection 
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/prime-invoice.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 @endsection
 
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-    <div class="col-9 text-center no-print">
-      {{-- @include('portal.inflows._partials.inv-steps', ['invoice' => $invoice]) --}}
-    </div>
-    <div class="col-9">
+    {{-- <div class="col-md-12 col-lg-9 mb-3">
+      @include('portal.inflows._partials.inv-steps', ['invoice' => $invoice])
+    </div> --}}
+    <div class="col-md-12 col-lg-9 mb-3">
       <!-- statuses -->
-      <div class="row m-0 p-0">
-        <div class="col-12 text-center">
+      <div class="row">
+        <div class="col-12 text-center px-2">
           @include('_partials.steps', ['statuses' => $statuses, 'model' => $invoice])
         </div>
       </div>
       <!-- /statuses -->
-      <div class="card border-0 invoice-preview-card" id="form-printable">
-        <div class="card-body">
-          <div class="row">
-            <div class="hide-print d-flex justify-content-between flex-xl-row flex-md-column flex-sm-row flex-column p-sm-3 p-0">
-              <div class="col-print-4 mb-xl-0">
-                <div class="d-flex svg-illustration gap-2">
-                  <img class="print-logo" id="client_logo" src="{{ getPrimeFile($organization->logo) }}">
-                </div>
+      <div id="serviceInvoice-doc" class="doc-preview card border-0 mb-3">
+        <div id="form-printable" class="card-body">
+          <section id="company-header">
+            <div class="row mb-0">
+              <div id="company-identity" class="col-xs-6 d-flex align-items-center my-2 pe-5">
+
+                {{-- !! Note !! If there is logo set up in Invoice Settings, show this --}}
+                <img id="print-logo" class="client-logo" src="{{ getPrimeFile($organization->logo) }}">
+
+                {{-- If there is no image set up in Invoice Settings, set this as default: --}}
+                {{-- <span id="company-name">DeepOffice, Inc.</span> --}}
+
+
               </div>
-              <div class="client-info">
-                <div class="row">
-                  <div class="col-auto">
-                    <p class="mb-1">TIN: <strong>{{ $organization->profile? $organization->profile->tin:'' }}</strong></p>
-                    <p class="mb-1">{{ $organization->profile? $organization->profile->website:'' }}</p>
-                    <p class="mb-1">{{ $organization->profile? $organization->profile->email:'' }}</p>
-                    <p class="mb-0">{{ $organization->profile? $organization->profile->telephone:'' }}</p>
-                  </div>
-                  <div class="col">
-                    <p class="ps-3">{!! $organization->primary_address !!}
-                    </p>
-                  </div>
-                </div>
+              <div id="company-info" class="col-xs-6 my-2">
+                <div>TIN: <strong>{{ $organization->profile? $organization->profile->tin:'' }}</strong></div>
+                <div>{{ $organization->profile? $organization->profile->website:'' }}</div>
+                <div>{{ $organization->profile? $organization->profile->email:'' }}</div>
+                <div>{{ $organization->profile? $organization->profile->telephone:'' }}</div>
               </div>
-            </div>
-            <div id="hide-for-print" class="show-print col-md-10 col-print-12 mb-2">
-              <div class="row">
-                <div class="col-md-12 col-lg-5 col-print-4 my-2">
-                  <img class="print-logo" id="client_logo" src="{{ getPrimeFile($organization->logo) }}">
-                </div>
-                <div class="col col-print-4 my-2">
-                    <div>TIN 010-088-875</div>
-                    <div>https://portalofficegroup.com</div>
-                    <div>p.esquivel@portalofficegroup.com</div>
-                    <div>+632 683 7565</div>
-                </div>
-                <div class="col col-print-4 my-2">
-                    <div>7th Flr 8 Rockwell, Hidalgo Drive,</div>
-                    <div>Rockwell Center</div>
-                    <div>Makati, Metro Manila 1210</div>
-                    <div>Philippines</div>
-                </div>
+              <div id="company-address" class="col-xs-6 my-2">
+                <div>7th Flr 8 Rockwell, Hidalgo Drive, Rockwell Center</div>
+                <div>Makati, Metro Manila 1210</div>
+                <div>Philippines</div>
               </div>
             </div>
-          </div>
-        </div>
-        <div class="card-body py-4">
-          <div id="invoice-header">
-            <div class="invoice-to px-4" style="float:left">
-              @include('_partials.customer-address', ['customer' => $invoice->customer])
+          </section>
+
+          <hr class="mt-2">
+
+          <section id="doc-header">
+            <div class="d-flex justify-content-between">
+              <div class="invoice-to px-4">
+                <p class="fw-bold fs-3 mb-1 subtitle">Invoice To:</p>
+
+                {{-- Kindly take note and apply Customer Details grouping: customer address, customer TIN, customer email, customer contact# thank you so much!! :DD --}}
+                <p id="customer-name" class="fw-bold mb-1">Thomas Shelby</p>
+                <div class="mb-1">
+                  <span class="me-1">Address:</span>
+                  <span id="customer-address1"  class="fw-semibold">Shelby Company Limited</span>
+                  <div id="customer-address2" class="fw-semibold" style="">Small Heath, B10 0HF, UK</div>
+                </div>
+                <div class="mb-1">
+                   <span class="me-1">TIN:</span>
+                   <span id="customer-tin">718-986-606</span>
+                </div>
+                <div class="mb-1">
+                   <span class="me-1">Email:</span>
+                   <span id="customer-email">peakyFBlinders@gmail.com</span>
+                </div>
+                <div class="mb-1">
+                   <span class="me-1">Contact:</span>
+                   <span id="customer-contact">0929-123-3456</span>
+                </div>
+              </div>
+              <div class="invoice-info px-4" style="margin-top:-6px;">
+                <span class="fw-bold form-title-pbi">PROGRESS BILLING <br> INVOICE</span>
+                <p id="form-control-no" class="subtitle mb-2"><strong>PBI#{{ $invoice->code }}</strong></p>
+                <div class="mb-1">
+                  <span class="me-1">Date Issued:</span>
+                  <span class="fw-semibold">{{ date('Y/m/d', strtotime($invoice->inv_date)) }}</span>
+                </div>
+                <div class="mb-1">
+                  <span class="me-1">Date Due:</span>
+                  <span class="fw-semibold">{{ date('Y/m/d', strtotime($invoice->due_date)) }}</span>
+                </div>
+                <div class="mb-1">
+                  <span class="me-1">Project:</span>
+                  <span class="fw-semibold">{{ $invoice->project->name }}</span>
+                </div>
+                {{-- <div class="mb-2">
+                  <span class="me-1">Status:</span>
+                  <span class="fw-semibold">{{ $so->currentStatus()->name }}</span>
+                </div> --}}
+
+              </div>
             </div>
-            <div class="invoice-info px-4" style="float:right">
-              <span class="fw-bold" style="font-size: 2.2rem">PROGRESS BILLING INVOICE</span>
-              <h4>PBI#{{ $invoice->code }}</h4>
-              <div class="mb-2">
-                <span class="me-1">Date Issued:</span>
-                <span class="fw-semibold">{{ date('Y/m/d', strtotime($invoice->inv_date)) }}</span>
-              </div>
-              <div class="mb-2">
-                <span class="me-1">Date Due:</span>
-                <span class="fw-semibold">{{ date('Y/m/d', strtotime($invoice->due_date)) }}</span>
-              </div>
-              <div class="mb-2">
-                <span class="me-1">Project:</span>
-                <span class="fw-semibold">{{ $invoice->project->name }}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="table-responsive px-4">
-          <table id="invoice-items-list" class="table border-top">
-            <thead class="bg-primary-lt">
-              <tr>
-                <th>Item</th>
-                <th>Description</th>
-                <th class="text-center">Quantity</th>
-                <th class="text-end">Amount</th>
-                <th class="text-end">Subtotal</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach($invoice->invoiceItems as $invi)
-                <tr>
-                  <td>{{ $invi->item }}</td>
-                  <td>{{ $invi->description }}</td>
-                  <td class="text-center">{{ numerify($invi->qty) }}</td>
-                  <td class="text-end">{{ monefy($invi->unit_cost) }}</td>
-                  <td class="text-end">{{ monefy($invi->subtotal) }}</td>
-                  {{-- <td class="text-end">{{ $invi->vat_type }}</td> --}}
-                </tr>
-                {{-- {{ dd($invi->itemBreakdowns) }} --}}
-                @if($invi->itemBreakdowns()->count() > 0)
-                  @foreach($invi->itemBreakdowns as $bd)
+          </section>
+
+          <section id="doc-items" class="pt-4">
+            <div class="table-responsive px-2">
+              <table id="doc-items-list" class="table border-top">
+                <thead>
                   <tr>
-                    <td></td>
-                    <td class="pt-1 pb-0"><i>{{ $bd->description }}</i></td>
-                    <td class="pt-1 pb-0 text-center"><i>{{ numerify($bd->qty) }}<i></td>
-                    <td></td>
-                    <td></td>
+                    <th>Item</th>
+                    <th>Description</th>
+                    <th class="text-center">Qty</th>
+                    <th class="text-center">Unit Price</th>
+                    <th class="text-center">Amount</th>
                   </tr>
+                </thead>
+                <tbody>
+                  @foreach($invoice->invoiceItems as $invi)
+                    <tr>
+                      <td>{{ $invi->item }}</td>
+                      <td>{{ $invi->description }}</td>
+                      <td class="text-center">{{ numerify($invi->qty) }}</td>
+                      <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                      <td class="text-end">{{ monefy($invi->subtotal) }}</td>
+                      {{-- <td class="text-end">{{ $invi->vat_type }}</td> --}}
+                    </tr>
+                    {{-- {{ dd($invi->itemBreakdowns) }} --}}
+                    @if($invi->itemBreakdowns()->count() > 0)
+                      @foreach($invi->itemBreakdowns as $bd)
+                      <tr>
+                        <td></td>
+                        <td class="pt-1 pb-0"><i>{{ $bd->description }}</i></td>
+                        <td class="pt-1 pb-0 text-center"><i>{{ numerify($bd->qty) }}<i></td>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                      @endforeach
+                    @endif
                   @endforeach
-                @endif
-              @endforeach
-            </tbody>
-          </table>
-        </div>
-        <div id="invoice-breakdown" class="d-flex pt-4 px-4">
-          <div class="align-items-stretch pt-4 ps-4 me-auto">
-            {{-- <p class="mb-2">
-              <span class="me-1 fw-semibold">Salesperson:</span>
-              <span>Alfie Solomons</span>
-            </p>
-            <span>Thanks for your business</span> --}}
-          </div>
-          <div class="pe-5 text-end" style="font-weight:500">
-            <p class="mb-2">Total Amount</p>
-            <p class="mb-2">VAT Sales</p>
-            <p class="mb-2">VAT Zero Rated</p>
-            <p class="mb-2">VAT Exempt</p>
-            <p class="mb-2">Subtotal Sales</p>
-            <p class="mb-2">VAT</p>
-          </div>
-          <div class="px-2 text-end">
-            <p class="fw-semibold mb-2">{{ monefy($invoice->total) }}</p>
-            <p class="fw-semibold mb-2">{{ monefy($invoice->vatable) }}</p>
-            <p class="fw-semibold mb-2">{{ monefy($invoice->vatz) }}</p>
-            <p class="fw-semibold mb-2">{{ monefy($invoice->vatx) }}</p>
-            <p class="fw-semibold mb-2">{{ monefy($invoice->subtotal_sales) }}</p>
-            <p class="fw-semibold mb-2">{{ monefy($invoice->vat) }}</p>
-          </div>
-        </div>
-        <div id="invoice-total" class="d-flex px-4">
-          <div id="invoice-total" class="ms-auto px-2 py-1 fw-bold" style="background:rgba(32, 107, 196, 0.05) !important;font-size:0.9rem">
-            <div class="d-flex">
-              <div class="ps-2 pe-2 text-end">
-                <p class="mb-0">Total Amount Due for Non withholding Tax Agent:</p>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="payment-info">
+            <div class="d-flex justify-content-between">
+              {{-- <div id="invoice-notes" class="mt-5 ps-3 pe-4">
+                <p>
+                  <strong>Payment Options:</strong>
+                  <p>*Cash : deposit to Asian United Bank (AUB): SolarNRG Philippines Inc. - 059-01-000063-1 <br>
+                  **Check : please make checks payable to SOLARNRG PHILIPPINES INC.</p>
+                </p>
+              </div> --}}
+
+              <div id="total-breakdown" class="ms-auto pt-4 px-2">
+                <table id="breakdowns" class="table text-end ps-5 mb-5">
+                  <tbody>
+                    <tr>
+                      <td>Total Amount:</td> 
+                      <td>{{ monefy($invoice->total) }}</td>
+                    </tr>
+                    <tr>
+                      <td>VAT Sales:</td> 
+                      <td>{{ monefy($invoice->vatable) }}</td>
+                    </tr>
+                    <tr>
+                      <td>VAT Zero-Rated:</td> 
+                      <td>{{ monefy($invoice->vatz) }}</td>
+                    </tr>
+                    <tr>
+                      <td>VAT Exempt:</td> 
+                      <td>{{ monefy($invoice->vatx) }}</td>
+                    </tr>
+                    <tr>
+                      <td>Subtotal Sales:</td> 
+                      <td>{{ monefy($invoice->subtotal_sales) }}</td>
+                    </tr>
+                    <tr>
+                      <td>VAT:</td> 
+                      <td>{{ monefy($invoice->vat) }}</td>
+                    </tr>
+                    <tr id="total-1">
+                      <td>Total Amount Due for Non withholding Tax Agent:</td> 
+                      <td>{{ monefy($invoice->total) }}</td>
+                    </tr>
+                    <tr>
+                      @if($invoice->tax_code_id)
+                      <td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->taxCode->atc_entry }}):</td>
+                      @endif
+                      <td>@if($invoice->tax_code_id){{ monefy($invoice->ewt) }}@endif</td>
+                    </tr>
+                    @if($invoice->tax_code_id)
+                    <tr id="total-2">
+                      <td>Total Amount Due For Withholding Tax Agent:</td> 
+                      <td>{{ monefy($invoice->total_lewt) }}</td>
+                    </tr>
+                    @endif
+                    <tr><td class="pt-5"></td></tr>
+                    <tr>
+                      <td>Paid to Date:</td>
+                      <td>{{ monefy($invoice->ptd ?? 0) }}</td>
+                    </tr>
+                    <tr>
+                      <td>Balance:</td>
+                      <td>{{ monefy($invoice->balance ?? 0) }}</td>
+                    </tr>
+                    <tr>
+                      <td class="border-top">
+                        @if($invoice->downpayments->count() > 0)
+                          @foreach($invoice->downpayments as $dp)
+                            <p class="mb-2">{{ $dp->description.': '.$dp->amt_percentage }}%</p>
+                          @endforeach
+                        @endif
+                      </td>
+                      <td class="border-top">
+                        @if($invoice->downpayments->count() > 0)
+                          @foreach($invoice->downpayments as $dp)
+                            <p class="fw-semibold mb-2">{{ monefy($dp->amount ?? 0) }}</p>
+                          @endforeach
+                        @endif
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
               </div>
-              <div class="text-end">
-                <p class="fw-semibold mb-0"><span>{{ monefy($invoice->total) }}</span></p>
+            </div>
+          </section>
+
+          <section id="doc-footer" class="p-4">
+            <span class="fw-semibold">Note:</span>
+            <span>{{ $invoice->public_notes ?? '' }}
+          </section>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-12 col-lg-3">
+      <div class="row">
+        <div class="col-md-6 col-lg-12">
+          @switch($invoice->currentStatus()->name)
+            @case('Draft')
+              @include('_particles.inflows-cta.progress-billing-draft', [
+                'invoice' => $invoice,
+                'cipher' => $cipher,
+              ])
+              @break
+            @case('Sent to client')
+              @if($invoice->hasFormFile())
+                <div class="card border-0 mb-3">
+                  <div class="card-body row m-1">
+                    <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
+                      @csrf
+                      <div class="d-grid gap-2">
+                        <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                          href="#" class="btn btn-outline-primary store-record">
+                            <i class="ti ti-file-plus icon"></i>
+                          Add Collection History
+                        </a>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              @else
+                @include('_particles.upload-file', [
+                  'url' => route('portal.progress-billing-invoices.upload', $cipher),
+                  'entity' => 'Progress Billing Invoice'
+                ])
+              @endif
+              @break
+            @case('Partially collected')
+              <div class="card border-0 mb-3">
+                <div class="card-body row m-1">
+                  <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
+                    @csrf
+                    <div class="d-grid gap-2">
+                      <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                        href="#" class="btn btn-outline-primary store-record">
+                          <i class="ti ti-file-plus icon"></i>
+                        Add Collection History
+                      </a>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              @break
+            @case('Fully collected')
+              @if($invoice->tax_code_id)
+                @include('_particles.upload-file', [
+                    'url' => route('deep.sales-invoices.uploadCert', $cipher),
+                    'entity' => 'Tax Certificate'
+                  ])
+              @else
+              @endif
+              @break
+            @default
+            @break
+          @endswitch
+        </div>
+
+        {{-- add cta that will send to customer's email, add email to customer primecc structure --}}
+        <div class="col-md-6 col-lg-12">
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <div class="mt-1">
+                  <div class="form-label">List of Files</div>
+                </div>
+                <span class="text-center">
+                    @if($invoice->hasFormFile())
+                      <a href="{{ route('portal.media-files.retrieve', $invoice->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                    @endif
+                    @if($invoice->hasEwtFile())
+                      <br/>
+                      <a href="{{ route('portal.media-files.retrieve', $invoice->ewt_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded EWT File</a>
+                    @endif
+                  <hr>
+                  <div class="form-label">Supporting Files</div>
+                  @foreach($invoice->attachments as $file)
+                    @if(strpos($file->remarks, 'Tax certificate') !== false)
+                      @continue
+                    @endif
+                  @if($file->type == 'sf')
+                    <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
+                      target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
+                      <br>
+                  @endif
+                  @endforeach
+                  </span>
               </div>
             </div>
           </div>
         </div>
-        <div id="invoice-breakdown" class="d-flex pt-2 px-4">
-          <div class="align-items-stretch pt-4 ps-4 me-auto">
-          </div>
-          @if($invoice->tax_code_id)
-          <div class="pe-5 text-end" style="font-weight:500">
-            <p class="mb-2">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->taxCode->atc_entry }}</strong>)</p>
-          </div>
-          @endif
-          @if($invoice->tax_code_id)
-          <div class="px-2 text-end">
-            <p class="fw-semibold mb-2">{{ monefy($invoice->ewt) }}</p>
-          </div>
-          @endif
-        </div>
-        @if($invoice->tax_code_id)
-        <div id="invoice-total" class="d-flex px-4">
-          <div id="invoice-total" class="border-top ms-auto px-2 py-1 fw-bold" style="background:rgba(32, 107, 196, 0.05) !important;font-size:0.9rem">
-            <div class="d-flex">
-              <div class="ps-2 pe-2 text-end">
-                <p class="mb-0">Total Amount Due For Withholding Tax Agent:</p>
-              </div>
-              <div class="text-end">
-                <p class="fw-semibold mb-0"><span>{{ monefy($invoice->total_lewt) }}</span></p>
+
+        @if($invoice->currentStatus()->name != 'Draft')
+        <div class="col-md-6 col-lg-12">
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="col-12">
+                <div class="d-grid gap-2">
+                  <div class="mt-1">
+                    <div class="form-label">Multiple Upload</div>
+                  </div>
+                  <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($invoice),'id' => vaultin($invoice->code)]) }}"
+                  class="btn btn-primary">Upload</a>
+                </div>
               </div>
             </div>
           </div>
         </div>
         @endif
-        <div id="invoice-balance" class="d-flex pt-2 px-4">
-          <div class="ms-auto pe-5 text-end" style="font-weight:500">
-            <p class="mb-2">Paid to Date:</p>
-            <p class="mb-2">Balance:</p>
-          </div>
-          <div class="px-2 text-end">
-            <p class="fw-semibold mb-2">{{ monefy($invoice->ptd ?? 0) }}</p>
-            <p class="fw-semibold mb-2">{{ monefy($invoice->balance ?? 0) }}</p>
-          </div>
+
+        <div class="col-md-6 col-lg-12">
+          @include('_particles.print-doc')
         </div>
-        <div id="invoice-balance" class="d-flex pt-2 px-4">
-          <div class="border-top ms-auto pe-5 text-end" style="font-weight:500">
-            @if($invoice->downpayments->count() > 0)
-              @foreach($invoice->downpayments as $dp)
-                <p class="mb-2">{{ $dp->description.': '.$dp->amt_percentage }}%</p>
-              @endforeach
-            @endif
-          </div>
-          <div class="border-top px-2 text-end">
-            @if($invoice->downpayments->count() > 0)
-              @foreach($invoice->downpayments as $dp)
-                <p class="fw-semibold mb-2">{{ monefy($dp->amount ?? 0) }}</p>
-              @endforeach
-            @endif
-          </div>
-        </div>
-        <div class="card-body">
-          <div class="row">
-            <div id="invoice-footer" class="col-12 mt-5 px-4">
-              <span class="fw-semibold">Note:</span>
-              <span>{{ $invoice->public_notes ?? '' }}</span>
+
+        <div class="col-md-6 col-lg-12">
+          <h3>Collection History</h3>
+          <div class="card mb-3">
+            <div class="card-body">
+              @include('_partials.collection-log', ['histories' => $invoice->histories])
             </div>
           </div>
+        </div>
+
+        <div class="col-md-12">
+          <!--Start of Activity Log -->
+          <h3>Document Activity</h3>
+          <div class="card" style="max-height: 35rem">
+            <div class="card-body card-body-scrollable card-body-scrollable-shadow">
+              @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
+            </div>
+          </div>
+          <!--End of Activity Log -->
         </div>
       </div>
-    </div>
-
-    <div class="col-3">
-      @switch($invoice->currentStatus()->name)
-        @case('Draft')
-          @include('_particles.inflows-cta.progress-billing-draft', [
-            'invoice' => $invoice,
-            'cipher' => $cipher,
-          ])
-          @break
-        @case('Sent to client')
-          @if($invoice->hasFormFile())
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
-                  @csrf
-                  <div class="d-grid gap-2">
-                    <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                      href="#" class="btn btn-outline-primary store-record">
-                        <i class="ti ti-file-plus icon"></i>
-                      Add Collection History
-                    </a>
-                  </div>
-                </form>
-              </div>
-            </div>
-          @else
-            @include('_particles.upload-file', [
-              'url' => route('portal.progress-billing-invoices.upload', $cipher),
-              'entity' => 'Progress Billing Invoice'
-            ])
-          @endif
-          @break
-        @case('Partially collected')
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <form action="{{ route('portal.collection-histories.store', $cipher) }}" method="POST">
-                @csrf
-                <div class="d-grid gap-2">
-                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                    href="#" class="btn btn-outline-primary store-record">
-                      <i class="ti ti-file-plus icon"></i>
-                    Add Collection History
-                  </a>
-                </div>
-              </form>
-            </div>
-          </div>
-          @break
-        @case('Fully collected')
-          @if($invoice->tax_code_id)
-            @include('_particles.upload-file', [
-                'url' => route('portal.sales-invoices.uploadCert', $cipher),
-                'entity' => 'Tax Certificate'
-              ])
-          @else
-          @endif
-          @break
-        @default
-          @break
-      @endswitch
-
-      {{-- add cta that will send to customer's email, add email to customer primecc structure --}}
-
-      <div class="card border-0 mb-3">
-        <div class="card-body row m-1">
-          <div class="d-grid gap-2">
-            <div class="mt-1">
-              <div class="form-label">List of Files</div>
-            </div>
-            <span class="text-center">
-                @if($invoice->hasFormFile())
-                  <a href="{{ route('portal.media-files.retrieve', $invoice->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                @endif
-                @if($invoice->hasEwtFile())
-                  <br/>
-                  <a href="{{ route('portal.media-files.retrieve', $invoice->ewt_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded EWT File</a>
-                @endif
-              <hr>
-              <div class="form-label">Supporting Files</div>
-              @foreach($invoice->attachments as $file)
-                @if(strpos($file->remarks, 'Tax certificate') !== false)
-                  @continue
-                @endif
-              @if($file->type == 'sf')
-                <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
-                  target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                  <br>
-              @endif
-              @endforeach
-              </span>
-          </div>
-        </div>
-      </div>
-
-
-      @if($invoice->currentStatus()->name != 'Draft')
-      <div class="card border-0 mb-3">
-        <div class="card-body row m-1">
-          <div class="col-12">
-            <div class="d-grid gap-2">
-              <div class="mt-1">
-                <div class="form-label">Multiple Upload</div>
-              </div>
-              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($invoice),'id' => vaultin($invoice->code)]) }}"
-              class="btn btn-primary">Upload</a>
-            </div>
-          </div>
-        </div>
-      </div>
-      @endif
-
-      @include('_particles.print-doc')
-
-      <h3>Collection History</h3>
-      <div class="card">
-        <div class="card-body">
-          @include('_partials.collection-log', ['histories' => $invoice->histories])
-        </div>
-      </div>
-
-      <!--Start of Activity Log -->
-        <h3>Document Activity</h3>
-        <div class="card">
-          <div class="card-body">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
-          </div>
-        </div>
-      <!--End of Activity Log -->
     </div>
   </div>
 </div>
@@ -422,6 +439,8 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 <script>
   $(document).on('click', '.store-record', function () {
     var url = route('portal.collection-histories.store');
