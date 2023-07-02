@@ -43,7 +43,7 @@ class PrfStoreRequest extends FormRequest
             'pr_item_group' => 'required_if:request_type,re,ip|array|min:1',
             'pr_item_group.*.expense_item' => 'required_if:request_type,re,ip|string',
             'pr_item_group.*.expense_item_amt' => 'required_if:request_type,re,ip|regex:/^\d+(\.\d{1,2})?$/',
-            'pr_item_group.*.expense_item_file' => 'required_if:request_type,re,ip|file|mimes:jpg,jpeg,png',
+            'pr_item_group.*.expense_item_file' => 'required_if:request_type,re,ip|file|mimes:jpg,jpeg,png,pdf,doc,docx',
 
             'instructions' => 'nullable|string',
             'approved_by' => 'nullable|string',
@@ -64,7 +64,7 @@ class PrfStoreRequest extends FormRequest
             'pr_item_group.*.expense_item.required' => 'Expense Item is required.',
             'pr_item_group.*.expense_item_amt.required' => 'Expense Amount is required.',
             'pr_item_group.*.expense_item_file.required_if' => 'Expense file is required, when type of request is Invoice Payment or Reimbursement',
-            'pr_item_group.*.expense_item_file.mimes' => 'The file must be a JPG, JPEG, or PNG file.',
+            'pr_item_group.*.expense_item_file.mimes' => 'The file must be a JPG, JPEG, PNG, PDF, DOC, or DOCX file.',
         ];
     }
 }
