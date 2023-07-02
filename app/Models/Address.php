@@ -26,4 +26,11 @@ class Address extends Model
     {
         return $this->line . '<br> ' . $this->city . ', ' . $this->region . ', ' . $this->zip . '<br>' . $this->country;
     }
+
+    public function getFormAddressAttribute()
+    {
+        return '<div>'. $this->line . '</div><div>' .
+            $this->city . ', ' . $this->region . ', ' . $this->zip . '</div><div>' .
+            $this->country . '</div>';
+    }
 }

@@ -67,7 +67,7 @@ class OrganizationController extends Controller
 
     public function update(PortalOrganizationUpdateRequest $request, $org_id)
     {
-        $organization = Organization::query()->find($org_id);
+        $organization = Organization::query()->find(vaultout($org_id));
 
         abort_if(!$organization, 404);
         $this->authorize('update', $organization);
@@ -113,7 +113,7 @@ class OrganizationController extends Controller
                 ]);
                 $organization->addresses()->save($address);
             }
-            
+
 
             DB::commit();
         } catch (QueryException $exception) {
