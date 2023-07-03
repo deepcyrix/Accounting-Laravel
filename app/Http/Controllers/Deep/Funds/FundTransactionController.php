@@ -20,6 +20,8 @@ class FundTransactionController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('view-any', FundTransaction::class);
+
         $org = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -59,6 +61,8 @@ class FundTransactionController extends Controller
 
     public function store(FundTransactionStoreRequest $request)
     {
+        $this->authorize('create', FundTransaction::class);
+
         $validated = $request->validated();
         $org = auser()->organization;
         $fundAcctId = $request->fund_account_id;
@@ -82,25 +86,25 @@ class FundTransactionController extends Controller
             $beginningDate = Carbon::parse($beginningEntry->date);
             //case: request date should be greater than or equal to beginning balance date
             if ($beginningDate > $requestDate) {
-            return redirect()->back()
+                return redirect()->back()
                     ->withDanger('Cannot create entry when entered date is less than beginning balance date');
             }
             //case: transaction type is withdrawal and balance is zero
             if ($request->txntype == 'withdrawal' && $beginningEntry->balance == 0) {
-            return redirect()->back()
+                return redirect()->back()
                     ->withDanger('Cannot create withdraw entry when beginning balance is 0.00');
-        }
+            }
             //case: craete first running entry when there is none
             if (!$runningEntry) {
-            FundBalance::create([
-                'organization_id' => $org->id,
-                'fund_account_id' => $fundAcctId,
-                'date' => $request->date,
-                'balance' => $request->balance,
-                'status' => 'running',
-                'remarks' => 'Running Balance',
-            ]);
-        }
+                FundBalance::create([
+                    'organization_id' => $org->id,
+                    'fund_account_id' => $fundAcctId,
+                    'date' => $request->date,
+                    'balance' => $request->balance,
+                    'status' => 'running',
+                    'remarks' => 'Running Balance',
+                ]);
+            }
         } else {
             return redirect()->back()
                 ->withDanger('Cannot create entry when beginning balance date is invalid.');
@@ -128,6 +132,7 @@ class FundTransactionController extends Controller
         $ft->vat_output = $request->vat_output;
         $ft->remarks = $request->remarks;
         $ft->balance = $request->balance;
+        $ft->reference = $request->reference;
         $ft->creator_id = auser()->id;
 
         $ft->save();
@@ -138,7 +143,7 @@ class FundTransactionController extends Controller
                 if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
                     Storage::disk('attachments')->delete($btsd->attachment);
                 }
-                //$file = request()->file('source_doc');
+
                 $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
                 $path = $file->storeAs('attachments', $path);
@@ -153,18 +158,64 @@ class FundTransactionController extends Controller
                 $ft->attachments()->save($media);
             }
         }
-        
+
+        return redirect()->back()
+            ->withSuccess('Successfully Created Fund Transaction and updated fund balance for ' . date('F j, Y', strtotime($request->date)));
+    }
+
+    public function edit($cipher)
+    {
+        $ba = FundTransaction::whereCode(vaultout($cipher))->first();
+
+        return response()->json($ba);
+    }
+
+    public function update(FundTransactionUpdateRequest $request, $cipher)
+    {
+        $this->authorize('update', FundTransaction::class);
+
+        $validated = $request->validated();
+        $org = auser()->organization;
+        $fundAcctId = $request->fund_account_id;
+        $decipher = vaultout($cipher);
+        $ft = FundTransaction::organizationWide()->where('code', $decipher)->first();
+
+        $ft->update($validated);
+        if (request()->hasFile('source_doc')) {
+            foreach ($request->file('source_doc') as $file) {
+                $uuid = Str::uuid();
+                $btsd = $ft->attachments()->whereType('ff')->first();
+                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
+                    Storage::disk('attachments')->delete($btsd->attachment);
+                }
+                $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('attachments', $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'ff',
+                    'creator_id' => auser()->id
+                ]);
+                $ft->source_doc = $path;
+                $ft->attachments()->save($media);
+            }
+        }
+
         $fb = FundBalance::accountWide($request->fund_account_id)
             ->dateWide($request->date)->latest()->first();
         $fb->balance = $request->balance;
         $fb->save();
 
         return redirect()->route('deep.fund-transactions.index')
-            ->withSuccess('Successfully Created Fund Transaction');
+            ->withSuccess('Successfully Updated Fund Transaction');
     }
 
     public function destroy($id)
     {
+        $this->authorize('delete', FundTransaction::class);
+
         FundTransaction::find($id)->delete();
 
         return redirect()->route('deep.fund-transactions.index')->with('success', 'Successfully Deleted Fund Transaction');
@@ -172,6 +223,8 @@ class FundTransactionController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', FundTransaction::class);
+
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -230,6 +283,7 @@ class FundTransactionController extends Controller
                 $dataItem['deposit'] = emptyFlag($fundTran->deposit) ? null : format2Dec($fundTran->deposit);
                 $dataItem['balance'] = format2Dec($fundTran->balance);
                 $dataItem['remarks'] = $fundTran->remarks;
+                $dataItem['reference'] = $fundTran->reference;
                 $dataItem['fund_account_id'] = $fundTran->fund_account_id;
                 $dataItem['source_doc'] = $fundTran->attachments()->first() ?? 'None';
                 $dataItem['vat_input'] = format2Dec($fundTran->vat_input);
@@ -249,7 +303,7 @@ class FundTransactionController extends Controller
             'recordsTotal' => intval($recordTotal),
             'recordsFiltered' => intval($totalFiltered),
             'code' => 200,
-            'data' => $data,
+            'data' => $data
             ]);
         } else {
             return response()->json([
@@ -264,6 +318,8 @@ class FundTransactionController extends Controller
 
     public function uploadStatement(Request $request, $id)
     {
+        $this->authorize('update', FundTransaction::class);
+
         $request->validate([
             'entity_upload_file' => 'required|file|max:5120|mimes:jpg,jpeg,png,pdf,docs,txt',
         ]);
@@ -312,6 +368,8 @@ class FundTransactionController extends Controller
 
     public function multipleUpload(Request $request, $id)
     {
+        $this->authorize('update', FundTransaction::class);
+
         $request->validate([
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
         ]);

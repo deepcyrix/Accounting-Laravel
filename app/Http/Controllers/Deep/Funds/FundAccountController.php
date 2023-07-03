@@ -17,6 +17,8 @@ class FundAccountController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('view-any', FundAccount::class);
+
         $org = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -48,6 +50,8 @@ class FundAccountController extends Controller
 
     public function store(FundAccountStoreRequest $request)
     {
+        $this->authorize('create', FundAccount::class);
+
         $org = auser()->organization;
         $fa = new FundAccount();
 
@@ -60,31 +64,48 @@ class FundAccountController extends Controller
         $fa->creator_id = auser()->id;
         $fa->save();
 
-        $bbf = FundBalance::accountWide($fa->id)
-            ->whereRemarks('beginning balance')->first();
-        if (!$bbf) {
-            $bb = FundBalance::create([
+        // $bbf = FundBalance::accountWide($fa->id)
+        //     ->whereRemarks('beginning balance')->first();
+        // if (!$bbf) {
+        //     $bb = FundBalance::create([
+        //         'organization_id' => $org->id,
+        //         'fund_account_id' => $fa->id,
+        //         'date' => date('Y-m-d'),
+        //         'balance' => 0,
+        //         'remarks' => 'beginning balance',
+        //     ]);
+        // }
+
+        FundBalance::accountWide($fa->id)
+            ->whereRemarks('beginning balance')
+            ->firstOrCreate([
                 'organization_id' => $org->id,
                 'fund_account_id' => $fa->id,
-                'date' => date('Y-m-d'),
-                'balance' => 0,
+                'date' => $request->date ?? date('Y-m-d'),
+                'balance' => $request->balance ?? 0,
+                'status' => 'beginning',
                 'remarks' => 'beginning balance',
             ]);
-        }
 
-        return redirect()->route('deep.fund-accounts.index')
+        // return redirect()->route('deep.fund-accounts.index')
+        //     ->withSuccess('Successfully Created Fund Account');
+        return redirect()->route('deep.fund-transactions.index')
             ->withSuccess('Successfully Created Fund Account');
     }
 
     public function edit($id)
     {
         $ba = FundAccount::find($id);
+        $bbalance = $ba->beginning_entry->balance ?? 0;
+        $bbdate = $ba->beginning_entry->date;
 
-        return response()->json($ba);
+        return response()->json([$ba, $bbalance, $bbdate]);
     }
 
     public function update(FundAccountUpdateRequest $request, $id)
     {
+        $this->authorize('update', FundAccount::class);
+
         $fa = FundAccount::find($id);
 
         $fa->organization_id = auser()->active_organization_id;
@@ -101,6 +122,8 @@ class FundAccountController extends Controller
 
     public function destroy($id)
     {
+        $this->authorize('delete', FundAccount::class);
+
         FundAccount::find($id)->deleteQuietly(); //deleteQuietly disable deleted event
 
         return redirect()->route('deep.fund-accounts.index')
@@ -109,6 +132,8 @@ class FundAccountController extends Controller
 
     public function batchDelete(Request $request)
     {
+        $this->authorize('delete-any', FundAccount::class);
+
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -128,6 +153,8 @@ class FundAccountController extends Controller
 
     public function confirm(Request $request)
     {
+        $this->authorize('update', FundAccount::class);
+
         $request->validate([
             'beb_date' => 'required|date:Y-m-d',
             'fund_account_id' => 'required|numeric|exists:fund_accounts,id',
@@ -156,6 +183,8 @@ class FundAccountController extends Controller
 
     public function unconfirm(Request $request)
     {
+        $this->authorize('update', FundAccount::class);
+
         $request->validate([
             'beb_date' => 'required|date:Y-m-d',
             'fund_account_id' => 'required|numeric|exists:fund_accounts,id',
@@ -191,6 +220,8 @@ class FundAccountController extends Controller
 
     public function updateBeginning(Request $request)
     {
+        $this->authorize('update', FundAccount::class);
+
         $request->validate([
             'fund_account_id' => 'required',
             'balance' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',

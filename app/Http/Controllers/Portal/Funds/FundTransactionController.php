@@ -132,6 +132,7 @@ class FundTransactionController extends Controller
         $ft->vat_output = $request->vat_output;
         $ft->remarks = $request->remarks;
         $ft->balance = $request->balance;
+        $ft->reference = $request->reference;
         $ft->creator_id = auser()->id;
 
         $ft->save();
@@ -282,6 +283,7 @@ class FundTransactionController extends Controller
                 $dataItem['deposit'] = emptyFlag($fundTran->deposit) ? null : format2Dec($fundTran->deposit);
                 $dataItem['balance'] = format2Dec($fundTran->balance);
                 $dataItem['remarks'] = $fundTran->remarks;
+                $dataItem['reference'] = $fundTran->reference;
                 $dataItem['fund_account_id'] = $fundTran->fund_account_id;
                 $dataItem['source_doc'] = $fundTran->attachments()->first() ?? 'None';
                 $dataItem['vat_input'] = format2Dec($fundTran->vat_input);
@@ -301,7 +303,7 @@ class FundTransactionController extends Controller
             'recordsTotal' => intval($recordTotal),
             'recordsFiltered' => intval($totalFiltered),
             'code' => 200,
-            'data' => $data,
+            'data' => $data
             ]);
         } else {
             return response()->json([

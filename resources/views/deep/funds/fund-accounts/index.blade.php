@@ -13,14 +13,18 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
+      @can('create', \App\Models\Funds\FundAccount::class)
+      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-flag icon"></i>
         Add Fund Account
       </a>
+      @endcan
+      @canany(['deleteAny', 'export'], \App\Models\Funds\FundAccount::class)
       @include('_partials.drop-actions')
+      @endcan
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -95,6 +99,20 @@
             'invalid' => 'select currency'
           ])
         </div>
+        <div class="mb-3">
+          <label class="form-label">Balance Date</label>
+          <input type="date" id="bb_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
+          @include('_particles.validation', [
+            'invalid' => 'select balance date'
+          ])
+        </div>
+        <div class="mb-3">
+          <label class="form-label" id="bb-label">Balance</label>
+          <input type="number" id="bb_balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="0.00">
+          @include('_particles.validation', [
+            'invalid' => 'enter beginning balance'
+          ])
+        </div>
       </div>
     </div>
     <div class="offcanvas-footer">
@@ -125,7 +143,7 @@
 
 <script>
   $(".basic").select2({
-    placeholder: "Select Custodian",
+    placeholder: "Select",
     dropdownAutoWidth: true,
     allowClear: true,
     width: '100%',
@@ -142,6 +160,8 @@
 
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');``
+    offcanvas.find('#bb_date').val('');
+    offcanvas.find('#bb_balance').val('');
 
     //Clears out the whole inputs in the form
     offcanvas.find('#custodian_id').val('').trigger('change');
@@ -166,11 +186,13 @@
 
     $.get(route('deep.fund-accounts.edit', mod_id), function (data) {
       // console.log(data);
-      offcanvas.find('#custodian_id').val(data.custodian_id).trigger('change');
-      offcanvas.find('#category').val(data.category).attr('selected', 'selected');
-      offcanvas.find('#label').val(data.label);
-      offcanvas.find('#purpose').val(data.purpose);
-      offcanvas.find('#currency_id').val(data.currency_id).trigger('change');
+      offcanvas.find('#custodian_id').val(data[0].custodian_id).trigger('change');
+      offcanvas.find('#category').val(data[0].category).attr('selected', 'selected');
+      offcanvas.find('#label').val(data[0].label);
+      offcanvas.find('#purpose').val(data[0].purpose);
+      offcanvas.find('#currency_id').val(data[0].currency_id).trigger('change');
+      offcanvas.find('#bb_date').val(data[2]);
+      offcanvas.find('#bb_balance').val(data[1]);
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });
