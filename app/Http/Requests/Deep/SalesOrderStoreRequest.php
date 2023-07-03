@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Deep;
 
+use App\Rules\OrderItemJsonRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class SalesOrderStoreRequest extends FormRequest
@@ -20,7 +21,7 @@ class SalesOrderStoreRequest extends FormRequest
             'total_amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'status' => 'required|in:draft,sent',
             'customer_id' => 'required|exists:customers,id',
-            'so_lines' => 'required|json',
+            'so_lines' => ['required', new OrderItemJsonRule],
             // 'so_item_group' => 'required|array|min:1',
             // 'so_item_group.*.so_item' => 'required|required|string',
             // 'so_item_group.*.so_description' => 'nullable|required|string',

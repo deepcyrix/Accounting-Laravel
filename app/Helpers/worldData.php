@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\File;
+
 if (!function_exists('world_get_json_data')) {
     /**
      * Parse the world data json file as associative array.

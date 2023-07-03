@@ -78,10 +78,10 @@
               @endif
             </div>
             <h3 class="card-title mt-4 text-primary">Billing Information</h3>
-            <form class="row g-3 mb-3" action="{{ route('portal.organization.update') }}" method="POST">
+            <form class="row g-3 mb-3" action="{{ route('portal.organization.update', vaultin($organization->id)) }}" method="POST">
               @csrf
               @method('PUT')
-              <input type="hidden" name="org_id" value="{{ $organization->id }}">
+              <input type="hidden" name="org_id" value="{{ vaultin($organization->id) }}">
 
               <div class="col-12 col-md-6 px-3">
                 <div class="form-group mb-2">
@@ -112,29 +112,29 @@
               <div class="col-12 col-md-6 px-3">
                 <div class="form-group mb-2">
                   <div class="form-label">Line 1: </div>
-                  <input type="text" class="form-control" placeholder="Line One" name="line_one" value="{{ $primaryAddress->line }}">
+                  <input type="text" class="form-control" placeholder="Line One" name="line_one" value="{{ $primaryAddress?->line }}">
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Line 2: </div>
-                  <input type="text" class="form-control" placeholder="Line Two" name="line_two" value="{{ $primaryAddress->line2 }}">
+                  <input type="text" class="form-control" placeholder="Line Two" name="line_two" value="{{ $primaryAddress?->line2 }}">
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Country: </div>
                   <select class="form-select" name="country" id="country">
                     <option disabled @selected(! $hasAddress)> --SELECT COUNTRY-- </option>
                     @foreach ($countries as $country)
-                    <option value="{{ $country }}" @selected($hasAddress && $primaryAddress->country == $country)>{{
+                    <option value="{{ $country }}" @selected($hasAddress && $primaryAddress?->country == $country)>{{
                       $country }}</option>
                     @endforeach
                   </select>
                 </div>
                 <div class="form-group mb-2">
                   <div class="form-label">Region: </div>
-                  <select class="form-select" name="region" id="region" @disabled(! $hasAddress)>
+                  <select class="form-select" name="region" id="region">
                     <option disabled @selected(! $hasAddress)> --SELECT REGION-- </option>
                     @if ($hasAddress)
                     @foreach ($regions as $region)
-                    <option value="{{ $region['name'] }}" id="region-option" @selected($hasAddress && $primaryAddress->
+                    <option value="{{ $region['name'] }}" id="region-option" @selected($hasAddress && $primaryAddress?->
                       region == $region['name'])> {{ $region['name'] }} </option>
                     @endforeach
                     @endif
@@ -146,7 +146,7 @@
                     <option disabled @selected(! $hasAddress)> --SELECT CITY-- </option>
                     @if ($hasAddress)
                     @foreach ($cities as $city)
-                    <option value="{{ $city['name'] }}" id="city-option" @selected($hasAddress && $primaryAddress->city
+                    <option value="{{ $city['name'] }}" id="city-option" @selected($hasAddress && $primaryAddress?->city
                       == $city['name'])> {{ $city['name'] }} </option>
                     @endforeach
                     @endif
@@ -155,13 +155,15 @@
                 <div class="form-group mb-2">
                   <div class="form-label">Zip: </div>
                   <input type="text" name="zip" class="form-control" placeholder="Zip code"
-                    value="{{ $primaryAddress->zip ?? '' }}">
+                    value="{{ $primaryAddress?->zip ?? '' }}">
                 </div>
+                @can('update organizations')
                 <div class="card-footer bg-transparent mt-auto">
                   <div class="btn-list justify-content-end">
                     <input type="submit" value="Update" class="btn btn-primary">
                   </div>
                 </div>
+                @endcan
               </div>
             </form>
           </div>

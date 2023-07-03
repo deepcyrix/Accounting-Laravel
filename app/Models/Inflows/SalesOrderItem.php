@@ -31,4 +31,9 @@ class SalesOrderItem extends Model
     {
         return $this->belongsTo(SalesOrder::class);
     }
+
+    public function itemBreakdowns()
+    {
+        return $this->hasMany(OrderItemBreakdown::class);
+    }
 }

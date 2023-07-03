@@ -11,7 +11,39 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 @include('_partials.solarform-style')
+{{-- <style>
+  .client-logo {
+    max-width: 95% !important;
+    max-height: 45px;
+  }
+  @media print {
+  
+    #print-logo {
+      max-width: 95% !important;
+      /*max-height: 50px;*/
+      max-height: 32px;
+    }
+  }
+  #company-identity {
+    width: 39%;
+    float: left;
+    height: 74px;
+    max-height: 74px;
+  }
+  #company-name {
+    font-weight: 600;
+    font-size: 25px;
+    transition: font-size 0.2s ease;
+  }
+  #company-info {
+    width:27%;
+  }
+  #company-address {
+    width:34%;
+  }
+</style> --}}
 @endsection
 
 @section('content')
@@ -27,14 +59,39 @@
         <!-- /statuses -->
         <div class="card card-lg" id="form-printable">
           <div class="card-body p-3">
-            <div class="row">
+            <section id="company-header">
+              <div class="row mb-0">
+                <div id="company-identity" class="col-xs-6 d-flex align-items-center my-2 pe-5">
+                  {{-- !! Note !! If there is logo set up in Invoice Settings, show this --}}
+                  <img id="print-logo" class="client-logo" src="{{ asset('doi/images/branding/doi-logo.png') }}">
+
+                  {{-- If there is no image set up in Invoice Settings, set this as default: --}}
+                  {{-- <span id="company-name">DeepOffice, Inc.</span> --}}
+                </div>
+                <div id="company-info" class="col-xs-6 my-2">
+                  <div>TIN: <strong>010-088-875</strong></div>
+                  <div>https://deepofficegroup.com</div>
+                  <div>cfo@deepofficegroup.com</div>
+                  <div>+632 683 7565</div>
+                </div>
+                <div id="company-address" class="col-xs-6 my-2">
+                  <div>7th Flr 8 Rockwell, Hidalgo Drive, Rockwell Center</div>
+                  <div>Makati, Metro Manila 1210</div>
+                  <div>Philippines</div>
+                </div>
+              </div>
+            </section>
+
+            <hr class="mt-2">
+            {{-- <div class="row">
               <div class="col-4">
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="org_logo" src="{{ getPrimeFile($org->logo) }}" style='height: 100%; width: 100%; object-fit: contain'>
+                <img id="org_logo" src=" {{ getPrimeFile($org->logo) }} " style='height: 100%; width: 100%; object-fit: contain'>
+                <img id="print-logo" class="client-logo p-3" src="{{ asset('doi/images/branding/doi-logo.png') }}">
               </div>
-            </div>
+            </div> --}}
             <div class="row">
               <div class="col-3">
               </div>
@@ -332,8 +389,18 @@
               <div class="col-10">
               @foreach($pr->paymentRequestItems as $pri)
                 @if(!is_null($pri->attachments))
+                  @php
+                    $extension = pathinfo($pri->attachments()->first()->name, PATHINFO_EXTENSION);
+                    $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
+                    $isDocument = in_array($extension, ['pdf', 'doc', 'docx']);
+                  @endphp
                   <h3>PRF No. {{ $pr->code }}.SD{{ $pri->code }}</h3>
-                  <img src="{{ route('portal.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
+                  @if ($isImage)
+                    <img src="{{ route('portal.media-files.retrieveImg', $pri->attachments()->first()->uuid) }}">
+                  @else
+                    <a href="{{ route('portal.media-files.retrieve', $pri->attachments()->first()->uuid) }}"
+                      target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$pri->attachments()->first()->name}}</a>
+                  @endif
                   @if(!$loop->last)
                   <hr class="mb-3 mt-1">
                   @endif
@@ -839,5 +906,7 @@
     width: '100%'
   });
 </script>
-@include('_particles.print-doc-js', ['entity' => 'PRF'])
+{{-- @include('_particles.print-doc-js', ['entity' => 'PRF']) --}}
+
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
 @endsection

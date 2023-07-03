@@ -31,6 +31,9 @@
 .form-title {
   font-size: 2.2rem
 }
+.form-title-pbi {
+  font-size: 1.6rem !important
+}
 #doc-items .sub-item {
   font-style: italic;
 }
@@ -61,7 +64,7 @@ tr#total-1 td {
   font-size: 1.05em;
 }
 td#less-withholding-title {
-  font-size: 0.95em;
+  font-size: 0.95em; 
 }
 tr#total-2 td {
   border-top: 4px double rgba(98, 105, 118, 0.16) !important;
@@ -90,10 +93,10 @@ div.admin-section span {
 .signatory-entry {
   padding-top: 4em !important;
 }
-#edit-signatories,
+/*#edit-signatories,
 #doc-footer{
   display: none;
-}
+}*/
 #btn-print {
   position: relative;
 }
@@ -142,7 +145,10 @@ div.admin-section span {
   }
   .form-title {
     font-size: 1.7rem;
-  } 
+  }
+  .form-title-pbi {
+    font-size: 1.2rem !important;
+  }
   table#doc-items-list thead th {
     padding-top: 0.7em;
     padding-bottom: 0.6em;

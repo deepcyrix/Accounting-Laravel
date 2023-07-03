@@ -18,6 +18,7 @@
         </div>
       </div>
     </a>
+    @can('list organizations')
     <a href="{{ route('portal.organization.logs') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.organization.logs') }}">
       <div class="row">
         <div class="col-auto">
@@ -35,6 +36,7 @@
         </div>
       </div>
     </a>
+    @endcan
     @can('list users')
     <a href="{{ route('portal.organization.users') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.organization.users') }}">
       <div class="row">

@@ -188,6 +188,25 @@
                             <strong>{{ $message }}</strong>
                           </span>
                         @enderror
+                        <table>
+                          <tbody data-bind="foreach: breakdowns">
+                              <tr>
+                                <td>
+                                  <input placeholder="description" data-bind='value: brk_desc'
+                                  class="form-control form-control-sm d-inline" style="width: 100%" />
+                                </td>
+                                <td>
+                                  <input type="text" placeholder="quantity" data-bind='value: brk_qty'
+                                  class="form-control form-control-sm d-inline" style="width: 100%"
+                                  onkeypress="validateInput(event)" />
+                                </td>
+                                <td class="text-center">
+                                  <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
+                                </td>
+                              </tr>
+                          </tbody>
+                        </table>
+                        <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
                       </td>
                       <td>
                         <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" value="0.00" step="0.1">
@@ -261,6 +280,7 @@
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   @include('_particles.customer-select')
 @endsection
 
@@ -282,6 +302,43 @@ function formatCurrency(value) {
     return formatter.format(value);
 }
 
+function validateInput(event) {
+  const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
+  const input = event.key;
+  
+  if (specialChars.test(input)) {
+    event.preventDefault();
+  }
+}
+//Register Custom Validation
+ko.validation.rules['notGreater'] = {
+    validator: function (val, params) {
+      if(isNaN(val)){
+        val = 0;
+      }
+      return parseFloat(val) <= parseInt(params);
+    },
+    message: 'The field must not be greater than quantity'
+};
+ko.validation.registerExtenders();
+
+ko.validation.init({
+  messagesOnModified: true,
+  insertMessages: false,
+})
+
+var ItemBreakdown = function(item){
+  var self = this;
+  //Extend and validation belong to validation extension
+  self.id = ko.observable(item ? item.id : '');
+  self.brk_desc = ko.observable(item ? item.description : '').extend({ required: {message: 'Description Breakdown is required '} });
+  self.brk_qty = ko.observable(item ? item.qty : '').extend({
+    required: {message:'Quantity Breakdown is required '} ,
+  });
+
+  self.errors = ko.validation.group(self);
+}
+
 var ItemLine = function(soItem) {
   var self = this;
 
@@ -294,6 +351,33 @@ var ItemLine = function(soItem) {
   self.subtotal = ko.pureComputed( function () {
     return self.quantity() * self.unit_cost();
   }, self);
+
+  if(soItem){
+    var mappedBreak = $.map(soItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
+    self.breakdowns = ko.observableArray(mappedBreak);
+  }
+  else{
+    self.breakdowns = ko.observableArray();
+  }
+
+  self.total_breakdown = ko.pureComputed(function(){
+    var vat = 0;
+    $.each(self.breakdowns(), function() {
+      var brkQty = parseFloat(this.brk_qty());
+      if (!isNaN(brkQty)) {
+        vat += brkQty;
+      }
+    });
+    return vat
+  }).extend({
+    notGreater: {
+      params: self.quantity,
+      message: 'Quantity Breakdown must not be greater than quantity '
+    }
+  }).extend({validatable: true});
+
+  self.errors = ko.validation.group(self);
+
 };
 
 var ItemTotal = function() {
@@ -305,40 +389,75 @@ var ItemTotal = function() {
     self.soItems = ko.observable();
     self.initialize = ko.observable(true);
     self.lines = ko.observableArray(mappedOrders);
+    self.errors = ko.pureComputed(function() {
+        var dataToSave = $.map(self.lines(), function(line) {
+          var brkdowns = $.map(line.breakdowns(), function(brkline) {
+            var length = brkline.errors().length + line.errors().length;
+            var messages = brkline.errors().concat(line.errors());
+            return {
+              length: length,
+              messages: messages
+            }
+          });
+          return brkdowns
+        })
+        return dataToSave;
+      })
     self.grandTotal = ko.pureComputed(function() {
         var total = 0;
         $.each(self.lines(), function() { total += this.subtotal() });
         var dataToSave = $.map(self.lines(), function(line) {
+          var brkdowns = $.map(line.breakdowns(), function(brkline) {
+            return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
+          });
           return {
             id: line.id(),
             item: line.item(),
             description: line.description(),
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),
-            subtotal: line.subtotal()
+            subtotal: line.subtotal(),
+            breakdowns: brkdowns
           }
         });
         self.soItems(JSON.stringify(dataToSave));
         return total;
     });
 
+    self.addBreakline = function(line) {
+      line.breakdowns.push(new ItemBreakdown())
+    };
+
+    self.removeBreakline = function(breakline) {
+      $.each(self.lines(), function() { this.breakdowns.remove(breakline) })
+    };
+
     self.draftForm = function() {
+      var errorMessages = self.errors().map(function(error) {
+        return error['messages'];
+      });
+      var uniqueMessages = [...new Set(errorMessages.flat())];
       if(self.grandTotal() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form as draft?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $('#so-status').val('draft');
-            $("#so-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        if (self.errors().every(function(value) { return value['length'] === 0 })) {
+          Swal.fire({
+            title: "Are you sure to submit form as draft?",
+            text: "Confirm to proceed..",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, submit!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true,
+            }).then(function(result) {
+            if (result.value) {
+              $('#so-status').val('draft');
+              $("#so-form")[0].submit();
+            } else if (result.dismiss === "cancel") {
+            }
+          });
+        }
+        else{
+          toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+        }
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
@@ -346,21 +465,26 @@ var ItemTotal = function() {
 
     self.submitForm = function() {
       if(self.grandTotal() > 0){
-        Swal.fire({
-          title: "Are you sure to submit form?",
-          text: "Confirm to proceed..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes, submit!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-          if (result.value) {
-            $('#so-status').val('sent');
-            $("#so-form")[0].submit();
-          } else if (result.dismiss === "cancel") {
-          }
-        });
+        if (self.errors().every(function(value) { return value['length'] === 0 })) {
+          Swal.fire({
+            title: "Are you sure to submit form?",
+            text: "Confirm to proceed..",
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, submit!",
+            cancelButtonText: "No, cancel!",
+            reverseButtons: true,
+            }).then(function(result) {
+            if (result.value) {
+              $('#so-status').val('sent');
+              $("#so-form")[0].submit();
+            } else if (result.dismiss === "cancel") {
+            }
+          });
+        }
+        else{
+          toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+        }
       } else {
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }

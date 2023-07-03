@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Organization;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,6 +15,7 @@ class PortalOrganizationUpdateRequest extends FormRequest
 
     public function rules(): array
     {
+        $org = Organization::find(vaultout($this->org_id));
         return [
             'organization_name' => ['required', 'max:255'],
             'tin' => ['required', 'string', 'max:40'],

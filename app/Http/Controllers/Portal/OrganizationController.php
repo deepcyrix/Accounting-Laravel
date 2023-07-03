@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PortalOrganizationUpdateRequest;
 use App\Models\Organization;
+use App\Models\Address;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -16,7 +17,7 @@ class OrganizationController extends Controller
         /** @var Organization */
         $organization = auser()->organization;
 
-        $this->authorize('update', $organization);
+        //$this->authorize('view', $organization);
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Organization'],
@@ -26,7 +27,7 @@ class OrganizationController extends Controller
         $profile = $organization->profile;
         $primaryAddress = $organization->addresses?->where('type', 'primary')->first();
 
-        $hasAddress = $primaryAddress->exists;
+        $hasAddress = $primaryAddress?->exists;
 
         $countries = world_get_countries();
         $regions = $hasAddress ? world_get_states_by_country($primaryAddress->country) : [];
@@ -60,13 +61,13 @@ class OrganizationController extends Controller
         $user->active_organization_id = $organization->id;
         $user->save();
 
-        return redirect()->route('portal.organization.index')
+        return redirect()->route('portal.home')
             ->withSuccess('Successfully switch active organization to ' . $organization->name);
     }
 
-    public function update(PortalOrganizationUpdateRequest $request)
+    public function update(PortalOrganizationUpdateRequest $request, $org_id)
     {
-        $organization = Organization::query()->find($request->org_id);
+        $organization = Organization::query()->find(vaultout($org_id));
 
         abort_if(!$organization, 404);
         $this->authorize('update', $organization);
@@ -91,14 +92,28 @@ class OrganizationController extends Controller
                 ]);
             }
             $organization->update(['name' => $request->organization_name]);
-            $address->update([
-                'line' => $request->line_one,
-                'line2' => $request->line_two,
-                'city' => $request->city,
-                'region' => $request->region,
-                'country' => $request->country,
-                'zip' => $request->zip,
-            ]);
+            if($address){
+                $address->update([
+                    'line' => $request->line_one,
+                    'line2' => $request->line_two,
+                    'city' => $request->city,
+                    'region' => $request->region,
+                    'country' => $request->country,
+                    'zip' => $request->zip,
+                ]);
+            }
+            else{
+                $address = Address::create([
+                    'line' => $request->line_one,
+                    'line2' => $request->line_two,
+                    'city' => $request->city,
+                    'region' => $request->region,
+                    'country' => $request->country,
+                    'zip' => $request->zip,
+                ]);
+                $organization->addresses()->save($address);
+            }
+
 
             DB::commit();
         } catch (QueryException $exception) {
@@ -108,7 +123,7 @@ class OrganizationController extends Controller
             return redirect()->route('portal.organization.index')->with('error', 'Something went wrong please try again');
         }
 
-        return redirect()->route('portal.home')->with('success', 'Organization updated successfully');
+        return redirect()->route('portal.organization.index')->with('success', 'Organization updated successfully');
     }
 
     public function retrieve($uuid)
