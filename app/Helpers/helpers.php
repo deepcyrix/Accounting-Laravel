@@ -6,12 +6,20 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-//Authentication and User Management
+//
+/**
+ * Authentication and User Management
+ *
+ * @return \App\Models\User|null
+ */
 function auser()
 {
     return auth()->user();
 }
 
+/**
+ * @return string
+ */
 function getUserAvatar()
 {
     if (auser()->avatar) {
@@ -21,11 +29,18 @@ function getUserAvatar()
     }
 }
 
+/**
+ * @return string
+ */
 function userSide()
 {
     return auser()->type == 'deepend' ? 'deep' : 'portal';
 }
 
+/**
+ * @param string $searchValue
+ * @return bool
+ */
 function permissionsCheck($searchValue)
 {
     $currentUser = session('current_user');
@@ -40,6 +55,10 @@ function permissionsCheck($searchValue)
 }
 
 //String Manipulation and Formatting:
+/**
+ * @param \Illuminate\Database\Eloquent\Model $model
+ * @return string
+ */
 function getDocPrefix($model)
 {
     $code = '';
@@ -76,16 +95,28 @@ function getDocPrefix($model)
     return $code;
 }
 
+/**
+ * @param string $string
+ * @return string
+ */
 function snakeToWords($string)
 {
     return ucwords(str_replace('_', ' ', $string));
 }
 
+/**
+ * @param string $str
+ * @return string
+ */
 function underscoreToDash($str)
 {
     return str_replace('_', '-', $str);
 }
 
+/**
+ * @param string $str
+ * @return string
+ */
 function initials($str)
 {
     $ret = '';
@@ -96,6 +127,10 @@ function initials($str)
     return $ret;
 }
 
+/**
+ * @param string $name
+ * @return string
+ */
 function determineNameType($name)
 {
     if (empty($name)) {
@@ -113,6 +148,10 @@ function determineNameType($name)
     return 'Company';
 }
 
+/**
+ * @param string $name
+ * @return string
+ */
 function determineName($name)
 {
     $full_name = $name;
@@ -154,6 +193,10 @@ function determineName($name)
     return $result;
 }
 
+/**
+ * @param string $str
+ * @return string
+ */
 function chunkWord($str)
 {
     if (str_contains($str, '-')) {
@@ -166,11 +209,19 @@ function chunkWord($str)
     }
 }
 
+/**
+ * @param string $str
+ * @return string
+ */
 function pluralize($entity)
 {
     return strtolower(Str::studly(Str::plural($entity)));
 }
 
+/**
+ * @param string $str
+ * @return string
+ */
 function singularize($entity)
 {
     $singular = Str::singular($entity);
@@ -178,6 +229,10 @@ function singularize($entity)
     return ucfirst($singular);
 }
 
+/**
+ * @param string $val
+ * @return string
+ */
 function prTypeStr($val)
 {
     $arr = [
@@ -190,6 +245,10 @@ function prTypeStr($val)
     return $arr[$val];
 }
 
+/**
+ * @param string $val
+ * @return string
+ */
 function vatBadge($val)
 {
     $arr = [
@@ -202,6 +261,11 @@ function vatBadge($val)
 }
 
 //Data and File handling
+/**
+ *
+ * @param string|mixed $file
+ * @return \Illuminate\Contracts\Routing\UrlGenerator|string|void
+ */
 function getDynamicFile($file)
 {
     if ($file) {
@@ -221,6 +285,10 @@ function getDynamicFile($file)
     }
 }
 
+/**
+ * @param string $url
+ * @return string
+ */
 function getPrimeFile($url)
 {
     $pathToFile = config('solarflow.primecc_url') . '/storage/' . $url;
@@ -235,6 +303,10 @@ function getPrimeFile($url)
     return $pathToFile;
 }
 
+/**
+ * @param string $url
+ * @return string
+ */
 function getLocalFile($url)
 {
     $pathToFile = url('/') . '/storage/' . $url;
@@ -242,26 +314,48 @@ function getLocalFile($url)
     return $pathToFile;
 }
 
+/**
+ * @param string $url
+ * @return bool
+ */
 function deleteLocalFile($url)
 {
     return Storage::disk('public')->delete($url);
 }
 
+/**
+ * @param string $url
+ * @return string
+ *
+ * @throws \RuntimeException
+ */
 function getAwsFile($url)
 {
     return Storage::disk('s3')->temporaryUrl($url, '+2 minutes');
 }
 
+/**
+ * @param string $url
+ * @return string|null
+ */
 function directAwsFile($url)
 {
     return Storage::disk('s3')->get($url);
 }
 
+/**
+ * @param string $url
+ * @return bool
+ */
 function deleteAwsFile($url)
 {
     return Storage::disk('s3')->delete($url);
 }
 
+/**
+ * @param string $path
+ * @return string
+ */
 function getMime($path)
 {
     $mime = substr($path, strrpos($path, '/') + 1);
@@ -270,6 +364,10 @@ function getMime($path)
     return $mime;
 }
 
+/**
+ * @param string $val
+ * @return bool
+ */
 function emptyFlag($val)
 {
     if (is_null($val) || empty($val) || $val == '') {
@@ -279,11 +377,21 @@ function emptyFlag($val)
     }
 }
 
+/**
+ * @param int $min
+ * @param int $max
+ * @return int
+ */
 function random_float($min, $max)
 {
     return random_int($min, $max - 1) + (random_int(0, PHP_INT_MAX - 1) / PHP_INT_MAX);
 }
 
+/**
+ * @param int $max
+ * @param int $count
+ * @return array<int>
+ */
 function generateRandomNumbers($max, $count)
 {
     $randoms = [];
@@ -312,6 +420,11 @@ function generateRandomNumbers($max, $count)
     return $numbers;
 }
 
+/**
+ * @param string $path
+ * @param string $href
+ * @return string
+ */
 function displayFile($path, $href)
 {
     $mime = getMime($path);
@@ -334,6 +447,10 @@ function displayFile($path, $href)
     }
 }
 
+/**
+ * @param bool $bool
+ * @return string
+ */
 function YesNo($bool)
 {
     if ($bool) {
@@ -344,6 +461,11 @@ function YesNo($bool)
 }
 
 //Menu Management
+/**
+ * @param string $route
+ * @param string $group
+ * @return string
+ */
 function activeMenu($route, $group = null)
 {
     $currentRoute = Route::currentRouteName();
@@ -356,6 +478,10 @@ function activeMenu($route, $group = null)
     return '';
 }
 
+/**
+ * @param string $segment
+ * @return string
+ */
 function activeMenuByUrlSegment($segment)
 {
     $currentUrl = url()->current();
@@ -404,6 +530,10 @@ function activeSettingsMenu()
 }
 
 //security
+/**
+ * @param mixed $string
+ * @return string
+ */
 function vaultin($string)
 {
     do {
@@ -413,6 +543,10 @@ function vaultin($string)
     return $cipher;
 }
 
+/**
+ * @param string $string
+ * @return string
+ */
 function cleanvaultin($string)
 {
     $cipher_method = 'aes-128-ctr';
@@ -424,6 +558,12 @@ function cleanvaultin($string)
     return $crypted_token;
 }
 
+/**
+ * @param string $crypted_token
+ * @return string|false
+ *
+ * @throws \RuntimeException
+ */
 function vaultout($crypted_token)
 {
     list($crypted_token, $enc_iv) = explode('::', $crypted_token);

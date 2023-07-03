@@ -3,6 +3,10 @@
 //Description: Helper functions in relation to date and time manipulation
 use Carbon\Carbon;
 
+/**
+ * @param int|string|null $currentHour
+ * @return string
+ */
 function welcome($currentHour = null)
 {
     if ($currentHour === null) {
@@ -18,11 +22,19 @@ function welcome($currentHour = null)
     }
 }
 
+/**
+ * @param string $date
+ * @return string|false
+ */
 function weekDay($date)
 {
     return date('N', strtotime($date));
 }
 
+/**
+ * @param string $dateString
+ * @return bool
+ */
 function ymdDateFormat($dateString) {
     $format = 'Y-m-d';
     $date = Carbon::createFromFormat($format, $dateString);
@@ -30,6 +42,10 @@ function ymdDateFormat($dateString) {
     return $date && $date->format($format) === $dateString;
 }
 
+/**
+ * @param string $string
+ * @return string[]
+ */
 function getRangePeriod($string)
 {
     $dateParts = explode(' - ', $string);
@@ -44,6 +60,12 @@ function getRangePeriod($string)
     return $dateParts;
 }
 
+/**
+ * @param string $start
+ * @param string $end
+ * @param string $dayOfWeek
+ * @return int
+ */
 function countDayInPeriod($start, $end, $dayOfWeek)
 {
     $startDate = new DateTime($start);
@@ -62,6 +84,12 @@ function countDayInPeriod($start, $end, $dayOfWeek)
     return $count;
 }
 
+/**
+ * @param string $startDate
+ * @param string $endDate
+ * @param string $expectedDate
+ * @return string[]
+ */
 function getQuarterlyRecurrences($startDate, $endDate, $expectedDate)
 {
     $recurrences = [];
@@ -79,6 +107,12 @@ function getQuarterlyRecurrences($startDate, $endDate, $expectedDate)
     return $recurrences;
 }
 
+/**
+ * @param string $startDate
+ * @param string $endDate
+ * @param string $cycleType
+ * @return int
+ */
 function getCycleCount($startDate, $endDate, $cycleType)
 {
     $start = Carbon::createFromFormat('Y-m-d', $startDate);
@@ -102,6 +136,10 @@ function getCycleCount($startDate, $endDate, $cycleType)
     }
 }
 
+/**
+ * @param string $quarter
+ * @return int[]
+ */
 function getValidMonthsForQuarter($quarter)
 {
     $validMonths = [];
@@ -123,6 +161,10 @@ function getValidMonthsForQuarter($quarter)
     return $validMonths;
 }
 
+/**
+ * @param int|string $monthNumber
+ * @return string
+ */
 function getMonthName($monthNumber)
 {
     if ($monthNumber < 1 || $monthNumber > 12) {
@@ -132,6 +174,10 @@ function getMonthName($monthNumber)
     return date('M', mktime(0, 0, 0, $monthNumber, 1));
 }
 
+/**
+ * @param \Carbon\Carbon|mixed $monthNumber
+ * @return string
+ */
 function humanify($date)
 {
     if ($date instanceof Carbon) {
@@ -141,6 +187,11 @@ function humanify($date)
     }
 }
 
+/**
+ * @param string $date
+ * @param string $periodType
+ * @return string
+ */
 function aesDate($date, $periodType = 'daily')
 {
     switch($periodType) {
@@ -159,6 +210,10 @@ function aesDate($date, $periodType = 'daily')
     }
 }
 
+/**
+ * @param string|int $year
+ * @return string
+ */
 function getQuarterEndDates($year)
 {
     $end_dates = [];
@@ -170,6 +225,10 @@ function getQuarterEndDates($year)
     return $end_dates;
 }
 
+/**
+ * @param string $date
+ * @return int
+ */
 function getQuarter($date)
 {
     $month = date('n', strtotime($date));
@@ -177,6 +236,10 @@ function getQuarter($date)
     return ceil($month / 3);
 }
 
+/**
+ * @param string $year
+ * @return string
+ */
 function getYearEndDates($year)
 {
     return date('Y-m-d', strtotime("$year-12-31"));
@@ -187,6 +250,11 @@ function isPastDue($due, $date)
     return daysPastDue($due, $date) > 0 ? true : false;
 }
 
+/**
+ * @param string $due
+ * @param string $date
+ * @return int|float
+ */
 function daysPastDue($due, $date)
 {
     // usage:
@@ -212,6 +280,11 @@ function daysPastDue($due, $date)
     return $daysPastDue;
 }
 
+/**
+ * @param int $numDays
+ * @param string|null $date
+ * @return int[]
+ */
 function daysBefore($numDays = 5, $date = null)
 {
     if ($date === null) {
@@ -234,6 +307,11 @@ function daysBefore($numDays = 5, $date = null)
     return $workingDays;
 }
 
+/**
+ * @param int $numDays
+ * @param string|null $date
+ * @return int[]
+ */
 function daysFromNow($numDays = 5, $date = null)
 {
     if ($date === null) {
@@ -256,6 +334,11 @@ function daysFromNow($numDays = 5, $date = null)
     return $workingDays;
 }
 
+/**
+ * @param int $numFridays
+ * @param string|null $date
+ * @return array
+ */
 function weeksBefore($numFridays = 5, $date = null)
 {
     if ($date === null) {
@@ -280,6 +363,11 @@ function weeksBefore($numFridays = 5, $date = null)
     return array_reverse($fridays);
 }
 
+/**
+ * @param int $numFridays
+ * @param string|null $date
+ * @return array
+ */
 function weeksFromNow($numFridays = 5, $date = null)
 {
     if ($date === null) {
@@ -301,6 +389,11 @@ function weeksFromNow($numFridays = 5, $date = null)
     return $fridays;
 }
 
+/**
+ * @param int $numMonths
+ * @param string|null $date
+ * @return array
+ */
 function monthsBefore($numMonths = 4, $date = null)
 {
     if ($date === null) {
@@ -332,6 +425,11 @@ function monthsBefore($numMonths = 4, $date = null)
     return $dates;
 }
 
+/**
+ * @param int $numMonths
+ * @param string|null $date
+ * @return array
+ */
 function monthsFromNow($numMonths = 5, $date = null)
 {
     if ($date === null) {
@@ -360,6 +458,11 @@ function monthsFromNow($numMonths = 5, $date = null)
     return $dates;
 }
 
+/**
+ * @param int $numQuarters
+ * @param string|null $date
+ * @return array
+ */
 function quartersBefore($numQuarters = 4, $date = null)
 {
     if ($date === null) {
@@ -399,6 +502,11 @@ function quartersBefore($numQuarters = 4, $date = null)
     return $dates;
 }
 
+/**
+ * @param int $numQuarters
+ * @param string|null $date
+ * @return array
+ */
 function quartersFromNow($numQuarters = 5, $date = null)
 {
     if ($date === null) {
@@ -431,6 +539,11 @@ function quartersFromNow($numQuarters = 5, $date = null)
     return $dates;
 }
 
+/**
+ * @param int $numYears
+ * @param string|null $date
+ * @return array
+ */
 function yearsBefore($numYears = 4, $date = null)
 {
     if ($date === null) {
@@ -462,6 +575,11 @@ function yearsBefore($numYears = 4, $date = null)
     return $dates;
 }
 
+/**
+ * @param int $numYears
+ * @param string|null $date
+ * @return array
+ */
 function yearsFromNow($numYears = 5, $date = null)
 {
     if ($date === null) {
@@ -490,6 +608,13 @@ function yearsFromNow($numYears = 5, $date = null)
     return $dates;
 }
 
+/**
+ * @param \Illuminate\Database\Eloquent\Model|mixed $model
+ * @param string $log
+ * @param array|null $group
+ * @param mixed|null $event
+ * @return array
+ */
 function tracelog($model, $log, $group = null, $event = null)
 {
     //$groups = ['inflows', 'outflows', 'banks', 'funds', 'reports', 'settings', 'users', 'databases', 'others'];

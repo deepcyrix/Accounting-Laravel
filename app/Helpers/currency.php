@@ -1,10 +1,18 @@
 <?php
 
+/**
+ * @param int|float $val
+ * @return boolean
+ */
 function is_decimal($val)
 {
     return is_numeric($val) && floor($val) != $val;
 }
 
+/**
+ * @param int|float $val
+ * @return float|int
+ */
 function format2Dec($val)
 {
     return number_format((float) $val, 2, '.', ',');
@@ -19,6 +27,10 @@ function accting_format($amount)
     return decimy($amount);
 }
 
+/**
+ * @param int|float $number
+ * @return string|false
+ */
 function numerify($number)
 {
     if (strpos($number, '.00') !== false) {
@@ -28,16 +40,28 @@ function numerify($number)
     }
 }
 
+/**
+ * @param int|float $val
+ * @return string
+ */
 function decimy($val)
 {
     return number_format((float) $val, 2, '.', ',');
 }
 
+/**
+ * @param int|float $value
+ * @return string
+ */
 function monefy($value, $symbol = '₱')
 {
     return $symbol . format2Dec($value);
 }
 
+/**
+ * @param string $num
+ * @return string
+ */
 function wordify($num)
 {
     $f = new NumberFormatter('en_US', NumberFormatter::SPELLOUT);
@@ -57,6 +81,10 @@ function wordify($num)
     return $integerText . ' Pesos' . ($fractionText ? ' and ' . $fractionText : '');
 }
 
+/**
+ * @param string $str
+ * @return string
+ */
 function ucwordsWithHyphens($str)
 {
     return preg_replace_callback('/\b(\w)/', function ($matches) {
