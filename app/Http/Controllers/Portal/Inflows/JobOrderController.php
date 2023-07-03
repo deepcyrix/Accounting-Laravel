@@ -7,6 +7,7 @@ use App\Http\Requests\Portal\SalesOrderStoreRequest;
 use App\Http\Requests\Portal\SalesOrderUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
+use App\Models\Project;
 use App\Models\Inflows\SalesOrder;
 use App\Models\StatusFlag;
 use DB;
@@ -53,8 +54,9 @@ class JobOrderController extends OrderController
         ];
 
         $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
 
-        return view(userSide() . '.inflows.job-orders.create', compact('breadcrumbs', 'org', 'customers'));
+        return view(userSide() . '.inflows.job-orders.create', compact('breadcrumbs', 'org', 'customers','projects'));
     }
 
     public function store(SalesOrderStoreRequest $request)
@@ -111,8 +113,9 @@ class JobOrderController extends OrderController
         ];
 
         $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
 
-        return view(userSide() . '.inflows.job-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers'));
+        return view(userSide() . '.inflows.job-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers','projects'));
     }
 
     public function update(SalesOrderUpdateRequest $request, $cipher)
