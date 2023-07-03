@@ -1,5 +1,9 @@
 <?php
 
+/**
+ * @param int $id
+ * @return string
+ */
 function trID($id)
 {
     $html =

@@ -6,16 +6,28 @@ use App\Models\Customer;
 use App\Models\Permission;
 use App\Models\Vendor;
 
+/**
+ * @param string $date
+ * @return boolean
+ */
 function hasBankBalance($date)
 {
     return BankBalance::where('date', $date)->exists();
 }
 
+/**
+ * @param string $date
+ * @return boolean
+ */
 function hasBankStatement($date)
 {
     return BankStatement::where('date', $date)->exists();
 }
 
+/**
+ * @param string $str
+ * @return int|null
+ */
 function getPermissionId($str)
 {
     $permission = Permission::where('name', $str)->first();
@@ -24,6 +36,10 @@ function getPermissionId($str)
     return $id;
 }
 
+/**
+ * @param string $strName
+ * @return int
+ */
 function getPayee($strName)
 {
     $payee = Vendor::find($strName);
@@ -43,6 +59,10 @@ function getPayee($strName)
     return $payee_id;
 }
 
+/**
+ * @param string $strName
+ * @return int
+ */
 function getCustomer($strName)
 {
     $customer = Customer::find($strName);
@@ -62,6 +82,10 @@ function getCustomer($strName)
     return $customer_id;
 }
 
+/**
+ * @param string $string
+ * @return string
+ */
 function inputTaxType($string)
 {
     switch($string) {
@@ -84,6 +108,11 @@ function inputTaxType($string)
     }
 }
 
+/**
+ * @param string $model
+ * @param string|mixed $entry
+ * @return string[]
+ */
 function listStatuses($model, $entry)
 {
     switch($model) {
