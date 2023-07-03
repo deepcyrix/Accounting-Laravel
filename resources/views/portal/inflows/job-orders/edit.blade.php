@@ -274,7 +274,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -325,7 +325,7 @@ function formatCurrency(value) {
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
   const input = event.key;
-  
+
   if (specialChars.test(input)) {
     event.preventDefault();
   }
@@ -460,7 +460,7 @@ var ItemTotal = function() {
       if(self.grandTotal() > 0){
         if (self.errors().every(function(value) { return value['length'] === 0 })) {
           Swal.fire({
-            title: "Are you sure to submit form as draft?",
+            title: "Are you sure to save form as draft?",
             text: "Confirm to proceed..",
             icon: "question",
             showCancelButton: true,
@@ -545,17 +545,17 @@ var ItemTotal = function() {
               url: route('portal.orders.removeItem',line.id()),
               type: 'DELETE',
               success: function(result){
-                self.lines.remove(line) 
+                self.lines.remove(line)
               }
             });
           } else if (result.dismiss === "cancel") {
           }
-        }); 
+        });
       }
       else{
         self.lines.remove(line);
       }
-      
+
     };
 };
 ko.applyBindings(new ItemTotal());

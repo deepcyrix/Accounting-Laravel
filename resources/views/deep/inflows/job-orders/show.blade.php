@@ -25,77 +25,11 @@
         <!-- /statuses -->
         <div id="salesorder-doc" class="doc-preview card border-0 mb-3">
           <div id="form-printable" class="card-body">
-            <section id="company-header">
-              <div class="row mb-0">
-                <div id="company-identity" class="col-xs-6 d-flex align-items-center my-2 pe-5">
-                  @if($org->logo)
-                    <img id="print-logo" class="client-logo" src="{{ getPrimeFile($org->logo) }}">
-                  @else
-                    <span id="company-name">{{ $org->name }}</span>
-                  @endif
-                  </div>
-                <div id="company-info" class="col-xs-6 my-2">
-                  <div>TIN: <strong>{{ $org->profile? $org->profile->tin : '-' }}</strong></div>
-                  <div>{{ $org->profile? $org->profile->website : '-' }}</div>
-                  <div>{{ $org->profile? $org->profile->email : '-' }}</div>
-                  <div>{{ $org->profile? $org->profile->telephone : '-' }}</div>
-                  </div>
-                <div id="company-address" class="col-xs-6 my-2">
-                  @if($org->primary)
-                    {!! $org->primary->form_address !!}
-                  @else
-                    <div>No primary address</div>
-                  @endif
-                  </div>
-                </div>
-            </section>
-
+            @include('_particles.org-info', ['organization' => $org])
             <hr class="mt-2">
-
             <section id="doc-header">
               <div class="d-flex justify-content-between">
-                <div class="invoice-to px-4">
-                  <p class="fw-bold fs-3 mb-1 subtitle">Customer:</p>
-                  <p id="customer-name" class="fw-bold mb-1">{{ $so->customer->entry }}</p>
-                  <div class="mb-1">
-                    <span class="me-1">Address:</span>
-                    @if($so->customer->billing)
-                      <span id="customer-address1" class="fw-semibold">
-                        {{ $so->customer->billing->line }}
-                      </span>
-                      <div id="customer-address2" class="fw-semibold" style="">
-                        Small Heath, B10 0HF, UK
-                        {{ $so->customer->billing->city . ', ' . $so->customer->billing->region . ', ' . $so->customer->billing->zip . $so->customer->billing->country; }}
-                      </div>
-                    @elseif($so->customer->primary)
-                    <span id="customer-address1" class="fw-semibold">
-                      {{ $so->customer->primary->line }}
-                    </span>
-                    <div id="customer-address2" class="fw-semibold" style="">
-                      {{ $so->customer->primary->city . ', ' . $so->customer->primary->region . ', ' . $so->customer->primary->zip . $so->customer->primary->country; }}
-                    </div>
-                    @else
-                    <span id="customer-address1" class="fw-semibold">
-                      None
-                    </span>
-                    <div id="customer-address2" class="fw-semibold" style="">
-                      None
-                    </div>
-                    @endif
-                  </div>
-                  <div class="mb-1">
-                     <span class="me-1">TIN:</span>
-                     <span id="customer-tin">718-986-606</span>
-                  </div>
-                  <div class="mb-1">
-                     <span class="me-1">Email:</span>
-                     <span id="customer-email">peakyFBlinders@gmail.com</span>
-                </div>
-                  <div class="mb-1">
-                     <span class="me-1">Contact:</span>
-                     <span id="customer-contact">0929-123-3456</span>
-              </div>
-                </div>
+                @include('_particles.customer-info', ['customer' => $so->customer])
                 <div class="invoice-info px-4" style="margin-top:-6px;">
                   <span class="fw-bold form-title">JOB ORDER</span>
                   <p id="form-control-no" class="subtitle mb-2"><strong>SO#{{ $so->code }}</strong></p>
@@ -112,7 +46,6 @@
                     <span class="me-1">Status:</span>
                     <span class="fw-semibold">{{ $so->currentStatus()->name }}</span>
                 </div>
-
                 </div>
               </div>
             </section>

@@ -208,7 +208,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -250,7 +250,7 @@
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
   const input = event.key;
-  
+
   if (specialChars.test(input)) {
     event.preventDefault();
   }
@@ -314,7 +314,7 @@ var ItemLine = function() {
 
   self.errors = ko.validation.group(self);
 };
- 
+
 var ItemTotal = function() {
   var self = this;
   self.soItems = ko.observable();
@@ -372,7 +372,7 @@ var ItemTotal = function() {
     if(self.grandTotal() > 0){
       if (self.errors().every(function(value) { return value['length'] === 0 })) {
         Swal.fire({
-          title: "Are you sure to submit form as draft?",
+          title: "Are you sure to save form as draft?",
           text: "Confirm to proceed..",
           icon: "question",
           showCancelButton: true,
@@ -444,7 +444,7 @@ var ItemTotal = function() {
     });
   }
 };
- 
+
 ko.applyBindings(new ItemTotal());
 </script>
 @endsection
