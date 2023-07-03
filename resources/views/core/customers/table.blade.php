@@ -11,6 +11,7 @@
           <th class="dtheader">Last Name</th>
           <th class="dtheader">Email</th>
           <th class="dtheader">TIN</th>
+          <th class="dtheader">Contact</th>
           <th class="dtheader">Address</th>
           <th class="dtheader">Organization</th>
           <th class="dtheader text-center">Created At</th>
@@ -29,6 +30,7 @@
           <td>{{ $record->last_name }}</td>
           <td>{{ $record->email }}</td>
           <td>{{ $record->tin }}</td>
+          <td>{{ $record->contact_num }}</td>
           <td>
             @if($record->activeAddress())
               <span class="badge badge-pill bg-blue text-capitalize">
@@ -36,11 +38,11 @@
               </span>
               <br>
             @endif
-            
-            {!! $record->activeAddress()->entry ?? '-' !!} 
+
+            {!! $record->activeAddress()->entry ?? '-' !!}
             <a href="{{ route('core.addresses.book' , [ 'model'=> class_basename($record) ,'id'=> vaultin($record->code)]) }}">
               <i class="ti ti-address-book"></i>
-            </a> 
+            </a>
           </td>
           <td>{{ $record->organization->name }}</td>
           <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
@@ -86,4 +88,4 @@
       {!! $customers->render() !!}
     </div>
 </div>
-  
+

@@ -3,7 +3,7 @@
 @section('title', 'View Progress Billing Invoice')
 
 @section('vendor-styles')
-@endsection 
+@endsection
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
@@ -13,9 +13,6 @@
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-    {{-- <div class="col-md-12 col-lg-9 mb-3">
-      @include('portal.inflows._partials.inv-steps', ['invoice' => $invoice])
-    </div> --}}
     <div class="col-md-12 col-lg-9 mb-3">
       <!-- statuses -->
       <div class="row">
@@ -26,59 +23,11 @@
       <!-- /statuses -->
       <div id="serviceInvoice-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
-          <section id="company-header">
-            <div class="row mb-0">
-              <div id="company-identity" class="col-xs-6 d-flex align-items-center my-2 pe-5">
-
-                {{-- !! Note !! If there is logo set up in Invoice Settings, show this --}}
-                <img id="print-logo" class="client-logo" src="{{ getPrimeFile($organization->logo) }}">
-
-                {{-- If there is no image set up in Invoice Settings, set this as default: --}}
-                {{-- <span id="company-name">DeepOffice, Inc.</span> --}}
-
-
-              </div>
-              <div id="company-info" class="col-xs-6 my-2">
-                <div>TIN: <strong>{{ $organization->profile? $organization->profile->tin:'' }}</strong></div>
-                <div>{{ $organization->profile? $organization->profile->website:'' }}</div>
-                <div>{{ $organization->profile? $organization->profile->email:'' }}</div>
-                <div>{{ $organization->profile? $organization->profile->telephone:'' }}</div>
-              </div>
-              <div id="company-address" class="col-xs-6 my-2">
-                <div>7th Flr 8 Rockwell, Hidalgo Drive, Rockwell Center</div>
-                <div>Makati, Metro Manila 1210</div>
-                <div>Philippines</div>
-              </div>
-            </div>
-          </section>
-
+          @include('_particles.org-info', ['organization' => $organization])
           <hr class="mt-2">
-
           <section id="doc-header">
             <div class="d-flex justify-content-between">
-              <div class="invoice-to px-4">
-                <p class="fw-bold fs-3 mb-1 subtitle">Invoice To:</p>
-
-                {{-- Kindly take note and apply Customer Details grouping: customer address, customer TIN, customer email, customer contact# thank you so much!! :DD --}}
-                <p id="customer-name" class="fw-bold mb-1">Thomas Shelby</p>
-                <div class="mb-1">
-                  <span class="me-1">Address:</span>
-                  <span id="customer-address1"  class="fw-semibold">Shelby Company Limited</span>
-                  <div id="customer-address2" class="fw-semibold" style="">Small Heath, B10 0HF, UK</div>
-                </div>
-                <div class="mb-1">
-                   <span class="me-1">TIN:</span>
-                   <span id="customer-tin">718-986-606</span>
-                </div>
-                <div class="mb-1">
-                   <span class="me-1">Email:</span>
-                   <span id="customer-email">peakyFBlinders@gmail.com</span>
-                </div>
-                <div class="mb-1">
-                   <span class="me-1">Contact:</span>
-                   <span id="customer-contact">0929-123-3456</span>
-                </div>
-              </div>
+              @include('_particles.customer-info', ['customer' => $invoice->customer])
               <div class="invoice-info px-4" style="margin-top:-6px;">
                 <span class="fw-bold form-title-pbi">PROGRESS BILLING <br> INVOICE</span>
                 <p id="form-control-no" class="subtitle mb-2"><strong>PBI#{{ $invoice->code }}</strong></p>
@@ -157,31 +106,31 @@
                 <table id="breakdowns" class="table text-end ps-5 mb-5">
                   <tbody>
                     <tr>
-                      <td>Total Amount:</td> 
+                      <td>Total Amount:</td>
                       <td>{{ monefy($invoice->total) }}</td>
                     </tr>
                     <tr>
-                      <td>VAT Sales:</td> 
+                      <td>VAT Sales:</td>
                       <td>{{ monefy($invoice->vatable) }}</td>
                     </tr>
                     <tr>
-                      <td>VAT Zero-Rated:</td> 
+                      <td>VAT Zero-Rated:</td>
                       <td>{{ monefy($invoice->vatz) }}</td>
                     </tr>
                     <tr>
-                      <td>VAT Exempt:</td> 
+                      <td>VAT Exempt:</td>
                       <td>{{ monefy($invoice->vatx) }}</td>
                     </tr>
                     <tr>
-                      <td>Subtotal Sales:</td> 
+                      <td>Subtotal Sales:</td>
                       <td>{{ monefy($invoice->subtotal_sales) }}</td>
                     </tr>
                     <tr>
-                      <td>VAT:</td> 
+                      <td>VAT:</td>
                       <td>{{ monefy($invoice->vat) }}</td>
                     </tr>
                     <tr id="total-1">
-                      <td>Total Amount Due for Non withholding Tax Agent:</td> 
+                      <td>Total Amount Due for Non withholding Tax Agent:</td>
                       <td>{{ monefy($invoice->total) }}</td>
                     </tr>
                     <tr>
@@ -192,7 +141,7 @@
                     </tr>
                     @if($invoice->tax_code_id)
                     <tr id="total-2">
-                      <td>Total Amount Due For Withholding Tax Agent:</td> 
+                      <td>Total Amount Due For Withholding Tax Agent:</td>
                       <td>{{ monefy($invoice->total_lewt) }}</td>
                     </tr>
                     @endif

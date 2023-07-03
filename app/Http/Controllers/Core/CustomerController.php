@@ -53,6 +53,7 @@ class CustomerController extends Controller
         $cus->last_name = $request->last_name;
         $cus->email = $request->email;
         $cus->tin = $request->tin;
+        $cus->contact_num = $request->contact_num;
         $cus->save();
 
         return redirect()->route('core.customers.index')->with('success', 'Successfully created customer');
@@ -88,6 +89,7 @@ class CustomerController extends Controller
         $cus->last_name = $request->last_name;
         $cus->email = $request->email;
         $cus->tin = $request->tin;
+        $cus->contact_num = $request->contact_num;
         $cus->save();
 
         return redirect()->route('core.customers.index')->with('success', 'Successfully Updated Customer');
@@ -103,6 +105,7 @@ class CustomerController extends Controller
         $cus->last_name = $request->last_name;
         $cus->email = $request->email;
         $cus->tin = $request->tin;
+        $cus->contact_num = $request->contact_num;
         $cus->save();
 
         return response()->json(['message' => 'Customer created successfully']);
@@ -210,7 +213,7 @@ class CustomerController extends Controller
                         $address->zip = $line['Zip'];
                         $address->is_active = $line['Default'] == 'yes' ? true : false;
                         $address->save();
-                        
+
                     }
                     else{
                         $address = Address::create(
@@ -221,7 +224,7 @@ class CustomerController extends Controller
                                 'city' => $line['City'],
                                 'region' => $line['Region'],
                                 'country' => $line['Country'],
-                                'is_active'=> $line['Default'] == 'yes' ? true : false, 
+                                'is_active'=> $line['Default'] == 'yes' ? true : false,
                                 'zip' => $line['Zip'] ?? null,
                             ]
                         );

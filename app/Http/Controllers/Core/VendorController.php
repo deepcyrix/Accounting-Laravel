@@ -57,6 +57,7 @@ class VendorController extends Controller
         $vendor->last_name = $request->last_name;
         $vendor->email = $request->email;
         $vendor->tin = $request->tin;
+        $vendor->contact_num = $request->contact_num;
         $vendor->save();
 
         return redirect()->route('core.vendors.index')->with('success', 'Successfully created vendor');
@@ -92,6 +93,7 @@ class VendorController extends Controller
         $vendor->last_name = $request->last_name;
         $vendor->email = $request->email;
         $vendor->tin = $request->tin;
+        $vendor->contact_num = $request->contact_num;
         $vendor->save();
 
         return redirect()->route('core.vendors.index')->with('success', 'Successfully updated vendor');
@@ -107,6 +109,7 @@ class VendorController extends Controller
         $vendor->last_name = $request->last_name;
         $vendor->email = $request->email;
         $vendor->tin = $request->tin;
+        $vendor->contact_num = $request->contact_num;
         $vendor->save();
 
         return response()->json(['message' => 'Vendor created successfully']);
@@ -214,7 +217,7 @@ class VendorController extends Controller
                         $address->zip = $line['Zip'];
                         $address->is_active = $line['Default'] == 'yes' ? true : false;
                         $address->save();
-                        
+
                     }
                     else{
                         $address = Address::create(
@@ -225,7 +228,7 @@ class VendorController extends Controller
                                 'city' => $line['City'],
                                 'region' => $line['Region'],
                                 'country' => $line['Country'],
-                                'is_active'=> $line['Default'] == 'yes' ? true : false, 
+                                'is_active'=> $line['Default'] == 'yes' ? true : false,
                                 'zip' => $line['Zip'] ?? null,
                             ]
                         );

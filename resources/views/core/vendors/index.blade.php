@@ -13,7 +13,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
+      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-tag icon"></i>
         Add Vendor
@@ -26,7 +26,7 @@
         'xlxs' => route('core.reports.vendors-xlsx')
       ])
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -124,6 +124,16 @@
         </div>
         <div class="invalid-feedback">
           Please enter email
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label required">Contact</label>
+        <input type="text" class="form-control" name="contact_num" placeholder="Please enter contact number" id="contact_num">
+        <div class="valid-feedback">
+          Looks good!
+        </div>
+        <div class="invalid-feedback">
+          Please enter contact number
         </div>
       </div>
     </div>
@@ -260,6 +270,7 @@
       offcanvas.find('input[name="last_name"]').val(data.last_name);
       offcanvas.find('input[name="email"]').val(data.email);
       offcanvas.find('input[name="tin"]').val(data.tin);
+      offcanvas.find('input[name="contact_num"]').val(data.contact_num);
       offcanvas.find('#orgselect').val(data.organization_id).trigger('change');
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });

@@ -749,7 +749,7 @@ var ItemTotal = function() {
       if(self.grandTotal() > 0){
         if (self.errors().every(function(value) { return value['length'] === 0 })) {
           Swal.fire({
-            title: "Are you sure to submit form?",
+            title: "Are you sure to save form as draft?",
             text: "Confirm to proceed..",
             icon: "question",
             showCancelButton: true,

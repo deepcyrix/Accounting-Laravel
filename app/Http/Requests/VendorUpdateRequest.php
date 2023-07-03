@@ -32,6 +32,7 @@ class VendorUpdateRequest extends FormRequest
             'last_name' => 'nullable|required_without:company_name|string|max:50',
             'email' => 'required|email|max:50',
             'tin' => 'required|alpha_num|max:12',
+            'contact_num' => 'required|alpha_num',
         ];
     }
 }
