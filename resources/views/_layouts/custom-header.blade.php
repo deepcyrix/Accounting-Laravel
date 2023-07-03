@@ -12,10 +12,10 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
     <meta http-equiv="X-UA-Compatible" content="ie=edge"/>
-    <title>@yield('title') | PrimeCC</title>
+    <title>@yield('title') | Maxima</title>
     <!-- CSS files -->
-    <link rel="stylesheet" href="{{asset('doi/css/core/doi.css')}}"> 
-    <link rel="stylesheet" href="{{asset('doi/css/core/tabler-doi.css')}}"> 
+    <link rel="stylesheet" href="{{asset('doi/css/core/doi.css')}}">
+    <link rel="stylesheet" href="{{asset('doi/css/core/tabler-doi.css')}}">
     <link rel="stylesheet" href="{{asset('css/demo.min.css')}}">
     <link rel="stylesheet" href="{{asset('doi/css/styles/layouts/combined.css')}}">
     <link rel="stylesheet" href="{{asset('doi/css/styles/layouts/prime.css')}}">
@@ -24,11 +24,11 @@
     @include('_layouts.structure.styles')
     {{-- <link rel="stylesheet" href="https://unpkg.com/@tabler/icons@latest/iconfont/tabler-icons.min.css"> --}}
     {{-- <link rel="stylesheet" href="https://unpkg.com/@tabler/icons@1.114.0/iconfont/tabler-icons.min.css"> --}}
-    <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}"> 
+    <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}">
     @yield('vendor-styles')
     @yield('page-styles')
   </head>
-  <body data-framework="laravel">   
+  <body data-framework="laravel">
     <div class="page content-tblr">
       @include('_layouts.sections.menu.deep-vertical')
       {{-- @include('layouts.sections.navbar.navbar-functions') --}}
@@ -42,11 +42,11 @@
         @else
           @include('_layouts.sections.page-title.container-fluid-header')
         @endif --}}
-        <div class="page-body">       
+        <div class="page-body">
           @yield('content')
         </div>
 
-       @include('_layouts.sections.footer.footer-fluid')      
+       @include('_layouts.sections.footer.footer-fluid')
       </div>
     </div>
 
@@ -87,7 +87,7 @@
         // $('#hover-menu').on('mouseout', function () {
         //     $('body').removeClass('stop-scrolling');
         // });
-      
+
         $('#btn-openSidebar').on('click', function () {
             $('.navbar-vertical, #content').addClass('active');
             $(this, '#hover-menu').hide();
@@ -97,7 +97,7 @@
         if (localStorage.getItem('sidebarMenuState') == 'open') {
             $('.navbar-vertical, #content').addClass('active');
             // remove transitions\
-            $('#btn-openSidebar').hide(); 
+            $('#btn-openSidebar').hide();
         }
 
         $('#btn-closeSidebar').on('click', function () {

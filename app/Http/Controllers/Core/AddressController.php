@@ -169,7 +169,7 @@ class AddressController extends Controller
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Documents'],
             ['link'=> route('core.' . underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()) . '.index'), 'name'=> snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
-            ['name'=> 'Media Upload'],
+            ['name'=> 'Address Book'],
         ];
 
         return view('core.address-book', compact('breadcrumbs', 'modelClass'));
