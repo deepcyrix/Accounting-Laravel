@@ -64,27 +64,42 @@ class FundAccountController extends Controller
         $fa->creator_id = auser()->id;
         $fa->save();
 
-        $bbf = FundBalance::accountWide($fa->id)
-            ->whereRemarks('beginning balance')->first();
-        if (!$bbf) {
-            $bb = FundBalance::create([
+        // $bbf = FundBalance::accountWide($fa->id)
+        //     ->whereRemarks('beginning balance')->first();
+        // if (!$bbf) {
+        //     $bb = FundBalance::create([
+        //         'organization_id' => $org->id,
+        //         'fund_account_id' => $fa->id,
+        //         'date' => date('Y-m-d'),
+        //         'balance' => 0,
+        //         'remarks' => 'beginning balance',
+        //     ]);
+        // }
+
+        FundBalance::accountWide($fa->id)
+            ->whereRemarks('beginning balance')
+            ->firstOrCreate([
                 'organization_id' => $org->id,
                 'fund_account_id' => $fa->id,
-                'date' => date('Y-m-d'),
-                'balance' => 0,
+                'date' => $request->date ?? date('Y-m-d'),
+                'balance' => $request->balance ?? 0,
+                'status' => 'beginning',
                 'remarks' => 'beginning balance',
             ]);
-        }
 
-        return redirect()->route('portal.fund-accounts.index')
+        // return redirect()->route('portal.fund-accounts.index')
+        //     ->withSuccess('Successfully Created Fund Account');
+        return redirect()->route('portal.fund-transactions.index')
             ->withSuccess('Successfully Created Fund Account');
     }
 
     public function edit($id)
     {
         $ba = FundAccount::find($id);
+        $bbalance = $ba->beginning_entry->balance ?? 0;
+        $bbdate = $ba->beginning_entry->date;
 
-        return response()->json($ba);
+        return response()->json([$ba, $bbalance, $bbdate]);
     }
 
     public function update(FundAccountUpdateRequest $request, $id)
