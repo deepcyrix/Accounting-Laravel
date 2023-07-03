@@ -129,6 +129,22 @@
                         </td>
                       </tr>
                       <tr>
+                        <td class="col-3 trlabel no-bb ps-2">Project:<x-req /></td>
+                        <td class="col-9 p-1 no-bb">
+                          <div class="position-relative">
+                            <select id="project-select" class="projectselect" name="project_id" required>
+                              <option value="" disabled selected>--Select--</option>
+                              @foreach($projects as $project)
+                                <option value="{{ $project->id }}" {{ $project->id == $so->project_id? 'selected':'' }}>{{ $project->name }}</option>
+                              @endforeach
+                            </select>
+                            <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                              <div class="spinner-border" role="status"></div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d', strtotime($so->date)) }}">
@@ -258,7 +274,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -291,6 +307,10 @@
     dropdownAutoWidth: true,
     width: '100%'
   });
+  $(".projectselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
 </script>
 
 <script type="text/javascript">
@@ -305,7 +325,7 @@ function formatCurrency(value) {
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
   const input = event.key;
-  
+
   if (specialChars.test(input)) {
     event.preventDefault();
   }
@@ -525,17 +545,17 @@ var ItemTotal = function() {
               url: route('portal.sales-orders.removeItem',line.id()),
               type: 'DELETE',
               success: function(result){
-                self.lines.remove(line) 
+                self.lines.remove(line)
               }
             });
           } else if (result.dismiss === "cancel") {
           }
-        }); 
+        });
       }
       else{
         self.lines.remove(line);
       }
-      
+
     };
 };
 ko.applyBindings(new ItemTotal());

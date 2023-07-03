@@ -56,8 +56,6 @@
               <div class="d-flex justify-content-between">
                 <div class="invoice-to px-4">
                   <p class="fw-bold fs-3 mb-1 subtitle">Customer:</p>
-
-                  {{-- Kindly take note and apply Customer Details grouping: customer address, customer TIN, customer email, customer contact# thank you so much!! :DD --}}
                   <p id="customer-name" class="fw-bold mb-1">{{ $so->customer->entry }}</p>
                   <div class="mb-1">
                     <span class="me-1">Address:</span>
@@ -106,10 +104,9 @@
                     <span class="fw-semibold">{{ date('Y-m-d', strtotime($so->date)) }}</span>
                   </div>
 
-              {{-- Added Project field in Sales Order --}}
                   <div class="mb-2">
                     <span class="me-1">Project:</span>
-                    <span class="fw-semibold">New Era University</span>
+                    <span class="fw-semibold">{{ $so->project->name }}</span>
                   </div>
                   <div class="mb-2">
                     <span class="me-1">Status:</span>
@@ -135,7 +132,7 @@
                   </thead>
                   <tbody>
                     @foreach($so->salesOrderItems as $soi)
-                      @if($soi->itemBreakdowns)
+                      @if($soi->itemBreakdowns()->count() > 0)
                       <tr>
                         <td class="fw-bold">{{ $soi->item }}</td>
                         <td>

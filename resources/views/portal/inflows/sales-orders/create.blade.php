@@ -44,18 +44,6 @@
                   <table class="table">
                     <tbody>
                       <tr>
-                        {{-- <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <select id="customer-select" class="customerselect" name="customer_id" required>
-                            <option value="" disabled selected>--Select--</option>
-                            @foreach($customers as $customer)
-                              <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
-                            @endforeach
-                          </select>
-                          <p class="text-muted form-text">
-                            can't find the customer? <a href="javascript:void(0)">Click Here</a> to create.
-                          </p>
-                        </td> --}}
                         <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <div class="position-relative">
@@ -72,7 +60,23 @@
                           <p class="text-muted form-text">
                             can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
                           </p>
-                        </td>                        
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="col-3 trlabel no-bb ps-2">Project:<x-req /></td>
+                        <td class="col-9 p-1 no-bb">
+                          <div class="position-relative">
+                            <select id="project-select" class="projectselect" name="project_id" required>
+                              <option value="" disabled selected>--Select--</option>
+                              @foreach($projects as $project)
+                                <option value="{{ $project->id }}">{{ $project->name }}</option>
+                              @endforeach
+                            </select>
+                            <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                              <div class="spinner-border" role="status"></div>
+                            </div>
+                          </div>
+                        </td>
                       </tr>
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
@@ -204,7 +208,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -237,12 +241,16 @@
     dropdownAutoWidth: true,
     width: '100%'
   });
+  $(".projectselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
 </script>
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
   const input = event.key;
-  
+
   if (specialChars.test(input)) {
     event.preventDefault();
   }
@@ -306,7 +314,7 @@ var ItemLine = function() {
 
   self.errors = ko.validation.group(self);
 };
- 
+
 var ItemTotal = function() {
   var self = this;
   self.soItems = ko.observable();
@@ -436,7 +444,7 @@ var ItemTotal = function() {
     });
   }
 };
- 
+
 ko.applyBindings(new ItemTotal());
 </script>
 @endsection

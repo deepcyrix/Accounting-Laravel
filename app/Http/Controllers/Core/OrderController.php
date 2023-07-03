@@ -22,6 +22,7 @@ class OrderController extends Controller
         $order->date = $request->date;
         $order->amount = $request->total_amount;
         $order->customer_id = $request->customer_id;
+        $order->project_id = $request->project_id;
         $order->save();
 
         if ($request->status == 'draft') {
@@ -76,6 +77,7 @@ class OrderController extends Controller
         $order->date = $request->date;
         $order->amount = $request->total_amount;
         $order->customer_id = $request->customer_id;
+        $order->project_id = $request->project_id;
         $order->save();
 
         if ($request->status == 'draft') {

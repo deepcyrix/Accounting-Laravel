@@ -4,6 +4,7 @@ namespace App\Models\Inflows;
 
 use App\Models\Customer;
 use App\Models\MediaFile;
+use App\Models\Project;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use App\Models\StatusFlag;
@@ -58,7 +59,7 @@ class SalesOrder extends Model
     {
         return $this->attachments()->whereType('ff')->first() ? true : false;
     }
-    
+
     public function getUuidxAttribute()
     {
         return $this->attachments()->whereType('ff')->first()->uuid;
@@ -97,6 +98,11 @@ class SalesOrder extends Model
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
+    }
+
+    public function project()
+    {
+        return $this->belongsTo(Project::class);
     }
 
     public function organization()

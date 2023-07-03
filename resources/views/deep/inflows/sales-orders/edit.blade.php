@@ -129,6 +129,22 @@
                         </td>
                       </tr>
                       <tr>
+                        <td class="col-3 trlabel no-bb ps-2">Project:<x-req /></td>
+                        <td class="col-9 p-1 no-bb">
+                          <div class="position-relative">
+                            <select id="project-select" class="projectselect" name="project_id" required>
+                              <option value="" disabled selected>--Select--</option>
+                              @foreach($projects as $project)
+                                <option value="{{ $project->id }}" {{ $project->id == $so->project_id? 'selected':'' }}>{{ $project->name }}</option>
+                              @endforeach
+                            </select>
+                            <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                              <div class="spinner-border" role="status"></div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d', strtotime($so->date)) }}">
@@ -288,6 +304,10 @@
 @include('_partials.validation-js')
 <script type="text/javascript">
   $(".customerselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
+  $(".projectselect").select2({
     dropdownAutoWidth: true,
     width: '100%'
   });

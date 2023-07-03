@@ -2,6 +2,10 @@
 
 namespace App\Models;
 
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\OtherInflow;
+use App\Models\Outflows\PaymentRequest;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -44,6 +48,11 @@ class Project extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function salesOrders()
+    {
+        return $this->hasMany(SalesOrder::class);
     }
 
     public function invoices()

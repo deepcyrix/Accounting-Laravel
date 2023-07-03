@@ -29,6 +29,7 @@ class SalesOrderUpdateRequest extends FormRequest
             'total_amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'status' => 'required|in:draft,sent',
             'customer_id' => 'required|exists:customers,id',
+            'project_id' => 'required|exists:projects,id',
             'so_lines' => ['required', new OrderItemJsonRule],
         ];
     }
