@@ -8,8 +8,6 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 
 <style type="text/css">
@@ -173,7 +171,6 @@
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="{{asset('doi/js/vendors/dropdown-hover.js')}}"></script>
 <script src="{{ asset('doi/js/vendors/sweet-alert2/sweetalert2.min.js')}}"></script>
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
@@ -184,13 +181,6 @@
     $("#filter-zone").toggle();
   });
 </script>
-{{-- <script type="text/javascript">
-  $(document).ready(function() {
-    var table = $('#main-table-day');
-    var scrollWidth = table.get(0).scrollWidth;
-    table.scrollLeft(scrollWidth);
-  });
-</script> --}}
 
 <script type="text/javascript">
   loadTable('daily', 'summary');
@@ -256,26 +246,13 @@
         }
       });
     } else {
-      Consolidate();
+      console.log('switched to consolidated mode');
+      SwitchAllBank(frequencyType);
+      SwitchPhpBank(frequencyType);
+      SwitchUsdBank(frequencyType);
+      console.log('consolidated table updated');
     }
   }
-
-  // function SwitchPerBank()
-  // {
-  //   $.ajax({
-  //     url: '/portal/reports/cash-positions-perbank',
-  //     type: 'GET',
-  //     success: function(response) {
-  //       $('#loader').hide();
-  //       $('#main-table-perbank-report').empty();
-  //       $('#main-table-perbank-report').html(response.html);
-  //     },
-  //     error: function(xhr, status, error) {
-  //       $('#loader').hide();
-  //       console.log(xhr.responseText);
-  //     }
-  //   });
-  // }
 
   function SwitchPerBank(frequencyType)
   {
@@ -294,17 +271,10 @@
     });
   }
 
-  function Consolidate()
-  {
-    SwitchAllBank();
-    SwitchPhpBank();
-    SwitchUsdBank();
-  }
-
-  function SwitchAllBank()
+  function SwitchAllBank(frequencyType)
   {
     $.ajax({
-      url: '/portal/reports/cash-positions-allbank',
+      url: '/portal/reports/cash-positions-allbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         $('#loader').hide();
@@ -317,10 +287,11 @@
       }
     });
   }
-  function SwitchPhpBank()
+
+  function SwitchPhpBank(frequencyType)
   {
     $.ajax({
-      url: '/portal/reports/cash-positions-phpbank',
+      url: '/portal/reports/cash-positions-phpbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         $('#loader').hide();
@@ -334,10 +305,10 @@
     });
   }
 
-  function SwitchUsdBank()
+  function SwitchUsdBank(frequencyType)
   {
     $.ajax({
-      url: '/portal/reports/cash-positions-usdbank',
+      url: '/portal/reports/cash-positions-usdbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         $('#loader').hide();

@@ -110,12 +110,12 @@
         <div class="card-body row">
           <div class="col">
             <div class="form-label">Multiple Upload</div>
-            <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($receipt),'id' => vaultin($receipt->code)]) }}" 
+            <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($receipt),'id' => vaultin($receipt->code)]) }}"
               class="btn btn-primary">Upload</a>
           </div>
         </div>
       </div>
-      
+
       <div class="card border-0 mb-3">
         <div class="card-body row m-1">
           <div class="d-grid gap-2">
@@ -139,7 +139,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="card border-0 mb-3">
         <div class="card-body row m-1">
           <div class="col-12">
