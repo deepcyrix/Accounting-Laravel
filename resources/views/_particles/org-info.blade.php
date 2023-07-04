@@ -22,3 +22,4 @@
     </div>
   </div>
 </section>
+<hr class="mt-2">
