@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Notifications;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+
+class StatusChangedNotification extends Notification
+{
+    use Queueable;
+
+    /**
+     * Create a new notification instance.
+     *
+     * @return void
+     */
+    public function __construct($entity)
+    {
+        $this->entity = $entity;
+    }
+
+    /**
+     * Get the notification's delivery channels.
+     *
+     * @param  mixed  $notifiable
+     * @return array
+     */
+    public function via($notifiable)
+    {
+        return ['database'];
+    }
+
+    /**
+     * Get the mail representation of the notification.
+     *
+     * @param  mixed  $notifiable
+     * @return \Illuminate\Notifications\Messages\MailMessage
+     */
+    // public function toMail($notifiable)
+    // {
+    //     return (new MailMessage)
+    //                 ->line('The introduction to the notification.')
+    //                 ->action('Notification Action', url('/'))
+    //                 ->line('Thank you for using our application!');
+    // }
+
+    /**
+     * Get the array representation of the notification.
+     *
+     * @param  mixed  $notifiable
+     * @return array
+     */
+    public function toArray($notifiable)
+    {
+        $user = auser();
+        $user_side = $this->entity->creator->type == 'deepend' ? 'deep' : 'portal'; 
+        return [
+            'type' => 'changed-status',
+            'title'=> 'Your '. snakeToWords(singularize(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable())) . ' entry has changed status.',
+            'message'=> 'The entry #'. $this->entity->code .' status has been changed by '.$user->full_name,
+            'link'=> route($user_side. '.' .underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()) . '.show',vaultin($this->entity->code)),
+            'uuid' => $user->uuid,
+            'project' => 'solarflow',
+        ];
+    }
+}

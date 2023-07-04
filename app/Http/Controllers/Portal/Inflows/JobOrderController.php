@@ -10,6 +10,8 @@ use App\Models\Customer;
 use App\Models\Project;
 use App\Models\Inflows\SalesOrder;
 use App\Models\StatusFlag;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use DB;
 use Illuminate\Http\Request;
 use Str;
@@ -293,6 +295,7 @@ class JobOrderController extends OrderController
                 'remarks' => 'Job Order has been marked approved by client',
             ]);
             $order->statusFlags()->save($status);
+            Notification::send($order->creator, new StatusChangedNotification($order));
             tracelog($order, 'marked approved by client');
 
             return redirect()->route(userSide() . '.job-orders.show', $cipher)
