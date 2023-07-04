@@ -7,6 +7,23 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<style type="text/css">
+#ack-report-preview h1.doc-title {
+  font-weight: 800;
+}
+#ack-code {
+  font-size: 1.15em;
+  font-weight: 500;
+}
+#ack-rep-body {
+  padding: 0 4em;
+}
+#ack-footer {
+  border-top: 2px dotted grey;
+  color: grey;
+}
+</style>
 @endsection
 
 @section('content')
@@ -146,18 +163,6 @@
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  function docprint(){
-    $("#form-printable").print({
-      addGlobalStyles : true,
-      stylesheet : null,
-      rejectWindow : true,
-      noPrintSelector : ".no-print",
-      iframe : true,
-      append : null,
-      prepend : null,
-      title: '{{ 'CA'.$org->code .' '.$org->name }}',
-    });
-  }
-</script>
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection
