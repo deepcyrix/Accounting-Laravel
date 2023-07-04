@@ -317,7 +317,8 @@
     $('#form-title').text('Add Address');
 
     offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('POST');``
+    offcanvas.find('input[name=_method]').val('POST');
+    offcanvas.find('#address-type').val('').trigger('change');
 
     //Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
@@ -339,6 +340,7 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('core.addresses.edit', mod_id), function (data) {
+      offcanvas.find('#address-type').val(data.type).trigger('change');
       offcanvas.find('#line').val(data.line);
       offcanvas.find('#line2').val(data.line2);
       offcanvas.find('input[name="city"]').val(data.city);
