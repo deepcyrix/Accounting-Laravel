@@ -189,6 +189,7 @@ class VendorController extends Controller
                     $vendor->last_name = $line['Last Name'];
                     $vendor->email = $line['Email'];
                     $vendor->tin = $line['TIN'];
+                    $vendor->contact_num = $line['Contact Num'];
                     $vendor->organization_id = $org->id ?? '';
                     $vendor->save();
                 } else {
@@ -201,6 +202,7 @@ class VendorController extends Controller
                             'last_name' => $line['Last Name'],
                             'email' => $line['Email'],
                             'tin' => $line['TIN'],
+                            'contact_num' => $line['Contact Num'],
                             'organization_id' => $org->id ?? ''
                         ]
                     );
