@@ -33,7 +33,7 @@ class TelexVoucherStoreRequest extends FormRequest
             'receiver' => 'required|max:255|string',
             'tax_code_id' => 'nullable|exists:tax_codes,id',
             'cv_item_group' => 'required|array|min:1',
-            'cv_item_group.*.particular_item' => 'nullable|required|string',
+            'cv_item_group.*.particular_item' => 'required|string',
             'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             // 'reviewer_id' => 'nullable|required_if:status,==,submitted|exists:users,id',
         ];
@@ -47,8 +47,9 @@ class TelexVoucherStoreRequest extends FormRequest
             'approver_id.required_if' => 'Approver field is required when submitting for approval.',
             'received_payment.regex' => 'Received payment format is not valid',
             'receiver.required' => 'Requestor is required.',
-            'cv_item_group.*.lq_budget_amt.required_if' => 'Atleast 1 Budget Amount is required if liquidation form added.',
-            'lq_item_group.*.lq_budget_item.required_if' => 'Atleast 1 Budget Item is required.',
+            'cv_item_group.*.particular_item.required' => 'All particular item field must be filled',
+            'cv_item_group.*.particular_amt.required' => 'All particular amount field must be filled',
+            'cv_item_group.*.particular_amt.regex' => 'Particular amount field is invalid. (use $XX.XX format)',
         ];
     }
 }

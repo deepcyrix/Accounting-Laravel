@@ -31,4 +31,11 @@ class ReimbursementStoreRequest extends FormRequest
             'reimbursed_date' => 'required|date',
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'cash_reimbursed.regex' => 'Cash reimbursed invalid format. (use $XX.XX)',
+        ];
+    }
 }

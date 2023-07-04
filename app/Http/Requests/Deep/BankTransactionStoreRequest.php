@@ -39,4 +39,15 @@ class BankTransactionStoreRequest extends FormRequest
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'withdrawal.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
+            'deposit.regex' => 'Deposit invalid format. (use $XX.XX format)',
+            'vat_output.regex' => 'Vat output invalid format. (use $XX.XX format)',
+            'vat_input.regex' => 'Vat input invalid format. (use $XX.XX format)',
+            'balance.regex' => 'Balance invalid format. (use $XX.XX format)',
+        ];
+    }
 }

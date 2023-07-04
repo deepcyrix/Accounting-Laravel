@@ -30,6 +30,7 @@ class CustomerFactory extends Factory
             'last_name' => $this->faker->lastName,
             'tin' => $this->faker->optional($weight = 0.5, $default = null)->numerify('#########'),
             'is_active' => $this->faker->boolean(80),
+            'contact_num' => $this->faker->phoneNumber,
         ];
     }
 }

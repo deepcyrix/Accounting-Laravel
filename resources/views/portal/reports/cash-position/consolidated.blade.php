@@ -56,11 +56,11 @@
       @endcan
     </div>
     <div class="ms-auto">
-      <span class="h3 badge badge-btn bg-blue"><a href="#">Day</a></span>
-      <span class="h3 badge badge-btn bg-blue-lt"><a href="#">Week</a></span>
-      <span class="h3 badge badge-btn bg-blue-lt"><a href="">Month</a></span>
-      <span class="h3 badge badge-btn bg-blue-lt"><a href="">Quarter</a></span>
-      <span class="h3 badge badge-btn bg-blue-lt"><a href="">Annual</a></span>
+      <span class="h3 badge badge-btn bg-blue" id="daily-btn"><a href="javascript:void(0);" onclick="tablerswitch('daily', 'consolidated')">Day</a></span>
+      <span class="h3 badge badge-btn bg-blue-lt" id="weekly-btn"><a href="javascript:void(0);" onclick="tablerswitch('weekly', 'consolidated')">Week</a></span>
+      <span class="h3 badge badge-btn bg-blue-lt" id="monthly-btn"><a href="javascript:void(0);" onclick="tablerswitch('monthly', 'consolidated')">Month</a></span>
+      <span class="h3 badge badge-btn bg-blue-lt" id="quarterly-btn"><a href="javascript:void(0);" onclick="tablerswitch('quarterly', 'consolidated')">Quarter</a></span>
+      <span class="h3 badge badge-btn bg-blue-lt" id="yearly-btn"><a href="javascript:void(0);" onclick="tablerswitch('yearly', 'consolidated')">Annual</a></span>
     </div>
   </div>
 

@@ -32,4 +32,11 @@ class ServiceItemUpdateRequest extends FormRequest
             'description' => 'nullable|string',
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'amount.regex' => 'Amount invalid format. (use $XX.XX format)'
+        ];
+    }
 }

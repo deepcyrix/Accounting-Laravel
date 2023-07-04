@@ -1,4 +1,4 @@
-<table id="main-table" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+<table id="main-table-allbank-report" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
   <thead>
     <tr>
       <th data-column="bank-account">*Amounts in PHP</th>

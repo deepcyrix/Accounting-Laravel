@@ -80,4 +80,11 @@ class AllocationStoreRequest extends FormRequest
             'notes' => 'nullable|string',
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use $XX.XX format)'
+        ];
+    }
 }
