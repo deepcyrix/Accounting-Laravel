@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests\Deep;
 
 use Illuminate\Foundation\Http\FormRequest;
 
