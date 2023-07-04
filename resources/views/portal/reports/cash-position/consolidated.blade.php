@@ -49,7 +49,7 @@
       <button type="button" class="btn btn-outline-primary" id="filter-btn">
         <i class="ti ti-filter icon me-0"></i>
       </button>
-      @can('export', \App\Policies\CashPositionPolicy::class)
+      @can('export cashpositions')
       <a class="btn btn-outline-primary" href="{{-- route('portal.reports.calf-xlsx') --}}">
         <i class="ti ti-database-export me-1"></i> Export
       </a>

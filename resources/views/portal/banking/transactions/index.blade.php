@@ -863,11 +863,11 @@ function load_table(xbank_account_id, xyear) {
           render: function (data, type, full, meta) {
             return (
               `
-              @can('update', 'App\\Models\\Banking\\BankTransaction')
+              @can('update banktransactions')
               <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addBankTrans"
                data-id="` + full['vaultInCode'] + `"><i class="ti ti-edit"></i></a>
               @endcan
-              @can('delete', 'App\\Models\\Banking\\BankTransaction')
+              @can('delete banktransactions')
               <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('portal.bank-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
               @endcan
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
@@ -913,7 +913,7 @@ function load_table(xbank_account_id, xyear) {
             <i class="ti ti-filter icon me-0"></i>
           </button>
       </li>
-      @can('export', 'App\\Models\\Banking\\BankTransaction')
+      @can('export banktransactions')
       <li class="list-inline-item mx-0">
         <a class="btn btn-outline-primary" href="`+ route('portal.reports.transactions-xlsx') +`">
           <i class="ti ti-database-export me-1"></i> Export
@@ -926,7 +926,7 @@ function load_table(xbank_account_id, xyear) {
     var currentBalance = $('#current_bal').text();
     var tool = `
     <ul class="list-inline mb-0">
-      @can('export', 'App\\Models\\Banking\\BankTransaction')
+      @can('export banktransactions')
         <li class="list-inline-item mx-0">
           <div class="dropdown">
             <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
@@ -943,7 +943,7 @@ function load_table(xbank_account_id, xyear) {
           </div>
         </li>
       @endcan
-      @canany(['deleteAny', 'export'], 'App\\Models\\Banking\\BankTransaction')
+      @canany(['export banktransactions', 'batch-delete banktransactions'])
         <li class="list-inline-item mx-0">
           <div class="dropdown">
             <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
