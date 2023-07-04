@@ -45,11 +45,11 @@
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              @can('update', \App\Models\Funds\FundAccount::class)
+              @can('update fundaccounts')
               <a class="me-1 update-record" data-id="{{ $record->id }}" data-code="{{ vaultin($record->code) }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
               @endcan
-              @can('delete', \App\Models\Funds\FundAccount::class)
+              @can('delete')
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.fund-accounts.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
@@ -69,7 +69,7 @@
             @else
               <!--Start of Archive Actions -->
               <span class="text-nowrap">
-                @can('force-delete', \App\Models\Funds\FundAccount::class)
+                @can('permanent-delete fundaccounts')
                 <a class="me-1 delete-record" href="javascript:void(0);"
                   data-url="{{ route('portal.other-inflows.forceDelete', $record->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
@@ -77,7 +77,7 @@
                   <i class="ti ti-trash icon"></i>
                 </a>
                 @endcan
-                @can('restore', \App\Models\Funds\FundAccount::class)
+                @can('restore fundaccounts')
                 <a class="me-1 restore-record" href="javascript:void(0);"
                 data-url="{{ route('portal.other-inflows.restore', $record->id) }}"
                 data-bs-toggle="modal" data-bs-target="#entity-restore"
