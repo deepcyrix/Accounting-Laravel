@@ -40,4 +40,16 @@ class InvoiceIncStoreRequest extends FormRequest
             'total' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'subtotal.regex' => 'Subtotal invalid format. (use $XX.XX format)',
+            'vatable.regex' => 'Vatable invalid format. (use $XX.XX format)',
+            'vatz.regex' => 'Vatz invalid format. (use $XX.XX format)',
+            'vatx.regex' => 'Vatx invalid format. (use $XX.XX format)',
+            'vat.regex' => 'Vat invalid format. (use $XX.XX format)',
+            'total.regex' => 'Total invalid format. (use $XX.XX format)'
+        ];
+    }
 }

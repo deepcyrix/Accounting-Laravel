@@ -49,6 +49,7 @@ class CashVoucherStoreRequest extends FormRequest
             'receiver.required' => 'Requestor is required.',
             'cv_item_group.*.lq_budget_amt.required_if' => 'Atleast 1 Budget Amount is required if liquidation form added.',
             'lq_item_group.*.lq_budget_item.required_if' => 'Atleast 1 Budget Item is required.',
+            'lq_item_group.*.lq_budget_item.regex' => 'Budget item invalid format. (use $XX.XX format)',
         ];
     }
 }

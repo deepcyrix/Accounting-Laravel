@@ -34,4 +34,11 @@ class BankAccountStoreRequest extends FormRequest
             'balance' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'balance.regex' => 'Balance invalid format. (use $XX.XX format)'
+        ];
+    }
 }
