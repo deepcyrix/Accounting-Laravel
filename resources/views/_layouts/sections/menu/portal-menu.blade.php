@@ -15,13 +15,13 @@
       <a class="nav-link nav-link-expand px-0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Maximize Screen">
         <i class="ti ti-maximize icon"></i>
       </a>
-      <a href="?theme=dark" class="nav-link px-0 hide-theme-dark" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Enable Dark Mode">
+      {{-- <a href="?theme=dark" class="nav-link px-0 hide-theme-dark" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Enable Dark Mode">
         <i class="ti ti-moon icon"></i>
       </a>
       <a href="?theme=light" class="nav-link px-0 hide-theme-light" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Enable light mode">
         <i class="ti ti-sun icon"></i>
-      </a>
-      <div class="nav-item dropdown d-md-flex me-3">
+      </a> --}}
+      <div class="nav-item dropdown d-md-flex">
         @include('_layouts.sections.menu.menu-items.user-notifications', ['notifications' => auser()->unreadNotifications])
       </div>
       {{-- @if(auser()->active_organization_id)
