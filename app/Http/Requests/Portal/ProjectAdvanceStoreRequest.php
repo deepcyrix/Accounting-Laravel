@@ -54,6 +54,7 @@ class ProjectAdvanceStoreRequest extends FormRequest
             'approver_id.required_if' => 'Approver field is required when submitting for approval.',
             'requestor.required' => 'Requestor is required.',
             'lq_item_group.*.lq_budget_amt.required_if' => 'Atleast 1 Budget Amount is required if liquidation form added.',
+            'lq_item_group.*.lq_budget_amt.regex' => 'Budget amount invalid format. (use $XX.XX format)',
             'lq_item_group.*.lq_budget_item.required_if' => 'Atleast 1 Budget Item is required.',
             'lq_item_group.*.lq_purpose.required_if' => 'Atleast 1 Budget Item Purpose is required.',
         ];
