@@ -108,6 +108,7 @@ class AddressController extends Controller
         $this->authorize('update', $address);
 
         $validated = $request->validated();
+        $address->type = $request->type;
         $address->line = $request->line;
         $address->line2 = $request->line2;
         $address->city = $request->city;

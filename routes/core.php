@@ -60,7 +60,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/timezones', TimezoneController::class)->except(['create', 'show', 'edit']);
     Route::post('/timezones/batch-delete', [TimezoneController::class, 'batchDelete'])->name('timezones.batchDelete');
 
-    Route::resource('/addresses', AddressController::class)->except(['create', 'show', 'edit']);
+    Route::resource('/addresses', AddressController::class)->except(['create', 'show']);
     Route::controller(AddressController::class)->prefix('addresses')
         ->name('addresses.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
