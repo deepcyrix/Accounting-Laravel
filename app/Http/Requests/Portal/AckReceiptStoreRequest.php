@@ -36,4 +36,11 @@ class AckReceiptStoreRequest extends FormRequest
             'received_date' => 'required|date',
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'amount.regex' => 'Amount invalid format. (use $XX.XX format)'
+        ];
+    }
 }
