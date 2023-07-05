@@ -13,7 +13,6 @@ use App\Http\Controllers\Core\PermissionController;
 use App\Http\Controllers\Core\PerspectiveController;
 use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\RoleController;
-use App\Http\Controllers\Core\ServiceItemController;
 use App\Http\Controllers\Core\TaxCodeController;
 use App\Http\Controllers\Core\TimezoneController;
 use App\Http\Controllers\Core\UserController;
@@ -90,9 +89,6 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
 
     Route::resource('/perspectives', PerspectiveController::class)->except(['create', 'show', 'edit']);
     Route::post('/perspectives/batch-delete', [PerspectiveController::class, 'batchDelete'])->name('perspectives.batchDelete');
-
-    Route::resource('/service-items', ServiceItemController::class);
-    Route::post('/service-items/batch-delete', [ServiceItemController::class, 'batchDelete'])->name('service-items.batchDelete');
 
     Route::resource('/invoice-periods', InvoicePeriodController::class);
     Route::post('/invoice-periods/batch-delete', [InvoicePeriodController::class, 'batchDelete'])->name('invoice-periods.batchDelete');

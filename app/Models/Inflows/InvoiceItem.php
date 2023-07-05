@@ -35,11 +35,6 @@ class InvoiceItem extends Model
         return $this->belongsTo(Invoice::class);
     }
 
-    public function serviceItem()
-    {
-        return $this->belongsTo(ServiceItem::class);
-    }
-
     public function invoicePeriod()
     {
         return $this->belongsTo(InvoicePeriod::class);
