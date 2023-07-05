@@ -7,8 +7,6 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-{{-- <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/prime-invoice.css')}}">
---}}
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 @endsection
 
@@ -27,6 +25,7 @@
       <div id="salesinvoice-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
           @include('_particles.org-info', ['organization' => $organization])
+          <hr class="mt-2">
           <section id="doc-header">
             <div class="d-flex justify-content-between">
               @include('_particles.customer-info', ['customer' => $invoice->customer])
@@ -76,11 +75,9 @@
                       <td class="text-center">{{ numerify($invi->qty) }}</td>
                       <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
                       <td class="text-end">{{ monefy($invi->subtotal) }}</td>
-                      {{-- <td class="text-end">{{ $invi->vat_type }}</td> --}}
                     </tr>
-                    {{-- {{ dd($invi->itemBreakdowns) }} --}}
                     @if($invi->itemBreakdowns()->count() > 0)
-                      @foreach($invi->itemBreakdowns as $bd)
+                      {{-- @foreach($invi->itemBreakdowns as $bd)
                       <tr>
                         <td></td>
                         <td class="pt-1 pb-0"><i>{{ $bd->description }}</i></td>
@@ -88,7 +85,36 @@
                         <td></td>
                         <td></td>
                       </tr>
-                      @endforeach
+                      @endforeach --}}
+                      @foreach($invi->itemBreakdowns as $bd)
+                      @if($invi->itemBreakdowns()->count() > 0)
+                      <tr>
+                        <td class="fw-bold">{{ $invi->item }}</td>
+                        <td>
+                          <div class="main-item fw-bold">{{ $invi->description }}</div>
+                          @foreach($invi->itemBreakdowns as $sb)
+                          <div class="sub-item">{{ $sb->description }}</div>
+                          @endforeach
+                        </td>
+                        <td class="text-center">
+                          <div class="main-item">{{ $invi->qty }} {{ $invi->unit_type }}</div>
+                          @foreach($invi->itemBreakdowns as $sb)
+                          <div class="sub-item">{{ $sb->qty }}</div>
+                          @endforeach
+                        </td>
+                        <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                        <td class="text-end">{{ monefy($invi->amount) }}</td>
+                      </tr>
+                      @else
+                        <tr>
+                          <td class="fw-bold">{{ $invi->item }}</td>
+                          <td>{{ $invi->description ?? '-' }}</td>
+                          <td class="text-center">{{ $invi->qty }} {{ $invi->unit_type }}</td>
+                          <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                          <td class="text-end">{{ monefy($invi->amount) }}</td>
+                        </tr>
+                      @endif
+                    @endforeach
                     @endif
                   @endforeach
                 </tbody>
@@ -139,7 +165,8 @@
                     </tr>
                     <tr>
                       @if($invoice->tax_code_id)
-                      <td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->taxCode->atc_entry }}):</td> @endif
+                      <td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->taxCode->atc_entry }}):</td>
+                      @endif
                       <td>@if($invoice->tax_code_id){{ monefy($invoice->ewt) }}@endif</td>
                     </tr>
                     @if($invoice->tax_code_id)

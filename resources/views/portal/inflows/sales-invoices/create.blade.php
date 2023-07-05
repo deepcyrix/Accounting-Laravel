@@ -8,6 +8,7 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -34,25 +35,30 @@
             @csrf
             <div class="card-body">
               <div class="row p-sm-3 p-0">
-                <div class="col-md-6 mb-md-0 mb-4">
-                  <div class="d-flex svg-illustration mb-4 gap-2">
-                    {{-- @include('_partials.macros') --}}
-                    <span class="app-brand-text h3 mb-0 fw-bold">
-                       <img width="50%" id="client_logo" src="{{ getPrimeFile($organization->logo) }}">
-                    </span>
+                @include('_particles.org-info', ['organization' => $organization])
+                <hr class="mt-2">
+                <div class="col-md-5">
+                  <div class="col-auto mb-sm-0 mb-1">
+                    <h4 class="pb-2">Invoice To: </h4>
                   </div>
-                  <div class="row">
-                    <div class="col-auto">
-                      <p class="mb-1">TIN: <strong>{{ $organization->profile? $organization->profile->tin:'' }}</strong></p>
-                      <p class="mb-1">{{ $organization->profile? $organization->profile->website:'' }}</p>
-                      <p class="mb-1">{{ $organization->profile? $organization->profile->email:'' }}</p>
-                      <p class="mb-0">{{ $organization->profile? $organization->profile->telephone:'' }}</p>
+                  <div class="col-md-12">
+                    <div class="position-relative">
+                      <select id="customer-select" class="customerselect" name="customer_id" required>
+                        <option value="" disabled selected>--Select--</option>
+                        @foreach($customers as $customer)
+                          <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
+                        @endforeach
+                      </select>
+                      <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                        <div class="spinner-border" role="status"></div>
+                      </div>
                     </div>
-                    <div class="col">
-                      <p>{!! $organization->primary_address !!}
-                      </p>
-                    </div>
+                    <p class="text-muted form-text">
+                      can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
+                    </p>
                   </div>
+                </div>
+                <div class="col-md-1">
                 </div>
                 <div class="col-md-6">
                   <dl class="row mb-2 ms-5">
@@ -91,43 +97,13 @@
                         @endforeach
                       </select>
                     </dd>
-                    {{-- <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                      <span class="fw-normal">ATC:</span>
-                    </dt>
-                    <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <select name="tax_code_id" class="atcselect form-control">
-                        <option selected disabled></option>
-                        @foreach($taxcodes as $taxcode)
-                          <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
-                        @endforeach
-                      </select>
-                    </dd> --}}
                   </dl>
                 </div>
               </div>
 
-              <hr class="my-2 mx-n4" />
+              <hr class="mt-2 mb-0" />
 
               <div class="row p-sm-3 p-0">
-                <div class="col-auto mb-sm-0 mb-1">
-                  <h4 class="pb-2">Invoice To: </h4>
-                </div>
-                <div class="col-md-5 col-sm-7">
-                  <div class="position-relative">
-                    <select id="customer-select" class="customerselect" name="customer_id" required>
-                      <option value="" disabled selected>--Select--</option>
-                      @foreach($customers as $customer)
-                        <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
-                      @endforeach
-                    </select>
-                    <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                      <div class="spinner-border" role="status"></div>
-                    </div>
-                  </div>
-                  <p class="text-muted form-text">
-                    can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
-                  </p>
-                </div>
               </div>
 
               <div class="mb-3 mt-1">
@@ -142,7 +118,7 @@
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
-                  <tbody data-bind='foreach: lines'>
+                  <tbody id="body-lines" data-bind='foreach: lines'>
                     <td>
                       <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
                       @error('item')
@@ -227,7 +203,6 @@
               <div class="row">
                 <div class="col-12">
                   <button type="button" class="btn btn-primary" data-bind='click: addLine'>Add Item</button>
-                  {{-- <button type="button" class="btn btn-sm btn-outline-primary" data-bind='click: addBreakdown'>Add Breakdown</button> --}}
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
@@ -238,14 +213,12 @@
                     <label class="form-label fw-semibold">Private Notes:</label>
                     <textarea class="form-control" name="private_notes" rows="4" id="note" placeholder="Invoice private notes.."></textarea>
                   </div>
-                  {{-- <input type="text" class="form-control" id="invoiceMsg" placeholder="Thanks for your business" /> --}}
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
                   <div class="invoice-calculations ms-5">
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="invStatus" data-bind='value: invStatus'>
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
-                      {{-- <input type="hidden" name="downpayments" data-bind='value: invDowns'> --}}
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
                       <span class="w-px-100">Total Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
@@ -326,9 +299,9 @@
         <div class="card-body row m-1">
           <div class="col-12">
             <div class="d-grid gap-2">
-              <button class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Save as Draft</span></button>
-              <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
-              <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
+              <button id="draft-btn" class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Save as Draft</span></button>
+              <button id="submit-btn" class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
+              <button id="reset-btn" data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
             </div>
           </div>
         </div>
@@ -340,7 +313,6 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  {{-- knockout validation extension remove if problem occurs --}}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   @include('_particles.customer-select')
 @endsection
@@ -374,7 +346,6 @@ function validateInput(event) {
     event.preventDefault();
   }
 }
-
 function decimaly(value) {
   return value.toFixed(2);
 }
@@ -543,8 +514,6 @@ var ItemTotal = function() {
   });
 
   self.grandVatTotal = ko.pureComputed(function() {
-    // var rtn = self.grandSubtotal() * 0.12;
-    // return rtn.toFixed(2);
     var vat = 0;
     $.each(self.lines(), function() { vat += this.vatTotal()});
     return vat.toFixed(2);
@@ -572,19 +541,6 @@ var ItemTotal = function() {
   });
 
   self.grandTotal = ko.pureComputed(function() {
-    // var rtn = parseFloat(self.grandSubtotal()) + parseFloat(self.grandVatTotal());
-    // return rtn.toFixed(2);
-      // var vat = 0;
-      // var vatx = 0;
-      // var vatr = 0;
-      // $.each(self.lines(), function() {
-      //   vat += this.vatableTotal()
-      //   vatx += this.zeroRated()
-      //   vatr += this.vatExempt()
-      // });
-      // var rtn = parseFloat(vat) + parseFloat(vatr) + parseFloat(vatx)
-      // + parseFloat(self.grandVatTotal());
-      // return rtn.toFixed(2);var vat = 0;
     rtn = parseFloat(self.grandSubtotal());
     return rtn.toFixed(2);
   });
@@ -675,7 +631,7 @@ var ItemTotal = function() {
               });
               // self.invDowns(JSON.stringify(downs));
               self.invStatus('draft');
-              $("#invoice-form").submit();
+              $("#invoice-form")[0].submit();
             } else if (result.dismiss === "cancel") {
             }
           });
@@ -683,7 +639,6 @@ var ItemTotal = function() {
         else {
           toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
-
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
