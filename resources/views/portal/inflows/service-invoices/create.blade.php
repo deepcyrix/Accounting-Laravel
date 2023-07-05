@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -27,7 +28,7 @@
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-    <div class="col-lg-9">
+    <div class="col-9">
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
@@ -56,6 +57,7 @@
                       can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
                     </p>
                   </div>
+                <div class="col-md-1">
                 </div>
                 <div class="col-md-6">
                   <dl class="row mb-2 ms-5">
@@ -97,9 +99,9 @@
                   </dl>
                 </div>
               </div>
-
-              <hr class="my-2 mx-n4" />
-
+              <hr class="mt-2 mb-0" />
+              <div class="row p-sm-3 p-0">
+              </div>
               <div class="mb-3 mt-1">
                 <table class="table">
                   <thead>
@@ -275,8 +277,6 @@
                 </div>
               </div>
 
-              {{-- <hr class="mb-1 mt-0" /> --}}
-
               <div class="row">
                 <div class="col-12">
                   <div class="mb-3">
@@ -290,7 +290,7 @@
         </div>
       </div>
     </div>
-    <div class="col-lg-3">
+    <div class="col-3">
       <div class="card border-0 mb-3 ms-2">
         <div class="card-body row m-1">
           <div class="col-12">

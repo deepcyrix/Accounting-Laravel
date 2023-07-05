@@ -9,6 +9,9 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -57,6 +60,7 @@
                       can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
                     </p>
                   </div>
+                <div class="col-md-1">
                 </div>
                 <div class="col-md-6">
                   <dl class="row mb-2 ms-5">
@@ -98,21 +102,12 @@
                         @endforeach
                       </select>
                     </dd>
-                    {{-- <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                      <span class="fw-normal">ATC:</span>
-                    </dt>
-                    <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <select name="tax_code_id" class="atcselect form-control">
-                        <option selected disabled></option>
-                        @foreach($taxcodes as $taxcode)
-                          <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
-                        @endforeach
-                      </select>
-                    </dd> --}}
                   </dl>
                 </div>
               </div>
-
+              <hr class="mt-2 mb-0" />
+              <div class="row p-sm-3 p-0">
+              </div>
               <div class="mb-3 mt-1">
                 <table class="table">
                   <thead>
@@ -125,7 +120,7 @@
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
-                  <tbody data-bind='foreach: lines'>
+                  <tbody id="body-lines" data-bind='foreach: lines'>
                     <td>
                       <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
                       @error('item')
@@ -139,7 +134,7 @@
                             <td>
                               <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
                                 <option value="" selected disabled>Select VAT Type</option>
-                                <option value="VATable">VATable</option>
+                                <option value="VATable">VAT Sales</option>
                                 <option value="VAT Zero_Rated">Zero Rated</option>
                                 <option value="VAT Exempt">VAT Exempt</option>
                               </select>
@@ -207,7 +202,6 @@
               <div class="row">
                 <div class="col-12">
                   <button type="button" class="btn btn-primary" data-bind='click: addLine'>Add Item</button>
-                  {{-- <button type="button" class="btn btn-sm btn-outline-primary" data-bind='click: addBreakdown'>Add Breakdown</button> --}}
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
@@ -219,14 +213,12 @@
                     <textarea class="form-control" name="private_notes" rows="4"
                     id="note" placeholder="Invoice private notes..">{{$inv->private_notes}}</textarea>
                   </div>
-                  {{-- <input type="text" class="form-control" id="invoiceMsg" placeholder="Thanks for your business" /> --}}
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
                   <div class="invoice-calculations ms-5">
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="invStatus" data-bind='value: invStatus'>
                       <input type="hidden" name="invLines" data-bind='value: invItems' required>
-                      {{-- <input type="hidden" name="downpayments" data-bind='value: invDowns'> --}}
                       <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
                       <span class="w-px-100">Total Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
@@ -327,12 +319,13 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.validation-js')
 <script type="text/javascript">
   $(".customerselect").select2({
     dropdownAutoWidth: true,
-    width: '100%'
+    width: '100%',
+    placeholder: "Select Customer"
   });
-
   $(".projectselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
@@ -403,7 +396,7 @@ var DownLine = function(item){
 var ItemLine = function(invItem) {
   var self = this;
 
-  self.id = ko.observable(invItem ? invItem.id : '')
+  self.id = ko.observable(invItem ? invItem.id : '');
   self.item = ko.observable(invItem ? invItem.item : '').extend({
     required: {message:'Item Name is required '} ,
   });

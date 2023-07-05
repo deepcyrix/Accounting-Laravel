@@ -22,7 +22,7 @@ return new class extends Migration {
             $table->string('branch')->nullable();
             $table->string('reference')->nullable();
             $table->text('terms')->nullable();
-            $table->text('purpose');
+            $table->text('purpose')->nullable();;
             $table->string('receiver');
             $table->string('receiver_position')->nullable();
             $table->date('received_date');

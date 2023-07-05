@@ -14,9 +14,7 @@
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-    {{-- <div class="col-md-12 col-lg-9 mb-3">
-      @include('portal.inflows._partials.inv-steps', ['invoice' => $invoice])
-    </div> --}}
+
     <div class="col-md-12 col-lg-9 mb-3">
       <!-- statuses -->
       <div class="row">
@@ -268,7 +266,7 @@
                       @continue
                     @endif
                   @if($file->type == 'sf')
-                    <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
+                    <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
                       target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
                       <br>
                   @endif
@@ -303,7 +301,7 @@
 
         <div class="col-md-6 col-lg-12">
           <h3>Collection History</h3>
-          <div class="card">
+          <div class="card mb-3">
             <div class="card-body">
               @include('_partials.collection-log', ['histories' => $invoice->histories])
             </div>
@@ -397,7 +395,6 @@
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');``
 
-    //Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
       .not(':button, :submit, :reset, :hidden')
       .val('')

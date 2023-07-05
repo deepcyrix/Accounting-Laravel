@@ -8,10 +8,12 @@
       @endif
     </div>
     <div id="company-info" class="col-xs-6 my-2">
-      <div>TIN: <strong>{{ $organization->profile? $organization->profile->tin : '-' }}</strong></div>
-      <div>{{ $organization->profile? $organization->profile->website : '-' }}</div>
-      <div>{{ $organization->profile? $organization->profile->email : '-' }}</div>
-      <div>{{ $organization->profile? $organization->profile->telephone : '-' }}</div>
+      @if($organization->profile)
+      <div>TIN: <strong>{{ $organization->profile->tin }}</strong></div>
+      <div>{{ $organization->profile->website }}</div>
+      <div>{{ $organization->profile->email }}</div>
+      <div>{{ $organization->profile->telephone }}</div>
+      @endif
     </div>
     <div id="company-address" class="col-xs-6 my-2">
       @if($organization->primary)
@@ -22,4 +24,3 @@
     </div>
   </div>
 </section>
-<hr class="mt-2">
