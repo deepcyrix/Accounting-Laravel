@@ -203,6 +203,36 @@
             message="Attach File">
           </x-cardBorder.done>
         @endif
+
+        <div class="col-md-6 col-lg-12">
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="d-grid gap-2">
+                <div class="mt-1">
+                  <div class="form-label">List of Files</div>
+                </div>
+                <span class="text-center">
+                    @if($so->hasFormFile())
+                      <a href="{{ route('deep.media-files.retrieve', $so->uuidx) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                    @endif
+                  <hr>
+                  <div class="form-label">Supporting Files</div>
+                  @foreach($so->attachments as $file)
+                    @if(strpos($file->remarks, 'Tax certificate') !== false)
+                      @continue
+                    @endif
+                  @if($file->type == 'sf')
+                    <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
+                      target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
+                      <br>
+                  @endif
+                  @endforeach
+                  </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="card border-0 mb-3">
           <div class="card-body row">
             <div class="col">
