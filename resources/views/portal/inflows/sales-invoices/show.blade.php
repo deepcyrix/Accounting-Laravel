@@ -10,6 +10,7 @@
 {{-- <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/prime-invoice.css')}}">
 --}}
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @endsection
 
 @section('content')

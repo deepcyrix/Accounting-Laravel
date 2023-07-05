@@ -8,6 +8,7 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @include('_partials.voucher-style')
 @endsection
 
@@ -20,7 +21,8 @@
             @csrf
             @method('PATCH')
             <div class="card-body">
-              <div class="row">
+              @include('_particles.org-info', ['organization' => $org])
+              <div class="row d-flex justify-content-between">
                 <div class="col-lg-4 col-sm-12 order-2 order-md-1">
                   <div class="form-group row">
                     <label class="form-label col-3">R.C No.</label>
@@ -62,11 +64,8 @@
                     </div>
                   </div>
                 </div>
-                <div class="col-lg-4 col-sm-12 text-center my-auto order-1 order-md-2">
-                  <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
-                  <h1>Cash Voucher</h1>
-                </div>
                 <div class="col-lg-4 col-sm-12 order-last">
+                  <h1 class="text-center">CASH VOUCHER</h1>
                   <div class="form-group row">
                     <label class="form-label col-3">No.</label>
                     <div class="col">

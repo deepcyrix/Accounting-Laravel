@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/sales-order.css')}}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
-@endsection
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+@endsection 
 
 @section('content')
   <div class="container-fluid px-4">
@@ -26,7 +27,6 @@
         <div id="salesorder-doc" class="doc-preview card border-0 mb-3">
           <div id="form-printable" class="card-body">
             @include('_particles.org-info', ['organization' => $org])
-            <hr class="mt-2">
             <section id="doc-header">
               <div class="d-flex justify-content-between">
                 @include('_particles.customer-info', ['customer' => $so->customer])

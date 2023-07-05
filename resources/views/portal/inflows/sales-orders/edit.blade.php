@@ -9,6 +9,7 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -86,14 +87,7 @@
           @method('PATCH')
         <div class="card card-lg">
           <div class="card-body p-3">
-            <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-5"></div>
-              <div class="col-3">
-                <img id="client_logo" src="{{ route('portal.logo.retrieve', $org->uuid) }}">
-              </div>
-            </div>
+            @include('_particles.org-info', ['organization' => $org])
             <div class="row mb-3">
               <div class="col">
               </div>

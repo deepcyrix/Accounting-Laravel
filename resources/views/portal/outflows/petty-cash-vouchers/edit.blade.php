@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <style>
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -51,8 +52,8 @@
             @csrf
             @method('PATCH')
             <div class="card-body">
-              <div class="row">
-                <div class="col-lg-4 col-sm-12 order-2 order-md-1 mt-4">
+              <div class="row d-flex justify-content-between">
+                <div class="col-lg-6 col-sm-12 order-2 order-md-1 mt-4">
                   <div class="form-group row">
                     <label class="form-label col-3">TO</label>
                     <div class="col">
@@ -68,11 +69,8 @@
                     </div>
                   </div>
                 </div>
-                <div class="col-lg-4 col-sm-12 text-center my-auto order-1 order-md-2">
-                  <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
-                  <h1>Petty Cash Voucher</h1>
-                </div>
                 <div class="col-lg-4 col-sm-12 order-last">
+                  <h1 class="text-center">PETTY CASH VOUCHER</h1>
                   <div class="form-group row">
                     <label class="form-label col-3">No.</label>
                     <div class="col">

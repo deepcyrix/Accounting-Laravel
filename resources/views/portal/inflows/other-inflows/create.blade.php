@@ -10,6 +10,7 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -22,14 +23,7 @@
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
-            <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-5"></div>
-              <div class="col-3">
-                <img id="org_logo" src="{{ getDynamicFile($org->logo) }}">
-              </div>
-            </div>
+            @include('_particles.org-info', ['organization' => $org])
             <div class="row">
               <div class="col-3">
               </div>

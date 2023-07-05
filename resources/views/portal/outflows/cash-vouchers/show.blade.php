@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <style>
   table td {
     padding: 0 !important;
@@ -45,7 +46,8 @@
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body scroll  p-3" id="form-printable">
-            <div class="row ">
+            @include('_particles.org-info', ['organization' => $org])
+            <div class="row d-flex justify-content-between">
               <div class="col-lg-4 col-md-4 col-sm-12 col-4 ">
                 <div class="form-group row">
                   <label class="form-label col-4">R.C No.:</label>
@@ -78,11 +80,8 @@
                   </div>
                 </div>
               </div>
-              <div class="col-lg-4 col-md-4 col-sm-12 col-4 text-center my-auto">
-                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}" width="238px" height="48px">
-                <h1>Cash Voucher</h1>
-              </div>
               <div class="col-lg-4 col-md-4 col-sm-12 col-4">
+                <h1 class="text-center">CASH VOUCHER</h1>
                 <div class="form-group row">
                   <label class="form-label col-3 ms-2">No.</label>
                   <div class="col">
