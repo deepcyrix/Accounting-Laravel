@@ -8,6 +8,7 @@ use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use Intervention\Image\Facades\Image;
+use Illuminate\Support\Facades\File;
 use Str;
 
 class LiquidationController extends Controller
@@ -65,12 +66,13 @@ class LiquidationController extends Controller
             $strFile = 'lq_item_group.' . $i . '.lq_attachment';
             if ($request->has($strFile)) {
                 if ($request->hasFile($strFile)) {
-                    if (!getimagesize(request()->file($strFile)->path())) {
-                        // Invalid image file, handle the error
-                        File::delete($path);
+                    // Remove image only file type
+                    // if (!getimagesize($path = request()->file($strFile)->path())) {
+                    //     // Invalid image file, handle the error
+                    //     File::delete($path);
 
-                        return response()->json(['error' => 'Invalid image file.']);
-                    }
+                    //     return response()->json(['error' => 'Invalid image file.']);
+                    // }
                     foreach ($lq->attachments()->whereType('sf') as $lqsf) {
                         if (Storage::disk('attachments')->exists($lqsf->attachment)) {
                             Storage::disk('attachments')->delete($lqsf->attachment);

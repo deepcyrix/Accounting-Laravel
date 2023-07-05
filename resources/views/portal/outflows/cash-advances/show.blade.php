@@ -161,7 +161,7 @@
                     <div class="card-table table-responsive">
                       <table class="table table-bordered table-vcenter" style="border-color:black;">
                         <tbody>
-                          
+
                         </tbody>
                       </table>
                     </div>
@@ -258,12 +258,23 @@
                   @foreach($ca->liquidations as $lq)
                     @if(!is_null($lq->attachments()->count() > 0))
                       <h3>CA{{ $ca->code }}.{{ $ca->liquidations()->count() > 0? 'LQ'.$ca->code:'' }}.SD{{ $lq->code }}</h3>
-                      @if(!$loop->last)
-                      <hr class="mb-3 mt-1">
-                      @endif
+
                       @foreach($lq->attachments as $atmt)
-                      <img src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}">
-                    @endforeach
+                        @php
+                          $extension = pathinfo($atmt->name, PATHINFO_EXTENSION);
+                          $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
+                          $isDocument = in_array($extension, ['pdf', 'doc', 'docx']);
+                        @endphp
+                        @if ($isImage)
+                          <img src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}">
+                        @elseif ($isDocument)
+                          <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}"
+                            target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$atmt->name}}</a>
+                        @endif
+                      @endforeach
+                    @endif
+                    @if(!$loop->last)
+                    <hr class="mb-3 mt-1">
                     @endif
                   @endforeach
                   </div>
@@ -344,7 +355,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="col-lg-3">
         @if($ca->status == 'draft')
           @include('_particles.outflows-cta.ca-draft', ['side' => 'portal'])
@@ -449,7 +460,7 @@
                         <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
                           target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
                           <br>
-                      @endif  
+                      @endif
                     @endforeach
                   </span>
               </div>
@@ -464,9 +475,9 @@
                 <div class="mt-1">
                   <div class="form-label">Multiple Upload</div>
                 </div>
-                <a href="{{ route('core.media-files.index', 
+                <a href="{{ route('core.media-files.index',
                 ['folder'=>'Outflows','model'=> class_basename($ca),
-                'id' => vaultin($ca->code)]) }}" 
+                'id' => vaultin($ca->code)]) }}"
                 class="btn btn-primary">Upload</a>
               </div>
             </div>
