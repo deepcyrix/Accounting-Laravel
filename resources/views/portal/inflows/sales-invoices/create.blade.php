@@ -8,6 +8,7 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
@@ -34,14 +35,13 @@
           <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.sales-invoices.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
-              <div class="row p-sm-3 p-0">
-                @include('_particles.org-info', ['organization' => $organization])
-                <hr class="mt-2">
-                <div class="col-md-5">
+              @include('_particles.org-info', ['organization' => $organization])
+              <div class="row">
+                <div class="col-md-6">
                   <div class="col-auto mb-sm-0 mb-1">
                     <h4 class="pb-2">Invoice To: </h4>
                   </div>
-                  <div class="col-md-12">
+                  <div class="col-md-7">
                     <div class="position-relative">
                       <select id="customer-select" class="customerselect" name="customer_id" required>
                         <option value="" disabled selected>--Select--</option>
@@ -100,12 +100,9 @@
                   </dl>
                 </div>
               </div>
-
-              <hr class="mt-2 mb-0" />
-
+              <hr class="my-2"/>
               <div class="row p-sm-3 p-0">
               </div>
-
               <div class="mb-3 mt-1">
                 <table class="table">
                   <thead>

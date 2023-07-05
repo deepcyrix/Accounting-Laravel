@@ -8,6 +8,7 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <style>
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -49,8 +50,9 @@
           <form class="project-repeater" id="cv-form" action="{{ route('portal.check-vouchers.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
-              <div class="row">
-                <div class="col-lg-8 col-sm-12 order-2 order-md-1">
+              <div class="row d-flex justify-content-between">
+                @include('_particles.org-info', ['organization' => $org])
+                <div class="col-lg-6 col-sm-12 order-2 order-md-1">
                   <div class="form-group my-auto">
                     <div class="row mb-2">
                       <label class="form-label col-3 my-auto text-uppercase">Payee</label>
@@ -67,7 +69,7 @@
                   </div>
                 </div>
                 <div class="col-lg-4 col-sm-12 order-1 order-md-2">
-                  <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                  {{-- <img id="client_logo" src="{{ getPrimeFile($org->logo) }}"> --}}
                   <h2 class="text-center text-uppercase">Check Voucher</h2>
                   <div class="form-group row">
                     <label class="form-label col-3">No.</label>

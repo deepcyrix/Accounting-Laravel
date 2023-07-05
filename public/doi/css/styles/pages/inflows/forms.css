@@ -1,8 +1,8 @@
 /* Show and Print stylesheets of inflows document forms */
 
-.client-logo {
+/*.client-logo {
   max-width: 95% !important;
-  /*max-height: 75px;*/
+  /*max-height: 75px;*
   max-height: 45px;
 }
 #company-identity {
@@ -21,7 +21,7 @@
 }
 #company-address {
   width:34%;
-}
+}*/
 #customer-name {
   color:#3a3a3a;
 }
@@ -126,20 +126,20 @@ div.admin-section span {
   .subtitle {
     font-size: 0.755rem !important;
   }
-  #print-logo {
+  /*#print-logo {
     max-width: 95% !important;
-    /*max-height: 50px;*/
+    /*max-height: 50px;*
     max-height: 32px;
-  }
-  #company-identity {
+  }*/
+  /*#company-identity {
     height: 35px;
     max-height: 35px;
     /*height: auto; 
-    max-height: none;*/ 
-  }
-  #company-name {
+    max-height: none;* 
+  }*/
+  /*#company-name {
     font-size: 17px;
-  }
+  }*/
   #customer-address2 {
     padding-left: 48px
   }
@@ -189,70 +189,3 @@ div.admin-section span {
   }
 
 }
-
-/*Dark:
-
-table#invoice-items-list thead th {
-  color: #41454d !important;
-  background-color: #dee1e4;
-  border-top: 1px solid #b0b5b8 !important;
-  border-bottom: 1px solid #b0b5b8 !important;
-}
-table#invoice-items-list tbody td {
-  border-top: 1px solid #b0b5b8 !important;
-  border-bottom: 1px solid #b0b5b8 !important;
-}
-tr#total-1 td {
-  background-color: #dee1e4;
-  border-top: 2px solid #b0b5b8 !important;
-}
-tr#total-2 td {
-  background-color: #eeeff0; 
-  border-top: 4px double #b0b5b8 !important;
-}
-
-Mid:
-
-table#invoice-items-list thead th {
-  background-color: #eeeff0;
-  border-top: 1px solid #d5d8da !important;
-  border-bottom: 1px solid #d5d8da !important;
-}
-table#invoice-items-list tbody td {
-
-  border-top: 1px solid #d5d8da !important;
-  border-bottom: 1px solid #d5d8da !important;
-}
-tr#total-1 td {
-  background-color: #eeeff0;
-  border-top: 2px solid #d5d8da !important;
-}
-tr#total-2 td {
-  background-color: #f2f3f4; 
-  border-top: 4px double #d5d8da !important;
-}
-
-Orig: (simulating the screen table styling)
-
-
-tr#total-1 td {
-  background-color: #f2f3f4;
-  border-top: 2px solid rgba(98, 105, 118, 0.16) !important;
-}
-tr#total-2 td {
-  background-color: #f7f7f7;
-  border-top: 4px double rgba(98, 105, 118, 0.16) !important;
-}
-
-media @print { 
-
-  table#invoice-items-list thead th {
-    background-color: #f2f3f4;
-  }
-  tr#total-2 td {
-    border-top: 3px double rgba(98, 105, 118, 0.16) !important;
-  }
-
-}
-
-*/

@@ -8,6 +8,7 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
@@ -35,14 +36,13 @@
             @csrf
             <input type="hidden" name="sales_order_id" value="{{ $soid_cipher }}">
             <div class="card-body">
-              <div class="row p-sm-3 p-0">
-                @include('_particles.org-info', ['organization' => $organization])
-                <hr class="mt-2">
-                <div class="col-md-5">
+              @include('_particles.org-info', ['organization' => $organization])
+              <div class="row">
+                <div class="col-md-6">
                   <div class="col-auto mb-sm-0 mb-1">
                     <h4 class="pb-2">Invoice To: </h4>
                   </div>
-                  <div class="col-md-12">
+                  <div class="col-md-7">
                     <div class="position-relative">
                       <select id="customer-select" class="customerselect" name="customer_id" required>
                         <option value="" disabled selected>--Select--</option>
@@ -52,12 +52,11 @@
                       </select>
                       <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                         <div class="spinner-border" role="status"></div>
-                  </div>
+                      </div>
                     </div>
                     <p class="text-muted form-text">
                       can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
-                      </p>
-                    </div>
+                    </p>
                   </div>
                 <div class="col-md-1">
                 </div>
@@ -101,9 +100,7 @@
                   </dl>
                 </div>
               </div>
-
-              <hr class="mt-2 mb-0" />
-
+              <hr class="my-2" />
               <div class="row p-sm-3 p-0">
               </div>
 

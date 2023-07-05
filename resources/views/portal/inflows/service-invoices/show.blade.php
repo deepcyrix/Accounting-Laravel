@@ -8,6 +8,7 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @endsection
 
 @section('content')
@@ -25,7 +26,6 @@
       <div id="serviceInvoice-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
           @include('_particles.org-info', ['organization' => $organization])
-          <hr class="mt-2">
           <section id="doc-header">
             <div class="d-flex justify-content-between">
               @include('_particles.customer-info', ['customer' => $invoice->customer])

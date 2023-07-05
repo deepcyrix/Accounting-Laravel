@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @include('_partials.solarform-style')
 {{-- <style>
   .client-logo {
@@ -59,39 +60,7 @@
         <!-- /statuses -->
         <div class="card card-lg" id="form-printable">
           <div class="card-body p-3">
-            <section id="company-header">
-              <div class="row mb-0">
-                <div id="company-identity" class="col-xs-6 d-flex align-items-center my-2 pe-5">
-                  {{-- !! Note !! If there is logo set up in Invoice Settings, show this --}}
-                  <img id="print-logo" class="client-logo" src="{{ asset('doi/images/branding/doi-logo.png') }}">
-
-                  {{-- If there is no image set up in Invoice Settings, set this as default: --}}
-                  {{-- <span id="company-name">DeepOffice, Inc.</span> --}}
-                </div>
-                <div id="company-info" class="col-xs-6 my-2">
-                  <div>TIN: <strong>010-088-875</strong></div>
-                  <div>https://deepofficegroup.com</div>
-                  <div>cfo@deepofficegroup.com</div>
-                  <div>+632 683 7565</div>
-                </div>
-                <div id="company-address" class="col-xs-6 my-2">
-                  <div>7th Flr 8 Rockwell, Hidalgo Drive, Rockwell Center</div>
-                  <div>Makati, Metro Manila 1210</div>
-                  <div>Philippines</div>
-                </div>
-              </div>
-            </section>
-
-            <hr class="mt-2">
-            {{-- <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-5"></div>
-              <div class="col-3">
-                <img id="org_logo" src=" {{ getPrimeFile($org->logo) }} " style='height: 100%; width: 100%; object-fit: contain'>
-                <img id="print-logo" class="client-logo p-3" src="{{ asset('doi/images/branding/doi-logo.png') }}">
-              </div>
-            </div> --}}
+            @include('_particles.org-info', ['organization' => $org])
             <div class="row">
               <div class="col-3">
               </div>
