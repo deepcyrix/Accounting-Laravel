@@ -7,14 +7,14 @@
         <span id="company-name">{{ $organization->name }}</span>
       @endif
     </div>
-    @if($organization->profile)
     <div id="company-info" class="col-xs-6 my-2">
+      @if($organization->profile)
       <div>TIN: <strong>{{ $organization->profile->tin }}</strong></div>
       <div>{{ $organization->profile->website }}</div>
       <div>{{ $organization->profile->email }}</div>
       <div>{{ $organization->profile->telephone }}</div>
+      @endif
     </div>
-    @endif
     <div id="company-address" class="col-xs-6 my-2">
       @if($organization->primary)
         {!! $organization->primary->form_address !!}
