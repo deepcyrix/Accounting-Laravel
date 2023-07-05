@@ -6,6 +6,7 @@ use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Project;
 use App\Models\Organization;
+use App\Models\User;
 use App\Models\Scopes\Searchable;
 use App\Models\StatusFlag;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -108,6 +109,11 @@ class SalesOrder extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class);
     }
 
     public function getTableName()

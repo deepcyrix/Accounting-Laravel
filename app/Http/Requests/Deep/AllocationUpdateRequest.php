@@ -39,4 +39,11 @@ class AllocationUpdateRequest extends FormRequest
             'pr_item_group.*.budget_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'pr_item_group.*.budget_amt.regex' => 'Budget amount invalid format. (use $XX.XX format)'
+        ];
+    }
 }

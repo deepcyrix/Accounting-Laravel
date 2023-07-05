@@ -46,4 +46,11 @@ class CheckVoucherStoreRequest extends FormRequest
             // 'ca_item_group.*.credit' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'cv_item_group.*.particular_amt.regex' => 'Particular amount invalid format. (use $XX.XX format)'
+        ];
+    }
 }

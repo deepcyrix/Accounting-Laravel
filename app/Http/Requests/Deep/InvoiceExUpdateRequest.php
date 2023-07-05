@@ -41,4 +41,14 @@ class InvoiceExUpdateRequest extends FormRequest
             'totalDue' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'subtotal.regex' => 'Sub total invalid format. (use $XX.XX format)',
+            'vat.regex' => 'Sub total invalid format. (use $XX.XX format)',
+            'total.regex' => 'Sub total invalid format. (use $XX.XX format)',
+            'subtotalDue.regex' => 'Sub total invalid format. (use $XX.XX format)'
+        ];
+    }
 }

@@ -186,6 +186,7 @@ class CustomerController extends Controller
                     $customer->email = $line['Email'];
                     $customer->tin = $line['TIN'];
                     $customer->organization_id = $org->id ?? '';
+                    $customer->contact_num = $line['Contact Num'];
                     $customer->save();
                 } else {
                     $customer = Customer::create(
@@ -197,6 +198,7 @@ class CustomerController extends Controller
                             'last_name' => $line['Last Name'],
                             'email' => $line['Email'],
                             'tin' => $line['TIN'],
+                            'contact_num' => $line['Contact Num'],
                             'organization_id' => $org->id ?? ''
                         ]
                     );

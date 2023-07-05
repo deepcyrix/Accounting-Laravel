@@ -15,13 +15,13 @@
       <a class="nav-link nav-link-expand px-0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Maximize Screen">
         <i class="ti ti-maximize icon"></i>
       </a>
-      <a href="?theme=dark" class="nav-link px-0 hide-theme-dark" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Enable Dark Mode">
+      {{-- <a href="?theme=dark" class="nav-link px-0 hide-theme-dark" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Enable Dark Mode">
         <i class="ti ti-moon icon"></i>
       </a>
       <a href="?theme=light" class="nav-link px-0 hide-theme-light" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Enable light mode">
         <i class="ti ti-sun icon"></i>
-      </a>
-      <div class="nav-item dropdown d-md-flex me-3">
+      </a> --}}
+      <div class="nav-item dropdown d-md-flex">
         @include('_layouts.sections.menu.menu-items.user-notifications', ['notifications' => auser()->unreadNotifications])
       </div>
       {{-- @if(auser()->active_organization_id)
@@ -148,13 +148,13 @@
               </span>
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
-              @can('view-any', 'BankAccount')
+              @can('list bankaccount')
               <a class="dropdown-item {{ activeMenu('portal.bank-accounts.index') }}" href="{{ route('portal.bank-accounts.index') }}">
                 <span class="nav-link-title">Bank Accounts</span>
               </a>
               @endcan
 
-              @can('view-any', \App\Models\Banking\BankTransaction::class)
+              @can('list banktransactions')
               <a class="dropdown-item {{ activeMenu('portal.bank-transactions.index') }}" href="{{ route('portal.bank-transactions.index') }}">
                 <span class="nav-link-title">Bank Transactions</span>
               </a>
@@ -170,18 +170,18 @@
               </span>
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
-              @can('view-any', \App\Models\Funds\Custodian::class)
+              @can('list custodians')
               <a class="dropdown-item {{ activeMenu('portal.custodians.index') }}" href="{{ route('portal.custodians.index') }}">
                 <span class="nav-link-title">Custodians</span>
               </a>
               @endcan
 
-              @can('view-any', \App\Models\Funds\FundAccount::class)
+              @can('list fundaccounts')
               <a class="dropdown-item {{ activeMenu('portal.fund-accounts.index') }}" href="{{ route('portal.fund-accounts.index') }}">
                 <span class="nav-link-title">Fund Accounts</span>
               </a>
               @endcan
-              @can('view-any', \App\Models\Funds\FundTransaction::class)
+              @can('list fundtransactions')
               <a class="dropdown-item {{ activeMenu('portal.fund-transactions.index') }}" href="{{ route('portal.fund-transactions.index') }}">
                 <span class="nav-link-title">Fund Transactions</span>
               </a>
@@ -198,12 +198,12 @@
               </span>
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
-              @can('view-any', \App\Policies\CashPositionPolicy::class)
+              @can('list cashpositions')
               <a class="dropdown-item {{ activeMenu('portal.cash-positions.index') }}" href="{{ route('portal.cash-positions.index') }}">
                 <span class="nav-link-title">Cash Position</span>
               </a>
               @endcan
-              @can('view-any', \App\Policies\RollingCashPolicy::class)
+              @can('list rollingcashforecasts')
               <a class="dropdown-item {{ activeMenu('portal.reports.rolling-forecast') }}" href="{{ route('portal.reports.rolling-forecast') }}">
                 <span class="nav-link-title">Rolling Cash Forecast</span>
               </a>

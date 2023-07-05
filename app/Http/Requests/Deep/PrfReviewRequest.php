@@ -50,4 +50,13 @@ class PrfReviewRequest extends FormRequest
             'lewt_amt' => 'required_if:has_tax_code,1|regex:/^\d+(\.\d{1,2})?$/',
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'exp_item_group.*.input_tax_type.required' => 'Input tax type field is required',
+            'exp_item_group.*.input_tax.required' => 'Input tax field is required',
+            'exp_item_group.*.input_tax.regex' => 'Input tax field is invalid. (use $XX.XX format)'
+        ];
+    }
 }

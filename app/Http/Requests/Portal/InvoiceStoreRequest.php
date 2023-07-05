@@ -29,7 +29,7 @@ class InvoiceStoreRequest extends FormRequest
             'inv_date' => 'required|date',
             'due_date' => 'required|date',
             'customer_id' => 'required|exists:customers,id',
-            'project_id' => 'nullable|exists:projects,id',
+            'project_id' => 'nullable|regex:/^[\w-]*$/',
             'private_notes' => 'nullable|min:3|max:1000',
             'public_notes' => 'nullable|min:3|max:1000',
             'invStatus' => 'required|string|in:draft,sent',
@@ -40,6 +40,16 @@ class InvoiceStoreRequest extends FormRequest
             'vat' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'total' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'totalDue' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'subtotal.regex' => 'Subtotal invalid format. (use $XX.XX format)',
+            'total.regex' => 'Total invalid format. (use $XX.XX format)',
+            'vat.regex' => 'Total invalid format. (use $XX.XX format)',
+            'totalDue.regex' => 'Total invalid format. (use $XX.XX format)',
         ];
     }
 }

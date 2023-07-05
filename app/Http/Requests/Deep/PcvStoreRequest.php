@@ -36,4 +36,15 @@ class PcvStoreRequest extends FormRequest
             'cv_item_group.*.attachment' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'cv_item_group.*.particular_item.required' => 'One of the particular item field is required',
+            'cv_item_group.*.particular_item.string' => 'One of the particular item field must be a string',
+            'cv_item_group.*.particular_amt.required' => 'One of the particular amount field is required',
+            'cv_item_group.*.particular_amt.regex' => 'One of the particular amount field is invalid. (use $XX.XX format) ',
+            'cv_item_group.*.attachment.mimes' => 'One of attachment is not a valid file. (use JPG, JPEG, PNG, PDF, DOC, DOCX, TXT)',
+        ];
+    }
 }

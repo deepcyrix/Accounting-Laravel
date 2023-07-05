@@ -31,4 +31,11 @@ class CashReturnStoreRequest extends FormRequest
             'returned_date' => 'required|date',
         ];
     }
+
+    public function messages()
+    {
+        return [
+            'cash_returned.regex' => 'Cash returned invalid format. (use $XX.XX format)'
+        ];
+    }
 }

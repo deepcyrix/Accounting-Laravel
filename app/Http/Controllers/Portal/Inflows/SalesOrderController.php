@@ -10,6 +10,8 @@ use App\Models\Customer;
 use App\Models\Project;
 use App\Models\Inflows\SalesOrder;
 use App\Models\StatusFlag;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use DB;
 use Illuminate\Http\Request;
 use Str;
@@ -294,6 +296,7 @@ class SalesOrderController extends OrderController
                 'remarks' => 'Sales Order has been marked approved by client',
             ]);
             $order->statusFlags()->save($status);
+            Notification::send($order->creator, new StatusChangedNotification($order));
             tracelog($order, 'marked approved by client');
 
             return redirect()->route(userSide() . '.sales-orders.show', $cipher)

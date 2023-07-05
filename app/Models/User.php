@@ -240,4 +240,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         UserOnlineStatusManager::setUserOfflineStatus($this->id);
     }
+
+    public function notifications()
+    {
+        return $this->morphMany(DatabaseNotification::class, 'notifiable')->latest();
+    }
 }
