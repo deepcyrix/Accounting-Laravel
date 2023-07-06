@@ -457,7 +457,7 @@
                     <div class="form-label">Supporting Files </div>
                     @foreach($ca->attachments as $file)
                       @if($file->type == 'sf')
-                        <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
+                        <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
                           target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
                           <br>
                       @endif
