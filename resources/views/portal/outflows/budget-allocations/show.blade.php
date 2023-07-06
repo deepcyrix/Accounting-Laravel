@@ -263,8 +263,14 @@
       @if($allocation->type == 'pca')
         @include('portal.outflows._particles.related-pca', ['pca' => $allocation->projectCashAdvance])
       @endif --}}
+      @if($allocation->status == 'active')
+          @include('_particles.outflows-cta.pr-draft',[
+            'ca' => $allocation,
+            'edit_url' => route('portal.budget-allocations.edit',$cipher)
+          ])
+      @endif
 
-      @if($allocation->status == 'submitted')
+      @if($allocation->status == 'active')
         @include('_particles.upload-file', [
           'url' => route('portal.budget-allocations.upload', $cipher),
           'entity' => 'Budget Allocation'

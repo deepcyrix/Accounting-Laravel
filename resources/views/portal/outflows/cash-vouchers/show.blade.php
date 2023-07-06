@@ -150,6 +150,13 @@
             @include('portal.outflows._particles.cv-'.$cv->status, ['cv' => $cv])
             @break
         @endswitch --}}
+        @if($cv->status == 'draft')
+          @include('_particles.outflows-cta.pr-draft',[
+            'ca' => $cv,
+            'edit_url' => route('portal.cash-vouchers.edit',$cipher),
+            'submit_url'=> route('portal.cash-vouchers.submit',$cipher)
+          ])
+        @endif
 
         @if($cv->status == 'submitted')
           @include('_particles.upload-file', [

@@ -96,6 +96,7 @@ class TelexVoucherController extends Controller
             if ($cv->status == 'draft') {
                 $cv->drafted_date = date('Y-m-d H:i:s');
                 $cv->save();
+                tracelog($cv, 'drafted');
             } else {
                 $cv->submitted_date = date('Y-m-d H:i:s');
                 $cv->save();
@@ -193,6 +194,7 @@ class TelexVoucherController extends Controller
             if ($cv->status == 'draft') {
                 $cv->drafted_date = date('Y-m-d H:i:s');
                 $cv->save();
+                tracelog($cv, 'drafted');
             } else {
                 $cv->submitted_date = date('Y-m-d H:i:s');
                 $cv->save();
@@ -436,5 +438,17 @@ class TelexVoucherController extends Controller
 
         return redirect()->route('deep.telex-vouchers.archives')
             ->withSuccess('Selected entries have been restored!');
+    }
+    public function submit($cipher)
+    {
+        $cv = TelexVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        if ($cv && $cv->creator_id == auser()->id) {
+            $cv->status = 'submitted';
+            $cv->submitted_date = date('Y-m-d H:i:s');
+            $cv->save();
+            tracelog($cv, 'submitted');
+        }
+
+        return redirect()->route('deep.telex-vouchers.show', vaultin($cv->code))->withSuccess('Check Voucher Entry has been submitted for printing.');
     }
 }

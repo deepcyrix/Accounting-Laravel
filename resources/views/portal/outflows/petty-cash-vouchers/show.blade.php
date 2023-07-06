@@ -173,6 +173,13 @@
       </div>
       
       <div class="col-lg-3">
+        @if($cv->status == 'draft')
+          @include('_particles.outflows-cta.pr-draft',[
+            'ca' => $cv,
+            'edit_url' => route('portal.petty-cash-vouchers.edit',$cipher),
+            'submit_url'=> route('portal.petty-cash-vouchers.submit',$cipher)
+          ])
+        @endif
 
         @if($cv->paymentRequest)
           @include('_particles.related-prf', [

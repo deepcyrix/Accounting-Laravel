@@ -284,8 +284,8 @@ class BudgetAllocationController extends Controller
         try {
             $ba = BudgetAllocation::whereCode(vaultout($cipher))->firstOrFail();
             if ($ba && $ba->creator_id == auser()->id) {
-                $ba->status = 'uploaded';
-                $ba->uploaded_date = date('Y-m-d H:i:s');
+                $ba->status = 'processed';
+                $ba->processed_date = date('Y-m-d H:i:s');
 
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
