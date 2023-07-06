@@ -26,7 +26,7 @@ class Compressor implements Compressable
     private function determineCompressor($from): Compressable
     {
         if($this->compressor) {
-            return $this->compressor;
+            return new $this->compressor;
         }
 
         $files = $this->config['filetypes'];
@@ -41,11 +41,9 @@ class Compressor implements Compressable
         return $compressor;
     }
 
-    public function setCompressable(Compressable $compressable): self
+    public function setCompressable(Compressable $compressable): Compressable
     {
-        $this->compressor = $compressable;
-
-        return $this;
+        return $this->compressor = $compressable;
     }
 
     public function compress($from, $to = null): bool
