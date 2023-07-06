@@ -25,6 +25,7 @@ class BankFlowSeeder extends Seeder
             'currency_id' => 111, //PHP
             'label' => 'Bank Account Seeded',
             'routing_number' => '98242222',
+            'creator_id' => 1,
         ]);
 
         $beginningEntry = BankBalance::create([
@@ -47,7 +48,8 @@ class BankFlowSeeder extends Seeder
             'remarks' => 'remarks entry from seed',
             'balance' => $beginningEntry->balance + 5000,
             'reference' => 'RFID20123456789',
-            'bank_account_id' => 9
+            'bank_account_id' => 9,
+            'creator_id' => 1
         ]);
 
         $runningEntry = BankBalance::create([
@@ -70,7 +72,8 @@ class BankFlowSeeder extends Seeder
             'remarks' => 'remarks entry 2 from seed',
             'balance' => $runningEntry->balance + 10000,
             'reference' => 'RFID20123456789',
-            'bank_account_id' => 9
+            'bank_account_id' => 9,
+            'creator_id' => 1
         ]);
 
         $confirmedEntry = BankBalance::create([

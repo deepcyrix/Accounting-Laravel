@@ -40,6 +40,8 @@ class BankTransactionController extends Controller
             $latestAcct = BankAccount::find(vaultout($request->bank_account_id));
         }
 
+        dd($latestAcct);
+
         if ($latestAcct->balances && $latestAcct->balances->count() > 1) {
             $acctDate = $latestAcct->latest_entry->date;
             $acctBalance = $latestAcct->latest_entry->balance;
