@@ -55,15 +55,12 @@ class GSPdfCompressor implements Compressable
         if(shell_exec('gs --version') === null) {
             throw new Exception('In order to compress pdf files using ghost script please install ghost script in your operating system');
         }
+        $resolution = 60;
 
-        $command = '"C:\Program Files\Git\bin\bash.exe" '. __DIR__.'/Scripts/windowsgs.sh '. $from . ' > '.$to;
+        $command = '"C:\Program Files\Git\bin\bash.exe" '. __DIR__.'/Scripts/windowsgs.sh -r ' . $resolution . ' -o '. $to . ' ' . $from;
         $output = exec($command);
 
-        if($output === "") {
-            return true;
-        } else {
-            return false;
-        }
+        return $output === "";
     }
 
     /**
