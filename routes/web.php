@@ -69,7 +69,6 @@ Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 've
     // View all Notifications
     Route::get('notification', [NotificationController::class, 'index'])->name('notification');
 
-    Route::get('get/service-items', [MiscController::class, 'getServiceItems'])->name('getServiceItems');
 });
 
 Route::get('special/announcement', function () {

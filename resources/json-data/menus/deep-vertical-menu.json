@@ -96,22 +96,6 @@
     },
     {
       "type": "",
-      "url": "core/service-items",
-      "name": "Service Items",
-      "slug": "core.service-items.index",
-      "icon": "elevator",
-      "permission": "list serviceitems"
-    },
-    {
-      "type": "",
-      "url": "core/invoice-periods",
-      "name": "Invoice Periods",
-      "slug": "core.invoice-periods.index",
-      "icon": "calendar",
-      "permission": "list invoiceperiods"
-    },
-    {
-      "type": "",
       "url": "core/projects",
       "name": "Projects",
       "slug": "core.projects.index",
