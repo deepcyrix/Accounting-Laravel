@@ -74,10 +74,12 @@
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
+              @if($record->status == 'active')
               @can('update budgetallocations')
               <a class="me-1 update-record" href="{{ route('portal.budget-allocations.edit', vaultin($record->code)) }}"><i class="ti ti-edit"></i>
               </a>
               @endcan
+              @endif
               @can('delete budgetallocations')
               <a class="delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.budget-allocations.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>

@@ -95,6 +95,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         Route::post('{cipher}/upload', 'upload')->name('upload');
         Route::post('{cipher}/approve', 'approve')->name('approve');
+        Route::post('{cipher}/submit',  'submit')->name('submit');
 
         Route::get('archives', 'archives')->name('archives');
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
@@ -109,6 +110,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         Route::post('{cipher}/upload', 'upload')->name('upload');
         Route::post('{cipher}/approve', 'approve')->name('approve');
+        Route::post('{cipher}/submit',  'submit')->name('submit');
 
         Route::get('archives', 'archives')->name('archives');
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
@@ -123,6 +125,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         Route::post('{cipher}/upload', 'upload')->name('upload');
         Route::post('{cipher}/approve', 'approve')->name('approve');
+        Route::post('{cipher}/submit',  'submit')->name('submit');
 
         Route::get('archives', 'archives')->name('archives');
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
@@ -138,6 +141,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         Route::post('{cipher}/upload', 'upload')->name('upload');
         Route::post('{cipher}/approve', 'approve')->name('approve');
+        Route::post('{cipher}/submit',  'submit')->name('submit');
 
         Route::get('archives', 'archives')->name('archives');
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');

@@ -452,4 +452,16 @@ class CheckVoucherController extends Controller
         return redirect()->route('deep.check-vouchers.archives')
             ->withSuccess('Selected entries have been restored!');
     }
+    public function submit($cipher)
+    {
+        $cv = CheckVoucher::whereCode(vaultout($cipher))->firstOrFail();
+        if ($cv && $cv->creator_id == auser()->id) {
+            $cv->status = 'submitted';
+            $cv->submitted_date = date('Y-m-d H:i:s');
+            $cv->save();
+            tracelog($cv, 'submitted');
+        }
+
+        return redirect()->route('deep.check-vouchers.show', vaultin($cv->code))->withSuccess('Check Voucher Entry has been submitted for printing.');
+    }
 }

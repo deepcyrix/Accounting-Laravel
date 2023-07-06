@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -27,14 +28,7 @@
       <!-- /statuses -->
       <div class="card card-lg">
         <div class="card-body p-3">
-          <div class="row">
-            <div class="col-4">
-            </div>
-            <div class="col-5"></div>
-            <div class="col-3">
-              <img id="client_logo" src="{{ getPrimeFile($org->logo) }}" style='height: 100%; width: 100%; object-fit: contain'>
-            </div>
-          </div>
+          @include('_particles.org-info', ['organization' => $org])
           <div class="row">
             <div class="col-3">
             </div>
@@ -269,8 +263,14 @@
       @if($allocation->type == 'pca')
         @include('deep.outflows._particles.related-pca', ['pca' => $allocation->projectCashAdvance])
       @endif --}}
+      @if($allocation->status == 'active')
+          @include('_particles.outflows-cta.pr-draft',[
+            'ca' => $allocation,
+            'edit_url' => route('deep.budget-allocations.edit',$cipher)
+          ])
+      @endif
 
-      @if($allocation->status == 'submitted')
+      @if($allocation->status == 'active')
         @include('_particles.upload-file', [
           'url' => route('deep.budget-allocations.upload', $cipher),
           'entity' => 'Budget Allocation'

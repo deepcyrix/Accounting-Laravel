@@ -11,6 +11,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <style>
   table td {
     padding: 0 !important;
@@ -54,20 +55,18 @@
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            <div class="row">
-              <div class="col-lg-4 col-md-4 col order-2 my-auto">
-                  <div class="form-group row">
-                    <label class="form-label col-3 ms-2">To:</label>
-                    <div class="col">
-                      <strong>{{ strtoupper($cv->payee->entry) }}</strong>
-                    </div>
+            <div class="row d-flex justify-content-between">
+              @include('_particles.org-info', ['organization' => $org])
+              <div class="col-lg-6 col-md-4 col order-2 my-auto">
+                <div class="form-group row">
+                  <label class="form-label col-3 ms-2">To:</label>
+                  <div class="col">
+                    <strong>{{ strtoupper($cv->payee->entry) }}</strong>
                   </div>
-              </div>
-              <div class="col-lg-4 col-md-4 col-12 text-center my-auto order-1 order-md-2">
-                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}" height="27px">
-                <h1>Petty Cash Voucher</h1>
+                </div>
               </div>
               <div class="col-lg-4 col-md-4 col order-last my-auto">
+                <h1 class="text-center">PETTY CASH VOUCHER</h1>
                 <div class="form-group row">
                   <label class="form-label col-3 ms-2">No.</label>
                   <div class="col">
@@ -174,6 +173,13 @@
       </div>
       
       <div class="col-lg-3">
+        @if($cv->status == 'draft')
+          @include('_particles.outflows-cta.pr-draft',[
+            'ca' => $cv,
+            'edit_url' => route('deep.petty-cash-vouchers.edit',$cipher),
+            'submit_url'=> route('deep.petty-cash-vouchers.submit',$cipher)
+          ])
+        @endif
 
         @if($cv->paymentRequest)
           @include('_particles.related-prf', [
