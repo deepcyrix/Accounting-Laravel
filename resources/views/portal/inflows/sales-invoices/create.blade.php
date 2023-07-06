@@ -58,8 +58,6 @@
                     </p>
                   </div>
                 </div>
-                <div class="col-md-1">
-                </div>
                 <div class="col-md-6">
                   <dl class="row mb-2 ms-5">
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">

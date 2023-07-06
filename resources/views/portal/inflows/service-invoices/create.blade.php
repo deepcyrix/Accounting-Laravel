@@ -57,7 +57,6 @@
                       can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
                     </p>
                   </div>
-                <div class="col-md-1">
                 </div>
                 <div class="col-md-6">
                   <dl class="row mb-2 ms-5">
