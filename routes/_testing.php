@@ -6,6 +6,7 @@
 //     Auth::login($user);
 // });
 
+use App\Facades\Compressor;
 use App\Models\Banking\BankTransaction;
 use App\Models\Permission;
 use App\Policies\BankAccountPolicy;
@@ -91,4 +92,14 @@ Route::get('/policies', function () {
     if(! $hasError) {
         dump('All listed permissions exists');
     }
+});
+
+Route::get('compression', function () {
+    $from = Storage::disk('attachments')->path('10mb.pdf');
+
+    $to = str_replace('.pdf', '', $from).'100.pdf';
+
+    Compressor::compress($from, $to);
+
+    dump('done');
 });
