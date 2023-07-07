@@ -103,7 +103,7 @@
               <div class="col-1"></div>
             </div>
 
-            @if($ca->liquidations()->count() > 0 && $ca->actual_amt == null)
+            @if($ca->liquidations()->count() > 0)
             <div id="liquidation-formx">
               <div class="row mt-3">
                 <div class="col-3">
@@ -310,9 +310,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Approved By: </label>
-                            {{-- @if($ca->approved_date) --}}
                             <strong>{{ $ca->approved_by ?? '' }}</strong>
-                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>

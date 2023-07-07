@@ -57,13 +57,13 @@
                   <div class="form-group row">
                     <label class="form-label col-3">Address</label>
                     <div class="col">
-                      <input type="text" name="address" class="form-control form-control-sm" 
+                      <input type="text" name="address" class="form-control form-control-sm"
                       value="{{ $cashVoucher->address }}">
                     </div>
                   </div>
                 </div>
                 <div class="col-lg-4 col-sm-12 text-center my-auto order-1 order-md-2">
-                  <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                  <img id="client_logo" src="{{ getDynamicFile($org->logo) }}">
                   <h1>Cash Voucher</h1>
                 </div>
                 <div class="col-lg-4 col-sm-12 order-last">
@@ -77,7 +77,7 @@
                   <div class="form-group row">
                     <label class="form-label col col-3">Date: </label>
                     <div class="col">
-                      <input type="date" name="request_date" class="form-control form-control-sm" 
+                      <input type="date" name="request_date" class="form-control form-control-sm"
                       id="datepicker-2" value="{{ $cashVoucher->request_date ?? date('Y-m-d') }}"/>
                     </div>
                   </div>
@@ -100,7 +100,7 @@
                     <tr data-repeater-item>
                       <input type="hidden" aria-label="Particular Item" name="particular_id" value="{{ $item->id }}">
                       <td>
-                        <input type="text" aria-label="Particular Item" name="particular_item" 
+                        <input type="text" aria-label="Particular Item" name="particular_item"
                         class="form-control @error('particular_item') is-invalid @enderror"
                         placeholder="Particular Item" value="{{ $item->name }}">
                         @error('particular_item')
@@ -115,7 +115,7 @@
                             &#x20B1;
                           </span>
                           <input type="number" name="particular_amt" class="form-control particular_amt
-                          @error('particular_amt') is-invalid @enderror" placeholder="Amount" 
+                          @error('particular_amt') is-invalid @enderror" placeholder="Amount"
                           value="{{ $item->amt }}" step="0.1">
                           @error('particular_amt')
                             <span class="invalid-feedback" role="alert">
@@ -159,9 +159,9 @@
                   </div> --}}
                 </div>
                 <div class="col-lg-6 col-sm-12 order-1 order-md-2">
-                  <p> 
-                      RECEIVED from 
-                      <input type="text" name="receiver" class="form-control form-control-sm d-inline" 
+                  <p>
+                      RECEIVED from
+                      <input type="text" name="receiver" class="form-control form-control-sm d-inline"
                       style="width: 75%" value="{{ $cashVoucher->receiver }}">
                       in full payment of amount describe above.
                   </p>
@@ -230,7 +230,7 @@
         show: function () {
           $(this).slideDown();
         },
-        hide: function(deleteElement) {      
+        hide: function(deleteElement) {
         Swal.fire({
             title: "Are you sure to delete this item?",
             text: "You will not able to revert this",
@@ -245,7 +245,7 @@
               $( ".particular_amt" ).trigger( "change" );
             } else if (result.dismiss === "cancel") {
             }
-        });                                                  
+        });
         }
       });
     }

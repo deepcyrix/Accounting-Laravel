@@ -38,7 +38,7 @@
   .table-hover>tbody>tr:hover>*{
     --tblr-table-accent-bg: none;
   }
-  
+
 </style>
 @endsection
 
@@ -69,7 +69,7 @@
                   </div>
                 </div>
                 <div class="col-lg-4 col-sm-12 text-center my-auto order-1 order-md-2">
-                  <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                  <img id="client_logo" src="{{ getDynamicFile($org->logo) }}">
                   <h1>Petty Cash Voucher</h1>
                 </div>
                 <div class="col-lg-4 col-sm-12 order-last">
@@ -220,7 +220,7 @@
         show: function () {
           $(this).slideDown();
         },
-        hide: function(deleteElement) {      
+        hide: function(deleteElement) {
         Swal.fire({
             title: "Are you sure to delete this item?",
             text: "You will not able to revert this",
@@ -235,7 +235,7 @@
               $( ".particular_amt" ).trigger( "change" );
             } else if (result.dismiss === "cancel") {
             }
-        });                                                  
+        });
         }
       });
     }
@@ -325,9 +325,9 @@
     $(document).on('click', '.upload-btn', function() {
       var label = $(this);
       var fileInput = label.next('input[type="file"]');
-      
+
       var uniqueId = 'file_' + Date.now(); // Generate a unique ID for the file input
-      
+
       label.attr('for', uniqueId); // Update the 'for' attribute of the label
       fileInput.attr('id', uniqueId); // Update the 'id' attribute of the file input
     });

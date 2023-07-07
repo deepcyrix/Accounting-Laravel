@@ -37,7 +37,7 @@
           <td class="text-center">
             @if($org->uuid && $org->icon_logo)
               <span class="avatar avatar" style="background-image: url(
-                {{ getPrimeFile($org->icon_logo) }})">
+                {{ getDynamicFile($org->icon_logo) }})">
               </span>
             @else
               <span class="avatar avatar" style="background-image: url({{ asset('/doi/assets/branding/fw-logo-icon.png') }})">
@@ -78,8 +78,8 @@
                   Org Profile
                 </a>
                 @else
-                <a class="dropdown-item profile-update-record" href="javascript:void(0);" data-bs-toggle="modal" 
-                data-bs-target="#entity-profile" 
+                <a class="dropdown-item profile-update-record" href="javascript:void(0);" data-bs-toggle="modal"
+                data-bs-target="#entity-profile"
                 data-cipher="{{ vaultin($org->code) }}"
                 data-id="{{ $org->profile->id }}">
                   Org Profile
@@ -120,4 +120,4 @@
       {!! $organizations->render() !!}
     </div>
 </div>
-  
+

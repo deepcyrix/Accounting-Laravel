@@ -28,7 +28,7 @@
   .table-hover>tbody>tr:hover>*{
     --tblr-table-accent-bg: none;
   }
-  
+
 </style>
 @endsection
 
@@ -60,7 +60,7 @@
               </div>
               <div class="col-4">
                 {{-- <div class="text-center">
-                  <img id="client_logo" src="{{ getPrimeFile($org->logo) }}" height="30px">
+                  <img id="client_logo" src="{{ getDynamicFile($org->logo) }}" height="30px">
                 </div> --}}
                 <h2 class="text-center text-uppercase">Check Voucher</h2>
                 <div class="form-group row">
@@ -104,7 +104,7 @@
             <table class="table table-borderless">
               <tr>
                 <td class="block p-2">
-                  
+
                         {{-- <table class="table table-bordered table-hover">
                           <thead>
                             <tr>
@@ -130,7 +130,7 @@
                             </tr>
                           </tfoot>
                         </table> --}}
-                     
+
                 </td>
                 <td class="block p-2">
                         <div class="form-group row">
@@ -152,7 +152,7 @@
                             <strong>{{ $cv->check_num }}</strong>
                           </div>
                         </div>
-        
+
                         <div class="mb-3">
                           <label class="form-label">Received Payment By:</label>
                           <strong>{{ strtoupper($cv->receiver) }}</strong>
@@ -259,7 +259,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="col-lg-3">
         @if($cv->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
@@ -309,8 +309,8 @@
                         <a href="{{ route('core.media-files.retrieve', $file->uuid) }}"
                           target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
                           <br>
-                      @endif  
-                    @endforeach  
+                      @endif
+                    @endforeach
                   </span>
               </div>
             </div>
@@ -324,15 +324,15 @@
                 <div class="mt-1">
                   <div class="form-label">Multiple Upload</div>
                 </div>
-                <a href="{{ route('core.media-files.index', 
+                <a href="{{ route('core.media-files.index',
                 ['folder'=>'Outflows','model'=> class_basename($cv),
-                'id' => vaultin($cv->code)]) }}" 
+                'id' => vaultin($cv->code)]) }}"
                 class="btn btn-primary">Upload</a>
               </div>
             </div>
           </div>
         </div>
-        
+
         @if($cv->status != 'draft')
           @include('_particles.print-doc')
         @endif

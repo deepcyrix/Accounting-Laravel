@@ -25,7 +25,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="org_logo" src="{{ getPrimeFile($org->logo) }}">
+                <img id="org_logo" src="{{ getDynamicFile($org->logo) }}">
               </div>
             </div>
             <div class="row mb-3">
@@ -208,7 +208,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -250,7 +250,7 @@
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
   const input = event.key;
-  
+
   if (specialChars.test(input)) {
     event.preventDefault();
   }
@@ -314,7 +314,7 @@ var ItemLine = function() {
 
   self.errors = ko.validation.group(self);
 };
- 
+
 var ItemTotal = function() {
   var self = this;
   self.soItems = ko.observable();
@@ -444,7 +444,7 @@ var ItemTotal = function() {
     });
   }
 };
- 
+
 ko.applyBindings(new ItemTotal());
 </script>
 @endsection

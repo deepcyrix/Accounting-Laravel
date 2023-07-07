@@ -25,7 +25,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="org_logo" src="{{ getPrimeFile($org->logo) }}">
+                <img id="org_logo" src="{{ getDynamicFile($org->logo) }}">
               </div>
             </div>
             <div class="row mb-3">
@@ -166,7 +166,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -227,7 +227,7 @@
       show: function () {
         $(this).slideDown();
       },
-      hide: function(deleteElement) {      
+      hide: function(deleteElement) {
       Swal.fire({
           title: "Are you sure to delete this item?",
           text: "You will not able to revert this",
@@ -242,7 +242,7 @@
             $( ".lq_budget_amt" ).trigger( "change" );
           } else if (result.dismiss === "cancel") {
           }
-      });                                                  
+      });
       }
     });
   }

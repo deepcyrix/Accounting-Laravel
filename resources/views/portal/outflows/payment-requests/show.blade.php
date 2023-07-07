@@ -14,37 +14,6 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @include('_partials.solarform-style')
-{{-- <style>
-  .client-logo {
-    max-width: 95% !important;
-    max-height: 45px;
-  }
-  @media print {
-  
-    #print-logo {
-      max-width: 95% !important;
-      /*max-height: 50px;*/
-      max-height: 32px;
-    }
-  }
-  #company-identity {
-    width: 39%;
-    float: left;
-    height: 74px;
-    max-height: 74px;
-  }
-  #company-name {
-    font-weight: 600;
-    font-size: 25px;
-    transition: font-size 0.2s ease;
-  }
-  #company-info {
-    width:27%;
-  }
-  #company-address {
-    width:34%;
-  }
-</style> --}}
 @endsection
 
 @section('content')
@@ -76,7 +45,6 @@
               <div class="col-4">
               </div>
               <div class="col-4 text-right">
-                  {{-- <input type="hidden" name="prf_no" value="{{ $prf_no }}"> --}}
                   <strong class="trlabel">PRF No. <u>{{ $pr->code }}</u></strong>
               </div>
             </div>
@@ -404,9 +372,9 @@
               <div class="col-1"></div>
               <div class="col-10">
                 @if($pr->cashAdvance->status != 'liquidated')
-                Cash Advance Validation will appear here on full approval.
+                {{-- Cash Advance Validation will appear here on full approval.
                 <br>
-                Current Related Cash Advance Entry: <b>{{ $pr->cashAdvance->code }}</b> < {{ $pr->cashAdvance->calf_status }} >
+                Current Related Cash Advance Entry: <b>{{ $pr->cashAdvance->code }}</b> < {{ $pr->cashAdvance->calf_status }} > --}}
                 @else
                 <div class="card-table table-responsive">
                   <table class="table table-bordered table-vcenter" style="border-color:black;">
@@ -422,7 +390,7 @@
                           </div>
                         </td>
                         <td class="col-3 trline">
-                          Liquidation Date: <br>{{ date('Y-m-d h:i A', strtotime($pr->cashAdvance->validated_date)) }}
+                          Liquidation Date: <br>{{ date('Y-m-d', strtotime($pr->cashAdvance->validated_date)) }}
                         </td>
                       </tr>
                       <tr>
@@ -751,7 +719,7 @@
                 <a href="{{ route('portal.media-files.index',
                 ['folder'=>'Outflows','model'=> class_basename($pr),
                 'id' => vaultin($pr->code)]) }}"
-                class="btn btn-primary">Upload</a>
+                class="btn btn-primary float-end">Upload</a>
               </div>
             </div>
           </div>

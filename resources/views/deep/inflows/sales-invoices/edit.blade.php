@@ -39,7 +39,7 @@
                   <div class="d-flex svg-illustration mb-4 gap-2">
                     {{-- @include('_partials.macros') --}}
                     <span class="app-brand-text h3 mb-0 fw-bold">
-                       <img width="50%" id="client_logo" src="{{ getPrimeFile($organization->logo) }}">
+                       <img width="50%" id="client_logo" src="{{ getDynamicFile($organization->logo) }}">
                     </span>
                   </div>
                   <div class="row">
@@ -370,7 +370,7 @@
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
   const input = event.key;
-  
+
   if (specialChars.test(input)) {
     event.preventDefault();
   }

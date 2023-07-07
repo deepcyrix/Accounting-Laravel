@@ -24,7 +24,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="org_logo" src="{{ getPrimeFile($org->logo) }}">
+                <img id="org_logo" src="{{ getDynamicFile($org->logo) }}">
               </div>
             </div>
             <div class="row">
@@ -350,7 +350,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -397,7 +397,7 @@
   function clearform($flag){
     if($flag){
       // $('#project_readonly').val('');
-      $('#project_readonly_span').text('');  
+      $('#project_readonly_span').text('');
     }
     // $('#requestor_readonly').val('');
     $('#requestor_readonly_span').text('');
@@ -513,7 +513,7 @@
     }
   });
   $("#atc_conf input:radio:first").prop("checked", true).trigger("click");
-  
+
 </script>
 <script type="text/javascript">
   $("#rtype_conf input:radio").click(() => {
@@ -577,7 +577,7 @@
           $('#expense-portion').show();
           $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
         },
-        hide: function(deleteElement) {      
+        hide: function(deleteElement) {
         Swal.fire({
             title: "Are you sure to delete this item?",
             text: "You will not able to revert this",
@@ -593,7 +593,7 @@
               // $(this).slideUp(deleteElement);
             } else if (result.dismiss === "cancel") {
             }
-        });                                                  
+        });
         }
       });
     }

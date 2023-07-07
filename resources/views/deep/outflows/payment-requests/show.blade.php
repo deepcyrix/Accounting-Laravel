@@ -32,7 +32,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="org_logo" src="{{ getPrimeFile($org->logo) }}" style='height: 100%; width: 100%; object-fit: contain'>
+                <img id="org_logo" src="{{ getDynamicFile($org->logo) }}" style='height: 100%; width: 100%; object-fit: contain'>
               </div>
             </div>
             <div class="row">
@@ -447,7 +447,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="col-lg-3 no-print">
 
         @if($pr->currentStatus()->name == 'Draft')
@@ -686,7 +686,7 @@
                       <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
                         target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
                         <br>
-                    @endif  
+                    @endif
                   @endforeach
                 </span>
               </div>
@@ -701,9 +701,9 @@
                 <div class="mt-1">
                   <div class="form-label">Multiple Upload</div>
                 </div>
-                <a href="{{ route('deep.media-files.index', 
+                <a href="{{ route('deep.media-files.index',
                 ['folder'=>'Outflows','model'=> class_basename($pr),
-                'id' => vaultin($pr->code)]) }}" 
+                'id' => vaultin($pr->code)]) }}"
                 class="btn btn-primary">Upload</a>
               </div>
             </div>
