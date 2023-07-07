@@ -1,7 +1,7 @@
 <?php
 
+use App\Actions\Compressor\Adapters\GhostScriptCompressor;
 use App\Actions\Compressor\Adapters\ImageCompressor;
-use App\Actions\Compressor\Adapters\GSPdfCompressor;
 
 return [
     /**
@@ -10,7 +10,7 @@ return [
     'filetypes' => [
         'jpg' => ImageCompressor::class,
         'png' => ImageCompressor::class,
-        'pdf' => GSPdfCompressor::class,
+        'pdf' => GhostScriptCompressor::class,
     ],
     /**
      * If the file type to compress does not belong to any of
