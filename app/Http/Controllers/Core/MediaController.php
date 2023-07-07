@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Facades\Image;
+use App\Contracts\Compressable;
+use App\Facades\Compressor;
 use Str;
 
 class MediaController extends Controller
@@ -92,6 +94,9 @@ class MediaController extends Controller
             ]);
 
             $modelClass->attachments()->save($media);
+
+            $pathToFile = storage_path('app/' . $path);
+            Compressor::compress($pathToFile, $pathToFile);
 
             return response()->json(['status'=>'success']);
         } else {
