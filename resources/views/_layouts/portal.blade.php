@@ -14,7 +14,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge"/>
     <title>@yield('title') | Maxima</title>
     <!-- CSS files -->
-    <link rel="stylesheet" href="{{asset('doi/css/core/doi.css')}}">
+    {{-- <link rel="stylesheet" href="{{asset('doi/css/core/doi.css')}}"> --}}
     <link rel="stylesheet" href="{{asset('doi/css/core/tabler-doi.css')}}">
     <link rel="stylesheet" href="{{asset('css/demo.min.css')}}">
     <link rel="stylesheet" href="{{asset('doi/css/styles/layouts/combined.css')}}">

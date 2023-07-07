@@ -1,8 +1,26 @@
- #login-2-bg {
+/* Original */
+/* #login-2-bg {
       height: 100vh;
       background: linear-gradient(153deg, rgba(0,191,254,0.75) 0%, rgba(0,15,91,0.75) 100%),
         url('/doi/images/backgrounds/office.jpg') no-repeat 0 0 / cover;
-    }
+    }*/
+
+/* Final Logo 1 */
+/*#login-2-bg {
+  height: 100vh;
+  background: rgb(153,188,225);
+  background: linear-gradient(153deg, rgba(153,188,225,0.8) 5%, rgba(25,108,197,0.8) 50%, rgba(0,54,132,0.8) 100%),
+  url('/doi/images/backgrounds/office.jpg') no-repeat 0 0 / cover;
+}*/
+
+/* Final Logo 2 */
+#login-2-bg {
+  height: 100vh;
+  background: rgb(93,181,241);
+  background: linear-gradient(153deg, rgba(93,181,241,0.8) 10%, rgba(36,135,200,0.8) 26%, rgba(22,50,100,0.8) 96%),
+  url('/doi/images/backgrounds/office.jpg') no-repeat 0 0 / cover;
+}
+
     #login-2-form {
       height: 100vh;
     }

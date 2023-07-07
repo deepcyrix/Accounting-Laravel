@@ -19,7 +19,9 @@
     <div id="login-2-form" class="col-12 col-lg-6 col-xl-4 bg-white d-flex flex-column justify-content-center">
       <div class="container container-tight my-5 px-lg-5">
         <div class="text-center mb-4">
-            <a href="." class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/assets/branding/doi-logo.png') }}" height="38" alt="doi_logo"></a>
+            {{-- <a href="." class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/assets/branding/doi-logo.png') }}" height="38" alt="doi_logo"></a> --}}
+            {{-- <a href="." class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/assets/branding/Final Logo-1.png') }}" height="75" alt="maxima_logo"></a> --}}
+            <a href="." class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/assets/branding/Final Logo-2.png') }}" height="75" alt="maxima_logo"></a>
         </div>
           <h2 class="card-title text-center mb-4">Login to your account</h2>
           <form class="card-md" method="POST" action="{{ route('login') }}">
@@ -61,7 +63,7 @@
               </label>
             </div>
             <div class="form-footer">
-                <button type="submit" class="btn btn-primary w-100">Login</button>
+                <button type="submit" class="btn {{-- btn-primary --}} w-100" style="background:#2487c8/*#196cc5*/;color:#fff">Login</button>
             </div>
           </form>
           <div class="text-center text-muted mt-3">

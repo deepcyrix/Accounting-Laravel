@@ -34,6 +34,8 @@
 *
 * Changed --tblr-body-font-size from 0.875rem to 0.8rem
 *  and changed all 0.875rem to var(--tblr-body-font-size)
+
+Changed #1ea1f1 to #196cc5
 *
 */
 @import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap');
@@ -61,7 +63,7 @@
   --tblr-gray-700: #334155;
   --tblr-gray-800: #1e293b;
   --tblr-gray-900: #0f172a;
-  --tblr-primary: #1ea1f1;
+  --tblr-primary: #196cc5;
   --tblr-secondary: #626976;
   --tblr-success: #2fb344;
   --tblr-info: #4299e1;

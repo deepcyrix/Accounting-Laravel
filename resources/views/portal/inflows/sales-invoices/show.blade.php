@@ -26,7 +26,6 @@
       <div id="salesinvoice-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
           @include('_particles.org-info', ['organization' => $organization])
-          <hr class="mt-2">
           <section id="doc-header">
             <div class="d-flex justify-content-between">
               @include('_particles.customer-info', ['customer' => $invoice->customer])
