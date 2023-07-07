@@ -6,6 +6,8 @@
 //     Auth::login($user);
 // });
 
+use App\Contracts\Compressable;
+use App\Facades\Compressor;
 use App\Models\Banking\BankTransaction;
 use App\Models\Permission;
 use App\Policies\BankAccountPolicy;
@@ -92,3 +94,21 @@ Route::get('/policies', function () {
         dump('All listed permissions exists');
     }
 });
+
+Route::get('compression', function () {
+    $from = Storage::disk('attachments')->path('10mb.svg');
+
+    Compressor::compress($from, $from.".png");
+
+    dump('done');
+});
+
+class ImageCompressor implements Compressable
+{
+    public function compress($from, $to = null): bool
+    {
+        Image::make($from)->save($to ?? $from, 60);
+
+        return true;
+    }
+}
