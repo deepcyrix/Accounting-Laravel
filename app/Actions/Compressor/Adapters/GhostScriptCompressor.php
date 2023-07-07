@@ -10,14 +10,16 @@ class GhostScriptCompressor implements Compressable
 {
     private Ghostscript $ghoscript;
 
-    private int $resolution = 40;
+    private int $resolution;
 
-    private bool $hasTempFile;
+    private bool $hasTempFile = false;
 
-    public function __construct() {
+    public function __construct(array $config) {
         $this->ghoscript = new Ghostscript([
             'quiet' => false
         ]);
+
+        $this->resolution = $config['resolution'] ?? 60;
     }
 
     public function compress($from, $to = null): bool
@@ -62,5 +64,4 @@ class GhostScriptCompressor implements Compressable
 
         return $tempPath;
     }
-
 }

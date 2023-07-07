@@ -17,4 +17,9 @@ return [
      * the given file types in the config, it will throw an exception
      */
     'throw' => true,
+
+    /**
+     * Default resolution compression
+     */
+    'resolution' => 60
 ];
