@@ -24,11 +24,6 @@
       <div class="nav-item dropdown d-md-flex">
         @include('_layouts.sections.menu.menu-items.user-notifications', ['notifications' => auser()->unreadNotifications])
       </div>
-      {{-- @if(auser()->active_organization_id)
-      <div class="nav-item dropdown">
-        @include('_layouts.sections.menu.menu-items.user-organizations')
-      </div>
-      @endif --}}
       <div class="nav-item dropdown">
         @include('_layouts.sections.menu.menu-items.user-dropdown')
       </div>
@@ -148,7 +143,7 @@
               </span>
             </a>
             <div class="dropdown-menu" data-bs-popper="static">
-              @can('list bankaccount')
+              @can('list bankaccounts')
               <a class="dropdown-item {{ activeMenu('portal.bank-accounts.index') }}" href="{{ route('portal.bank-accounts.index') }}">
                 <span class="nav-link-title">Bank Accounts</span>
               </a>
@@ -211,18 +206,6 @@
             </div>
           </li>
           @endcanany
-          {{-- <li class="nav-item dropdown {{ activeSettingsMenu() }}">
-            <a class="nav-link dropdown-toggle" href="#navbar-help" data-bs-toggle="dropdown" data-bs-auto-close="outside" role="button">
-              <span class="nav-link-title">
-                <i class="ti ti-settings"></i> Settings
-              </span>
-            </a>
-            <div class="dropdown-menu" data-bs-popper="static">
-              <a class="dropdown-item {{ activeMenu('portal.settings.dip-list') }}" href="{{ route('portal.settings.dip-list') }}">
-                DIP
-              </a>
-            </div>
-          </li> --}}
         </ul>
       </div>
     </div>
