@@ -17,7 +17,7 @@ class AuthServiceProvider extends ServiceProvider
     protected $policies = [
         'App\Models\Inflows\AcknowledgementReceipt' => 'App\Policies\AckReceiptPolicy',
         CashPositionPolicy::class => CashPositionPolicy::class,
-        RollingCashPolicy::class => RollingCashPolicy::class
+        RollingCashPolicy::class => RollingCashPolicy::class,
     ];
 
     /**

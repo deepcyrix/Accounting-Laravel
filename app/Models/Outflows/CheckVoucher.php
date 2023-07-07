@@ -118,7 +118,7 @@ class CheckVoucher extends Model
     public function hasExistingRelatedToPaymentRequest()
     {
         $pr = 0;
-        if($this->paymentRequest){
+        if ($this->paymentRequest) {
             $pr = $this->paymentRequest->checkVoucher()->count();
         }
 

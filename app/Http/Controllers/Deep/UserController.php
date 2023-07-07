@@ -340,7 +340,7 @@ class UserController extends Controller
     {
         $user = User::whereUuid($uuid)->firstOrFail();
         if ($user->avatar != null) {
-            $pathToFile = getPrimeFile($user->avatar);
+            $pathToFile = getDynamicFile($user->avatar);
 
             return response()->download($pathToFile, null, [], null);
         } else {

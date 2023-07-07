@@ -103,7 +103,7 @@
               <div class="col-1"></div>
             </div>
 
-            @if($ca->liquidations()->count() > 0 && $ca->actual_amt == null)
+            @if($ca->liquidations()->count() > 0)
             <div id="liquidation-formx">
               <div class="row mt-3">
                 <div class="col-3">
@@ -310,9 +310,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Approved By: </label>
-                            {{-- @if($ca->approved_date) --}}
                             <strong>{{ $ca->approved_by ?? '' }}</strong>
-                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -457,7 +455,7 @@
                     <div class="form-label">Supporting Files </div>
                     @foreach($ca->attachments as $file)
                       @if($file->type == 'sf')
-                        <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
+                        <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
                           target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
                           <br>
                       @endif

@@ -10,8 +10,6 @@ use App\Models\Inflows\ItemBreakdown;
 use App\Models\MediaFile;
 use App\Models\Project;
 use App\Models\StatusFlag;
-use App\Notifications\StatusChangedNotification;
-use Illuminate\Support\Facades\Notification;
 use Str;
 
 class InvoiceController extends Controller
@@ -238,7 +236,7 @@ class InvoiceController extends Controller
                     'attachment' => $path,
                     'type' => $isForm ? 'ff' : 'sf',
                     'remarks' => $remarks,
-                    'creator_id' => auser()->id
+                    'creator_id' => auser()->id,
                 ]);
                 $invoice->attachments()->save($media);
             }

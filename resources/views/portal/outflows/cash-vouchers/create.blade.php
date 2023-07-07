@@ -60,7 +60,7 @@
                   </div>
                 </div>
                 {{-- <div class="col-lg-4 col-sm-12 text-center my-auto order-1 order-md-2">
-                  <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                  <img id="client_logo" src="{{ getDynamicFile($org->logo) }}">
                   <h1>Cash Voucher</h1>
                 </div> --}}
                 <div class="col-lg-4 col-sm-12 order-last">
@@ -149,8 +149,8 @@
                   </div> --}}
                 </div>
                 <div class="col-lg-6 col-sm-12 order-1 order-md-2">
-                  <p> 
-                      RECEIVED from 
+                  <p>
+                      RECEIVED from
                       <input type="text" name="receiver" class="form-control form-control-sm d-inline" style="width: 75%">
                       in full payment of amount describe above.
                   </p>
@@ -219,7 +219,7 @@
         show: function () {
           $(this).slideDown();
         },
-        hide: function(deleteElement) {      
+        hide: function(deleteElement) {
         Swal.fire({
             title: "Are you sure to delete this item?",
             text: "You will not able to revert this",
@@ -234,7 +234,7 @@
               $( ".particular_amt" ).trigger( "change" );
             } else if (result.dismiss === "cancel") {
             }
-        });                                                  
+        });
         }
       });
     }

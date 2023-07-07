@@ -137,7 +137,7 @@ class TelexVoucherController extends Controller
         }
 
         $telexVoucher = TelexVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('update',$telexVoucher, TelexVoucher::class);
+        $this->authorize('update', $telexVoucher, TelexVoucher::class);
 
         if ($telexVoucher && $telexVoucher->status == 'draft' && $telexVoucher->organization_id == auser()->active_organization_id) {
             return view(
@@ -156,7 +156,7 @@ class TelexVoucherController extends Controller
         try {
             $org = auser()->organization;
             $cv = TelexVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
-            $this->authorize('update',$cv, TelexVoucher::class);
+            $this->authorize('update', $cv, TelexVoucher::class);
             $cv->payment_request_id = $request->prid ?? null;
 
             $cv->organization_id = $org->id;
@@ -243,7 +243,7 @@ class TelexVoucherController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
-                    'creator_id' => auser()->id
+                    'creator_id' => auser()->id,
                 ]);
                 $cv->attachments()->save($media);
             }
@@ -271,7 +271,7 @@ class TelexVoucherController extends Controller
     {
         $org = auser()->organization;
         $cv = TelexVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('view',$cv, TelexVoucher::class);
+        $this->authorize('view', $cv, TelexVoucher::class);
 
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $appStatuses = ['submitted', 'reviewed', 'approved'];
@@ -315,7 +315,7 @@ class TelexVoucherController extends Controller
     public function destroy($id)
     {
         $cv = TelexVoucher::findOrFail($id);
-        $this->authorize('delete',$cv, TelexVoucher::class);
+        $this->authorize('delete', $cv, TelexVoucher::class);
         $cv->delete();
 
         return redirect()->route('portal.telex-vouchers.index')
@@ -376,7 +376,7 @@ class TelexVoucherController extends Controller
         $telexVoucher = TelexVoucher::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('force-delete',$telexVoucher, TelexVoucher::class);
+        $this->authorize('force-delete', $telexVoucher, TelexVoucher::class);
 
         $telexVoucher->forceDelete();
 
@@ -406,7 +406,7 @@ class TelexVoucherController extends Controller
     public function restore($id)
     {
         $cv = TelexVoucher::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore',$cv, TelexVoucher::class);
+        $this->authorize('restore', $cv, TelexVoucher::class);
         if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('portal.telex-vouchers.archives')
                 ->with('warning', 'Telex Voucher entry cannot be restored!');
@@ -439,6 +439,7 @@ class TelexVoucherController extends Controller
         return redirect()->route('portal.telex-vouchers.archives')
             ->withSuccess('Selected entries have been restored!');
     }
+
     public function submit($cipher)
     {
         $cv = TelexVoucher::whereCode(vaultout($cipher))->firstOrFail();

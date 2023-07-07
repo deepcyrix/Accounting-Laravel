@@ -8,11 +8,8 @@ use App\Http\Requests\CustomerUpdateRequest;
 use App\Models\Address;
 use App\Models\Customer;
 use App\Models\Organization;
-use Maatwebsite\Excel\Facades\Excel;
-use Maatwebsite\Excel\Validators\ValidationException;
-use Rap2hpoutre\FastExcel\Exceptions\SheetNotFoundException;
-use Rap2hpoutre\FastExcel\FastExcel;
 use Illuminate\Http\Request;
+use Rap2hpoutre\FastExcel\FastExcel;
 
 class CustomerController extends Controller
 {
@@ -164,19 +161,19 @@ class CustomerController extends Controller
             $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
             //Add here the validation header here
             $requiredHeaders = ['Code', 'Company', 'First Name', 'Middle Name', 'Last Name', 'Email',
-            'TIN', 'Organization','Address ID','Address Type','Line 1','Line 2','City','Region','Country'
-            ,'Zip','Default'];
+            'TIN', 'Organization', 'Address ID', 'Address Type', 'Line 1', 'Line 2', 'City', 'Region', 'Country', 'Zip', 'Default', ];
 
             $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
 
             if (count($missingHeaders) > 0) {
                 session()->flash('danger', 'Invalid file format. Missing headers: ' . implode(', ', $missingHeaders));
+
                 return redirect()->back();
             }
             $customer = (new FastExcel())->sheet(1)->import($file, function ($line) {
                 $customer = Customer::where('code', '=', $line['Code'])->first();
                 //$address = Address::find($line['Address ID']);
-                $org = Organization::where('name', 'LIKE',"%{$line['Organization']}%")->first();
+                $org = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
                 if ($customer) {
                     $customer->code = $line['Code'];
                     $customer->company_name = $line['Company'];
@@ -199,13 +196,13 @@ class CustomerController extends Controller
                             'email' => $line['Email'],
                             'tin' => $line['TIN'],
                             'contact_num' => $line['Contact Num'],
-                            'organization_id' => $org->id ?? ''
+                            'organization_id' => $org->id ?? '',
                         ]
                     );
                 }
-                if($line['Address ID'] != null){
+                if ($line['Address ID'] != null) {
                     $address = Address::find($line['Address ID']);
-                    if($address){
+                    if ($address) {
                         $address->type = $line['Address Type'];
                         $address->line = $line['Line 1'];
                         $address->line2 = $line['Line 2'];
@@ -215,9 +212,7 @@ class CustomerController extends Controller
                         $address->zip = $line['Zip'];
                         $address->is_active = $line['Default'] == 'yes' ? true : false;
                         $address->save();
-
-                    }
-                    else{
+                    } else {
                         $address = Address::create(
                             [
                                 'type' => $line['Address Type'],
@@ -234,10 +229,12 @@ class CustomerController extends Controller
                     $customer->addresses()->save($address);
                     //$customer->addresses()->update(['is_active' => $line['Default'] == 'yes' ? true : false]);
                 }
+
                 return $customer;
             });
         }
         session()->flash('success', 'Customer data has been imported! Existing entries were updated!');
+
         return redirect()->route('core.customers.index');
     }
 }

@@ -129,7 +129,7 @@ class CheckVoucherController extends Controller
     {
         $org = auser()->organization;
         $cv = CheckVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('view',$cv, CheckVoucher::class);
+        $this->authorize('view', $cv, CheckVoucher::class);
 
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -190,7 +190,7 @@ class CheckVoucherController extends Controller
         $banks = Bank::all();
 
         $checkVoucher = CheckVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('update',$checkVoucher, CheckVoucher::class);
+        $this->authorize('update', $checkVoucher, CheckVoucher::class);
 
         if ($checkVoucher && $checkVoucher->status == 'draft' && $checkVoucher->organization_id == auser()->active_organization_id) {
             return view(
@@ -209,7 +209,7 @@ class CheckVoucherController extends Controller
         try {
             $org = auser()->organization;
             $cv = CheckVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
-            $this->authorize('update',$cv, CheckVoucher::class);
+            $this->authorize('update', $cv, CheckVoucher::class);
 
             $cv->payment_request_id = $request->prid ?? null;
 
@@ -301,7 +301,7 @@ class CheckVoucherController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
-                    'creator_id' => auser()->id
+                    'creator_id' => auser()->id,
                 ]);
                 $cv->attachments()->save($media);
             }
@@ -328,7 +328,7 @@ class CheckVoucherController extends Controller
     public function destroy($id)
     {
         $cv = CheckVoucher::findOrFail($id);
-        $this->authorize('delete',$cv, CheckVoucher::class);
+        $this->authorize('delete', $cv, CheckVoucher::class);
         $cv->delete();
 
         return redirect()->route('portal.check-vouchers.index')
@@ -389,7 +389,7 @@ class CheckVoucherController extends Controller
         $checkVoucher = CheckVoucher::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('force-delete',$checkVoucher, CheckVoucher::class);
+        $this->authorize('force-delete', $checkVoucher, CheckVoucher::class);
 
         $checkVoucher->forceDelete();
 
@@ -419,7 +419,7 @@ class CheckVoucherController extends Controller
     public function restore($id)
     {
         $cv = CheckVoucher::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore',$cv, CheckVoucher::class);
+        $this->authorize('restore', $cv, CheckVoucher::class);
         if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('portal.check-vouchers.archives')
                 ->with('warning', 'Check Voucher entry cannot be restored!');
@@ -452,6 +452,7 @@ class CheckVoucherController extends Controller
         return redirect()->route('portal.check-vouchers.archives')
             ->withSuccess('Selected entries have been restored!');
     }
+
     public function submit($cipher)
     {
         $cv = CheckVoucher::whereCode(vaultout($cipher))->firstOrFail();

@@ -67,7 +67,8 @@ class OtherInflowPolicy
     {
         return $user->hasPermissionTo('delete otherinflows');
     }
-        /**
+
+    /**
      * Determine whether the user can access the archives of the model.
      *
      * @param  App\Models\User  $user

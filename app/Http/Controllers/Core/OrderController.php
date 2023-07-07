@@ -3,13 +3,11 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Models\Inflows\OrderItemBreakdown;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
-use App\Models\Inflows\OrderItemBreakdown;
 use App\Models\MediaFile;
 use App\Models\StatusFlag;
-use App\Notifications\StatusChangedNotification;
-use Illuminate\Support\Facades\Notification;
 use Str;
 
 class OrderController extends Controller
@@ -147,7 +145,7 @@ class OrderController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
-                    'creator_id' => auser()->id
+                    'creator_id' => auser()->id,
                 ]);
                 $order->attachments()->save($media);
             }

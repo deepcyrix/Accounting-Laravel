@@ -66,7 +66,7 @@
 			    <div class="card-body my-4 mx-3">
 
 				    <div class="report-header-details mt-5">
-				    	<img class="print-logo" id="client_logo" src="{{ getPrimeFile($organization->logo) }}" height="60px" />
+				    	<img class="print-logo" id="client_logo" src="{{ getDynamicFile($organization->logo) }}" height="60px" />
 				    	<h3 class="report-title">Cash Position Report &<br /> Rolling Cash Flow Forecast ({{ request()->rcf_type? ucfirst(request()->rcf_type):'Daily' }})</h3>
 				    	<span class="report-date-title mb-3">As of {{ date('M d, Y', strtotime(end($rangeBefore))) }} - {{ date('M d, Y') }}</span>
 				    </div>

@@ -127,6 +127,7 @@ class PaymentRequestPolicy
     {
         return $user->hasPermissionTo('permanent-delete paymentrequests');
     }
+
     public function forceDeleteAny(User $user)
     {
         return $user->hasPermissionTo('batch-permanent-delete paymentrequests');

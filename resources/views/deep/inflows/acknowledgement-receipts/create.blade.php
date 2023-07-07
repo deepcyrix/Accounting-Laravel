@@ -35,7 +35,7 @@
               <h1 align="center" style="margin:0 50px; ">
                 <div class="d-flex svg-illustration mb-2 gap-2">
                     <span class="app-brand-text h3 mb-0 fw-bold">
-                       <img width="50%" id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                       <img width="50%" id="client_logo" src="{{ getDynamicFile($org->logo) }}">
                     </span>
                   </div>
                 <b style="font-weight:800">ACKNOWLEDGEMENT RECEIPT</b>
@@ -80,7 +80,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -149,7 +149,7 @@ var AckModel = function() {
       });
     }
 };
- 
+
 ko.applyBindings(new AckModel());
 </script>
 @endsection

@@ -86,7 +86,7 @@ class LiquidationController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
-                        'creator_id' => auser()->id
+                        'creator_id' => auser()->id,
                     ]);
                     $lq->attachments()->save($media);
                 }

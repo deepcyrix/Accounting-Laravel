@@ -48,7 +48,7 @@ class InvoiceExStoreRequest extends FormRequest
             'subtotal.regex' => 'Sub total invalid format. (use $XX.XX format)',
             'vat.regex' => 'Sub total invalid format. (use $XX.XX format)',
             'total.regex' => 'Sub total invalid format. (use $XX.XX format)',
-            'subtotalDue.regex' => 'Sub total invalid format. (use $XX.XX format)'
+            'subtotalDue.regex' => 'Sub total invalid format. (use $XX.XX format)',
         ];
     }
 }

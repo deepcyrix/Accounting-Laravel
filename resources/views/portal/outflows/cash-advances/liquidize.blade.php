@@ -95,7 +95,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="organization_logo" src="{{ getPrimeFile($organization->logo) }}">
+                <img id="organization_logo" src="{{ getDynamicFile($organization->logo) }}">
               </div>
             </div>
             <div class="row">
@@ -131,7 +131,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Request Date:</td>
                         <td class="col-8 p-1">
-                          {{ date('Y-m-d h:i A', strtotime($cashAdvance->applied_date)) }}
+                          {{ date('Y-m-d', strtotime($cashAdvance->applied_date)) }}
                         </td>
                       </tr>
                       <tr>
@@ -152,7 +152,7 @@
               </div>
               <div class="col-1"></div>
             </div>
-            
+
             <hr>
             <form id="lq-form" action="{{ route('portal.liquidations.store') }}" method="POST" enctype="multipart/form-data">
               @csrf
@@ -426,7 +426,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -466,7 +466,7 @@
         $(this).find(".lq_budget_amt").val('0.00');
         $(this).slideDown();
       },
-      hide: function(deleteElement) {      
+      hide: function(deleteElement) {
       Swal.fire({
           title: "Are you sure to delete this item?",
           text: "You will not able to revert this",
@@ -481,7 +481,7 @@
             $(".lq_actual_amt").trigger("change");
           } else if (result.dismiss === "cancel") {
           }
-      });                                                  
+      });
       }
     });
   }

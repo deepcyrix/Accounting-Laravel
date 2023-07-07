@@ -20,7 +20,7 @@
             <h1 align="center" style="margin:0 50px; ">
                 <div class="d-flex svg-illustration mb-2 gap-2">
                     <span class="app-brand-text h3 mb-0 fw-bold">
-                       <img width="50%" id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                       <img width="50%" id="client_logo" src="{{ getDynamicFile($org->logo) }}">
                     </span>
                   </div>
                 <b style="font-weight:800">ACKNOWLEDGEMENT RECEIPT</b>
@@ -80,12 +80,12 @@
         <div class="card-body row">
           <div class="col">
             <div class="form-label">Multiple Upload</div>
-            <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($receipt),'id' => vaultin($receipt->code)]) }}" 
+            <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($receipt),'id' => vaultin($receipt->code)]) }}"
               class="btn btn-primary">Upload</a>
           </div>
         </div>
       </div>
-      
+
       <div class="card border-0 mb-3">
         <div class="card-body row m-1">
           <div class="d-grid gap-2">
@@ -109,7 +109,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="card border-0 mb-3">
         <div class="card-body row m-1">
           <div class="col-12">

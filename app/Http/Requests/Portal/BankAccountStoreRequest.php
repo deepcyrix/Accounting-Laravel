@@ -38,7 +38,7 @@ class BankAccountStoreRequest extends FormRequest
     public function messages()
     {
         return [
-            'balance.regex' => 'Balance invalid format. (use $XX.XX format)'
+            'balance.regex' => 'Balance invalid format. (use $XX.XX format)',
         ];
     }
 }

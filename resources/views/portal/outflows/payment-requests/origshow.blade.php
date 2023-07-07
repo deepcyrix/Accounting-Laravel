@@ -19,7 +19,7 @@
     max-height: 45px;
   }
   @media print {
-  
+
     #print-logo {
       max-width: 95% !important;
       /*max-height: 50px;*/
@@ -88,7 +88,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="org_logo" src=" {{ getPrimeFile($org->logo) }} " style='height: 100%; width: 100%; object-fit: contain'>
+                <img id="org_logo" src=" {{ getDynamicFile($org->logo) }} " style='height: 100%; width: 100%; object-fit: contain'>
                 <img id="print-logo" class="client-logo p-3" src="{{ asset('doi/images/branding/doi-logo.png') }}">
               </div>
             </div> --}}

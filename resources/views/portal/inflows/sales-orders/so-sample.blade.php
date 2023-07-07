@@ -81,7 +81,7 @@
   .card-body + .card-body{
     border: none;
   }
-  
+
 
 </style> --}}
 @endsection
@@ -104,7 +104,7 @@
                 <div id="company-identity" class="col-xs-6 d-flex align-items-center my-2 pe-5">
 
                   {{-- !! Note !! If there is logo set up in Invoice Settings, show this --}}
-                  <img id="print-logo" class="client-logo" src="{{ getPrimeFile($org->logo) }}">
+                  <img id="print-logo" class="client-logo" src="{{ getDynamicFile($org->logo) }}">
 
                   {{-- If there is no image set up in Invoice Settings, set this as default: --}}
                   {{-- <span id="company-name">DeepOffice, Inc.</span> --}}
@@ -242,7 +242,7 @@
                   <table id="breakdowns" class="ms-auto text-end ps-5 mb-5">
                     <tbody>
                       <tr id="total-1">
-                        <td>Total Amount:</td> 
+                        <td>Total Amount:</td>
                         <td>{{ monefy($so->amount) }}</span></td>
                       </tr>
                     </tbody>
@@ -256,7 +256,7 @@
       </div>
       <div class="col-md-12 col-lg-3">
         <div class="row">
-          <div class="col-md-6 col-lg-12"> 
+          <div class="col-md-6 col-lg-12">
             @switch($so->currentStatus()->name)
               @case('Draft')
                 @include('_particles.inflows-cta.so-draft', [
@@ -338,7 +338,7 @@
               <div class="card-body row">
                 <div class="col">
                   <div class="form-label">Multiple Upload</div>
-                  <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
+                  <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}"
                     class="btn btn-primary">Upload</a>
                 </div>
               </div>
@@ -392,15 +392,15 @@
         spinner.hide();
 
         printButton.prop('disabled', false);
-      }, 500); 
+      }, 500);
     });
   });
 </script>
 <script>
 /* For resizing company name if it overflows the given max-height */
   $(document).ready(function() {
-    var fontSizeScreen = 25; 
-    var fontSizePrint = 17; 
+    var fontSizeScreen = 25;
+    var fontSizePrint = 17;
 
     adjustFontSize();
 

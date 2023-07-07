@@ -28,7 +28,7 @@ class FundTransactionFactory extends Factory
             'balance' => $this->faker->randomNumber(4),
             'organization_id' => 1,
             'fund_account_id' => $this->faker->numberBetween(1, 10),
-            'creator_id' => 1
+            'creator_id' => 1,
         ];
     }
 }

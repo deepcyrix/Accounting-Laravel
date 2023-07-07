@@ -2,7 +2,7 @@
 
 @section('title', 'Daily Rolling Cash Flow Forecast')
 
-@section('vendor-styles')	
+@section('vendor-styles')
 	<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 	<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
 @endsection
@@ -57,14 +57,14 @@
 	<div id="rcff-report" class="container-fluid">
 	  <div class="row mt-2 px-2">
 	  	<div id="form-printable" class="col-lg-12">
-			  <div class="card pb-0 mb-3">  
+			  <div class="card pb-0 mb-3">
 			    <div class="report-header">
 			    	<img src="{{ asset('doi/assets/branding/doi-wave/top-cut.png') }}" alt="doi-reports-header">
 			    </div>
 			    <div class="card-body my-4 mx-3">
-			    	
+
 				    <div class="report-header-details mt-5">
-				    	<img class="print-logo" id="client_logo" src="{{ getPrimeFile($organization->logo) }}" height="60px" />
+				    	<img class="print-logo" id="client_logo" src="{{ getDynamicFile($organization->logo) }}" height="60px" />
 				    	<h3 class="report-title">Cash Position Report &<br /> Rolling Cash Flow Forecast ({{ request()->rcf_type? ucfirst(request()->rcf_type):'Daily' }})</h3>
 				    	<span class="report-date-title mb-3">As of {{ date('M d, Y', strtotime(end($rangeBefore))) }} - {{ date('M d, Y') }}</span>
 				    </div>
@@ -88,7 +88,7 @@
 								      </tr>
 								    </thead>
 								    <tbody>
-								      <tr>        
+								      <tr>
 								        <th>AUB USD ***5508 (Disbursing Account)</th>
 								        <td>6,541,029,122.05</td>
 								      </tr>
@@ -96,7 +96,7 @@
 								        <th>BPI PHP ***8193 (Checking Account)</th>
 								        <td>930,431,009.02</td>
 								      </tr>
-								      <tr>            
+								      <tr>
 								        <th>BDO PHP ***4404 (Savings Account)</th>
 								        <td>189,990,200.00</td>
 								      </tr>
@@ -104,14 +104,14 @@
 								        <th>BPI PHP ***9227 (Checking Account)</th>
 								        <td>12,019,126.55</td>
 								      </tr>
-								      <tr>        
+								      <tr>
 								        <th>Metrobank PHP ***1987 (Savings Account)</th>
 								        <td>2,960,234.00</td>
 								      </tr>
 								    </tbody>
 
 								    <tbody class="summary">
-								      <tr class="grand-total">      
+								      <tr class="grand-total">
 								        <th>Total</th>
 								        <td>7,676,429,691.62</td>
 								      </tr>
@@ -144,7 +144,7 @@
 								    </tbody>
 
 								    <tbody class="summary">
-								      <tr class="grand-total">      
+								      <tr class="grand-total">
 								        <th>Total</th>
 								        @foreach($bankBalances->pluck('date')->unique() as $date)
 								        	<td class="text-end">{{ decimy($bankBalances->where('date', $date)->sum('balance')) }}</td>
@@ -207,12 +207,12 @@
 								      <tr class="sublabel pb-0">
 								      	<th colspan="2" class="pb-0"><span class="small pb-0"><i>Anticipated Subtractions to Cash</i></span></td>
 								      </tr>
-								      <tr>          
+								      <tr>
 								       	<th>Disbursements (Schedule 3)</th>
 								       	@foreach($paymentRequestTotals as $paymentRequestTotal)
 			              		<td>({{ decimy($paymentRequestTotal) }})</td>
 			              		@endforeach
-								      <tr>          
+								      <tr>
 								       	<th>Budget Allocations (Schedule 4)</th>
 			              		@foreach($budgetAllocationTotals as $budgetAllocationTotal)
 			              		<td>({{ decimy($budgetAllocationTotal) }})</td>
@@ -259,7 +259,7 @@
 			  		<div class="pagebreak"></div>
 			    	<section id="sched-expInf" class="scheds mt-5">
 			    		<div class="mb-3 text-muted"><i>All figures in PHP unless stated</i></div>
-				    	<h3 class="mb-3">Schedule 1: Expected Invoice Collections</h3>		      
+				    	<h3 class="mb-3">Schedule 1: Expected Invoice Collections</h3>
 			        <table id="tbl-expInf" class="table tbl-sched table-vcenter mb-0" style="width:100%">
 			          <thead>
 			            <tr>
@@ -274,7 +274,7 @@
 			          </thead>
 			          <tbody>
 			          	@forelse($invoices as $invoice)
-			            <tr>        
+			            <tr>
 			              <td>{{ $invoice->project->name }}</td>
 			              <td>{{ $invoice->customer->entry }}</td>
 			              <td>{{ $invoice->code }}</td>
@@ -289,7 +289,7 @@
 			              <td>{{ decimy($invoice->total) }}</td>
 			            </tr>
 			            @empty
-			            <tr>            
+			            <tr>
 			              <td colspan="7" class="no-entries text-muted">No entries to show</td>
 			            </tr>
 			            @endforelse
@@ -318,7 +318,7 @@
 			          </thead>
 			          <tbody>
 			          	@forelse($otherInflows as $othInflow)
-			            <tr>        
+			            <tr>
 			              <td>{{ $othInflow->project->name }}</td>
 			              <td>{{ $othInflow->customer->entry }}</td>
 			              <td>{{ $othInflow->notes }}</td>
@@ -328,7 +328,7 @@
 	            			</td>
 			            </tr>
 			            @empty
-			            <tr>            
+			            <tr>
 			              <td colspan="6" class="no-entries text-muted">No entries to show</td>
 			            </tr>
 			            @endforelse
@@ -357,7 +357,7 @@
 			          </thead>
 			          <tbody>
 			          	@forelse($paymentRequests as $pr)
-			            <tr>        
+			            <tr>
 			              <td>{{ $pr->project->name }}</td>
 			              <td>{{ $pr->payee->entry }}</td>
 			              <td>{{ $pr->code }}</td>
@@ -372,7 +372,7 @@
 	            			</td>
 			            </tr>
 			            @empty
-			            <tr>            
+			            <tr>
 			              <td colspan="6" class="no-entries text-muted">No entries to show</td>
 			            </tr>
 			            @endforelse
@@ -401,7 +401,7 @@
 			          </thead>
 			          <tbody>
 			          	@forelse($budgetAllocations as $ba)
-			            <tr>            
+			            <tr>
 			            	<td>{{ $ba->project->name }}</td>
 			              <td>{{ $ba->payee->entry }}</td>
 			              {{-- <td>{{ $ba->notes }}</td> --}}
@@ -417,7 +417,7 @@
 			              <td>{{ decimy($ba->total_amt) }}</td>
 			            </tr>
 			            @empty
-			            <tr>            
+			            <tr>
 			              <td colspan="6" class="no-entries text-muted">No entries to show</td>
 			            </tr>
 			            @endforelse

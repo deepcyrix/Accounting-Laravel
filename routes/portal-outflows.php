@@ -79,8 +79,8 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('{cipher}/approve', [PaymentRequestController::class, 'approve'])->name('approve');
         Route::post('{cipher}/review', [PaymentRequestController::class, 'review'])->name('review');
         Route::post('{cipher}/release', [PaymentRequestController::class, 'release'])->name('release');
-        Route::patch('/{cipher}/updatex',[PaymentRequestController::class, 'updatex'])->name('updatex');
-        Route::get('/{cipher}/editx',[PaymentRequestController::class, 'editx'])->name('editx');
+        Route::patch('/{cipher}/updatex', [PaymentRequestController::class, 'updatex'])->name('updatex');
+        Route::get('/{cipher}/editx', [PaymentRequestController::class, 'editx'])->name('editx');
 
         Route::get('archives', [PaymentRequestController::class, 'archives'])->name('archives');
         Route::delete('force-delete/{id}', [PaymentRequestController::class, 'forceDelete'])->name('forceDelete');
@@ -95,7 +95,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         Route::post('{cipher}/upload', 'upload')->name('upload');
         Route::post('{cipher}/approve', 'approve')->name('approve');
-        Route::post('{cipher}/submit',  'submit')->name('submit');
+        Route::post('{cipher}/submit', 'submit')->name('submit');
 
         Route::get('archives', 'archives')->name('archives');
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
@@ -110,7 +110,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         Route::post('{cipher}/upload', 'upload')->name('upload');
         Route::post('{cipher}/approve', 'approve')->name('approve');
-        Route::post('{cipher}/submit',  'submit')->name('submit');
+        Route::post('{cipher}/submit', 'submit')->name('submit');
 
         Route::get('archives', 'archives')->name('archives');
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
@@ -125,7 +125,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         Route::post('{cipher}/upload', 'upload')->name('upload');
         Route::post('{cipher}/approve', 'approve')->name('approve');
-        Route::post('{cipher}/submit',  'submit')->name('submit');
+        Route::post('{cipher}/submit', 'submit')->name('submit');
 
         Route::get('archives', 'archives')->name('archives');
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
@@ -141,7 +141,7 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         Route::post('{cipher}/upload', 'upload')->name('upload');
         Route::post('{cipher}/approve', 'approve')->name('approve');
-        Route::post('{cipher}/submit',  'submit')->name('submit');
+        Route::post('{cipher}/submit', 'submit')->name('submit');
 
         Route::get('archives', 'archives')->name('archives');
         Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');

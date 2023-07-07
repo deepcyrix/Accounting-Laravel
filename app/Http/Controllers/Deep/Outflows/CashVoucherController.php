@@ -137,7 +137,7 @@ class CashVoucherController extends Controller
         }
 
         $cashVoucher = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('update',$cashVoucher, CashVoucher::class);
+        $this->authorize('update', $cashVoucher, CashVoucher::class);
 
         if ($cashVoucher && $cashVoucher->status == 'draft' && $cashVoucher->organization_id == auser()->active_organization_id) {
             return view(
@@ -156,7 +156,7 @@ class CashVoucherController extends Controller
         try {
             $org = auser()->organization;
             $cv = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
-            $this->authorize('update',$cv, CashVoucher::class);
+            $this->authorize('update', $cv, CashVoucher::class);
             $cv->payment_request_id = $request->prid ?? null;
 
             $cv->organization_id = $org->id;
@@ -243,7 +243,7 @@ class CashVoucherController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
-                    'creator_id' => auser()->id
+                    'creator_id' => auser()->id,
                 ]);
                 $cv->attachments()->save($media);
             }
@@ -271,7 +271,7 @@ class CashVoucherController extends Controller
     {
         $org = auser()->organization;
         $cv = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('view',$cv, CashVoucher::class);
+        $this->authorize('view', $cv, CashVoucher::class);
 
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $appStatuses = ['submitted', 'reviewed', 'approved'];
@@ -315,7 +315,7 @@ class CashVoucherController extends Controller
     public function destroy($id)
     {
         $cv = CashVoucher::findOrFail($id);
-        $this->authorize('delete',$cv, CashVoucher::class);
+        $this->authorize('delete', $cv, CashVoucher::class);
         $cv->delete();
 
         return redirect()->route('deep.cash-vouchers.index')
@@ -376,7 +376,7 @@ class CashVoucherController extends Controller
         $cashVoucher = CashVoucher::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('force-delete',$cashVoucher, CashVoucher::class);
+        $this->authorize('force-delete', $cashVoucher, CashVoucher::class);
 
         $cashVoucher->forceDelete();
 
@@ -406,7 +406,7 @@ class CashVoucherController extends Controller
     public function restore($id)
     {
         $cv = CashVoucher::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore',$cv, CashVoucher::class);
+        $this->authorize('restore', $cv, CashVoucher::class);
         if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('deep.cash-vouchers.archives')
                 ->with('warning', 'Cash Voucher entry cannot be restored!');
@@ -439,6 +439,7 @@ class CashVoucherController extends Controller
         return redirect()->route('deep.cash-vouchers.archives')
             ->withSuccess('Selected entries have been restored!');
     }
+
     public function submit($cipher)
     {
         $cv = CashVoucher::whereCode(vaultout($cipher))->firstOrFail();

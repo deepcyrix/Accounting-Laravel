@@ -78,12 +78,12 @@
           </div>
         </div>
         <div class="col-md-6 col-lg-12">
-          {{-- <x-cardBorder.sent url="{{ route('deep.acknowledgement-receipts.upload', vaultin($receipt->code)) }}"
+          {{-- <x-cardBorder.sent url="{{ route('portal.acknowledgement-receipts.upload', vaultin($receipt->code)) }}"
             message="Acknowledge Receipt">
           </x-cardBorder.sent> --}}
           @if(!$receipt->hasFormFile())
             @include('_particles.upload-file', [
-                      'url' => route('deep.acknowledgement-receipts.upload', vaultin($receipt->code)),
+                      'url' => route('portal.acknowledgement-receipts.upload', vaultin($receipt->code)),
                       'entity' => 'Acknowledgement Receipt'
                     ])
           @endif
@@ -106,13 +106,13 @@
                 </div>
                 <span class="text-center">
                   @if($receipt->hasFormFile())
-                    <a href="{{ route('deep.media-files.retrieve', $receipt->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                    <a href="{{ route('portal.media-files.retrieve', $receipt->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
                   @endif
                   <hr>
                   <div class="form-label">Supporting Files</div>
                   @foreach($receipt->attachments as $file)
                   @if($file->type == 'sf')
-                    <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
+                    <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
                       target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
                       <br>
                   @endif

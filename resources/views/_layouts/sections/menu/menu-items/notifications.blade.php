@@ -9,7 +9,7 @@
   </div>
   <div class="list-group list-group-flush list-group-hoverable card-body-scrollable" id="notif-list" style="max-height: 300px; width: 450px !important;">
 
-    @forelse($notifications->where('data.project','solarflow') as $notification)
+    @forelse($notifications as $notification)
     <div class="list-group-item list-group-item-action notif-item" id="notification-tab{{ $notification->id }}">
       <div class="row align-items-center">
         <div class="col-auto">

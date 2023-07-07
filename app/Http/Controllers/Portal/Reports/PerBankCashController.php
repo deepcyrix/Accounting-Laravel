@@ -117,7 +117,6 @@ class PerBankCashController extends Controller
         ]);
     }
 
-
     public function perbankYearly(Request $request)
     {
         $date = now()->subYears(1)->format('Y-m-d');
@@ -143,5 +142,4 @@ class PerBankCashController extends Controller
         'html' => view('portal.reports.cash-position.perbank.yearly')->with(compact('perBankBalances'))->render(),
         ]);
     }
-
 }

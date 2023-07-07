@@ -8,7 +8,7 @@ use App\Models\Vendor;
 
 /**
  * @param string $date
- * @return boolean
+ * @return bool
  */
 function hasBankBalance($date)
 {
@@ -17,7 +17,7 @@ function hasBankBalance($date)
 
 /**
  * @param string $date
- * @return boolean
+ * @return bool
  */
 function hasBankStatement($date)
 {

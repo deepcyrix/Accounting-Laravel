@@ -26,7 +26,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                <img id="client_logo" src="{{ getDynamicFile($org->logo) }}">
               </div>
             </div>
             <div class="row">
@@ -185,7 +185,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="col-lg-3">
 
         @if($ot->status == 'active')
@@ -199,7 +199,7 @@
                 <div class="d-grid gap-2">
                   <a href="{{ route('deep.other-inflows.edit', vaultin($ot->code)) }}"
                     class="btn btn-outline-primary mb-1 update-record">
-                    <i class="ti ti-edit icon"></i> 
+                    <i class="ti ti-edit icon"></i>
                     <span>
                         Edit Entry
                     </span>
@@ -215,7 +215,7 @@
               <form action="{{ route('deep.other-inflows.submit', vaultin($ot->code)) }}" method="POST">
                 @csrf
                 <div class="d-grid gap-2">
-                  <button type="submit" class="btn btn-success mb-1"><i class="ti ti-printer icon"></i> 
+                  <button type="submit" class="btn btn-success mb-1"><i class="ti ti-printer icon"></i>
                     <span>Attach File</span>
                   </button>
                 </div>

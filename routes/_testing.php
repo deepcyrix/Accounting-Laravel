@@ -6,7 +6,8 @@
 //     Auth::login($user);
 // });
 
-use App\Models\Banking\BankTransaction;
+use App\Contracts\Compressable;
+use App\Facades\Compressor;
 use App\Models\Permission;
 use App\Policies\BankAccountPolicy;
 use App\Policies\BankTransactionPolicy;
@@ -35,7 +36,7 @@ Route::get('/policies', function () {
         ['class' => FundAccountPolicy::class,       'module' => 'fundaccounts',         'verb' => $VERB_ALL],
         ['class' => FundTransactionPolicy::class,   'module' => 'fundtransactions',     'verb' => $VERB_ALL],
         ['class' => CashPositionPolicy::class,      'module' => 'cashpositions',        'verb' => $VERB_ALL],
-        ['class' => RollingCashPolicy::class,       'module' => 'rollingcashforecasts', 'verb' => $VERB_ALL]
+        ['class' => RollingCashPolicy::class,       'module' => 'rollingcashforecasts', 'verb' => $VERB_ALL],
     ];
 
     $listedVerbs = [
@@ -65,7 +66,7 @@ Route::get('/policies', function () {
         'export' => 'export',
         'batch-delete' => 'deleteAny',
         'batch-restore' => 'restoreAny',
-        'batch-permanent-delete' => 'forceDeleteAny'
+        'batch-permanent-delete' => 'forceDeleteAny',
     ];
 
     $hasError = false;
@@ -77,18 +78,36 @@ Route::get('/policies', function () {
         foreach ($verbs as $verb) {
             $permission = "{$verb} {$module}";
 
-            if(! Permission::where('name', $permission)->exists()) {
+            if (!Permission::where('name', $permission)->exists()) {
                 dump("{$permission} permission does not exist");
                 $hasError = true;
             }
 
-            if(! method_exists($class, $listedMethods[$verb])) {
+            if (!method_exists($class, $listedMethods[$verb])) {
                 dump("{$class} does not have a method {$listedMethods[$verb]}");
             }
         }
     }
 
-    if(! $hasError) {
+    if (!$hasError) {
         dump('All listed permissions exists');
     }
 });
+
+Route::get('compression', function () {
+    $from = Storage::disk('attachments')->path('10mb.svg');
+
+    Compressor::compress($from, $from . '.png');
+
+    dump('done');
+});
+
+class _testing implements Compressable
+{
+    public function compress($from, $to = null): bool
+    {
+        Image::make($from)->save($to ?? $from, 60);
+
+        return true;
+    }
+}

@@ -22,6 +22,7 @@
         "deanblackborough/php-quill-renderer": "^4.01",
         "doctrine/dbal": "^3.5",
         "genealabs/laravel-caffeine": "^9.0",
+        "gravitymedia/ghostscript": "^2.3",
         "guzzlehttp/guzzle": "^7.0.1",
         "hashids/hashids": "^4.1",
         "infinitypaul/laravel-password-history-validation": "dev-master",

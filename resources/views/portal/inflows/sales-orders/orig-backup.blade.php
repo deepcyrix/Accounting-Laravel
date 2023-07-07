@@ -80,7 +80,7 @@
   .card-body + .card-body{
     border: none;
   }
-  
+
 
 </style>
 @endsection
@@ -102,7 +102,7 @@
               <div class="col-md-10 col-print-12">
                 <div class="row">
                   <div class="col-md-12 col-lg-5 col-print-4 my-2">
-                    <img class="print-logo" id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                    <img class="print-logo" id="client_logo" src="{{ getDynamicFile($org->logo) }}">
                   </div>
                   <div class="col col-print-4 my-2">
                       <div>TIN 010-088-875</div>
@@ -187,14 +187,14 @@
                         </tr>
                       </tfoot> --}}
                     </table>
-                    
+
                   </div>
-                  
+
                 </div>
                 <div id="sales-orders-total" class="d-flex">
                   <div id="sales-orders-total" class=" border-top ms-auto px-2 py-1" style="background:rgba(32, 107, 196, 0.05); font-size:0.9rem">
                     <div class="d-flex">
-                      <div class="ps-2 pe-2 text-end">                 
+                      <div class="ps-2 pe-2 text-end">
                         <p class="mb-0">Total Amount:</p>
                       </div>
                       <div class="text-end">
@@ -285,7 +285,7 @@
           <div class="card-body row">
             <div class="col">
               <div class="form-label">Multiple Upload</div>
-              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
+              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}"
                 class="btn btn-primary">Upload</a>
             </div>
           </div>

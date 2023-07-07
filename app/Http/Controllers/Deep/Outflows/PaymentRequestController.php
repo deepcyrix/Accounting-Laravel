@@ -68,7 +68,7 @@ class PaymentRequestController extends Controller
         $projects = Project::all();
         $taxCodes = TaxCode::all();
         $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')
-        ->where('payment_request_id',null)->get();
+        ->where('payment_request_id', null)->get();
         $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
 
         if ($request->has('caid')) {
@@ -175,7 +175,7 @@ class PaymentRequestController extends Controller
             switch($request->request_type) {
                 case 'ca':
                     $ca = CashAdvance::find($request->cash_advance_id);
-                    if($ca->hasExistingRelatedToPaymentRequest()){
+                    if ($ca->hasExistingRelatedToPaymentRequest()) {
                         return redirect()->route('deep.payment-requests.index')
                             ->withDanger('Cash Advance already has payment request');
                     }
@@ -193,7 +193,7 @@ class PaymentRequestController extends Controller
                     break;
                 case 'pca':
                     $pca = ProjectCashAdvance::find($request->project_cash_advance_id);
-                    if($pca->hasExistingRelatedToPaymentRequest()){
+                    if ($pca->hasExistingRelatedToPaymentRequest()) {
                         return redirect()->route('deep.payment-requests.index')
                             ->withDanger('Project Cash Advance already has payment request');
                     }
@@ -274,7 +274,7 @@ class PaymentRequestController extends Controller
                                 'uuid' => $uuid,
                                 'attachment' => $path,
                                 'type' => 'ff',
-                                'creator_id' => auser()->id
+                                'creator_id' => auser()->id,
                             ]);
                             $pri->attachments()->save($media);
                         }
@@ -314,7 +314,7 @@ class PaymentRequestController extends Controller
     {
         $org = auser()->organization;
         $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('view',$pr, PaymentRequest::class);
+        $this->authorize('view', $pr, PaymentRequest::class);
 
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -364,7 +364,7 @@ class PaymentRequestController extends Controller
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
         $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('update',$pr, PaymentRequest::class);
+        $this->authorize('update', $pr, PaymentRequest::class);
 
         $taxCodes = TaxCode::all();
         $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
@@ -396,7 +396,7 @@ class PaymentRequestController extends Controller
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
         $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('update',$pr, PaymentRequest::class);
+        $this->authorize('update', $pr, PaymentRequest::class);
 
         $taxCodes = TaxCode::all();
         $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
@@ -418,7 +418,7 @@ class PaymentRequestController extends Controller
         try {
             $org = auser()->organization;
             $pr = PaymentRequest::organizationWide()->where('code', vaultout($cipher))->first();
-            $this->authorize('update',$pr, PaymentRequest::class);
+            $this->authorize('update', $pr, PaymentRequest::class);
             $pr->organization_id = $org->id;
             $pr->creator_id = auser()->id;
             $pr->request_date = $request->request_date;
@@ -526,7 +526,7 @@ class PaymentRequestController extends Controller
                                 'uuid' => $uuid,
                                 'attachment' => $path,
                                 'type' => 'ff',
-                                'creator_id' => auser()->id
+                                'creator_id' => auser()->id,
                             ]);
                             $pri->attachments()->save($media);
                         }
@@ -636,7 +636,7 @@ class PaymentRequestController extends Controller
         try {
             $org = auser()->organization;
             $pr = PaymentRequest::organizationWide()->where('code', vaultout($cipher))->first();
-            $this->authorize('update',$pr, PaymentRequest::class);
+            $this->authorize('update', $pr, PaymentRequest::class);
             $pr->organization_id = $org->id;
             $pr->creator_id = auser()->id;
             $pr->request_date = $request->request_date;
@@ -744,7 +744,7 @@ class PaymentRequestController extends Controller
                                 'uuid' => $uuid,
                                 'attachment' => $path,
                                 'type' => 'ff',
-                                'creator_id' => auser()->id
+                                'creator_id' => auser()->id,
                             ]);
                             $pri->attachments()->save($media);
                         }
@@ -752,6 +752,7 @@ class PaymentRequestController extends Controller
                     break;
             }
             DB::commit();
+
             return redirect()->route('deep.payment-requests.show', vaultin($pr->code))
             ->withSuccess('Successfully updated the Payment Request entry');
 
@@ -825,7 +826,7 @@ class PaymentRequestController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'ff',
-                        'creator_id' => auser()->id
+                        'creator_id' => auser()->id,
                     ]);
                     $pr->attachments()->save($media);
                 }
@@ -875,7 +876,7 @@ class PaymentRequestController extends Controller
                         'attachment' => $path,
                         'type' => 'sf',
                         'remarks' => 'wt_doc',
-                        'creator_id' => auser()->id
+                        'creator_id' => auser()->id,
                     ]);
                     $pr->attachments()->save($media);
                 }
@@ -924,7 +925,7 @@ class PaymentRequestController extends Controller
                         'attachment' => $path,
                         'type' => 'sf',
                         'remarks' => 'ewt_doc',
-                        'creator_id' => auser()->id
+                        'creator_id' => auser()->id,
                     ]);
                     $pr->attachments()->save($media);
                 }
@@ -1037,7 +1038,7 @@ class PaymentRequestController extends Controller
         //PaymentRequest::findOrFail($id)->delete();
         $pr = PaymentRequest::organizationWide()
                 ->where('id', $id)->first();
-        $this->authorize('delete',$pr, PaymentRequest::class);
+        $this->authorize('delete', $pr, PaymentRequest::class);
         $pr->delete();
 
         return redirect()->route('deep.payment-requests.index')
@@ -1099,7 +1100,7 @@ class PaymentRequestController extends Controller
         $paymentRequest = PaymentRequest::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('force-delete',$paymentRequest, PaymentRequest::class);
+        $this->authorize('force-delete', $paymentRequest, PaymentRequest::class);
         foreach ($paymentRequest->paymentRequestItems() as $pri) {
             $pri->withTrashed()->forceDelete();
         }
@@ -1132,7 +1133,7 @@ class PaymentRequestController extends Controller
     public function restore($id)
     {
         $pr = PaymentRequest::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore',$pr, PaymentRequest::class);
+        $this->authorize('restore', $pr, PaymentRequest::class);
         $pr->restore();
 
         return redirect()->route('deep.payment-requests.archives')
@@ -1141,7 +1142,7 @@ class PaymentRequestController extends Controller
 
     public function batchRestore(Request $request)
     {
-        $this->authorize('restore-any',$paymentRequest, PaymentRequest::class);
+        $this->authorize('restore-any', $paymentRequest, PaymentRequest::class);
         $request->validate([
             'bulkids' => 'required',
         ], [

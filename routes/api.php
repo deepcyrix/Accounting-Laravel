@@ -39,7 +39,7 @@ Route::name('api.')
         Route::apiResource('users', UserController::class);
     });
 
-    Route::get('world', [WorldController::class, 'index'])->name('api.world');
+Route::get('world', [WorldController::class, 'index'])->name('api.world');
 Route::get('world/countries', [WorldController::class, 'countries'])->name('api.world.countries');
 Route::get('world/countries/{country}/states', [WorldController::class, 'stateByCountry'])->name('api.world.states');
 Route::get('word/countries/{country}/states/{state}/cities', [WorldController::class, 'cityByStateAndCountry'])->name('api.world.cities');

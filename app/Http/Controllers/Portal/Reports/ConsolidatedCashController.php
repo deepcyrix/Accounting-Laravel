@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers\Portal\Reports;
 
-use App\Models\Banking\BankAccount;
-use App\Models\Banking\BankBalance;
-use DB;
 use App\Http\Controllers\Controller;
+use App\Models\Banking\BankAccount;
+use DB;
 use Illuminate\Http\Request;
 
 class ConsolidatedCashController extends Controller
@@ -203,6 +202,7 @@ class ConsolidatedCashController extends Controller
 
         $allBankBalances = $allBankBalances->reject(function ($item) {
             $ba = BankAccount::find($item->bank_account_id);
+
             return $ba->currency->iso_code != 'PHP';
         })->filter(function ($balance) {
             return date('D', strtotime($balance->date)) === 'Fri';

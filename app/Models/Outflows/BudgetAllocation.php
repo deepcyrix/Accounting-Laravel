@@ -39,7 +39,7 @@ class BudgetAllocation extends Model
         'notes',
     ];
 
-    protected $searchableFields = ['project.name','code'];
+    protected $searchableFields = ['project.name', 'code'];
 
     protected $sortable = [
         'organization_id',

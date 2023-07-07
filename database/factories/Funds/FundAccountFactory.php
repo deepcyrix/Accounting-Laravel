@@ -32,7 +32,7 @@ class FundAccountFactory extends Factory
             'category' => $this->faker->randomElement(['revolving', 'petty-cash']),
             'purpose' => 'purpose',
             'label' => $this->faker->word(),
-            'creator_id' => 1
+            'creator_id' => 1,
         ];
     }
 

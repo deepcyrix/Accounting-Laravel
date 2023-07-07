@@ -97,7 +97,7 @@
 					    	<span class="text-muted fs-4 mb-3">As of {{ date('F d, Y') }}</span>
 					    </div>
 				    	<div class="ms-auto">
-				    		<img src="{{ getPrimeFile($org->logo) }}" height="60px"/>
+				    		<img src="{{ getDynamicFile($org->logo) }}" height="60px"/>
 				    	</div>
 				    </div>
 

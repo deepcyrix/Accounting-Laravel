@@ -44,6 +44,5 @@ class PortalOrganizationUpdateRequest extends FormRequest
         }
 
         return $rules;
-
     }
 }

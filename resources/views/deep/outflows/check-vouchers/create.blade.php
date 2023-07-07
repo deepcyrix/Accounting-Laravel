@@ -37,7 +37,7 @@
   .table-hover>tbody>tr:hover>*{
     --tblr-table-accent-bg: none;
   }
-  
+
 </style>
 @endsection
 
@@ -67,7 +67,7 @@
                   </div>
                 </div>
                 <div class="col-lg-4 col-sm-12 order-1 order-md-2">
-                  <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                  <img id="client_logo" src="{{ getDynamicFile($org->logo) }}">
                   <h2 class="text-center text-uppercase">Check Voucher</h2>
                   <div class="form-group row">
                     <label class="form-label col-3">No.</label>
@@ -244,7 +244,7 @@
         show: function () {
           $(this).slideDown();
         },
-        hide: function(deleteElement) {      
+        hide: function(deleteElement) {
         Swal.fire({
             title: "Are you sure to delete this item?",
             text: "You will not able to revert this",
@@ -259,7 +259,7 @@
               $( ".particular_amt" ).trigger( "change" );
             } else if (result.dismiss === "cancel") {
             }
-        });                                                  
+        });
         }
       });
     }
@@ -320,7 +320,7 @@
       // compareMsg();
     });
   </script>
-  
+
   <script type="text/javascript" defer>
     $('#cv-reset').click(function(event) {
       event.preventDefault();

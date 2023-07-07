@@ -59,7 +59,7 @@ class BankAccountController extends Controller
             'label' => $request->label,
             'account_type_id' => $request->account_type_id,
             'currency_id' => $request->currency_id,
-            'creator_id' => auser()->id
+            'creator_id' => auser()->id,
         ]);
 
         BankBalance::accountWide($ba->id)
@@ -179,6 +179,7 @@ class BankAccountController extends Controller
         }
 
         $dateFormatted = Carbon::parse($date)->format('M d, Y');
+
         return response()->json([
             'type' => 'success',
             'msg' => 'Bank Ending Balance for ' . $dateFormatted . ' with amount, ' . $bankAccount->currency->symbol . $balanceEntry->balance . ' has been unconfirmed.',
@@ -263,7 +264,7 @@ class BankAccountController extends Controller
         $ba->is_active = !$ba->is_active;
         $ba->save();
 
-        $msg = 'Bank account ' . $ba->bank_filter . ' has been '. ($ba->is_active? 'reactivated':'closed') . '!';
+        $msg = 'Bank account ' . $ba->bank_filter . ' has been ' . ($ba->is_active ? 'reactivated' : 'closed') . '!';
 
         return redirect()->route('portal.bank-accounts.index')
             ->withSuccess($msg);

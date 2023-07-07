@@ -286,6 +286,7 @@
                           </td>
                         </tr>
                         @foreach ($modules as $module)
+                        @if($module->type)
                         <tr>
                           <td>{{ $module->name }}</td>
                           <td>
@@ -318,6 +319,7 @@
                           </td>
                           @endif
                         </tr>
+                        @endif
                         @endforeach
                       @endforeach
                     </tbody>

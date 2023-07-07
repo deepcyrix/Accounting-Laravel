@@ -91,7 +91,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                <img id="client_logo" src="{{ getDynamicFile($org->logo) }}">
               </div>
             </div>
             <div class="row mb-3">
@@ -274,7 +274,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -325,7 +325,7 @@ function formatCurrency(value) {
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
   const input = event.key;
-  
+
   if (specialChars.test(input)) {
     event.preventDefault();
   }
@@ -545,17 +545,17 @@ var ItemTotal = function() {
               url: route('deep.orders.removeItem',line.id()),
               type: 'DELETE',
               success: function(result){
-                self.lines.remove(line) 
+                self.lines.remove(line)
               }
             });
           } else if (result.dismiss === "cancel") {
           }
-        }); 
+        });
       }
       else{
         self.lines.remove(line);
       }
-      
+
     };
 };
 ko.applyBindings(new ItemTotal());

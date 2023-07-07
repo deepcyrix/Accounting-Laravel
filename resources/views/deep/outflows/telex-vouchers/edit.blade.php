@@ -63,7 +63,7 @@
                   </div>
                 </div>
                 <div class="col-lg-4 col-sm-12 text-center my-auto order-1 order-md-2">
-                  <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                  <img id="client_logo" src="{{ getDynamicFile($org->logo) }}">
                   <h1>Telex Voucher</h1>
                 </div>
                 <div class="col-lg-4 col-sm-12 order-last">

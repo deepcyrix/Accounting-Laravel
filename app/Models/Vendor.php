@@ -22,7 +22,7 @@ class Vendor extends Model
         'middle_name',
         'last_name',
         'is_active',
-        'contact_num'
+        'contact_num',
     ];
 
     protected $connection = 'mysql';

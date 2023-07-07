@@ -40,7 +40,7 @@ class AckReceiptStoreRequest extends FormRequest
     public function messages()
     {
         return [
-            'amount.regex' => 'Amount invalid format. (use $XX.XX format)'
+            'amount.regex' => 'Amount invalid format. (use $XX.XX format)',
         ];
     }
 }

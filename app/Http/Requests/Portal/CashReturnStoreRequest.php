@@ -35,7 +35,7 @@ class CashReturnStoreRequest extends FormRequest
     public function messages()
     {
         return [
-            'cash_returned.regex' => 'Cash returned invalid format. (use $XX.XX format)'
+            'cash_returned.regex' => 'Cash returned invalid format. (use $XX.XX format)',
         ];
     }
 }

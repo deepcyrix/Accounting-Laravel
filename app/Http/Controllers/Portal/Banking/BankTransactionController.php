@@ -40,8 +40,6 @@ class BankTransactionController extends Controller
             $latestAcct = BankAccount::find(vaultout($request->bank_account_id));
         }
 
-        dd($latestAcct);
-
         if ($latestAcct->balances && $latestAcct->balances->count() > 1) {
             $acctDate = $latestAcct->latest_entry->date;
             $acctBalance = $latestAcct->latest_entry->balance;
@@ -153,7 +151,7 @@ class BankTransactionController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
-                    'creator_id' => auser()->id
+                    'creator_id' => auser()->id,
                 ]);
                 $bt->source_doc = $path;
                 $bt->attachments()->save($media);
@@ -196,7 +194,7 @@ class BankTransactionController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
-                    'creator_id' => auser()->id
+                    'creator_id' => auser()->id,
                 ]);
                 $bt->source_doc = $path;
                 $bt->attachments()->save($media);
@@ -303,7 +301,7 @@ class BankTransactionController extends Controller
             'recordsTotal' => intval($recordTotal),
             'recordsFiltered' => intval($totalFiltered),
             'code' => 200,
-            'data' => $data
+            'data' => $data,
             ]);
         } else {
             return response()->json([
@@ -351,7 +349,7 @@ class BankTransactionController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
-                        'creator_id' => auser()->id
+                        'creator_id' => auser()->id,
                     ]);
                     $bs->attachments()->save($media);
                 }
@@ -411,7 +409,7 @@ class BankTransactionController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
-                        'creator_id' => auser()->id
+                        'creator_id' => auser()->id,
                     ]);
                     $bs->attachments()->save($media);
                 }

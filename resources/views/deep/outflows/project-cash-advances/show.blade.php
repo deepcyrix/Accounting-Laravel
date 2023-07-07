@@ -29,7 +29,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="client_logo" src="{{ getPrimeFile($org->logo) }}">
+                <img id="client_logo" src="{{ getDynamicFile($org->logo) }}">
               </div>
             </div>
             <div class="row">
@@ -171,7 +171,7 @@
                   <div class="card-table table-responsive">
                     <table class="table table-bordered table-vcenter" style="border-color:black;">
                       <tbody>
-                        
+
                       </tbody>
                     </table>
                   </div>
@@ -397,7 +397,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="col-lg-3">
         @if($pca->status == 'draft')
           @include('_particles.cta-draft', [
@@ -508,7 +508,7 @@
                       <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
                         target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
                         <br>
-                    @endif  
+                    @endif
                   @endforeach
                 </span>
               </div>
@@ -523,9 +523,9 @@
                 <div class="mt-1">
                   <div class="form-label">Multiple Upload</div>
                 </div>
-                <a href="{{ route('core.media-files.index', 
+                <a href="{{ route('core.media-files.index',
                 ['folder'=>'Outflows','model'=> class_basename($pca),
-                'id' => vaultin($pca->code)]) }}" 
+                'id' => vaultin($pca->code)]) }}"
                 class="btn btn-primary">Upload</a>
               </div>
             </div>
