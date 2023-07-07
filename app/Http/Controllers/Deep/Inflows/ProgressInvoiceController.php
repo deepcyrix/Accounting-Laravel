@@ -28,10 +28,20 @@ class ProgressInvoiceController extends InvoiceController
             ['name' => 'Progress Billing Invoices for ' . $org->name],
         ];
 
+        $listedStatus = [
+            'Draft',
+            'Sent to client',
+            'Partially collected',
+            'Fully collected',
+            'Tax Certificate On-hand'
+        ];
+
         $customers = Customer::organizationWide()->get();
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $invoices = Invoice::organizationWide()
             ->whereCategory('progress-billing')
+            ->statusSort($status, $listedStatus)
             ->search($search)
             ->sortable()
             ->latest();
@@ -43,7 +53,7 @@ class ProgressInvoiceController extends InvoiceController
             return view('deep.inflows.progress-billing-invoices.table', compact('invoices'));
         }
 
-        return view('deep.inflows.progress-billing-invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers'));
+        return view('deep.inflows.progress-billing-invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers', 'listedStatus'));
     }
 
     public function create(Request $request)

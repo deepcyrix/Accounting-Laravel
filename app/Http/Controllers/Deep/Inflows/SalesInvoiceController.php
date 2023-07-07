@@ -28,9 +28,19 @@ class SalesInvoiceController extends InvoiceController
             ['name' => 'Sales Invoices for ' . $org->name],
         ];
 
+        $listedStatus = [
+            'Draft',
+            'Sent To Client',
+            'Approved By Client',
+            'With Sales Invoice',
+            'Fullfilled'
+        ];
+
         $customers = Customer::organizationWide()->get();
+        $status = $request->get('status', '');
         $search = $request->get('search', '');
         $invoices = Invoice::organizationWide()
+            ->statusSort($status, $listedStatus)
             ->whereCategory('sales')
             ->search($search)
             ->sortable()
@@ -43,7 +53,10 @@ class SalesInvoiceController extends InvoiceController
             return view('deep.inflows.sales-invoices.table', compact('invoices'));
         }
 
-        return view('deep.inflows.sales-invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers'));
+        return view(
+            'deep.inflows.sales-invoices.index',
+            compact('breadcrumbs', 'org', 'invoices', 'customers', 'listedStatus')
+        );
     }
 
     public function create(Request $request)

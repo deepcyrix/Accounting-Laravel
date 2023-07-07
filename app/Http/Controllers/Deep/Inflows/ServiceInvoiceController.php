@@ -27,11 +27,20 @@ class ServiceInvoiceController extends InvoiceController
             ['name' => 'Documents'],
             ['name' => 'Service Invoices for ' . $org->name],
         ];
+        $listedStatus = [
+            'Draft',
+            'Sent to client',
+            'Partially collected',
+            'Fully collected',
+            'Tax Certificate On-hand'
+        ];
 
         $customers = Customer::organizationWide()->get();
+        $status = $request->get('status', '');
         $search = $request->get('search', '');
         $invoices = Invoice::organizationWide()
             ->whereCategory('service')
+            ->statusSort($status, $listedStatus)
             ->search($search)
             ->sortable()
             ->latest();
@@ -43,7 +52,10 @@ class ServiceInvoiceController extends InvoiceController
             return view('deep.inflows.service-invoices.table', compact('invoices'));
         }
 
-        return view('deep.inflows.service-invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers'));
+        return view(
+            'deep.inflows.service-invoices.index',
+            compact('breadcrumbs', 'org', 'invoices', 'customers', 'listedStatus')
+        );
     }
 
     public function create(Request $request)

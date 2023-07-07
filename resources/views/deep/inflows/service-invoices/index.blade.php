@@ -8,7 +8,7 @@
 
 @section('page-styles')
   @include('_partials.table-header-dark')
-@endsection 
+@endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
@@ -34,7 +34,7 @@
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -103,6 +103,16 @@
               Generate
           </button>
         </div>
+      </form>
+      <form action="" method="GET" class="my-4">
+        <label for="statusSort" class="form-label">Status</label>
+        <select name="status" class="form-select" id="statusSort">
+          <option value="all">All status</option>
+          @foreach ($listedStatus as $status)
+            <option value="{{ $status }}">{{ $status }}</option>
+          @endforeach
+        </select>
+        <input type="submit" value="Generate" class="btn btn-primary">
       </form>
   </div>
 </div>

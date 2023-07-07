@@ -27,8 +27,19 @@ class JobOrderController extends OrderController
             ['name'=>'Documents'],
             ['name'=>'Job Orders for ' . $org->name],
         ];
+
+        $listedStatus = [
+            'Draft',
+            'Sent to client',
+            'Approved by client',
+            'With service invoice',
+            'Served',
+        ];
+
+        $status = $request->get('status', '');
         $search = $request->get('search', '');
         $jobOrders = SalesOrder::organizationWide()
+            ->statusSort($status, $listedStatus)
             ->whereCategory('service')
             ->search($search)
             ->sortable()
@@ -41,7 +52,7 @@ class JobOrderController extends OrderController
             return view(userSide() . '.inflows.job-orders.table', compact('jobOrders'));
         }
 
-        return view(userSide() . '.inflows.job-orders.index', compact('breadcrumbs', 'jobOrders'));
+        return view(userSide() . '.inflows.job-orders.index', compact('breadcrumbs', 'jobOrders', 'listedStatus'));
     }
 
     public function create()

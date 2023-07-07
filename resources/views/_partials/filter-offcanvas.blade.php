@@ -22,5 +22,17 @@
           </button>
         </div>
       </form>
+      @if($listedStatus ?? null)
+      <form action="" method="GET" class="my-4">
+        <label for="statusSort" class="form-label">Status</label>
+        <select name="status" class="form-select" id="statusSort">
+          <option value="all">All status</option>
+          @foreach ($listedStatus as $status)
+            <option value="{{ $status }}">{{ $status }}</option>
+          @endforeach
+        </select>
+        <input type="submit" value="Generate" class="btn btn-primary">
+      </form>
+      @endif
   </div>
 </div>
