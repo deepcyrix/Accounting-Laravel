@@ -43,7 +43,7 @@ class AllocationUpdateRequest extends FormRequest
     public function messages()
     {
         return [
-            'pr_item_group.*.budget_amt.regex' => 'Budget amount invalid format. (use $XX.XX format)'
+            'pr_item_group.*.budget_amt.regex' => 'Budget amount invalid format. (use $XX.XX format)',
         ];
     }
 }

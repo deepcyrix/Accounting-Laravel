@@ -120,6 +120,7 @@ class CashVoucherPolicy
     {
         return $user->hasPermissionTo('permanent-delete cashvouchers');
     }
+
     public function forceDeleteAny(User $user)
     {
         return $user->hasPermissionTo('batch-permanent-delete cashvouchers');

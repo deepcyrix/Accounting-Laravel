@@ -120,6 +120,7 @@ class ProjectCashAdvancePolicy
     {
         return $user->hasPermissionTo('permanent-delete projectcashadvances');
     }
+
     public function forceDeleteAny(User $user)
     {
         return $user->hasPermissionTo('batch-permanent-delete projectcashadvances');

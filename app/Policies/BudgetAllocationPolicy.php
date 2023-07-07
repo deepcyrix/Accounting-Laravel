@@ -120,6 +120,7 @@ class BudgetAllocationPolicy
     {
         return $user->hasPermissionTo('permanent-delete budgetallocations');
     }
+
     public function forceDeleteAny(User $user)
     {
         return $user->hasPermissionTo('batch-permanent-delete budgetallocations');

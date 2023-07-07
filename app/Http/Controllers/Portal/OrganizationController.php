@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Portal;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PortalOrganizationUpdateRequest;
-use App\Models\Organization;
 use App\Models\Address;
+use App\Models\Organization;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -92,7 +92,7 @@ class OrganizationController extends Controller
                 ]);
             }
             $organization->update(['name' => $request->organization_name]);
-            if($address){
+            if ($address) {
                 $address->update([
                     'line' => $request->line_one,
                     'line2' => $request->line_two,
@@ -101,8 +101,7 @@ class OrganizationController extends Controller
                     'country' => $request->country,
                     'zip' => $request->zip,
                 ]);
-            }
-            else{
+            } else {
                 $address = Address::create([
                     'line' => $request->line_one,
                     'line2' => $request->line_two,
@@ -113,7 +112,6 @@ class OrganizationController extends Controller
                 ]);
                 $organization->addresses()->save($address);
             }
-
 
             DB::commit();
         } catch (QueryException $exception) {

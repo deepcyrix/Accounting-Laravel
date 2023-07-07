@@ -2,7 +2,6 @@
 
 //Description: Helper functions in relation to date and time manipulation
 use Carbon\Carbon;
-use App\Notifications\StatusChangedNotification;
 
 /**
  * @param int|string|null $currentHour
@@ -36,7 +35,8 @@ function weekDay($date)
  * @param string $dateString
  * @return bool
  */
-function ymdDateFormat($dateString) {
+function ymdDateFormat($dateString)
+{
     $format = 'Y-m-d';
     $date = Carbon::createFromFormat($format, $dateString);
 

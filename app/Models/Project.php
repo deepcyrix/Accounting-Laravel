@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Models\Inflows\Invoice;
-use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\OtherInflow;
+use App\Models\Inflows\SalesOrder;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

@@ -15,7 +15,6 @@ class CashPositionController extends Controller
     {
         $this->authorize('view-any', CashPositionPolicy::class);
 
-
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (!$latestAcct) {
             return redirect()->route('portal.bank-accounts.index')
@@ -148,8 +147,6 @@ class CashPositionController extends Controller
           'html' => view('portal.reports.cash-position.consolidated.per-bank')->with(compact('perBankBalances'))->render(),
         ]);
     }
-
-
 
     public function perbankWeekly(Request $request)
     {

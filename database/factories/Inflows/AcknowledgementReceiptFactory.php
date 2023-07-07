@@ -33,7 +33,7 @@ class AcknowledgementReceiptFactory extends Factory
             'receiver_position' => $this->faker->text(10),
             'received_date' => $this->faker->date,
             'organization_id' => 1,
-            'creator_id' => 1
+            'creator_id' => 1,
             // 'bank_id' => \App\Models\Bank::factory(),
         ];
     }

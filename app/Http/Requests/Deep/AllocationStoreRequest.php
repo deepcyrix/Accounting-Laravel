@@ -84,7 +84,7 @@ class AllocationStoreRequest extends FormRequest
     public function messages()
     {
         return [
-            'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use $XX.XX format)'
+            'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use $XX.XX format)',
         ];
     }
 }

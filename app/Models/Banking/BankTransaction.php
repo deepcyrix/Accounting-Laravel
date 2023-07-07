@@ -29,7 +29,7 @@ class BankTransaction extends Model
         'reference',
         'bank_account_id',
         'source_doc',
-        'creator_id'
+        'creator_id',
     ];
 
     protected $searchableFields = ['*'];

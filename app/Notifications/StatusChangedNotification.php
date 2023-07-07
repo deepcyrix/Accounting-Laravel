@@ -3,7 +3,6 @@
 namespace App\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -55,13 +54,14 @@ class StatusChangedNotification extends Notification
     public function toArray($notifiable)
     {
         $user = auser();
-        $user_side = $this->entity->creator->type == 'deepend' ? 'deep' : 'portal'; 
+        $user_side = $this->entity->creator->type == 'deepend' ? 'deep' : 'portal';
+
         return [
             'type' => 'changed-status',
-            'title'=> 'Your '. snakeToWords(singularize(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable())) . ' entry has changed status.',
-            'message'=> 'The entry #'. $this->entity->code .' status has been changed by '.$user->full_name,
-            'link'=> route($user_side. '.' .underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()) . '.show',vaultin($this->entity->code)),
-            'uuid' => $user->uuid
+            'title'=> 'Your ' . snakeToWords(singularize(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable())) . ' entry has changed status.',
+            'message'=> 'The entry #' . $this->entity->code . ' status has been changed by ' . $user->full_name,
+            'link'=> route($user_side . '.' . underscoreToDash(method_exists($this->entity, 'getTableName') ? $this->entity->getTableName() : $this->entity->getTable()) . '.show', vaultin($this->entity->code)),
+            'uuid' => $user->uuid,
         ];
     }
 }

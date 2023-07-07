@@ -104,7 +104,7 @@ class TelexVoucher extends Model
     public function hasExistingRelatedToPaymentRequest()
     {
         $pr = 0;
-        if($this->paymentRequest){
+        if ($this->paymentRequest) {
             $pr = $this->paymentRequest->telexVoucher()->count();
         }
 

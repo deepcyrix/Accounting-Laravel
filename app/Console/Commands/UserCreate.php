@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Role;
 use App\Models\Organization;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
@@ -21,18 +21,18 @@ class UserCreate extends Command
         $type = $this->argument('type');
         $password = $this->option('password');
         $email = $this->option('email');
-        $role = $type == 'deepend'? 'Manager' : 'User';
+        $role = $type == 'deepend' ? 'Manager' : 'User';
 
         $userAttributes = [
             'active_organization_id' => 1,
             'first_name' => 'Namefor',
-            'last_name' => $type == 'deepend'? 'Managerser' : 'Portalsser',
+            'last_name' => $type == 'deepend' ? 'Managerser' : 'Portalsser',
             'email' => $email,
             'avatar' => null,
             'uuid' => Str::uuid(),
-            'bio' => 'Test '. $role,
+            'bio' => 'Test ' . $role,
             'password' => bcrypt($password ?: '2023ClientMgrYarn?#$'),
-            'type' => $type == 'deepend'? $type : 'clientend',
+            'type' => $type == 'deepend' ? $type : 'clientend',
         ];
 
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();

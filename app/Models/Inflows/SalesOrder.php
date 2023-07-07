@@ -4,11 +4,11 @@ namespace App\Models\Inflows;
 
 use App\Models\Customer;
 use App\Models\MediaFile;
-use App\Models\Project;
 use App\Models\Organization;
-use App\Models\User;
+use App\Models\Project;
 use App\Models\Scopes\Searchable;
 use App\Models\StatusFlag;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;

@@ -10,9 +10,9 @@ use Exception;
  */
 class GSPdfCompressor implements Compressable
 {
-    const WINDOWS = "WIN";
-    const MAC = "MAC";
-    const LINUX = "LIN";
+    const WINDOWS = 'WIN';
+    const MAC = 'MAC';
+    const LINUX = 'LIN';
 
     public function compress($from, $to = null): bool
     {
@@ -28,7 +28,7 @@ class GSPdfCompressor implements Compressable
                 return $this->linuxScript();
             default:
                 throw new Exception('Operating system is unknown');
-            }
+        }
     }
 
     private function getOperatingSystem(): string
@@ -47,24 +47,24 @@ class GSPdfCompressor implements Compressable
     }
 
     /**
-     * Run the compressor in windows script
+     * Run the compressor in windows script.
      */
     private function windowsScript($from, $to): bool
     {
         // Check if ghost script is installed
-        if(shell_exec('gs --version') === null) {
+        if (shell_exec('gs --version') === null) {
             throw new Exception('In order to compress pdf files using ghost script please install ghost script in your operating system');
         }
         $resolution = 60;
 
-        $command = '"C:\Program Files\Git\bin\bash.exe" '. __DIR__.'/Scripts/windowsgs.sh -r ' . $resolution . ' -o '. $to . ' ' . $from;
+        $command = '"C:\Program Files\Git\bin\bash.exe" ' . __DIR__ . '/Scripts/windowsgs.sh -r ' . $resolution . ' -o ' . $to . ' ' . $from;
         $output = exec($command);
 
-        return $output === "";
+        return $output === '';
     }
 
     /**
-     * Run the compressor in mac script
+     * Run the compressor in mac script.
      */
     private function macScript(): bool
     {
@@ -72,7 +72,7 @@ class GSPdfCompressor implements Compressable
     }
 
     /**
-     * Run the compressor in linux
+     * Run the compressor in linux.
      */
     private function linuxScript(): bool
     {

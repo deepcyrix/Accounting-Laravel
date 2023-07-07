@@ -85,7 +85,7 @@ class BankTransactionsSeeder extends Seeder
                         'bank_account_id' => $bankAccountId,
                         'created_at' => Carbon::now(),
                         'updated_at' => Carbon::now(),
-                        'creator_id' => 2
+                        'creator_id' => 2,
                     ];
                     // Generate transaction code
                     $bankTransactionModel = new BankTransaction($bankTransaction);

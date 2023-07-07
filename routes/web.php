@@ -6,7 +6,6 @@ use App\Http\Controllers\Core\UserController;
 use App\Http\Controllers\Deep\InvitationController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\LockScreenController;
-use App\Http\Controllers\MiscController;
 use App\Http\Controllers\NotificationController;
 use Illuminate\Support\Facades\Route;
 
@@ -68,7 +67,6 @@ Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 've
 
     // View all Notifications
     Route::get('notification', [NotificationController::class, 'index'])->name('notification');
-
 });
 
 Route::get('special/announcement', function () {

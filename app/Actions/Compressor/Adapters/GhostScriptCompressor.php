@@ -14,9 +14,10 @@ class GhostScriptCompressor implements Compressable
 
     private bool $hasTempFile = false;
 
-    public function __construct(array $config) {
+    public function __construct(array $config)
+    {
         $this->ghoscript = new Ghostscript([
-            'quiet' => false
+            'quiet' => false,
         ]);
 
         $this->resolution = $config['resolution'] ?? 60;
@@ -30,19 +31,19 @@ class GhostScriptCompressor implements Compressable
         $device = $this->ghoscript->createPdfDevice($to);
 
         $device->setCompatibilityLevel(1.4);
-        $device->setAutoRotatePages("None");
+        $device->setAutoRotatePages('None');
         $device->setColorImageResolution($this->resolution);
         $device->setMonoImageResolution($this->resolution);
 
         $process = $device->createProcess($from);
 
         $process->run(function ($type, $buffer) {
-            if($type === Process::ERR) {
+            if ($type === Process::ERR) {
                 throw new \RuntimeException($buffer);
             }
         });
 
-        if($this->hasTempFile) {
+        if ($this->hasTempFile) {
             return rename($to, $from);
         }
 
@@ -54,9 +55,9 @@ class GhostScriptCompressor implements Compressable
         $path = pathinfo($path);
 
         $tempPath = sprintf(
-            "%s/%s.%s",
+            '%s/%s.%s',
             $path['dirname'],
-            $path['filename'].'_temp',
+            $path['filename'] . '_temp',
             $path['extension']
         );
 

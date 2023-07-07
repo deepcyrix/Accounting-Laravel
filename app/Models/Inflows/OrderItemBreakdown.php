@@ -6,7 +6,6 @@ use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-
 class OrderItemBreakdown extends Model
 {
     use HasFactory;

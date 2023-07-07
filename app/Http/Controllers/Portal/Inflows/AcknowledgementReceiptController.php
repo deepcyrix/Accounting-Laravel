@@ -71,7 +71,7 @@ class AcknowledgementReceiptController extends Controller
             'receiver' => $request->receiver,
             'receiver_position' => $request->receiver_position,
             'received_date' => $request->received_date ?? date('Y-m-d'),
-            'creator_id' => auser()->id
+            'creator_id' => auser()->id,
         ]);
 
         return redirect()->route('portal.acknowledgement-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgement Receipt saved!');
@@ -82,7 +82,7 @@ class AcknowledgementReceiptController extends Controller
         $org = auser()->organization;
         $decipher = vaultout($cipher);
         $receipt = AcknowledgementReceipt::where('code', $decipher)->first();
-        $this->authorize('view',$receipt, AcknowledgementReceipt::class);
+        $this->authorize('view', $receipt, AcknowledgementReceipt::class);
         if ($receipt && $receipt->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
@@ -106,7 +106,7 @@ class AcknowledgementReceiptController extends Controller
     {
         $org = auser()->organization;
         $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->first();
-        $this->authorize('update',$receipt, AcknowledgementReceipt::class);
+        $this->authorize('update', $receipt, AcknowledgementReceipt::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
@@ -126,7 +126,7 @@ class AcknowledgementReceiptController extends Controller
     {
         $decipher = vaultout($cipher);
         $receipt = AcknowledgementReceipt::where('code', $decipher)->first();
-        $this->authorize('update',$receipt, AcknowledgementReceipt::class);
+        $this->authorize('update', $receipt, AcknowledgementReceipt::class);
         $ack = AcknowledgementReceipt::organizationWide()
             ->where('code', $decipher)
             ->update([
@@ -153,7 +153,7 @@ class AcknowledgementReceiptController extends Controller
     public function destroy($id)
     {
         $receipt = AcknowledgementReceipt::find($id);
-        $this->authorize('delete',$receipt, AcknowledgementReceipt::class);
+        $this->authorize('delete', $receipt, AcknowledgementReceipt::class);
         $receipt->delete();
 
         tracelog($receipt, 'deleted');
@@ -204,7 +204,7 @@ class AcknowledgementReceiptController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
-                    'creator_id' => auser()->id
+                    'creator_id' => auser()->id,
                 ]);
                 $receipt->attachments()->save($media);
                 $receipt->attachment = $path;
@@ -248,7 +248,7 @@ class AcknowledgementReceiptController extends Controller
         $receipt = AcknowledgementReceipt::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('delete',$receipt, AcknowledgementReceipt::class);
+        $this->authorize('delete', $receipt, AcknowledgementReceipt::class);
 
         $receipt->forceDelete();
 
@@ -278,7 +278,7 @@ class AcknowledgementReceiptController extends Controller
     public function restore($id)
     {
         $ack = AcknowledgementReceipt::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore',$ack, AcknowledgementReceipt::class);
+        $this->authorize('restore', $ack, AcknowledgementReceipt::class);
         $ack->restore();
 
         session()->flash('success', 'Acknowledgement Receipt entry has been restored successfully!');

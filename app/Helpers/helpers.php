@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 
 //
 /**
- * Authentication and User Management
+ * Authentication and User Management.
  *
  * @return \App\Models\User|null
  */
@@ -262,7 +262,6 @@ function vatBadge($val)
 
 //Data and File handling
 /**
- *
  * @param string|mixed $file
  * @return \Illuminate\Contracts\Routing\UrlGenerator|string|void
  */

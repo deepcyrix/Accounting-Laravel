@@ -279,7 +279,7 @@ class OtherInflowController extends Controller
     {
         $org = auser()->organization;
         $ot = OtherInflow::with('items')->whereCode(vaultout($cipher))->first();
-        $this->authorize('update',$ot, OtherInflow::class);
+        $this->authorize('update', $ot, OtherInflow::class);
 
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
@@ -316,7 +316,7 @@ class OtherInflowController extends Controller
         try {
             $org = auser()->organization;
             $ot = OtherInflow::where('code', vaultout($cipher))->first();
-            $this->authorize('update',$ot, OtherInflow::class);
+            $this->authorize('update', $ot, OtherInflow::class);
             $ot->organization_id = $org->id;
             $ot->description = $request->description;
 
@@ -415,7 +415,7 @@ class OtherInflowController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
-                    'creator_id' => auser()->id
+                    'creator_id' => auser()->id,
                 ]);
                 $ot->attachments()->save($media);
             }

@@ -50,7 +50,7 @@ class CheckVoucherStoreRequest extends FormRequest
     public function messages()
     {
         return [
-            'cv_item_group.*.particular_amt.regex' => 'Particular amount invalid format. (use $XX.XX format)'
+            'cv_item_group.*.particular_amt.regex' => 'Particular amount invalid format. (use $XX.XX format)',
         ];
     }
 }

@@ -7,13 +7,13 @@ use App\Http\Requests\Deep\SalesOrderStoreRequest;
 use App\Http\Requests\Deep\SalesOrderUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
-use App\Models\Project;
 use App\Models\Inflows\SalesOrder;
+use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
-use Illuminate\Support\Facades\Notification;
 use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Str;
 
 class SalesOrderController extends OrderController
@@ -323,7 +323,7 @@ class SalesOrderController extends OrderController
 
     public function archives(Request $request)
     {
-        $this->authorize('archive',SalesOrder::class);
+        $this->authorize('archive', SalesOrder::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],

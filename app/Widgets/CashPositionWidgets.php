@@ -3,7 +3,6 @@
 namespace App\Widgets;
 
 use App\Models\Banking\BankAccount;
-use App\Models\Banking\BankBalance;
 use Arrilot\Widgets\AbstractWidget;
 
 class CashPositionWidgets extends AbstractWidget
@@ -27,7 +26,7 @@ class CashPositionWidgets extends AbstractWidget
         $withoutConfirmed = 0;
         foreach ($bankAccounts as $bankAccount) {
             $balances += $bankAccount->latest_entry->balance;
-            if($bankAccount->latest_entry->status != 'confirmed') {
+            if ($bankAccount->latest_entry->status != 'confirmed') {
                 $withoutConfirmed += 1;
             }
         }

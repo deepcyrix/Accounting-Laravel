@@ -2,7 +2,7 @@
 
 /**
  * @param int|float $val
- * @return boolean
+ * @return bool
  */
 function is_decimal($val)
 {

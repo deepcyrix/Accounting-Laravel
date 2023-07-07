@@ -111,7 +111,7 @@ class PettyCashVoucherController extends Controller
                             'uuid' => $uuid,
                             'attachment' => $path,
                             'type' => 'sf',
-                            'creator_id' => auser()->id
+                            'creator_id' => auser()->id,
                         ]);
                         $ci->attachments()->save($media);
                     }
@@ -146,7 +146,7 @@ class PettyCashVoucherController extends Controller
     {
         $org = auser()->organization;
         $cv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('view',$cv, PettyCashVoucher::class);
+        $this->authorize('view', $cv, PettyCashVoucher::class);
 
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -202,7 +202,7 @@ class PettyCashVoucherController extends Controller
         }
 
         $pcv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('update',$pcv, PettyCashVoucher::class);
+        $this->authorize('update', $pcv, PettyCashVoucher::class);
 
         if ($pcv && $pcv->status == 'draft' && $pcv->organization_id == auser()->active_organization_id) {
             return view(
@@ -221,7 +221,7 @@ class PettyCashVoucherController extends Controller
         try {
             $org = auser()->organization;
             $pcv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
-            $this->authorize('update',$pcv, PettyCashVoucher::class);
+            $this->authorize('update', $pcv, PettyCashVoucher::class);
 
             $pcv->payment_request_id = $request->prid ?? null;
 
@@ -280,7 +280,7 @@ class PettyCashVoucherController extends Controller
                             'uuid' => $uuid,
                             'attachment' => $path,
                             'type' => 'sf',
-                            'creator_id' => auser()->id
+                            'creator_id' => auser()->id,
                         ]);
                         $ci->attachments()->save($media);
                     }
@@ -339,7 +339,7 @@ class PettyCashVoucherController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
-                    'creator_id' => auser()->id
+                    'creator_id' => auser()->id,
                 ]);
                 $cv->attachments()->save($media);
             }
@@ -366,7 +366,7 @@ class PettyCashVoucherController extends Controller
     {
         $pettyCashVouchers = PettyCashVoucher::organizationWide()
             ->whereId($id)->delete();
-        $this->authorize('delete',$pettyCashVouchers, PettyCashVoucher::class);
+        $this->authorize('delete', $pettyCashVouchers, PettyCashVoucher::class);
 
         return redirect()->route('portal.petty-cash-vouchers.index')
             ->with('success', 'Petty Cash Voucher entry deleted!');
@@ -426,7 +426,7 @@ class PettyCashVoucherController extends Controller
         $pettyCashVoucher = PettyCashVoucher::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('force-delete',$pettyCashVoucher, PettyCashVoucher::class);
+        $this->authorize('force-delete', $pettyCashVoucher, PettyCashVoucher::class);
 
         $pettyCashVoucher->forceDelete();
 
@@ -456,7 +456,7 @@ class PettyCashVoucherController extends Controller
     public function restore($id)
     {
         $cv = PettyCashVoucher::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore',$cv, PettyCashVoucher::class);
+        $this->authorize('restore', $cv, PettyCashVoucher::class);
         if ($cv->hasExistingRelatedToPaymentRequest()) {
             return redirect()->route('portal.petty-cash-vouchers.archives')
                 ->with('warning', 'Cash Voucher entry cannot be restored!');
@@ -489,6 +489,7 @@ class PettyCashVoucherController extends Controller
         return redirect()->route('portal.petty-cash-vouchers.archives')
             ->withSuccess('Selected entries have been restored!');
     }
+
     public function submit($cipher)
     {
         $cv = PettyCashVoucher::whereCode(vaultout($cipher))->firstOrFail();

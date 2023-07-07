@@ -49,7 +49,7 @@ class InvoiceIncStoreRequest extends FormRequest
             'vatz.regex' => 'Vatz invalid format. (use $XX.XX format)',
             'vatx.regex' => 'Vatx invalid format. (use $XX.XX format)',
             'vat.regex' => 'Vat invalid format. (use $XX.XX format)',
-            'total.regex' => 'Total invalid format. (use $XX.XX format)'
+            'total.regex' => 'Total invalid format. (use $XX.XX format)',
         ];
     }
 }

@@ -7,8 +7,8 @@ use App\Http\Requests\Portal\LiquidationStoreRequest;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
-use Intervention\Image\Facades\Image;
 use Illuminate\Support\Facades\File;
+use Intervention\Image\Facades\Image;
 use Str;
 
 class LiquidationController extends Controller
@@ -88,7 +88,7 @@ class LiquidationController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
-                        'creator_id' => auser()->id
+                        'creator_id' => auser()->id,
                     ]);
                     $lq->attachments()->save($media);
                 }

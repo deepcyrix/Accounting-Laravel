@@ -120,6 +120,7 @@ class TelexVoucherPolicy
     {
         return $user->hasPermissionTo('permanent-delete telexvouchers');
     }
+
     public function forceDeleteAny(User $user)
     {
         return $user->hasPermissionTo('batch-permanent-delete telexvouchers');

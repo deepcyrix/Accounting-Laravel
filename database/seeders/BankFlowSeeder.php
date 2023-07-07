@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class BankFlowSeeder extends Seeder
@@ -49,7 +48,7 @@ class BankFlowSeeder extends Seeder
             'balance' => $beginningEntry->balance + 5000,
             'reference' => 'RFID20123456789',
             'bank_account_id' => 9,
-            'creator_id' => 1
+            'creator_id' => 1,
         ]);
 
         $runningEntry = BankBalance::create([
@@ -73,7 +72,7 @@ class BankFlowSeeder extends Seeder
             'balance' => $runningEntry->balance + 10000,
             'reference' => 'RFID20123456789',
             'bank_account_id' => 9,
-            'creator_id' => 1
+            'creator_id' => 1,
         ]);
 
         $confirmedEntry = BankBalance::create([

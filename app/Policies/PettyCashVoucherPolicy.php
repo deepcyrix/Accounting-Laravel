@@ -120,6 +120,7 @@ class PettyCashVoucherPolicy
     {
         return $user->hasPermissionTo('permanent-delete pettycashvouchers');
     }
+
     public function forceDeleteAny(User $user)
     {
         return $user->hasPermissionTo('batch-permanent-delete pettycashvouchers');

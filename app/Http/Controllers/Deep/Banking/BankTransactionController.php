@@ -148,7 +148,7 @@ class BankTransactionController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
-                    'creator_id' => auser()->id
+                    'creator_id' => auser()->id,
                 ]);
                 $bt->source_doc = $path;
                 $bt->attachments()->save($media);
@@ -189,7 +189,7 @@ class BankTransactionController extends Controller
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
-                    'creator_id' => auser()->id
+                    'creator_id' => auser()->id,
                 ]);
                 $bt->source_doc = $path;
                 $bt->attachments()->save($media);
@@ -338,7 +338,7 @@ class BankTransactionController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
-                        'creator_id' => auser()->id
+                        'creator_id' => auser()->id,
                     ]);
                     $bs->attachments()->save($media);
                 }
@@ -396,7 +396,7 @@ class BankTransactionController extends Controller
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
-                        'creator_id' => auser()->id
+                        'creator_id' => auser()->id,
                     ]);
                     $bs->attachments()->save($media);
                 }

@@ -7,13 +7,13 @@ use App\Http\Requests\Portal\SalesOrderStoreRequest;
 use App\Http\Requests\Portal\SalesOrderUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
-use App\Models\Project;
 use App\Models\Inflows\SalesOrder;
+use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
-use Illuminate\Support\Facades\Notification;
 use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Str;
 
 class JobOrderController extends OrderController
@@ -58,7 +58,7 @@ class JobOrderController extends OrderController
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
-        return view(userSide() . '.inflows.job-orders.create', compact('breadcrumbs', 'org', 'customers','projects'));
+        return view(userSide() . '.inflows.job-orders.create', compact('breadcrumbs', 'org', 'customers', 'projects'));
     }
 
     public function store(SalesOrderStoreRequest $request)
@@ -117,7 +117,7 @@ class JobOrderController extends OrderController
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
-        return view(userSide() . '.inflows.job-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers','projects'));
+        return view(userSide() . '.inflows.job-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers', 'projects'));
     }
 
     public function update(SalesOrderUpdateRequest $request, $cipher)
@@ -322,7 +322,7 @@ class JobOrderController extends OrderController
 
     public function archives(Request $request)
     {
-        $this->authorize('archive',SalesOrder::class);
+        $this->authorize('archive', SalesOrder::class);
         $org = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],

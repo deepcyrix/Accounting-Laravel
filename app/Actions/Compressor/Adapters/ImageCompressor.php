@@ -13,6 +13,7 @@ class ImageCompressor implements Compressable
     {
         $this->resolution = $config['resolution'] ?? 60;
     }
+
     public function compress($from, $to = null): bool
     {
         Image::make($from)->save($to ?? $from, $this->resolution);
