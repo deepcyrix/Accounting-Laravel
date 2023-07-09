@@ -38,7 +38,7 @@ class BankTransactionController extends Controller
             $latestAcct = BankAccount::find(vaultout($request->bank_account_id));
         }
 
-        if ($latestAcct->balances()->count() > 1) {
+        if ($latestAcct->balances && $latestAcct->balances->count() > 1) {
             $acctDate = $latestAcct->latest_entry->date;
             $acctBalance = $latestAcct->latest_entry->balance;
         } else {
@@ -266,7 +266,7 @@ class BankTransactionController extends Controller
             foreach ($bankTrans as $bankTran) {
                 $dataItem['id'] = $bankTran->id;
                 $dataItem['code'] = $bankTran->code;
-                $dataItem['date'] = date('d-M-y', strtotime($bankTran->date));
+                $dataItem['date'] = date('Y-m-d', strtotime($bankTran->date));
                 $dataItem['desc'] = $bankTran->desc;
                 $dataItem['withdrawal'] = emptyFlag($bankTran->withdrawal) ? null : format2Dec($bankTran->withdrawal);
                 $dataItem['deposit'] = emptyFlag($bankTran->deposit) ? null : format2Dec($bankTran->deposit);
@@ -388,7 +388,7 @@ class BankTransactionController extends Controller
                 $bs->save();
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $filename = $bt->organization->code . '/bank-statement/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $filename = $bt->organization->code . '/bank-statements/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
                     $path = $file->storeAs('attachments', $path);
                     $media = new MediaFile([
