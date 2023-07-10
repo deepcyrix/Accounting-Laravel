@@ -90,12 +90,12 @@
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_particles.org-info', ['organization' => $organization])
             <div class="row">
               <div class="col-3">
               </div>
               <div class="col-6 text-center">
-                <h1 style="font-weight:800">CASH ADVANCE FORM</h1>
+                <h1 style="font-weight:800">PROJECT CASH ADVANCE FORM</h1>
               </div>
               <div class="col-3">
               </div>
@@ -151,16 +151,16 @@
               </div>
               <div class="col-1"></div>
             </div>
-            
+
             <hr>
-            <form id="lq-form" action="{{ route('portal.liquidations.store') }}" method="POST" enctype="multipart/form-data">
+            <form id="lq-form" action="{{ route('portal.project-liquidations.store') }}" method="POST" enctype="multipart/form-data">
               @csrf
               <input type="hidden" name="ca_code" value="{{ $projectCashAdvance->code }}">
               <div class="row mb-3" id="liquidation-table">
                 <div class="col-3">
                 </div>
                 <div class="col-6 text-center">
-                  <h1 style="font-weight:800">LIQUIDATION FORM</h1>
+                  <h1 style="font-weight:800">PROJECT LIQUIDATION FORM</h1>
                 </div>
                 <div class="col-3">
                 </div>
@@ -425,7 +425,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -465,7 +465,7 @@
         $(this).find(".lq_budget_amt").val('0.00');
         $(this).slideDown();
       },
-      hide: function(deleteElement) {      
+      hide: function(deleteElement) {
       Swal.fire({
           title: "Are you sure to delete this item?",
           text: "You will not able to revert this",
@@ -480,7 +480,7 @@
             $(".lq_actual_amt").trigger("change");
           } else if (result.dismiss === "cancel") {
           }
-      });                                                  
+      });
       }
     });
   }

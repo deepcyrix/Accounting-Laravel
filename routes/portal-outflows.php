@@ -10,6 +10,7 @@ use App\Http\Controllers\Portal\Outflows\LiquidationController;
 use App\Http\Controllers\Portal\Outflows\PaymentRequestController;
 use App\Http\Controllers\Portal\Outflows\PettyCashVoucherController;
 use App\Http\Controllers\Portal\Outflows\ProjectCashAdvanceController;
+use App\Http\Controllers\Portal\Outflows\ProjectLiquidationController;
 use App\Http\Controllers\Portal\Outflows\ReimbursementController;
 use App\Http\Controllers\Portal\Outflows\TelexVoucherController;
 use Illuminate\Support\Facades\Route;
@@ -70,6 +71,9 @@ Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',
     Route::post('project-cash-advances/quickstore', [ProjectCashAdvanceController::class, 'quickStore'])->name('project-cash-advances.quickstore');
     Route::get('project-cash-advances/quick-create', [ProjectCashAdvanceController::class, 'quickCreate'])->name('project-cash-advances.quickcreate');
     Route::resource('project-cash-advances', ProjectCashAdvanceController::class);
+
+    Route::get('/project-liquidations/{uuid}/attachment', [ProjectLiquidationController::class, 'retrieve'])->name('project-liquidations.retrieve');
+    Route::resource('project-liquidations', ProjectLiquidationController::class)->only(['index', 'store', 'retrieve']);
 
     Route::group(['prefix' => 'payment-requests', 'as'=>'payment-requests.'], function () {
         Route::post('batch-delete', [PaymentRequestController::class, 'batchDelete'])->name('batchDelete');
