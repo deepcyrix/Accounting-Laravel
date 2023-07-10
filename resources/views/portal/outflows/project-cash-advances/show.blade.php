@@ -9,7 +9,8 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}"><link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -19,7 +20,9 @@
       <div class="col-lg-9 mb-3">
         <!-- statuses -->
         <div class="row m-0 p-0">
-          @include('_partials.activity-steps', ['steps' => $steps, 'model' => $pca])
+          <div class="col-12 text-center">
+            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $pca])
+          </div>
         </div>
         <!-- /statuses -->
         <div class="card card-lg">
@@ -164,7 +167,7 @@
                   <div class="card-table table-responsive">
                     <table class="table table-bordered table-vcenter" style="border-color:black;">
                       <tbody>
-                        
+
                       </tbody>
                     </table>
                   </div>
@@ -175,95 +178,52 @@
                 <div class="col-1"></div>
                 <div class="col-10">
                   <div class="card-table table-responsive">
-                      <ol>
-                        @foreach($pca->liquidations as $lq)
-                        <li>
-                          <strong>Budget Item:</strong> {{ $lq->budget_item }}<br>
-                          <strong>Purpose:</strong> {{ $lq->purpose }}<br>
-                          <strong>Supplier:</strong> {{ $lq->supplier }}<br>
-                          <strong>Date:</strong> {{ date('d-m-Y', strtotime($lq->date)) }}<br>
-                          <strong>Budget Amount:</strong> {{ monefy($lq->budget_amt) }}<br>
-                          <strong>Actual Amount:</strong> {{ monefy($lq->actual_amt) }}<br>
-                          <strong>(Over)/Under Budget:</strong>
-                          @if($lq->variance_value < 0)
-                            <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
-                          @elseif($lq->variance_value > 0)
-                            <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
-                          @else
-                            -
-                          @endif
-                          <br>
-                          <strong>Ref No:</strong> {{ $lq->ref_no }}<br>
-                          <strong>File ID:</strong> SD{{ $lq->code }}<br>
-                          <strong>File:</strong>
-                          @if(is_null($lq->attachment))
-                            -
-                          @else
-                            <a href="{{ route('portal.liquidations.retrieve', $lq->uuid) }}" target="_blank"><i class="ti ti-file-download"></i></a>
-                          @endif
-                        </li>
-                        @endforeach
-                      </ol>
-
-                      {{-- <table class="table table-bordered table-vcenter" style="border-color:black;">
-                      <thead>
-                        <tr>
-                            <th style="background: #fff; color: #206bc4;">Budget Item, Purpose, and Supplier</th>
-                          <th style="background: #fff; color: #206bc4;">Date</th>
-                          <th style="background: #fff; color: #206bc4;">Budget Amount</th>
-                          <th style="background: #fff; color: #206bc4;">Actual Amount</th>
-                          <th style="background: #fff; color: #206bc4;">(Over)/Under Budget</th>
-                          <th style="background: #fff; color: #206bc4;">Ref No</th>
-                          <th style="background: #fff; color: #206bc4;">File ID</th>
-                          <th class="no-print" style="background: #fff; color: #206bc4;">File</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @foreach($pca->liquidations as $lq)
-                        <tr>
-                            <td>{{ $lq->budget_item }}, {{ $lq->purpose }}, {{ $lq->supplier }}</td>
-                          <td>{{ date('d-m-Y', strtotime($lq->date)) }}</td>
-                          <td>{{ monefy($lq->budget_amt) }}</td>
-                          <td>{{ monefy($lq->actual_amt) }}</td>
-                          <td>
-                            @if($lq->variance_value < 0)
-                              <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
-                            @elseif($lq->variance_value > 0)
-                              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
-                            @else
-                              -
-                            @endif
-                          </td>
-                          <td>{{ $lq->ref_no }}</td>
-                          <td>SD{{ $lq->code }}</td>
-                          <td class="no-print">
-                            @if(is_null($lq->attachment))
-                            -
-                            @else
-                            <a href="{{ route('portal.project-liquidations.retrieve', $lq->uuid) }}" target="_blank"><i class="ti ti-file-download"></i></a>
-                            @endif
-                          </td>
-                        </tr>
-                        @endforeach
-                      </tbody>
-                    </table>
+                    <ol>
+                      @foreach($pca->liquidations as $lq)
+                      <li>
+                        <strong>Budget Item:</strong> {{ $lq->budget_item }}<br>
+                        <strong>Purpose:</strong> {{ $lq->purpose }}<br>
+                        <strong>Supplier:</strong> {{ $lq->supplier }}<br>
+                        <strong>Date:</strong> {{ date('d-m-Y', strtotime($lq->date)) }}<br>
+                        <strong>Budget Amount:</strong> {{ monefy($lq->budget_amt) }}<br>
+                        <strong>Actual Amount:</strong> {{ monefy($lq->actual_amt) }}<br>
+                        <strong>(Over)/Under Budget:</strong>
+                        @if($lq->variance_value < 0)
+                          <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
+                        @elseif($lq->variance_value > 0)
+                          <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($lq->variance_value)) }})</span>
+                        @else
+                          -
+                        @endif
+                        <br>
+                        <strong>Ref No:</strong> {{ $lq->ref_no }}<br>
+                        <strong>File ID:</strong> SD{{ $lq->code }}<br>
+                        <strong>File:</strong>
+                        @if(is_null($lq->attachment))
+                          -
+                        @else
+                          <a href="{{ route('portal.liquidations.retrieve', $lq->uuid) }}" target="_blank"><i class="ti ti-file-download"></i></a>
+                        @endif
+                      </li>
+                      @endforeach
+                    </ol>
                   </div>
                 </div>
                 <div class="col-1"></div>
               </div>
                 @if($pca->reimbursemnt || $pca->cashReturn)
-              <div class="row mt-3 pagebreak">
-                <div class="col-3">
+                <div class="row mt-3 pagebreak">
+                  <div class="col-3">
+                  </div>
+                  <div class="col-6 text-center">
+                    <h1 style="font-weight:800">CALF VALIDATION</h1>
+                  </div>
+                  <div class="col-3">
+                  </div>
                 </div>
-                <div class="col-6 text-center">
-                  <h1 style="font-weight:800">CALF VALIDATION</h1>
-                </div>
-                <div class="col-3">
-                </div>
-              </div>
-              <div class="row mt-3 mb-3">
-                <div class="col-1"></div>
-                <div class="col-10">
+                <div class="row mt-3 mb-3">
+                  <div class="col-1"></div>
+                  <div class="col-10">
                     <dl class="row mt-2">
                       @if($pca->variance_value < 0)
                         <dt class="col-sm-4 trline">Cash Reimbursed</dt>
@@ -285,45 +245,56 @@
                         <dd class="col-sm-8">{{ monefy(abs($pca->cashReturn->variance_value)) }}</dd>
                       @endif
                     </dl>
+                  </div>
+                  <div class="col-1"></div>
                 </div>
-                <div class="col-1"></div>
-              </div>
-              @endif
-              <div class="row mt-3 pagebreak">
-                <div class="col-3">
+                @endif
+                <div class="row mt-3 pagebreak">
+                  <div class="col-3">
+                  </div>
+                  <div class="col-6 text-center">
+                    <h1 style="font-weight:800">LIQUIDATION ATTACHMENTS</h1>
+                  </div>
+                  <div class="col-3">
+                  </div>
                 </div>
-                <div class="col-6 text-center">
-                  <h1 style="font-weight:800">LIQUIDATION ATTACHMENTS</h1>
-                </div>
-                <div class="col-3">
-                </div>
-              </div>
-              <div class="row mt-3 mb-3">
-                <div class="col-1"></div>
-                <div class="col-10">
-                @foreach($pca->liquidations as $lq)
+                <div class="row mt-3 mb-3">
+                  <div class="col-1"></div>
+                  <div class="col-10">
+                  @foreach($pca->liquidations as $lq)
                     @if(!is_null($lq->attachments()->count() > 0))
-                      <h3>PCA{{ $pca->code }}.{{ $pca->liquidations()->count() > 0? 'LQ'.$pca->code:'' }}.SD{{ $lq->code }}</h3>
+                      <h3>CA{{ $pca->code }}.{{ $pca->liquidations()->count() > 0? 'LQ'.$pca->code:'' }}.SD{{ $lq->code }}</h3>
+
+                      @foreach($lq->attachments as $atmt)
+                        @php
+                          $extension = pathinfo($atmt->name, PATHINFO_EXTENSION);
+                          $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
+                          $isDocument = in_array($extension, ['pdf', 'doc', 'docx']);
+                        @endphp
+                        @if ($isImage)
+                          <img src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}">
+                        @elseif ($isDocument)
+                          <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}"
+                            target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$atmt->name}}</a>
+                        @endif
+                      @endforeach
+                    @endif
                     @if(!$loop->last)
                     <hr class="mb-3 mt-1">
                     @endif
-                      @foreach($lq->attachments as $atmt)
-                      <img src="{{ route('core.media-files.retrieveImg', $atmt->uuid) }}">
-                    @endforeach
-                  @endif
-                @endforeach
+                  @endforeach
+                  </div>
+                  <div class="col-1"></div>
                 </div>
-                <div class="col-1"></div>
               </div>
-            </div>
             @else
               <div class="row mb-3 no-print">
                 <div class="col-1"></div>
                 <div class="col-10">
-                  {{-- No Official Liquidation Form associated with this project cash advance entry.. --}}
+                  {{-- No Official Liquidation Form associated with this cash advance entry.. --}}
                 </div>
                 <div class="col-1"></div>
-              </div>
+            </div>
             @endif
             <div class="row mb-3 mt-4">
               <div class="col-1"></div>
@@ -345,9 +316,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Approved By: </label>
-                            {{-- @if($pca->approved_date) --}}
                             <strong>{{ $pca->approved_by ?? '' }}</strong>
-                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -390,16 +359,10 @@
           </div>
         </div>
       </div>
-      
+
       <div class="col-lg-3">
         @if($pca->status == 'draft')
-          @include('_particles.cta-draft', [
-            'edit_url' => route('portal.project-cash-advances.edit', $cipher),
-            'submit_url' => route('portal.project-cash-advances.submit', $cipher),
-            //'submit_url' => null,
-            'entity' => 'Project Cash Advance',
-            'entry' => $pca
-          ])
+          @include('_particles.outflows-cta.pca-draft', ['side' => 'portal'])
         @endif
 
         @if($pca->status == 'liquidated')
@@ -501,7 +464,7 @@
                       <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
                         target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
                         <br>
-                    @endif  
+                    @endif
                   @endforeach
                 </span>
               </div>
@@ -516,9 +479,9 @@
                 <div class="mt-1">
                   <div class="form-label">Multiple Upload</div>
                 </div>
-                <a href="{{ route('core.media-files.index', 
+                <a href="{{ route('core.media-files.index',
                 ['folder'=>'Outflows','model'=> class_basename($pca),
-                'id' => vaultin($pca->code)]) }}" 
+                'id' => vaultin($pca->code)]) }}"
                 class="btn btn-primary">Upload</a>
               </div>
             </div>
