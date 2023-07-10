@@ -340,8 +340,10 @@ class ConsolidatedCashController extends Controller
             }
         });
 
+        $currency = 'USD';
+
         return response()->json([
-          'html' => view('portal.reports.cash-position.consolidated.all-bank-daily')->with(compact('allBankBalances'))->render(),
+          'html' => view('portal.reports.cash-position.consolidated.all-bank-daily')->with(compact('allBankBalances', 'currency'))->render(),
         ]);
     }
 

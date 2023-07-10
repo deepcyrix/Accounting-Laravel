@@ -65,6 +65,11 @@ class BankAccount extends Model
         return $this->balances()->confirmed()->first() ? $this->balances()->confirmed()->first()->balance : ($this->balances()->running()->first() ? $this->balances()->running()->first()->balance : $this->balances()->beginning()->first()->balance);
     }
 
+    public function getCurrencySymbolAttribute()
+    {
+        return $this->currency->iso_code;
+    }
+
     public function hasConfirmedEntry()
     {
         return $this->balances()->confirmed()->first();

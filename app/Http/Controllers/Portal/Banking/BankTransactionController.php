@@ -439,6 +439,7 @@ class BankTransactionController extends Controller
                     'date' => $record->date,
                     'balance' => $record->balance,
                     'status' => $record->status,
+                    'currency' => $record->bankAccount->currency_symbol,
                 ];
             }
         }

@@ -2,10 +2,10 @@
 function decimaly(value) {
   return value.toFixed(2);
 }
-function formatCurrency(value) {
+function formatCurrency(value, iso_code = 'PHP') {
     var formatter = new Intl.NumberFormat('en-US', {
       style: 'currency',
-      currency: 'PHP',
+      currency: iso_code,
     });
     return formatter.format(value);
 }

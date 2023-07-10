@@ -1335,7 +1335,7 @@ $(document).on('change', '#sel_year', function() {
                         </div>`
             response.grouped[key].forEach(function(item) {
               htmlList += `<div class="mb-1">
-                            <span>` + formatCurrency(item.balance) + `</span>(` + item.status + ` balance)
+                            <span>` + formatCurrency(item.balance, item.currency) + `</span>(` + item.status + ` balance)
                           </div>`
             });
           }
