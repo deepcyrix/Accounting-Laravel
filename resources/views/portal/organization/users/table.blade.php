@@ -1,7 +1,4 @@
-{{-- <div class="table-responsive border">
-  <table id="users-table" class="table table-vcenter table-mobile-md card-table"> --}}
-
-  <div class="table-responsive border">
+<div class="table-responsive border">
     <table class="table card-table table-vcenter text-nowrap datatable">
     <thead>
       <tr class="text-primary">
@@ -84,27 +81,6 @@
               @endif
             </li>
           </ul>
-         {{--  <div class="card-actions m-0">
-            <div class="dropdown">
-              <a href="#" class="btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <i class="ti ti-dots-vertical icon"></i>
-              </a>
-              <div class="dropdown-menu dropdown-menu-end">
-                <a class="dropdown-item update-record" data-id="{{ $user->id }}" data-bs-toggle="modal" data-bs-target="#editUser" href="#">Edit user</a>
-                @if($user->is_active)
-                  <a class="dropdown-item text-danger status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-danger"
-                  data-url="{{ route('portal.organization.users.deactivate', $user->id) }}">
-                    Disable user
-                  </a>
-                @else
-                  <a class="dropdown-item text-danger status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-primary"
-                  data-url="{{ route('portal.organization.users.activate', $user->id) }}">
-                    Activate user
-                  </a>
-                @endif
-              </div>
-            </div>
-          </div> --}}
         </td>
       </tr>
       @empty
