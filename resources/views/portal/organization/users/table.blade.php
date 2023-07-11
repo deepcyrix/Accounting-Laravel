@@ -1,5 +1,5 @@
 <div class="table-responsive border">
-  <table id="users-table" class="table card-table table-vcenter text-nowrap datatable">
+    <table class="table card-table table-vcenter text-nowrap datatable">
     <thead>
       <tr class="text-primary">
         <th class="text-center">User</th>
@@ -57,39 +57,30 @@
             <span class="badge badge-outline text-{{ $user->is_active? 'green':'muted' }} text-capitalize fw-normal fs-6">{{ $user->is_active? 'Active':'Inactive' }}</span>
           </div>
         </td>
-        <td>
-          {{-- <div class="card-actions m-0">
-            <div class="dropdown">
-              <a href="#" class="btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <i class="ti ti-dots-vertical icon"></i>
+        <td class="p-0 pe-1">
+          <a href="#" class="btn-action p-0" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover" style="text-decoration:none">
+            <i class="ti ti-dots-vertical icon"></i>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li>
+              <a class="dropdown-item update-record" data-id="{{ $user->id }}" data-bs-toggle="modal" data-bs-target="#editUser" href="#">
+                <i class="ti ti-pencil me-2"></i>Edit User
               </a>
-              <div class="dropdown-menu dropdown-menu-end">
-                <a class="dropdown-item update-record" data-id="{{ $user->id }}" data-bs-toggle="modal" data-bs-target="#editUser" href="#">Edit user</a>
-                @if($user->is_active)
-                  <a class="dropdown-item text-danger status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-danger"
-                  data-url="{{ route('portal.organization.users.deactivate', $user->id) }}">
-                    Disable user
-                  </a>
-                @else
-                  <a class="dropdown-item text-danger status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-primary"
-                  data-url="{{ route('portal.organization.users.activate', $user->id) }}">
-                    Activate user
-                  </a>
-                @endif
-              </div>
-            </div>
-          </div> --}}
-          <span class="dropdown">
-            <button class="btn dropdown-toggle align-text-top" data-bs-boundary="viewport" data-bs-toggle="dropdown">Actions</button>
-            <div class="dropdown-menu dropdown-menu-end">
-              <a class="dropdown-item" href="#">
-                Action
-              </a>
-              <a class="dropdown-item" href="#">
-                Another action
-              </a>
-            </div>
-          </span>
+            </li>
+            <li>
+              @if($user->is_active)
+                <a class="dropdown-item status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-danger"
+                data-url="{{ route('portal.organization.users.deactivate', $user->id) }}" style="color:#d63939!important">
+                  <i class="ti ti-user-x me-2"></i> Disable User
+                </a>
+              @else
+                <a class="dropdown-item status-change" href="#" data-bs-toggle="modal" data-bs-target="#modal-primary"
+                data-url="{{ route('portal.organization.users.activate', $user->id) }}" style="color:#2fb344!important">
+                  <i class="ti ti-user-check me-2"></i>Activate User
+                </a>
+              @endif
+            </li>
+          </ul>
         </td>
       </tr>
       @empty
