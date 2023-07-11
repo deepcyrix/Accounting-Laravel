@@ -90,7 +90,7 @@ class MediaController extends Controller
                 'attachment' => $path,
                 'remarks' => $request->remarks ?? '',
                 'type' => 'sf',
-                'creator_id' => auser()->id,
+                // 'creator_id' => auser()->id,
             ]);
 
             $modelClass->attachments()->save($media);
