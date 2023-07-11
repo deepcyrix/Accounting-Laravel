@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -26,14 +27,7 @@
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-5"></div>
-              <div class="col-3">
-                <img id="client_logo" src="{{ getDynamicFile($organization->logo) }}">
-              </div>
-            </div>
+            @include('_particles.org-info', ['organization' => $organization])
             <div class="row">
               <div class="col-3">
               </div>
@@ -109,7 +103,7 @@
               <div class="col-1"></div>
             </div>
 
-            @if($ca->liquidations()->count() > 0 && $ca->actual_amt == null)
+            @if($ca->liquidations()->count() > 0)
             <div id="liquidation-formx">
               <div class="row mt-3">
                 <div class="col-3">
@@ -264,12 +258,23 @@
                   @foreach($ca->liquidations as $lq)
                     @if(!is_null($lq->attachments()->count() > 0))
                       <h3>CA{{ $ca->code }}.{{ $ca->liquidations()->count() > 0? 'LQ'.$ca->code:'' }}.SD{{ $lq->code }}</h3>
-                      @if(!$loop->last)
-                      <hr class="mb-3 mt-1">
-                      @endif
+
                       @foreach($lq->attachments as $atmt)
-                      <img src="{{ route('deep.media-files.retrieveImg', $atmt->uuid) }}">
-                    @endforeach
+                        @php
+                          $extension = pathinfo($atmt->name, PATHINFO_EXTENSION);
+                          $isImage = in_array($extension, ['jpeg', 'jpg', 'png', 'gif']);
+                          $isDocument = in_array($extension, ['pdf', 'doc', 'docx']);
+                        @endphp
+                        @if ($isImage)
+                          <img src="{{ route('deep.media-files.retrieveImg', $atmt->uuid) }}">
+                        @elseif ($isDocument)
+                          <a href="{{ route('deep.media-files.retrieve', $atmt->uuid) }}"
+                            target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$atmt->name}}</a>
+                        @endif
+                      @endforeach
+                    @endif
+                    @if(!$loop->last)
+                    <hr class="mb-3 mt-1">
                     @endif
                   @endforeach
                   </div>
@@ -305,9 +310,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Approved By: </label>
-                            {{-- @if($ca->approved_date) --}}
                             <strong>{{ $ca->approved_by ?? '' }}</strong>
-                            {{-- @endif --}}
                           </td>
                         </tr>
                       </table>
@@ -435,15 +438,6 @@
                   <a id="attach-liquidation-link" href="{{ route('deep.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else
-                  <button id="attach-liquidation-link" class="btn btn-outline-primary mb-1" disabled>
-                    <i class="ti ti-layout-grid-add icon"></i>
-                    <span>
-                      {{ $ca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation
-                    </span>
-                  </button>
-                    <p class="text-muted">
-                      Please Complete the Liquidation Requirements
-                    </p>
                   @endif
                 </div>
               </div>
@@ -466,7 +460,7 @@
                           <br>
                       @endif
                     @endforeach
-                </span>
+                  </span>
               </div>
             </div>
           </div>
