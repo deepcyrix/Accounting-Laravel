@@ -11,6 +11,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <style type="text/css">
   input::-webkit-outer-spin-button,
   input::-webkit-inner-spin-button {
@@ -89,19 +90,12 @@
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-5"></div>
-              <div class="col-3">
-                <img id="organization_logo" src="{{ getDynamicFile($organization->logo) }}">
-              </div>
-            </div>
+            @include('_particles.org-info', ['organization' => $organization])
             <div class="row">
               <div class="col-3">
               </div>
               <div class="col-6 text-center">
-                <h1 style="font-weight:800">CASH ADVANCE FORM</h1>
+                <h1 style="font-weight:800">PROJECT CASH ADVANCE FORM</h1>
               </div>
               <div class="col-3">
               </div>
@@ -159,14 +153,14 @@
             </div>
 
             <hr>
-            <form id="lq-form" action="{{ route('deep.liquidations.store') }}" method="POST" enctype="multipart/form-data">
+            <form id="lq-form" action="{{ route('deep.project-liquidations.store') }}" method="POST" enctype="multipart/form-data">
               @csrf
               <input type="hidden" name="ca_code" value="{{ $projectCashAdvance->code }}">
               <div class="row mb-3" id="liquidation-table">
                 <div class="col-3">
                 </div>
                 <div class="col-6 text-center">
-                  <h1 style="font-weight:800">LIQUIDATION FORM</h1>
+                  <h1 style="font-weight:800">PROJECT LIQUIDATION FORM</h1>
                 </div>
                 <div class="col-3">
                 </div>
@@ -338,7 +332,7 @@
                                         <span class="input-icon-addon mt-3" style="width:10px;">
                                             ₱
                                           </span>
-                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="{{ $lq->budget_amt }}" autocomplete="off" readonly>
+                                        <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="{{ format2Dec($lq->budget_amt) }}" autocomplete="off" readonly>
                                         <label for="lq_budget_amt">Budget Amount <x-req /></label>
                                         @error('lq_budget_amt')
                                             <span class="invalid-feedback" role="alert">
