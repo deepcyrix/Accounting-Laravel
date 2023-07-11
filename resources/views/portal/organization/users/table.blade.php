@@ -1,5 +1,5 @@
 <div class="table-responsive border">
-  <table id="users-table" class="table table-vcenter">
+  <table id="users-table" class="table card-table table-vcenter text-nowrap datatable">
     <thead>
       <tr class="text-primary">
         <th class="text-center">User</th>
@@ -58,7 +58,7 @@
           </div>
         </td>
         <td>
-          <div class="card-actions m-0">
+          {{-- <div class="card-actions m-0">
             <div class="dropdown">
               <a href="#" class="btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <i class="ti ti-dots-vertical icon"></i>
@@ -78,7 +78,18 @@
                 @endif
               </div>
             </div>
-          </div>
+          </div> --}}
+          <span class="dropdown">
+            <button class="btn dropdown-toggle align-text-top" data-bs-boundary="viewport" data-bs-toggle="dropdown">Actions</button>
+            <div class="dropdown-menu dropdown-menu-end">
+              <a class="dropdown-item" href="#">
+                Action
+              </a>
+              <a class="dropdown-item" href="#">
+                Another action
+              </a>
+            </div>
+          </span>
         </td>
       </tr>
       @empty

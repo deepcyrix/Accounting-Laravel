@@ -1,10 +1,9 @@
-doc-title h1,
+#doc-title h1,
 #doc-title #doc-id {
   font-weight: 800;
 }
 #doc-id {
   font-size: 1.2em;
-}color: grey;
 }
 .sign-title {
   font-weight: 500; 

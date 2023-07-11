@@ -63,8 +63,8 @@
                 </a>
               </div>
             </div>
-            <div class="table-responsive border">
-              <table id="users-table" class="table table-vcenter">
+            <div class="table-responsive border" style="overflow:visible!important">
+              <table id="users-table" class="table table-vcenter" style="overflow:visible!important">
                 <thead>
                   <tr class="text-primary">
                     <th class="text-center">User</th>
@@ -112,13 +112,13 @@
                         <span class="badge badge-outline text-green text-capitalize fw-normal fs-6">Active</span>
                       </div>
                     </td>
-                    <td>
+                    <td style="overflow: visible;position: relative">
                       <div class="card-actions m-0">
                         <div class="dropdown">
                           <a href="#" class="btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             <i class="ti ti-dots-vertical icon"></i>
                           </a>
-                          <div class="dropdown-menu dropdown-menu-end">
+                          <div class="dropdown-menu dropdown-menu-end" style="z-index:9999;">
                             <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#editUser" href="#">Edit user</a>
                             <a class="dropdown-item text-danger" href="#" data-bs-toggle="modal" data-bs-target="#modal-danger">Disable user</a>
                           </div>
@@ -161,7 +161,7 @@
                       </div>
                     </td>
                     <td>
-                      <div class="card-actions m-0">
+                      <div class="card-actions m-0" style="position:relative;overflow:visible">
                         <div class="dropdown">
                           <a href="#" class="btn-action dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                             <i class="ti ti-dots-vertical icon"></i>
