@@ -99,6 +99,33 @@ function getDocPrefix($model)
  * @param string $string
  * @return string
  */
+function extractFirstLetters($input) {
+    if (is_array($input)) {
+        $firstLetters = [];
+
+        foreach ($input as $string) {
+            $firstLetter = extractFirstLetterFromString($string);
+            $firstLetters[] = $firstLetter;
+        }
+
+        return $firstLetters;
+    } else {
+        return extractFirstLetterFromString($input);
+    }
+}
+
+/**
+ * @param string $string
+ * @return string
+ */
+function extractFirstLetterFromString($string) {
+    return preg_replace('/[^A-Za-z]+.*$/', '', $string);
+}
+
+/**
+ * @param string $string
+ * @return string
+ */
 function snakeToWords($string)
 {
     return ucwords(str_replace('_', ' ', $string));
