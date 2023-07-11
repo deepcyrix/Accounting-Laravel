@@ -1,1 +1,1 @@
-<img src="{{ asset('doi/assets/images/branding/primecc-logo.png') }}">
+<img src="/doi/assets/branding/maxima-10px.png" width="auto" height="auto">
