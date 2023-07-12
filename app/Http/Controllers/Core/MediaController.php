@@ -93,6 +93,9 @@ class MediaController extends Controller
 
             $modelClass->attachments()->save($media);
 
+            // $pathToFile = storage_path('app/' . $path);
+            // Compressor::compress($pathToFile, $pathToFile);
+
             return response()->json(['status'=>'success']);
         } else {
             return response()->json(['status'=>'error']);
