@@ -46,7 +46,7 @@
     addRemoveLinks: true, // This include the remove button
     parallelUploads: 10,
     maxFiles: 10,
-    //maxFilesize: 5, // MB
+    maxFilesize: 10, // MB
     acceptedFiles: "image/jpeg,image/png,application/pdf,.doc,.docx,.txt",
     paramName: "attachment", // this will be the parameter name of the dropzone
     headers: { 'X-CSRF-TOKEN': "{{ csrf_token() }}" }, // generate another csrf_token as this is another url
@@ -54,17 +54,17 @@
       var dzClosure = this;
       //every upload of file will create a form
       this.on("addedfile", file => {
-        // if(file.size > (1024 * 1024 * 5)) // not more than 5mb and will remove the files
-        // {
-        //   Swal.fire({
-        //     title: "Error Occured",
-        //     text: "Please upload less than 5MB",
-        //     icon: "error",
-        //     confirmButtonText: "Ok, I Understand!",
-        //     reverseButtons: true,
-        //   });
-        //   this.removeFile(file); 
-        // }
+        if(file.size > (1024 * 1024 * 10)) // not more than 10mb and will remove the files
+        {
+          Swal.fire({
+            title: "Error Occured",
+            text: "Please upload less than 10MB",
+            icon: "error",
+            confirmButtonText: "Ok, I Understand!",
+            reverseButtons: true,
+          });
+          this.removeFile(file); 
+        }
         $('#added-form').append(`<div class="row" id="`+file.upload.uuid+`">
               <div class="col-12">
                 <label for="">`+file.name+`</label>
