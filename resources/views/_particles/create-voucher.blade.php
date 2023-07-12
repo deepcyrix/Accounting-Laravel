@@ -6,7 +6,7 @@
         @csrf
         <input type="hidden" name="prid" value="{{ $cipher }}" readonly>
         <div class="d-grid gap-2">
-          <button type="submit" id="voucher-create-btn" class="btn btn-outline-primary mb-1"><i class="ti ti-file-plus icon"></i> <span>New {{ $entity }}</span></button>
+          <button type="submit" id="voucher-create-btn" class="btn btn-primary mb-1"><i class="ti ti-file-plus icon"></i> <span>New {{ $entity }}</span></button>
         </div>
       </form>
     </div>

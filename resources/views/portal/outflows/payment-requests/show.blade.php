@@ -6,312 +6,309 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/uploader.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-<link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
-@include('_partials.solarform-style')
 @endsection
 
 @section('content')
-  <div class="container-fluid px-4">
-    <div class="row">
-      <div class="col-lg-9 mb-3">
-        <!-- statuses -->
-        <div class="row m-0 p-0 no-print">
-          <div class="col-12 text-center">
-            @include('_partials.steps', ['statuses' => $statuses, 'model' => $pr])
-          </div>
+<div class="container-fluid px-4">
+  <div class="row">
+
+    <div class="col-md-12 col-lg-9 mb-3">
+      <!-- statuses -->
+      <div class="row">
+        <div class="col-12 text-center px-2">
+          @include('_partials.steps', ['statuses' => $statuses, 'model' => $pr])
         </div>
-        <!-- /statuses -->
-        <div class="card card-lg" id="form-printable">
-          <div class="card-body p-3">
-            @include('_particles.org-info', ['organization' => $org])
-            <div class="row">
-              <div class="col-3">
-              </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">PAYMENT REQUEST FORM</h1>
-              </div>
-              <div class="col-3">
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-4">
-              </div>
-              <div class="col-4 text-right">
-                  <strong class="trlabel">PRF No. <u>{{ $pr->code }}</u></strong>
-              </div>
-            </div>
-            <div class="row mb-3">
-              <div class="col-1"></div>
-              <div class="col-10">
-                <div class="card-table table-responsive">
-                  <table class="table table-bordered table-vcenter" style="border-color:black;">
-                    <tbody>
-                      @if($pr->type == 'ca' || $pr->type == 'pca')
-                      @if($pr->type == 'ca' && $pr->cashAdvance)
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Related CALF Entry:</td>
-                        <td class="col-8 ps-2">
+      </div>
+      <!-- /statuses -->
+      <div id="outflows-doc" class="doc-preview card border-0 mb-3">
+        <div id="form-printable" class="card-body">
+          @include('_particles.org-info', ['organization' => $org])
+
+          <section id="doc-title">
+            <h1 class="text-center">PAYMENT REQUEST FORM</h1>
+            <div id="doc-id" class="text-center mb-3"><strong>PRF No. <u>{{ $pr->code }}</u></strong></div>
+          </section>
+
+          <section id="prf-body" class="outflow-body px-5">
+            <div class="table-responsive px-2">
+              <table id="tbl-info" class="table-vcenter">
+                <tbody>
+                  @if($pr->type == 'ca' || $pr->type == 'pca')
+                    @if($pr->type == 'ca' && $pr->cashAdvance)
+                      <tr class="row">
+                        <td class="col-3"><label class="form-label mb-0">Related CALF Entry:</label></td>
+                        <td class="col">
                           <input type="hidden" name="cash_advance_id" value="{{ $pr->cashAdvance->id }}">
                           <a id="cash-advance-link" href="{{ route('portal.cash-advances.show', vaultin($pr->cashAdvance->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance->code }}</a>
                         </td>
                       </tr>
-                      @elseif($pr->type == 'pca' && $pr->projectCashAdvance)
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Related CALF Entry:</td>
-                        <td class="col-8 ps-2">
-                          <input type="hidden" name="cash_advance_id" value="{{ $pr->projectCashAdvance->id }}">
-                          <a id="cash-advance-link" href="{{ route('portal.cash-advances.show', vaultin($pr->projectCashAdvance->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pr->projectCashAdvance->code }}</a>
+                    @elseif($pr->type == 'pca' && $pr->projectCashAdvance)
+                      <tr class="row">
+                        <td class="col-3"><label class="form-label mb-0">Related PCALF Entry:</label></td>
+                        <td class="col">
+                          <input type="hidden" name="project_cash_advance_id" value="{{ $pr->projectCashAdvance->id }}">
+                          <a id="cash-advance-link" href="{{ route('portal.project-cash-advances.show', vaultin($pr->projectCashAdvance->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pr->projectCashAdvance->code }}</a>
                         </td>
                       </tr>
-                      @else
-                        <tr>
-                          <td class="col-4 trlabel ps-2">Related CALF Entry:</td>
-                          <td class="col-8 ps-2">
-                            <p class="text-warning">Missing Cash Advance Entry delete or edit this entry.
-                              <a href="{{ route('portal.payment-requests.editx', vaultin($pr->code)) }}"> Click Here</a>
-                            </p>
-                          </td>
-                        </tr>
-                      @endif
-                      @endif
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Requested By:</td>
-                        <td class="col-8 ps-2">
-                          <span>{{ $pr->requestor }}</span>
+                    @endif
+                  @endif
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Requested By:</label></td>
+                    <td class="col">{{ $pr->requestor }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Request Date:</label></td>
+                    <td class="col">{{ date('M d, Y', strtotime($pr->request_date)) }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Type of Request:</label></td>
+                    <td class="col">
+                      <div class="row form-group">
+                        <div class="col-auto me-2">
+                          <label class="form-check">
+                            <input class="form-check-input" type="radio" id="caid" name="request_type" value="ca" {{ $pr->type == 'ca'? 'checked':'disabled' }}>
+                            <span for="caid" class="form-check-label">Cash Advance (For Liquidation)</span>
+                          </label>
+                          <label class="form-check mb-0">
+                            <input class="form-check-input" type="radio" id="pcaid" name="request_type" value="pca" {{ $pr->type == 'pca'? 'checked':'disabled' }}>
+                            <span for="pcaid" class="form-check-label">Project Cash Advance (For Liquidation)</span>
+                          </label>
+                        </div>
+                        <div class="col-6">
+                          <label class="form-check">
+                            <input class="form-check-input" type="radio" id="invp" name="request_type" value="ip" {{ $pr->type == 'ip'? 'checked':'disabled' }}>
+                            <span for="invp" class="form-check-label">Invoice Payment</span>
+                          </label>
+                          <label class="form-check mb-0">
+                            <input class="form-check-input" type="radio" id="reid" name="request_type" value="re" {{ $pr->type == 're'? 'checked':'disabled' }}>
+                            <span for="reid" class="form-check-label">Reimbursement</span>
+                          </label>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Mode of Payment:</label></td>
+                    <td class="col">
+                      <div class="row form-group">
+                        <div class="col-auto me-2">
+                          <label class="form-check">
+                            <input class="form-check-input" type="radio" id="chvid" name="mop" value="chv" {{ $pr->mop == 'chv'? 'checked':'disabled' }}>
+                            <span for="chvid" class="form-check-label">Check Payment</span>
+                          </label>
+                          <label class="form-check">
+                            <input class="form-check-input" type="radio" id="cvid" name="mop" value="cav" {{ $pr->mop == 'cav'? 'checked':'disabled' }}>
+                            <span for="cvid" class="form-check-label">Cash Payment</span>
+                          </label>
+                          <label class="form-check mb-0">
+                            <input class="form-check-input" type="radio" id="txvid" name="mop" value="txv" {{ $pr->mop == 'txv'? 'checked':'disabled' }}>
+                            <span for="txvid" class="form-check-label">Telex Voucher</span>
+                          </label>
+                        </div>
+                        <div class="col">
+                          <label class="form-check">
+                            <input class="form-check-input" type="radio" id="pcvid" name="mop" value="pcv" {{ $pr->mop == 'pcv'? 'checked':'disabled' }}>
+                            <span for="pcvid" class="form-check-label">Petty Cash Voucher</span>
+                          </label>
+                          <label class="form-check">
+                            <input class="form-check-input" type="radio" id="wtid" name="mop" value="wt" {{ $pr->mop == 'wt'? 'checked':'disabled' }}>
+                            <span for="wtid" class="form-check-label">Bank/Wire Transfer</span>
+                          </label>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Purpose of Request:</label></td>
+                    <td class="col">{{ $pr->purpose }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Required Payment Date:</label></td>
+                    <td class="col">{{ date('M d, Y', strtotime($pr->req_payment_date)) }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Payee Name:</label></td>
+                    <td class="col">{{ $pr->payee->entry }}</td>
+                  </tr>
+                  <tr class="row">
+                    @switch($pr->type)
+                      @case('ca')
+                        <td class="col-3"><label class="form-label mb-0">Cash Advance Breakdown:</label>
                         </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Request Date:</td>
-                        <td class="col-8 p-1">
-                          <span>{{ date('M d, Y', strtotime($pr->request_date)) }}</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Type of Request:<br><i>(Check the box)</i></td>
-                        <td class="col-8 trstrong p-1" id="rtype_conf">
-                          <table>
-                            <tbody>
-                              <tr>
-                                <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="caid" name="request_type" value="ca" {{ $pr->type == 'ca'? 'checked':'' }} disabled>
-                                  <label for="caid">Cash Advance (For Liquidation)</label>
-                                </td>
-                                <td class="ps-1">
-                                  <input class="cb-custom me-1" type="radio" id="invp" name="request_type" value="ip" {{ $pr->type == 'ip'? 'checked':'' }} disabled>
-                                  <label for="invp">Invoice Payment</label>
-                                </td>
-                              </tr>
-                              <tr>
-                                <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="pcaid" name="request_type" value="pca" {{ $pr->type == 'pca'? 'checked':'' }} disabled>
-                                  <label for="pcaid">Project Cash Advance (For Liquidation)</label>
-                                </td>
-                                <td class="ps-1">
-                                  <input class="cb-custom me-1" type="radio" id="reid" name="request_type" value="re" {{ $pr->type == 're'? 'checked':'' }} disabled>
-                                  <label for="reid">Reimbursement</label>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Mode of Payment:<br><i>(Select One)</i></td>
-                        <td class="col-8 trstrong p-1" id="rtype_conf">
-                          <table>
-                            <tbody>
-                              <tr>
-                                <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="cpid" name="mop" value="chv" {{ $pr->mop == 'chv'? 'checked':'' }} disabled>
-                                  <label for="cpid">Check Payment</label>
-                                </td>
-                                <td class="ps-3">
-                                  <input class="cb-custom me-1" type="radio" id="cvid" name="mop" value="cav" {{ $pr->mop == 'cav'? 'checked':'' }} disabled>
-                                  <label for="cvid">Cash Payment</label>
-                                </td>
-                              </tr>
-                              <tr>
-                                <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="pcvid" name="mop" value="pcv" {{ $pr->mop == 'pcv'? 'checked':'' }} disabled>
-                                  <label for="pcvid">Petty Cash Voucher</label>
-                                </td>
-                                <td class="ps-3">
-                                  <input class="cb-custom me-1" type="radio" id="wtid" name="mop" value="wt" {{ $pr->mop == 'wt'? 'checked':'' }} disabled>
-                                  <label for="wtid">Bank/Wire Transfer</label>
-                                </td>
-                              </tr>
-                              <tr>
-                                <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="tvx" {{ $pr->mop == 'txv'? 'checked':'' }} disabled>
-                                  <label for="txvid">Telex Voucher</label>
-                                </td>
-                              </tr>
-                            </tbody>
-                          </table>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Purpose of Request:</td>
-                        <td class="col-8 ps-2">
-                          <span>{{ $pr->purpose }}</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Required Payment Date:</td>
-                        <td class="col-8 ps-2">
-                          <span>{{ date('M d, Y', strtotime($pr->req_payment_date)) }}</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
-                        <td class="col-8 ps-2">
-                          <span>{{ $pr->payee->entry }}</span>
-                        </td>
-                      </tr>
-                      @switch($pr->type)
-                        @case('ca')
-                          <tr>
-                            <td class="col-4 trlabel ps-2">Total Amount Requested:</td>
-                            <td class="col-8 p-2">
-                              <div class="row">
-                                <div class="col-5 fw-bold">Budget Item</div>
-                                <div class="col-5 fw-bold">Purpose</div>
-                                <div class="col-2 fw-bold text-end">Amount</div>
-                              </div>
-                              <hr class="m-0 mt-0">
-                              @if($pr->cashAdvance)
-                              @foreach($pr->cashAdvance->liquidations as $lq)
-                              <div class="row">
-                                <div class="col-5">{{ $lq->budget_item }}</div>
-                                <div class="col-5">SD{{ $lq->purpose }}</div>
-                                <div class="col-2 text-end">{{ monefy($lq->budget_amt) }}</div>
-                              </div>
-                              @endforeach
-                              @endif
-                              <hr class="m-0 mt-0">
-                              <div class="row">
-                                {{-- <div class="col-6"></div> --}}
-                                <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
-                                <div class="col-3 text-end" style="border-bottom-style: double;">
-                                  @if($pr->cashAdvance)
-                                    {{ monefy($pr->cashAdvance->budget_amt) }}
-                                  @endif
-                                </div>
-                              </div>
-                            </td>
-                          </tr>
-                          @break
-                        @case('pca')
-                          <tr>
-                            <td class="col-4 trlabel ps-2">Total Amount Requested:</td>
-                            <td class="col-8 p-2">
-                              <div class="row">
-                                <div class="col-5 fw-bold">Budget Item</div>
-                                <div class="col-5 fw-bold">Purpose</div>
-                                <div class="col-2 fw-bold text-end">Amount</div>
-                              </div>
-                              <hr class="m-0 mt-0">
-                              @if($pr->projectCashAdvance)
-                              @foreach($pr->projectCashAdvance->liquidations as $lq)
-                              <div class="row">
-                                <div class="col-5">{{ $lq->budget_item }}</div>
-                                <div class="col-5">SD{{ $lq->purpose }}</div>
-                                <div class="col-2 text-end">{{ monefy($lq->budget_amt) }}</div>
-                              </div>
-                              @endforeach
-                              @endif
-                              <hr class="m-0 mt-0">
-                              <div class="row">
-                                {{-- <div class="col-6"></div> --}}
-                                <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
-                                @if($pr->projectCashAdvance)
-                                <div class="col-3 text-end" style="border-bottom-style: double;">
-                                  {{ monefy($pr->projectCashAdvance->budget_amt) }}
-                                </div>
-                                @endif
-                              </div>
-                            </td>
-                          </tr>
-                          @break
-                        @default
-                          <tr>
-                            <td class="col-4 trlabel ps-2">Expense Description and Breakdown:<br><i class="trnorm">(as applicable)</i></td>
-                            <td class="col-8 m-0 pb-0 pt-0">
-                              <div class="row">
-                                <div class="col-6 fw-bold">Expense Item</div>
-                                <div class="col-3 fw-bold">SD ID</div>
-                                <div class="col-3 fw-bold text-end">Amount</div>
-                              </div>
-                              <hr class="m-0 mt-0">
-                              @foreach($pr->paymentRequestItems as $pri)
-                              <div class="row">
-                                <div class="col-6">{{ $pri->name }}</div>
-                                <div class="col-3">SD{{ $pri->code }}</div>
-                                <div class="col-3 text-end">{{ monefy($pri->amt) }}</div>
-                              </div>
-                              @endforeach
-                              <hr class="m-0 mt-0">
-                              <div class="row">
-                                {{-- <div class="col-6"></div> --}}
-                                <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
-                                <div class="col-3 text-end" style="border-bottom-style: double;">
-                                  {{ monefy($pr->total_amt) }}
-
-                                </div>
-                              </div>
-                            </td>
-                          </tr>
-                          @break
-                      @endswitch
-                      <tr>
-                        <td class="col-4 trlabel ps-2">With BIR Form 2307?</td>
-                        <td class="col-2 trstrong p-1" id="atc_conf">
-                          <div class="row">
-                            <div class="col-4 mx-0 m-1">
-                              @if($pr->tax_code_id)
-                                <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="1" checked disabled><label for="yes" class="me-1">Yes</label>
-                                <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="0" disabled><label for="no" class="me-4">No</label>
-                              @else
-                                <input type="radio" class="cb-custom me-1" id="birform_yes" name="with_form" value="1" disabled><label for="yes" class="me-1">Yes</label>
-                                <input type="radio" class="cb-custom me-1" id="birform_no" name="with_form" value="0" checked disabled><label for="no" class="me-4">No</label>
-                              @endif
-                            </div>
-                            <div class="col-8 p-0">
-                              @if($pr->tax_code_id)
-                                <label class="form-label col-form-label">ATC: <strong>{{ $pr->taxCode->code }}</strong><br>Tax Rate: <strong>{{ $pr->taxCode->rate }}</strong> </label>
-                              @else
-                              @endif
+                        <td class="col">
+                          <div class="row px-3">
+                            <table id="tbl-exp-breakdown" class="w-100">
+                              <thead>
+                                <tr>
+                                  <th>Expense Item</th>
+                                  <th>SD ID</th>
+                                  <th>Purpose</th>
+                                  <th>Amount</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                @forelse($pr->cashAdvance->liquidations as $lq)
+                                <tr>
+                                  <td>{{ $lq->budget_item }}</td>
+                                  <td>SD{{ $lq->code }}</td>
+                                  <td>{{ monefy($lq->purpose) }}</td>
+                                  <td class="text-end">{{ monefy($lq->budget_amt) }}</td>
+                                </tr>
+                                @empty
+                                <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
+                                @endforelse
+                              </tbody>
+                            </table>
+                            <div class="total-amt-req col-auto ms-auto pe-0 py-1">
+                              <span class="pe-4">Total Amount Requested:</span>
+                              <span id="prf-total-amt">{{ monefy($pr->cashAdvance->budget_amt) }}</span>
                             </div>
                           </div>
                         </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Special Instructions:<br><i class="trnorm">(add bank details, etc.)</i></td>
-                        <td class="col-8 p-1">
-                          {{ $pr->instructions }}
+                        @break
+                      @case('pca')
+                        <td class="col-3"><label class="form-label mb-0">Project Cash Advance Breakdown:</label>
                         </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Project/Client Name:</td>
-                        <td class="col-8 p-1">
-                          {{ $pr->project->name }} /{{ $org->name }}
+                        <td class="col">
+                          <div class="row px-3">
+                            <table id="tbl-exp-breakdown" class="w-100">
+                              <thead>
+                                <tr>
+                                  <th>Expense Item</th>
+                                  <th>SD ID</th>
+                                  <th>Purpose</th>
+                                  <th>Amount</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                @forelse($pr->projectCashAdvance->liquidations as $lq)
+                                <tr>
+                                  <td>{{ $lq->budget_item }}</td>
+                                  <td>SD{{ $lq->code }}</td>
+                                  <td>{{ monefy($lq->purpose) }}</td>
+                                  <td class="text-end">{{ monefy($lq->budget_amt) }}</td>
+                                </tr>
+                                @empty
+                                <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
+                                @endforelse
+                              </tbody>
+                            </table>
+                            <div class="total-amt-req col-auto ms-auto pe-0 py-1">
+                              <span class="pe-4">Total Amount Requested:</span>
+                              <span id="prf-total-amt">{{ monefy($pr->projectCashAdvance->budget_amt) }}</span>
+                            </div>
+                          </div>
                         </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <div class="col-1"></div>
+                        @break
+                      @default
+                        <td class="col-3"><label class="form-label mb-0">Expense Description and Breakdown:
+                          (as applicable)</label>
+                        </td>
+                        <td class="col">
+                          <div class="row px-3">
+                            <table id="tbl-exp-breakdown" class="w-100">
+                              <thead>
+                                <tr>
+                                  <th>Expense Item</th>
+                                  <th>SD ID</th>
+                                  <th>Purpose</th>
+                                  <th>Amount</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                @forelse($pr->paymentRequestItems as $pri)
+                                <tr>
+                                  <td>{{ $pri->name }}</td>
+                                  <td>SD{{ $pri->code }}</td>
+                                  <td>{{ $pri->purpose }}</td>
+                                  <td class="text-end">{{ monefy($pri->amt) }}</td>
+                                </tr>
+                                @empty
+                                <tr><td colspan="4" class="text-center">No expense breakdown</td></tr>
+                                @endforelse
+                              </tbody>
+                            </table>
+                            <div class="total-amt-req col-auto ms-auto pe-0 py-1">
+                              <span class="pe-4">Total Amount Requested:</span>
+                              <span id="prf-total-amt">{{ monefy($pr->total_amt) }}</span>
+                            </div>
+                          </div>
+                        </td>
+                        @break
+                    @endswitch
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">With BIR Form 2307?</label></td>
+                    <td class="col">
+                      <div class="row form-group">
+                        <div class="col-auto me-4">
+                          @if($pr->tax_code_id)
+                          <label class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" id="birform_yes" name="with_form" value="1" checked>
+                            <span class="form-check-label">Yes</span>
+                          </label>
+                          <label class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" id="birform_no" name="with_form" disabled>
+                            <span class="form-check-label">No</span>
+                          </label>
+                          @else
+                          <label class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" id="birform_yes" name="with_form" disabled>
+                            <span class="form-check-label">Yes</span>
+                          </label>
+                          <label class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" id="birform_no" name="with_form" value="1" checked>
+                            <span class="form-check-label">No</span>
+                          </label>
+                          @endif
+                        </div>
+                        @if($pr->tax_code_id)
+                        <div class="col">
+                          <div>ATC: <strong>{{ $pr->taxCode->code }}</strong></div>
+                          <div>Tax Rate: <strong>{{ $pr->taxCode->rate }}</strong></div>
+                        </div>
+                        @endif
+                      </div>
+                    </td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Special Instructions:</label></td>
+                    <td class="col">{{ $pr->instructions }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Project/Client Name:</label></td>
+                    <td class="col">{{ $pr->project->name }} /{{ $org->name }}</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            @if($pr->paymentRequestItems()->count() > 0)
+          </section>
+
+          <section id="outflows-footer" class="mt-5 mb-3">
+            <div class="row d-flex justify-content-center text-center">
+              <div class="signatory-entry col-4">
+                <div class="sign-title">Prepared By:</div>
+                <div id="prep-by" class="fw-bold mt-4">Cyrix Joshua B. Corpuz</div>
+                <div id="position">Associate Consultant</div>
+              </div>
+              <div class="signatory-entry col-4">
+                <div class="sign-title">Reviewed By:</div>
+                <div id="prep-by" class="fw-bold mt-4">Mira Jhontana C. Reyes</div>
+                <div id="position">Assistant Manager</div>
+              </div>
+              <div class="signatory-entry col-4">
+                <div class="sign-title">Approved By:</div>
+                <div id="prep-by" class="fw-bold mt-4">Ricky Dela Cruz</div>
+                <div id="position">Manager</div>
+              </div>
+            </div>
+          </section>
+
+          @if($pr->paymentRequestItems()->count() > 0)
+            <hr class="mt-0">
             <div class="row mt-3 pagebreak">
               <div class="col-3">
               </div>
@@ -346,9 +343,9 @@
               </div>
               <div class="col-1"></div>
             </div>
-            @endif
+          @endif
 
-            @if($pr->mop == 'wt' && $pr->hasWtFile())
+          @if($pr->mop == 'wt' && $pr->hasWtFile())
             <div class="row mt-3">
               <div class="col-3">
               </div>
@@ -365,9 +362,9 @@
               </div>
               <div class="col-1"></div>
             </div>
-            @endif
+          @endif
 
-            @if($pr->type == 'ca' && $pr->cashAdvance)
+          @if($pr->type == 'ca' && $pr->cashAdvance)
             <div class="row mb-3">
               <div class="col-1"></div>
               <div class="col-10">
@@ -426,55 +423,20 @@
               </div>
               <div class="col-1"></div>
             </div>
-            @endif
-            <div class="row mb-3">
-              <div class="col-1"></div>
-              <div class="col-10">
-                <table class="table table-borderless">
-                  <tr>
-                    <td class="block p-2">
-                      <table>
-                        <tr>
-                          <td>
-                            <label class="form-label">Prepared By:</label>
-                            <strong>{{ $pr->creator->full_name }}</strong>
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                    <td class="block p-2">
-                      <table>
-                        <tr>
-                          <td>
-                            <label class="form-label">Approved By: </label>
-                            @if($pr->approved_date)
-                            <strong>{{ $pr->approved_by }}</strong>
-                            @endif
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                  </tr>
-                </table>
-              </div>
-              <div class="col-1"></div>
-            </div>
-          </div>
+          @endif
         </div>
       </div>
-
-      <div class="col-lg-3 no-print">
-
+    </div>
+    <div class="col-md-12 col-lg-3">
+      <div class="col-md-6 col-lg-12">
         @if($pr->currentStatus()->name == 'Draft')
           @include('_particles.cta-draft', [
             'edit_url' => route('portal.payment-requests.edit', $cipher),
             'submit_url' => route('portal.payment-requests.submit', $cipher),
-            //'submit_url' => null,
             'entity' => 'Payment Request',
             'entry' => $pr
           ])
         @endif
-
         @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
@@ -654,22 +616,6 @@
           </div>
         @endif
 
-        @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
-          @if($pr->creator_id == auser()->id)
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <div class="d-grid gap-2">
-                  @if($pr->paymentRequest && $ca->paymentRequest->status == 'approved')
-                  <a href="{{ route('portal.cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pr->currentStatus()->name == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
-                  </a>
-                  @else
-                  @endif
-                </div>
-              </div>
-            </div>
-          @endif
-        @endif
-
         @if($pr->currentStatus()->name == 'Closed' && auser()->type == 'deepend')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
@@ -719,7 +665,7 @@
                 <a href="{{ route('portal.media-files.index',
                 ['folder'=>'Outflows','model'=> class_basename($pr),
                 'id' => vaultin($pr->code)]) }}"
-                class="btn btn-primary float-end">Upload</a>
+                class="btn btn-outline-primary float-end">Upload</a>
               </div>
             </div>
           </div>
@@ -728,122 +674,37 @@
         @if($pr->currentStatus()->name != 'Draft')
           @include('_particles.print-doc')
         @endif
-
-        <h3>Document Activity</h3>
-        <div class="card">
-          <div class="card-body">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
+        <div class="col-md-12">
+          <!--Start of Activity Log -->
+          <h4>Document Activity</h4>
+          <div class="card" style="max-height: 35rem">
+            <div class="card-body card-body-scrollable card-body-scrollable-shadow">
+              @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
+            </div>
           </div>
+          <!--End of Activity Log -->
         </div>
       </div>
     </div>
-    @if($pr->currentStatus()->name == 'Closed')
-      @include('portal.outflows.payment-requests.review')
-    @endif
-    @if($pr->currentStatus()->name == 'Document Reviewed')
-      @include('portal.outflows.payment-requests.review-details')
-    @endif
-    @if($pr->currentStatus()->name == 'EWT File Uploaded')
-    @endif
   </div>
+  @if($pr->currentStatus()->name == 'Closed')
+    @include('portal.outflows.payment-requests.review')
+  @endif
+  @if($pr->currentStatus()->name == 'Document Reviewed')
+    @include('portal.outflows.payment-requests.review-details')
+  @endif
+  @if($pr->currentStatus()->name == 'EWT File Uploaded')
+  @endif
+</div>
 @endsection
 
+
 @section('vendor-scripts')
-<script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
-<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
+  <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 @endsection
 
 @section('page-scripts')
-@include('_partials.format-currency-js')
-<script type="text/javascript">
-  if($(".expitem-repeater").length) {
-    $(".expitem-repeater").repeater();
-  }
-</script>
-<script type="text/javascript">
-  $('#wtfile').change(function() {
-    $('#wtform')[0].submit();
-  });
-</script>
-<script>
-  function updateTotals($repeater, vatTypes, expenseSelector, taxSelector) {
-    let totals = {};
-    for (let i = 0; i < vatTypes.length; i++) {
-      const vatType = vatTypes[i];
-      totals[vatType] = {
-        expenseTotal: 0,
-        taxTotal: 0
-      };
-    }
-
-    // Loop through all fields and calculate totals
-    $repeater.find('.repeater-field').each(function() {
-      const $this = $(this);
-      const vatType = $this.find('.vatselect').val();
-      const expenseAmt = parseFloat($this.find(expenseSelector).val()) || 0;
-      const taxAmt = parseFloat($this.find(taxSelector).val()) || 0;
-
-      // Check if the current row matches a selected VAT type
-      if (vatTypes.includes(vatType)) {
-        totals[vatType].expenseTotal += expenseAmt;
-        totals[vatType].taxTotal += taxAmt;
-      }
-    });
-
-    // Update target fields with new totals
-    let purchaseTotals = 0;
-    let inputTaxTotals = 0;
-    @if($pr->tax_code_id)
-      let ewtPercent = {{ floatval(str_replace("%", "", $pr->taxCode->rate)) / 100 }};
-      let ewt_amt = 0;
-      let lewt_amt = 0;
-    @endif
-    for (let i = 0; i < vatTypes.length; i++) {
-      const vatType = vatTypes[i];
-      $(`#${vatType}`).val(totals[vatType].expenseTotal.toFixed(2));
-      $(`#${vatType}_span`).text(formatCurrency(totals[vatType].expenseTotal));
-      $(`#${vatType}_it`).val(totals[vatType].taxTotal.toFixed(2));
-      $(`#${vatType}_it_span`).text(formatCurrency(totals[vatType].taxTotal));
-      purchaseTotals += totals[vatType].expenseTotal;
-      inputTaxTotals += totals[vatType].taxTotal;
-      grandTotal = purchaseTotals + inputTaxTotals;
-      $(`#total_purchases`).val(purchaseTotals.toFixed(2));
-      $(`#total_purchases_span`).text(formatCurrency(purchaseTotals));
-      $(`#total_taxes`).val(inputTaxTotals.toFixed(2));
-      $(`#total_taxes_span`).text(formatCurrency(inputTaxTotals));
-      $(`#grand_total`).val(grandTotal.toFixed(2));
-      $(`#grand_total_span`).text(formatCurrency(grandTotal));
-      @if($pr->tax_code_id)
-        ewt_amt = purchaseTotals * ewtPercent;
-        lewt_amt = grandTotal - ewt_amt;
-        $(`#ewt`).val(ewt_amt.toFixed(2));
-        $(`#ewt_span`).text(formatCurrency(ewt_amt));
-        $(`#lewt`).val(lewt_amt.toFixed(2));
-        $(`#lewt_span`).text(formatCurrency(lewt_amt));
-      @endif
-    }
-  }
-
-  $(document).on('change', '.vatselect', function() {
-    const $repeater = $(this).closest('.expitem-repeater');
-    const vatTypes = ['cgne', 'cge', 'dpg', 'ig', 'srn', 'oth'];
-    updateTotals($repeater, vatTypes, '.expense_amt', '.input_tax');
-  });
-</script>
-
-<script type="text/javascript">
-  $(".prselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  $(".cvselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
-{{-- @include('_particles.print-doc-js', ['entity' => 'PRF']) --}}
-
-<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+@include('_partials.validation-js')
+  <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+  <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection
