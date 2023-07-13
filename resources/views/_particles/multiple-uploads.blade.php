@@ -14,11 +14,22 @@
       <div class="text-center">
         <span class="text-center">
           @if($model->hasFormFile())
-          <div class="form-label mb-0">Form File</div>
-          <a href="{{ route(userSide(). '.media-files.retrieve', $model->ff_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded Form File</a>
+            <div class="form-label mb-0">Form File</div>
+            <a href="{{ route(userSide(). '.media-files.retrieve', $model->ff_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded Form File</a>
           @endif
+
+          @if (in_array("Tax certificate on-hand", $statuses))
+            @if($model->hasEwtFile())
+            <div class="form-label mt-1 mb-0">EWT File</div>
+              <a href="{{ route(userSide(). '.media-files.retrieve', $model->ewt_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded EWT File</a>
+            @endif
+          @endif
+
           <div class="form-label mt-1 mb-0">Supporting Files</div>
           @foreach($model->attachments as $file)
+            @if(strpos($file->remarks, 'Tax certificate') !== false)
+              @continue
+            @endif
             @if($file->type == 'sf')
               <a href="{{ route(userSide(). '.media-files.retrieve', $file->uuid) }}"
                 target="_blank"><i class="ti ti-file-symlink me-1"></i>{{$file->name}}</a>

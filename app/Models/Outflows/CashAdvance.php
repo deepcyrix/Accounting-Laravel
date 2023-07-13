@@ -89,7 +89,7 @@ class CashAdvance extends Model
         return $this->code . '<' . $this->requestor . '>: ' . $this->purpose;
     }
 
-    public function getUuidAttribute()
+    public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()->uuid;
     }

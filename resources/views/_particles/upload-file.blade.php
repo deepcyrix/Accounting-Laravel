@@ -1,6 +1,5 @@
 <div class="card border-0 mb-3">
   <div class="card-body row m-1">
-    {{-- route('portal.cash-advances.upload', vaultin($ca->code)) --}}
     <form action="{{ $url }}" method="POST" enctype="multipart/form-data" id="entityUploadForm">
       @csrf
       <div class="d-flex py-1 align-items-center">

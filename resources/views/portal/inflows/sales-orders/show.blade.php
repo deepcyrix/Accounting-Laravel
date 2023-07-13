@@ -165,7 +165,7 @@
                     <form action="{{ route('portal.sales-orders.fulfill', $cipher) }}" method="POST">
                       @csrf
                       <div class="d-grid gap-2">
-                        <button type="submit" id="fulfill-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as fulfilled</button>
+                        <button type="submit" id="fulfill-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as fulfilled</button>
                       </div>
                     </form>
                   </div>
@@ -193,67 +193,22 @@
           @endif
 
           <div class="col-md-6 col-lg-12">
-            @if($so->currentStatus()->name != 'Draft')
-              @include('_particles.print-doc')
-            @endif
-          </div>
-
-          <div class="col-md-6 col-lg-12">
             @if($so->currentStatus()->name == 'done')
               <x-cardBorder.done url="{{ route('portal.sales-orders.submit', vaultin($so->code)) }}"
                 message="Attach File">
               </x-cardBorder.done>
             @endif
 
-            <div class="col-md-6 col-lg-12">
-              <div class="card border-0 mb-3">
-                <div class="card-body row m-1">
-                  <div class="d-grid gap-2">
-                    <div class="mt-1">
-                      <div class="form-label">List of Files</div>
-                    </div>
-                    <span class="text-center">
-                        @if($so->hasFormFile())
-                          <a href="{{ route('portal.media-files.retrieve', $so->uuidx) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                        @endif
-                      <hr>
-                      <div class="form-label">Supporting Files</div>
-                      @foreach($so->attachments as $file)
-                        @if(strpos($file->remarks, 'Tax certificate') !== false)
-                          @continue
-                        @endif
-                      @if($file->type == 'sf')
-                        <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
-                          target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                          <br>
-                      @endif
-                      @endforeach
-                      </span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            @include('_particles.multiple-uploads', [
+              'folder' => 'Inflows',
+              'model' => $so
+            ])
 
-            <div class="card border-0 mb-3">
-              <div class="card-body row">
-                <div class="col">
-                  <div class="form-label">Multiple Upload</div>
-                  <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}"
-                    class="btn btn-primary">Upload</a>
-                </div>
-              </div>
-            </div>
-          </div>
+            @if($so->currentStatus()->name != 'Draft')
+              @include('_particles.print-doc')
+            @endif
 
-          <div class="col-md-12">
-            <!--Start of Activity Log -->
-            <h3>Document Activity</h3>
-            <div class="card" style="max-height: 35rem">
-              <div class="card-body card-body-scrollable card-body-scrollable-shadow">
-                @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
-              </div>
-            </div>
-            <!--End of Activity Log -->
+            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
           </div>
         </div>
       </div>

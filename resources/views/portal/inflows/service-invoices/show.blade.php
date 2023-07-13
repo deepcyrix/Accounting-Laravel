@@ -14,7 +14,6 @@
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-
     <div class="col-md-12 col-lg-9 mb-3">
       <!-- statuses -->
       <div class="row">
@@ -34,11 +33,11 @@
                 <p id="form-control-no" class="subtitle mb-2"><strong>SVI#{{ $invoice->code }}</strong></p>
                 <div class="mb-2">
                   <span class="me-1">Date Issued:</span>
-                  <span class="fw-semibold">{{ date('Y/m/d', strtotime($invoice->inv_date)) }}</span>
+                  <span class="fw-semibold">{{ date('M j, Y', strtotime($invoice->inv_date)) }}</span>
                 </div>
                 <div class="mb-2">
                   <span class="me-1">Date Due:</span>
-                  <span class="fw-semibold">{{ date('Y/m/d', strtotime($invoice->due_date)) }}</span>
+                  <span class="fw-semibold">{{ date('M j, Y', strtotime($invoice->due_date)) }}</span>
                 </div>
 
                 <div class="mb-2">
@@ -74,18 +73,36 @@
                       <td class="text-center">{{ numerify($invi->qty) }}</td>
                       <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
                       <td class="text-end">{{ monefy($invi->subtotal) }}</td>
-                      {{-- <td class="text-end">{{ $invi->vat_type }}</td> --}}
                     </tr>
-                    {{-- {{ dd($invi->itemBreakdowns) }} --}}
                     @if($invi->itemBreakdowns()->count() > 0)
                       @foreach($invi->itemBreakdowns as $bd)
+                      @if($invi->itemBreakdowns()->count() > 0)
                       <tr>
-                        <td></td>
-                        <td class="pt-1 pb-0"><i>{{ $bd->description }}</i></td>
-                        <td class="pt-1 pb-0 text-center"><i>{{ numerify($bd->qty) }}<i></td>
-                        <td></td>
-                        <td></td>
+                        <td class="fw-bold">{{ $invi->item }}</td>
+                        <td>
+                          <div class="main-item fw-bold">{{ $invi->description }}</div>
+                          @foreach($invi->itemBreakdowns as $sb)
+                          <div class="sub-item">{{ $sb->description }}</div>
+                          @endforeach
+                        </td>
+                        <td class="text-center">
+                          <div class="main-item">{{ $invi->qty }} {{ $invi->unit_type }}</div>
+                          @foreach($invi->itemBreakdowns as $sb)
+                          <div class="sub-item">{{ $sb->qty }}</div>
+                          @endforeach
+                        </td>
+                        <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                        <td class="text-end">{{ monefy($invi->amount) }}</td>
                       </tr>
+                      @else
+                      <tr>
+                          <td class="fw-bold">{{ $invi->item }}</td>
+                          <td>{{ $invi->description ?? '-' }}</td>
+                          <td class="text-center">{{ $invi->qty }} {{ $invi->unit_type }}</td>
+                          <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                          <td class="text-end">{{ monefy($invi->amount) }}</td>
+                      </tr>
+                      @endif
                       @endforeach
                     @endif
                   @endforeach
@@ -189,7 +206,7 @@
                       @csrf
                       <div class="d-grid gap-2">
                         <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                          href="#" class="btn btn-outline-primary store-record">
+                          href="#" class="btn btn-primary store-record">
                             <i class="ti ti-file-plus icon"></i>
                           Add Collection History
                         </a>
@@ -211,7 +228,7 @@
                     @csrf
                     <div class="d-grid gap-2">
                       <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                        href="#" class="btn btn-outline-primary store-record">
+                        href="#" class="btn btn-primary store-record">
                           <i class="ti ti-file-plus icon"></i>
                         Add Collection History
                       </a>
@@ -245,78 +262,17 @@
         @endif
 
         <div class="col-md-6 col-lg-12">
-           <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">List of Files</div>
-                </div>
-                <span class="text-center">
-                    @if($invoice->hasFormFile())
-                      <a href="{{ route('portal.media-files.retrieve', $invoice->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                    @endif
-                    @if($invoice->hasEwtFile())
-                      <br/>
-                      <a href="{{ route('portal.media-files.retrieve', $invoice->ewt_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded EWT File</a>
-                    @endif
-                  <hr>
-                  <div class="form-label">Supporting Files</div>
-                  @foreach($invoice->attachments as $file)
-                    @if(strpos($file->remarks, 'Tax certificate') !== false)
-                      @continue
-                    @endif
-                  @if($file->type == 'sf')
-                    <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
-                      target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                      <br>
-                  @endif
-                  @endforeach
-                  </span>
-              </div>
-            </div>
-          </div>
-        </div>
+          @include('_particles.multiple-uploads', [
+            'folder' => 'Inflows',
+            'model' => $invoice
+          ])
 
-        @if($invoice->currentStatus()->name != 'Draft')
-        <div class="col-md-6 col-lg-12">
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="col-12">
-                <div class="d-grid gap-2">
-                  <div class="mt-1">
-                    <div class="form-label">Multiple Upload</div>
-                  </div>
-                  <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($invoice),'id' => vaultin($invoice->code)]) }}"
-                  class="btn btn-primary">Upload</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        @endif
+          @if($invoice->currentStatus()->name != 'Draft')
+            @include('_particles.print-doc')
+          @endif
 
-        <div class="col-md-6 col-lg-12">
-          @include('_particles.print-doc')
-        </div>
-
-        <div class="col-md-6 col-lg-12">
-          <h3>Collection History</h3>
-          <div class="card mb-3">
-            <div class="card-body">
-              @include('_partials.collection-log', ['histories' => $invoice->histories])
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-12">
-          <!--Start of Activity Log -->
-          <h3>Document Activity</h3>
-          <div class="card" style="max-height: 35rem">
-            <div class="card-body card-body-scrollable card-body-scrollable-shadow">
-              @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
-            </div>
-          </div>
-          <!--End of Activity Log -->
+          @include('_partials.collection-log', ['histories' => $invoice->histories])
+          @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
         </div>
       </div>
     </div>

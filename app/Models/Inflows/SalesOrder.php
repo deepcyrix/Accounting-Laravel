@@ -61,7 +61,7 @@ class SalesOrder extends Model
         return $this->attachments()->whereType('ff')->first() ? true : false;
     }
 
-    public function getUuidxAttribute()
+    public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()->uuid;
     }
