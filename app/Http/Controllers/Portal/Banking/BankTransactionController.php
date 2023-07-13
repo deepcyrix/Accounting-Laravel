@@ -10,9 +10,11 @@ use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankStatement;
 use App\Models\Banking\BankTransaction;
 use App\Models\MediaFile;
+use App\Models\Organization;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
+use Rap2hpoutre\FastExcel\FastExcel;
 use Storage;
 use Str;
 
@@ -474,5 +476,74 @@ class BankTransactionController extends Controller
         $grouped = collect($list);
 
         return response()->json(['grouped'=>$grouped]);
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'importfile' => 'required|file|mimes:xlsx',
+            'bank_account_id' => 'required|string'
+        ]);
+
+        if ($request->hasFile('importfile')) {
+            $file = $request->file('importfile');
+            $filePath = $file->path();
+            $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
+
+            $requiredHeaders = ['Bank Code', 'Transaction Date', 'Description', 'Deposit', 'Withdrawal', 'Balance', 'Remarks', 'Reference No', 'Source Doc', 'VAT Input', 'VAT Output'];
+
+            $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
+
+            if (count($missingHeaders) > 0) {
+                session()->flash('danger', 'Invalid file format. Missing headers: ' . implode(', ', $missingHeaders));
+                return redirect()->back();
+            }
+
+            $bankAccount = BankAccount::find(vaultout($request->bank_account_id));
+            $bankTransaction = (new FastExcel())->sheet(1)->import($file, function ($line) use ($bankAccount) {
+                $bankTransaction = BankTransaction::organizationWide()
+                    ->where('code', '=', $line['Bank Code'])->first();
+                if ($bankTransaction) {
+                    $bankTransaction->organization_id = auser()->active_organization_id;
+                    $bankTransaction->code = $line['Bank Code'];
+                    $bankTransaction->date = $line['Transaction Date'];
+                    $bankTransaction->desc = $line['Description'];
+                    $bankTransaction->withdrawal = $line['Withdrawal'] ?? null;
+                    $bankTransaction->deposit = $line['Deposit'] ?? null;
+                    $bankTransaction->balance = $line['Balance'];
+                    $bankTransaction->vat_input = $line['VAT Input'];
+                    $bankTransaction->vat_output = $line['VAT Output'];
+                    $bankTransaction->remarks = $line['Remarks'];
+                    $bankTransaction->reference = $line['Reference No'];
+                    $bankTransaction->bank_account_id = $bankTransaction->bank_account_id;
+                    $bankTransaction->source_doc = $line['Source Doc'];
+                    $bankTransaction->creator_id = 1; // System Administrator
+                    $bankTransaction->save();
+                } else {
+                    $bankTransaction = BankTransaction::create([
+                        'organization_id' => auser()->active_organization_id,
+                        'code' => $line['Bank Code'],
+                        'date' => $line['Transaction Date'],
+                        'desc' => $line['Description'],
+                        'withdrawal' => $line['Withdrawal'],
+                        'deposit' => $line['Deposit'],
+                        'balance' => $line['Balance'],
+                        'vat_input' => $line['VAT Input'],
+                        'vat_output' => $line['VAT Output'],
+                        'remarks' => $line['Remarks'],
+                        'reference' => $line['Reference No'],
+                        'bank_account_id' => $bankAccount->id,
+                        'source_doc' => $line['Source Doc'],
+                        'creator_id' => 1, // System Administrator
+                    ]);
+                }
+
+                return $bankTransaction;
+            });
+
+            session()->flash('success', 'Bank Transaction data has been imported! Existing entries were updated!');
+
+            return redirect()->route('portal.bank-transactions.index', $request->bank_account_id);
+        }
     }
 }
