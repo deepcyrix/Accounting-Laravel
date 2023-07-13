@@ -450,6 +450,6 @@ class TelexVoucherController extends Controller
             tracelog($cv, 'submitted');
         }
 
-        return redirect()->route('deep.telex-vouchers.show', vaultin($cv->code))->withSuccess('Check Voucher Entry has been submitted for printing.');
+        return redirect()->route('deep.telex-vouchers.show', vaultin($cv->code))->withSuccess('Telex Voucher Entry has been submitted for printing.');
     }
 }
