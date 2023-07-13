@@ -94,7 +94,7 @@ class Invoice extends Model
         return $this->attachments()->whereType('ff')->first() ? true : false;
     }
 
-    public function getUuidAttribute()
+    public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()->uuid;
     }

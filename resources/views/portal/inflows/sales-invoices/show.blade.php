@@ -77,15 +77,6 @@
                       <td class="text-end">{{ monefy($invi->subtotal) }}</td>
                     </tr>
                     @if($invi->itemBreakdowns()->count() > 0)
-                      {{-- @foreach($invi->itemBreakdowns as $bd)
-                      <tr>
-                        <td></td>
-                        <td class="pt-1 pb-0"><i>{{ $bd->description }}</i></td>
-                        <td class="pt-1 pb-0 text-center"><i>{{ numerify($bd->qty) }}<i></td>
-                        <td></td>
-                        <td></td>
-                      </tr>
-                      @endforeach --}}
                       @foreach($invi->itemBreakdowns as $bd)
                       @if($invi->itemBreakdowns()->count() > 0)
                       <tr>
@@ -217,7 +208,7 @@
                       @csrf
                       <div class="d-grid gap-2">
                         <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                          href="#" class="btn btn-outline-primary store-record">
+                          href="#" class="btn btn-primary store-record">
                             <i class="ti ti-file-plus icon"></i>
                           Add Collection History
                         </a>
@@ -239,7 +230,7 @@
                     @csrf
                     <div class="d-grid gap-2">
                       <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                        href="#" class="btn btn-outline-primary store-record">
+                        href="#" class="btn btn-primary store-record">
                           <i class="ti ti-file-plus icon"></i>
                         Add Collection History
                       </a>
@@ -274,81 +265,20 @@
         @endif
 
         <div class="col-md-6 col-lg-12">
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">List of Files</div>
-                </div>
-                <span class="text-center">
-                    @if($invoice->hasFormFile())
-                      <a href="{{ route('portal.media-files.retrieve', $invoice->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                    @endif
-                    @if($invoice->hasEwtFile())
-                      <br/>
-                      <a href="{{ route('portal.media-files.retrieve', $invoice->ewt_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded EWT File</a>
-                    @endif
-                  <hr>
-                  <div class="form-label">Supporting Files</div>
-                  @foreach($invoice->attachments as $file)
-                    @if(strpos($file->remarks, 'Tax certificate') !== false)
-                      @continue
-                    @endif
-                  @if($file->type == 'sf')
-                    <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
-                      target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                      <br>
-                  @endif
-                  @endforeach
-                  </span>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_particles.multiple-uploads', [
+          'folder' => 'Inflows',
+          'model' => $invoice
+        ])
 
         @if($invoice->currentStatus()->name != 'Draft')
-        <div class="col-md-6 col-lg-12">
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="col-12">
-                <div class="d-grid gap-2">
-                  <div class="mt-1">
-                    <div class="form-label">Multiple Upload</div>
-                  </div>
-                  <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($invoice),'id' => vaultin($invoice->code)]) }}"
-                  class="btn btn-primary">Upload</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+          @include('_particles.print-doc')
         @endif
 
-        <div class="col-md-6 col-lg-12">
-          @include('_particles.print-doc')
-        </div>
-
-        <div class="col-md-6 col-lg-12">
-          <h3>Collection History</h3>
-          <div class="card mb-3">
-            <div class="card-body">
-              @include('_partials.collection-log', ['histories' => $invoice->histories])
-            </div>
-          </div>
-        </div>
-
-        <div class="col-md-12">
-          <!--Start of Activity Log -->
-          <h3>Document Activity</h3>
-          <div class="card" style="max-height: 35rem">
-            <div class="card-body card-body-scrollable card-body-scrollable-shadow">
-              @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice'])
-            </div>
-          </div>
-          <!--End of Activity Log -->
-        </div>
+        @include('_partials.collection-log', ['histories' => $invoice->histories])
+        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice'])
       </div>
     </div>
+  </div>
   </div>
 </div>
 @endsection

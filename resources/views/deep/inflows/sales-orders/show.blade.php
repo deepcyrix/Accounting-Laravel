@@ -126,137 +126,94 @@
       <div class="col-md-12 col-lg-3">
         <div class="row">
           <div class="col-md-6 col-lg-12">
-        @switch($so->currentStatus()->name)
-          @case('Draft')
-            @include('_particles.inflows-cta.so-draft', [
-              'so' => $so,
-              'cipher' => $cipher,
-            ])
-            @break
-          @case('Sent to client')
-            @if($so->hasFormFile())
+            @switch($so->currentStatus()->name)
+              @case('Draft')
+                @include('_particles.inflows-cta.so-draft', [
+                  'so' => $so,
+                  'cipher' => $cipher,
+                ])
+                @break
+              @case('Sent to client')
+                @if($so->hasFormFile())
+                  <div class="card border-0 mb-3">
+                    <div class="card-body row m-1">
+                      <form action="{{ route('deep.sales-orders.approve', $cipher) }}" method="POST">
+                        @csrf
+                        <div class="d-grid gap-2">
+                          <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                @else
+                  @include('_particles.upload-file', [
+                    'url' => route('deep.sales-orders.upload', $cipher),
+                    'entity' => 'Sales Order'
+                  ])
+                @endif
+                @break
+              @case('Approved by client')
+                @include('_particles.create-invoice', [
+                  'url' => route('deep.sales-invoices.create'),
+                  'entity' => 'Sales Invoice',
+                  'cipher' => $cipher
+                ])
+                @break
+              @case('With sales invoice')
+                <div class="card border-0 mb-3">
+                  <div class="card-body row m-1">
+                    <form action="{{ route('deep.sales-orders.fulfill', $cipher) }}" method="POST">
+                      @csrf
+                      <div class="d-grid gap-2">
+                        <button type="submit" id="fulfill-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as fulfilled</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+                @break
+              @default
+                @break
+            @endswitch
+          </div>
+
+          @if($so->invoice)
+            <div class="col-md-6 col-lg-12">
               <div class="card border-0 mb-3">
                 <div class="card-body row m-1">
-                  <form action="{{ route('deep.sales-orders.approve', $cipher) }}" method="POST">
-                    @csrf
-                    <div class="d-grid gap-2">
-                      <button type="submit" id="approve-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
+                  <div class="col-12">
+                    <div class="fs-3">Related Sales Invoice No.:</div>
+                    <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', vaultin($so->invoice->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
+                      < {{ $so->invoice->customer ? $so->invoice->customer->entry : '-' }} >: {{ monefy($so->invoice->balance) }}
                     </div>
-                  </form>
-                </div>
-              </div>
-            @else
-              @include('_particles.upload-file', [
-                'url' => route('deep.sales-orders.upload', $cipher),
-                'entity' => 'Sales Order'
-              ])
-            @endif
-            @break
-          @case('Approved by client')
-            @include('_particles.create-invoice', [
-              'url' => route('deep.sales-invoices.create'),
-              'entity' => 'Sales Invoice',
-              'cipher' => $cipher
-            ])
-            @break
-          @case('With sales invoice')
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <form action="{{ route('deep.sales-orders.fulfill', $cipher) }}" method="POST">
-                  @csrf
-                  <div class="d-grid gap-2">
-                    <button type="submit" id="fulfill-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as fulfilled</button>
                   </div>
-                </form>
-              </div>
-            </div>
-            @break
-          @default
-            @break
-        @endswitch
-          </div>
-
-
-        @if($so->invoice)
-          <div class="col-md-6 col-lg-12">
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="col-12">
-                <div class="fs-3">Related Sales Invoice No.:</div>
-                <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', vaultin($so->invoice->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
-                  < {{ $so->invoice->customer ? $so->invoice->customer->entry : '-' }} >: {{ monefy($so->invoice->balance) }}
                 </div>
               </div>
             </div>
-          </div>
-          </div>
-        @endif
+          @endif
 
           <div class="col-md-6 col-lg-12">
-        @if($so->currentStatus()->name != 'Draft')
-          @include('_particles.print-doc')
-        @endif
+            @if($so->currentStatus()->name == 'done')
+              <x-cardBorder.done url="{{ route('deep.sales-orders.submit', vaultin($so->code)) }}"
+                message="Attach File">
+              </x-cardBorder.done>
+            @endif
           </div>
 
           <div class="col-md-6 col-lg-12">
-        @if($so->currentStatus()->name == 'done')
-          <x-cardBorder.done url="{{ route('deep.sales-orders.submit', vaultin($so->code)) }}"
-            message="Attach File">
-          </x-cardBorder.done>
-        @endif
+            @include('_particles.multiple-uploads', [
+              'folder' => 'Inflows',
+              'model' => $so
+            ])
 
-        <div class="col-md-6 col-lg-12">
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">List of Files</div>
-                </div>
-                <span class="text-center">
-                    @if($so->hasFormFile())
-                      <a href="{{ route('deep.media-files.retrieve', $so->uuidx) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                    @endif
-                  <hr>
-                  <div class="form-label">Supporting Files</div>
-                  @foreach($so->attachments as $file)
-                    @if(strpos($file->remarks, 'Tax certificate') !== false)
-                      @continue
-                    @endif
-                  @if($file->type == 'sf')
-                    <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
-                      target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                      <br>
-                  @endif
-                  @endforeach
-                  </span>
-              </div>
-            </div>
-          </div>
-        </div>
+            @if($so->currentStatus()->name != 'Draft')
+              @include('_particles.print-doc')
+            @endif
 
-        <div class="card border-0 mb-3">
-          <div class="card-body row">
-            <div class="col">
-              <div class="form-label">Multiple Upload</div>
-              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}" 
-                class="btn btn-primary">Upload</a>
-            </div>
-          </div>
-        </div>
           </div>
 
-          <div class="col-md-12">
-        <!--Start of Activity Log -->
-        <h3>Document Activity</h3>
-            <div class="card" style="max-height: 35rem">
-              <div class="card-body card-body-scrollable card-body-scrollable-shadow">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
-          </div>
+          @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
         </div>
-        <!--End of Activity Log -->
       </div>
-    </div>
-  </div>
     </div>
   </div>
 @endsection

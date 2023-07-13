@@ -420,12 +420,6 @@
         @endif
 
         @if($ca->status == 'liquidated')
-          {{-- @if($ca->reimbursement || $ca->cashReturn)
-            @include('_particles.approve-entry', [
-              'url' => route('portal.cash-advances.approve', vaultin($ca->code))
-            ])
-          @else
-          @endif --}}
           @include('_partials.cash-end', ['ca' => $ca, 'side' => 'portal'])
         @endif
 

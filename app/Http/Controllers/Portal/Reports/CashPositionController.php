@@ -13,7 +13,6 @@ class CashPositionController extends Controller
 {
     public function index()
     {
-
         $this->authorize('view-any', CashPositionPolicy::class);
 
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();

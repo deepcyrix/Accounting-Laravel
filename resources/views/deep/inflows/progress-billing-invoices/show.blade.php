@@ -188,142 +188,78 @@
     <div class="col-md-12 col-lg-3">
       <div class="row">
         <div class="col-md-6 col-lg-12">
-      @switch($invoice->currentStatus()->name)
-        @case('Draft')
-          @include('_particles.inflows-cta.progress-billing-draft', [
-            'invoice' => $invoice,
-            'cipher' => $cipher,
-          ])
-          @break
-        @case('Sent to client')
-          @if($invoice->hasFormFile())
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <form action="{{ route('deep.collection-histories.store', $cipher) }}" method="POST">
-                  @csrf
-                  <div class="d-grid gap-2">
-                    <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                      href="#" class="btn btn-outline-primary store-record">
-                        <i class="ti ti-file-plus icon"></i>
-                      Add Collection History
-                    </a>
-                  </div>
-                </form>
-              </div>
-            </div>
-          @else
-            @include('_particles.upload-file', [
-              'url' => route('deep.progress-billing-invoices.upload', $cipher),
-              'entity' => 'Progress Billing Invoice'
-            ])
-          @endif
-          @break
-        @case('Partially collected')
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <form action="{{ route('deep.collection-histories.store', $cipher) }}" method="POST">
-                @csrf
-                <div class="d-grid gap-2">
-                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                    href="#" class="btn btn-outline-primary store-record">
-                      <i class="ti ti-file-plus icon"></i>
-                    Add Collection History
-                  </a>
-                </div>
-              </form>
-            </div>
-          </div>
-          @break
-        @case('Fully collected')
-          @if($invoice->tax_code_id)
-            @include('_particles.upload-file', [
-                'url' => route('deep.sales-invoices.uploadCert', $cipher),
-                'entity' => 'Tax Certificate'
+          @switch($invoice->currentStatus()->name)
+            @case('Draft')
+              @include('_particles.inflows-cta.progress-billing-draft', [
+                'invoice' => $invoice,
+                'cipher' => $cipher,
               ])
-          @else
-          @endif
-          @break
-        @default
-          @break
-      @endswitch
-        </div>
-
-      {{-- add cta that will send to customer's email, add email to customer primecc structure --}}
-        <div class="col-md-6 col-lg-12">
-      <div class="card border-0 mb-3">
-        <div class="card-body row m-1">
-          <div class="d-grid gap-2">
-            <div class="mt-1">
-              <div class="form-label">List of Files</div>
-            </div>
-            <span class="text-center">
+              @break
+            @case('Sent to client')
               @if($invoice->hasFormFile())
-                <a href="{{ route('deep.media-files.retrieve', $invoice->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
+                <div class="card border-0 mb-3">
+                  <div class="card-body row m-1">
+                    <form action="{{ route('deep.collection-histories.store', $cipher) }}" method="POST">
+                      @csrf
+                      <div class="d-grid gap-2">
+                        <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                          href="#" class="btn btn-primary store-record">
+                            <i class="ti ti-file-plus icon"></i>
+                          Add Collection History
+                        </a>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              @else
+                @include('_particles.upload-file', [
+                  'url' => route('deep.progress-billing-invoices.upload', $cipher),
+                  'entity' => 'Progress Billing Invoice'
+                ])
               @endif
-              @if($invoice->hasEwtFile())
-                <br/>
-                <a href="{{ route('deep.media-files.retrieve', $invoice->ewt_uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded EWT File</a>
-              @endif
-              <hr>
-              <div class="form-label">Supporting Files</div>
-              @foreach($invoice->attachments as $file)
-                @if(strpos($file->remarks, 'Tax certificate') !== false)
-                  @continue
-                @endif
-                  @if($file->type == 'sf')
-                    <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
-                  target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                  <br>
-              @endif
-              @endforeach
-            </span>
-          </div>
-        </div>
-      </div>
-        </div>
-
-      @if($invoice->currentStatus()->name != 'Draft')
-        <div class="col-md-6 col-lg-12">
-      <div class="card border-0 mb-3">
-        <div class="card-body row m-1">
-          <div class="col-12">
-            <div class="d-grid gap-2">
-              <div class="mt-1">
-                <div class="form-label">Multiple Upload</div>
+              @break
+            @case('Partially collected')
+              <div class="card border-0 mb-3">
+                <div class="card-body row m-1">
+                  <form action="{{ route('deep.collection-histories.store', $cipher) }}" method="POST">
+                    @csrf
+                    <div class="d-grid gap-2">
+                      <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                        href="#" class="btn btn-primary store-record">
+                          <i class="ti ti-file-plus icon"></i>
+                        Add Collection History
+                      </a>
+                    </div>
+                  </form>
+                </div>
               </div>
-              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($invoice),'id' => vaultin($invoice->code)]) }}"
-              class="btn btn-primary">Upload</a>
-            </div>
-          </div>
+              @break
+            @case('Fully collected')
+              @if($invoice->tax_code_id)
+                @include('_particles.upload-file', [
+                    'url' => route('deep.sales-invoices.uploadCert', $cipher),
+                    'entity' => 'Tax Certificate'
+                  ])
+              @else
+              @endif
+              @break
+            @default
+              @break
+          @endswitch
         </div>
+
+        @include('_particles.multiple-uploads', [
+          'folder' => 'Inflows',
+          'model' => $invoice
+        ])
+
+        @if($invoice->currentStatus()->name != 'Draft')
+          @include('_particles.print-doc')
+        @endif
+
+        @include('_partials.collection-log', ['histories' => $invoice->histories])
+        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
       </div>
-        </div>
-      @endif
-
-        <div class="col-md-6 col-lg-12">
-      @include('_particles.print-doc')
-        </div>
-
-        <div class="col-md-6 col-lg-12">
-      <h3>Collection History</h3>
-          <div class="card mb-3">
-        <div class="card-body">
-          @include('_partials.collection-log', ['histories' => $invoice->histories])
-        </div>
-      </div>
-        </div>
-
-        <div class="col-md-12">
-      <!--Start of Activity Log -->
-        <h3>Document Activity</h3>
-          <div class="card" style="max-height: 35rem">
-            <div class="card-body card-body-scrollable card-body-scrollable-shadow">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
-          </div>
-        </div>
-      <!--End of Activity Log -->
-    </div>
-  </div>
     </div>
   </div>
 </div>

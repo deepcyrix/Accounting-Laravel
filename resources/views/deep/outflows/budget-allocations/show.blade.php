@@ -286,12 +286,7 @@
         @include('_particles.print-doc')
       @endif
 
-      <h3>Document Activity</h3>
-      <div class="card">
-        <div class="card-body">
-          @include('_partials.activity-log', ['activities' => $activities, 'entity' => ' Budget Allocation'])
-        </div>
-      </div>
+      @include('_partials.activity-log', ['activities' => $activities, 'entity' => ' Budget Allocation'])
     </div>
   </div>
 </div>
@@ -304,21 +299,6 @@
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  $('#btn-doc-print').click(function() {
-    docprint();
-  });
-  function docprint(){
-    $("#form-printable").print({
-      addGlobalStyles : true,
-      stylesheet : null,
-      rejectWindow : true,
-      noPrintSelector : ".no-print",
-      iframe : true,
-      append : null,
-      prepend : null,
-      title: '{{ 'BA'.$org->code .' '.$org->name }}',
-    });
-  }
-</script>
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection

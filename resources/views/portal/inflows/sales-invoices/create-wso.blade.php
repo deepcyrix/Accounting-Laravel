@@ -58,7 +58,6 @@
                       can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
                     </p>
                   </div>
-                <div class="col-md-1">
                 </div>
                 <div class="col-md-6">
                   <dl class="row mb-2 ms-5">
@@ -516,8 +515,6 @@ var ItemTotal = function() {
   });
 
   self.grandVatTotal = ko.pureComputed(function() {
-    // var rtn = self.grandSubtotal() * 0.12;
-    // return rtn.toFixed(2);
     var vat = 0;
     $.each(self.lines(), function() { vat += this.vatTotal()});
     return vat.toFixed(2);
@@ -545,19 +542,6 @@ var ItemTotal = function() {
   });
 
   self.grandTotal = ko.pureComputed(function() {
-    // var rtn = parseFloat(self.grandSubtotal()) + parseFloat(self.grandVatTotal());
-    // return rtn.toFixed(2);
-      // var vat = 0;
-      // var vatx = 0;
-      // var vatr = 0;
-      // $.each(self.lines(), function() {
-      //   vat += this.vatableTotal()
-      //   vatx += this.zeroRated()
-      //   vatr += this.vatExempt()
-      // });
-      // var rtn = parseFloat(vat) + parseFloat(vatr) + parseFloat(vatx)
-      // + parseFloat(self.grandVatTotal());
-      // return rtn.toFixed(2);var vat = 0;
     rtn = parseFloat(self.grandSubtotal());
     return rtn.toFixed(2);
   });
@@ -656,7 +640,6 @@ var ItemTotal = function() {
         else {
           toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
-
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }

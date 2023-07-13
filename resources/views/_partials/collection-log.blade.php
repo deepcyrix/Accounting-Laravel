@@ -1,92 +1,97 @@
-@if($histories->count() < 1)
-  No histories found..
-@endif
-@foreach($histories as $history)
-  @if($loop->first)
-    <div class="row g-0">
-      <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-        <div class="w-100 d-flex sh-1"></div>
-        <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-          <div class="bg-blue sw-1 sh-1 rounded-xl position-relative"></div>
-        </div>
-        <div class="w-100 d-flex h-100 justify-content-center position-relative">
-          <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-        </div>
-      </div>
-      <div class="col mb-1">
-        <div class="h-100">
-          <div class="d-flex flex-column justify-content-start">
-            <div class="d-flex flex-column">
-              <a href="#" class="heading stretched-link">{{ $history->reference }}</a>
-              <div class="text-alternate">{{ date('Y-m-d', strtotime($history->date)) }}</div>
-              <div class="text-muted mt-1">
-                <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
-                <p class="text-muted mt-1">
-                  {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
-                </p>
+<h3>Collection History</h3>
+<div class="card mb-3">
+  <div class="card-body">
+    @if($histories->count() < 1)
+      No histories found..
+    @endif
+    @foreach($histories as $history)
+      @if($loop->first)
+        <div class="row g-0">
+          <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-3">
+            <div class="w-100 d-flex sh-1"></div>
+            <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+              <div class="bg-blue sw-1 sh-1 rounded-xl position-relative"></div>
+            </div>
+            <div class="w-100 d-flex h-100 justify-content-center position-relative">
+              <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+            </div>
+          </div>
+          <div class="col mb-1">
+            <div class="h-100">
+              <div class="d-flex flex-column justify-content-start">
+                <div class="d-flex flex-column">
+                  <a href="#" class="heading stretched-link">{{ $history->reference }}</a>
+                  <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
+                  <div class="text-muted mt-1">
+                    <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
+                    <p class="text-muted mt-1">
+                      {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  @elseif($loop->last)
-    <div class="row g-0">
-      <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-        <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-          <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-        </div>
-        <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-          <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
-        </div>
-        <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
-      </div>
-      <div class="col">
-        <div class="h-100">
-          <div class="d-flex flex-column justify-content-start">
-            <div class="d-flex flex-column">
-              <a href="#" class="heading stretched-link pt-0">{{ $history->reference }}</a>
-              <div class="text-alternate">{{ date('Y-m-d', strtotime($history->date)) }}</div>
-              <div class="text-muted mt-1">
-                <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
-                <p class="text-muted mt-1">
-                  {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
-                </p>
+      @elseif($loop->last)
+        <div class="row g-0">
+          <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-3">
+            <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+              <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+            </div>
+            <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+              <div class="bg-green sw-1 sh-1 rounded-xl position-relative"></div>
+            </div>
+            <div class="w-100 d-flex h-100 justify-content-center position-relative"></div>
+          </div>
+          <div class="col">
+            <div class="h-100">
+              <div class="d-flex flex-column justify-content-start">
+                <div class="d-flex flex-column">
+                  <a href="#" class="heading stretched-link pt-0">{{ $history->reference }}</a>
+                  <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
+                  <div class="text-muted mt-1">
+                    <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
+                    <p class="text-muted mt-1">
+                      {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  @else
-    <div class="row g-0">
-      <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-4">
-        <div class="w-100 d-flex sh-1 position-relative justify-content-center">
-          <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-        </div>
-        <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
-          <div class="bg-red sw-1 sh-1 rounded-xl position-relative"></div>
-        </div>
-        <div class="w-100 d-flex h-100 justify-content-center position-relative">
-          <div class="line-w-1 bg-separator h-100 position-absolute"></div>
-        </div>
-      </div>
-      <div class="col">
-        <div class="h-100">
-          <div class="d-flex flex-column justify-content-start">
-            <div class="d-flex flex-column">
-              <a href="#" class="heading stretched-link">{{ $history->reference }}</a>
-              <div class="text-alternate">{{ date('Y-m-d', strtotime($history->date)) }}</div>
-              <div class="text-muted mt-1">
-                <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
-                <p class="text-muted mt-1">
-                  {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
-                </p>
+      @else
+        <div class="row g-0">
+          <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-3">
+            <div class="w-100 d-flex sh-1 position-relative justify-content-center">
+              <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+            </div>
+            <div class="rounded-xl shadow d-flex flex-shrink-0 justify-content-center align-items-center">
+              <div class="bg-red sw-1 sh-1 rounded-xl position-relative"></div>
+            </div>
+            <div class="w-100 d-flex h-100 justify-content-center position-relative">
+              <div class="line-w-1 bg-separator h-100 position-absolute"></div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="h-100">
+              <div class="d-flex flex-column justify-content-start">
+                <div class="d-flex flex-column">
+                  <a href="#" class="heading stretched-link">{{ $history->reference }}</a>
+                  <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
+                  <div class="text-muted mt-1">
+                    <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
+                    <p class="text-muted mt-1">
+                      {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </div>
-  @endif
-@endforeach
+      @endif
+    @endforeach
+  </div>
+</div>
