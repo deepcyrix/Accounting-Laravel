@@ -17,6 +17,7 @@ class Liquidation extends Model
     protected $fillable = [
         'organization_id',
         'cash_advance_id',
+        'code',
         'supplier',
         'date',
         'budget_amt',

@@ -37,7 +37,7 @@
 					margin-bottom: 20px;
 				}
       }
-  
+
 </style>
 @endsection
 
@@ -135,14 +135,6 @@
                     </tr>
                   </table>
                 </td>
-                {{-- <td class="p-2">
-                  <label class="form-label">Paid By: </label>
-                  <strong>{{ $cv->payor }}</strong>
-                </td>
-                <td class="p-2">
-                  <label class="form-label">Received Payment: </label>
-                  <strong class="text-right">{{ monefy($cv->total_amt) }}</strong>
-                </td> --}}
               </tr>
             </table>
 
@@ -171,7 +163,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="col-lg-3">
         @if($cv->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
@@ -208,42 +200,10 @@
           @endif
         @endif
 
-        @if($cv->hasFormFile())
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="d-grid gap-2">
-                <span class="text-center">
-                    <a href="{{ route('core.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                    <hr>
-                    <div class="form-label">Supporting Files</div>
-                    @foreach($cv->attachments as $file)
-                      @if($file->type == 'sf')
-                        <a href="{{ route('porta;.media-files.retrieve', $file->uuid) }}"
-                          target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                          <br>
-                      @endif  
-                    @endforeach  
-                  </span>
-              </div>
-            </div>
-          </div>
-        @endif
-
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">Multiple Upload</div>
-                </div>
-                <a href="{{ route('core.media-files.index', 
-                ['folder'=>'Outflows','model'=> class_basename($cv),
-                'id' => vaultin($cv->code)]) }}" 
-                class="btn btn-primary">Upload</a>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_particles.multiple-uploads', [
+          'folder' => 'Outflows',
+          'model' => $cv
+        ])
 
         @if($cv->status != 'draft')
           @include('_particles.print-doc')
