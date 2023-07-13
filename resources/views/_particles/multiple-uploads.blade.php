@@ -1,0 +1,33 @@
+<div class="card border-0 mb-3">
+  <div class="card-body row m-1">
+    <div class="col-12">
+      <div class="d-grid gap-2 mb-3">
+        <div class="mt-1">
+          <div class="form-label">Multiple Upload</div>
+        </div>
+        <a href="{{ route('portal.media-files.index', [
+          'folder'=> $folder, 'model'=> class_basename($model),'id' => vaultin($model->code)
+        ]) }}"
+        class="btn btn-outline-primary">Upload</a>
+      </div>
+      @if($model->hasFormFile() || $model->attachments->count() > 0)
+      <div class="text-center">
+        <span class="text-center">
+          @if($model->hasFormFile())
+          <div class="form-label mb-0">Form File</div>
+          <a href="{{ route(userSide(). '.media-files.retrieve', $model->ff_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded Form File</a>
+          @endif
+          <div class="form-label mt-1 mb-0">Supporting Files</div>
+          @foreach($model->attachments as $file)
+            @if($file->type == 'sf')
+              <a href="{{ route(userSide(). '.media-files.retrieve', $file->uuid) }}"
+                target="_blank"><i class="ti ti-file-symlink me-1"></i>{{$file->name}}</a>
+                <br>
+            @endif
+          @endforeach
+        </span>
+      </div>
+      @endif
+    </div>
+  </div>
+</div>
