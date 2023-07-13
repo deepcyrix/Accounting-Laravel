@@ -55,7 +55,7 @@
               <div class="col-lg-12">
                 <div class="mb-3">
                   <label class="form-label">Contact</label>
-                  <input type="text" class="form-control" maxlength="11" minlength="11" name="contact_num" onkeypress="validateInput(event)" placeholder="Please enter contact number" id="contact_num">
+                  <input type="text" class="form-control" maxlength="11" minlength="11" name="contact_num" onkeypress="validateInputx(event)" placeholder="Please enter contact number" id="contact_num">
                 </div>
               </div>
             </div>
@@ -75,7 +75,7 @@
 </div>
 
 <script>
-  function validateInput(event) {
+  function validateInputx(event) {
     const allowedChars = /[0-9]/;
     const input = event.key;
 
