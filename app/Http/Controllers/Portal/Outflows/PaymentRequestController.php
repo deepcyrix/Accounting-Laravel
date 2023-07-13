@@ -44,7 +44,7 @@ class PaymentRequestController extends Controller
             ->search($search)
             ->latest();
 
-        $paymentRequests = setSessionDateRangePaginate($request, 'paymentRequests', $paymentRequests, 'needed_date');
+        $paymentRequests = setSessionDateRangePaginate($request, 'paymentRequests', $paymentRequests, 'request_date');
 
         if ($request->ajax()) {
             return view('portal.outflows.payment-requests.table', compact('paymentRequests'));
