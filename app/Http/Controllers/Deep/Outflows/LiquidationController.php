@@ -9,6 +9,8 @@ use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use Illuminate\Support\Facades\File;
 use Intervention\Image\Facades\Image;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use Str;
 
 class LiquidationController extends Controller
@@ -95,6 +97,7 @@ class LiquidationController extends Controller
             }
         }
         tracelog($ca, 'attached with liquidations');
+        Notification::send($ca->creator, new StatusChangedNotification($ca));
 
         return redirect()->route('deep.cash-advances.show', vaultin($request->ca_code))
             ->withSuccess('Liquidation form successfully associated.');
