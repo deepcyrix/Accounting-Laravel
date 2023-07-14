@@ -14,6 +14,8 @@ use App\Models\Project;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use Str;
 
 class OtherInflowController extends Controller
@@ -387,6 +389,7 @@ class OtherInflowController extends Controller
             $ot->status = 'active';
             $ot->saveQuietly();
             $ot->submitted();
+            Notification::send($ot->creator, new StatusChangedNotification($ot));
         }
 
         return redirect()->route('portal.other-inflows.show', vaultin($ot->code))->withSuccess('Other Inflow Entry has been submitted for printing.');
