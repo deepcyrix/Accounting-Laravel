@@ -38,12 +38,19 @@ class FileCompress extends Command
                 foreach($files as $file){
                     $extension = pathinfo($file, PATHINFO_EXTENSION);
 
-                    if (in_array($extension, ['jpg', 'jpeg', 'png'])) {
+                    if (in_array($extension, ['jpg', 'jpeg', 'png','pdf'])) {
                         $pathToFile = storage_path('app/' . $file);
 
                         try {
-                            // Attempt to compress the PDF file using Ghostscript
-                            $compressedFile = Compressor::compress($pathToFile);
+                            if(in_array($extension, ['pdf'])){
+                                $command = "gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook -dNOPAUSE -dQUIET -dBATCH -sOutputFile={$pathToFile} {$pathToFile}";
+                                
+                                exec($command);
+                            }
+                            else{
+                                // Attempt to compress the PDF file using Ghostscript
+                                $compressedFile = Compressor::compress($pathToFile);
+                            }
                             $this->info('File compressed: ' . $file);
                         } catch (\Exception $e) {
                             $this->error('Error compressing file: ' . $file);
