@@ -642,16 +642,8 @@
         @if($pr->currentStatus()->name != 'Draft')
           @include('_particles.print-doc')
         @endif
-        <div class="col-md-12">
-          <!--Start of Activity Log -->
-          <h4>Document Activity</h4>
-          <div class="card" style="max-height: 35rem">
-            <div class="card-body card-body-scrollable card-body-scrollable-shadow">
-              @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
-            </div>
-          </div>
-          <!--End of Activity Log -->
-        </div>
+
+        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
       </div>
     </div>
   </div>
