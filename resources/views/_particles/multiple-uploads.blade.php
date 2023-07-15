@@ -25,8 +25,8 @@
             @endif
           @endif
 
-          <div class="form-label mt-1 mb-0">Supporting Files</div>
           @foreach($model->attachments as $file)
+            <div class="form-label mt-1 mb-0">Supporting Files</div>
             @if(strpos($file->remarks, 'Tax certificate') !== false)
               @continue
             @endif

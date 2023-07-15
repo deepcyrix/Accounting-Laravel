@@ -140,7 +140,7 @@
                       <form action="{{ route('portal.sales-orders.approve', $cipher) }}" method="POST">
                         @csrf
                         <div class="d-grid gap-2">
-                          <button type="submit" id="approve-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
+                          <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
                         </div>
                       </form>
                     </div>
