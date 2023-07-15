@@ -2,7 +2,7 @@
   <div class="card border-0 mb-3">
     <div class="card-body row m-1">
       <label class="form-label">Create {{ $entity }}</label>
-      <form id="create-voucher-form" target="_blank" action="{{ $url }}" method="GET">
+      <form id="create-voucher-form" action="{{ $url }}" method="GET">
         @csrf
         <input type="hidden" name="prid" value="{{ $cipher }}" readonly>
         <div class="d-grid gap-2">

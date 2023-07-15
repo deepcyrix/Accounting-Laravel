@@ -50,7 +50,7 @@
                         <td class="col-4 trlabel ps-2">Related PCV Entry:</td>
                         <td class="col-8 p-1">
                           <input type="hidden" name="petty_cash_voucher_id" value="{{ $pcv->id }}">
-                          <a href="{{ route('portal.petty-cash-vouchers.show', vaultin($pcv->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pcv->code }}</a>
+                          <a href="{{ route('portal.petty-cash-vouchers.show', vaultin($pcv->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pcv->code }}</a>
                         </td>
                       </tr>
                       <tr id="ca-widget" style="display:none;">

@@ -268,8 +268,7 @@
                         @if ($isImage)
                           <img src="{{ route('portal.media-files.retrieveImg', $atmt->uuid) }}">
                         @elseif ($isDocument)
-                          <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}"
-                            target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$atmt->name}}</a>
+                          <a href="{{ route('portal.media-files.retrieve', $atmt->uuid) }}"><i class="ti ti-external-link icon me-1"></i>View {{$atmt->name}}</a>
                         @endif
                       @endforeach
                     @endif
@@ -448,12 +447,7 @@
           @include('_particles.print-doc')
         @endif
 
-        <h3>Document Activity</h3>
-        <div class="card">
-          <div class="card-body">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
-          </div>
-        </div>
+        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
       </div>
     </div>
   </div>

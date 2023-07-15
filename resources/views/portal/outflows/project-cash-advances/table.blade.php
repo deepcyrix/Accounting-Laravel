@@ -73,7 +73,7 @@
           <td>
             @if($pca->paymentRequest)
             <strong>
-              <a target="_blank" href="{{ route('deep.payment-requests.show', vaultin($pca->paymentRequest->code)) }}">{{ $pca->paymentRequest->code }}</a>
+              <a href="{{ route('deep.payment-requests.show', vaultin($pca->paymentRequest->code)) }}">{{ $pca->paymentRequest->code }}</a>
             </strong>
             @else
             -
@@ -118,7 +118,7 @@
               <span class="text-nowrap">
                 @can('restore projectcashadvances')
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.project-cash-advances.restore', $pca->id) }}" 
+                  data-url="{{ route('portal.project-cash-advances.restore', $pca->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
@@ -126,7 +126,7 @@
                 @endcan
                 @can('permanent-delete projectcashadvances')
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.project-cash-advances.forceDelete', $pca->id) }}" 
+                  data-url="{{ route('portal.project-cash-advances.forceDelete', $pca->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>

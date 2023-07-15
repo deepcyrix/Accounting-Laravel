@@ -53,7 +53,7 @@
           <td>
             @if($cv->payment_request_id && $cv->paymentRequest)
             <strong>
-              <a target="_blank" href="{{ route('portal.payment-requests.show', vaultin($cv->paymentRequest->code)) }}">{{ $cv->paymentRequest->code }}</a>
+              <a href="{{ route('portal.payment-requests.show', vaultin($cv->paymentRequest->code)) }}">{{ $cv->paymentRequest->code }}</a>
             </strong>
             @else
             -
@@ -92,7 +92,7 @@
               <span class="text-nowrap">
                 @can('restore cashvouchers')
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.cash-vouchers.restore', $cv->id) }}" 
+                  data-url="{{ route('portal.cash-vouchers.restore', $cv->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
@@ -100,7 +100,7 @@
                 @endcan
                 @can('permanent-delete cashvouchers')
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.cash-vouchers.forceDelete', $cv->id) }}" 
+                  data-url="{{ route('portal.cash-vouchers.forceDelete', $cv->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>

@@ -42,7 +42,7 @@
                         <td class="col-3"><label class="form-label mb-0">Related CALF Entry:</label></td>
                         <td class="col">
                           <input type="hidden" name="cash_advance_id" value="{{ $pr->cashAdvance->id }}">
-                          <a id="cash-advance-link" href="{{ route('portal.cash-advances.show', vaultin($pr->cashAdvance->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance->code }}</a>
+                          <a id="cash-advance-link" href="{{ route('portal.cash-advances.show', vaultin($pr->cashAdvance->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->cashAdvance->code }}</a>
                         </td>
                       </tr>
                     @elseif($pr->type == 'pca' && $pr->projectCashAdvance)
@@ -50,7 +50,7 @@
                         <td class="col-3"><label class="form-label mb-0">Related PCALF Entry:</label></td>
                         <td class="col">
                           <input type="hidden" name="project_cash_advance_id" value="{{ $pr->projectCashAdvance->id }}">
-                          <a id="cash-advance-link" href="{{ route('portal.project-cash-advances.show', vaultin($pr->projectCashAdvance->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pr->projectCashAdvance->code }}</a>
+                          <a id="cash-advance-link" href="{{ route('portal.project-cash-advances.show', vaultin($pr->projectCashAdvance->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pr->projectCashAdvance->code }}</a>
                         </td>
                       </tr>
                     @endif

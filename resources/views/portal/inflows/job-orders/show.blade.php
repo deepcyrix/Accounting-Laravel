@@ -181,7 +181,7 @@
               <div class="card-body row m-1">
                 <div class="col-12">
                   <div class="fs-3">Related Sales Invoice No.:</div>
-                  <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.service-invoices.show', vaultin($so->invoice->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
+                  <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.service-invoices.show', vaultin($so->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
                     < {{ $so->invoice->customer ? $so->invoice->customer->entry : '-' }} >: {{ monefy($so->invoice->balance) }}
                   </div>
                 </div>
