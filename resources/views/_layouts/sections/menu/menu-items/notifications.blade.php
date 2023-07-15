@@ -36,7 +36,7 @@
     </div>
 
     @empty
-    
+
       <div class="empty">
         <div class="empty-img">
           <img src="{{ asset('static/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128"  alt="">
@@ -46,10 +46,10 @@
           We'll let you know when we get news for you.
         </p>
       </div>
-    
+
     @endforelse
   </div>
   <div class="card-footer d-flex justify-content-center">
-    <a href="{{ route('account.notification') }}">View All Received Notification</a>
+    <a href="{{ route('account.notifications') }}">View All Received Notification</a>
   </div>
 </div>

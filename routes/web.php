@@ -66,7 +66,7 @@ Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 've
     Route::post('/mark-read', [NotificationController::class, 'markRead'])->name('notifications.read');
 
     // View all Notifications
-    Route::get('notification', [NotificationController::class, 'index'])->name('notification');
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications');
 });
 
 Route::get('special/announcement', function () {
