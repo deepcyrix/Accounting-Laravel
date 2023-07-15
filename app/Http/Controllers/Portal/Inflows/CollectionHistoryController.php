@@ -7,6 +7,8 @@ use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Invoice;
 use App\Models\StatusFlag;
 use Illuminate\Http\Request;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 
 class CollectionHistoryController extends Controller
 {
@@ -54,6 +56,7 @@ class CollectionHistoryController extends Controller
                 ]);
                 $invoice->statusFlags()->save($status);
                 tracelog($invoice, 'set to fully collected');
+                Notification::send($invoice->creator, new StatusChangedNotification($invoice));
             }
 
             return redirect()->route(userSide() . '.' . $request->inv_type . '.show', $request->cipher)

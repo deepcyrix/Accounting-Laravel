@@ -24,6 +24,8 @@ use App\Models\TaxCode;
 use App\Models\Vendor;
 use DB;
 use Illuminate\Http\Request;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use Storage;
 use Str;
 
@@ -795,6 +797,7 @@ class PaymentRequestController extends Controller
             $pr->statusFlags()->save($status);
             $pr->save();
             tracelog($pr, 'saved for printing');
+            Notifcation::send($pr->creator, new StatusChangedNotification($pr));
         }
 
         return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess('Payment Request Entry has been submitted for printing.');
@@ -838,6 +841,7 @@ class PaymentRequestController extends Controller
                 ]);
                 $pr->statusFlags()->save($status);
                 tracelog($pr, 'uploaded with form pdf');
+                Notification::send($pr->creator, new StatusChangedNotification($pr));
             }
 
             return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Payment Request form file has been uploaded.');
@@ -887,6 +891,7 @@ class PaymentRequestController extends Controller
                 ]);
                 $pr->statusFlags()->save($status);
                 tracelog($pr, 'uploaded with bank/wire transfer document');
+                Notification::send($pr->creator, new StatusChangedNotification($pr));
             }
 
             return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Bank/Wire Transfer file has been uploaded.');
@@ -936,6 +941,7 @@ class PaymentRequestController extends Controller
                 ]);
                 $pr->statusFlags()->save($status);
                 tracelog($pr, 'uploaded with EWT document');
+                Notification::send($pr->creator, new StatusChangedNotification($pr));
             }
 
             return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('EWT file has been uploaded.');
@@ -956,6 +962,7 @@ class PaymentRequestController extends Controller
             ]);
             $pr->statusFlags()->save($status);
             tracelog($pr, 'approved and closed');
+            Notification::send($pr->creator, new StatusChangedNotification($pr));
         }
 
         return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Payment Request entry has been approved.');
@@ -1028,6 +1035,7 @@ class PaymentRequestController extends Controller
             ]);
             $pr->statusFlags()->save($status);
             tracelog($pr, 'reviewed');
+            Notification::send($pr->creator, new StatusChangedNotification($pr));
         }
 
         return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Payment Request entry has been reviewed');
@@ -1040,6 +1048,7 @@ class PaymentRequestController extends Controller
                 ->where('id', $id)->first();
         $this->authorize('delete', $pr, PaymentRequest::class);
         $pr->delete();
+        tracelog($pr, 'deleted');
 
         return redirect()->route('portal.payment-requests.index')
                 ->withSuccess('Payment Request entry deleted!');
@@ -1135,6 +1144,7 @@ class PaymentRequestController extends Controller
         $pr = PaymentRequest::organizationWide()->withTrashed()->find($id);
         $this->authorize('restore', $pr, PaymentRequest::class);
         $pr->restore();
+        tracelog($pr, 'restored');
 
         return redirect()->route('portal.payment-requests.archives')
             ->withSuccess('Payment Request entry has been restored successfully!');
@@ -1153,6 +1163,7 @@ class PaymentRequestController extends Controller
         $paymentRequests = PaymentRequest::withTrashed()->find($bulkids);
         foreach ($paymentRequests as $pri) {
             $pri->restore();
+            tracelog($pri, 'restored');
         }
 
         return redirect()->route('portal.payment-requests.archives')

@@ -12,6 +12,8 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Vendor;
 use DB;
 use Illuminate\Http\Request;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use Storage;
 use Str;
 
@@ -249,6 +251,7 @@ class CashVoucherController extends Controller
             }
             $cv->save();
             tracelog($cv, 'uploaded');
+            Notification::send($cv->creator, new StatusChangedNotification($cv));
         }
 
         return redirect()->route('deep.cash-vouchers.show', $cipher)->withSuccess('Cash Voucher form file has been uploaded.');
@@ -262,6 +265,7 @@ class CashVoucherController extends Controller
             $cv->approved_date = date('Y-m-d H:i:s');
             $cv->save();
             tracelog($cv, 'approved');
+            Notification::send($cv->creator, new StatusChangedNotification($cv));
         }
 
         return redirect()->route('deep.cash-vouchers.show', $cipher)->withSuccess('Cash Voucher entry has been approved.');
@@ -448,6 +452,7 @@ class CashVoucherController extends Controller
             $cv->submitted_date = date('Y-m-d H:i:s');
             $cv->save();
             tracelog($cv, 'submitted');
+            Notification::send($cv->creator, new StatusChangedNotification($cv));
         }
 
         return redirect()->route('deep.cash-vouchers.show', vaultin($cv->code))->withSuccess('Cash Voucher Entry has been submitted for printing.');

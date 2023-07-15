@@ -14,6 +14,8 @@ use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use DB;
 use Illuminate\Http\Request;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use Str;
 
 class ProgressInvoiceController extends InvoiceController
@@ -223,6 +225,7 @@ class ProgressInvoiceController extends InvoiceController
             ]);
             $invoice->statusFlags()->save($status);
             tracelog($invoice, 'sent to client for review');
+            Notification::send($invoice->creator, new StatusChangedNotification($invoice));
         }
 
         return redirect()->route(userSide() . '.progress-billing-invoices.show', $cipher)
@@ -254,6 +257,7 @@ class ProgressInvoiceController extends InvoiceController
             ]);
             $invoice->statusFlags()->save($status);
             tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
+            Notification::send($invoice->creator, new StatusChangedNotification($invoice));
         }
 
         return redirect()->route(userSide() . '.progress-billing-invoices.show', $cipher)->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
