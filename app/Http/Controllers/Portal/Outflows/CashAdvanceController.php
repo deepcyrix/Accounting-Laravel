@@ -13,6 +13,8 @@ use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentRequest;
 use DB;
 use Illuminate\Http\Request;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use Storage;
 use Str;
 
@@ -296,6 +298,7 @@ class CashAdvanceController extends Controller
             $ca->submitted_date = date('Y-m-d H:i:s');
             $ca->save();
             tracelog($ca, 'submitted');
+            Notification::send($ca->creator, new StatusChangedNotification($ca));
         }
 
         return redirect()->route('portal.cash-advances.show', vaultin($ca->code))->withSuccess('Cash Advance Entry has been submitted for printing.');
@@ -336,6 +339,7 @@ class CashAdvanceController extends Controller
                 $ca->save();
                 DB::commit();
                 tracelog($ca, 'uploaded');
+                Notification::send($ca->creator, new StatusChangedNotification($ca));
             }
 
             return redirect()->route('portal.cash-advances.show', $cipher)->withSuccess('Cash Advance form file has been uploaded.');
@@ -387,6 +391,7 @@ class CashAdvanceController extends Controller
             $ca->approved_date = date('Y-m-d H:i:s');
             $ca->save();
             tracelog($ca, 'locked and closed for modification');
+            Notification::send($ca->creator, new StatusChangedNotification($ca));
         }
 
         return redirect()->route('portal.cash-advances.show', $cipher)

@@ -314,6 +314,7 @@ class SalesOrderController extends OrderController
                 'remarks' => 'Sales Order has been marked as fulfilled',
             ]);
             $order->statusFlags()->save($status);
+            Notification::send($order->creator, new StatusChangedNotification($order));
             tracelog($order, 'marked as fulfilled');
 
             return redirect()->route(userSide() . '.sales-orders.show', $cipher)

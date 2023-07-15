@@ -12,6 +12,8 @@ use App\Models\Inflows\SalesOrder;
 use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use DB;
 use Illuminate\Http\Request;
 use Str;
@@ -105,6 +107,7 @@ class ServiceInvoiceController extends InvoiceController
                     'remarks' => 'Job Order has been marked with service invoices created',
                 ]);
                 $order->statusFlags()->save($status);
+                Notification::send($order->creator, new StatusChangedNotification($order));
                 tracelog($order, 'marked with service invoice created');
             }
             $this->storeInvoice($invoice, $request);
@@ -247,6 +250,7 @@ class ServiceInvoiceController extends InvoiceController
                 'remarks' => 'Service Invoice sent to client for review',
             ]);
             $invoice->statusFlags()->save($status);
+            Notification::send($invoice->creator, new StatusChangedNotification($invoice));
             tracelog($invoice, 'sent to client for review');
         }
 
@@ -278,6 +282,7 @@ class ServiceInvoiceController extends InvoiceController
                 'remarks' => 'EWT 2307 Tax certificate file has been uploaded to invoice',
             ]);
             $invoice->statusFlags()->save($status);
+            Notification::send($invoice->creator, new StatusChangedNotification($invoice));
             tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
         }
 
