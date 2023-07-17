@@ -473,29 +473,9 @@
 
 @section('vendor-scripts')
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
-<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  $(".prselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
-<script type="text/javascript">
-  function docprint(){
-    $("#form-printable").print({
-      addGlobalStyles : true,
-      stylesheet : null,
-      rejectWindow : true,
-      noPrintSelector : ".no-print",
-      iframe : true,
-      append : null,
-      prepend : null,
-      title: '{{ 'PCA'.$org->code .' '.$org->name }}',
-    });
-  }
-</script>
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection
