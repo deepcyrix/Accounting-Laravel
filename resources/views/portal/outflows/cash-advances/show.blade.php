@@ -3,147 +3,115 @@
 @section('title', 'Cash Advance Details')
 
 @section('vendor-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/dropdown-tree.css') }}">
 @endsection
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
-@include('_partials.solarform-style')
 @endsection
 
 @section('content')
-  <div class="container-fluid px-4">
-    <div class="row">
-      <div class="col-lg-9 mb-3">
-        <!-- statuses -->
-        <div class="row m-0 p-0">
-          <div class="col-12 text-center">
-            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $ca])
-          </div>
-        </div>
-        <!-- /statuses -->
-        <div class="card card-lg">
-          <div class="card-body p-3" id="form-printable">
-            @include('_particles.org-info', ['organization' => $organization])
-            <div class="row">
-              <div class="col-3">
-              </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">CASH ADVANCE FORM</h1>
-              </div>
-              <div class="col-3">
-              </div>
-            </div>
-            <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-4">
-              </div>
-              <div class="col-4 text-right">
-                 <strong class="trlabel">CALF No. {{ $ca->code }}</strong>
-              </div>
-            </div>
-            <div class="row mb-3">
-              <div class="col-1"></div>
-              <div class="col-10">
-                <div class="card-table table-responsive">
-                  <table class="table table-bordered table-vcenter" style="border-color:black;">
-                    <tbody>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Requested By:</td>
-                        <td class="col-8 p-1">
-                          {{ $ca->requestor }}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Request Date:</td>
-                        <td class="col-8 p-1">
-                          {{ date('Y-m-d', strtotime($ca->request_date)) }}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Purpose:</td>
-                        <td class="col-8 p-1">
-                          {{ $ca->purpose }}
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Budget Amount:</td>
-                        <td class="col-8 p-1">
-                          {{ monefy($ca->budget_amt) }}
-                        </td>
-                      </tr>
-                      @if($ca->actual_amt > 0)
-                        <tr>
-                          <td class="col-4 trlabel ps-2">Actual Amount:</td>
-                          <td class="col-8 p-1">
-                            {{ monefy($ca->actual_amt) }}
-                          </td>
-                        </tr>
-                        <tr>
-                          <td class="col-4 trlabel ps-2">(Over)/Under:</td>
-                          <td class="col-8 p-1">
-                            @if($ca->variance_value < 0)
-                              <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($ca->variance_value)) }}) For Reimbursement</span>
-                            @elseif($ca->variance_value > 0)
-                              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($ca->variance_value)) }}) For Return</span>
-                            @else
-                              -
-                            @endif
-                          </td>
-                        </tr>
-                      @endif
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-              <div class="col-1"></div>
-            </div>
+<div class="container-fluid px-4">
+  <div class="row">
 
-            @if($ca->liquidations()->count() > 0)
-            <div id="liquidation-formx">
-              <div class="row mt-3">
-                <div class="col-3">
-                </div>
-                <div class="col-6 text-center">
-                  <h1 style="font-weight:800">BUDGET BREAKDOWN</h1>
-                </div>
-                <div class="col-3">
-                </div>
-              </div>
-              <div class="row mb-3">
-                <div class="col-1"></div>
-                <div class="col-10">
-                  <div class="card-table table-responsive">
-                    <table class="table table-bordered table-vcenter" style="border-color:black;">
-                      <thead>
-                        <tr>
-                          {{-- <th>ID</th> --}}
-                          <th>Budget Item</th>
-                          <th>Budget Amount</th>
-                          <th>Purpose</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @foreach($ca->liquidations as $lq)
-                        <tr>
-                          {{-- <td>{{ $lq->id }}</td> --}}
-                          <td>{{ $lq->budget_item ?? '-' }}</td>
-                          <td class="text-end">{{ monefy($lq->budget_amt) }}</td>
-                          <td>{{ $lq->purpose ?? '-' }}</td>
-                        </tr>
-                        @endforeach
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-                <div class="col-1"></div>
-              </div>
+    <div class="col-md-12 col-lg-9 mb-3">
+      <!-- statuses -->
+      <div class="row">
+        <div class="col-12 text-center px-2">
+          @include('_partials.activity-steps', ['steps' => $steps, 'model' => $ca])
+        </div>
+      </div>
+      <!-- /statuses -->
+      <div id="outflows-doc" class="doc-preview card border-0 mb-3">
+        <div id="form-printable" class="card-body">
+          @include('_particles.org-info', ['organization' => $organization])
+
+          <section id="doc-title">
+            <h1 class="text-center">CASH ADVANCE FORM</h1>
+            <div id="doc-id" class="text-center mb-3">
+              <strong>CALF No. <u>{{ $ca->code }}</u></strong>
             </div>
-            @endif
+          </section>
+
+          <section id="calf-body" class="outflow-body px-5 mb-3">
+            <div class="table-responsive px-2">
+              <table id="tbl-info" class="table-vcenter">
+                <tbody>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Requested By:</label></td>
+                    <td class="col">{{ $ca->requestor }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Request Date:</label></td>
+                    <td class="col">{{ date('M d, Y', strtotime($ca->request_date)) }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Purpose of Request:</label></td>
+                    <td class="col">{{ $ca->purpose }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Budget Amount:</label></td>
+                    <td class="col">{{ monefy($ca->budget_amt) }}</td>
+                  </tr>
+                  @if($ca->actual_amt > 0)
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">Actual Amount:</label></td>
+                    <td class="col">{{ monefy($ca->actual_amt) }}</td>
+                  </tr>
+                  <tr class="row">
+                    <td class="col-3"><label class="form-label mb-0">(Over)/Under:</label></td>
+                    <td class="col">
+                      @if($ca->variance_value < 0)
+                        <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($ca->variance_value)) }}) For Reimbursement</span>
+                      @elseif($ca->variance_value > 0)
+                        <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($ca->variance_value)) }}) For Return</span>
+                      @else
+                        -
+                      @endif
+                    </td>
+                  </tr>
+                  @endif
+
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          @if($ca->liquidations()->count() > 0 && $ca->status != 'liquidated')
+          <section id="doc-title">
+            <h1 class="text-center">BUDGET BREAKDOWN</h1>
+          </section>
+
+          <section id="prf-body" class="outflow-body px-5">
+            <div class="table-responsive px-2">
+              <table class="table-bordered table-vcenter w-100">
+                <thead>
+                  <tr>
+                    <th class="p-2">ID</th>
+                    <th class="p-2">Budget Item</th>
+                    <th class="p-2">Budget Amount</th>
+                    <th class="p-2">Purpose</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @forelse($ca->liquidations as $lq)
+                  <tr>
+                    <td class="p-2">SD{{ $lq->code }}</td>
+                    <td class="p-2">{{ $lq->budget_item }}</td>
+                    <td class="p-2 text-end">{{ monefy($lq->budget_amt) }}</td>
+                    <td class="p-2">{{ $lq->purpose }}</td>
+                  </tr>
+                  @empty
+                  <tr><td colspan="4" class="text-center">No budget breakdown</td></tr>
+                  @endforelse
+                </tbody>
+              </table>
+            </div>
+          </section>
+          @endif
+
+          <section class="outflow-body px-5 mt-3">
             @if($ca->actual_amt > 0)
               <div id="liquidation-form">
                 <div class="row mt-3">
@@ -191,13 +159,7 @@
                           @endif
                           <br>
                           <strong>Ref No:</strong> {{ $lq->ref_no }}<br>
-                          <strong>File ID:</strong> SD{{ $lq->code }}<br>
-                          <strong>File:</strong>
-                          @if(is_null($lq->attachment))
-                            -
-                          @else
-                            <a href="{{ route('portal.liquidations.retrieve', $lq->uuid) }}" target="_blank"><i class="ti ti-file-download"></i></a>
-                          @endif
+                          <strong>SD ID:</strong> SD{{ $lq->code }}<br>
                         </li>
                         @endforeach
                       </ol>
@@ -280,80 +242,33 @@
                   <div class="col-1"></div>
                 </div>
               </div>
-            @else
-              <div class="row mb-3 no-print">
-                <div class="col-1"></div>
-                <div class="col-10">
-                  {{-- No Official Liquidation Form associated with this cash advance entry.. --}}
-                </div>
-                <div class="col-1"></div>
-              </div>
             @endif
-            <div class="row mb-3 mt-4">
-              <div class="col-1"></div>
-              <div class="col-10">
-                <table class="table table-borderless">
-                  <tr>
-                    <td class="block p-2">
-                      <table>
-                        <tr>
-                          <td>
-                            <label class="form-label mb-4">Prepared By:</label>
-                            <strong>{{ $ca->creator->full_name }}</strong>
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                    <td class="block p-2">
-                      <table>
-                        <tr>
-                          <td>
-                            <label class="form-label mb-4">Approved By: </label>
-                            <strong>{{ $ca->approved_by ?? '' }}</strong>
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                    <td class="block p-2">
-                      <table>
-                        <tr>
-                          <td>
-                            <label class="form-label mb-4">Released By: </label>
-                            <strong>{{ $ca->released_by ?? '' }}</strong>
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                    <td class="block p-2">
-                      <table>
-                        <tr>
-                          <td>
-                            <label class="form-label mb-4">Validated By: </label>
-                            <strong>{{ $ca->validated_by ?? '' }}</strong>
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                    <td class="block p-2">
-                      <table>
-                        <tr>
-                          <td>
-                            <label class="form-label mb-4">Liquidated By: </label>
-                            <strong>{{ $ca->liquidated_by ?? '' }}</strong>
-                          </td>
-                        </tr>
-                      </table>
-                    </td>
-                  </tr>
-                </table>
+          </section>
+
+          <section id="outflows-footer" class="mt-5 mb-3">
+            <div class="row d-flex justify-content-center text-center">
+              <div class="signatory-entry col-4">
+                <div class="sign-title">Prepared By:</div>
+                <div id="prep-by" class="fw-bold mt-4">Cyrix Joshua B. Corpuz</div>
+                <div id="position">Associate Consultant</div>
               </div>
-              <div class="col-1"></div>
+              <div class="signatory-entry col-4">
+                <div class="sign-title">Reviewed By:</div>
+                <div id="prep-by" class="fw-bold mt-4">Mira Jhontana C. Reyes</div>
+                <div id="position">Assistant Manager</div>
+              </div>
+              <div class="signatory-entry col-4">
+                <div class="sign-title">Approved By:</div>
+                <div id="prep-by" class="fw-bold mt-4">Ricky Dela Cruz</div>
+                <div id="position">Manager</div>
+              </div>
             </div>
-          </div>
+          </section>
         </div>
       </div>
-
-      <div class="col-lg-3">
+    </div>
+    <div class="col-md-12 col-lg-3">
+      <div class="col-md-6 col-lg-12">
         @if($ca->status == 'draft')
           @include('_particles.outflows-cta.ca-draft', ['side' => 'portal'])
         @endif
@@ -450,13 +365,16 @@
       </div>
     </div>
   </div>
+</div>
 @endsection
 
+
 @section('vendor-scripts')
-<script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
+  <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 @endsection
 
 @section('page-scripts')
-<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+@include('_partials.validation-js')
+  <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
   <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection

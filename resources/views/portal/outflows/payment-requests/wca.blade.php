@@ -125,6 +125,12 @@
                                   <label for="wtid">Bank/Wire Transfer</label>
                                 </td>
                               </tr>
+                              <tr>
+                                <td class="ps-0">
+                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" required>
+                                  <label for="txvid">Telex Voucher</label>
+                                </td>
+                              </tr>
                             </tbody>
                           </table>
                         </td>
@@ -232,7 +238,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">

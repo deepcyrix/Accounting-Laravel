@@ -126,6 +126,12 @@
                                   <label for="reid">Reimbursement</label>
                                 </td>
                               </tr>
+                              <tr>
+                                <td class="ps-0">
+                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" required>
+                                  <label for="txvid">Telex Voucher</label>
+                                </td>
+                              </tr>
                             </tbody>
                           </table>
                         </td>
@@ -153,6 +159,12 @@
                                 <td class="ps-3">
                                   <input class="cb-custom me-1" type="radio" id="wtid" name="mop" value="wt" disabled required>
                                   <label for="wtid">Bank/Wire Transfer</label>
+                                </td>
+                              </tr>
+                              <tr>
+                                <td class="ps-0">
+                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" required>
+                                  <label for="txvid">Telex Voucher</label>
                                 </td>
                               </tr>
                             </tbody>

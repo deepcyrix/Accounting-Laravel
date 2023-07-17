@@ -156,11 +156,11 @@
                                 </td>
                               </tr>
                               <tr>
-                                <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" checked readonly required>
-                                  <label for="txvid">Telex Voucher</label>
-                                </td>
-                              </tr>
+                              <td class="ps-0">
+                                <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" checked readonly required>
+                                <label for="txvid">Telex Voucher</label>
+                              </td>
+                            </tr>
                             </tbody>
                           </table>
                         </td>

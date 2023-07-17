@@ -39,7 +39,7 @@
             @enderror
 
             <div class="d-grid gap-2 mt-2">
-              <button type="submit" id="cash-rei-btn" class="btn btn-outline-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Reimbursement</span></button>
+              <button type="submit" id="cash-rei-btn" class="btn btn-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Reimbursement</span></button>
             </div>
           </form>
         @elseif($ca->variance_value > 0)
@@ -77,7 +77,7 @@
             @enderror
 
             <div class="d-grid gap-2 mt-2">
-              <button type="submit" id="cash-ret-btn" class="btn btn-outline-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Cash Return</span></button>
+              <button type="submit" id="cash-ret-btn" class="btn btn-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Cash Return</span></button>
             </div>
           </form>
         @else
