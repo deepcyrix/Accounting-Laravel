@@ -74,6 +74,11 @@ class PettyCashVoucher extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    public function signatories()
+    {
+        return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
     public function payee()
     {
         return $this->belongsTo(Vendor::class, 'payee_id');

@@ -114,6 +114,11 @@ class Invoice extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    public function signatories()
+    {
+        return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
     public function salesOrder()
     {
         return $this->belongsTo(SalesOrder::class);

@@ -4,6 +4,7 @@ use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
+use App\Http\Controllers\Portal\Organization\SettingsController;
 use App\Http\Controllers\Portal\OrganizationController;
 use App\Http\Controllers\Portal\OrganizationLogController;
 use App\Http\Controllers\Portal\OrganizationUserController;
@@ -21,6 +22,8 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         Route::get('/', [OrganizationController::class, 'index'])->name('index');
         Route::put('/{organization}', [OrganizationController::class, 'update'])->name('update');
         Route::get('/activity-log', [OrganizationLogController::class, 'index'])->name('logs');
+        Route::get('/document-settings', [SettingsController::class, 'index'])->name('settings.index');
+        Route::post('/document-settings/signatories', [SettingsController::class, 'store'])->name('settings.store');
 
         /*
          * Organization User Management

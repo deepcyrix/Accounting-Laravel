@@ -80,6 +80,11 @@ class BudgetAllocation extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    public function signatories()
+    {
+        return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
     public function allocationItems()
     {
         return $this->hasMany(AllocationItem::class);

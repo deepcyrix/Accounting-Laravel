@@ -80,6 +80,11 @@ class AcknowledgementReceipt extends Model
         return $query->where('organization_id', auser()->active_organization_id);
     }
 
+    public function signatories()
+    {
+        return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');

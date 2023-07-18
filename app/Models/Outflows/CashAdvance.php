@@ -109,6 +109,11 @@ class CashAdvance extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    public function signatories()
+    {
+        return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
     public function liquidations()
     {
         return $this->hasMany(Liquidation::class);
