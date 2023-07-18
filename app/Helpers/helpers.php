@@ -132,6 +132,15 @@ function snakeToWords($string)
 }
 
 /**
+ * @param string $string
+ * @return string
+ */
+function kebabToWords($string)
+{
+    return ucwords(str_replace('-', ' ', $string));
+}
+
+/**
  * @param string $str
  * @return string
  */
@@ -270,6 +279,33 @@ function prTypeStr($val)
     ];
 
     return $arr[$val];
+}
+
+/**
+ * @param string $str
+ * @return array
+ */
+function getDocModules()
+{
+    $modules = [
+        'acknowledgement-receipts',
+        'sales-orders',
+        'job-orders',
+        'sales-invoices',
+        'service-invoices',
+        'progress-billing-invoices',
+        'other-inflows',
+        'payment-requests',
+        'budget-allocations',
+        'cash-advances',
+        'project-cash-advances',
+        'cash-vouchers',
+        'check-vouchers',
+        'petty-cash-vouchers',
+        'telex-vouchers',
+    ];
+
+    return $modules;
 }
 
 /**

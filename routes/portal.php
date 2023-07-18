@@ -22,8 +22,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         Route::get('/', [OrganizationController::class, 'index'])->name('index');
         Route::put('/{organization}', [OrganizationController::class, 'update'])->name('update');
         Route::get('/activity-log', [OrganizationLogController::class, 'index'])->name('logs');
-        Route::get('/document-settings', [SettingsController::class, 'index'])->name('settings.index');
-        Route::post('/document-settings/signatories', [SettingsController::class, 'store'])->name('settings.store');
+        Route::resource('/document-settings', SettingsController::class);
 
         /*
          * Organization User Management

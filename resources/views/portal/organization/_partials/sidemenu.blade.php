@@ -18,7 +18,7 @@
         </div>
       </div>
     </a>
-    <a href="{{ route('portal.organization.settings.index') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.organization.settings.index') }}">
+    <a href="{{ route('portal.organization.document-settings.index') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.organization.document-settings.index') }}">
       <div class="row">
         <div class="col-auto">
             <div class="sw-9 sh-10 d-inline-block d-flex justify-content-center align-items-center">
