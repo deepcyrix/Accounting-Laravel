@@ -231,7 +231,7 @@
                               <span class="form-selectgroup-check"></span>
                             </div>
                             <div>
-                              <span><img src="{{ asset('doi/assets/branding/fw-logo-icon.ico') }}" height="40px" class="me-3  "></span>
+                              <span><img src="{{ asset('doi/assets/branding/maxima.ico') }}" height="40px" class="me-3  "></span>
                               <span class="text-primary">Filewell</span>
                             </div>
                           </div>
@@ -247,7 +247,7 @@
                               <span class="form-selectgroup-check"></span>
                             </div>
                             <div>
-                              <span><img src="{{ asset('doi/assets/branding/fw-logo-icon.ico') }}" height="40px" class="me-3  "></span>
+                              <span><img src="{{ asset('doi/assets/branding/maxima.ico') }}" height="40px" class="me-3  "></span>
                               <span class="text-primary">Prime91</span>
                             </div>
                           </div>
@@ -263,7 +263,7 @@
                               <span class="form-selectgroup-check"></span>
                             </div>
                             <div>
-                              <span><img src="{{ asset('doi/assets/branding/fw-logo-icon.ico') }}" height="40px" class="me-3  "></span>
+                              <span><img src="{{ asset('doi/assets/branding/maxima.ico') }}" height="40px" class="me-3  "></span>
                               <span class="text-primary">Prime Overflow</span>
                             </div>
                           </div>
@@ -279,7 +279,7 @@
                               <span class="form-selectgroup-check"></span>
                             </div>
                             <div>
-                              <span><img src="{{ asset('doi/assets/branding/fw-logo-icon.ico') }}" height="40px" class="me-3  "></span>
+                              <span><img src="{{ asset('doi/assets/branding/maxima.ico') }}" height="40px" class="me-3  "></span>
                               <span class="text-primary">Velocity</span>
                             </div>
                           </div>
