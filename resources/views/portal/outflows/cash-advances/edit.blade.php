@@ -7,8 +7,6 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
@@ -154,40 +152,24 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
-            {{-- <div class="col-12"> --}}
-              <div class="mb-2">
-                <label class="form-label">Approved By</label>
-                <input form="ca-form" type="text" class="form-control" name="approved_by" value="{{ $cashAdvance->approved_by }}" placeholder="Enter approved by..">
+            <div class="d-flex bd-highlight mb-2">
+              <div class="bd-highlight">
+                <button id="caf-draft" class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span>
+                </button>
               </div>
-              <div class="mb-2">
-                <label class="form-label">Released By</label>
-                <input form="ca-form" type="text" class="form-control" name="released_by" value="{{ $cashAdvance->released_by }}" placeholder="Enter released by..">
+              <div class="ms-auto bd-highlight">
+                <button id="caf-submit" class="btn btn-success"><i class="ti ti-printer icon"></i> Save For Printing</button>
               </div>
-              <div class="mb-2">
-                <label class="form-label">Validated By</label>
-                <input form="ca-form" type="text" class="form-control" name="validated_by" value="{{ $cashAdvance->validated_by }}" placeholder="Enter validated by..">
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Liquidated By</label>
-                <input form="ca-form" type="text" class="form-control" name="liquidated_by" value="{{ $cashAdvance->liquidated_by }}" placeholder="Enter liquidated by..">
-              </div>
-              <div class="d-flex bd-highlight mb-2">
-                <div class="bd-highlight">
-                  <button id="caf-draft" class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span></button>
-                </div>
-                <div class="ms-auto bd-highlight">
-                  <button id="caf-submit" class="btn btn-success"><i class="ti ti-printer icon"></i> Save For Printing</button>
-                </div>
-              </div>
-              <div class="d-grid gap-2">
-                <hr class="m-0 p-0">
-                <button id="caf-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            {{-- </div> --}}
+            </div>
+            <div class="d-grid gap-2">
+              <hr class="m-0 p-0">
+              <button id="caf-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -198,7 +180,6 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 
@@ -211,7 +192,7 @@
       show: function () {
         $(this).slideDown();
       },
-      hide: function(deleteElement) {      
+      hide: function(deleteElement) {
       Swal.fire({
           title: "Are you sure to delete this item?",
           text: "You will not able to revert this",
@@ -226,7 +207,7 @@
             $( ".lq_budget_amt" ).trigger( "change" );
           } else if (result.dismiss === "cancel") {
           }
-      });                                                  
+      });
       }
     });
   }

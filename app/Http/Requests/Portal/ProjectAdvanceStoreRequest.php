@@ -39,10 +39,6 @@ class ProjectAdvanceStoreRequest extends FormRequest
             'lq_item_group.*.lq_budget_amt' => 'nullable|required_if:liquidation_flag,==,1|regex:/^\d+(\.\d{1,2})?$/',
             'lq_item_group.*.lq_budget_item' => 'nullable|required_if:liquidation_flag,==,1|string',
             'lq_item_group.*.lq_purpose' => 'nullable|required_if:liquidation_flag,==,1|string',
-            'approved_by' => 'nullable|string',
-            'released_by' => 'nullable|string',
-            'validated_by' => 'nullable|string',
-            'liquidated_by' => 'nullable|string',
         ];
     }
 

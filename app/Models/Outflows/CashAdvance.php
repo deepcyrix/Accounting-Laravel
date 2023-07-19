@@ -36,10 +36,6 @@ class CashAdvance extends Model
         'variance_value',
         'uploaded_date',
         'approved_date',
-        'approved_by',
-        'released_by',
-        'validated_by',
-        'liquidated_by',
     ];
 
     protected $searchableFields = ['*'];
@@ -60,10 +56,6 @@ class CashAdvance extends Model
         'variance_value',
         'uploaded_date',
         'approved_date',
-        'approved_by',
-        'released_by',
-        'validated_by',
-        'liquidated_by',
         'uuid',
         'attachment',
         'created_at',

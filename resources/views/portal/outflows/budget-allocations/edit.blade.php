@@ -55,9 +55,9 @@
                           <span id="requestor_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_requestor_required">
-                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" 
-                          name="requestor" value="{{ $ba->requestor ?? old('requestor') }}" id="requestor-input" 
-                          placeholder="Enter requestor name.." 
+                          <input type="text" class="form-control @error('requestor') is-invalid @enderror"
+                          name="requestor" value="{{ $ba->requestor ?? old('requestor') }}" id="requestor-input"
+                          placeholder="Enter requestor name.."
                           required>
                           @error('requestor')
                             <span class="invalid-feedback" role="alert">
@@ -69,7 +69,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Request Date:</td>
                         <td class="col-8 p-1">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required 
+                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required
                           value="{{ $ba->request_date ?? date('Y-m-d') }}">
                           @error('request_date')
                             <span class="invalid-feedback" role="alert">
@@ -95,7 +95,7 @@
                       <tr id="approx-tr">
                         <td class="col-4 trlabel ps-2">Approximate Date:</td>
                         <td class="col-8 p-1">
-                          <input type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required 
+                          <input type="date" class="form-control @error('approx_date') is-invalid @enderror" name="approx_date" required
                           value="{{ $ba->approx_date ??date('Y-m-d') }}">
                           @error('approx_date')
                             <span class="invalid-feedback" role="alert">
@@ -122,7 +122,7 @@
                           <span id="purpose_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_purpose_required">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" 
+                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose"
                           value="{{ $ba->purpose ?? old('purpose') }}" placeholder="Enter purpose.." required>
                           @error('purpose')
                             <span class="invalid-feedback" role="alert">
@@ -138,7 +138,7 @@
                             <select class="form-control payeeselect" name="payee" id="payee-select">
                               <option selected disabled>Select Payee</option>
                               @foreach($payees as $payee)
-                              <option id="{{ $payee->code }}" 
+                              <option id="{{ $payee->code }}"
                                 value="{{ $payee->id }}"
                                 {{ $ba->payee->id == $payee->id ? 'selected':''}}
                                 >
@@ -246,15 +246,11 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">
-              <div class="mb-2">
-                <label class="form-label">Certified Correct By</label>
-                <input form="ca-form" type="text" class="form-control" value="{{ $ba->approved_by }}" name="approved_by" placeholder="Certified correct by..">
-              </div>
               <div class="d-flex bd-highlight mb-2">
                 <div class="bd-highlight">
                   <button id="draft-btn" data-bind='click: draftForm' class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span></button>
@@ -347,7 +343,7 @@
 
 <script>
   $(document).ready(function(){
-    
+
     $('#freq-type').on('change',function(){
       var frequency = $('#freq-type').val();
       if(frequency == 'onetime'){
@@ -376,7 +372,7 @@
     //   return self.budget_amt();
     // });
   };
-   
+
   var ItemTotal = function() {
     var self = this;
     self.soItems = ko.observable();
@@ -397,7 +393,7 @@
         self.soItems(JSON.stringify(dataToSave));
         return total;
     });
-  
+
     self.addLine = function() { self.lines.push(new ItemLine()) };
     self.removeLine = function(line) {
       if(line.id()){
@@ -415,19 +411,19 @@
               url: route('portal.budget-allocations.removeItem',line.id()),
               type: 'DELETE',
               success: function(result){
-                self.lines.remove(line) 
+                self.lines.remove(line)
               }
             });
           } else if (result.dismiss === "cancel") {
           }
-        }); 
+        });
       }
       else{
         self.lines.remove(line);
       }
-      
+
     };
-  
+
     self.submitForm = function() {
       if(self.grandTotal() > 0){
         Swal.fire({
@@ -470,7 +466,7 @@
         toastr.error('Invalid amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
     }
-  
+
     self.resetForm = function(event){
       Swal.fire({
         title: "Are you sure to reset form?",
@@ -489,7 +485,7 @@
       });
     }
   };
-   
+
   ko.applyBindings(new ItemTotal());
 </script>
 @endsection
