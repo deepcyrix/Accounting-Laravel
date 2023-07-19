@@ -5,7 +5,7 @@ namespace App\Widgets;
 use App\Models\Outflows\CashAdvance;
 use Arrilot\Widgets\AbstractWidget;
 
-class caWidget extends AbstractWidget
+class CashAdvancesWidget extends AbstractWidget
 {
     /**
      * The configuration array.
@@ -33,7 +33,7 @@ class caWidget extends AbstractWidget
                 CashAdvance::class => ['cash_advances'],
             ])->count();
 
-        return view('widgets.ca_widget', [
+        return view('widgets.cash-advances', [
             'config' => $this->config,
             'total' => $total,
             'drafts' => $drafts,

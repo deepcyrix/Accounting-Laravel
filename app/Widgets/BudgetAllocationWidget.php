@@ -32,7 +32,7 @@ class BudgetAllocationWidget extends AbstractWidget
                 BudgetAllocation::class => ['budget_allocations'],
             ])->count();
 
-        return view('widgets.ba_widget', [
+        return view('widgets.budget-allocations', [
             'config' => $this->config,
             'total' => $total,
             'drafts' => $drafts,
