@@ -33,11 +33,11 @@
                 <p id="form-control-no" class="subtitle mb-2"><strong>PBI#{{ $invoice->code }}</strong></p>
                 <div class="mb-1">
                   <span class="me-1">Date Issued:</span>
-                  <span class="fw-semibold">{{ date('M j, Y', strtotime($invoice->inv_date)) }}</span>
+                  <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->inv_date)) }}</span>
                 </div>
                 <div class="mb-1">
                   <span class="me-1">Date Due:</span>
-                  <span class="fw-semibold">{{ date('M j, Y', strtotime($invoice->due_date)) }}</span>
+                  <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
                 </div>
                 <div class="mb-1">
                   <span class="me-1">Project:</span>

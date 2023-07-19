@@ -36,11 +36,11 @@
                 <p id="form-control-no" class="subtitle mb-2"><strong>SLI#{{ $invoice->code }}</strong></p>
               <div class="mb-2">
                 <span class="me-1">Date Issued:</span>
-                <span class="fw-semibold">{{ date('Y/m/d', strtotime($invoice->inv_date)) }}</span>
+                <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->inv_date)) }}</span>
               </div>
               <div class="mb-2">
                 <span class="me-1">Date Due:</span>
-                <span class="fw-semibold">{{ date('Y/m/d', strtotime($invoice->due_date)) }}</span>
+                <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
               </div>
 
             {{-- Added Project field in Sales Order --}}
