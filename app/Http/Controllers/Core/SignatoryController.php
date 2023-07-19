@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Signatory;
 use Illuminate\Http\Request;
+use App\Http\Requests\BatchDeleteRequest;
 
 class SignatoryController extends Controller
 {
@@ -36,6 +37,7 @@ class SignatoryController extends Controller
 
         $modelsWithSignatories = collect($relatedModels)->map(function ($model) {
             return [
+                'model' => $model,
                 'name' => class_basename($model),
                 'data' => $model::all(),
             ];
@@ -67,12 +69,55 @@ class SignatoryController extends Controller
     public function store(Request $request)
     {
         $validatedData = $request->validate([
-            'organization_id' => 'required',
+            'module' => 'required',
             'title' => 'required',
             'name' => 'required',
             'position' => 'required',
-            'level' => 'required',
+            'level' => 'nullable',
         ]);
+
+        $moduleName = $request->module;
+        if (class_exists($moduleName)) {
+            if ($request->selentries && count($request->selentries) > 0) {
+                foreach ($request->selentries as $entry) {
+                    $sentry = $moduleName::find($entry);
+                    $signatory = new Signatory();
+                    $signatory->organization_id = $sentry->organization_id;
+                    $signatory->title = $request->title;
+                    $signatory->name = $request->name;
+                    $signatory->position = $request->position;
+                    if($request->level){
+                        $signatory->level = $request->level;
+                    }
+                    else{
+                        $maxLevel = $sentry->signatories()->max('level') ?? 0;
+                        $signatory->level = $maxLevel + 1;
+                    }
+                    $signatory->save();
+                    $sentry->signatories()->save($signatory);
+                }
+                return redirect()
+                        ->route(
+                            'core.signatories.index'
+                        )
+                        ->withSuccess('Signatory added successfully!');
+            }
+            else{
+                return redirect()
+                    ->route(
+                        'core.signatories.index'
+                    )
+                    ->withDanger('No entries entered!');
+            }
+        }
+        else {
+            return redirect()
+                ->route(
+                    'core.signatories.index'
+                )
+                ->withDanger('Module is not valid!');
+        }
+        
     }
 
     /**
@@ -94,7 +139,9 @@ class SignatoryController extends Controller
      */
     public function edit($id)
     {
-        //
+        $signatory = Signatory::find($id);
+
+        return response()->json($signatory);
     }
 
     /**
@@ -106,7 +153,30 @@ class SignatoryController extends Controller
      */
     public function update(Request $request, $id)
     {
-        //
+        $signatory = Signatory::find($id);
+
+        $validatedData = $request->validate([
+            'title' => 'required',
+            'name' => 'required',
+            'position' => 'required',
+            'level' => 'nullable',
+        ]);
+
+        $signatory->title = $request->title;
+        $signatory->name = $request->name;
+        $signatory->position = $request->position;
+        $signatory->level = $request->level;
+        $signatory->save();
+
+        if (url()->previous() === route('core.signatories.index')) {
+            return redirect()
+                ->route('core.signatories.index')
+                ->withSuccess('Signatory updated successfully!');
+        } else {
+            return redirect()
+                ->back()
+                ->withSuccess('Signatory updated successfully!');
+        }
     }
 
     /**
@@ -117,6 +187,27 @@ class SignatoryController extends Controller
      */
     public function destroy($id)
     {
-        //
+        $signatory = Signatory::find($id);
+
+        $signatory->delete();
+
+        if (url()->previous() === route('core.signatories.index')) {
+            return redirect()
+                ->route('core.signatories.index')
+                ->withSuccess('Signatory deleted successfully!');
+        } else {
+            return redirect()
+                ->back()
+                ->withSuccess('Signatory deleted successfully!');
+        }
+    }
+
+    public function batchDelete(BatchDeleteRequest $request)
+    {
+        $bulkids = explode(',', $request->bulkids);
+        Signatory::whereIn('id', $bulkids)->delete();
+
+        return redirect()->route('core.signatories.index')
+            ->with('success', 'Selected entries have been deleted!');
     }
 }

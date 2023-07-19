@@ -6,6 +6,7 @@ use App\Models\Bank;
 use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
+use App\Models\Signatory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;

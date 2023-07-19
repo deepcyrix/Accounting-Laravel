@@ -19,9 +19,10 @@ return new class extends Migration
             $table->string('title');
             $table->string('name');
             $table->string('position')->nullable();
-            $table->unsignedBigInteger('signatoryable_id');
-            $table->string('signatoryable_type');
-            $table->index(['signatoryable_id', 'signatoryable_type']);
+            // $table->unsignedBigInteger('signatoryable_id');
+            // $table->string('signatoryable_type');
+            // $table->index(['signatoryable_id', 'signatoryable_type']);
+            $table->nullableMorphs('signatoryable');
             $table->unsignedSmallInteger('level');
             $table->timestamps();
             $table->softDeletes();

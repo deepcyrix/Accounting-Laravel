@@ -44,12 +44,12 @@
         @csrf
         @method('PATCH')
         <div class="row">
-          <div class="mb-3">
+          <div class="mb-3" id="module">
             <label class="form-label required">Module</label>
             <select class="module-select" name="module" id="mod-type" required>
               <option></option>
               @foreach($modelsWithSignatories as $index => $model)
-                <option value="{{ $index }}">{{ $model['name'] }}</option>
+                <option value="{{ $model['model'] }}">{{ $model['name'] }}</option>
               @endforeach
             </select>
             <div class="valid-feedback">
@@ -96,8 +96,8 @@
             </div>
           </div>
           <div class="mb-3">
-            <label class="form-label required">Level</label>
-            <input type="number" class="form-control" name="level" placeholder="Enter level" id="validationLevel" required>
+            <label class="form-label">Level</label>
+            <input type="number" class="form-control" name="level" placeholder="Enter level" id="validationLevel">
             <div class="valid-feedback">
               Looks good!
             </div>
@@ -161,12 +161,17 @@
       var selectedModelText = $(this).find('option:selected').text();
       var relatedData = {!! json_encode($modelsWithSignatories) !!};
       
+      // Find the selected model based on the value
+      var selectedModelData = relatedData.find(function(item) {
+        return item.model === selectedModel;
+      });
+
       // Clear previous options
       $('#custselect').empty();
       $('.labeled').html(selectedModelText);
-      
+
       // Populate options based on selected model
-      relatedData[selectedModel].data.forEach(function(item) {
+      selectedModelData.data.forEach(function(item) {
         $('#custselect').append('<option value="' + item.id + '">' + item.code + '</option>');
       });
       
@@ -184,7 +189,9 @@
     $('#form-title').text('Add Signatory');
 
     offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('POST');``
+    offcanvas.find('input[name=_method]').val('POST');
+
+    $('#module').show();
 
     //Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
@@ -194,26 +201,26 @@
       .prop('selected', false);
   });
 </script>
-{{-- 
+
 <script>
   $(document).on('click', '.update-record', function () {
     var mod_id = $(this).data('id');
     var offcanvas = $('#offcanvas-form');
-    var url = route('core.addresses.update', mod_id);
+    var url = route('core.signatories.update', mod_id);
+    $('#module').hide();
+    $('#cust-div').hide();
 
-    $('#form-title').text('Edit Address');
+    $('#form-title').text('Edit Signatory');
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('PATCH');
 
-    $.get(route('core.addresses.edit', mod_id), function (data) {
-      offcanvas.find('#line').val(data.line);
-      offcanvas.find('#line2').val(data.line2);
-      offcanvas.find('input[name="city"]').val(data.city);
-      offcanvas.find('input[name="region"]').val(data.region);
-      offcanvas.find('input[name="country"]').val(data.country);
-      offcanvas.find('input[name="zip"]').val(data.zip);
+    $.get(route('core.signatories.edit', mod_id), function (data) {
+      offcanvas.find('input[name="title"]').val(data.title);
+      offcanvas.find('input[name="name"]').val(data.name);
+      offcanvas.find('input[name="position"]').val(data.position);
+      offcanvas.find('input[name="level"]').val(data.level);
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });
-</script> --}}
+</script>
 @endsection
