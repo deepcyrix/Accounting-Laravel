@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Inflows\CollectionHistory;
 use App\Models\Inflows\Invoice;
 use App\Models\StatusFlag;
-use Illuminate\Http\Request;
 use App\Notifications\StatusChangedNotification;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
 
 class CollectionHistoryController extends Controller

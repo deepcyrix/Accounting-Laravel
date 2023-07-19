@@ -2,8 +2,8 @@
 
 namespace App\Observers;
 
-use Illuminate\Database\Eloquent\Model;
 use App\Notifications\StatusChangedNotification;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Notification;
 
 class InflowObserver
@@ -58,6 +58,7 @@ class InflowObserver
         tracelog($model, 'uploaded');
         Notification::send($model->creator, new StatusChangedNotification($model));
     }
+
     /**
      * Handle the model "submitted" event.
      * This is a custom event set in model.

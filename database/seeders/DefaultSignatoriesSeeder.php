@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\DefaultSignatory;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DefaultSignatoriesSeeder extends Seeder
@@ -21,7 +20,7 @@ class DefaultSignatoriesSeeder extends Seeder
             'title' => 'Prepared By',
             'name' => 'Cyrix Joshua B. Corpuz',
             'position' => 'Associate Consultant',
-            'level' => 1
+            'level' => 1,
         ]);
 
         DefaultSignatory::create([
@@ -30,7 +29,7 @@ class DefaultSignatoriesSeeder extends Seeder
             'title' => 'Reviewed By',
             'name' => 'Mira Jhontana C. Reyes',
             'position' => 'Assistant Manager',
-            'level' => 2
+            'level' => 2,
         ]);
 
         DefaultSignatory::create([
@@ -39,7 +38,7 @@ class DefaultSignatoriesSeeder extends Seeder
             'title' => 'Approved By',
             'name' => 'Ricky Dela Cruz',
             'position' => 'Manager',
-            'level' => 3
+            'level' => 3,
         ]);
     }
 }

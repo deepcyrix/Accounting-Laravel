@@ -10,7 +10,6 @@ use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankStatement;
 use App\Models\Banking\BankTransaction;
 use App\Models\MediaFile;
-use App\Models\Organization;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
@@ -482,7 +481,7 @@ class BankTransactionController extends Controller
     {
         $request->validate([
             'importfile' => 'required|file|mimes:xlsx',
-            'bank_account_id' => 'required|string'
+            'bank_account_id' => 'required|string',
         ]);
 
         if ($request->hasFile('importfile')) {
@@ -496,6 +495,7 @@ class BankTransactionController extends Controller
 
             if (count($missingHeaders) > 0) {
                 session()->flash('danger', 'Invalid file format. Missing headers: ' . implode(', ', $missingHeaders));
+
                 return redirect()->back();
             }
 

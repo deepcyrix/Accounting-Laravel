@@ -12,9 +12,9 @@ use App\Models\Inflows\SalesOrder;
 use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
+use App\Notifications\StatusChangedNotification;
 use DB;
 use Illuminate\Http\Request;
-use App\Notifications\StatusChangedNotification;
 use Illuminate\Support\Facades\Notification;
 use Str;
 

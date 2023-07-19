@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
-use App\Models\DefaultSignatory;
-use App\Models\Signatory;
 use App\Http\Controllers\Controller;
+use App\Models\DefaultSignatory;
 use Illuminate\Http\Request;
-use Str;
 
 class SettingsController extends Controller
 {
@@ -21,6 +19,7 @@ class SettingsController extends Controller
 
         $modules = getDocModules();
         $defaultSignatories = DefaultSignatory::organizationWide()->get()->sortBy('level');
+
         return view('portal.organization.document-settings', compact('breadcrumbs', 'defaultSignatories', 'organization', 'modules'));
     }
 
@@ -31,7 +30,7 @@ class SettingsController extends Controller
             'title' => 'required|string',
             'name' => 'required|string',
             'position' => 'required|string',
-            'level' => 'nullable|numeric'
+            'level' => 'nullable|numeric',
         ]);
 
         $existsLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->where('level', $request->level)->first();
@@ -57,6 +56,7 @@ class SettingsController extends Controller
     public function edit($id)
     {
         $signatory = DefaultSignatory::find(vaultout($id));
+
         return response()->json(['signatory' => $signatory]);
     }
 
@@ -67,7 +67,7 @@ class SettingsController extends Controller
             'title' => 'required|string',
             'name' => 'required|string',
             'position' => 'required|string',
-            'level' => 'nullable|numeric'
+            'level' => 'nullable|numeric',
         ]);
 
         $existsLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->where('level', $request->level)->first();
@@ -84,6 +84,7 @@ class SettingsController extends Controller
         $entry->position = $request->position;
         $entry->level = $lastLevel ? $lastLevel + 1 : 1;
         $entry->save();
+
         return redirect()->route('portal.organization.document-settings.index')
             ->withSuccess('Document settings updated successfully!');
     }

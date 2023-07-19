@@ -13,9 +13,9 @@ use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Notifications\StatusChangedNotification;
-use Illuminate\Support\Facades\Notification;
 use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Notification;
 use Str;
 
 class SalesInvoiceController extends InvoiceController

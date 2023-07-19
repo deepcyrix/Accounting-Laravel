@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
 use App\Facades\Compressor;
+use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 use Str;
 
@@ -34,7 +34,7 @@ class FileCompress extends Command
 
         if ($directory) {
             $directoryPath = storage_path('app/' . $directory);
-    
+
             // Check if the provided path points to a directory
             if (is_dir($directoryPath)) {
                 $directories = Storage::allDirectories($directory);
@@ -45,11 +45,12 @@ class FileCompress extends Command
                 } else {
                     $this->compressFilesInDirectory($directory);
                 }
-            } else if (is_file($directoryPath)) {
+            } elseif (is_file($directoryPath)) {
                 // If the provided path points to a specific file
                 $this->compressFile($directory);
             } else {
                 $this->error('Invalid directory or file: ' . $directory);
+
                 return Command::SUCCESS;
             }
         } else {
@@ -87,15 +88,15 @@ class FileCompress extends Command
             try {
                 if ($extension === 'pdf') {
                     $fileName = pathinfo($file, PATHINFO_BASENAME);
-                        $tempFileName = 'temp_' . Str::random(8) . '_' . $origFileName;
-                        $tempFile = dirname($pathToFile) . DIRECTORY_SEPARATOR . $tempFileName;
-                        $command = "gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook \
+                    $tempFileName = 'temp_' . Str::random(8) . '_' . $origFileName;
+                    $tempFile = dirname($pathToFile) . DIRECTORY_SEPARATOR . $tempFileName;
+                    $command = "gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/ebook \
                             -dNOPAUSE -dQUIET -dBATCH -dNODOWNSAMPLE -sOutputFile={$tempFile} {$pathToFile}";
 
-                        exec($command);
+                    exec($command);
 
-                        Storage::delete($file); // Delete the original file
-                        rename($tempFile, $pathToFile); // Rename the temporary output file to the original file name
+                    Storage::delete($file); // Delete the original file
+                    rename($tempFile, $pathToFile); // Rename the temporary output file to the original file name
                 } else {
                     $compressedFile = Compressor::compress($pathToFile);
                 }

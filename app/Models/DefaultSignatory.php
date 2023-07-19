@@ -10,7 +10,7 @@ class DefaultSignatory extends Model
     use HasFactory;
 
     protected $fillable = [
-        'organization_id', 'document_type', 'title', 'name', 'position', 'level'
+        'organization_id', 'document_type', 'title', 'name', 'position', 'level',
     ];
 
     public function scopeOrganizationWide($query)

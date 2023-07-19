@@ -99,7 +99,8 @@ function getDocPrefix($model)
  * @param string $string
  * @return string
  */
-function extractFirstLetters($input) {
+function extractFirstLetters($input)
+{
     if (is_array($input)) {
         $firstLetters = [];
 
@@ -118,7 +119,8 @@ function extractFirstLetters($input) {
  * @param string $string
  * @return string
  */
-function extractFirstLetterFromString($string) {
+function extractFirstLetterFromString($string)
+{
     return preg_replace('/[^A-Za-z]+.*$/', '', $string);
 }
 

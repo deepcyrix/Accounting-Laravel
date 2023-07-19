@@ -13,7 +13,7 @@ class Signatory extends Model
 
     protected $fillable = [
         'organization_id', 'title', 'name', 'position',
-        'signatoryable_id', 'signatoryable_type', 'level'
+        'signatoryable_id', 'signatoryable_type', 'level',
     ];
 
     public function signatoryable()
