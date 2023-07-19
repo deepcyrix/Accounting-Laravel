@@ -4,6 +4,7 @@ namespace App\Models\Inflows;
 
 use App\Models\Customer;
 use App\Models\MediaFile;
+use App\Models\Signatory;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;

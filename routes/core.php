@@ -12,6 +12,7 @@ use App\Http\Controllers\Core\PermissionController;
 use App\Http\Controllers\Core\PerspectiveController;
 use App\Http\Controllers\Core\ProjectController;
 use App\Http\Controllers\Core\RoleController;
+use App\Http\Controllers\Core\SignatoryController;
 use App\Http\Controllers\Core\TaxCodeController;
 use App\Http\Controllers\Core\TimezoneController;
 use App\Http\Controllers\Core\UserController;
@@ -106,6 +107,9 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
         });
     Route::post('/customers/import', [CustomerController::class, 'import'])->name('customers.import');
     Route::post('/vendors/import', [VendorController::class, 'import'])->name('vendors.import');
+
+    Route::resource('/signatories', SignatoryController::class)->except(['create', 'show']);
+    Route::post('/signatories/batch-delete', [SignatoryController::class, 'batchDelete'])->name('signatories.batchDelete');
 });
 
 Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {

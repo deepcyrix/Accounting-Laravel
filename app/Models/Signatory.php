@@ -25,8 +25,8 @@ class Signatory extends Model
     {
         parent::boot();
 
-        static::deleting(function ($model) {
-            $model->signatoryable->delete();
-        });
+        // static::deleting(function ($model) {
+        //     $model->signatoryable?->delete();
+        // });
     }
 }

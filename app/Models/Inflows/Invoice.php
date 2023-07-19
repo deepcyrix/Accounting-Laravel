@@ -7,6 +7,7 @@ use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
+use App\Models\Signatory;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Models\User;
