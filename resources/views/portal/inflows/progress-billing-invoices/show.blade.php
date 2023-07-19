@@ -199,6 +199,9 @@
             <span>{{ $invoice->public_notes ?? '' }}
           </section>
 
+          @can('list signatories')
+          @include('_partials.signatories', ['signatories' => $signatories])
+          @endcan
         </div>
       </div>
     </div>
