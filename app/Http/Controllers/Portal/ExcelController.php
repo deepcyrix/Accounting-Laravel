@@ -62,7 +62,7 @@ class ExcelController extends Controller
                         $so->currentStatus()->name ?? '-',
                         ucwords($so->customer->entry) ?? '-',
                         monefy($so->amount),
-                        date('Y-m-d', strtotime($so->date)),
+                        date('m/d/Y', strtotime($so->date)),
                         $item->item ?? '-',
                         $item->description ?? '-',
                         $item->qty ?? '-',
@@ -73,7 +73,7 @@ class ExcelController extends Controller
                 }
             }
         });
-        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
         return (new FastExcel(generatorModel($salesOrders, $headers, $list)))
@@ -89,8 +89,8 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = Carbon::now()->startOfMonth('m-d-Y');
-            $enddate = Carbon::now()->endOfMonth('m-d-Y');
+            $startdate = Carbon::now()->startOfMonth('m/d/Y');
+            $enddate = Carbon::now()->endOfMonth('m/d/Y');
         }
 
         $invoices = Invoice::query()
@@ -108,8 +108,8 @@ class ExcelController extends Controller
                         'INVID' => $record->code,
                         'Status' => $record->currentStatus()->name ?? '-',
                         'Customer' => ucwords($record->customer->entry),
-                        'Invoice Date' => date('Y-m-d', strtotime($record->inv_date)),
-                        'Due Date' =>date('Y-m-d', strtotime($record->due_date)) ?? '-',
+                        'Invoice Date' => date('m/d/Y', strtotime($record->inv_date)),
+                        'Due Date' =>date('m/d/Y', strtotime($record->due_date)) ?? '-',
                         'Item' => $row->item ?? $row->serviceItem->name,
                         'Description' => $row->description ?? $row->serviceItem->description,
                         'Quantity' => $row->qty ?? '-',
@@ -151,7 +151,7 @@ class ExcelController extends Controller
                 }
             }
         });
-        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
         return (new FastExcel($list))->download($org->code . '-' . session('category') . '-invoices-report.xlsx');
@@ -187,8 +187,8 @@ class ExcelController extends Controller
                         'Status' => $record->status,
                         'Customer' => ucwords($record->customer->entry),
                         'Amount' => monefy($record->total),
-                        'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)),
-                        'Due Date'=> date('Y-m-d', strtotime($record->due_date)) ?? '-',
+                        'Invoice Date'=>  date('m/d/Y', strtotime($record->inv_date)),
+                        'Due Date'=> date('m/d/Y', strtotime($record->due_date)) ?? '-',
                         'Item' => $row->item ?? $row->serviceItem->name,
                         'Description'=> $row->description ?? $row->serviceItem->description,
                         'Quantity'=> $row->qty ?? '-',
@@ -214,8 +214,8 @@ class ExcelController extends Controller
                         'Status' => $record->status,
                         'Customer' => ucwords($record->customer->entry),
                         'Amount' => monefy($record->total),
-                        'Invoice Date'=>  date('Y-m-d', strtotime($record->inv_date)),
-                        'Due Date'=> date('Y-m-d', strtotime($record->due_date)) ?? '-',
+                        'Invoice Date'=>  date('m/d/Y', strtotime($record->inv_date)),
+                        'Due Date'=> date('m/d/Y', strtotime($record->due_date)) ?? '-',
                         'Downpayment'=> $down->description,
                         'Percentage' => $down->amt_percentage,
                         'Downpayment Amount' => $down->amount,
@@ -225,7 +225,7 @@ class ExcelController extends Controller
             }
         });
 
-        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         array_push($list, $date);
 
         $sheets = new SheetCollection([
@@ -274,13 +274,13 @@ class ExcelController extends Controller
                     $record->amount ?? '-',
                     $record->reference ?? '-',
                     $record->purpose ?? '-',
-                    date('Y-m-d', strtotime($record->received_date)),
+                    date('m/d/Y', strtotime($record->received_date)),
                 ];
                 $list->push($records);
             }
         });
 
-        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
         return (new FastExcel(generatorModel($receipts, $headers, $list)))
@@ -314,17 +314,17 @@ class ExcelController extends Controller
                     'Status' => $record->status,
                     'Description' => $record->description ?? '-',
                     'Frequency' => $record->frequency ?? '-',
-                    'Expected Date' => date('Y-m-d', strtotime($record->expected_date)) ?? '-',
+                    'Expected Date' => date('m/d/Y', strtotime($record->expected_date)) ?? '-',
                     'Applicable Period' => $record->frequency != 'onetime' ? date('M d, Y', strtotime($record->start_date)) . '-' . date('M d, Y', strtotime($record->end_date)) : '-',
                     'Expected Amount' => $record->expected_amt ?? '-',
                     'Actual Amount' => $record->actual_amt ?? '-',
-                    'Received Date' => date('Y-m-d', strtotime($record->received_date)),
+                    'Received Date' => date('m/d/Y', strtotime($record->received_date)),
                 ];
                 $list->push($records);
             }
         });
 
-        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
         //dd($list);
@@ -357,7 +357,7 @@ class ExcelController extends Controller
                     'CA Actual Amount' => $ca->actual_amt ? $ca->actual_amt : '-',
                     'Requestor'=> $ca->requestor ?? '-',
                     'Purpose'=> $ca->purpose ?? '-',
-                    'Request Date'=> $ca->request_date ? date('Y-m-d', strtotime($ca->request_date)) : '-',
+                    'Request Date'=> $ca->request_date ? date('m/d/Y', strtotime($ca->request_date)) : '-',
                     'Variance'=> $ca->variance ?? '-',
                     'Variance Value'=> $ca->variance_value ?? '-',
                     'Payment Request'=> $ca->paymentRequest ? $ca->paymentRequest->code : '-',
@@ -373,13 +373,13 @@ class ExcelController extends Controller
                         'CA Actual Amount' => $ca->actual_amt ? $ca->actual_amt : '-',
                         'Requestor'=> $ca->requestor ?? '-',
                         'Purpose'=> $ca->purpose ?? '-',
-                        'Request Date'=> $ca->request_date ? date('Y-m-d', strtotime($ca->request_date)) : '-',
+                        'Request Date'=> $ca->request_date ? date('m/d/Y', strtotime($ca->request_date)) : '-',
                         'Variance'=> $ca->variance ?? '-',
                         'Variance Value'=> $ca->variance_value ?? '-',
                         'Payment Request'=> $ca->paymentRequest ? $ca->paymentRequest->code : '-',
-                        'Created At'=> $ca->created_at ? date('Y-m-d H:i A', strtotime($lq->created_at)) : '-',
+                        'Created At'=> $ca->created_at ? date('m/d/Y H:i A', strtotime($lq->created_at)) : '-',
                         'SD ID'=> $lq->code ?? '-',
-                        'Date'=> $lq->date ? date('Y-m-d', strtotime($lq->date)) : '-',
+                        'Date'=> $lq->date ? date('m/d/Y', strtotime($lq->date)) : '-',
                         'Liquidation Item'=> $lq->budget_item ?? '-',
                         'Budget Amount'=> $lq->budget_amt ?? '-',
                         'Actual Amount'=> $lq->actual_amt ? decimy($lq->actual_amt) : '-',
@@ -395,7 +395,7 @@ class ExcelController extends Controller
                 }
             }
         });
-        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
         $sheets = new SheetCollection([
@@ -435,7 +435,7 @@ class ExcelController extends Controller
                     'Requestor'=> $ca->requestor ?? '-',
                     'Project'=> $ca->project ?? '-',
                     'Purpose'=> $ca->purpose ?? '-',
-                    'Payment Required Date'=> $ca->request_date ? date('Y-m-d', strtotime($ca->request_date)) : '-',
+                    'Payment Required Date'=> $ca->request_date ? date('m/d/Y', strtotime($ca->request_date)) : '-',
                     'Variance'=> $ca->variance ?? '-',
                     'Variance Value'=> $ca->variance_value ?? '-',
                     'Payment Request'=> $ca->paymentRequest ? $ca->paymentRequest->code : '-',
@@ -454,13 +454,13 @@ class ExcelController extends Controller
                         'Requestor'=> $ca->requestor ?? '-',
                         'Project'=> $ca->project ?? '-',
                         'Purpose'=> $ca->purpose ?? '-',
-                        'Payment Required Date'=> $ca->request_date ? date('Y-m-d', strtotime($ca->request_date)) : '-',
+                        'Payment Required Date'=> $ca->request_date ? date('m/d/Y', strtotime($ca->request_date)) : '-',
                         'Variance'=> $ca->variance ?? '-',
                         'Variance Value'=> $ca->variance_value ?? '-',
                         'Payment Request'=> $ca->paymentRequest ? $ca->paymentRequest->code : '-',
-                        'Created At'=> $ca->created_at ? date('Y-m-d H:i A', strtotime($lq->created_at)) : '-',
+                        'Created At'=> $ca->created_at ? date('m/d/Y H:i A', strtotime($lq->created_at)) : '-',
                         'SD ID'=> $lq->code ?? '-',
-                        'Date'=> $lq->date ? date('Y-m-d', strtotime($lq->date)) : '-',
+                        'Date'=> $lq->date ? date('m/d/Y', strtotime($lq->date)) : '-',
                         'Liquidation Item'=> $lq->budget_item ?? '-',
                         'Budget Amount'=> $lq->budget_amt ?? '-',
                         'Actual Amount'=> $lq->actual_amt ? $lq->actual_amt : '-',
@@ -476,7 +476,7 @@ class ExcelController extends Controller
                 }
             }
         });
-        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
         $sheets = new SheetCollection([
@@ -520,7 +520,7 @@ class ExcelController extends Controller
                 }
             }
         });
-        // $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        // $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         // $list->push($date);
 
         return (new FastExcel($list))->download($org->code . '-prf-report.xlsx');
@@ -552,8 +552,8 @@ class ExcelController extends Controller
                 'Type' => $prTypes[$pr->type],
                 'Mode of Payment' => $mops[$pr->mop],
                 'Purpose'=> $pr->purpose,
-                'Request Date'=> $pr->request_date ? date('Y-m-d', strtotime($pr->request_date)) : null,
-                'Required Payment Date'=> $pr->req_payment_date ? date('Y-m-d', strtotime($pr->req_payment_date)) : null,
+                'Request Date'=> $pr->request_date ? date('m/d/Y', strtotime($pr->request_date)) : null,
+                'Required Payment Date'=> $pr->req_payment_date ? date('m/d/Y', strtotime($pr->req_payment_date)) : null,
                 'Payee' => $pr->payee->entry,
                 'Total Amount Requested' => $pr->total_amt,
                 'Project' => $pr->project,
@@ -572,20 +572,20 @@ class ExcelController extends Controller
                 'Breakdown Amount' => $pri->budget_amt,
 
                 'Creator' => $pr->creator->full_name,
-                'Date Drafted' => $pr->drafted_date ? date('Y-m-d H:i:s', strtotime($pr->drafted_date)) : null,
-                'Date Submitted' => $pr->submitted_date ? date('Y-m-d H:i:s', strtotime($pr->submitted_date)) : null,
+                'Date Drafted' => $pr->drafted_date ? date('m/d/Y H:i:s', strtotime($pr->drafted_date)) : null,
+                'Date Submitted' => $pr->submitted_date ? date('m/d/Y H:i:s', strtotime($pr->submitted_date)) : null,
 
                 // 'Reviewer' => $pr->reviewer ? $pr->reviewer->full_name : null,
-                // 'Date Reviewed' => $pr->reviewed_date ? date('Y-m-d H:i:s', strtotime($pr->reviewed_date)) : null,
+                // 'Date Reviewed' => $pr->reviewed_date ? date('m/d/Y H:i:s', strtotime($pr->reviewed_date)) : null,
                 // 'Review Notes' => $pr->review_notes ?? null,
 
                 // 'Approver' => $pr->approver ? $pr->approver->full_name : null,
-                // 'Date Approved' => $pr->approved_date ? date('Y-m-d H:i:s', strtotime($pr->approved_date)) : null,
-                // 'Date Rejected' => $pr->rejected_date ? date('Y-m-d H:i:s', strtotime($pr->rejected_date)) : null,
+                // 'Date Approved' => $pr->approved_date ? date('m/d/Y H:i:s', strtotime($pr->approved_date)) : null,
+                // 'Date Rejected' => $pr->rejected_date ? date('m/d/Y H:i:s', strtotime($pr->rejected_date)) : null,
                 // 'Decline Reason' => $pr->decline_reason ?? null,
 
-                'Created At' => date('Y-m-d H:i A', strtotime($pr->created_at)),
-                'Last Update' => date('Y-m-d H:i A', strtotime($pr->updated_at)),
+                'Created At' => date('m/d/Y H:i A', strtotime($pr->created_at)),
+                'Last Update' => date('m/d/Y H:i A', strtotime($pr->updated_at)),
             ];
 
             $list->push($records);
@@ -619,8 +619,8 @@ class ExcelController extends Controller
                 'Type' => $prTypes[$pr->type],
                 'Mode of Payment' => $mops[$pr->mop],
                 'Purpose'=> $pr->purpose,
-                'Request Date'=> $pr->request_date ? date('Y-m-d', strtotime($pr->request_date)) : null,
-                'Required Payment Date'=> $pr->req_payment_date ? date('Y-m-d', strtotime($pr->req_payment_date)) : null,
+                'Request Date'=> $pr->request_date ? date('m/d/Y', strtotime($pr->request_date)) : null,
+                'Required Payment Date'=> $pr->req_payment_date ? date('m/d/Y', strtotime($pr->req_payment_date)) : null,
                 'Payee' => $pr->payee->entry,
                 'Total Amount Requested' => $pr->total_amt,
                 'Project' => $pr->project,
@@ -639,20 +639,20 @@ class ExcelController extends Controller
                 'Breakdown Amount' => null,
 
                 'Creator' => $pr->creator->full_name,
-                'Date Drafted' => $pr->drafted_date ? date('Y-m-d H:i:s', strtotime($pr->drafted_date)) : null,
-                'Date Submitted' => $pr->submitted_date ? date('Y-m-d H:i:s', strtotime($pr->submitted_date)) : null,
+                'Date Drafted' => $pr->drafted_date ? date('m/d/Y H:i:s', strtotime($pr->drafted_date)) : null,
+                'Date Submitted' => $pr->submitted_date ? date('m/d/Y H:i:s', strtotime($pr->submitted_date)) : null,
 
                 // 'Reviewer' => $pr->reviewer ? $pr->reviewer->full_name : null,
-                // 'Date Reviewed' => $pr->reviewed_date ? date('Y-m-d H:i:s', strtotime($pr->reviewed_date)) : null,
+                // 'Date Reviewed' => $pr->reviewed_date ? date('m/d/Y H:i:s', strtotime($pr->reviewed_date)) : null,
                 // 'Review Notes' => $pr->review_notes ?? null,
 
                 // 'Approver' => $pr->approver ? $pr->approver->full_name : null,
-                // 'Date Approved' => $pr->approved_date ? date('Y-m-d H:i:s', strtotime($pr->approved_date)) : null,
-                // 'Date Rejected' => $pr->rejected_date ? date('Y-m-d H:i:s', strtotime($pr->rejected_date)) : null,
+                // 'Date Approved' => $pr->approved_date ? date('m/d/Y H:i:s', strtotime($pr->approved_date)) : null,
+                // 'Date Rejected' => $pr->rejected_date ? date('m/d/Y H:i:s', strtotime($pr->rejected_date)) : null,
                 // 'Decline Reason' => $pr->decline_reason ?? null,
 
-                'Created At' => date('Y-m-d H:i A', strtotime($pri->created_at)),
-                'Last Update' => date('Y-m-d H:i A', strtotime($pri->updated_at)),
+                'Created At' => date('m/d/Y H:i A', strtotime($pri->created_at)),
+                'Last Update' => date('m/d/Y H:i A', strtotime($pri->updated_at)),
             ];
             $list->push($records);
         }
@@ -706,7 +706,7 @@ class ExcelController extends Controller
                 foreach ($cv->cashItems as $cvi) {
                     $records = [
                         $cv->code,
-                        $cv->date ? date('Y-m-d', strtotime($cv->date)) : null,
+                        $cv->date ? date('m/d/Y', strtotime($cv->date)) : null,
                         $cv->organization->code,
                         $cv->organization->name,
                         $cv->status,
@@ -720,25 +720,25 @@ class ExcelController extends Controller
                         $cvi->amt,
 
                         $cv->creator->full_name,
-                        $cv->drafted_date ? date('Y-m-d H:i:s', strtotime($cv->drafted_date)) : null,
-                        $cv->submitted_date ? date('Y-m-d H:i:s', strtotime($cv->submitted_date)) : null,
+                        $cv->drafted_date ? date('m/d/Y H:i:s', strtotime($cv->drafted_date)) : null,
+                        $cv->submitted_date ? date('m/d/Y H:i:s', strtotime($cv->submitted_date)) : null,
 
                         $cv->reviewer ? $cv->reviewer->full_name : null,
-                        $cv->reviewed_date ? date('Y-m-d H:i:s', strtotime($cv->reviewed_date)) : null,
+                        $cv->reviewed_date ? date('m/d/Y H:i:s', strtotime($cv->reviewed_date)) : null,
                         $cv->review_notes ?? null,
 
                         $cv->approver ? $cv->approver->full_name : null,
-                        $cv->approved_date ? date('Y-m-d H:i:s', strtotime($cv->approved_date)) : null,
+                        $cv->approved_date ? date('m/d/Y H:i:s', strtotime($cv->approved_date)) : null,
 
-                        date('Y-m-d H:i A', strtotime($cvi->created_at)),
-                        date('Y-m-d H:i A', strtotime($cvi->updated_at)),
+                        date('m/d/Y H:i A', strtotime($cvi->created_at)),
+                        date('m/d/Y H:i A', strtotime($cvi->updated_at)),
 
                     ];
                     $list->push($records);
                 }
             }
         });
-        // $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        // $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         // $list->push($date);
 
         return (new FastExcel(generatorModel($cashVouchers, $headers, $list)))
@@ -766,7 +766,7 @@ class ExcelController extends Controller
                 foreach ($cv->checkItems as $cvi) {
                     $records = [
                         'CHVID' => $cv->code,
-                        'Date' => $cv->date ? date('Y-m-d', strtotime($cv->date)) : null,
+                        'Date' => $cv->date ? date('m/d/Y', strtotime($cv->date)) : null,
                         'Company ID' => $cv->organization->code,
                         'Company Name' => $cv->organization->name,
                         'Status' => $cv->status,
@@ -774,7 +774,7 @@ class ExcelController extends Controller
                         'Payee' => $cv->payee->entry,
                         'Total Amount' => $cv->total_amt,
                         'Check Number' => $cv->check_num,
-                        'Check Date' => $cv->check_date ? date('Y-m-d', strtotime($cv->check_date)) : null,
+                        'Check Date' => $cv->check_date ? date('m/d/Y', strtotime($cv->check_date)) : null,
                         'Bank' => $cv->bank_id ? $cv->bank->name : null,
                         'Receiver' => $cv->receiver ?? null,
 
@@ -782,25 +782,25 @@ class ExcelController extends Controller
                         'CHV Item Amount' => $cvi->amt,
 
                         'Creator' => $cv->creator->full_name,
-                        'Date Drafted' => $cv->drafted_date ? date('Y-m-d H:i:s', strtotime($cv->drafted_date)) : null,
-                        'Date Submitted' => $cv->submitted_date ? date('Y-m-d H:i:s', strtotime($cv->submitted_date)) : null,
+                        'Date Drafted' => $cv->drafted_date ? date('m/d/Y H:i:s', strtotime($cv->drafted_date)) : null,
+                        'Date Submitted' => $cv->submitted_date ? date('m/d/Y H:i:s', strtotime($cv->submitted_date)) : null,
 
                         // 'Reviewer' => $cv->reviewer ? $cv->reviewer->full_name : null,
-                        // 'Date Reviewed' => $cv->reviewed_date ? date('Y-m-d H:i:s', strtotime($cv->reviewed_date)) : null,
+                        // 'Date Reviewed' => $cv->reviewed_date ? date('m/d/Y H:i:s', strtotime($cv->reviewed_date)) : null,
                         // 'Review Notes' => $cv->review_notes ?? null,
 
                         // 'Approver' => $cv->approver ? $cv->approver->full_name : null,
-                        // 'Date Approved' => $cv->approved_date ? date('Y-m-d H:i:s', strtotime($cv->approved_date)) : null,
+                        // 'Date Approved' => $cv->approved_date ? date('m/d/Y H:i:s', strtotime($cv->approved_date)) : null,
 
-                        'Created At' => date('Y-m-d H:i A', strtotime($cvi->created_at)),
-                        'Last Update' => date('Y-m-d H:i A', strtotime($cvi->updated_at)),
+                        'Created At' => date('m/d/Y H:i A', strtotime($cvi->created_at)),
+                        'Last Update' => date('m/d/Y H:i A', strtotime($cvi->updated_at)),
 
                     ];
                     $list->push($records);
                 }
             }
         });
-        // $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        // $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         // $list->push($date);
 
         return (new FastExcel($list))->download($org->code . '-chv-report.xlsx');
@@ -827,7 +827,7 @@ class ExcelController extends Controller
                 foreach ($pcv->pettyCashItems as $pcvi) {
                     $records = [
                         'PCVID' => $pcv->code,
-                        'Date' => $pcv->date ? date('Y-m-d', strtotime($pcv->date)) : null,
+                        'Date' => $pcv->date ? date('m/d/Y', strtotime($pcv->date)) : null,
                         'Company ID' => $pcv->organization->code,
                         'Company Name' => $pcv->organization->name,
                         'Status' => $pcv->status,
@@ -840,25 +840,25 @@ class ExcelController extends Controller
                         'PCV Item Amount' => $pcvi->amt,
 
                         'Creator' => $pcv->creator->full_name,
-                        'Date Drafted' => $pcv->drafted_date ? date('Y-m-d H:i:s', strtotime($pcv->drafted_date)) : null,
-                        'Date Submitted' => $pcv->submitted_date ? date('Y-m-d H:i:s', strtotime($pcv->submitted_date)) : null,
+                        'Date Drafted' => $pcv->drafted_date ? date('m/d/Y H:i:s', strtotime($pcv->drafted_date)) : null,
+                        'Date Submitted' => $pcv->submitted_date ? date('m/d/Y H:i:s', strtotime($pcv->submitted_date)) : null,
 
                         // 'Reviewer' => $pcv->reviewer ? $pcv->reviewer->full_name : null,
-                        // 'Date Reviewed' => $pcv->reviewed_date ? date('Y-m-d H:i:s', strtotime($pcv->reviewed_date)) : null,
+                        // 'Date Reviewed' => $pcv->reviewed_date ? date('m/d/Y H:i:s', strtotime($pcv->reviewed_date)) : null,
                         // 'Review Notes' => $pcv->review_notes ?? null,
 
                         // 'Approver' => $pcv->approver ? $pcv->approver->full_name : null,
-                        // 'Date Approved' => $pcv->approved_date ? date('Y-m-d H:i:s', strtotime($pcv->approved_date)) : null,
+                        // 'Date Approved' => $pcv->approved_date ? date('m/d/Y H:i:s', strtotime($pcv->approved_date)) : null,
 
-                        'Created At' => date('Y-m-d H:i A', strtotime($pcvi->created_at)),
-                        'Last Update' => date('Y-m-d H:i A', strtotime($pcvi->updated_at)),
+                        'Created At' => date('m/d/Y H:i A', strtotime($pcvi->created_at)),
+                        'Last Update' => date('m/d/Y H:i A', strtotime($pcvi->updated_at)),
 
                     ];
                     $list->push($records);
                 }
             }
         });
-        // $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        // $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         // $list->push($date);
 
         return (new FastExcel($list))->download($org->code . '-pcv-report.xlsx');
@@ -885,7 +885,7 @@ class ExcelController extends Controller
                 foreach ($record->allocationItems as $item) {
                     $records = [
                         'BAID' => $record->code,
-                        'Date' => $record->request_date ? date('Y-m-d', strtotime($record->request_date)) : null,
+                        'Date' => $record->request_date ? date('m/d/Y', strtotime($record->request_date)) : null,
                         'Company ID' => $record->organization->code,
                         'Company Name' => $record->organization->name,
                         'Status' => $record->status,
@@ -900,18 +900,18 @@ class ExcelController extends Controller
                         'BAID Item Amount' => $item->budget_amt,
 
                         'Creator' => $record->creator->full_name,
-                        'Date Drafted' => $record->drafted_date ? date('Y-m-d H:i:s', strtotime($record->drafted_date)) : null,
-                        'Date Submitted' => $record->submitted_date ? date('Y-m-d H:i:s', strtotime($record->submitted_date)) : null,
+                        'Date Drafted' => $record->drafted_date ? date('m/d/Y H:i:s', strtotime($record->drafted_date)) : null,
+                        'Date Submitted' => $record->submitted_date ? date('m/d/Y H:i:s', strtotime($record->submitted_date)) : null,
 
                         // 'Reviewer' => $record->reviewer ? $record->reviewer->full_name : null,
-                        // 'Date Reviewed' => $record->reviewed_date ? date('Y-m-d H:i:s', strtotime($record->reviewed_date)) : null,
+                        // 'Date Reviewed' => $record->reviewed_date ? date('m/d/Y H:i:s', strtotime($record->reviewed_date)) : null,
                         // 'Review Notes' => $record->review_notes ?? null,
 
                         // 'Approver' => $record->approver ? $record->approver->full_name : null,
-                        // 'Date Approved' => $record->approved_date ? date('Y-m-d H:i:s', strtotime($record->approved_date)) : null,
+                        // 'Date Approved' => $record->approved_date ? date('m/d/Y H:i:s', strtotime($record->approved_date)) : null,
 
-                        'Created At' => date('Y-m-d H:i A', strtotime($item->created_at)),
-                        'Last Update' => date('Y-m-d H:i A', strtotime($item->updated_at)),
+                        'Created At' => date('m/d/Y H:i A', strtotime($item->created_at)),
+                        'Last Update' => date('m/d/Y H:i A', strtotime($item->updated_at)),
 
                     ];
                     $list->push($records);
@@ -919,7 +919,7 @@ class ExcelController extends Controller
             }
         });
 
-        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
         return (new FastExcel($list))->download($org->code . '-budget-report.xlsx');
@@ -933,8 +933,8 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = Carbon::now()->startOfMonth('m-d-Y');
-            $enddate = Carbon::now()->endOfMonth('m-d-Y');
+            $startdate = Carbon::now()->startOfMonth('m/d/Y');
+            $enddate = Carbon::now()->endOfMonth('m/d/Y');
         }
 
         $liquidations = session('liquidations');
@@ -973,7 +973,7 @@ class ExcelController extends Controller
             ];
             $list->push($records);
         }
-        $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
+        $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
         return (new FastExcel($list))->download('calf-report.xlsx');
@@ -987,8 +987,8 @@ class ExcelController extends Controller
             $startdate = session('startdate');
             $enddate = session('enddate');
         } else {
-            $startdate = Carbon::now()->startOfMonth('m-d-Y');
-            $enddate = Carbon::now()->endOfMonth('m-d-Y');
+            $startdate = Carbon::now()->startOfMonth('m/d/Y');
+            $enddate = Carbon::now()->endOfMonth('m/d/Y');
         }
         $list = collect([]);
         foreach ($tasks as $task) {
@@ -1002,7 +1002,7 @@ class ExcelController extends Controller
             $list->push($records);
         }
         $total = ['Sum of Total Hours', $total_hrs];
-        $date = ['Period', $startdate->format('m-d-Y'), $enddate->format('m-d-Y')];
+        $date = ['Period', $startdate->format('m/d/Y'), $enddate->format('m/d/Y')];
         $list->push($total);
         $list->push($date);
 
@@ -1020,7 +1020,7 @@ class ExcelController extends Controller
         $bankTrans->whereYear('date', $xyear);
 
         // $bankTrans = $bankTrans->groupBy(function($statement) {
-        //     return Carbon::parse($statement->date)->format('Y-m-d');
+        //     return Carbon::parse($statement->date)->format('m/d/Y');
         // });
 
         $list = collect([]);
@@ -1033,7 +1033,7 @@ class ExcelController extends Controller
                 $recordx = [
                     'Bank Account' => $record->bankAccount->bank_filter,
                     'Bank Code' => $record->code,
-                    'Trans Date' => date('Y-m-d', strtotime($record->date)),
+                    'Trans Date' => date('m/d/Y', strtotime($record->date)),
                     'Description' => $record->desc,
                     'Withdrawal' => $record->withdrawal,
                     'Deposit' => $record->deposit,
@@ -1069,7 +1069,7 @@ class ExcelController extends Controller
         //$bankAccounts->where('bank_account_id', $bank_account_id);
 
         // $bankTrans = $bankTrans->groupBy(function($statement) {
-        //     return Carbon::parse($statement->date)->format('Y-m-d');
+        //     return Carbon::parse($statement->date)->format('m/d/Y');
         // });
 
         $list = collect([]);
