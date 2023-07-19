@@ -20,6 +20,16 @@
   input[type=number] {
     -moz-appearance: textfield;
   }
+  h1.doc-title {
+    font-weight: 800;
+  }
+  #ack-code {
+    font-size: 1.2em;
+    font-weight: 500;
+  }
+  #ack-rep-body {
+    padding: 0 4em;
+  }
   #ack-footer {
     border-top: 2px dotted grey;
     color: grey;
@@ -37,11 +47,10 @@
         <div class="card" id="form-printable">
           <div class="card-body px-4">
             @include('_particles.org-info', ['organization' => $org])
-            <p align="center" style="margin:0 50px; ">&nbsp;</p>
-              <h1 align="center" style="margin:0 50px; ">
-                <b style="font-weight:800">ACKNOWLEDGEMENT RECEIPT</b>
-              </h1>
-              <p align="center" style="margin:0 50px; ">&nbsp;</p>
+              <section id="doc-header" class="text-center pb-3">
+                <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
+                <div id=""><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>
+              </section>
               <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" value="{{ $receipt->received_from }}" placeholder="received from" class="form-control form-control-sm d-inline" style="width: 40%" required> the total amount of <input type="number" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control form-control-sm d-inline" style="width: 33%" required> ( <select class="form-control form-control-sm d-inline" name="bank_id" style="width: 38%">
                 <option selected disabled>Select..</option>
                 @foreach($banks as $bank)

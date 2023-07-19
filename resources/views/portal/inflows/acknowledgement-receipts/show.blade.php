@@ -14,7 +14,7 @@
   font-weight: 800;
 }
 #ack-code {
-  font-size: 1.15em;
+  font-size: 1.2em;
   font-weight: 500;
 }
 #ack-rep-body {
@@ -36,7 +36,7 @@
           @include('_particles.org-info', ['organization' => $org])
           <section id="doc-header" class="text-center pb-3">
             <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
-            <div id="ack-code"><strong>AR#230629000003</strong></div>
+            <div id="ack-code"><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>
           </section>
           <div id="ack-rep-body">
             <section id="ar-content" class="mt-3">

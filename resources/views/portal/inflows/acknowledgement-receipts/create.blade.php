@@ -9,6 +9,7 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 <style>
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -19,6 +20,9 @@
   /* Firefox */
   input[type=number] {
     -moz-appearance: textfield;
+  }
+  #doc-title h1 {
+    font-weight: 800;
   }
   #ack-footer {
     border-top: 2px dotted grey;
@@ -37,9 +41,17 @@
           <div class="card-body px-4">
             @include('_particles.org-info', ['organization' => $org])
               <p align="center" style="margin:0 50px; ">&nbsp;</p>
-              <h1 align="center" style="margin:0 50px; ">
+              {{-- <h1 align="center" style="margin:0 50px; ">
                 <b style="font-weight:800">ACKNOWLEDGEMENT RECEIPT</b>
-              </h1>
+              </h1> --}}
+              <section id="doc-title">
+                <h1 class="text-center">ACKNOWLEDGEMENT RECEIPT</h1>
+                <div id="doc-id" class="text-center mb-3">
+                  <strong>AR No. 
+                    <span class="text-muted fs-4"><<<span> Auto <span>>></span> 
+                  </strong>
+                </div>
+              </section>
               <p align="center" style="margin:0 50px; ">&nbsp;</p>
               <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" placeholder="received from" class="form-control form-control-sm d-inline" style="width: 40%" required> the total amount of <input type="number" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control form-control-sm d-inline" style="width: 33%" required> ( <select class="form-control form-control-sm d-inline" name="bank_id" style="width: 38%">
                 <option selected disabled>Select..</option>

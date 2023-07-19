@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -26,15 +27,12 @@
         <div class="card card-lg">
           <div class="card-body p-3">
             @include('_particles.org-info', ['organization' => $organization])
-            <div class="row mb-3">
-              <div class="col-3">
+            <section id="doc-title">
+              <h1 class="text-center">CASH ADVANCE FORM</h1>
+              <div id="doc-id" class="text-center mb-3">
+                <strong>CALF No. <u>{{ $cashAdvance->code }}</u></strong>
               </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">CASH ADVANCE FORM</h1>
-              </div>
-              <div class="col-3">
-              </div>
-            </div>
+            </section>
             <div class="row mb-3">
               <div class="col-1"></div>
               <div class="col-10">

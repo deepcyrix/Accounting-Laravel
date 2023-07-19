@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @endsection
 
 @section('page-styles')
@@ -25,15 +26,12 @@
         <div class="card card-lg">
           <div class="card-body p-3">
             @include('_particles.org-info', ['organization' => $org])
-            <div class="row">
-              <div class="col-3">
+            <section id="doc-title">
+              <h1 class="text-center">BUDGET ALLOCATION FORM</h1>
+              <div id="doc-id" class="text-center mb-3">
+                <strong>BAF No.{{ $ba->code }} </strong>
               </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">BUDGET ALLOCATION FORM</h1>
-              </div>
-              <div class="col-3">
-              </div>
-            </div>
+            </section>
             <div class="row">
               <div class="col-4">
               </div>

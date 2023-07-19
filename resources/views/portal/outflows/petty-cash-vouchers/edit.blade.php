@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 <style>
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -72,9 +73,9 @@
                 <div class="col-lg-4 col-sm-12 order-last">
                   <h1 class="text-center">PETTY CASH VOUCHER</h1>
                   <div class="form-group row">
-                    <label class="form-label col-3">No.</label>
+                    <label class="form-label col-3">PCV No.</label>
                     <div class="col">
-                      <small>{{ '<<Auto>>' }}</small>
+                      <strong><u>{{ $pcv->code }}</u></strong>
                     </div>
                   </div>
                   <div class="form-group row">

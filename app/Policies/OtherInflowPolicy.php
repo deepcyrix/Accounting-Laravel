@@ -53,7 +53,7 @@ class OtherInflowPolicy
      */
     public function update(User $user, OtherInflow $otherInflow)
     {
-        return $user->hasPermissionTo('edit otherinflows');
+        return $user->hasPermissionTo('update otherinflows');
     }
 
     /**
