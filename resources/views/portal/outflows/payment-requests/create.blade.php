@@ -9,6 +9,7 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -21,7 +22,7 @@
         <div class="card card-lg">
           <div class="card-body p-3">
            @include('_particles.org-info', ['organization' => $org])
-            <div class="row">
+            {{-- <div class="row">
               <div class="col-3">
               </div>
               <div class="col-6 text-center">
@@ -29,7 +30,15 @@
               </div>
               <div class="col-3">
               </div>
-            </div>
+            </div> --}}
+            <section id="doc-title">
+              <h1 class="text-center">PAYMENT REQUEST FORM</h1>
+              <div id="doc-id" class="text-center mb-3">
+                <strong>PRF No. 
+                  <span class="text-muted fs-4"><<<span> Auto <span>>></span> 
+                </strong>
+              </div>
+            </section>
             <div class="row">
               <div class="col-4">
               </div>

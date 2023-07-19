@@ -36,7 +36,7 @@
           @include('_particles.org-info', ['organization' => $org])
           <section id="doc-header" class="text-center pb-3">
             <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
-            <div id="ack-code"><strong>AR No. <u>230629000003</u></strong></div>
+            <div id="ack-code"><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>
           </section>
           <div id="ack-rep-body">
             <section id="ar-content" class="mt-3">

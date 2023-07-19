@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.voucher-style')
 @endsection
 
@@ -62,7 +63,7 @@
                 <div class="col-lg-4 col-sm-12 order-last">
                   <h1 class="text-center">TELEX VOUCHER</h1>
                   <div class="form-group row">
-                    <label class="form-label col-3">No.</label>
+                    <label class="form-label col-3">TXV No.</label>
                     <div class="col">
                       {{-- <input type="text" class="form-control form-control-sm"> --}}
                       <small>{{ '<<Auto>>' }}</small>

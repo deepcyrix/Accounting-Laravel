@@ -12,6 +12,14 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @include('_partials.solarform-style')
+<style>
+  #doc-title h1{
+    font-weight: 800;
+  }
+  #doc-id {
+    font-size: 1.2em;
+  }
+</style>
 @endsection
 
 @section('content')
@@ -25,15 +33,12 @@
         <div class="card card-lg">
           <div class="card-body p-3">
             @include('_particles.org-info', ['organization' => $org])
-            <div class="row">
-              <div class="col-3">
+            <section id="doc-title">
+              <h1 class="text-center">OTHER INFLOW FORM</h1>
+              <div id="doc-id" class="text-center mb-3">
+                <strong>OIF No. <u>{{ $ot->code }}</u></strong>
               </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">OTHER INFLOW FORM</h1>
-              </div>
-              <div class="col-3">
-              </div>
-            </div>
+            </section>
             <div class="row mb-3">
               <div class="col-1"></div>
               <div class="col-10">

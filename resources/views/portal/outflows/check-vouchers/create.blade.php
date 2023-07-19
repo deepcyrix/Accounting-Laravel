@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 <style>
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -72,7 +73,7 @@
                   {{-- <img id="client_logo" src="{{ getDynamicFile($org->logo) }}"> --}}
                   <h2 class="text-center text-uppercase">Check Voucher</h2>
                   <div class="form-group row">
-                    <label class="form-label col-3">No.</label>
+                    <label class="form-label col-3">CHV No.</label>
                     <div class="col">
                       <small>{{ '<<Auto>>' }}</small>
                     </div>
