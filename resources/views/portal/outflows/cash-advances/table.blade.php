@@ -80,7 +80,7 @@
             @endif
           </td>
           <td>
-            {{ $ca->request_date }}
+            {{ date('M d, Y', strtotime($ca->request_date)) }}
           </td>
           <td>
             {{ $ca->paymentRequest? $ca->paymentRequest->project->name:'-' }}
