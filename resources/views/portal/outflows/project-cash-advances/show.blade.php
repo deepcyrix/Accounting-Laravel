@@ -451,42 +451,10 @@
           @endif
         @endif
 
-        @if($pca->hasFormFile())
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="d-grid gap-2">
-                <span class="text-center">
-                  <a href="{{ route('portal.media-files.retrieve', $pca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                  <hr>
-                  <div class="form-label">Supporting Files</div>
-                  @foreach($pca->attachments as $file)
-                    @if($file->type == 'sf')
-                      <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
-                        target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                        <br>
-                    @endif
-                  @endforeach
-                </span>
-              </div>
-            </div>
-          </div>
-        @endif
-
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">Multiple Upload</div>
-                </div>
-                <a href="{{ route('core.media-files.index',
-                ['folder'=>'Outflows','model'=> class_basename($pca),
-                'id' => vaultin($pca->code)]) }}"
-                class="btn btn-primary">Upload</a>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_particles.multiple-uploads', [
+          'folder' => 'Outflows',
+          'model' => $pca
+        ])
 
         @if($pca->status != 'draft')
           @include('_particles.print-doc')
@@ -505,29 +473,9 @@
 
 @section('vendor-scripts')
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
-<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  $(".prselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
-<script type="text/javascript">
-  function docprint(){
-    $("#form-printable").print({
-      addGlobalStyles : true,
-      stylesheet : null,
-      rejectWindow : true,
-      noPrintSelector : ".no-print",
-      iframe : true,
-      append : null,
-      prepend : null,
-      title: '{{ 'PCA'.$org->code .' '.$org->name }}',
-    });
-  }
-</script>
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection

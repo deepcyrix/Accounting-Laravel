@@ -12,7 +12,7 @@ class NotificationController extends Controller
         $notifications = auth()->user()->notifications->where('created_at', '>=', Carbon::now()->subdays(15));
         $unread_notifs = auth()->user()->unreadNotifications;
 
-        return view('pages.notification', compact('notifications', 'unread_notifs'));
+        return view('pages.notifications', compact('notifications', 'unread_notifs'));
     }
 
     public function markRead(Request $request)

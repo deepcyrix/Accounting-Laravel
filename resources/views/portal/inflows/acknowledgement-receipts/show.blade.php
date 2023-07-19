@@ -78,63 +78,21 @@
           </div>
         </div>
         <div class="col-md-6 col-lg-12">
-          {{-- <x-cardBorder.sent url="{{ route('portal.acknowledgement-receipts.upload', vaultin($receipt->code)) }}"
-            message="Acknowledge Receipt">
-          </x-cardBorder.sent> --}}
           @if(!$receipt->hasFormFile())
             @include('_particles.upload-file', [
-                      'url' => route('portal.acknowledgement-receipts.upload', vaultin($receipt->code)),
-                      'entity' => 'Acknowledgement Receipt'
-                    ])
+              'url' => route('portal.acknowledgement-receipts.upload', vaultin($receipt->code)),
+              'entity' => 'Acknowledgement Receipt'
+            ])
           @endif
-          <div class="card border-0 mb-3">
-            <div class="card-body row">
-              <div class="col">
-                <div class="form-label">Multiple Upload</div>
-                <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($receipt),'id' => vaultin($receipt->code)]) }}"
-                  class="btn btn-primary">Upload</a>
-              </div>
-            </div>
-          </div>
         </div>
-        <div class="col-md-6 col-lg-12">
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">List of Files</div>
-                </div>
-                <span class="text-center">
-                  @if($receipt->hasFormFile())
-                    <a href="{{ route('portal.media-files.retrieve', $receipt->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                  @endif
-                  <hr>
-                  <div class="form-label">Supporting Files</div>
-                  @foreach($receipt->attachments as $file)
-                  @if($file->type == 'sf')
-                    <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
-                      target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                      <br>
-                  @endif
-                  @endforeach
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-md-6 col-lg-12">
-          @include('_particles.print-doc')
-        </div>
-        <div class="col-md-12">
-          <!--Start of Activity Log -->
-          <h3>Document Activity</h3>
-          <div class="card" style="max-height: 35rem">
-            <div class="card-body card-body-scrollable card-body-scrollable-shadow">
-              @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Acknowledgement Receip'])
-            </div>
-          </div>
-          <!--End of Activity Log -->
-        </div>
+
+        @include('_particles.multiple-uploads', [
+          'folder' => 'Inflows',
+          'model' => $receipt
+        ])
+
+        @include('_particles.print-doc')
+        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Acknowledgement Receipt'])
       </div>
     </div>
   </div>

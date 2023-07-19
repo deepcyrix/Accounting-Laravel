@@ -98,7 +98,7 @@ class BankAccountController extends Controller
             $bb->save();
         }
 
-        return redirect()->route('portal.bank-accounts.index')
+        return redirect()->route('deep.bank-accounts.index')
             ->withSuccess('Successfully Updated Bank Account');
     }
 
@@ -266,7 +266,7 @@ class BankAccountController extends Controller
 
         $msg = 'Bank account ' . $ba->bank_filter . ' has been ' . ($ba->is_active ? 'reactivated' : 'closed') . '!';
 
-        return redirect()->route('portal.bank-accounts.index')
+        return redirect()->route('deep.bank-accounts.index')
             ->withSuccess($msg);
     }
 }

@@ -28,7 +28,7 @@
   .table-hover>tbody>tr:hover>*{
     --tblr-table-accent-bg: none;
   }
-  
+
 </style>
 @endsection
 
@@ -127,12 +127,12 @@
                 </div> --}}
               </div>
               <div class="col-7">
-                <p> 
-                    RECEIVED from 
+                <p>
+                    RECEIVED from
                     <strong>{{ strtoupper($org->name) }}</strong>
-                    the amount of 
+                    the amount of
                     <strong>{{ strtoupper(wordify($cv->total_amt)) }} ONLY</strong>
-                    (<strong>{{ monefy($cv->total_amt) }}</strong>) 
+                    (<strong>{{ monefy($cv->total_amt) }}</strong>)
                     in full payment of amount describe above.
                     <br>
                     By: <strong>{{ $cv->receiver }}</strong>
@@ -142,7 +142,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="col-lg-3">
         <!-- status CTA switcher -->
         {{-- @switch($cv->status)
@@ -179,60 +179,22 @@
           @endif
         @endif
 
-        @if($cv->hasFormFile())
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="d-grid gap-2">
-                <span class="text-center">
-                  <a href="{{ route('core.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                  <hr>
-                  <div class="form-label">Supporting Files</div>
-                  @foreach($cv->attachments as $file)
-                    @if($file->type == 'sf')
-                      <a href="{{ route('core.media-files.retrieve', $file->uuid) }}"
-                        target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                        <br>
-                    @endif  
-                  @endforeach
-                </span>
-              </div>
-            </div>
-          </div>
-        @endif
-
         @if($cv->status == 'uploaded' && $cv->paymentRequest)
           @if($cv->creator_id == auser()->id)
             @include('_particles.approve-entry', ['url' => route('portal.cash-vouchers.approve', $cipher)])
           @endif
         @endif
 
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">Multiple Upload</div>
-                </div>
-                <a href="{{ route('core.media-files.index', 
-                ['folder'=>'Outflows','model'=> class_basename($cv),
-                'id' => vaultin($cv->code)]) }}" 
-                class="btn btn-primary">Upload</a>
-              </div>
-            </div>
-          </div>
-        </div>
-        
+        @include('_particles.multiple-uploads', [
+          'folder' => 'Outflows',
+          'model' => $cv
+        ])
+
         @if($cv->status != 'draft')
           @include('_particles.print-doc')
         @endif
-        <!--Start of Activity Log -->
-        <h3>Document Activity</h3>
-        <div class="card">
-          <div class="card-body">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Voucher'])
-          </div>
-        </div>
-        <!--End of Activity Log -->
+
+        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Voucher'])
       </div>
     </div>
   </div>
@@ -240,16 +202,9 @@
 
 @section('vendor-scripts')
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
-<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  $(".prselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
-@include('_particles.print-doc-js', ['entity' => 'Cash Voucher'])
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection

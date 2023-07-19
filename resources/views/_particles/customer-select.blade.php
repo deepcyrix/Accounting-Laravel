@@ -52,6 +52,12 @@
                   <input type="email" class="form-control" name="email" placeholder="Your email address" id="validationEmailAddress" required>
                 </div>
               </div>
+              <div class="col-lg-12">
+                <div class="mb-3">
+                  <label class="form-label">Contact</label>
+                  <input type="text" class="form-control" maxlength="11" minlength="11" name="contact_num" onkeypress="validateInputx(event)" placeholder="Please enter contact number" id="contact_num">
+                </div>
+              </div>
             </div>
           </div>
           <div class="modal-footer">
@@ -69,6 +75,14 @@
 </div>
 
 <script>
+  function validateInputx(event) {
+    const allowedChars = /[0-9]/;
+    const input = event.key;
+
+    if (!allowedChars.test(input)) {
+      event.preventDefault();
+    }
+  }
   const tinInput = document.getElementById('tin');
   tinInput.addEventListener('input', () => {
     const tinValue = tinInput.value;

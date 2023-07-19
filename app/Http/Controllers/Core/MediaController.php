@@ -93,6 +93,8 @@ class MediaController extends Controller
 
             $modelClass->attachments()->save($media);
 
+            tracelog($modelClass, 'uploaded with supporting files');
+
             return response()->json(['status'=>'success']);
         } else {
             return response()->json(['status'=>'error']);

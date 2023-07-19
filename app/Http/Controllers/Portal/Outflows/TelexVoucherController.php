@@ -12,6 +12,8 @@ use App\Models\Outflows\TelexVoucher;
 use App\Models\Vendor;
 use DB;
 use Illuminate\Http\Request;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use Storage;
 use Str;
 
@@ -249,6 +251,7 @@ class TelexVoucherController extends Controller
             }
             $cv->save();
             tracelog($cv, 'uploaded');
+            Notification::send($cv->creator, new StatusChangedNotification($cv));
         }
 
         return redirect()->route('portal.telex-vouchers.show', $cipher)->withSuccess('Telex Voucher form file has been uploaded.');
@@ -262,6 +265,7 @@ class TelexVoucherController extends Controller
             $cv->approved_date = date('Y-m-d H:i:s');
             $cv->save();
             tracelog($cv, 'approved');
+            Notification::send($cv->creator, new StatusChangedNotification($cv));
         }
 
         return redirect()->route('portal.telex-vouchers.show', $cipher)->withSuccess('Telex Voucher entry has been approved.');
@@ -448,8 +452,9 @@ class TelexVoucherController extends Controller
             $cv->submitted_date = date('Y-m-d H:i:s');
             $cv->save();
             tracelog($cv, 'submitted');
+            Notification::send($cv->creator, new StatusChangedNotification($cv));
         }
 
-        return redirect()->route('portal.telex-vouchers.show', vaultin($cv->code))->withSuccess('Check Voucher Entry has been submitted for printing.');
+        return redirect()->route('portal.telex-vouchers.show', vaultin($cv->code))->withSuccess('Telex Voucher Entry has been submitted for printing.');
     }
 }

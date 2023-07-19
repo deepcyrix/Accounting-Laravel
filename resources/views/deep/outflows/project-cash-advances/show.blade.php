@@ -451,53 +451,16 @@
           @endif
         @endif
 
-        @if($pca->hasFormFile())
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="d-grid gap-2">
-                <span class="text-center">
-                  <a href="{{ route('deep.media-files.retrieve', $pca->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                  <hr>
-                  <div class="form-label">Supporting Files</div>
-                  @foreach($pca->attachments as $file)
-                    @if($file->type == 'sf')
-                      <a href="{{ route('deep.media-files.retrieve', $file->uuid) }}"
-                        target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                        <br>
-                    @endif
-                  @endforeach
-                </span>
-              </div>
-            </div>
-          </div>
-        @endif
-
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">Multiple Upload</div>
-                </div>
-                <a href="{{ route('core.media-files.index',
-                ['folder'=>'Outflows','model'=> class_basename($pca),
-                'id' => vaultin($pca->code)]) }}"
-                class="btn btn-primary">Upload</a>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_particles.multiple-uploads', [
+          'folder' => 'Outflows',
+          'model' => $pca
+        ])
 
         @if($pca->status != 'draft')
           @include('_particles.print-doc')
         @endif
 
-        <h3>Document Activity</h3>
-        <div class="card">
-          <div class="card-body">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Project Cash Advance'])
-          </div>
-        </div>
+        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Project Cash Advance'])
       </div>
     </div>
   </div>

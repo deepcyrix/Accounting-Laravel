@@ -8,6 +8,7 @@ use  App\Models\Activity;
 use App\Models\Bank;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\MediaFile;
+use App\Models\DefaultSignatory;
 use Illuminate\Http\Request;
 use Str;
 
@@ -32,11 +33,14 @@ class AcknowledgementReceiptController extends Controller
 
         $receipts = setSessionDateRangePaginate($request, 'receipts', $receipts, 'received_date');
 
+        $signatories = DefaultSignatory::organizationWide()
+            ->where('document_type', 'acknowledgement-receipts')->get();
+
         if ($request->ajax()) {
             return view('portal.inflows.acknowledgement-receipts.table', compact('receipts'));
         }
 
-        return view('portal.inflows.acknowledgement-receipts.index', compact('breadcrumbs', 'org', 'receipts', 'banks'));
+        return view('portal.inflows.acknowledgement-receipts.index', compact('breadcrumbs', 'org', 'receipts', 'banks', 'signatories'));
     }
 
     public function create()

@@ -50,7 +50,7 @@
                         <td class="col-4 trlabel ps-2">Related CV Entry:</td>
                         <td class="col-8 p-1">
                           <input type="hidden" name="cash_voucher_id" value="{{ $cv->id }}">
-                          <a href="{{ route('portal.cash-vouchers.show', vaultin($cv->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $cv->code }}</a>
+                          <a href="{{ route('portal.cash-vouchers.show', vaultin($cv->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $cv->code }}</a>
                         </td>
                       </tr>
                       <tr id="ca-widget" style="display:none;">
@@ -153,6 +153,12 @@
                                 <td class="ps-3">
                                   <input class="cb-custom me-1" type="radio" id="wtid" name="mop" value="wt" disabled required>
                                   <label for="wtid">Bank/Wire Transfer</label>
+                                </td>
+                              </tr>
+                              <tr>
+                                <td class="ps-0">
+                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" required>
+                                  <label for="txvid">Telex Voucher</label>
                                 </td>
                               </tr>
                             </tbody>

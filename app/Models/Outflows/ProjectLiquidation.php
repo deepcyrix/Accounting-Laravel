@@ -17,6 +17,7 @@ class ProjectLiquidation extends Model
     protected $fillable = [
         'organization_id',
         'project_cash_advance_id',
+        'code',
         'supplier',
         'date',
         'budget_amt',
@@ -45,7 +46,7 @@ class ProjectLiquidation extends Model
     {
         return $this->belongsTo(ProjectCashAdvance::class);
     }
-    
+
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');

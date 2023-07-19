@@ -50,7 +50,7 @@
                         <td class="col-4 trlabel ps-2">Related TV Entry:</td>
                         <td class="col-8 p-1">
                           <input type="hidden" name="telex_voucher_id" value="{{ $txv->id }}">
-                          <a href="{{ route('portal.telex-vouchers.show', vaultin($txv->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $txv->code }}</a>
+                          <a href="{{ route('portal.telex-vouchers.show', vaultin($txv->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $txv->code }}</a>
                         </td>
                       </tr>
                       <tr id="ca-widget" style="display:none;">
@@ -156,11 +156,11 @@
                                 </td>
                               </tr>
                               <tr>
-                                <td class="ps-0">
-                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" checked readonly required>
-                                  <label for="txvid">Telex Voucher</label>
-                                </td>
-                              </tr>
+                              <td class="ps-0">
+                                <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" checked readonly required>
+                                <label for="txvid">Telex Voucher</label>
+                              </td>
+                            </tr>
                             </tbody>
                           </table>
                         </td>

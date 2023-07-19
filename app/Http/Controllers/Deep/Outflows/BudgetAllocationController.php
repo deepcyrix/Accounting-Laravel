@@ -14,6 +14,8 @@ use App\Models\Vendor;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use Storage;
 use Str;
 
@@ -269,6 +271,7 @@ class BudgetAllocationController extends Controller
             $ba->submitted_date = date('Y-m-d H:i:s');
             $ba->save();
             tracelog($ba, 'submitted');
+            Notification::send($ba->creator, new StatusChangedNotification($ba));
         }
 
         return redirect()->route('deep.budget-allocations.show', $cipher)->withSuccess('Budget Allocation Entry has been submitted for printing.');
@@ -309,6 +312,7 @@ class BudgetAllocationController extends Controller
                 $ba->save();
                 DB::commit();
                 tracelog($ba, 'uploaded');
+                Notification::send($ba->creator, new StatusChangedNotification($ba));
             }
 
             return redirect()->route('deep.budget-allocations.show', $cipher)->withSuccess('Budget Allocation form file has been uploaded.');
@@ -328,6 +332,7 @@ class BudgetAllocationController extends Controller
             $ba->approved_date = date('Y-m-d H:i:s');
             $ba->save();
             tracelog($ba, 'locked and closed for modification');
+            Notification::send($ba->creator, new StatusChangedNotification($ba));
         }
 
         return redirect()->route('deep.budget-allocations.show', $cipher)

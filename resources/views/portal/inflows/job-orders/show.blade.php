@@ -11,253 +11,209 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/sales-order.css')}}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
-@endsection 
+@endsection
 
 @section('content')
-  <div class="container-fluid px-4">
-    <div class="row">
-      <div class="col-md-12 col-lg-9 mb-3">
-        <!-- statuses -->
-        <div class="row">
-          <div class="col-12 text-center px-2">
-            @include('_partials.steps', ['statuses' => $statuses, 'model' => $so])
-          </div>
+<div class="container-fluid px-4">
+  <div class="row">
+    <div class="col-md-12 col-lg-9 mb-3">
+      <!-- statuses -->
+      <div class="row">
+        <div class="col-12 text-center px-2">
+          @include('_partials.steps', ['statuses' => $statuses, 'model' => $so])
         </div>
-        <!-- /statuses -->
-        <div id="salesorder-doc" class="doc-preview card border-0 mb-3">
-          <div id="form-printable" class="card-body">
-            @include('_particles.org-info', ['organization' => $org])
-            <section id="doc-header">
-              <div class="d-flex justify-content-between">
-                @include('_particles.customer-info', ['customer' => $so->customer])
-                <div class="invoice-info px-4" style="margin-top:-6px;">
-                  <span class="fw-bold form-title">JOB ORDER</span>
-                  <p id="form-control-no" class="subtitle mb-2"><strong>SO#{{ $so->code }}</strong></p>
-                  <div class="mb-2">
-                    <span class="me-1">Date Issued:</span>
-                    <span class="fw-semibold">{{ date('Y-m-d', strtotime($so->date)) }}</span>
-                  </div>
+      </div>
+      <!-- /statuses -->
+      <div id="salesorder-doc" class="doc-preview card border-0 mb-3">
+        <div id="form-printable" class="card-body">
+          @include('_particles.org-info', ['organization' => $org])
+          <section id="doc-header">
+            <div class="d-flex justify-content-between">
+              @include('_particles.customer-info', ['customer' => $so->customer])
+              <div class="invoice-info px-4" style="margin-top:-6px;">
+                <span class="fw-bold form-title">JOB ORDER</span>
+                <p id="form-control-no" class="subtitle mb-2"><strong>SO#{{ $so->code }}</strong></p>
+                <div class="mb-2">
+                  <span class="me-1">Date Issued:</span>
+                  <span class="fw-semibold">{{ date('Y-m-d', strtotime($so->date)) }}</span>
+                </div>
 
-                  <div class="mb-2">
-                    <span class="me-1">Project:</span>
-                    <span class="fw-semibold">{{ $so->project->name }}</span>
-                  </div>
-                  <div class="mb-2">
-                    <span class="me-1">Status:</span>
-                    <span class="fw-semibold">{{ $so->currentStatus()->name }}</span>
+                <div class="mb-2">
+                  <span class="me-1">Project:</span>
+                  <span class="fw-semibold">{{ $so->project->name }}</span>
                 </div>
-                </div>
+                <div class="mb-2">
+                  <span class="me-1">Status:</span>
+                  <span class="fw-semibold">{{ $so->currentStatus()->name }}</span>
               </div>
-            </section>
+              </div>
+            </div>
+          </section>
 
-            @if($so->salesOrderItems()->count() > 0)
-            <section id="doc-items" class="pt-4">
-              <div class="table-responsive px-2">
-                <table id="doc-items-list" class="table border-top">
-                  <thead>
-                        <tr>
-                          <th>Item</th>
-                          <th>Description</th>
-                      <th class="text-center">Qty</th>
-                      <th class="text-center">Unit Price</th>
-                      <th class="text-center">Amount</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @foreach($so->salesOrderItems as $soi)
-                      @if($soi->itemBreakdowns()->count() > 0)
-                        <tr>
+          @if($so->salesOrderItems()->count() > 0)
+          <section id="doc-items" class="pt-4">
+            <div class="table-responsive px-2">
+              <table id="doc-items-list" class="table border-top">
+                <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Description</th>
+                    <th class="text-center">Qty</th>
+                    <th class="text-center">Unit Price</th>
+                    <th class="text-center">Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @foreach($so->salesOrderItems as $soi)
+                    @if($soi->itemBreakdowns()->count() > 0)
+                      <tr>
+                      <td class="fw-bold">{{ $soi->item }}</td>
+                      <td>
+                        <div class="main-item fw-bold">{{ $soi->description }}</div>
+                        @foreach($soi->itemBreakdowns as $sb)
+                        <div class="sub-item">{{ $sb->description }}</div>
+                        @endforeach
+                      </td>
+                      <td class="text-center">
+                        <div class="main-item">{{ $soi->qty }} {{ $soi->unit_type }}</div>
+                        @foreach($soi->itemBreakdowns as $sb)
+                        <div class="sub-item">{{ $sb->qty }}</div>
+                        @endforeach
+                      </td>
+                      <td class="text-center">{{ monefy($soi->unit_cost) }}</td>
+                      <td class="text-end">{{ monefy($soi->amount) }}</td>
+                    </tr>
+                    @else
+                      <tr>
                         <td class="fw-bold">{{ $soi->item }}</td>
-                        <td>
-                          <div class="main-item fw-bold">{{ $soi->description }}</div>
-                          @foreach($soi->itemBreakdowns as $sb)
-                          <div class="sub-item">{{ $sb->description }}</div>
-                          @endforeach
-                        </td>
-                        <td class="text-center">
-                          <div class="main-item">{{ $soi->qty }} {{ $soi->unit_type }}</div>
-                          @foreach($soi->itemBreakdowns as $sb)
-                          <div class="sub-item">{{ $sb->qty }}</div>
-                          @endforeach
-                        </td>
+                        <td>{{ $soi->description ?? '-' }}</td>
+                        <td class="text-center">{{ $soi->qty }} {{ $soi->unit_type }}</td>
                         <td class="text-center">{{ monefy($soi->unit_cost) }}</td>
                         <td class="text-end">{{ monefy($soi->amount) }}</td>
                       </tr>
-                      @else
-                        <tr>
-                          <td class="fw-bold">{{ $soi->item }}</td>
-                          <td>{{ $soi->description ?? '-' }}</td>
-                          <td class="text-center">{{ $soi->qty }} {{ $soi->unit_type }}</td>
-                          <td class="text-center">{{ monefy($soi->unit_cost) }}</td>
-                          <td class="text-end">{{ monefy($soi->amount) }}</td>
-                        </tr>
-                      @endif
-                        @endforeach
-                      </tbody>
-                    </table>
-                </div>
-            </section>
-            @endif
-
-            <section id="payment-info">
-              <div class="d-flex justify-content-between">
-                {{-- <div id="doc-notes" class="mt-5 ps-3 pe-4">
-                  <p>
-                   // Insert notes here is applicable
-                  </p>
-                </div> --}}
-                <div id="total-breakdown" class="ms-auto pt-4 px-2">
-                  <table id="breakdowns" class="ms-auto text-end ps-5 mb-5">
-                    <tbody>
-                      <tr id="total-1">
-                        <td>Total Amount:</td>
-                        <td>{{ monefy($so->amount) }}</span></td>
-                      </tr>
+                    @endif
+                      @endforeach
                     </tbody>
                   </table>
               </div>
-            </div>
-            </section>
+          </section>
+          @endif
 
+          <section id="payment-info">
+            <div class="d-flex justify-content-between">
+              {{-- <div id="doc-notes" class="mt-5 ps-3 pe-4">
+                <p>
+                  // Insert notes here is applicable
+                </p>
+              </div> --}}
+              <div id="total-breakdown" class="ms-auto pt-4 px-2">
+                <table id="breakdowns" class="ms-auto text-end ps-5 mb-5">
+                  <tbody>
+                    <tr id="total-1">
+                      <td>Total Amount:</td>
+                      <td>{{ monefy($so->amount) }}</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+            </div>
           </div>
+          </section>
+
         </div>
       </div>
-      <div class="col-md-12 col-lg-3">
-        <div class="row">
-          <div class="col-md-6 col-lg-12">
-        @switch($so->currentStatus()->name)
-          @case('Draft')
-            @include('_particles.inflows-cta.jo-draft', [
-              'so' => $so,
-              'cipher' => $cipher,
-            ])
-            @break
-          @case('Sent to client')
-            @if($so->hasFormFile())
+    </div>
+    <div class="col-md-12 col-lg-3">
+      <div class="row">
+        <div class="col-md-6 col-lg-12">
+          @switch($so->currentStatus()->name)
+            @case('Draft')
+              @include('_particles.inflows-cta.jo-draft', [
+                'so' => $so,
+                'cipher' => $cipher,
+              ])
+              @break
+            @case('Sent to client')
+              @if($so->hasFormFile())
+                <div class="card border-0 mb-3">
+                  <div class="card-body row m-1">
+                    <form action="{{ route('portal.job-orders.approve', $cipher) }}" method="POST">
+                      @csrf
+                      <div class="d-grid gap-2">
+                        <button type="submit" id="approve-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              @else
+                @include('_particles.upload-file', [
+                  'url' => route('portal.job-orders.upload', $cipher),
+                  'entity' => 'Job Order'
+                ])
+              @endif
+              @break
+            @case('Approved by client')
+              @include('_particles.create-invoice', [
+                'url' => route('portal.service-invoices.create'),
+                'entity' => 'Service Invoice',
+                'cipher' => $cipher
+              ])
+              @break
+            @case('With service invoice')
               <div class="card border-0 mb-3">
                 <div class="card-body row m-1">
-                  <form action="{{ route('portal.job-orders.approve', $cipher) }}" method="POST">
+                  <form action="{{ route('portal.job-orders.fulfill', $cipher) }}" method="POST">
                     @csrf
                     <div class="d-grid gap-2">
-                      <button type="submit" id="approve-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as Approved by Client</button>
+                      <button type="submit" id="fulfill-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as fulfilled</button>
                     </div>
                   </form>
                 </div>
               </div>
-            @else
-              @include('_particles.upload-file', [
-                'url' => route('portal.job-orders.upload', $cipher),
-                'entity' => 'Job Order'
-              ])
-            @endif
-            @break
-          @case('Approved by client')
-            @include('_particles.create-invoice', [
-              'url' => route('portal.service-invoices.create'),
-              'entity' => 'Service Invoice',
-              'cipher' => $cipher
-            ])
-            @break
-          @case('With service invoice')
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <form action="{{ route('portal.job-orders.fulfill', $cipher) }}" method="POST">
-                  @csrf
-                  <div class="d-grid gap-2">
-                    <button type="submit" id="fulfill-entry-btn" class="btn btn-outline-success mb-1"><i class="ti ti-file-like icon"></i>Mark as fulfilled</button>
-                  </div>
-                </form>
-              </div>
-            </div>
-            @break
-          @default
-            @break
-        @endswitch
-          </div>
-
+              @break
+            @default
+              @break
+          @endswitch
+        </div>
 
         @if($so->invoice)
           <div class="col-md-6 col-lg-12">
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="col-12">
-                <div class="fs-3">Related Sales Invoice No.:</div>
-                <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.service-invoices.show', vaultin($so->invoice->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
-                  < {{ $so->invoice->customer ? $so->invoice->customer->entry : '-' }} >: {{ monefy($so->invoice->balance) }}
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="col-12">
+                  <div class="fs-3">Related Sales Invoice No.:</div>
+                  <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.service-invoices.show', vaultin($so->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
+                    < {{ $so->invoice->customer ? $so->invoice->customer->entry : '-' }} >: {{ monefy($so->invoice->balance) }}
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-          </div>
-        @endif
-
-          <div class="col-md-6 col-lg-12">
-        @if($so->currentStatus()->name != 'Draft')
-          @include('_particles.print-doc')
-        @endif
-          </div>
-
-          <div class="col-md-6 col-lg-12">
-        @if($so->currentStatus()->name == 'done')
-          <x-cardBorder.done url="{{ route('portal.job-orders.submit', vaultin($so->code)) }}"
-            message="Attach File">
-          </x-cardBorder.done>
         @endif
 
         <div class="col-md-6 col-lg-12">
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">List of Files</div>
-                </div>
-                <span class="text-center">
-                    @if($so->hasFormFile())
-                      <a href="{{ route('portal.media-files.retrieve', $so->uuidx) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                    @endif
-                  <hr>
-                  <div class="form-label">Supporting Files</div>
-                  @foreach($so->attachments as $file)
-                    @if(strpos($file->remarks, 'Tax certificate') !== false)
-                      @continue
-                    @endif
-                  @if($file->type == 'sf')
-                    <a href="{{ route('portal.media-files.retrieve', $file->uuid) }}"
-                      target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                      <br>
-                  @endif
-                  @endforeach
-                  </span>
-              </div>
-            </div>
-          </div>
+          @if($so->currentStatus()->name == 'done')
+            <x-cardBorder.done url="{{ route('portal.job-orders.submit', vaultin($so->code)) }}"
+              message="Attach File">
+            </x-cardBorder.done>
+          @endif
         </div>
-        
-        <div class="card border-0 mb-3">
-          <div class="card-body row">
-            <div class="col">
-              <div class="form-label">Multiple Upload</div>
-              <a href="{{ route('core.media-files.index', ['folder'=>'Inflows','model'=> class_basename($so),'id' => vaultin($so->code)]) }}"
-                class="btn btn-primary">Upload</a>
-            </div>
-          </div>
-        </div>
-          </div>
 
-          <div class="col-md-12">
-        <!--Start of Activity Log -->
-        <h3>Document Activity</h3>
-            <div class="card" style="max-height: 35rem">
-              <div class="card-body card-body-scrollable card-body-scrollable-shadow">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Job Order'])
-          </div>
+        <div class="col-md-6 col-lg-12">
+          @include('_particles.multiple-uploads', [
+            'folder' => 'Inflows',
+            'model' => $so
+          ])
+
+          @if($so->currentStatus()->name != 'Draft')
+            @include('_particles.print-doc')
+          @endif
+
+          @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Job Order'])
         </div>
-        <!--End of Activity Log -->
       </div>
     </div>
   </div>
-    </div>
-  </div>
+</div>
 @endsection
 
 @section('vendor-scripts')

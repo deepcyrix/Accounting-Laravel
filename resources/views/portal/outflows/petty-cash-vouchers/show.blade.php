@@ -37,7 +37,7 @@
 					margin-bottom: 20px;
 				}
       }
-  
+
 </style>
 @endsection
 
@@ -135,14 +135,6 @@
                     </tr>
                   </table>
                 </td>
-                {{-- <td class="p-2">
-                  <label class="form-label">Paid By: </label>
-                  <strong>{{ $cv->payor }}</strong>
-                </td>
-                <td class="p-2">
-                  <label class="form-label">Received Payment: </label>
-                  <strong class="text-right">{{ monefy($cv->total_amt) }}</strong>
-                </td> --}}
               </tr>
             </table>
 
@@ -171,7 +163,7 @@
           </div>
         </div>
       </div>
-      
+
       <div class="col-lg-3">
         @if($cv->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
@@ -208,42 +200,10 @@
           @endif
         @endif
 
-        @if($cv->hasFormFile())
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="d-grid gap-2">
-                <span class="text-center">
-                    <a href="{{ route('core.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                    <hr>
-                    <div class="form-label">Supporting Files</div>
-                    @foreach($cv->attachments as $file)
-                      @if($file->type == 'sf')
-                        <a href="{{ route('porta;.media-files.retrieve', $file->uuid) }}"
-                          target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                          <br>
-                      @endif  
-                    @endforeach  
-                  </span>
-              </div>
-            </div>
-          </div>
-        @endif
-
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">Multiple Upload</div>
-                </div>
-                <a href="{{ route('core.media-files.index', 
-                ['folder'=>'Outflows','model'=> class_basename($cv),
-                'id' => vaultin($cv->code)]) }}" 
-                class="btn btn-primary">Upload</a>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_particles.multiple-uploads', [
+          'folder' => 'Outflows',
+          'model' => $cv
+        ])
 
         @if($cv->status != 'draft')
           @include('_particles.print-doc')
@@ -261,42 +221,10 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
-<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  $(".prselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-</script>
-@include('_particles.print-doc-js', ['entity' => 'Petty Cash Voucher'])
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection

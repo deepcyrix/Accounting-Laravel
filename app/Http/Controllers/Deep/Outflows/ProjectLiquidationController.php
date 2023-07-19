@@ -7,6 +7,8 @@ use App\Http\Requests\Deep\LiquidationStoreRequest;
 use App\Models\MediaFile;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use Storage;
 use Str;
 
@@ -86,6 +88,7 @@ class ProjectLiquidationController extends Controller
             }
         }
         tracelog($ca, 'attached with liquidations');
+        Notification::send($ca->creator, new StatusChangedNotification($ca));
 
         return redirect()->route('deep.project-cash-advances.show', vaultin($request->ca_code))
             ->withSuccess('Project Liquidation form successfully associated.');

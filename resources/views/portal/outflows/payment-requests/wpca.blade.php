@@ -50,7 +50,7 @@
                         <td class="col-4 trlabel ps-2">Related PCALF Entry:</td>
                         <td class="col-8 p-1">
                           <input type="hidden" name="project_cash_advance_id" value="{{ $pca->id }}">
-                          <a href="{{ route('portal.project-cash-advances.show', vaultin($pca->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $pca->code }}</a>
+                          <a href="{{ route('portal.project-cash-advances.show', vaultin($pca->code)) }}" ><i class="ti ti-external-link me-1"></i>{{ $pca->code }}</a>
                         </td>
                       </tr>
                       <tr>
@@ -123,6 +123,12 @@
                                 <td class="ps-3">
                                   <input class="cb-custom me-1" type="radio" id="wtid" name="mop" value="wt" required>
                                   <label for="wtid">Bank/Wire Transfer</label>
+                                </td>
+                              </tr>
+                              <tr>
+                                <td class="ps-0">
+                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" required>
+                                  <label for="txvid">Telex Voucher</label>
                                 </td>
                               </tr>
                             </tbody>
@@ -216,7 +222,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">

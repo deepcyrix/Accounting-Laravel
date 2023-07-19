@@ -14,6 +14,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge"/>
     <title>@yield('title') | Maxima</title>
     <!-- CSS files -->
+    <link rel="icon" type="image/png" href="{{ asset('doi/assets/branding/maxima.ico') }}">
     <link href="{{ asset ('css/tabler.min.css')}}" rel="stylesheet"/>
     <link href="{{ asset ('css/tabler-vendors.min.css')}}" rel="stylesheet"/>
     <link href="{{ asset ('css/demo.min.css')}}" rel="stylesheet"/>

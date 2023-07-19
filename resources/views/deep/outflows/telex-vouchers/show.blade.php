@@ -206,33 +206,17 @@
           @endif
         @endif
 
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">Multiple Upload</div>
-                </div>
-                <a href="{{ route('core.media-files.index',
-                ['folder'=>'Outflows','model'=> class_basename($cv),
-                'id' => vaultin($cv->code)]) }}"
-                class="btn btn-primary">Upload</a>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_particles.multiple-uploads', [
+          'folder' => 'Outflows',
+          'model' => $cv
+        ])
 
         @if($cv->status != 'draft')
           @include('_particles.print-doc')
         @endif
-        <!--Start of Activity Log -->
-        <h3>Document Activity</h3>
-        <div class="card">
-          <div class="card-body">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Telex Voucher'])
-          </div>
-        </div>
-        <!--End of Activity Log -->
+
+        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Telex Voucher'])
+
       </div>
     </div>
   </div>

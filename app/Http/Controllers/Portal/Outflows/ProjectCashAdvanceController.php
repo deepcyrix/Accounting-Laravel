@@ -14,6 +14,8 @@ use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Project;
 use DB;
 use Illuminate\Http\Request;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use Storage;
 use Str;
 
@@ -332,6 +334,7 @@ class ProjectCashAdvanceController extends Controller
             $ca->submitted_date = date('Y-m-d H:i:s');
             $ca->save();
             tracelog($ca, 'submitted');
+            Notification::send($ca->creator, new StatusChangedNotification($ca));
         }
 
         return redirect()->route('portal.project-cash-advances.show', $cipher)->withSuccess('Project Cash Advance Entry has been submitted for printing.');
@@ -372,6 +375,7 @@ class ProjectCashAdvanceController extends Controller
                 $ca->save();
                 DB::commit();
                 tracelog($ca, 'uploaded');
+                Notification::send($ca->creator, new StatusChangedNotification($ca));
             }
 
             return redirect()->route('portal.project-cash-advances.show', $cipher)->withSuccess('Project Cash Advance form file has been uploaded.');
@@ -423,6 +427,7 @@ class ProjectCashAdvanceController extends Controller
             $ca->approved_date = date('Y-m-d H:i:s');
             $ca->save();
             tracelog($ca, 'locked and closed for modification');
+            Notification::send($ca->creator, new StatusChangedNotification($ca));
         }
 
         return redirect()->route('portal.project-cash-advances.show', $cipher)

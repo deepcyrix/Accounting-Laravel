@@ -1,0 +1,185 @@
+@extends('_layouts.portal')
+
+@section('title', $organization->name. ' Document Settings')
+
+@section('page-styles')
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+@endsection
+
+@section('header-actions')
+  <div class="col-auto ms-auto">
+    <div class="btn-list">
+      <a class="ms-1 store-record btn btn-primary" href="javascript:void(0);"
+        data-bs-toggle="offcanvas" data-bs-target="#entity-add"
+        role="button" aria-controls="offcanvasEnd">
+          <i class="ti ti-plus icon"></i> Add Document Signatory
+      </a>
+    </div>
+  </div>
+@endsection
+
+@section('content')
+<div class="container-xl">
+  <div class="card">
+    <div class="row g-0">
+      <div class="col-3 d-md-block border-end">
+        @include('portal.organization._partials.sidemenu')
+      </div>
+      <div class="col d-flex flex-column">
+        <div class="card-body">
+          <div class="mb-4">
+            <h2 class="mt-1">Document Setting</h2>
+            <p>All information here will be shown in your Organization's Document</p>
+          </div>
+          <div class="px-3">
+            @forelse($defaultSignatories->groupBy('document_type') as $documentType => $signatoryGroup)
+              <h3 class="card-title mt-4 text-primary">{{ kebabToWords($documentType) }}</h3>
+              <section id="outflows-footer" class="mb-3">
+                <div class="row d-flex justify-content-center text-center">
+                  @foreach($signatoryGroup as $signatory)
+                  <div class="signatory-entry col-4 mb-3">
+                    <div class="sign-title prim">{{ $signatory->title }}:
+                      <a class="ms-1 update-record" href="javascript:void(0);"
+                      data-id="{{ vaultin($signatory->id) }}"
+                      data-bs-toggle="offcanvas" data-bs-target="#entity-add">
+                        <i class="ti ti-edit"></i>
+                      </a>
+                    </div>
+                    <div id="prep-by" class="fw-bold mt-4">{{ $signatory->name }}</div>
+                    <div id="position">{{ $signatory->position }}</div>
+                  </div>
+                  @endforeach
+                </div>
+              </section>
+              @if(!$loop->last)
+              <hr />
+              @endif
+            @empty
+            <h3 class="card-title mt-4 text-primary">No settings yet..</h3>
+            @endforelse
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('offcanvas')
+<div class="offcanvas offcanvas-end" tabindex="-1" id="entity-add" aria-labelledby="offcanvasEndLabel">
+  <div class="offcanvas-header">
+      <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-battery-automotive me-1"></i><span id="form-title">Add Signatory For </span><span id="doc_model">model</span></h2>
+      <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <form action="#" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
+    <div class="offcanvas-body">
+      @csrf
+      <div class="mb-3">
+        <label class="form-label">Apply to:</label>
+        <select id="mod-select" class="modselect" name="document_type">
+          <option value="">None</option>
+          @foreach($modules as $module)
+            <option value="{{ $module }}">{{ kebabToWords($module) }}</option>
+          @endforeach
+        </select>
+        @include('_particles.validation', [
+            'invalid' => 'select module'
+          ])
+      </div>
+      <div class="mb-3">
+        <label class="form-label required">Title</label>
+        <input type="text" class="form-control" name="title" placeholder="Enter title" id="validationTitle" required>
+        @include('_particles.validation', [
+          'invalid' => 'enter title'
+        ])
+      </div>
+      <div class="mb-3">
+        <label class="form-label required">Name</label>
+        <input type="text" class="form-control" name="name" placeholder="Enter name" id="validationName" required>
+        @include('_particles.validation', [
+          'invalid' => 'enter name'
+        ])
+      </div>
+      <div class="mb-3">
+        <label class="form-label required">Position</label>
+        <input type="text" class="form-control" name="position" placeholder="Enter position" id="validationPosition" required>
+        @include('_particles.validation', [
+          'invalid' => 'enter position'
+        ])
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Level(Optional)</label>
+        <input type="number" step="1" min="0" class="form-control" name="level" placeholder="Enter level" id="validationLevel">
+        <small>If no level, will auto increment based on highest level.</small>
+        @include('_particles.validation', [
+          'invalid' => 'enter level'
+        ])
+      </div>
+    </div>
+    <div class="offcanvas-footer">
+      <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
+        SAVE
+      </button>
+    </div>
+  </form>
+</div>
+@endsection
+
+@section('vendor-scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+@endsection
+
+@section('page-scripts')
+@include('_partials.validation-js')
+<script type="text/javascript">
+  $(".modselect").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Module..",
+    dropdownParent: $('#entity-add')
+  });
+</script>
+<script>
+  $(document).on('click', '.store-record', function () {
+    var url = route('portal.organization.document-settings.store');
+    var offcanvas = $('#offcanvas-form');
+
+    $('#form-title').text('Add Signatory For');
+
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('POST');
+    offcanvas.find('#form-submit-btn').text('Invite');
+
+    $('#offcanvas-form')[0].reset();
+    $(':input','#offcanvas-form')
+      .not(':button, :submit, :reset, :hidden')
+      .val('')
+      .prop('checked', false)
+      .prop('selected', false);
+  });
+</script>
+<script>
+  $(document).on('click', '.update-record', function () {
+    var settings_id = $(this).data('id');
+    var offcanvas = $('#offcanvas-form');
+    var url = route('portal.organization.document-settings.update', settings_id);
+
+    $('#form-title').text('Edit Signatory For');
+
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('PATCH');
+
+    $.get(route('portal.organization.document-settings.edit', settings_id), function (data) {
+      offcanvas.find('#mod-select').val(data.signatory.document_type).trigger('change');
+
+      offcanvas.find('#validationTitle').val(data.signatory.title);
+      offcanvas.find('#validationName').val(data.signatory.name);
+      offcanvas.find('#validationPosition').val(data.signatory.position);
+      offcanvas.find('#validationLevel').val(data.signatory.level);
+
+      offcanvas.find('#form-submit-btn').text('Save changes');
+    });
+  });
+</script>
+@endsection

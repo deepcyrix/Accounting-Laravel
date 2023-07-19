@@ -51,9 +51,9 @@ class TelexVoucher extends Model
         return $this->attachments()->whereType('ff')->first() ? true : false;
     }
 
-    public function getUuidAttribute()
+    public function getFfUuidAttribute()
     {
-        return $this->attachments()->whereType('ff')->first()->uuid ?? '';
+        return $this->attachments()->whereType('ff')->first()->uuid;
     }
 
     public function getVoucherEntryAttribute()
@@ -79,6 +79,11 @@ class TelexVoucher extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function signatories()
+    {
+        return $this->morphMany(Signatory::class, 'signatoryable');
     }
 
     public function creator()

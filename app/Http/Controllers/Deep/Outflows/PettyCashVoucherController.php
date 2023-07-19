@@ -12,6 +12,8 @@ use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Vendor;
 use DB;
 use Illuminate\Http\Request;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Support\Facades\Notification;
 use Storage;
 use Str;
 
@@ -344,6 +346,7 @@ class PettyCashVoucherController extends Controller
                 $cv->attachments()->save($media);
             }
             tracelog($cv, 'uploaded');
+            Notification::send($cv->creator, new StatusChangedNotification($cv));
         }
 
         return redirect()->route('deep.petty-cash-vouchers.show', $cipher)->withSuccess('Petty Cash Voucher form file has been uploaded.');
@@ -357,6 +360,7 @@ class PettyCashVoucherController extends Controller
             $cv->approved_date = date('Y-m-d H:i:s');
             $cv->save();
             tracelog($cv, 'approved');
+            Notification::send($cv->creator, new StatusChangedNotification($cv));
         }
 
         return redirect()->route('deep.petty-cash-vouchers.show', $cipher)->withSuccess('Petty Cash Voucher entry has been approved.');
@@ -498,6 +502,7 @@ class PettyCashVoucherController extends Controller
             $cv->submitted_date = date('Y-m-d H:i:s');
             $cv->save();
             tracelog($cv, 'submitted');
+            Notification::send($cv->creator, new StatusChangedNotification($cv));
         }
 
         return redirect()->route('deep.petty-cash-vouchers.show', vaultin($cv->code))->withSuccess('Check Voucher Entry has been submitted for printing.');

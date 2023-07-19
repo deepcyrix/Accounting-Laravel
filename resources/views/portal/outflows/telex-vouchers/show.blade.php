@@ -144,12 +144,6 @@
       </div>
 
       <div class="col-lg-3">
-        <!-- status CTA switcher -->
-        {{-- @switch($cv->status)
-          @case($cv->status)
-            @include('portal.outflows._particles.cv-'.$cv->status, ['cv' => $cv])
-            @break
-        @endswitch --}}
         @if($cv->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
             'ca' => $cv,
@@ -179,48 +173,16 @@
           @endif
         @endif
 
-        @if($cv->hasFormFile())
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="d-grid gap-2">
-                <span class="text-center">
-                  <a href="{{ route('core.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                  <hr>
-                  <div class="form-label">Supporting Files</div>
-                  @foreach($cv->attachments as $file)
-                    @if($file->type == 'sf')
-                      <a href="{{ route('core.media-files.retrieve', $file->uuid) }}"
-                        target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                        <br>
-                    @endif
-                  @endforeach
-                </span>
-              </div>
-            </div>
-          </div>
-        @endif
-
         @if($cv->status == 'uploaded' && $cv->paymentRequest)
           @if($cv->creator_id == auser()->id)
             @include('_particles.approve-entry', ['url' => route('portal.telex-vouchers.approve', $cipher)])
           @endif
         @endif
 
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <div class="mt-1">
-                  <div class="form-label">Multiple Upload</div>
-                </div>
-                <a href="{{ route('core.media-files.index',
-                ['folder'=>'Outflows','model'=> class_basename($cv),
-                'id' => vaultin($cv->code)]) }}"
-                class="btn btn-primary">Upload</a>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_particles.multiple-uploads', [
+          'folder' => 'Outflows',
+          'model' => $cv
+        ])
 
         @if($cv->status != 'draft')
           @include('_particles.print-doc')
@@ -240,16 +202,9 @@
 
 @section('vendor-scripts')
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
-<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  $(".prselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
-@include('_particles.print-doc-js', ['entity' => 'Telex Voucher'])
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection

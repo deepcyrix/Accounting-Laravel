@@ -131,7 +131,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Request Date:</td>
                         <td class="col-8 p-1">
-                          {{ date('Y-m-d', strtotime($cashAdvance->applied_date)) }}
+                          {{ date('M m, Y', strtotime($cashAdvance->request_date)) }}
                         </td>
                       </tr>
                       <tr>

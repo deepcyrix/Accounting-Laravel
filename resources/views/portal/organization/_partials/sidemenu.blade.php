@@ -18,6 +18,23 @@
         </div>
       </div>
     </a>
+    <a href="{{ route('portal.organization.document-settings.index') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.organization.document-settings.index') }}">
+      <div class="row">
+        <div class="col-auto">
+            <div class="sw-9 sh-10 d-inline-block d-flex justify-content-center align-items-center">
+                <i class="ti ti-file icon text-primary"></i>
+            </div>
+        </div>
+        <div class="col">
+          <div class="d-flex flex-column ps-0 pt-0 pb-0 h-100 justify-content-center d-none d-md-block">
+              <div class="d-flex flex-column">
+              <div class="text-alternate">Document Settings</div>
+              <div class="text-small text-muted">Setup document-related settings</div>
+              </div>
+          </div>
+        </div>
+      </div>
+    </a>
     @can('list organizations')
     <a href="{{ route('portal.organization.logs') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.organization.logs') }}">
       <div class="row">

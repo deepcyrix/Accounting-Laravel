@@ -269,6 +269,7 @@ class JobOrderController extends OrderController
                 'remarks' => 'Job Order sent to client for review',
             ]);
             $order->statusFlags()->save($status);
+            Notification::send($order->creator, new StatusChangedNotification($order));
             tracelog($order, 'sent to client for review');
         }
 
@@ -313,6 +314,7 @@ class JobOrderController extends OrderController
                 'remarks' => 'Job Order has been marked as fulfilled',
             ]);
             $order->statusFlags()->save($status);
+            Notification::send($order->creator, new StatusChangedNotification($order));
             tracelog($order, 'marked as fulfilled');
 
             return redirect()->route(userSide() . '.job-orders.show', $cipher)

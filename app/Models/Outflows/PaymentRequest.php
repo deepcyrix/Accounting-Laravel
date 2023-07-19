@@ -134,6 +134,11 @@ class PaymentRequest extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    public function signatories()
+    {
+        return $this->morphMany(Signatory::class, 'signatoryable');
+    }
+
     public function paymentRequestItems()
     {
         return $this->hasMany(PaymentRequestItem::class);

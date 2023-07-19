@@ -65,7 +65,7 @@ class BudgetAllocation extends Model
         return $this->attachments()->whereType('ff')->first() ? true : false;
     }
 
-    public function getUuidAttribute()
+    public function getFfUuidAttribute()
     {
         return $this->attachments()->whereType('ff')->first()->uuid;
     }
@@ -78,6 +78,11 @@ class BudgetAllocation extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function signatories()
+    {
+        return $this->morphMany(Signatory::class, 'signatoryable');
     }
 
     public function allocationItems()
