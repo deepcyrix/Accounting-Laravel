@@ -61,7 +61,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Request Date:</td>
                         <td class="col-8 p-1">
-                          {{ date('Y-m-d', strtotime($ca->request_date)) }}
+                          {{ date('M d, Y', strtotime($ca->request_date)) }}
                         </td>
                       </tr>
                       <tr>
@@ -225,7 +225,7 @@
                         <dt class="col-sm-4 trline">Reimbursed By</dt>
                         <dd class="col-sm-8">{{ $ca->reimbursement->reimbursed_by }}</dd>
                         <dt class="col-sm-4 trline">Reimbursed Date</dt>
-                        <dd class="col-sm-8">{{ date('Y-m-d', strtotime($ca->reimbursement->reimbursed_date)) }}</dd>
+                        <dd class="col-sm-8">{{ date('M d, Y', strtotime($ca->reimbursement->reimbursed_date)) }}</dd>
                         <dt class="col-sm-4 trline">Variance</dt>
                         <dd class="col-sm-8">{{ monefy(abs($ca->reimbursement->variance_value)) }}</dd>
                       @else
@@ -234,7 +234,7 @@
                         <dt class="col-sm-4 trline">Received By</dt>
                         <dd class="col-sm-8">{{ $ca->cashReturn->received_by }}</dd>
                         <dt class="col-sm-4 trline">Cash Returned Date</dt>
-                        <dd class="col-sm-8">{{ date('Y-m-d', strtotime($ca->cashReturn->returned_date)) }}</dd>
+                        <dd class="col-sm-8">{{ date('M d, Y', strtotime($ca->cashReturn->returned_date)) }}</dd>
                         <dt class="col-sm-4 trline">Variance</dt>
                         <dd class="col-sm-8">{{ monefy(abs($ca->cashReturn->variance_value)) }}</dd>
                       @endif

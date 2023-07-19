@@ -375,7 +375,7 @@
                           </div>
                         </td>
                         <td class="col-3 trline">
-                          Liquidation Date: <br>{{ date('Y-m-d h:i A', strtotime($pr->cashAdvance->validated_date)) }}
+                          Liquidation Date: <br>{{ date('M d, Y', strtotime($pr->cashAdvance->validated_date)) }}
                         </td>
                       </tr>
                       <tr>

@@ -35,7 +35,7 @@
                   <p id="form-control-no" class="subtitle mb-2"><strong>SO#{{ $so->code }}</strong></p>
                   <div class="mb-2">
                     <span class="me-1">Date Issued:</span>
-                    <span class="fw-semibold">{{ date('Y-m-d', strtotime($so->date)) }}</span>
+                    <span class="fw-semibold">{{ date('M d, Y', strtotime($so->date)) }}</span>
                   </div>
 
                   <div class="mb-2">

@@ -49,7 +49,7 @@
             {{ accting_format($jo->amount) }}
           </td>
           <td class="text-center">
-            {{  date('Y-m-d', strtotime($jo->date))  }}
+            {{  date('M d, Y', strtotime($jo->date))  }}
           </td>
           <td class="text-center">{{ $jo->created_at->diffForHumans() }}</td>
           <td class="text-center">
@@ -85,7 +85,7 @@
               <span class="text-nowrap">
                 @can('permanent-delete salesorders')
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.job-orders.forceDelete', $jo->id) }}" 
+                  data-url="{{ route('deep.job-orders.forceDelete', $jo->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash icon"></i>
@@ -93,7 +93,7 @@
                 @endcan
                 @can('restore salesorders')
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.job-orders.restore', $jo->id) }}" 
+                  data-url="{{ route('deep.job-orders.restore', $jo->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat icon"></i>

@@ -55,7 +55,7 @@
           <td style="max-width: 300px;" class="text-center">{{ accting_format($record->total_expected_amt) }}</td>
           {{-- <td style="max-width: 300px;" class="text-center">{{ accting_format($record->actual_amt) }}</td> --}}
           <td class="text-center">
-            {{ $record->received_date? date('Y-m-d', strtotime($record->received_date)) : '-'  }}
+            {{ $record->received_date? date('M d, Y', strtotime($record->received_date)) : '-'  }}
           </td>
           <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
           <td class="text-center">

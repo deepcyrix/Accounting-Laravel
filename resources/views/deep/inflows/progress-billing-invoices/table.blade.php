@@ -50,10 +50,10 @@
             {{ accting_format($item->total) }}
           </td>
           <td class="text-center">
-            {{ date('Y-m-d', strtotime($item->inv_date)) }}
+            {{ date('M d, Y', strtotime($item->inv_date)) }}
           </td>
           <td class="text-center">
-            {{ date('Y-m-d', strtotime($item->due_date)) }}
+            {{ date('M d, Y', strtotime($item->due_date)) }}
           </td>
           <td class="text-center">{{ $item->created_at->diffForHumans() }}</td>
           <td class="text-center">
@@ -62,10 +62,10 @@
             <span class="text-nowrap">
               @if($item->currentStatus()->name == 'Draft')
                 @can('update invoices')
-                <a class="me-1 update-record" data-id="{{ $item->id }}" 
+                <a class="me-1 update-record" data-id="{{ $item->id }}"
                   href="
                   {{ route('deep.progress-billing-invoices.edit',vaultin($item->code)) }}
-                  " 
+                  "
                   role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
@@ -93,7 +93,7 @@
               <span class="text-nowrap">
                 @can('permanent-delete invoices')
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.progress-billing-invoices.forceDelete', $item->id) }}" 
+                  data-url="{{ route('deep.progress-billing-invoices.forceDelete', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash icon"></i>
@@ -101,7 +101,7 @@
                 </a>
                 @can('restore invoices')
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.progress-billing-invoices.restore', $item->id) }}" 
+                  data-url="{{ route('deep.progress-billing-invoices.restore', $item->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat icon"></i>
