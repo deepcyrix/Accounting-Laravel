@@ -119,6 +119,13 @@
       "permission": "list vendors"
     },
     {
+      "type": "",
+      "url": "core/signatories",
+      "name": "Signatories",
+      "slug": "core.signatories.index",
+      "icon": "rubber-stamp"
+    },
+    {
       "type": "navheader",
       "navheader": "System",
       "permission": "view system area"
