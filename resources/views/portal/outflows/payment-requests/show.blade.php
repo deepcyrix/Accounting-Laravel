@@ -143,8 +143,8 @@
                             <table id="tbl-exp-breakdown" class="w-100">
                               <thead>
                                 <tr>
-                                  <th>Expense Item</th>
                                   <th>SD ID</th>
+                                  <th>Expense Item</th>
                                   <th>Purpose</th>
                                   <th>Amount</th>
                                 </tr>
@@ -152,9 +152,9 @@
                               <tbody>
                                 @forelse($pr->cashAdvance->liquidations as $lq)
                                 <tr>
-                                  <td>{{ $lq->budget_item }}</td>
                                   <td>SD{{ $lq->code }}</td>
-                                  <td>{{ monefy($lq->purpose) }}</td>
+                                  <td>{{ $lq->budget_item }}</td>
+                                  <td>{{ $lq->purpose }}</td>
                                   <td class="text-end">{{ monefy($lq->budget_amt) }}</td>
                                 </tr>
                                 @empty
@@ -177,8 +177,8 @@
                             <table id="tbl-exp-breakdown" class="w-100">
                               <thead>
                                 <tr>
-                                  <th>Expense Item</th>
                                   <th>SD ID</th>
+                                  <th>Expense Item</th>
                                   <th>Purpose</th>
                                   <th>Amount</th>
                                 </tr>
@@ -186,9 +186,9 @@
                               <tbody>
                                 @forelse($pr->projectCashAdvance->liquidations as $lq)
                                 <tr>
-                                  <td>{{ $lq->budget_item }}</td>
                                   <td>SD{{ $lq->code }}</td>
-                                  <td>{{ monefy($lq->purpose) }}</td>
+                                  <td>{{ $lq->budget_item }}</td>
+                                  <td>{{ $lq->purpose }}</td>
                                   <td class="text-end">{{ monefy($lq->budget_amt) }}</td>
                                 </tr>
                                 @empty
@@ -212,8 +212,8 @@
                             <table id="tbl-exp-breakdown" class="w-100">
                               <thead>
                                 <tr>
-                                  <th>Expense Item</th>
                                   <th>SD ID</th>
+                                  <th>Expense Item</th>
                                   <th>Purpose</th>
                                   <th>Amount</th>
                                 </tr>
@@ -221,8 +221,8 @@
                               <tbody>
                                 @forelse($pr->paymentRequestItems as $pri)
                                 <tr>
-                                  <td>{{ $pri->name }}</td>
                                   <td>SD{{ $pri->code }}</td>
+                                  <td>{{ $pri->name }}</td>
                                   <td>{{ $pri->purpose }}</td>
                                   <td class="text-end">{{ monefy($pri->amt) }}</td>
                                 </tr>
