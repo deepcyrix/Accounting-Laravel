@@ -126,6 +126,21 @@
             'url' => route('portal.budget-allocations.upload', $cipher),
             'entity' => 'Budget Allocation'
           ])
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="col-12">
+                <div class="d-grid gap-2">
+                  <a href="{{ route('portal.budget-allocations.edit', $cipher) }}"
+                    class="btn btn-outline-primary mb-1 update-record">
+                    <i class="ti ti-edit icon"></i>
+                    <span>
+                        Edit Entry
+                    </span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
         @endif
 
         @include('_particles.multiple-uploads', [

@@ -63,7 +63,7 @@
             @endif
           </td>
           <td>
-            {{ $record->request_date }}
+            {{ date('M d, Y', strtotime($record->request_date)) }}
           </td>
           <td class="text-end">
             {{ accting_format($record->total_amt) }}
