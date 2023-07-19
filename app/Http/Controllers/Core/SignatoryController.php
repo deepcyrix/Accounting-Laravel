@@ -32,6 +32,14 @@ class SignatoryController extends Controller
             \App\Models\Inflows\Invoice::class,
             \App\Models\Inflows\OtherInflow::class,
             \App\Models\Inflows\AcknowledgementReceipt::class,
+            \App\Models\Outflows\BudgetAllocation::class,
+            \App\Models\Outflows\CashAdvance::class,
+            \App\Models\Outflows\CashVoucher::class,
+            \App\Models\Outflows\CheckVoucher::class,
+            \App\Models\Outflows\PaymentRequest::class,
+            \App\Models\Outflows\PettyCashVoucher::class,
+            \App\Models\Outflows\ProjectCashAdvance::class,
+            \App\Models\Outflows\TelexVoucher::class,
             // Add other related models here
         ];
 
