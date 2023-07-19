@@ -139,6 +139,8 @@
                 </p>
               </div>
             </div>
+
+            @include('_partials.signatories', ['signatories' => $signatories])
           </div>
         </div>
       </div>

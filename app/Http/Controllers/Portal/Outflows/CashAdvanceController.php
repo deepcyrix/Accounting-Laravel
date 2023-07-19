@@ -7,6 +7,7 @@ use App\Http\Requests\Portal\CaQuickStoreRequest;
 use App\Http\Requests\Portal\CashAdvanceStoreRequest;
 use App\Http\Requests\Portal\CashAdvanceUpdateRequest;
 use App\Models\Activity;
+use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
@@ -194,12 +195,15 @@ class CashAdvanceController extends Controller
                 ['status' => 'approved', 'date' => humanify($ca->approved_date), 'display' => 'Closed'],
             ];
 
+            $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'cash-advances')->get()->sortBy('level');
             $paymentRequests = PaymentRequest::organizationWide()->get();
             $activities = Activity::where('subject_type', CashAdvance::class)->where('subject_id', $ca->id)->get();
 
             return view('portal.outflows.cash-advances.show', compact(
                 'breadcrumbs',
                 'activities',
+                'signatories',
                 'organization',
                 'ca',
                 'paymentRequests',

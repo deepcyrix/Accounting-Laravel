@@ -245,25 +245,7 @@
             @endif
           </section>
 
-          <section id="outflows-footer" class="mt-5 mb-3">
-            <div class="row d-flex justify-content-center text-center">
-              <div class="signatory-entry col-4">
-                <div class="sign-title">Prepared By:</div>
-                <div id="prep-by" class="fw-bold mt-4">Cyrix Joshua B. Corpuz</div>
-                <div id="position">Associate Consultant</div>
-              </div>
-              <div class="signatory-entry col-4">
-                <div class="sign-title">Reviewed By:</div>
-                <div id="prep-by" class="fw-bold mt-4">Mira Jhontana C. Reyes</div>
-                <div id="position">Assistant Manager</div>
-              </div>
-              <div class="signatory-entry col-4">
-                <div class="sign-title">Approved By:</div>
-                <div id="prep-by" class="fw-bold mt-4">Ricky Dela Cruz</div>
-                <div id="position">Manager</div>
-              </div>
-            </div>
-          </section>
+          @include('_partials.signatories', ['signatories' => $signatories])
         </div>
       </div>
     </div>

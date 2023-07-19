@@ -217,7 +217,7 @@
               </div>
             </div> --}}
 
-            <table class="table table-borderless">
+            {{-- <table class="table table-borderless">
               <tr>
                 <td class="block p-2">
                   <table>
@@ -255,7 +255,9 @@
                   </table>
                 </td>
               </tr>
-            </table>
+            </table> --}}
+
+            @include('_partials.signatories', ['signatories' => $signatories])
           </div>
         </div>
       </div>

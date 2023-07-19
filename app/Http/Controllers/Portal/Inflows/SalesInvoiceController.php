@@ -7,6 +7,7 @@ use App\Http\Requests\Portal\InvoiceStoreRequest;
 use App\Http\Requests\Portal\InvoiceUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
+use App\Models\DefaultSignatory;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Project;
@@ -199,12 +200,14 @@ class SalesInvoiceController extends InvoiceController
                 ['name'=>   'Sales Invoice Entry details'],
             ];
 
+            $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'sales-invoices')->get()->sortBy('level');
             $statuses = listStatuses('sales-invoices', $invoice);
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)
                 ->get();
 
-            return view('portal.inflows.sales-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities'));
+            return view('portal.inflows.sales-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories'));
         } else {
             return redirect()->route('portal.sales-invoices.index')
                 ->with('danger', 'Invalid invoice entry..');

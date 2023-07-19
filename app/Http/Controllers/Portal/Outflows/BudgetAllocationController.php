@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\AllocationStoreRequest;
 use App\Http\Requests\Portal\AllocationUpdateRequest;
 use App\Models\Activity;
+use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\AllocationItem;
 use App\Models\Outflows\BudgetAllocation;
@@ -252,11 +253,14 @@ class BudgetAllocationController extends Controller
             ['name'=>   'Budget Allocation Form details'],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'budget-allocations')->get()->sortBy('level');
         $activities = Activity::where('subject_type', BudgetAllocation::class)->where('subject_id', $allocation->id)->get();
 
         return view('portal.outflows.budget-allocations.show', compact(
             'breadcrumbs',
             'org',
+            'signatories',
             'allocation',
             'activities',
             'cipher'

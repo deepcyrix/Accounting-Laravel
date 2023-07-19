@@ -84,8 +84,16 @@ class SettingsController extends Controller
         $entry->position = $request->position;
         $entry->level = $lastLevel ? $lastLevel + 1 : 1;
         $entry->save();
-
         return redirect()->route('portal.organization.document-settings.index')
             ->withSuccess('Document settings updated successfully!');
+    }
+
+    public function destroy($id)
+    {
+        $entry = DefaultSignatory::find(vaultout($id));
+        $entry->delete();
+
+        return redirect()->route('portal.organization.document-settings.index')
+                ->with('success', 'Signatory entry deleted!');
     }
 }

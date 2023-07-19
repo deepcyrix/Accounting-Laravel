@@ -62,6 +62,7 @@
             <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
           </section>
         </div>
+        @include('_partials.signatories', ['signatories' => $signatories])
       </div>
     </div>
     <div class="col-md-12 col-lg-3">

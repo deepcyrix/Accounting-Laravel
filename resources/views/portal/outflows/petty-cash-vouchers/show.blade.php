@@ -138,6 +138,8 @@
               </tr>
             </table>
 
+            @include('_partials.signatories', ['signatories' => $signatories])
+
             {{-- <div class="row">
               <div class="col-md-4 col-sm-12">
                 <div class="mb-3">

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal\Outflows;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CashVoucherStoreRequest;
 use App\Models\Activity;
+use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashItem;
 use App\Models\Outflows\CashVoucher;
@@ -287,7 +288,8 @@ class CashVoucherController extends Controller
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
-
+            $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'cash-vouchers')->get()->sortBy('level');
             $activities = Activity::where('subject_type', CashVoucher::class)
                 ->where('subject_id', $cv->id)
                 ->get();
@@ -304,6 +306,7 @@ class CashVoucherController extends Controller
                 'appStatuses',
                 'breadcrumbs',
                 'org',
+                'signatories',
                 'cv',
                 'cipher',
                 'steps',

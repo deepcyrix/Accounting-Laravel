@@ -7,6 +7,7 @@ use App\Http\Requests\Portal\OtherInflowStoreRequest;
 use App\Http\Requests\Portal\OtherInflowUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
+use App\Models\DefaultSignatory;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\OtherInflowItem;
 use App\Models\MediaFile;
@@ -254,6 +255,8 @@ class OtherInflowController extends Controller
                 ['link'=> route('portal.other-inflows.index'), 'name'=>'Other Inflows'],
                 ['name'=>   'Other Inflow Entry details'],
             ];
+            $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'other-inflows')->get()->sortBy('level');
             $projects = Project::organizationWide()->get();
             $activities = Activity::where('subject_type', OtherInflow::class)
                 ->where('subject_id', $ot->id)
@@ -261,7 +264,7 @@ class OtherInflowController extends Controller
 
             return view(
                 'portal.inflows.other-inflows.show',
-                compact('breadcrumbs', 'org', 'ot', 'activities', 'projects')
+                compact('breadcrumbs', 'org', 'ot', 'activities', 'projects', 'signatories')
             );
         } else {
             return redirect()->route('portal.other-inflows.index')

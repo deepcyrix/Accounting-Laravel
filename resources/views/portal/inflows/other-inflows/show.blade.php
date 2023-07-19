@@ -176,6 +176,8 @@
               </div>
               <div class="col-1"></div>
             </div>
+
+            @include('_partials.signatories', ['signatories' => $signatories])
           </div>
         </div>
       </div>

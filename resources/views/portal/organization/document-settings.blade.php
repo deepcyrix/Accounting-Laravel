@@ -45,6 +45,8 @@
                       data-bs-toggle="offcanvas" data-bs-target="#entity-add">
                         <i class="ti ti-edit"></i>
                       </a>
+                      <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.organization.document-settings.destroy', vaultin($signatory->id)) }}"><i class="ti ti-trash"></i>
+                      </a>
                     </div>
                     <div id="prep-by" class="fw-bold mt-4">{{ $signatory->name }}</div>
                     <div id="position">{{ $signatory->position }}</div>
@@ -64,6 +66,10 @@
     </div>
   </div>
 </div>
+@endsection
+
+@section('modals')
+@include('_partials.delete-modal', ['entity' => 'Signatory Settings']);
 @endsection
 
 @section('offcanvas')
@@ -132,6 +138,7 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
+@include('_partials.delete-js')
 <script type="text/javascript">
   $(".modselect").select2({
     dropdownAutoWidth: true,

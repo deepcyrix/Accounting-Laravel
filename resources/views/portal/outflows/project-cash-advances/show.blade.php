@@ -296,7 +296,7 @@
                 <div class="col-1"></div>
             </div>
             @endif
-            <div class="row mb-3 mt-4">
+            {{-- <div class="row mb-3 mt-4">
               <div class="col-1"></div>
               <div class="col-10">
                 <table class="table table-borderless">
@@ -355,7 +355,8 @@
                 </table>
               </div>
               <div class="col-1"></div>
-            </div>
+            </div> --}}
+            @include('_partials.signatories', ['signatories' => $signatories])
           </div>
         </div>
       </div>

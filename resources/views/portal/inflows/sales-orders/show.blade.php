@@ -120,6 +120,7 @@
               </div>
             </section>
 
+            @include('_partials.signatories', ['signatories' => $signatories])
           </div>
         </div>
       </div>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\CheckVoucherStoreRequest;
 use App\Models\Activity;
 use App\Models\Bank;
+use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\CheckItem;
 use App\Models\Outflows\CheckVoucher;
@@ -142,7 +143,8 @@ class CheckVoucherController extends Controller
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
-
+            $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'check-vouchers')->get()->sortBy('level');
             $activities = Activity::where('subject_type', CheckVoucher::class)
                 ->where('subject_id', $cv->id)
                 ->get();
@@ -158,6 +160,7 @@ class CheckVoucherController extends Controller
             return view('portal.outflows.check-vouchers.show', compact(
                 'breadcrumbs',
                 'org',
+                'signatories',
                 'cv',
                 'cipher',
                 'steps',

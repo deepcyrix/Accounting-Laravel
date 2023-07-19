@@ -7,6 +7,7 @@ use App\Http\Requests\Portal\SalesOrderStoreRequest;
 use App\Http\Requests\Portal\SalesOrderUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
+use App\Models\DefaultSignatory;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Project;
 use App\Models\StatusFlag;
@@ -160,12 +161,14 @@ class JobOrderController extends OrderController
                 ['name'=>   'Job Order Entry details'],
             ];
 
+            $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'job-orders')->get()->sortBy('level');
             $statuses = listStatuses('job-orders', $so);
             $activities = Activity::where('subject_type', SalesOrder::class)
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view(userSide() . '.inflows.job-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
+            return view(userSide() . '.inflows.job-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities', 'signatories'));
         } else {
             return redirect()->route(userSide() . '.service-invoices.index')
                 ->with('danger', 'Invalid Job Order entry..');

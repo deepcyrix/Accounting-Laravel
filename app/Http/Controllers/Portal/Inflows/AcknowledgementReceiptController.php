@@ -33,14 +33,11 @@ class AcknowledgementReceiptController extends Controller
 
         $receipts = setSessionDateRangePaginate($request, 'receipts', $receipts, 'received_date');
 
-        $signatories = DefaultSignatory::organizationWide()
-            ->where('document_type', 'acknowledgement-receipts')->get();
-
         if ($request->ajax()) {
             return view('portal.inflows.acknowledgement-receipts.table', compact('receipts'));
         }
 
-        return view('portal.inflows.acknowledgement-receipts.index', compact('breadcrumbs', 'org', 'receipts', 'banks', 'signatories'));
+        return view('portal.inflows.acknowledgement-receipts.index', compact('breadcrumbs', 'org', 'receipts', 'banks'));
     }
 
     public function create()
@@ -94,12 +91,13 @@ class AcknowledgementReceiptController extends Controller
                 ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
                 ['name'=>   'Acknowledgement Receipt Entry details'],
             ];
-
+            $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'acknowledgement-receipts')->get()->sortBy('level');
             $activities = Activity::where('subject_type', AcknowledgementReceipt::class)
                 ->where('subject_id', $receipt->id)
                 ->get();
 
-            return view('portal.inflows.acknowledgement-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities'));
+            return view('portal.inflows.acknowledgement-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities', 'signatories'));
         } else {
             return redirect()->route('portal.acknowledgement-receipts.index')
                 ->with('danger', 'Invalid Acknowledgement Receipt entry..');

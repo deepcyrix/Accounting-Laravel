@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal\Outflows;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\TelexVoucherStoreRequest;
 use App\Models\Activity;
+use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\TelexItem;
@@ -287,7 +288,8 @@ class TelexVoucherController extends Controller
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
-
+            $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'telex-vouchers')->get()->sortBy('level');
             $activities = Activity::where('subject_type', TelexVoucher::class)
                 ->where('subject_id', $cv->id)
                 ->get();
@@ -304,6 +306,7 @@ class TelexVoucherController extends Controller
                 'appStatuses',
                 'breadcrumbs',
                 'org',
+                'signatories',
                 'cv',
                 'cipher',
                 'steps',

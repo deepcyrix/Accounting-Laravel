@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Portal\Outflows;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\PcvStoreRequest;
 use App\Models\Activity;
+use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashItem;
@@ -158,6 +159,8 @@ class PettyCashVoucherController extends Controller
                 ['name'=>   'Petty Cash Voucher Entry details'],
             ];
 
+            $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'petty-cash-vouchers')->get()->sortBy('level');
             $paymentRequests = PaymentRequest::organizationWide()->get();
             $activities = Activity::where('subject_type', PettyCashVoucher::class)->where('subject_id', $cv->id)->get();
 
@@ -173,6 +176,7 @@ class PettyCashVoucherController extends Controller
                 'breadcrumbs',
                 'activities',
                 'org',
+                'signatories',
                 'cv',
                 'cipher',
                 'steps',

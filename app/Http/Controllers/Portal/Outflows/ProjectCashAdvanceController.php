@@ -7,6 +7,7 @@ use App\Http\Requests\Portal\PcaQuickStoreRequest;
 use App\Http\Requests\Portal\ProjectAdvanceStoreRequest;
 use App\Http\Requests\Portal\ProjectAdvanceUpdateRequest;
 use App\Models\Activity;
+use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\ProjectCashAdvance;
@@ -227,6 +228,8 @@ class ProjectCashAdvanceController extends Controller
                 ['status' => 'approved', 'date' => humanify($pca->approved_date), 'display' => 'Closed'],
             ];
 
+            $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'project-cash-advances')->get()->sortBy('level');
             $activities = Activity::where('subject_type', ProjectCashAdvance::class)
                 ->where('subject_id', $pca->id)
                 ->get();
@@ -234,6 +237,7 @@ class ProjectCashAdvanceController extends Controller
             return view('portal.outflows.project-cash-advances.show', compact(
                 'breadcrumbs',
                 'org',
+                'signatories',
                 'pca',
                 'cipher',
                 'paymentRequests',

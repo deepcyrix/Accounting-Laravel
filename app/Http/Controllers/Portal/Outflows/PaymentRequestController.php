@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\PrfReviewRequest;
 use App\Http\Requests\Portal\PrfStoreRequest;
 use App\Models\Activity;
+use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
@@ -126,19 +127,6 @@ class PaymentRequestController extends Controller
                 return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this entry.');
             }
         }
-
-        // if ($request->has('pcaid')) {
-        //     $pca = ProjectCashAdvance::whereCode($request->pcaid)->first();
-        //     if ($pca && $pca->payment_request_id == null) {
-        //         if ($pca->status == 'submitted') {
-        //             $pcaid = $request->pcaid;
-        //         }
-
-        //         return view('portal.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
-        //     } else {
-        //         return redirect()->route('portal.project-payment-requests.show', $request->pcaid)->withDanger('Cannot create payment request for this project cash advance entry.');
-        //     }
-        // }
 
         return view('portal.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'payees', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects'));
     }
@@ -326,6 +314,8 @@ class PaymentRequestController extends Controller
                 ['name'=>   'Payment Request Form details'],
             ];
 
+            $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'payment-requests')->get()->sortBy('level');
             $statuses = listStatuses('prf', $pr);
             $activities = Activity::where('subject_type', PaymentRequest::class)->where('subject_id', $pr->id)->get();
 
@@ -338,6 +328,7 @@ class PaymentRequestController extends Controller
             return view('portal.outflows.payment-requests.show', compact(
                 'breadcrumbs',
                 'org',
+                'signatories',
                 'pr',
                 'cipher',
                 'statuses',
