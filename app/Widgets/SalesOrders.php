@@ -2,11 +2,10 @@
 
 namespace App\Widgets;
 
-use App\Models\StatusFlag;
 use App\Models\Inflows\SalesOrder;
 use Arrilot\Widgets\AbstractWidget;
 
-class SalesOrders extends AbstractWidget
+class JobOrders extends AbstractWidget
 {
     /**
      * The configuration array.
@@ -21,27 +20,27 @@ class SalesOrders extends AbstractWidget
      */
     public function run()
     {
-        $total = SalesOrder::organizationWide()->whereCategory('Sales')->count();
+        $total = SalesOrder::organizationWide()->whereCategory('sales')->count();
         $draftCount = SalesOrder::whereHas('statusFlags', function ($query) {
             $query->where('name', 'Draft');
         })->count();
 
-        $sentCount = SalesOrder::organizationWide()->whereCategory('Sales')
+        $sentCount = SalesOrder::organizationWide()->whereCategory('sales')
             ->whereHas('statusFlags', function ($query) {
             $query->where('name', 'Sent to client');
         })->count();
 
-        $approveCount = SalesOrder::organizationWide()->whereCategory('Sales')
+        $approveCount = SalesOrder::organizationWide()->whereCategory('sales')
             ->whereHas('statusFlags', function ($query) {
             $query->where('name', 'Approved by client');
         })->count();
 
-        $withInvoiceCount = SalesOrder::organizationWide()->whereCategory('Sales')
+        $withInvoiceCount = SalesOrder::organizationWide()->whereCategory('sales')
             ->whereHas('statusFlags', function ($query) {
             $query->where('name', 'With sales invoice');
         })->count();
 
-        $fulfilledCount = SalesOrder::organizationWide()->whereCategory('Sales')
+        $fulfilledCount = SalesOrder::organizationWide()->whereCategory('sales')
             ->whereHas('statusFlags', function ($query) {
             $query->where('name', 'Fulfilled');
         })->count();
