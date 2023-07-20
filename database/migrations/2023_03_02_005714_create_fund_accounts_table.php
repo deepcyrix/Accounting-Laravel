@@ -21,7 +21,6 @@ return new class extends Migration {
             $table->enum('category', ['revolving', 'petty-cash']);
             $table->string('purpose'); //description
             $table->string('label')->nullable();
-            $table->unsignedBigInteger('creator_id');
             $table->timestamps();
         });
     }

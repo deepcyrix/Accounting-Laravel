@@ -20,7 +20,6 @@ return new class extends Migration {
             $table->string('attachment')->nullable();
             $table->string('remarks')->nullable();
             $table->enum('type', ['ff', 'sf'])->nullable();
-            $table->unsignedBigInteger('creator_id');
             $table->timestamps();
         });
     }

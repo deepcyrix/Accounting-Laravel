@@ -28,7 +28,6 @@ return new class extends Migration {
             $table->string('reference')->nullable();
             $table->string('remarks')->nullable();
             $table->string('source_doc')->nullable();
-            $table->unsignedBigInteger('creator_id');
             $table->foreignId('bank_account_id')->constrained('bank_accounts')
                     ->onUpdate('cascade')
                     ->onDelete('cascade');

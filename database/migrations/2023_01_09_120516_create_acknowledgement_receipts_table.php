@@ -26,7 +26,6 @@ return new class extends Migration {
             $table->string('receiver');
             $table->string('receiver_position')->nullable();
             $table->date('received_date');
-            $table->unsignedBigInteger('creator_id');
 
             $table->dateTime('uploaded_date')->nullable();
             $table->uuid('uuid')->nullable();
