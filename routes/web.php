@@ -34,6 +34,14 @@ Route::get('/two-factor-recovery', [ProfileController::class, 'recovery'])->name
 Route::get('invitations/accept/{token}', [InvitationController::class, 'accept'])->name('invitations.accept');
 Route::post('invitations/complete', [InvitationController::class, 'complete'])->name('invitations.complete');
 
+Route::group(['prefix' => 'policies', 'as' => 'policies.'], function () {
+    Route::view('data-privacy', 'pages.policies.data-privacy')->name('data-privacy');
+    Route::view('terms-conditions', 'pages.policies.terms-conditions')->name('terms-conditions');
+    Route::view('cookie-policy', 'pages.policies.cookie-policy')->name('cookie-policy');
+    Route::view('data-retention-policy', 'pages.policies.data-retention-policy')->name('data-retention-policy');
+    Route::view('security-policy', 'pages.policies.security-policy')->name('security-policy');
+});
+
 //Jobs Monitor
 Route::group(['prefix'=>'jobs', 'middleware'=> ['role:Administrator', 'auth', 'verified']], function () {
     Route::queueMonitor(); //default route url = /jobs/

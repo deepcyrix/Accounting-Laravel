@@ -10,7 +10,7 @@
         <img src="{{ asset('static/logo.svg') }}" width="110" height="32" alt="Tabler" class="navbar-brand-image">
       </a>
     </h1>
-    
+
     <div class="navbar-nav flex-row order-md-last">
       <div class="nav-item d-none d-md-flex me-3">
         <div class="btn-list">
@@ -61,7 +61,7 @@
                           <div class="card-body">
                             <div class="tab-content">
                               <div class="tab-pane fade active show" id="tabs-moods">
-                                <a href="#" class="text-decoration-none text-reset" title="Boy" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                <a href="#" class="text-decoration-none text-reset" title="Boy" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                   <i class="ti ti-mood-boy icon"></i>
                                 </a>
                                 <a href="#" class="text-decoration-none text-reset" title="Confused" data-bs-toggle="tooltip" data-bs-placement="bottom">
@@ -103,121 +103,121 @@
                                 <a href="#" class="text-decoration-none text-reset" title="Tongue" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                   <i class="ti ti-mood-tongue icon"></i>
                                 </a>
-                                
+
                               </div>
                               <div class="tab-pane fade" id="tabs-doing">
                                 <div>
-                                  <a href="#" class="text-decoration-none text-reset" title="Boy" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="Boy" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-briefcase icon"></i>
                                   </a>
-                                  
+
                                 </div>
                               </div>
                               <div class="tab-pane fade" id="tabs-shapes">
                                 <div>
-                                  <a href="#" class="text-decoration-none text-reset" title="3d-cube-sphere" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="3d-cube-sphere" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-3d-cube-sphere icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="circle-dashed" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="circle-dashed" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-circle-dashed icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="circle-dotted" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="circle-dotted" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-circle-dotted icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="circle-half-vertical" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="circle-half-vertical" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-circle-half-vertical icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="circle-half" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="circle-half" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-circle-half icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="circle-off" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="circle-off" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-circle-off icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="circle-square" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="circle-square" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-circle-square icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="circle" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="circle" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-circle icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="circles" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="circles" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-circles icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="clubs" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="clubs" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-clubs icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="details" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="details" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-details icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="diamonds" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="diamonds" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-diamonds icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="heart" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="heart" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-heart icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="hexagon-off" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="hexagon-off" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-hexagon-off icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="hexagon" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="hexagon" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-hexagon icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="hexagons" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="hexagons" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-hexagons icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="octagon-off" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="octagon-off" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-octagon-off icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="octagon" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="octagon" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-octagon icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="oval-vertical" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="oval-vertical" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-oval-vertical icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="oval" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="oval" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-oval icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="pentagon" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="pentagon" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-pentagon icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="perspective" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="perspective" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-perspective icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="pyramid" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="pyramid" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-pyramid icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="rectangle-vertical" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="rectangle-vertical" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-rectangle-vertical icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="rectangle" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="rectangle" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-rectangle icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="spade" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="spade" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-spade icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="square-dot" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="square-dot" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-square-dot icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="square-off" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="square-off" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-square-off icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="square-rotated-off" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="square-rotated-off" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-square-rotated-off icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="square-rotated" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="square-rotated" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-square-rotated icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="square" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="square" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-square icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="triangle-off" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="triangle-off" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-triangle-off icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="triangle-square-circle" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="triangle-square-circle" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-triangle-square-circle icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="triangle" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="triangle" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-triangle icon"></i>
                                   </a>
-                                  <a href="#" class="text-decoration-none text-reset" title="triangles" data-bs-toggle="tooltip" data-bs-placement="bottom"> 
+                                  <a href="#" class="text-decoration-none text-reset" title="triangles" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                     <i class="ti ti-triangles icon"></i>
                                   </a>
                                 </div>
@@ -310,10 +310,10 @@
            <circle cx="12" cy="12" r="4"></circle>
            <path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"></path>
         </svg>
-      </a> 
+      </a>
 
       {{---------------- Notification Button ----------------}}
-      <div class="nav-item dropdown d-md-flex"> 
+      <div class="nav-item dropdown d-md-flex">
         <a href="#" class="nav-link px-0" data-bs-toggle="dropdown" tabindex="-1" aria-label="Show notifications">
           <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-bell" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
              <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
@@ -398,11 +398,11 @@
               </div>
             </div>
             <div class="card-footer d-flex justify-content-tblr-center">
-              <a href="{{ route('notification') }}">View All Received Notification</a>
+              <a href="{{ route('account.notifications') }}">View All Received Notification</a>
             </div>
           </div>
         </div>
-      </div> 
+      </div>
 
       {{---------------- User Activity Status Button ----------------}}
       <div class="nav-item d-none d-md-flex me-3">
@@ -451,7 +451,7 @@
             <line x1="6" y1="6" x2="18" y2="18"></line>
          </svg></span>
          <ul class="search-list dropdown-menu dropdown-menu-demo d-none list-group list-group-flush list-group-hoverable">
-           
+
         </ul>
         </div>
       </div>
