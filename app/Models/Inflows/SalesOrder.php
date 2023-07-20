@@ -55,8 +55,6 @@ class SalesOrder extends Model
         'uploaded_date' => 'datetime',
     ];
 
-    // protected $observables = ['uploaded', 'submitted'];
-
     public function hasFormFile()
     {
         return $this->attachments()->whereType('ff')->first() ? true : false;

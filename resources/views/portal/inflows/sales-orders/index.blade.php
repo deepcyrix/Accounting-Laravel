@@ -37,6 +37,7 @@
 
 @section('content')
 <div class="container-fluid">
+  @widget('sales_orders')
   <div id="tag_container">
     @include('portal.inflows.sales-orders.table')
   </div>
