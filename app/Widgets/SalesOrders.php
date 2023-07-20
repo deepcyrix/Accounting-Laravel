@@ -5,7 +5,7 @@ namespace App\Widgets;
 use App\Models\Inflows\SalesOrder;
 use Arrilot\Widgets\AbstractWidget;
 
-class JobOrders extends AbstractWidget
+class SalesOrders extends AbstractWidget
 {
     /**
      * The configuration array.
