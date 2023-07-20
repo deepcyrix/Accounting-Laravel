@@ -20,7 +20,6 @@ return new class extends Migration {
             $table->string('position')->nullable();
             $table->string('email')->nullable();
             $table->string('contact_num')->nullable();
-            $table->unsignedBigInteger('creator_id');
             $table->timestamps();
         });
     }
