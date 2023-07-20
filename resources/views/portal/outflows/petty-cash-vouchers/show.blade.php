@@ -211,12 +211,7 @@
           @include('_particles.print-doc')
         @endif
 
-        <h3>Document Activity</h3>
-        <div class="card">
-          <div class="card-body">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Petty Cash Voucher'])
-          </div>
-        </div>
+        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Petty Cash Voucher'])
       </div>
     </div>
   </div>
