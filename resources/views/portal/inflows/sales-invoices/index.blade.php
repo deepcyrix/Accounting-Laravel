@@ -8,6 +8,11 @@
 
 @section('page-styles')
   @include('_partials.table-header-dark')
+  <style>
+    .icon-sm {
+      font-size: 14px;
+    }
+  </style>
 @endsection
 
 @section('header-actions')
@@ -39,6 +44,7 @@
 
 @section('content')
 <div class="container-fluid">
+  {{-- @widget('sales_invoice') --}}
   <div id="tag_container">
     @include('portal.inflows.sales-invoices.table')
   </div>

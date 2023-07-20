@@ -29,7 +29,7 @@
             <section id="doc-title">
               <h1 class="text-center">BUDGET ALLOCATION FORM</h1>
               <div id="doc-id" class="text-center mb-3">
-                <strong>BAF No.{{ $ba->code }} </strong>
+                <strong>BAF No. {{ $ba->code }}</strong>
               </div>
             </section>
             <div class="row">
