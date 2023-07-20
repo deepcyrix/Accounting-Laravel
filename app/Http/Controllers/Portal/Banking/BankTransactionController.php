@@ -489,7 +489,7 @@ class BankTransactionController extends Controller
             $filePath = $file->path();
             $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
 
-            $requiredHeaders = ['Bank Code', 'Transaction Date', 'Description', 'Deposit', 'Withdrawal', 'Balance', 'Remarks', 'Reference No', 'Source Doc', 'VAT Input', 'VAT Output'];
+            $requiredHeaders = ['Bank Code', 'Transaction Date', 'Description', 'Deposit', 'Withdrawal', 'Balance', 'Remarks', 'Reference', 'Source Doc', 'VAT Input', 'VAT Output'];
 
             $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
 
@@ -501,6 +501,9 @@ class BankTransactionController extends Controller
 
             $bankAccount = BankAccount::find(vaultout($request->bank_account_id));
             $bankTransaction = (new FastExcel())->sheet(1)->import($file, function ($line) use ($bankAccount) {
+                if (isset($line['Bank Account']) && $line['Bank Account'] !== $bankAccount->bank_filter) {
+                    return; // Skip this row (ignore it)
+                }
                 $bankTransaction = BankTransaction::organizationWide()
                     ->where('code', '=', $line['Bank Code'])->first();
                 if ($bankTransaction) {
@@ -508,16 +511,16 @@ class BankTransactionController extends Controller
                     $bankTransaction->code = $line['Bank Code'];
                     $bankTransaction->date = $line['Transaction Date'];
                     $bankTransaction->desc = $line['Description'];
-                    $bankTransaction->withdrawal = $line['Withdrawal'] ?? null;
-                    $bankTransaction->deposit = $line['Deposit'] ?? null;
+                    $bankTransaction->withdrawal = intval($line['Withdrawal']) ?? null;
+                    $bankTransaction->deposit = intval($line['Deposit']) ?? null;
                     $bankTransaction->balance = $line['Balance'];
                     $bankTransaction->vat_input = $line['VAT Input'];
                     $bankTransaction->vat_output = $line['VAT Output'];
                     $bankTransaction->remarks = $line['Remarks'];
-                    $bankTransaction->reference = $line['Reference No'];
+                    $bankTransaction->reference = $line['Reference'];
                     $bankTransaction->bank_account_id = $bankTransaction->bank_account_id;
                     $bankTransaction->source_doc = $line['Source Doc'];
-                    $bankTransaction->creator_id = 1; // System Administrator
+                    $bankTransaction->creator_id = auser()->id; // System Administrator
                     $bankTransaction->save();
                 } else {
                     $bankTransaction = BankTransaction::create([
@@ -525,17 +528,34 @@ class BankTransactionController extends Controller
                         'code' => $line['Bank Code'],
                         'date' => $line['Transaction Date'],
                         'desc' => $line['Description'],
-                        'withdrawal' => $line['Withdrawal'],
-                        'deposit' => $line['Deposit'],
+                        'withdrawal' => intval($line['Withdrawal']) ?? null,
+                        'deposit' => intval($line['Deposit']) ?? null,
                         'balance' => $line['Balance'],
                         'vat_input' => $line['VAT Input'],
                         'vat_output' => $line['VAT Output'],
                         'remarks' => $line['Remarks'],
-                        'reference' => $line['Reference No'],
+                        'reference' => $line['Reference'],
                         'bank_account_id' => $bankAccount->id,
                         'source_doc' => $line['Source Doc'],
                         'creator_id' => 1, // System Administrator
                     ]);
+                }
+                if ($line['Source Doc'] && Storage::disk()->exists($line['Source Doc'])) {
+                    $uuid = Str::uuid();
+                    // Extract the path
+                    $path = substr($line['Source Doc'], 12, $lastSlashPos - 12); 
+                    // Assuming 'attachments/' has a fixed length of 12 characters
+                    if($bankTransaction->attachments()->first()->attachment === $line['Source Doc']){
+                        $bankTransaction->attachments()->where('attachment',$line['Source Doc'])->delete();
+                    }
+                    $media = new MediaFile([
+                        'name' => $path,
+                        'uuid' => $uuid,
+                        'attachment' => $line['Source Doc'],
+                        'type' => 'ff',
+                        'creator_id' => auser()->id,
+                    ]);
+                    $bankTransaction->attachments()->save($media);
                 }
 
                 return $bankTransaction;

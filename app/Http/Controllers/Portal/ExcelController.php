@@ -1033,15 +1033,16 @@ class ExcelController extends Controller
                 $recordx = [
                     'Bank Account' => $record->bankAccount->bank_filter,
                     'Bank Code' => $record->code,
-                    'Trans Date' => date('m/d/Y', strtotime($record->date)),
+                    'Transaction Date' => date('m/d/Y', strtotime($record->date)),
                     'Description' => $record->desc,
-                    'Withdrawal' => $record->withdrawal,
-                    'Deposit' => $record->deposit,
-                    'VAT Input' => $record->vat_input,
-                    'VAT Output' => $record->vat_output,
+                    'Withdrawal' => $record->withdrawal ?? null,
+                    'Deposit' => $record->deposit ?? null,
+                    'VAT Input' => $record->vat_input ?? null,
+                    'VAT Output' => $record->vat_output ?? null,
                     'Reference' => $record->reference,
                     'Remarks' => $record->remarks,
-                    'Balance' => $record->balance,
+                    'Source Doc' => $record->attachments()->first()->attachment,
+                    'Balance' => $record->balance ?? null,
                 ];
                 $list->push($recordx);
             }
