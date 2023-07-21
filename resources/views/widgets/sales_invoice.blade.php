@@ -1,0 +1,92 @@
+<div id="si-widgets" class="d-flex justify-content-center row px-5 mb-3">
+  <div class="col-sm-6 col-lg-2">
+    <a href="#" class="card card-sm border-0 p-0">
+      <div class="card-body p-2">
+        <div class="row align-items-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm bg-blue-lt fs-3">SI</span>
+          </div>
+          <div class="col">
+            <div class="subheader">Total Entries</div>
+            <div class="fw-bold fs-2">1,000,000</div>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-2">
+    <a href="#" class="card card-sm border-0 p-0">
+      <div class="card-body p-2">
+        <div class="row align-items-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm bg-muted-lt"><i class="ti ti-file-text icon"></i></span>
+          </div>
+          <div class="col">
+            <div class="subheader">Draft</div>
+            <div class="fw-bold fs-2">100,000</div>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-2">
+    <a href="#" class="card card-sm border-0 p-0">
+      <div class="card-body p-2">
+        <div class="row align-items-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm bg-cyan-lt"><i class="ti ti-send icon"></i></span>
+          </div>
+          <div class="col">
+            <div class="subheader">Sent to Client</div>
+            <div class="fw-bold fs-2">50,000</div>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-2">
+    <a href="#" class="card card-sm border-0 p-0">
+      <div class="card-body p-2">
+        <div class="row align-items-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm bg-lime-lt"><i class="ti ti-cash-off icon"></i></span>
+          </div>
+          <div class="col">
+            <div class="subheader">Partially Collected</div>
+            <div class="fw-bold fs-2">12,333</div>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-2">
+    <a href="#" class="card card-sm border-0 p-0">
+      <div class="card-body p-2">
+        <div class="row align-items-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm bg-azure-lt"><i class="ti ti-cash icon"></i></span>
+          </div>
+          <div class="col">
+            <div class="subheader">Fully Collected</div>
+            <div class="fw-bold fs-2">12,333</div>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+  <div class="col-sm-6 col-lg-2">
+    <a href="#" class="card card-sm border-0 p-0">
+      <div class="card-body p-2">
+        <div class="row align-items-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm bg-green-lt"><i class="ti ti-file-certificate icon"></i></span>
+          </div>
+          <div class="col">
+            <div class="subheader">Tax Cert On-hand</div>
+            <div class="fw-bold fs-2">12,333</div>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
