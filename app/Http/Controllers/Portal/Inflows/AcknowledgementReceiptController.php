@@ -92,10 +92,7 @@ class AcknowledgementReceiptController extends Controller
                 ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
                 ['name'=>   'Acknowledgement Receipt Entry details'],
             ];
-            // $signatories = Signatory::organizationWide()
-            //     ->where
-
-            DefaultSignatory::organizationWide()
+            $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'acknowledgement-receipts')->get()->sortBy('level');
             $activities = Activity::where('subject_type', AcknowledgementReceipt::class)
                 ->where('subject_id', $receipt->id)
