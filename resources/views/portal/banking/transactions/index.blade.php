@@ -851,7 +851,7 @@ function load_table(xbank_account_id, xyear) {
           searchable: false,
           checkboxes: true,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" value="'+ data +'">';
           },
           checkboxes: {
             selectAllRender: '<input type="checkbox" class="form-check-input">'
@@ -998,7 +998,7 @@ function load_table(xbank_account_id, xyear) {
               <i class="ti ti-command me-1"></i> Bulk Actions
             </button>
             <div class="dropdown-menu dropdown-menu-end">
-              <a class="dropdown-item" data-bs-target="#bulk-delete" data-bs-toggle="modal">
+              <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
                 <i class="ti ti-trash me-2"></i> Delete Selected
               </a>
               <a
