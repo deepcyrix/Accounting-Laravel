@@ -7,6 +7,7 @@ use App\Http\Requests\Portal\AckReceiptStoreRequest;
 use  App\Models\Activity;
 use App\Models\Bank;
 use App\Models\DefaultSignatory;
+use App\Models\Signatory;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\MediaFile;
 use Illuminate\Http\Request;
@@ -91,7 +92,10 @@ class AcknowledgementReceiptController extends Controller
                 ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
                 ['name'=>   'Acknowledgement Receipt Entry details'],
             ];
-            $signatories = DefaultSignatory::organizationWide()
+            // $signatories = Signatory::organizationWide()
+            //     ->where
+
+            DefaultSignatory::organizationWide()
                 ->where('document_type', 'acknowledgement-receipts')->get()->sortBy('level');
             $activities = Activity::where('subject_type', AcknowledgementReceipt::class)
                 ->where('subject_id', $receipt->id)
