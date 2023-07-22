@@ -32,7 +32,7 @@
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -44,7 +44,6 @@
 @endsection
 
 @section('modals')
-{{-- @include('_partials.search-form') --}}
 @include('_partials.batch-delete-modal', ['url' => route('portal.cash-vouchers.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Cash Voucher'])
 @endsection

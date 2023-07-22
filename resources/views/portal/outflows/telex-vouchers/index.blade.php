@@ -44,7 +44,6 @@
 @endsection
 
 @section('modals')
-{{-- @include('_partials.search-form') --}}
 @include('_partials.batch-delete-modal', ['url' => route('portal.telex-vouchers.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Telex Voucher'])
 @endsection

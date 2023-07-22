@@ -119,14 +119,7 @@
         @empty
         <tr>
           <td colspan="13" class="text-center">
-            <div class="empty">
-              <div class="mb-4">
-                <img src="{{ asset('doi/assets/illustrations/No data-amico.svg') }}" height="128" alt="">
-              </div>
-              <p class="empty-title text-muted fs-3">No entries found</p>
-              <p class="empty-subtitle text-muted">
-                Click on + New Sales Invoice button to add new entries.
-              </p>
+            @include('_partials.empty-table')
           </td>
         </tr>
         @endforelse

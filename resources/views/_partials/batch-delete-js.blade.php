@@ -5,7 +5,6 @@
       var searchIDs = $("#entitybody input:checkbox:checked").map(function(){
         return $(this).val();
       }).get();
-      console.log(searchIDs.length);
       modal.find('.idLength').html(searchIDs.length);
       modal.find('#bulkids').val(searchIDs);
   });
