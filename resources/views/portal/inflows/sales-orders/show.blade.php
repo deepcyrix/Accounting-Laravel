@@ -121,6 +121,28 @@
             </section>
 
             @include('_partials.signatories', ['signatories' => $signatories])
+
+            <form action="#" class="multiple-repeater">
+              <div class="row d-flex" data-repeater-list="multiple">
+                <div class="signatory-entry col-6 row p-1 m-0" data-repeater-item>
+                  <div class="col p-0">
+                    <div id="signatory-info" class="d-block">
+                      <input id="signatory-role" type="text" aria-label="Signatory Role" class="form-control" placeholder="Signatory Role">
+                      <input id="signatory-name" type="text" aria-label="Signatory Name" class="form-control mt-4" placeholder="Signatory Name">
+                      <input id="signatory-info" type="text" aria-label="Signatory Position" class="form-control" placeholder="Signatory Position">
+                    </div>  
+                  </div>
+                  <div class="col-auto p-0">
+                    <button class="btn btn-icon btn-ghost-danger" type="button" data-repeater-delete>
+                      <i class="ti ti-x icon"></i>                
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div id class="col-auto mt-3">
+                <button class="non-focus btn btn-outline-primary" type="button" data-repeater-create>Add New</button>
+              </div>
+            </form>
           </div>
         </div>
       </div>
@@ -219,9 +241,22 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
   <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
   <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
+  <script>
+    $('.multiple-repeater').repeater({
+      show: function () {
+        $(this).slideDown();
+      },
+      hide: function (deleteElement) {
+        if (confirm('Are you sure you want to delete this element?')) {
+          $(this).slideUp(deleteElement);
+        }
+      }
+    });
+  </script>
 @endsection
