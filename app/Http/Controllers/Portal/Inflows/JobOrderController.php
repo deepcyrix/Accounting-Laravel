@@ -163,7 +163,7 @@ class JobOrderController extends OrderController
                 ['name'=>   'Job Order Entry details'],
             ];
 
-            if($so->signatories->count() > 0) {
+            if ($so->signatories->count() > 0) {
                 $signatories = $so->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()

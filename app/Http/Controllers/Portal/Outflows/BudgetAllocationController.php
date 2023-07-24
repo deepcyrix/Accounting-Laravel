@@ -256,7 +256,7 @@ class BudgetAllocationController extends Controller
             ['name'=>   'Budget Allocation Form details'],
         ];
 
-        if($allocation->signatories->count() > 0) {
+        if ($allocation->signatories->count() > 0) {
             $signatories = $allocation->signatories->sortBy('level');
         } else {
             $signatories = DefaultSignatory::organizationWide()

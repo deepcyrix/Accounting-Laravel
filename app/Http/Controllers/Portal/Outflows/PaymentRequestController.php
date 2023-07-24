@@ -317,7 +317,7 @@ class PaymentRequestController extends Controller
                 ['name'=>   'Payment Request Form details'],
             ];
 
-            if($pr->signatories->count() > 0) {
+            if ($pr->signatories->count() > 0) {
                 $signatories = $pr->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()

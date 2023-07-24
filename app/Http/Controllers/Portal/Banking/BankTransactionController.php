@@ -543,10 +543,10 @@ class BankTransactionController extends Controller
                 if ($line['Source Doc'] && Storage::disk()->exists($line['Source Doc'])) {
                     $uuid = Str::uuid();
                     // Extract the path
-                    $path = substr($line['Source Doc'], 12, $lastSlashPos - 12); 
+                    $path = substr($line['Source Doc'], 12, $lastSlashPos - 12);
                     // Assuming 'attachments/' has a fixed length of 12 characters
-                    if($bankTransaction->attachments()->first()->attachment === $line['Source Doc']){
-                        $bankTransaction->attachments()->where('attachment',$line['Source Doc'])->delete();
+                    if ($bankTransaction->attachments()->first()->attachment === $line['Source Doc']) {
+                        $bankTransaction->attachments()->where('attachment', $line['Source Doc'])->delete();
                     }
                     $media = new MediaFile([
                         'name' => $path,

@@ -291,7 +291,7 @@ class TelexVoucherController extends Controller
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
-            if($cv->signatories->count() > 0) {
+            if ($cv->signatories->count() > 0) {
                 $signatories = $cv->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()

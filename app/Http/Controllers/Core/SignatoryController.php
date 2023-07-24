@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BatchDeleteRequest;
 use App\Models\Signatory;
 use Illuminate\Http\Request;
-use App\Http\Requests\BatchDeleteRequest;
 
 class SignatoryController extends Controller
 {
@@ -26,7 +26,7 @@ class SignatoryController extends Controller
             ->latest()
             ->paginate(10)
             ->withQueryString();
-        
+
         $relatedModels = [
             \App\Models\Inflows\SalesOrder::class,
             \App\Models\Inflows\Invoice::class,
@@ -55,7 +55,7 @@ class SignatoryController extends Controller
             return view('core.signatories.table', compact('signatories'));
         }
 
-        return view('core.signatories.index', compact('breadcrumbs', 'signatories', 'search','modelsWithSignatories'));
+        return view('core.signatories.index', compact('breadcrumbs', 'signatories', 'search', 'modelsWithSignatories'));
     }
 
     /**
@@ -94,38 +94,35 @@ class SignatoryController extends Controller
                     $signatory->title = $request->title;
                     $signatory->name = $request->name;
                     $signatory->position = $request->position;
-                    if($request->level){
+                    if ($request->level) {
                         $signatory->level = $request->level;
-                    }
-                    else{
+                    } else {
                         $maxLevel = $sentry->signatories()->max('level') ?? 0;
                         $signatory->level = $maxLevel + 1;
                     }
                     $signatory->save();
                     $sentry->signatories()->save($signatory);
                 }
+
                 return redirect()
                         ->route(
                             'core.signatories.index'
                         )
                         ->withSuccess('Signatory added successfully!');
-            }
-            else{
+            } else {
                 return redirect()
                     ->route(
                         'core.signatories.index'
                     )
                     ->withDanger('No entries entered!');
             }
-        }
-        else {
+        } else {
             return redirect()
                 ->route(
                     'core.signatories.index'
                 )
                 ->withDanger('Module is not valid!');
         }
-        
     }
 
     /**

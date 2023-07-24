@@ -162,7 +162,7 @@ class PettyCashVoucherController extends Controller
                 ['name'=>   'Petty Cash Voucher Entry details'],
             ];
 
-            if($cv->signatories->count() > 0) {
+            if ($cv->signatories->count() > 0) {
                 $signatories = $cv->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()

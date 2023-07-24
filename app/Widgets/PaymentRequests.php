@@ -27,28 +27,28 @@ class PaymentRequests extends AbstractWidget
 
         $printingCount = PaymentRequest::organizationWide()
             ->whereHas('statusFlags', function ($query) {
-            $query->where('name', 'For Printing');
-        })->count();
+                $query->where('name', 'For Printing');
+            })->count();
 
         $approveCount = PaymentRequest::organizationWide()
             ->whereHas('statusFlags', function ($query) {
-            $query->where('name', 'Approved/Uploaded PDF');
-        })->count();
+                $query->where('name', 'Approved/Uploaded PDF');
+            })->count();
 
         $closedCount = PaymentRequest::organizationWide()
             ->whereHas('statusFlags', function ($query) {
-            $query->where('name', 'Closed');
-        })->count();
+                $query->where('name', 'Closed');
+            })->count();
 
         $reviewedCount = PaymentRequest::organizationWide()
             ->whereHas('statusFlags', function ($query) {
-            $query->where('name', 'Document Reviewed');
-        })->count();
+                $query->where('name', 'Document Reviewed');
+            })->count();
 
         $withEwtCount = PaymentRequest::organizationWide()
             ->whereHas('statusFlags', function ($query) {
-            $query->where('name', 'EWT File Uploaded');
-        })->count();
+                $query->where('name', 'EWT File Uploaded');
+            })->count();
 
         return view('widgets.payment_requests', [
             'config' => $this->config,

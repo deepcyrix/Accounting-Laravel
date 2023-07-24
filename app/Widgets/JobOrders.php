@@ -27,23 +27,23 @@ class JobOrders extends AbstractWidget
 
         $sentCount = SalesOrder::organizationWide()->whereCategory('service')
             ->whereHas('statusFlags', function ($query) {
-            $query->where('name', 'Sent to client');
-        })->count();
+                $query->where('name', 'Sent to client');
+            })->count();
 
         $approveCount = SalesOrder::organizationWide()->whereCategory('service')
             ->whereHas('statusFlags', function ($query) {
-            $query->where('name', 'Approved by client');
-        })->count();
+                $query->where('name', 'Approved by client');
+            })->count();
 
         $withInvoiceCount = SalesOrder::organizationWide()->whereCategory('service')
             ->whereHas('statusFlags', function ($query) {
-            $query->where('name', 'With sales invoice');
-        })->count();
+                $query->where('name', 'With sales invoice');
+            })->count();
 
         $fulfilledCount = SalesOrder::organizationWide()->whereCategory('service')
             ->whereHas('statusFlags', function ($query) {
-            $query->where('name', 'Fulfilled');
-        })->count();
+                $query->where('name', 'Fulfilled');
+            })->count();
 
         return view('widgets.job_orders', [
             'config' => $this->config,

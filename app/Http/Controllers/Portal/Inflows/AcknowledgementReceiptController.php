@@ -77,6 +77,7 @@ class AcknowledgementReceiptController extends Controller
             'creator_id' => auser()->id,
         ]);
         createSignatories($ack, $request);
+
         return redirect()->route('portal.acknowledgement-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgement Receipt saved!');
     }
 
@@ -94,7 +95,7 @@ class AcknowledgementReceiptController extends Controller
                 ['name'=>   'Acknowledgement Receipt Entry details'],
             ];
 
-            if($receipt->signatories->count() > 0) {
+            if ($receipt->signatories->count() > 0) {
                 $signatories = $receipt->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()

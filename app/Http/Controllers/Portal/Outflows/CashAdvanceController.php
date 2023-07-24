@@ -58,6 +58,7 @@ class CashAdvanceController extends Controller
         ];
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'cash-advances')->get()->sortBy('level');
+
         return view('portal.outflows.cash-advances.create', compact('breadcrumbs', 'org', 'signatories'));
     }
 
@@ -74,6 +75,7 @@ class CashAdvanceController extends Controller
 
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'cash-advances')->get()->sortBy('level');
+
         return view('portal.outflows.cash-advances.quick-create', compact('breadcrumbs', 'org', 'signatories'));
     }
 
@@ -192,7 +194,7 @@ class CashAdvanceController extends Controller
                 ['status' => 'approved', 'date' => humanify($ca->approved_date), 'display' => 'Closed'],
             ];
 
-            if($ca->signatories->count() > 0) {
+            if ($ca->signatories->count() > 0) {
                 $signatories = $ca->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()

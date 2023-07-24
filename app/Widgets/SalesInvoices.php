@@ -2,7 +2,6 @@
 
 namespace App\Widgets;
 
-use App\Models\Inflows\SalesOrder;
 use Arrilot\Widgets\AbstractWidget;
 
 class SalesInvoices extends AbstractWidget

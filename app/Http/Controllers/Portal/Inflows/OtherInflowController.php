@@ -258,7 +258,7 @@ class OtherInflowController extends Controller
                 ['link'=> route('portal.other-inflows.index'), 'name'=>'Other Inflows'],
                 ['name'=>   'Other Inflow Entry details'],
             ];
-            if($ot->signatories->count() > 0) {
+            if ($ot->signatories->count() > 0) {
                 $signatories = $ot->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()

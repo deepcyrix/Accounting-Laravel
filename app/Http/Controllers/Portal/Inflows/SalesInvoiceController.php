@@ -202,7 +202,7 @@ class SalesInvoiceController extends InvoiceController
                 ['name'=>   'Sales Invoice Entry details'],
             ];
 
-            if($invoice->signatories->count() > 0) {
+            if ($invoice->signatories->count() > 0) {
                 $signatories = $invoice->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()

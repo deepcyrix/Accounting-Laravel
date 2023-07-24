@@ -4,8 +4,8 @@ use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankStatement;
 use App\Models\Customer;
 use App\Models\Permission;
-use App\Models\Vendor;
 use App\Models\Signatory;
+use App\Models\Vendor;
 
 /**
  * Create signatories and save them to the given model.
@@ -27,8 +27,8 @@ function createSignatories($model, $request)
     foreach ($signTitles as $key => $value) {
         $level = substr($key, strrpos($key, '_') + 1);
         $title = $signTitles[$key];
-        $name = $signNames["sign_name_" . $level];
-        $position = $signPositions["sign_position_" . $level];
+        $name = $signNames['sign_name_' . $level];
+        $position = $signPositions['sign_position_' . $level];
 
         $signatory = new Signatory([
             'organization_id' => auser()->active_organization_id,

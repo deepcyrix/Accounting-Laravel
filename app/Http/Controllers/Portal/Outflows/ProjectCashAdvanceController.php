@@ -226,7 +226,7 @@ class ProjectCashAdvanceController extends Controller
                 ['status' => 'approved', 'date' => humanify($pca->approved_date), 'display' => 'Closed'],
             ];
 
-            if($pca->signatories->count() > 0) {
+            if ($pca->signatories->count() > 0) {
                 $signatories = $pca->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()
