@@ -56,8 +56,9 @@ class CashAdvanceController extends Controller
             ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
             ['name'=> 'Create Cash Advance Entry for ' . $org->name],
         ];
-
-        return view('portal.outflows.cash-advances.create', compact('breadcrumbs', 'org'));
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'cash-advances')->get()->sortBy('level');
+        return view('portal.outflows.cash-advances.create', compact('breadcrumbs', 'org', 'signatories'));
     }
 
     public function quickCreate()
@@ -71,7 +72,9 @@ class CashAdvanceController extends Controller
             ['name'=> 'Create Cash Advance Entry for ' . $org->name],
         ];
 
-        return view('portal.outflows.cash-advances.quick-create', compact('breadcrumbs', 'org'));
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'cash-advances')->get()->sortBy('level');
+        return view('portal.outflows.cash-advances.quick-create', compact('breadcrumbs', 'org', 'signatories'));
     }
 
     public function quickStore(CaQuickStoreRequest $request)
@@ -88,11 +91,8 @@ class CashAdvanceController extends Controller
             $ca->status = $request->status;
             $ca->budget_amt = $request->budget_amt;
             $ca->purpose = $request->purpose;
-            $ca->approved_by = $request->approved_by;
-            $ca->released_by = $request->released_by;
-            $ca->validated_by = $request->validated_by;
-            $ca->liquidated_by = $request->liquidated_by;
             $ca->save();
+            createSignatories($ca, $request);
 
             if ($ca->status == 'draft') {
                 $ca->drafted_date = date('Y-m-d H:i:s');
@@ -132,11 +132,8 @@ class CashAdvanceController extends Controller
             $ca->status = $request->status;
             $ca->budget_amt = $request->budget_amt;
             $ca->purpose = $request->purpose;
-            $ca->approved_by = $request->approved_by;
-            $ca->released_by = $request->released_by;
-            $ca->validated_by = $request->validated_by;
-            $ca->liquidated_by = $request->liquidated_by;
             $ca->save();
+            createSignatories($ca, $request);
 
             $count = count($request->lq_item_group);
             for ($i = 0; $i < $count; $i++) {
@@ -195,8 +192,12 @@ class CashAdvanceController extends Controller
                 ['status' => 'approved', 'date' => humanify($ca->approved_date), 'display' => 'Closed'],
             ];
 
-            $signatories = DefaultSignatory::organizationWide()
-                ->where('document_type', 'cash-advances')->get()->sortBy('level');
+            if($ca->signatories->count() > 0) {
+                $signatories = $ca->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                    ->where('document_type', 'cash-advances')->get()->sortBy('level');
+            }
             $paymentRequests = PaymentRequest::organizationWide()->get();
             $activities = Activity::where('subject_type', CashAdvance::class)->where('subject_id', $ca->id)->get();
 

@@ -204,6 +204,7 @@
                   </div>
                 </div>
               </div> --}}
+              @include('_partials.signatories-form', ['signatories' => $signatories])
             </div>
           </form>
         </div>

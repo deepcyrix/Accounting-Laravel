@@ -52,6 +52,7 @@ class InvoiceController extends Controller
         $inv->private_notes = $request->private_notes;
         $inv->public_notes = $request->public_notes;
         $inv->save();
+        createSignatories($inv, $request);
 
         if ($request->invStatus == 'draft') {
             $status = new StatusFlag([

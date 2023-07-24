@@ -54,6 +54,8 @@ class TelexVoucherController extends Controller
             ['name'=> 'Create Telex Voucher Entry for ' . $org->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'telex-vouchers')->get()->sortBy('level');
         $payees = Vendor::organizationWide()->get();
 
         $pr = null;
@@ -63,7 +65,7 @@ class TelexVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        return view('portal.outflows.telex-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr'));
+        return view('portal.outflows.telex-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
     }
 
     public function store(TelexVoucherStoreRequest $request)
@@ -85,6 +87,7 @@ class TelexVoucherController extends Controller
             $cv->total_amt = $request->total_amt;
             $cv->status = $request->status;
             $cv->save();
+            createSignatories($cv, $request);
 
             $count = count($request->cv_item_group);
             for ($i = 0; $i < $count; $i++) {
@@ -288,8 +291,12 @@ class TelexVoucherController extends Controller
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
-            $signatories = DefaultSignatory::organizationWide()
-                ->where('document_type', 'telex-vouchers')->get()->sortBy('level');
+            if($cv->signatories->count() > 0) {
+                $signatories = $cv->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                    ->where('document_type', 'telex-vouchers')->get()->sortBy('level');
+            }
             $activities = Activity::where('subject_type', TelexVoucher::class)
                 ->where('subject_id', $cv->id)
                 ->get();

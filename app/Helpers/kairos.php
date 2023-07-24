@@ -611,14 +611,13 @@ function yearsFromNow($numYears = 5, $date = null)
 
 /**
  * @param \Illuminate\Database\Eloquent\Model|mixed $model
- * @param string $log
+ * @param string $log (format: 'start with verb past tense')
  * @param array|null $group
  * @param mixed|null $event
  * @return array
  */
 function tracelog($model, $log, $group = null, $event = null)
 {
-    //$groups = ['inflows', 'outflows', 'banks', 'funds', 'reports', 'settings', 'users', 'databases', 'others'];
     $inflows = ['sales_orders', 'invoices', 'acknowledgement_receipts', 'other_inflows'];
     $outflows = ['cash_advances', 'project_cash_advances', 'payment_requests', 'cash_vouchers', 'petty_cash_vouchers', 'check_vouchers', 'budget_allocations'];
     $funds = ['custodians', 'fund_accounts', 'fund_balances', 'fund_transactions'];

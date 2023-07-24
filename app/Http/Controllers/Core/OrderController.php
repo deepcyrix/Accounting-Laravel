@@ -24,6 +24,7 @@ class OrderController extends Controller
         $order->customer_id = $request->customer_id;
         $order->project_id = $request->project_id;
         $order->save();
+        createSignatories($order, $request);
 
         if ($request->status == 'draft') {
             $status = new StatusFlag([

@@ -45,8 +45,8 @@
             <section id="doc-title">
               <h1 class="text-center">OTHER INFLOW FORM</h1>
               <div id="doc-id" class="text-center mb-3">
-                <strong>OIFs No. 
-                  <span class="text-muted fs-4"><<<span> Auto <span>>></span> 
+                <strong>OIFs No.
+                  <span class="text-muted fs-4"><<<span> Auto <span>>></span>
                 </strong>
               </div>
             </section>
@@ -200,6 +200,8 @@
               </div>
               <div class="col-1"></div>
             </div>
+
+            @include('_partials.signatories-form', ['signatories' => $signatories])
           </div>
         </div>
         </form>
@@ -209,10 +211,6 @@
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">
-              <div class="mb-2">
-                <label class="form-label">Certified Correct By</label>
-                <input form="ca-form" type="text" class="form-control" name="approved_by" placeholder="Certified correct by..">
-              </div>
               <div class="d-flex bd-highlight mb-2">
                 <div class="bd-highlight">
                   <button id="draft-btn" data-bind='click: draftForm' class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span></button>

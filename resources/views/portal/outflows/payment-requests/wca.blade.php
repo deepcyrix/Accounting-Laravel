@@ -234,6 +234,7 @@
               </div>
               <div class="col-1"></div>
             </div>
+            @include('_partials.signatories-form', ['signatories' => $signatories])
           </div>
         </div>
         </form>

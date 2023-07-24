@@ -84,11 +84,12 @@ class OtherInflowController extends Controller
             ['link'=> route('portal.other-inflows.index'), 'name'=>'Other Inflows'],
             ['name'=> 'Create Other Inflows Entry for ' . $org->name],
         ];
-
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'other-inflows')->get()->sortBy('level');
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
-        return view('portal.inflows.other-inflows.create', compact('breadcrumbs', 'org', 'customers', 'projects'));
+        return view('portal.inflows.other-inflows.create', compact('breadcrumbs', 'org', 'customers', 'projects', 'signatories'));
     }
 
     public function storeInflows($request, $expectedDate, $startDate = null, $endDate = null)
@@ -108,6 +109,7 @@ class OtherInflowController extends Controller
         $ot->creator_id = auser()->id;
         $ot->save();
         tracelog($ot, 'created');
+        createSignatories($ot, $request);
 
         $inflowItems = json_decode($request->brk_lines);
         $count = count($inflowItems);
@@ -223,6 +225,7 @@ class OtherInflowController extends Controller
                 default:
                     break;
             }
+
             DB::commit();
 
             return redirect()->route('portal.other-inflows.index')
@@ -255,8 +258,12 @@ class OtherInflowController extends Controller
                 ['link'=> route('portal.other-inflows.index'), 'name'=>'Other Inflows'],
                 ['name'=>   'Other Inflow Entry details'],
             ];
-            $signatories = DefaultSignatory::organizationWide()
+            if($ot->signatories->count() > 0) {
+                $signatories = $ot->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'other-inflows')->get()->sortBy('level');
+            }
             $projects = Project::organizationWide()->get();
             $activities = Activity::where('subject_type', OtherInflow::class)
                 ->where('subject_id', $ot->id)

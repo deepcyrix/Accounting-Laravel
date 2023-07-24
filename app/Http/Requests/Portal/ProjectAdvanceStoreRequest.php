@@ -39,6 +39,9 @@ class ProjectAdvanceStoreRequest extends FormRequest
             'lq_item_group.*.lq_budget_amt' => 'nullable|required_if:liquidation_flag,==,1|regex:/^\d+(\.\d{1,2})?$/',
             'lq_item_group.*.lq_budget_item' => 'nullable|required_if:liquidation_flag,==,1|string',
             'lq_item_group.*.lq_purpose' => 'nullable|required_if:liquidation_flag,==,1|string',
+            'sign_title_*' => 'nullable',
+            'sign_name_*' => 'required_with:sign_title_*|nullable',
+            'sign_position_*' => 'required_with:sign_title_*|nullable',
         ];
     }
 
@@ -53,6 +56,8 @@ class ProjectAdvanceStoreRequest extends FormRequest
             'lq_item_group.*.lq_budget_amt.regex' => 'Budget amount invalid format. (use $XX.XX format)',
             'lq_item_group.*.lq_budget_item.required_if' => 'Atleast 1 Budget Item is required.',
             'lq_item_group.*.lq_purpose.required_if' => 'Atleast 1 Budget Item Purpose is required.',
+            'sign_name_*.required_with' => 'Signatory name missing.',
+            'sign_position_*.required_with' => 'Signatory position missing.',
         ];
     }
 }

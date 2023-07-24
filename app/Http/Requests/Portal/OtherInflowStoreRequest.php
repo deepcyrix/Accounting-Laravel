@@ -77,6 +77,18 @@ class OtherInflowStoreRequest extends FormRequest
             ],
             'received_date' => 'nullable|date',
             'notes' => 'nullable|string',
+            'sign_title_*' => 'nullable',
+            'sign_name_*' => 'required_with:sign_title_*|nullable',
+            'sign_position_*' => 'required_with:sign_title_*|nullable',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use $XX.XX format)',
+            'sign_name_*.required_with' => 'Signatory name missing.',
+            'sign_position_*.required_with' => 'Signatory position missing.',
         ];
     }
 }

@@ -60,13 +60,15 @@ class ProgressInvoiceController extends InvoiceController
             ['name'=>'Create Progress Billing Invoice for ' . $organization->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'progress-billing-invoices')->get()->sortBy('level');
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = Taxcode::all();
         $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
 
-        return view(userSide() . '.inflows.progress-billing-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects'));
+        return view(userSide() . '.inflows.progress-billing-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'signatories'));
     }
 
     public function store(InvoiceStoreRequest $request)
@@ -174,8 +176,12 @@ class ProgressInvoiceController extends InvoiceController
                 ['name'=>   'Progress Billing Invoice Entry details'],
             ];
 
-            $signatories = DefaultSignatory::organizationWide()
+            if($invoice->signatories->count() > 0) {
+                $signatories = $invoice->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'progress-billing-invoices')->get()->sortBy('level');
+            }
             $statuses = listStatuses('progress-billing-invoices', $invoice);
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)

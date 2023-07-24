@@ -31,6 +31,17 @@ class SalesOrderStoreRequest extends FormRequest
             'customer_id' => 'required|exists:customers,id',
             'project_id' => 'required|exists:projects,id',
             'so_lines' => ['required', new OrderItemJsonRule],
+            'sign_title_*' => 'nullable',
+            'sign_name_*' => 'required_with:sign_title_*|nullable',
+            'sign_position_*' => 'required_with:sign_title_*|nullable',
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'sign_name_*.required_with' => 'Signatory name missing.',
+            'sign_position_*.required_with' => 'Signatory position missing.',
         ];
     }
 }

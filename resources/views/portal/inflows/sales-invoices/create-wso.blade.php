@@ -286,6 +286,10 @@
                   </div>
                 </div>
               </div>
+
+              @can('list signatories')
+              @include('_partials.signatories-form', ['signatories' => $signatories])
+              @endcan
             </div>
           </form>
         </div>

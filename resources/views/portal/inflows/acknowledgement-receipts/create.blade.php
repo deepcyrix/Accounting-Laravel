@@ -47,8 +47,8 @@
               <section id="doc-title">
                 <h1 class="text-center">ACKNOWLEDGEMENT RECEIPT</h1>
                 <div id="doc-id" class="text-center mb-3">
-                  <strong>AR No. 
-                    <span class="text-muted fs-4"><<<span> Auto <span>>></span> 
+                  <strong>AR No.
+                    <span class="text-muted fs-4"><<<span> Auto <span>>></span>
                   </strong>
                 </div>
               </section>
@@ -84,10 +84,11 @@
                 <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
               </section>
           </div>
+          @include('_partials.signatories-form', ['signatories' => $signatories])
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -107,7 +108,6 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
@@ -156,7 +156,7 @@ var AckModel = function() {
       });
     }
 };
- 
+
 ko.applyBindings(new AckModel());
 </script>
 @endsection

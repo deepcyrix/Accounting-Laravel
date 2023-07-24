@@ -67,7 +67,7 @@
                           <select class="form-control custselect" name="customer_id" id="payee-select">
                             <option selected disabled>Select Customer</option>
                             @foreach($customers as $cust)
-                              <option id="{{ $cust->code }}" 
+                              <option id="{{ $cust->code }}"
                                 value="{{ $cust->id }}"
                                 {{ $ot->customer_id == $cust->id ? 'selected' : '' }}>
                                 {{ $cust->entry }}
@@ -205,10 +205,6 @@
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">
-              <div class="mb-2">
-                <label class="form-label">Certified Correct By</label>
-                <input form="ca-form" type="text" class="form-control" name="approved_by" placeholder="Certified correct by..">
-              </div>
               <div class="d-flex bd-highlight mb-2">
                 <div class="bd-highlight">
                   <button id="draft-btn" data-bind='click: draftForm' class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span></button>
@@ -257,7 +253,7 @@
 </script>
 <script>
   $(document).ready(function(){
-    
+
     $('#freq-type').on('change',function(){
       var frequency = $('#freq-type').val();
       if(frequency == 'onetime'){

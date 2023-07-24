@@ -60,6 +60,8 @@ class ServiceInvoiceController extends InvoiceController
             ['name'=>'Create Service Invoice for ' . $organization->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'service-invoices')->get()->sortBy('level');
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
@@ -75,14 +77,14 @@ class ServiceInvoiceController extends InvoiceController
                 return redirect()->route(userSide() . '.service-invoices.show', $soid_cipher)->withDanger('Cannot create service invoice for this service order entry.');
             } else {
                 if ($order->currentStatus()->name == 'Approved by client') {
-                    return view(userSide() . '.inflows.service-invoices.create-wjo', compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'customers', 'projects'));
+                    return view(userSide() . '.inflows.service-invoices.create-wjo', compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'customers', 'projects', 'signatories'));
                 } else {
                     return redirect()->back()->withDanger('Cannot create service invoice for this service order entry.');
                 }
             }
         }
 
-        return view(userSide() . '.inflows.service-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects'));
+        return view(userSide() . '.inflows.service-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'signatories'));
     }
 
     public function store(InvoiceStoreRequest $request)
@@ -200,8 +202,13 @@ class ServiceInvoiceController extends InvoiceController
                 ['name'=>   'Service Invoice Entry details'],
             ];
 
-            $signatories = DefaultSignatory::organizationWide()
+            if($invoice->signatories->count() > 0) {
+                $signatories = $invoice->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'service-invoices')->get()->sortBy('level');
+            }
+
             $statuses = listStatuses('service-invoices', $invoice);
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)

@@ -35,7 +35,10 @@ class TelexVoucherStoreRequest extends FormRequest
             'cv_item_group' => 'required|array|min:1',
             'cv_item_group.*.particular_item' => 'required|string',
             'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
-            // 'reviewer_id' => 'nullable|required_if:status,==,submitted|exists:users,id',
+
+            'sign_title_*' => 'nullable',
+            'sign_name_*' => 'required_with:sign_title_*|nullable',
+            'sign_position_*' => 'required_with:sign_title_*|nullable',
         ];
     }
 
@@ -50,6 +53,8 @@ class TelexVoucherStoreRequest extends FormRequest
             'cv_item_group.*.particular_item.required' => 'All particular item field must be filled',
             'cv_item_group.*.particular_amt.required' => 'All particular amount field must be filled',
             'cv_item_group.*.particular_amt.regex' => 'Particular amount field is invalid. (use $XX.XX format)',
+            'sign_name_*.required_with' => 'Signatory name missing.',
+            'sign_position_*.required_with' => 'Signatory position missing.',
         ];
     }
 }

@@ -5,6 +5,41 @@ use App\Models\Banking\BankStatement;
 use App\Models\Customer;
 use App\Models\Permission;
 use App\Models\Vendor;
+use App\Models\Signatory;
+
+/**
+ * Create signatories and save them to the given model.
+ *
+ * @param Model $model The model to which the signatories will be attached.
+ * @param Request $request The request containing the signatory data.
+ * @return void
+ */
+function createSignatories($model, $request)
+{
+    // Get all input fields with names starting with "sign_title_", "sign_name_", and "sign_position_"
+    $signTitles = $request->only(preg_grep('/^sign_title_\d+/', array_keys($request->all())));
+    $signNames = $request->only(preg_grep('/^sign_name_\d+/', array_keys($request->all())));
+    $signPositions = $request->only(preg_grep('/^sign_position_\d+/', array_keys($request->all())));
+
+    $model->signatories()->delete(); //delete all signatures first
+
+    // Loop through the arrays to get the values for each level
+    foreach ($signTitles as $key => $value) {
+        $level = substr($key, strrpos($key, '_') + 1);
+        $title = $signTitles[$key];
+        $name = $signNames["sign_name_" . $level];
+        $position = $signPositions["sign_position_" . $level];
+
+        $signatory = new Signatory([
+            'organization_id' => auser()->active_organization_id,
+            'title' => $title,
+            'name' => $name,
+            'position' => $position,
+            'level' => $level,
+        ]);
+        $model->signatories()->save($signatory);
+    }
+}
 
 /**
  * @param string $date

@@ -56,10 +56,12 @@ class JobOrderController extends OrderController
             ['name'=> 'Create Job Order Entry for ' . $org->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'job-orders')->get()->sortBy('level');
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
-        return view(userSide() . '.inflows.job-orders.create', compact('breadcrumbs', 'org', 'customers', 'projects'));
+        return view(userSide() . '.inflows.job-orders.create', compact('breadcrumbs', 'org', 'customers', 'projects', 'signatories'));
     }
 
     public function store(SalesOrderStoreRequest $request)
@@ -161,8 +163,12 @@ class JobOrderController extends OrderController
                 ['name'=>   'Job Order Entry details'],
             ];
 
-            $signatories = DefaultSignatory::organizationWide()
+            if($so->signatories->count() > 0) {
+                $signatories = $so->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'job-orders')->get()->sortBy('level');
+            }
             $statuses = listStatuses('job-orders', $so);
             $activities = Activity::where('subject_type', SalesOrder::class)
                 ->where('subject_id', $so->id)

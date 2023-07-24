@@ -54,6 +54,8 @@ class PettyCashVoucherController extends Controller
             ['name'=> 'Create Petty Cash Voucher Entry for ' . $org->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'petty-cash-vouchers')->get()->sortBy('level');
         $payees = Vendor::organizationWide()->get();
 
         $pr = null;
@@ -63,7 +65,7 @@ class PettyCashVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        return view('portal.outflows.petty-cash-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr'));
+        return view('portal.outflows.petty-cash-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
     }
 
     public function store(PcvStoreRequest $request)
@@ -84,6 +86,7 @@ class PettyCashVoucherController extends Controller
             $pcv->total_amt = $request->total_amt;
             $pcv->status = $request->status;
             $pcv->save();
+            createSignatories($pcv, $request);
 
             $count = count($request->cv_item_group);
             for ($i = 0; $i < $count; $i++) {
@@ -159,8 +162,12 @@ class PettyCashVoucherController extends Controller
                 ['name'=>   'Petty Cash Voucher Entry details'],
             ];
 
-            $signatories = DefaultSignatory::organizationWide()
-                ->where('document_type', 'petty-cash-vouchers')->get()->sortBy('level');
+            if($cv->signatories->count() > 0) {
+                $signatories = $cv->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                    ->where('document_type', 'petty-cash-vouchers')->get()->sortBy('level');
+            }
             $paymentRequests = PaymentRequest::organizationWide()->get();
             $activities = Activity::where('subject_type', PettyCashVoucher::class)->where('subject_id', $cv->id)->get();
 

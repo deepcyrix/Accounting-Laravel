@@ -48,6 +48,9 @@ class PrfStoreRequest extends FormRequest
             'instructions' => 'nullable|string',
             'approved_by' => 'nullable|string',
             // 'reviewer_id' => 'nullable|required_if:status,==,submitted|exists:users,id',
+            'sign_title_*' => 'nullable',
+            'sign_name_*' => 'required_with:sign_title_*|nullable',
+            'sign_position_*' => 'required_with:sign_title_*|nullable',
         ];
     }
 
@@ -66,6 +69,8 @@ class PrfStoreRequest extends FormRequest
             'pr_item_group.*.expense_item_amt.regex' => 'Expense Amount invalid format. (use $XX.XX format)',
             'pr_item_group.*.expense_item_file.required_if' => 'Expense file is required, when type of request is Invoice Payment or Reimbursement',
             'pr_item_group.*.expense_item_file.mimes' => 'The file must be a JPG, JPEG, PNG, PDF, DOC, or DOCX file.',
+            'sign_name_*.required_with' => 'Signatory name missing.',
+            'sign_position_*.required_with' => 'Signatory position missing.',
         ];
     }
 }

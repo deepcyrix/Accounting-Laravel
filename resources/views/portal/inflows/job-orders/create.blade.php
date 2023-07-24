@@ -198,6 +198,8 @@
               </div>
               <div class="col"></div>
             </div>
+
+            @include('_partials.signatories-form', ['signatories' => $signatories])
           </div>
         </div>
         </form>

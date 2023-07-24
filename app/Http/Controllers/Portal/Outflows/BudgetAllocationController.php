@@ -58,10 +58,12 @@ class BudgetAllocationController extends Controller
             ['name'=> 'Create Budget Allocation Entry for ' . $org->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'budget-allocations')->get()->sortBy('level');
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
 
-        return view('portal.outflows.budget-allocations.create', compact('breadcrumbs', 'org', 'payees', 'projects'));
+        return view('portal.outflows.budget-allocations.create', compact('breadcrumbs', 'org', 'payees', 'projects', 'signatories'));
     }
 
     public function storeAllocation($request, $approxDate, $startDate = null, $endDate = null)
@@ -99,6 +101,7 @@ class BudgetAllocationController extends Controller
         $ba->notes = $request->notes;
         $ba->save();
         tracelog($ba, 'created');
+        createSignatories($ba, $request);
 
         $items = json_decode($request->so_lines);
         $count = count($items);
@@ -253,8 +256,12 @@ class BudgetAllocationController extends Controller
             ['name'=>   'Budget Allocation Form details'],
         ];
 
-        $signatories = DefaultSignatory::organizationWide()
+        if($allocation->signatories->count() > 0) {
+            $signatories = $allocation->signatories->sortBy('level');
+        } else {
+            $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'budget-allocations')->get()->sortBy('level');
+        }
         $activities = Activity::where('subject_type', BudgetAllocation::class)->where('subject_id', $allocation->id)->get();
 
         return view('portal.outflows.budget-allocations.show', compact(
