@@ -26,8 +26,8 @@
             <section id="doc-title">
               <h1 class="text-center">CASH ADVANCE FORM</h1>
               <div id="doc-id" class="text-center mb-3">
-                <strong>CALF No. 
-                  <span class="text-muted fs-4"><<<span> Auto <span>>></span> 
+                <strong>CALF No.
+                  <span class="text-muted fs-4"><<<span> Auto <span>>></span>
                 </strong>
               </div>
             </section>
@@ -97,31 +97,16 @@
               </div>
               <div class="col-1"></div>
             </div>
+            @include('_partials.signatories-form', ['signatories' => $signatories])
           </div>
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             {{-- <div class="col-12"> --}}
-              <div class="mb-2">
-                <label class="form-label">Approved By</label>
-                <input form="ca-form" type="text" class="form-control" name="approved_by" placeholder="Enter approved by..">
-              </div>
-              <div class="mb-2">
-                <label class="form-label">Released By</label>
-                <input form="ca-form" type="text" class="form-control" name="released_by" placeholder="Enter released by..">
-              </div>
-              <div class="mb-2">
-                <label class="form-label">Validated By</label>
-                <input form="ca-form" type="text" class="form-control" name="validated_by" placeholder="Enter validated by..">
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Liquidated By</label>
-                <input form="ca-form" type="text" class="form-control" name="liquidated_by" placeholder="Enter liquidated by..">
-              </div>
               <div class="d-flex bd-highlight mb-2">
                 <div class="bd-highlight">
                   <button id="caf-draft" class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span></button>
