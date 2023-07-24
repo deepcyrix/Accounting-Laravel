@@ -65,7 +65,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-px-150">
-                        <strong>Draft Invoice{{-- {{ $invoiceNum }} --}}</strong>
+                        <strong>{{ $inv->code }}</strong>
                       </div>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
