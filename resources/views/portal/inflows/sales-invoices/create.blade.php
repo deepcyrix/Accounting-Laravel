@@ -213,8 +213,8 @@
                   <div class="invoice-calculations ms-5">
                     <div class="d-flex justify-content-between mb-2">
                       <input type="hidden" name="invStatus" data-bind='value: invStatus'>
-                      <input type="hidden" name="invLines" data-bind='value: invItems' required>
-                      <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
+                      <input type="text" name="invLines" data-bind='value: invItems' required>
+                      <input type="text" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
                       <span class="w-px-100">Total Amount</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
                     </div>
