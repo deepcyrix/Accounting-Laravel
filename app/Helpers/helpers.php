@@ -333,19 +333,28 @@ function vatBadge($val)
 function getDynamicFile($file)
 {
     if ($file) {
-        $filePath = public_path($file);
-        $fileUrl = '';
+        // Check if the file exists in the public disk (in the public directory)
+        $publicPath = public_path($file);
+        $fileExistsInPublicDisk = file_exists($publicPath);
 
-        $fileExists = Storage::disk('public')->exists($file);
-
-        if ($fileExists) {
+        if ($fileExistsInPublicDisk) {
+            // Generate the public URL for the file
             $fileUrl = url($file);
         } else {
-            $fileUrl = config('solarflow.primecc_url') . '/' . $file;
+            // The file doesn't exist in the public disk, assume it's in the storage directory
+            // Generate the URL using the 'storage' disk configuration
+            $fileUrl = Storage::disk('public')->url($file);
+
+            // If the file doesn't exist in the 'storage' disk as well, use the fallback URL
+            if (!$fileUrl) {
+                $fileUrl = config('solarflow.primecc_url') . '/' . $file;
+            }
         }
 
         return $fileUrl;
     } else {
+        // Return null or handle the case when $file is empty
+        return null;
     }
 }
 
