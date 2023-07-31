@@ -139,6 +139,7 @@
                 </p>
               </div>
             </div>
+            @include('_partials.signatories', ['signatories' => $signatories])
           </div>
         </div>
       </div>
@@ -179,27 +180,6 @@
           @endif
         @endif
 
-        @if($cv->hasFormFile())
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <div class="d-grid gap-2">
-                <span class="text-center">
-                  <a href="{{ route('core.media-files.retrieve', $cv->uuid) }}" target="_blank"><i class="ti ti-external-link icon me-1"></i>View uploaded Form File</a>
-                  <hr>
-                  <div class="form-label">Supporting Files</div>
-                  @foreach($cv->attachments as $file)
-                    @if($file->type == 'sf')
-                      <a href="{{ route('core.media-files.retrieve', $file->uuid) }}"
-                        target="_blank"><i class="ti ti-external-link icon me-1"></i>View {{$file->name}}</a>
-                        <br>
-                    @endif
-                  @endforeach
-                </span>
-              </div>
-            </div>
-          </div>
-        @endif
-
         @if($cv->status == 'uploaded' && $cv->paymentRequest)
           @if($cv->creator_id == auser()->id)
             @include('_particles.approve-entry', ['url' => route('deep.telex-vouchers.approve', $cipher)])
@@ -216,7 +196,6 @@
         @endif
 
         @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Telex Voucher'])
-
       </div>
     </div>
   </div>
@@ -224,16 +203,9 @@
 
 @section('vendor-scripts')
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
-<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  $(".prselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
-@include('_particles.print-doc-js', ['entity' => 'Telex Voucher'])
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection

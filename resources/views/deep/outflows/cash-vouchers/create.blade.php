@@ -8,6 +8,8 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.voucher-style')
 @endsection
 
@@ -19,7 +21,8 @@
           <form class="project-repeater" id="cv-form" action="{{ route('deep.cash-vouchers.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
-              <div class="row">
+              @include('_particles.org-info', ['organization' => $org])
+              <div class="row d-flex justify-content-between">
                 <div class="col-lg-4 col-sm-12 order-2 order-md-1">
                   <div class="form-group row">
                     <label class="form-label col-3">R.C No.</label>
@@ -57,13 +60,14 @@
                     </div>
                   </div>
                 </div>
-                <div class="col-lg-4 col-sm-12 text-center my-auto order-1 order-md-2">
+                {{-- <div class="col-lg-4 col-sm-12 text-center my-auto order-1 order-md-2">
                   <img id="client_logo" src="{{ getDynamicFile($org->logo) }}">
                   <h1>Cash Voucher</h1>
-                </div>
+                </div> --}}
                 <div class="col-lg-4 col-sm-12 order-last">
+                  <h1 class="text-center">CASH VOUCHER</h1>
                   <div class="form-group row">
-                    <label class="form-label col-3">No.</label>
+                    <label class="form-label col-3">CAV No.</label>
                     <div class="col">
                       {{-- <input type="text" class="form-control form-control-sm"> --}}
                       <small>{{ '<<Auto>>' }}</small>
@@ -153,6 +157,7 @@
                   </p>
                 </div>
               </div>
+              @include('_partials.signatories-form', ['signatories' => $signatories])
             </div>
           </form>
         </div>
@@ -204,7 +209,6 @@
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 

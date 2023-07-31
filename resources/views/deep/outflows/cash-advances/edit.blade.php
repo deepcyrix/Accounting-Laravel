@@ -7,10 +7,10 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -24,23 +24,13 @@
           @method('PATCH')
         <div class="card card-lg">
           <div class="card-body p-3">
-            <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-5"></div>
-              <div class="col-3">
-                <img id="org_logo" src="{{ getDynamicFile($organization->logo) }}">
-              </div>
+            @include('_particles.org-info', ['organization' => $organization])
+            <section id="doc-title">
+              <h1 class="text-center">CASH ADVANCE FORM</h1>
+              <div id="doc-id" class="text-center mb-3">
+                <strong>CALF No. <u>{{ $cashAdvance->code }}</u></strong>
             </div>
-            <div class="row mb-3">
-              <div class="col-3">
-              </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">CASH ADVANCE FORM</h1>
-              </div>
-              <div class="col-3">
-              </div>
-            </div>
+            </section>
             <div class="row mb-3">
               <div class="col-1"></div>
               <div class="col-10">
@@ -62,7 +52,7 @@
                         <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ $cashAdvance->request_date ?? date('Y-m-d') }}">
-                          @error('request_date')
+                          @error('applied_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
                             </span>
@@ -84,7 +74,6 @@
                         <td class="col-3"></td>
                         <td class="col-9"></td>
                       </tr>
-                      @if(count($cashAdvance->liquidations) > 0)
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Budget Breakdown:<x-req /><br><i class="trnorm">(as estimated)</i></td>
                         <td class="col-9 lqitem-repeater m-0 pb-0 pt-1 no-bb">
@@ -150,28 +139,8 @@
                               <strong id="total_amt_breakdown"><span class="text-success me-1">{{ monefy($cashAdvance->budget_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
                             </div>
                         </td>
+                      </tr>
                         <input type="hidden" name="liquidation_flag" value="1" id="liquidation_flag">
-                      </tr>
-                      @else
-                      <tr>
-                        <td class="col-3 trlabel ps-2 no-bb">Budget Amount:<x-req /></td>
-                        <td class="col-9 p-1 no-bb">
-                          <div class="input-icon">
-                            <span class="input-icon-addon" style="width:10px">
-                              ₱
-                            </span>
-                            <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror" size="40" placeholder="Budget Amount"
-                            value="{{ $cashAdvance->budget_amt }}" step="0.1">
-                            @error('budget_amt')
-                              <span class="invalid-feedback" role="alert">
-                                <strong>{{ $message }}</strong>
-                              </span>
-                            @enderror
-                          </div>
-                        </td>
-                        <input type="hidden" name="liquidation_flag" value="0" id="liquidation_flag">
-                      </tr>
-                      @endif
                       <input type="hidden" name="status" value="draft" id="ca_status">
                     </tbody>
                   </table>
@@ -187,26 +156,10 @@
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
-            {{-- <div class="col-12"> --}}
-              <div class="mb-2">
-                <label class="form-label">Approved By</label>
-                <input form="ca-form" type="text" class="form-control" name="approved_by" value="{{ $cashAdvance->approved_by }}" placeholder="Enter approved by..">
-              </div>
-              <div class="mb-2">
-                <label class="form-label">Released By</label>
-                <input form="ca-form" type="text" class="form-control" name="released_by" value="{{ $cashAdvance->released_by }}" placeholder="Enter released by..">
-              </div>
-              <div class="mb-2">
-                <label class="form-label">Validated By</label>
-                <input form="ca-form" type="text" class="form-control" name="validated_by" value="{{ $cashAdvance->validated_by }}" placeholder="Enter validated by..">
-              </div>
-              <div class="mb-3">
-                <label class="form-label">Liquidated By</label>
-                <input form="ca-form" type="text" class="form-control" name="liquidated_by" value="{{ $cashAdvance->liquidated_by }}" placeholder="Enter liquidated by..">
-              </div>
               <div class="d-flex bd-highlight mb-2">
                 <div class="bd-highlight">
-                  <button id="caf-draft" class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span></button>
+                <button id="caf-draft" class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span>
+                </button>
                 </div>
                 <div class="ms-auto bd-highlight">
                   <button id="caf-submit" class="btn btn-success"><i class="ti ti-printer icon"></i> Save For Printing</button>
@@ -214,9 +167,9 @@
               </div>
               <div class="d-grid gap-2">
                 <hr class="m-0 p-0">
-                <button id="caf-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
+              <button id="caf-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span>
+              </button>
               </div>
-            {{-- </div> --}}
           </div>
         </div>
       </div>
@@ -227,7 +180,6 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 

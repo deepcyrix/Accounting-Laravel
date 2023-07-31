@@ -12,6 +12,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -21,14 +22,7 @@
       <div class="col-lg-9 mb-3">
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-5"></div>
-              <div class="col-3">
-                <img id="client_logo" src="{{ getDynamicFile($org->logo) }}">
-              </div>
-            </div>
+            @include('_particles.org-info', ['organization' => $org])
             <div class="row">
               <div class="col-3">
               </div>
@@ -182,6 +176,8 @@
               </div>
               <div class="col-1"></div>
             </div>
+
+            @include('_partials.signatories', ['signatories' => $signatories])
           </div>
         </div>
       </div>
@@ -217,7 +213,6 @@
 
         @include('_particles.print-doc')
         @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Other Inflow'])
-
       </div>
     </div>
   </div>

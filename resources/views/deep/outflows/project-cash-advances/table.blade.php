@@ -80,7 +80,7 @@
             @endif
           </td>
           <td>
-            {{ $pca->request_date }}
+            {{ date('M d, Y', strtotime($pca->request_date)) }}
           </td>
           <td>
             {{ $pca->project? $pca->project->name:'-' }}
@@ -139,15 +139,7 @@
         @empty
         <tr>
           <td colspan="14" class="text-center">
-            <div class="empty">
-              <div class="mb-3">
-                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
-              </div>
-              <p class="empty-title">No results found</p>
-              <p class="empty-subtitle text-muted">
-                Try adjusting your search or filter to find what you're looking for.
-              </p>
-            </div>
+            @include('_partials.empty-table')
           </td>
         </tr>
         @endforelse

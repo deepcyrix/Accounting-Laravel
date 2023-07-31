@@ -8,6 +8,8 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -26,34 +28,36 @@
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-    <div class="col-lg-9 mb-3">
+    <div class="col-9">
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
           <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('deep.service-invoices.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
-              <div class="row p-sm-3 p-0">
-                <div class="col-md-6 mb-md-0 mb-4">
-                  <div class="d-flex svg-illustration mb-4 gap-2">
-                    {{-- @include('_partials.macros') --}}
-                    <span class="app-brand-text h3 mb-0 fw-bold">
-                       <img width="50%" id="client_logo" src="{{ getDynamicFile($organization->logo) }}">
-                    </span>
+              @include('_particles.org-info', ['organization' => $organization])
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="col-auto mb-sm-0 mb-1">
+                    <h4 class="pb-2">Invoice To: </h4>
                   </div>
-                  <div class="row">
-                    <div class="col-auto">
-                      <p class="mb-1">TIN: <strong>{{ $organization->profile? $organization->profile->tin:'' }}</strong></p>
-                      <p class="mb-1">{{ $organization->profile? $organization->profile->website:'' }}</p>
-                      <p class="mb-1">{{ $organization->profile? $organization->profile->email:'' }}</p>
-                      <p class="mb-0">{{ $organization->profile? $organization->profile->telephone:'' }}</p>
+                  <div class="col-md-7">
+                    <div class="position-relative">
+                      <select id="customer-select" class="customerselect" name="customer_id" required>
+                        <option value="" disabled selected>--Select--</option>
+                        @foreach($customers as $customer)
+                          <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
+                        @endforeach
+                      </select>
+                      <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                        <div class="spinner-border" role="status"></div>
+                  </div>
                     </div>
-                    <div class="col">
-                      <p>{!! $organization->primary_address !!}
+                    <p class="text-muted form-text">
+                      can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
                       </p>
                     </div>
                   </div>
-                </div>
                 <div class="col-md-6">
                   <dl class="row mb-2 ms-5">
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
@@ -94,31 +98,9 @@
                   </dl>
                 </div>
               </div>
-
-              <hr class="my-2 mx-n4" />
-
+              <hr class="mt-2 mb-0" />
               <div class="row p-sm-3 p-0">
-                <div class="col-auto mb-sm-0 mb-1">
-                  <h4 class="pb-2">Invoice To: </h4>
                 </div>
-                <div class="col-md-5 col-sm-7">
-                  <div class="position-relative">
-                    <select id="customer-select" class="customerselect" name="customer_id" required>
-                      <option value="" disabled selected>--Select--</option>
-                      @foreach($customers as $customer)
-                        <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
-                      @endforeach
-                    </select>
-                    <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                      <div class="spinner-border" role="status"></div>
-                    </div>
-                  </div>
-                  <p class="text-muted form-text">
-                    can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
-                  </p>
-                </div>
-              </div>
-
               <div class="mb-3 mt-1">
                 <table class="table">
                   <thead>
@@ -294,8 +276,6 @@
                 </div>
               </div>
 
-              {{-- <hr class="mb-1 mt-0" /> --}}
-
               <div class="row">
                 <div class="col-12">
                   <div class="mb-3">
@@ -304,12 +284,16 @@
                   </div>
                 </div>
               </div>
+
+              @can('list signatories')
+              @include('_partials.signatories-form', ['signatories' => $signatories])
+              @endcan
             </div>
           </form>
         </div>
       </div>
     </div>
-    <div class="col-lg-3">
+    <div class="col-3">
       <div class="card border-0 mb-3 ms-2">
         <div class="card-body row m-1">
           <div class="col-12">

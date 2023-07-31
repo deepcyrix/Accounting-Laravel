@@ -139,6 +139,8 @@
                 </p>
               </div>
             </div>
+
+            @include('_partials.signatories', ['signatories' => $signatories])
           </div>
         </div>
       </div>
@@ -195,24 +197,15 @@
         @endif
 
         @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Voucher'])
-
       </div>
     </div>
   </div>
 @endsection
 
 @section('vendor-scripts')
-<script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
-<script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  $(".prselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
-@include('_particles.print-doc-js', ['entity' => 'Cash Voucher'])
+<script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
+<script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 @endsection

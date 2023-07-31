@@ -45,6 +45,7 @@
       @widget('EwtStatusWidget')
     </div>
   </div>
+    @widget('payment_requests')
   <div id="tag_container">
     @include('deep.outflows.payment-requests.table')
   </div>

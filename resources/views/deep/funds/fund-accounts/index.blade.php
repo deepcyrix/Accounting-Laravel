@@ -20,7 +20,7 @@
         Add Fund Account
       </a>
       @endcan
-      @canany(['delete fundaccounts', 'export fundaccounts'])
+      @canany(['batch-delete fundaccounts', 'export fundaccounts'])
       @include('_partials.drop-actions')
       @endcan
     </div>

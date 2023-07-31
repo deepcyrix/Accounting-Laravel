@@ -53,7 +53,7 @@
           <td>
             @if($chv->payment_request_id && $chv->paymentRequest)
             <strong>
-              <a target="_blank" href="{{ route('deep.payment-requests.show', vaultin($chv->paymentRequest->code)) }}">{{ $chv->paymentRequest->code }}</a>
+              <a href="{{ route('deep.payment-requests.show', vaultin($chv->paymentRequest->code)) }}">{{ $chv->paymentRequest->code }}</a>
             </strong>
             @else
             -
@@ -113,15 +113,7 @@
         @empty
         <tr>
           <td colspan="10" class="text-center">
-            <div class="empty">
-              <div class="mb-3">
-                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
-              </div>
-              <p class="empty-title">No results found</p>
-              <p class="empty-subtitle text-muted">
-                Try adjusting your search or filter to find what you're looking for.
-              </p>
-            </div>
+            @include('_partials.empty-table')
           </td>
         </tr>
         @endforelse

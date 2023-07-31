@@ -408,10 +408,6 @@
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
             <div class="col-12">
-              <div class="mb-2">
-                <label class="form-label">Certified Correct By</label>
-                <input form="ca-form" type="text" class="form-control" name="approved_by" placeholder="Certified correct by..">
-              </div>
               <div class="d-grid gap-2 mb-2">
                 {{-- <div class="bd-highlight">
                   <button id="prf-draft" class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span></button>

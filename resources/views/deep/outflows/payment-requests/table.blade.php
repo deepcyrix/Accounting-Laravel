@@ -31,7 +31,7 @@
               @case('Draft')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
-              @case('submitted')
+              @case('For Printing')
                 <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">For Printing</span>
                 @break
               @case('Approved/Uploaded PDF')
@@ -99,7 +99,7 @@
             {{ substr($pr->purpose, 0, 20).'...' }}
           </td>
           <td>
-            {{ $pr->req_payment_date }}
+            {{ date('M d, Y', strtotime($pr->req_payment_date)) }}
           </td>
           <td class="text-end">
             {{ accting_format($pr->total_amt) }}
@@ -160,15 +160,7 @@
         @empty
         <tr>
           <td colspan="13" class="text-center">
-            <div class="empty">
-              <div class="mb-3">
-                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
-              </div>
-              <p class="empty-title">No results found</p>
-              <p class="empty-subtitle text-muted">
-                Try adjusting your search or filter to find what you're looking for.
-              </p>
-            </div>
+            @include('_partials.empty-table')
           </td>
         </tr>
         @endforelse

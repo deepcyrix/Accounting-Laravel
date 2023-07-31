@@ -51,7 +51,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="datetime" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ $cashAdvance->request_date ?? date('Y-m-d') }}">
+                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ $cashAdvance->request_date ?? date('Y-m-d') }}">
                           @error('applied_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>

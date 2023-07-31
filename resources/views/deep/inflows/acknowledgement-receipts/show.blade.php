@@ -8,12 +8,13 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <style type="text/css">
 #ack-report-preview h1.doc-title {
   font-weight: 800;
 }
 #ack-code {
-  font-size: 1.15em;
+  font-size: 1.2em;
   font-weight: 500;
 }
 #ack-rep-body {
@@ -29,82 +30,72 @@
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-    <div class="col-9">
-      <div class="card" id="form-printable">
-        <div class="card-body px-4">
-          <p align="center" style="margin:0 50px; ">&nbsp;</p>
-            <p align="center" style="margin:0 50px; ">&nbsp;</p>
-            <h1 align="center" style="margin:0 50px; ">
-                <div class="d-flex svg-illustration mb-2 gap-2">
-                    <span class="app-brand-text h3 mb-0 fw-bold">
-                       <img width="50%" id="client_logo" src="{{ getDynamicFile($org->logo) }}">
-                    </span>
-                  </div>
-                <b style="font-weight:800">ACKNOWLEDGEMENT RECEIPT</b>
-              </h1>
-            <p align="center" style="margin:0 50px;"><h3 align="center">AR#{{ $receipt->code }}</h3></p>
-            <p align="left" style="margin:0 50px; ">Received from <b>{{ $receipt->received_from }}</b> the amount of <b>{{ wordify($receipt->amount) }} ({{ monefy($receipt->amount) }})</b> Philippine Currency ({{ $receipt->bank->alias ?? '' }} {{ $receipt->branch ?? '' }} # {{ $receipt->reference }}) representing the payment of: </p>
-            <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-            <p align="left" style="margin-top: 0; margin-bottom: 0; margin-left:75px"> {{ $receipt->terms ?? 'No terms found..' }} </p>
-            <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-            <p align="left" style="margin:0 50px; ">for the {{ $receipt->purpose ?? 'No purpose found..' }} </p>
-            <p align="left" style="margin:0 50px; ">&nbsp;</p>
-            <p align="left" style="margin:0 50px; ">&nbsp;</p>
-            <p align="left" style="margin:0 50px; ">Received by:</p>
-            <p align="left" style="margin:0 50px; ">&nbsp;</p><br>
-            {{-- <p align="left" style="margin:0 50px; ">_______________</p> --}}
-            <p align="left" style="margin:0 50px; ">
-              <b style="border-top: 1px solid black;">{{ $receipt->receiver }}</b>
-            </p>
-            <p align="left" style="margin:0 50px; ">
-              <b>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; </b>&nbsp;{{ $receipt->receiver_position ?? '' }}
-            </p>
-            <p align="left" style="margin:0 50px; ">&nbsp;</p>
-            <p align="left" style="margin:0 50px; ">Date Received:</p>
-            {{-- <p align="left" style="margin:0 50px; ">&nbsp;</p> --}}
-            <p align="left" style="margin:0 50px;"><span class="text-center ms-2" style="border-bottom: 1px solid black;">{{ date('M d, Y', strtotime($receipt->received_date)) }}</span></p>
-            {{-- <p align="left" style="margin:0 50px; "><span style="border-top: 1px solid black;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span></p> --}}
-            <font face="Bookman Old Style" size="2">
-              <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-              <p align="left" style="margin-top: 0; margin-bottom: 0">&nbsp;</p>
-            </font>
-            <font face="Verdana" size="2" color="#808080">
-              <p align="left" style="margin-top: 0; margin-bottom: 0; border-top: 2px dotted grey;"> Note: The Acknowledgement Receipt can be used as proof of payment for: services rendered, rental payments, partial payments or for any other payment that needs acknowledgement.</p>
-            </font>
+    <div class="col-md-12 col-lg-9">
+      <div id="ack-report-preview" class="card border-0 mb-3">
+        <div class="card-body" id="form-printable">
+          @include('_particles.org-info', ['organization' => $org])
+          <section id="doc-header" class="text-center pb-3">
+            <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
+            <div id="ack-code"><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>
+          </section>
+          <div id="ack-rep-body">
+            <section id="ar-content" class="mt-3">
+              <p>Received from <strong>{{ $receipt->received_from }}</strong> the total amount of <strong>{{ wordify($receipt->amount) }} ({{ monefy($receipt->amount) }})</strong> Philippine Currency ({{ $receipt->bank->alias ?? '' }} {{ $receipt->branch ?? '' }} #{{ $receipt->reference }}) received on {{ date('M d, Y', strtotime($receipt->received_date)) }} <strong><u>{{ $receipt->terms ? 'representing the payment of '. $receipt->terms : '' }}</u></strong> <u>{{ $receipt->purpose ? ' for '.$receipt->purpose . '.': '' }}</u></p>
+            </section>
+
+            <section id="ar-receiver" class="pt-3">
+              <p>Received by:</p>
+              <div class="d-flex">
+                <div class="me-auto text-center">
+                  <div class="name mt-4 px-4 border-top border-secondary fw-bold">{{ $receipt->receiver }}</div>
+                  <div class="position">{{ $receipt->receiver_position ?? '' }}</div>
+                </div>
+              </div>
+            </section>
+
+            <section id="ack-date-received" class="mt-4 mb-5">
+              Date Received: <span id="ack-date-received" class="fw-bold">{{ date('M d, Y', strtotime($receipt->received_date)) }}</span>
+            </section>
+          </div>
+
+          <section id="ack-footer">
+            <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
+          </section>
         </div>
+
+        @include('_partials.signatories', ['signatories' => $signatories])
       </div>
     </div>
-    <div class="col-3">
-      <div class="card border-0 mb-3">
-        <div class="card-body row m-1">
-          <div class="col-12">
-            <div class="d-grid gap-2">
-              <a href="{{ route('deep.acknowledgement-receipts.edit', vaultin($receipt->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Receipt</span></a>
+    <div class="col-md-12 col-lg-3">
+      <div class="row">
+        <div class="col-md-6 col-lg-12">
+          <div class="card border-0 mb-3">
+            <div class="card-body row m-1">
+              <div class="col-12">
+                <div class="d-grid gap-2">
+                  <a href="{{ route('deep.acknowledgement-receipts.edit', vaultin($receipt->code)) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-edit icon"></i> <span>Edit Receipt</span></a>
+                </div>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      {{-- <x-cardBorder.sent url="{{ route('deep.acknowledgement-receipts.upload', vaultin($receipt->code)) }}"
-        message="Acknowledge Receipt">
-      </x-cardBorder.sent> --}}
-      @if(!$receipt->hasFormFile())
-        @include('_particles.upload-file', [
-                  'url' => route('deep.acknowledgement-receipts.upload', vaultin($receipt->code)),
-                  'entity' => 'Acknowledgement Receipt'
-                ])
-      @endif
+        <div class="col-md-6 col-lg-12">
+          @if(!$receipt->hasFormFile())
+            @include('_particles.upload-file', [
+              'url' => route('deep.acknowledgement-receipts.upload', vaultin($receipt->code)),
+              'entity' => 'Acknowledgement Receipt'
+            ])
+          @endif
+        </div>
 
-      @include('_particles.multiple-uploads', [
-        'folder' => 'Inflows',
-        'model' => $receipt
-      ])
+        @include('_particles.multiple-uploads', [
+          'folder' => 'Inflows',
+          'model' => $receipt
+        ])
 
-      @if($allocation->status != 'draft')
         @include('_particles.print-doc')
-      @endif
-
-      @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Acknowledgement Receipt'])
-
+        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Acknowledgement Receipt'])
+      </div>
     </div>
   </div>
 </div>

@@ -93,7 +93,7 @@
             <option></option>
             <option value="local">Local</option>
             <option value="foreign">Foreign</option>
-            <option value="portal">portal</option>
+            <option value="deep">deep</option>
           </select>
           <div class="valid-feedback">
             Looks good!

@@ -23,7 +23,7 @@
     <tr>
       <th data-column="bank-account"><a href="/deep/banking/bank-transactions?bank_account_id={{ vaultin($ba->id) }}">
         {{ $ba->bank_filter }}</a>
-        @if($ba->latest_entry->status != 'confirmed')
+        @if($ba->latest_entry->status == 'running')
         <span class="text-yellow">*</span>
         @endif
       </th>
@@ -31,8 +31,19 @@
       @for($month = 1; $month <= 12; $month++)
       <td data-column="bank-ending">
         @if($balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->count() > 0)
+          @if($balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->first()->status != 'confirmed')
+              <span class="text-yellow">
         {{ decimy($balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->first()->balance) }}
+              </span>
+          @else
+              {{ decimy($balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->first()->balance) }}
+          @endif
         @endif
+
+
+        {{-- @if($balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->count() > 0)
+        {{ decimy($balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->first()->balance) }}
+        @endif --}}
       </td>
       @endfor
       @endforeach

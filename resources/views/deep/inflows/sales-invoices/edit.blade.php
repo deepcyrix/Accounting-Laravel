@@ -8,6 +8,10 @@
 @section('page-styles')
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -34,291 +38,260 @@
             @csrf
             @method('PATCH')
             <div class="card-body">
-              <div class="row p-sm-3 p-0">
-                <div class="col-md-6 mb-md-0 mb-4">
-                  <div class="d-flex svg-illustration mb-4 gap-2">
-                    {{-- @include('_partials.macros') --}}
-                    <span class="app-brand-text h3 mb-0 fw-bold">
-                       <img width="50%" id="client_logo" src="{{ getDynamicFile($organization->logo) }}">
-                    </span>
-                  </div>
-                  <div class="row">
-                    <div class="col-auto">
-                      <p class="mb-1">TIN: <strong>{{ $organization->profile? $organization->profile->tin:'' }}</strong></p>
-                      <p class="mb-1">{{ $organization->profile? $organization->profile->website:'' }}</p>
-                      <p class="mb-1">{{ $organization->profile? $organization->profile->email:'' }}</p>
-                      <p class="mb-0">{{ $organization->profile? $organization->profile->telephone:'' }}</p>
-                    </div>
-                    <div class="col">
-                      <p>{!! $organization->primary_address !!}
-                      </p>
-                    </div>
-                  </div>
-                </div>
+              @include('_particles.org-info', ['organization' => $organization])
+              <div class="row">
                 <div class="col-md-6">
-                  <dl class="row mb-2 ms-5">
-                    <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                      <span class="h4 text-capitalize mb-0 text-nowrap">Invoice #:</span>
-                    </dt>
-                    <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-px-150">
-                        <strong>Draft Invoice{{-- {{ $invoiceNum }} --}}</strong>
-                      </div>
-                    </dd>
-                    <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                      <span class="fw-normal">Invoice Date:</span>
-                    </dt>
-                    <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-px-150">
-                        <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
-                      </div>
-                    </dd>
-                    <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                      <span class="fw-normal">Due Date:</span>
-                    </dt>
-                    <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-px-150">
-                        <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
-                      </div>
-                    </dd>
-                    <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                      <span class="fw-normal">Project:</span>
-                    </dt>
-                    <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <select name="project_id" class="projectselect form-control">
-                        <option selected disabled></option>
-                        @foreach($projects as $project)
-                          <option value="{{ $project->id }}"
-                            {{ $project->id == $inv->project_id? 'selected':'' }}>
-                            {{ $project->name }}
-                          </option>
-                        @endforeach
-                      </select>
-                    </dd>
-                    {{-- <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                      <span class="fw-normal">ATC:</span>
-                    </dt>
-                    <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <select name="tax_code_id" class="atcselect form-control">
-                        <option selected disabled></option>
-                        @foreach($taxcodes as $taxcode)
-                          <option value="{{ $taxcode->id }}">{{ $taxcode->atc_entry }}</option>
-                        @endforeach
-                      </select>
-                    </dd> --}}
-                  </dl>
-                </div>
-              </div>
-
-              <hr class="my-2 mx-n4" />
-
-              <div class="row p-sm-3 p-0">
-                <div class="col-auto mb-sm-0 mb-1">
-                  <h4 class="pb-2">Invoice To: </h4>
-                </div>
-                <div class="col-md-5 col-sm-7">
-                  <div class="position-relative">
-                    <select id="customer-select" class="customerselect" name="customer_id" required>
-                      <option value="" disabled selected>--Select--</option>
-                      @foreach($customers as $customer)
-                        <option value="{{ $customer->id }}" {{ $customer->id == $inv->customer_id? 'selected':'' }}>{{ $customer->entry }}</option>
-                      @endforeach
-                    </select>
-                    <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                      <div class="spinner-border" role="status"></div>
-                    </div>
+                  <div class="col-auto mb-sm-0 mb-1">
+                    <h4 class="pb-2">Invoice To: </h4>
                   </div>
-                  <p class="text-muted form-text">
-                    can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
-                  </p>
-                </div>
-              </div>
+                  <div class="col-md-7">
+                    <div class="position-relative">
+                      <select id="customer-select" class="customerselect" name="customer_id" required>
+                        <option value="" disabled selected>--Select--</option>
+                        @foreach($customers as $customer)
+                          <option value="{{ $customer->id }}" {{ $customer->id == $inv->customer_id? 'selected':'' }}>{{ $customer->entry }}</option>
+                        @endforeach
+                      </select>
+                      <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                        <div class="spinner-border" role="status"></div>
+                      </div>
+                    </div>
+                    <p class="text-muted form-text">
+                      can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
+                    </p>
+                  </div>
 
-              <div class="mb-3 mt-1">
-                <table class="table">
-                  <thead>
-                    <tr>
-                      <th style="background: #fff; color: #206bc4;">Item</th>
-                      <th style="background: #fff; color: #206bc4;">Description</th>
-                      <th style="background: #fff; color: #206bc4;">Quantity</th>
-                      <th style="background: #fff; color: #206bc4;">Amount</th>
-                      <th style="background: #fff; color: #206bc4;">Subtotal</th>
-                      <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody data-bind='foreach: lines'>
-                    <td>
-                      <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
-                      @error('item')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                      @enderror
-                      <table>
-                        <tbody>
-                          <tr>
-                            <td>
-                              <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
-                                <option value="" selected disabled>Select VAT Type</option>
-                                <option value="VATable">VATable</option>
-                                <option value="VAT Zero_Rated">Zero Rated</option>
-                                <option value="VAT Exempt">VAT Exempt</option>
-                              </select>
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </td>
-                    <td>
-                      <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
-                      @error('description')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                      @enderror
-                      <table>
-                        <tbody data-bind="foreach: breakdowns">
+                  <div class="col-md-1">
+                  </div>
+                </div>
+                  <div class="col-md-6">
+                    <dl class="row mb-2 ms-5">
+                      <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                        <span class="h4 text-capitalize mb-0 text-nowrap">Invoice #:</span>
+                      </dt>
+                      <dd class="col-sm-6 d-flex justify-content-md-end">
+                        <div class="w-px-150">
+                          <strong>{{ $inv->code }}</strong>
+                        </div>
+                      </dd>
+                      <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                        <span class="fw-normal">Invoice Date:</span>
+                      </dt>
+                      <dd class="col-sm-6 d-flex justify-content-md-end">
+                        <div class="w-px-150">
+                          <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
+                        </div>
+                      </dd>
+                      <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                        <span class="fw-normal">Due Date:</span>
+                      </dt>
+                      <dd class="col-sm-6 d-flex justify-content-md-end">
+                        <div class="w-px-150">
+                          <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
+                        </div>
+                      </dd>
+                      <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
+                        <span class="fw-normal">Project:</span>
+                      </dt>
+                      <dd class="col-sm-6 d-flex justify-content-md-end">
+                        <select name="project_id" class="projectselect form-control">
+                          <option selected disabled></option>
+                          @foreach($projects as $project)
+                            <option value="{{ $project->id }}"
+                              {{ $project->id == $inv->project_id? 'selected':'' }}>
+                              {{ $project->name }}
+                            </option>
+                          @endforeach
+                        </select>
+                      </dd>
+                    </dl>
+                  </div>
+                </div>
+                <hr class="mt-2 mb-0" />
+                <div class="row p-sm-3 p-0">
+                </div>
+                <div class="mb-3 mt-1">
+                  <table class="table">
+                    <thead>
+                      <tr>
+                        <th style="background: #fff; color: #206bc4;">Item</th>
+                        <th style="background: #fff; color: #206bc4;">Description</th>
+                        <th style="background: #fff; color: #206bc4;">Quantity</th>
+                        <th style="background: #fff; color: #206bc4;">Amount</th>
+                        <th style="background: #fff; color: #206bc4;">Subtotal</th>
+                        <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="body-lines" data-bind='foreach: lines'>
+                      <td>
+                        <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
+                        @error('item')
+                          <span class="invalid-feedback" role="alert">
+                            <strong>{{ $message }}</strong>
+                          </span>
+                        @enderror
+                        <table>
+                          <tbody>
                             <tr>
-                              <td><input placeholder="description" data-bind='value: brk_desc' class="form-control form-control-sm d-inline" style="width: 100%" /></td>
                               <td>
-                                <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                class="form-control form-control-sm d-inline" style="width: 100%"
-                                onkeypress="validateInput(event)" />
-                              </td>
-                              <td class="text-center">
-                                <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
+                                <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
+                                  <option value="" selected disabled>Select VAT Type</option>
+                                  <option value="VATable">VAT Sales</option>
+                                  <option value="VAT Zero_Rated">Zero Rated</option>
+                                  <option value="VAT Exempt">VAT Exempt</option>
+                                </select>
                               </td>
                             </tr>
-                        </tbody>
-                    </table>
-                    <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
-                    </td>
-                    <td>
-                      <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
-                        @error('quantity')
+                          </tbody>
+                        </table>
+                      </td>
+                      <td>
+                        <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
+                        @error('description')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
                           </span>
                         @enderror
-                    </td>
-                    <td>
-                      <div class="input-icon">
-                        <span class="input-icon-addon" style="width:10px">
-                          ₱
-                        </span>
-                        <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
-                        @error('unit_cost')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
+                        <table>
+                          <tbody data-bind="foreach: breakdowns">
+                              <tr>
+                                <td><input placeholder="description" data-bind='value: brk_desc' class="form-control form-control-sm d-inline" style="width: 100%" /></td>
+                                <td>
+                                  <input type="text" placeholder="quantity" data-bind='value: brk_qty'
+                                  class="form-control form-control-sm d-inline" style="width: 100%"
+                                  onkeypress="validateInput(event)" />
+                                </td>
+                                <td class="text-center">
+                                  <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
+                                </td>
+                              </tr>
+                          </tbody>
+                      </table>
+                      <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                      </td>
+                      <td>
+                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
+                          @error('quantity')
+                            <span class="invalid-feedback" role="alert">
+                              <strong>{{ $message }}</strong>
+                            </span>
+                          @enderror
+                      </td>
+                      <td>
+                        <div class="input-icon">
+                          <span class="input-icon-addon" style="width:10px">
+                            ₱
                           </span>
-                        @enderror
-                      </div>
-                      <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
-                    </td>
-                    <td>
-                      <input type="hidden" data-bind='value: subtotal()'>
-                      <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
-                    </td>
-                    <td class="text-center">
-                      <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
-                    </td>
-                  </tbody>
-                </table>
-              </div>
-              <div class="row">
-                <div class="col-12">
-                  <button type="button" class="btn btn-primary" data-bind='click: addLine'>Add Item</button>
-                  {{-- <button type="button" class="btn btn-sm btn-outline-primary" data-bind='click: addBreakdown'>Add Breakdown</button> --}}
+                          <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
+                          @error('unit_cost')
+                            <span class="invalid-feedback" role="alert">
+                              <strong>{{ $message }}</strong>
+                            </span>
+                          @enderror
+                        </div>
+                        <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
+                      </td>
+                      <td>
+                        <input type="hidden" data-bind='value: subtotal()'>
+                        <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
+                      </td>
+                      <td class="text-center">
+                        <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
+                      </td>
+                    </tbody>
+                  </table>
                 </div>
-              </div>
-              <hr class="my-2 mx-n4" />
+                <div class="row">
+                  <div class="col-12">
+                    <button type="button" class="btn btn-primary" data-bind='click: addLine'>Add Item</button>
+                  </div>
+                </div>
+                <hr class="my-2 mx-n4" />
 
-              <div class="row py-sm-3">
-                <div class="col-md-6 mb-md-0 mb-3">
-                  <div class="mb-3">
-                    <label class="form-label fw-semibold">Private Notes:</label>
-                    <textarea class="form-control" name="private_notes" rows="4"
-                    id="note" placeholder="Invoice private notes..">{{$inv->private_notes}}</textarea>
+                <div class="row py-sm-3">
+                  <div class="col-md-6 mb-md-0 mb-3">
+                    <div class="mb-3">
+                      <label class="form-label fw-semibold">Private Notes:</label>
+                      <textarea class="form-control" name="private_notes" rows="4"
+                      id="note" placeholder="Invoice private notes..">{{$inv->private_notes}}</textarea>
+                    </div>
                   </div>
-                  {{-- <input type="text" class="form-control" id="invoiceMsg" placeholder="Thanks for your business" /> --}}
-                </div>
-                <div class="col-md-6 d-flex justify-content-end">
-                  <div class="invoice-calculations ms-5">
-                    <div class="d-flex justify-content-between mb-2">
-                      <input type="hidden" name="invStatus" data-bind='value: invStatus'>
-                      <input type="hidden" name="invLines" data-bind='value: invItems' required>
-                      {{-- <input type="hidden" name="downpayments" data-bind='value: invDowns'> --}}
-                      <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
-                      <span class="w-px-100">Total Amount</span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2">
-                      <input type="hidden" name="vatable" data-bind='value: vaTable()'>
-                      <span class="w-px-100">VAT Sales</span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(vaTable())'></span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2">
-                      <input type="hidden" name="vatz" data-bind='value: zeroRated()'>
-                      <span class="w-px-100">VAT Zero Rated</span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(zeroRated())'></span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2">
-                      <input type="hidden" name="vatx" data-bind='value: vatExempt()'>
-                      <span class="w-px-100">VAT Exempt</span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(vatExempt())'></span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2">
-                      <input type="hidden" name="subtotalSales" id="subtotalSales" data-bind='value: subtotalSales()'>
-                      <span class="w-px-100">Subtotal Sales</span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(subtotalSales())'></span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2">
-                      <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
-                      <span class="w-px-100">VAT</span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandVatTotal())'></span>
-                    </div>
-                    <hr class="mb-3 mt-3" />
-                    <div class="d-flex justify-content-between mb-3">
-                      <input type="hidden" name="total" data-bind='value: grandTotal()'>
-                      <span class="w-px-100"><strong>Total Amount Due for Non withholding Tax Agent</strong></span>
-                      <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
-                    </div>
-                    <input type="hidden" data-bind="value: percentTotal()">
-                    <div class="d-flex justify-content-start mb-2">
-                      <div class="d-inline">Select ATC</div>
-                      <select name="tax_code_id" class="atcselect form-control"
-                      data-bind="options:taxcodesx,
-                      optionsText: 'atc_entry',
-                      optionsCaption: 'Select..',
-                      optionsValue: 'id',
-                      value:atcPercent,
-                      event: { change: clearSelection }">
-                      </select>
-                    </div>
-                    <div data-bind="foreach: downlines">
-                      <div class="d-flex justify-content-end mb-2">
-                        <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)<i><small><i class="ti ti-info-circle"></i> Based on Subtotal Sales</small></i></div>
-                        <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
+                  <div class="col-md-6 d-flex justify-content-end">
+                    <div class="invoice-calculations ms-5">
+                      <div class="d-flex justify-content-between mb-2">
+                        <input type="hidden" name="invStatus" data-bind='value: invStatus'>
+                        <input type="hidden" name="invLines" data-bind='value: invItems' required>
+                        <input type="hidden" name="subtotal" id="subtotal" data-bind='value: grandSubtotal()' required>
+                        <span class="w-px-100">Total Amount</span>
+                        <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
+                      </div>
+                      <div class="d-flex justify-content-between mb-2">
+                        <input type="hidden" name="vatable" data-bind='value: vaTable()'>
+                        <span class="w-px-100">VAT Sales</span>
+                        <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(vaTable())'></span>
+                      </div>
+                      <div class="d-flex justify-content-between mb-2">
+                        <input type="hidden" name="vatz" data-bind='value: zeroRated()'>
+                        <span class="w-px-100">VAT Zero Rated</span>
+                        <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(zeroRated())'></span>
+                      </div>
+                      <div class="d-flex justify-content-between mb-2">
+                        <input type="hidden" name="vatx" data-bind='value: vatExempt()'>
+                        <span class="w-px-100">VAT Exempt</span>
+                        <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(vatExempt())'></span>
+                      </div>
+                      <div class="d-flex justify-content-between mb-2">
+                        <input type="hidden" name="subtotalSales" id="subtotalSales" data-bind='value: subtotalSales()'>
+                        <span class="w-px-100">Subtotal Sales</span>
+                        <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(subtotalSales())'></span>
+                      </div>
+                      <div class="d-flex justify-content-between mb-2">
+                        <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
+                        <span class="w-px-100">VAT</span>
+                        <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandVatTotal())'></span>
+                      </div>
+                      <hr class="mb-3 mt-3" />
+                      <div class="d-flex justify-content-between mb-3">
+                        <input type="hidden" name="total" data-bind='value: grandTotal()'>
+                        <span class="w-px-100"><strong>Total Amount Due for Non withholding Tax Agent</strong></span>
+                        <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
+                      </div>
+                      <input type="hidden" data-bind="value: percentTotal()">
+                      <div class="d-flex justify-content-start mb-2">
+                        <div class="d-inline">Select ATC</div>
+                        <select name="tax_code_id" class="atcselect form-control"
+                        data-bind="options:taxcodesx,
+                        optionsText: 'atc_entry',
+                        optionsCaption: 'Select..',
+                        optionsValue: 'id',
+                        value:atcPercent,
+                        event: { change: clearSelection }">
+                        </select>
+                      </div>
+                      <div data-bind="foreach: downlines">
+                        <div class="d-flex justify-content-end mb-2">
+                          <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)<i><small><i class="ti ti-info-circle"></i> Based on Subtotal Sales</small></i></div>
+                          <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
+                        </div>
+                      </div>
+                      <hr class="mb-3 mt-3" />
+                      <div class="d-flex justify-content-between">
+                        <input type="hidden" name="totalDue" data-bind='value: decimaly(amtDueTotal())' required>
+                        <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
+                        <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                       </div>
                     </div>
-                    <hr class="mb-3 mt-3" />
-                    <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: decimaly(amtDueTotal())' required>
-                      <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-12">
+                    <div class="mb-3">
+                      <label for="public_notes" class="form-label fw-semibold">Public Notes:</label>
+                      <textarea class="form-control" name="public_notes" rows="2" id="note" placeholder="Invoice public notes..">{{$inv->public_notes}}</textarea>
                     </div>
                   </div>
                 </div>
-              </div>
-
-              <div class="row">
-                <div class="col-12">
-                  <div class="mb-3">
-                    <label for="public_notes" class="form-label fw-semibold">Public Notes:</label>
-                    <textarea class="form-control" name="public_notes" rows="2" id="note" placeholder="Invoice public notes..">{{$inv->public_notes}}</textarea>
-                  </div>
-                </div>
-              </div>
             </div>
           </form>
         </div>
@@ -348,12 +321,13 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.validation-js')
 <script type="text/javascript">
   $(".customerselect").select2({
     dropdownAutoWidth: true,
-    width: '100%'
+    width: '100%',
+    placeholder: "Select Customer"
   });
-
   $(".projectselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
@@ -424,7 +398,7 @@ var DownLine = function(item){
 var ItemLine = function(invItem) {
   var self = this;
 
-  self.id = ko.observable(invItem ? invItem.id : '')
+  self.id = ko.observable(invItem ? invItem.id : '');
   self.item = ko.observable(invItem ? invItem.item : '').extend({
     required: {message:'Item Name is required '} ,
   });

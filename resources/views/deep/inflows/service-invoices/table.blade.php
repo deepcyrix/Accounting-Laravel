@@ -8,6 +8,7 @@
           <th class="dtheader text-start">@sortablelink('status')<x-sorter/></th>
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
           <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')<x-sorter/></th>
+          <th class="dtheader text-end">@sortablelink('collection_status','Collection Status')<x-sorter/></th>
           <th class="dtheader text-center">Invoice Date</th>
           <th class="dtheader text-center">@sortablelink('due_date','Due Date')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
@@ -48,6 +49,9 @@
           </td>
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($item->total) }}
+          </td>
+          <td class="text-center">
+            {{ ucfirst($item->collection_status) }}
           </td>
           <td class="text-center">
             {{ date('M d, Y', strtotime($item->inv_date)) }}
@@ -115,15 +119,7 @@
         @empty
         <tr>
           <td colspan="13" class="text-center">
-            <div class="empty">
-              <div class="mb-3">
-                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
-              </div>
-              <p class="empty-title">No results found</p>
-              <p class="empty-subtitle text-muted">
-                Try adjusting your search or filter to find what you're looking for.
-              </p>
-            </div>
+            @include('_partials.empty-table')
           </td>
         </tr>
         @endforelse

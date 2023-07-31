@@ -12,7 +12,6 @@
           <th class="dtheader">@sortablelink('frequency')</th>
           <th class="dtheader text-center">Applicable Period</th>
           <th class="dtheader">@sortablelink('expected_amt', 'Expected Amount')</th>
-          {{-- <th class="dtheader">@sortablelink('actual_amt', 'Actual Amount')</th> --}}
           <th class="dtheader text-end">@sortablelink('received_date','Received Date')</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
@@ -53,7 +52,6 @@
             @endif
           </td>
           <td style="max-width: 300px;" class="text-center">{{ accting_format($record->total_expected_amt) }}</td>
-          {{-- <td style="max-width: 300px;" class="text-center">{{ accting_format($record->actual_amt) }}</td> --}}
           <td class="text-center">
             {{ $record->received_date? date('M d, Y', strtotime($record->received_date)) : '-'  }}
           </td>
@@ -62,8 +60,6 @@
             @if(!$record->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              {{-- <a class="me-1 update-record" data-id="{{ $record->id }}" data-code="{{ vaultin($record->code) }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
-              </a> --}}
               @can('update otherinflows')
                 @if($record->status != 'received')
                 <a class="me-1 update-recordx" href="{{ route('deep.other-inflows.edit', vaultin($record->code)) }}"><i class="ti ti-edit"></i>
@@ -80,12 +76,7 @@
               <i class="ti ti-dots-vertical"></i>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-symlink me-1"></i>View PRF</a></li>
-              <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-report me-1"></i>View Liquidation</a></li>
-              <li>
-                <hr class="dropdown-divider">
-              </li>
-              <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
+              <li><a class="dropdown-item" href="{{ route('deep.other-inflows.show', vaultin($record->code)) }}"><i class="ti ti-file-symlink me-1"></i>View Details</a></li>
             </ul>
             @endcan
             <!-- End of Index Actions -->
@@ -116,15 +107,7 @@
         @empty
         <tr>
           <td colspan="11" class="text-center">
-            <div class="empty">
-              <div class="mb-3">
-                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
-              </div>
-              <p class="empty-title">No results found</p>
-              <p class="empty-subtitle text-muted">
-                Try adjusting your search or filter to find what you're looking for.
-              </p>
-            </div>
+            @include('_partials.empty-table')
           </td>
         </tr>
         @endforelse

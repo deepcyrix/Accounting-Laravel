@@ -1,6 +1,6 @@
 @extends('_layouts.deep')
 
-@section('title', 'New Payment Request From Cash Advance')
+@section('title', 'New Payment Request From Check Voucher')
 
 @section('vendor-styles')
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
@@ -8,6 +8,7 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -19,14 +20,7 @@
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
-            <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-5"></div>
-              <div class="col-3">
-                <img id="org_logo" src="{{ getDynamicFile($org->logo) }}">
-              </div>
-            </div>
+            @include('_particles.org-info', ['organization' => $org])
             <div class="row">
               <div class="col-3">
               </div>
@@ -159,6 +153,12 @@
                                 <td class="ps-3">
                                   <input class="cb-custom me-1" type="radio" id="wtid" name="mop" value="wt" disabled required>
                                   <label for="wtid">Bank/Wire Transfer</label>
+                                </td>
+                              </tr>
+                              <tr>
+                                <td class="ps-0">
+                                  <input class="cb-custom me-1" type="radio" id="txvid" name="mop" value="txv" required>
+                                  <label for="txvid">Telex Voucher</label>
                                 </td>
                               </tr>
                             </tbody>
@@ -348,6 +348,7 @@
               </div>
               <div class="col-1"></div>
             </div>
+            @include('_partials.signatories-form', ['signatories' => $signatories])
           </div>
         </div>
         </form>

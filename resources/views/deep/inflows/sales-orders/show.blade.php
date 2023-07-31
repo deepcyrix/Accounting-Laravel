@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/sales-order.css')}}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @endsection
 
 @section('content')
@@ -26,7 +27,6 @@
         <div id="salesorder-doc" class="doc-preview card border-0 mb-3">
           <div id="form-printable" class="card-body">
             @include('_particles.org-info', ['organization' => $org])
-            <hr class="mt-2">
             <section id="doc-header">
               <div class="d-flex justify-content-between">
                 @include('_particles.customer-info', ['customer' => $so->customer])
@@ -120,6 +120,7 @@
             </div>
             </section>
 
+            @include('_partials.signatories', ['signatories' => $signatories])
           </div>
         </div>
       </div>
@@ -176,13 +177,14 @@
             @endswitch
           </div>
 
+
           @if($so->invoice)
             <div class="col-md-6 col-lg-12">
               <div class="card border-0 mb-3">
                 <div class="card-body row m-1">
                   <div class="col-12">
                     <div class="fs-3">Related Sales Invoice No.:</div>
-                    <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', vaultin($so->invoice->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
+                  <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', vaultin($so->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
                       < {{ $so->invoice->customer ? $so->invoice->customer->entry : '-' }} >: {{ monefy($so->invoice->balance) }}
                     </div>
                   </div>
@@ -197,9 +199,7 @@
                 message="Attach File">
               </x-cardBorder.done>
             @endif
-          </div>
 
-          <div class="col-md-6 col-lg-12">
             @include('_particles.multiple-uploads', [
               'folder' => 'Inflows',
               'model' => $so
@@ -209,9 +209,8 @@
               @include('_particles.print-doc')
             @endif
 
+            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
           </div>
-
-          @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
         </div>
       </div>
     </div>

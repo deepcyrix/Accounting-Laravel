@@ -8,14 +8,12 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @endsection
 
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-    {{-- <div class="col-md-12 col-lg-9 mb-3">
-      @include('portal.inflows._partials.inv-steps', ['invoice' => $invoice])
-    </div> --}}
     <div class="col-md-12 col-lg-9 mb-3">
       <!-- statuses -->
       <div class="row">
@@ -27,7 +25,6 @@
       <div id="serviceInvoice-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
           @include('_particles.org-info', ['organization' => $organization])
-          <hr class="mt-2">
           <section id="doc-header">
             <div class="d-flex justify-content-between">
               @include('_particles.customer-info', ['customer' => $invoice->customer])
@@ -76,18 +73,36 @@
                   <td class="text-center">{{ numerify($invi->qty) }}</td>
                       <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
                   <td class="text-end">{{ monefy($invi->subtotal) }}</td>
-                  {{-- <td class="text-end">{{ $invi->vat_type }}</td> --}}
                 </tr>
-                {{-- {{ dd($invi->itemBreakdowns) }} --}}
                 @if($invi->itemBreakdowns()->count() > 0)
                   @foreach($invi->itemBreakdowns as $bd)
+                      @if($invi->itemBreakdowns()->count() > 0)
                   <tr>
-                    <td></td>
-                    <td class="pt-1 pb-0"><i>{{ $bd->description }}</i></td>
-                    <td class="pt-1 pb-0 text-center"><i>{{ numerify($bd->qty) }}<i></td>
-                    <td></td>
-                    <td></td>
+                        <td class="fw-bold">{{ $invi->item }}</td>
+                        <td>
+                          <div class="main-item fw-bold">{{ $invi->description }}</div>
+                          @foreach($invi->itemBreakdowns as $sb)
+                          <div class="sub-item">{{ $sb->description }}</div>
+                          @endforeach
+                        </td>
+                        <td class="text-center">
+                          <div class="main-item">{{ $invi->qty }} {{ $invi->unit_type }}</div>
+                          @foreach($invi->itemBreakdowns as $sb)
+                          <div class="sub-item">{{ $sb->qty }}</div>
+                          @endforeach
+                        </td>
+                        <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                        <td class="text-end">{{ monefy($invi->amount) }}</td>
+                      </tr>
+                      @else
+                      <tr>
+                          <td class="fw-bold">{{ $invi->item }}</td>
+                          <td>{{ $invi->description ?? '-' }}</td>
+                          <td class="text-center">{{ $invi->qty }} {{ $invi->unit_type }}</td>
+                          <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                          <td class="text-end">{{ monefy($invi->amount) }}</td>
                   </tr>
+                      @endif
                   @endforeach
                 @endif
               @endforeach
@@ -169,6 +184,9 @@
             <span>{{ $invoice->public_notes ?? '' }}
           </section>
 
+          @can('list signatories')
+          @include('_partials.signatories', ['signatories' => $signatories])
+          @endcan
         </div>
       </div>
     </div>
@@ -246,6 +264,7 @@
         </div>
       @endif
 
+        <div class="col-md-6 col-lg-12">
       @include('_particles.multiple-uploads', [
         'folder' => 'Inflows',
         'model' => $invoice
@@ -259,6 +278,7 @@
       @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
   </div>
     </div>
+  </div>
   </div>
 </div>
 @endsection
@@ -334,7 +354,6 @@
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');``
 
-    //Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
       .not(':button, :submit, :reset, :hidden')
       .val('')

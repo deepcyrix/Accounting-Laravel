@@ -8,6 +8,7 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -19,14 +20,7 @@
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
-            <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-5"></div>
-              <div class="col-3">
-                <img id="org_logo" src="{{ getDynamicFile($org->logo) }}">
-              </div>
-            </div>
+            @include('_particles.org-info', ['organization' => $org])
             <div class="row">
               <div class="col-3">
               </div>
@@ -56,7 +50,7 @@
                         <td class="col-4 trlabel ps-2">Related TV Entry:</td>
                         <td class="col-8 p-1">
                           <input type="hidden" name="telex_voucher_id" value="{{ $txv->id }}">
-                          <a href="{{ route('deep.telex-vouchers.show', vaultin($txv->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $txv->code }}</a>
+                          <a href="{{ route('deep.telex-vouchers.show', vaultin($txv->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $txv->code }}</a>
                         </td>
                       </tr>
                       <tr id="ca-widget" style="display:none;">
@@ -354,6 +348,7 @@
               </div>
               <div class="col-1"></div>
             </div>
+            @include('_partials.signatories-form', ['signatories' => $signatories])
           </div>
         </div>
         </form>

@@ -803,8 +803,6 @@ function load_table(xbank_account_id, xyear) {
                         '</a>' +
                       '</div>';
           var formattedDate = formatDate(group);
-          console.log(group);
-          console.log(formattedDate);
           var html = '<tr><td colspan="14" style="background-color:#d9e7f3">' +
                       '<div class="d-flex">' +
                         '<div>' + formattedDate + '</div>';

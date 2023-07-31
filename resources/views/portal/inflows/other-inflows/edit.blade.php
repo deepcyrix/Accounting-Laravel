@@ -34,7 +34,7 @@
           <div class="card-body p-3">
             @include('_particles.org-info', ['organization' => $org])
             <section id="doc-title">
-              <h1 class="text-center">OTHER INFLOW FORM</h1>
+              <h1 class="text-center">OTHER INFLOW</h1>
               <div id="doc-id" class="text-center mb-3">
                 <strong>OIF No. <u>{{ $ot->code }}</u></strong>
               </div>

@@ -346,6 +346,47 @@
 @include('_partials.batch-delete-modal', ['url' => route('deep.bank-transactions.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Bank Transaction'])
 
+<div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+    <form id="batch-import-form" action="{{ route('deep.bank-transactions.import') }}" method="POST" enctype="multipart/form-data">
+    @csrf
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-primary"></div>
+        <div class="modal-body text-center py-4">
+          <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-primary icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+            <path d="M14 3v4a1 1 0 0 0 1 1h4"></path>
+            <path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3"></path>
+         </svg>
+          <h3>Import a xlsx format file.</h3>
+          <div class="modal-body">
+            <div class="input-group custom-file-button">
+              <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
+              <input type="file" class="form-control" name="importfile" id="inputGroupFile">
+              <input type="hidden" name="bank_account_id" value="{{ vaultin($latestAcct->id) }}">
+            </div>
+            <small class="text-muted form-text">Please upload file less than 25 MB.</small>
+        </div>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a></div>
+              <div class="col"><button type="submit" class="btn btn-primary w-100" data-bs-dismiss="modal">
+                  <i class="ti ti-file-import me-1"></i> Upload
+                </button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div class="modal modal-blur fade" id="modal-confirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
     <div class="modal-content">
@@ -808,7 +849,7 @@ function load_table(xbank_account_id, xyear) {
           searchable: false,
           checkboxes: true,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" value="'+ data +'">';
           },
           checkboxes: {
             selectAllRender: '<input type="checkbox" class="form-check-input">'
@@ -906,11 +947,20 @@ function load_table(xbank_account_id, xyear) {
             <i class="ti ti-filter icon me-0"></i>
           </button>
       </li>
+      @can('export banktransactions')
       <li class="list-inline-item mx-0">
         <a class="btn btn-outline-primary" href="`+ route('deep.reports.transactions-xlsx') +`">
           <i class="ti ti-database-export me-1"></i> Export
         </a>
       </li>
+      @endcan
+      @can('import banktransactions')
+      <li class="list-inline-item mx-0">
+        <a data-bs-toggle="modal" data-bs-target="#entity-import" class="btn btn-outline-primary">
+          <i class="ti ti-database-import me-1"></i> Import
+        </a>
+      </li>
+      @endcan
     </ul>
     `;
     var bankAcctId = $('#sel_bank_account').val();
@@ -1101,7 +1151,6 @@ $(document).on('change', '#sel_year', function() {
         }
       },
       error: function(jqXHR, textStatus, errorThrown) {
-        console.log(errorThrown);
         toastr.error('Error with confirming bank ending balance..', 'Error!', { "progressBar": false });
       }
     });
@@ -1303,7 +1352,7 @@ $(document).on('change', '#sel_year', function() {
     bank_account_id = $('#rec_bank_account').val();
     var htmlList ='';
     $.ajax({
-      url: route('portal.bank-transactions.fetchBalanceHistory'),
+      url: route('deep.bank-transactions.fetchBalanceHistory'),
       type: "POST",
       data:{
         bank_account_id: bank_account_id,
@@ -1323,7 +1372,7 @@ $(document).on('change', '#sel_year', function() {
                         </div>`
             response.grouped[key].forEach(function(item) {
               htmlList += `<div class="mb-1">
-                            <span>` + formatCurrency(item.balance) + `</span>(` + item.status + ` balance)
+                            <span>` + formatCurrency(item.balance, item.currency) + `</span>(` + item.status + ` balance)
                           </div>`
             });
           }
