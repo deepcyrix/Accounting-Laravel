@@ -28,8 +28,18 @@ class CashAdvanceController extends Controller
             ['name' => 'Cash Advances for ' . $org->name],
         ];
 
+        $listedStatus = [
+            'draft' => 'Draft',
+            'submitted' => 'Ready for printing',
+            'uploaded' => 'With Uploaded Pdf',
+            'liquidated' => 'With Liquidations',
+            'approved' => 'Approved/Closed'
+        ];
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $cashAdvances = CashAdvance::organizationWide()
+            ->statusSort($status, $listedStatus)
             ->sortable()
             ->search($search)
             ->latest();
@@ -40,7 +50,7 @@ class CashAdvanceController extends Controller
             return view('deep.outflows.cash-advances.table', compact('cashAdvances'));
         }
 
-        return view('deep.outflows.cash-advances.index', compact('breadcrumbs', 'cashAdvances', 'search'));
+        return view('deep.outflows.cash-advances.index', compact('breadcrumbs', 'cashAdvances', 'search', 'listedStatus'));
     }
 
     public function create()

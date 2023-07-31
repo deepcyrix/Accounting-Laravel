@@ -26,8 +26,17 @@ class CashVoucherController extends Controller
             ['name' => 'Cash Vouchers for ' . $org->name],
         ];
 
+        $listedStatus = [
+            'draft' => 'Draft',
+            'submitted' => 'For Printing',
+            'uploaded' => 'Uploaded',
+            'approved' => 'Approved'
+        ];
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $cashVouchers = CashVoucher::organizationWide()
+            ->statusSort($status, $listedStatus)
             ->search($search)
             ->latest();
 
@@ -37,7 +46,7 @@ class CashVoucherController extends Controller
             return view('deep.outflows.cash-vouchers.table', compact('cashVouchers'));
         }
 
-        return view('deep.outflows.cash-vouchers.index', compact('breadcrumbs', 'cashVouchers', 'search'));
+        return view('deep.outflows.cash-vouchers.index', compact('breadcrumbs', 'cashVouchers', 'search', 'listedStatus'));
     }
 
     public function create(Request $request)

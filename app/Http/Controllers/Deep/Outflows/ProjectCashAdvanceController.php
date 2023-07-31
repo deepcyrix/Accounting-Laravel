@@ -29,9 +29,19 @@ class ProjectCashAdvanceController extends Controller
             ['name' => 'Project Cash Advances for ' . $org->name],
         ];
 
+        $listedStatus = [
+            'draft' => 'Draft',
+            'submitted' => 'Ready for printing',
+            'uploaded' => 'With Uploaded Pdf',
+            'liquidated' => 'With Liquidations',
+            'approved' => 'Approved/Closed'
+        ];
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $projectCashAdvances = ProjectCashAdvance::organizationWide()
             ->sortable()
+            ->statusSort($status, $listedStatus)
             ->search($search)
             ->latest();
 
@@ -41,7 +51,7 @@ class ProjectCashAdvanceController extends Controller
             return view('deep.outflows.project-cash-advances.table', compact('projectCashAdvances'));
         }
 
-        return view('deep.outflows.project-cash-advances.index', compact('breadcrumbs', 'projectCashAdvances', 'search'));
+        return view('deep.outflows.project-cash-advances.index', compact('breadcrumbs', 'projectCashAdvances', 'search', 'listedStatus'));
     }
 
     public function create()

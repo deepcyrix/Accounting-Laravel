@@ -29,8 +29,15 @@ class BudgetAllocationController extends Controller
             ['name' => 'Budget Allocations for ' . $org->name],
         ];
 
+        $listedStatus = [
+            'processed' => 'Processed',
+            'active' => 'Active'
+        ];
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $allocations = BudgetAllocation::organizationWide()
+            ->statusSort($status, $listedStatus)
             ->sortable()
             ->search($search)
             ->latest();
@@ -41,7 +48,7 @@ class BudgetAllocationController extends Controller
             return view('deep.outflows.budget-allocations.table', compact('allocations'));
         }
 
-        return view('deep.outflows.budget-allocations.index', compact('breadcrumbs', 'allocations', 'search'));
+        return view('deep.outflows.budget-allocations.index', compact('breadcrumbs', 'allocations', 'search', 'listedStatus'));
     }
 
     public function create()

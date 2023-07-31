@@ -39,8 +39,20 @@ class PaymentRequestController extends Controller
             ['name' => 'Payment Requests for ' . $org->name],
         ];
 
+        $listedStatus = [
+            'Draft',
+            'For Printing',
+            'Approved/Uploaded PDF',
+            'Closed',
+            'EWT File Uploaded',
+            'WT File Uploaded',
+            'Document Reviewed'
+        ];
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $paymentRequests = PaymentRequest::organizationWide()
+            ->statusSort($status, $listedStatus)
             ->search($search)
             ->latest();
 
@@ -50,7 +62,7 @@ class PaymentRequestController extends Controller
             return view('deep.outflows.payment-requests.table', compact('paymentRequests'));
         }
 
-        return view('deep.outflows.payment-requests.index', compact('breadcrumbs', 'paymentRequests', 'search'));
+        return view('deep.outflows.payment-requests.index', compact('breadcrumbs', 'paymentRequests', 'search', 'listedStatus'));
     }
 
     public function create(Request $request)

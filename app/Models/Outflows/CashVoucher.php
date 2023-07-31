@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
+use App\Models\Scopes\StatusSortable;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,6 +17,7 @@ class CashVoucher extends Model
     use HasFactory;
     use Searchable;
     use SoftDeletes;
+    use StatusSortable;
 
     protected $fillable = [
         'code',

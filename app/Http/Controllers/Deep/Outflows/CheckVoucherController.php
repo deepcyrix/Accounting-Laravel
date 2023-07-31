@@ -27,8 +27,17 @@ class CheckVoucherController extends Controller
             ['name' => 'Check Vouchers for ' . $org->name],
         ];
 
+        $listedStatus = [
+            'draft' => 'Draft',
+            'submitted' => 'For printing',
+            'uploaded' => 'Uploaded',
+            'approved' => 'Approved'
+        ];
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $checkVouchers = CheckVoucher::organizationWide()
+            ->statusSort($status, $listedStatus)
             ->search($search)
             ->latest();
 
@@ -38,7 +47,7 @@ class CheckVoucherController extends Controller
             return view('deep.outflows.check-vouchers.table', compact('checkVouchers'));
         }
 
-        return view('deep.outflows.check-vouchers.index', compact('breadcrumbs', 'checkVouchers', 'search'));
+        return view('deep.outflows.check-vouchers.index', compact('breadcrumbs', 'checkVouchers', 'search', 'listedStatus'));
     }
 
     public function create(Request $request)

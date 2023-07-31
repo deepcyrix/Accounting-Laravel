@@ -26,8 +26,17 @@ class PettyCashVoucherController extends Controller
             ['name' => 'Petty Cash Vouchers for ' . $org->name],
         ];
 
+        $listedStatus = [
+            'draft' => 'Draft',
+            'submitted' => 'Ready For Printing',
+            'uploaded' => 'With Uploaded PDF',
+            'approved' => 'Approved/Closed'
+        ];
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $pettyCashVouchers = PettyCashVoucher::organizationWide()
+            ->statusSort($status, $listedStatus)
             ->search($search)
             ->latest();
 
@@ -37,7 +46,7 @@ class PettyCashVoucherController extends Controller
             return view('deep.outflows.petty-cash-vouchers.table', compact('pettyCashVouchers'));
         }
 
-        return view('deep.outflows.petty-cash-vouchers.index', compact('breadcrumbs', 'pettyCashVouchers', 'search'));
+        return view('deep.outflows.petty-cash-vouchers.index', compact('breadcrumbs', 'pettyCashVouchers', 'search', 'listedStatus'));
     }
 
     public function create(Request $request)

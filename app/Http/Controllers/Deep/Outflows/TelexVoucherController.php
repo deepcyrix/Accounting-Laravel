@@ -26,8 +26,17 @@ class TelexVoucherController extends Controller
             ['name' => 'Telex Vouchers for ' . $org->name],
         ];
 
+        $listedStatus = [
+            'draft' => 'Draft',
+            'submitted' => 'For Printing',
+            'uploaded' => 'Uploaded',
+            'approved' => 'Approved'
+        ];
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $telexVouchers = TelexVoucher::organizationWide()
+            ->statusSort($status, $listedStatus)
             ->search($search)
             ->latest();
 

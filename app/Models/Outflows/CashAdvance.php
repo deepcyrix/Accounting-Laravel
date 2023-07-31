@@ -5,6 +5,7 @@ namespace App\Models\Outflows;
 use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
+use App\Models\Scopes\StatusSortable;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,6 +18,7 @@ class CashAdvance extends Model
     use Searchable;
     use SoftDeletes;
     use Sortable;
+    use StatusSortable;
 
     protected $fillable = [
         'organization_id',

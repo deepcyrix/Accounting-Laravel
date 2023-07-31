@@ -6,6 +6,7 @@ use App\Models\Bank;
 use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
+use App\Models\Scopes\StatusSortable;
 use App\Models\User;
 use App\Models\Vendor;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +18,7 @@ class CheckVoucher extends Model
     use HasFactory;
     use Searchable;
     use SoftDeletes;
+    use StatusSortable;
 
     protected $fillable = [
         'payment_request_id',
