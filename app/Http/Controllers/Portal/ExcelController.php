@@ -39,45 +39,51 @@ class ExcelController extends Controller
             ->with('salesOrderItems')
             ->where('category', session('category'));
         $salesOrders = dateRangeSession($salesOrders, 'date');
-        $headers = [
-                'SOID',
-                'Status',
-                'Customer',
-                'Amount',
-                'Date',
-                'Item',
-                'Description',
-                'Quantity',
-                'Unit Cost',
-                'SubTotal',
-            ];
 
         $list = collect([]);
 
-        $salesOrders->chunk(1000, function ($salesOrders) use (&$list) {
+        $salesOrders->chunk(1000, function ($salesOrders) use (&$list,&$options) {
             foreach ($salesOrders as $so) {
                 foreach ($so->salesOrderItems as $item) {
-                    $row = [
-                        $so->code,
-                        $so->currentStatus()->name ?? '-',
-                        ucwords($so->customer->entry) ?? '-',
-                        monefy($so->amount),
-                        date('m/d/Y', strtotime($so->date)),
-                        $item->item ?? '-',
-                        $item->description ?? '-',
-                        $item->qty ?? '-',
-                        $item->unit_cost ?? '-',
-                        $item->amount,
+                    $records = [
+                        'SOID' => $so->code,
+                        'Organization' => $so->organization->name,
+                        'Status' => $so->currentStatus()->name ?? '-',
+                        'Customer' => ucwords($so->customer->entry),
+                        'Amount' => monefy($so->amount),
+                        'Date'=>  date('m/d/Y', strtotime($so->date)),
+                        'Project' => $so->project->name,
+                        'Item ID' => $item->id ?? '',
+                        'Item' => $item->item ?? '-',
+                        'Description'=> $item->description ?? '-',
+                        'Quantity'=> $item->qty ?? '-',
+                        'Unit Cost'=> $item->unit_cost ?? '-',
+                        'SubTotal'=> $item->amount,
+                        'Breakdown' => '',
+                        'Breakdown Quantity'=> '',
+                        'Creator' => $so->creator->full_name
                     ];
-                    $list->push($row);
+                    $list->push($records);
+                    foreach ($item->itemBreakdowns as $ib) {
+                        $record_ib = [
+                            'Breakdown' => $ib->description,
+                            'Breakdown Quantity' => $ib->qty,
+                        ];
+                        $records = array_merge($records, $record_ib);
+                        $list->push($records);
+                        //$list->put('Breakdown',$dw->description);
+                    }
                 }
             }
         });
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel(generatorModel($salesOrders, $headers, $list)))
-        ->download($org->code . '-' . session('category') . '-orders-report.xlsx');
+        
+        return (new FastExcel($list))->download($org->code . '-' . session('category') . '-orders-report.xlsx');
+
+        // return (new FastExcel(generatorModel($salesOrders, $headers, $list)))
+        // ->download($org->code . '-' . session('category') . '-orders-report.xlsx');
     }
 
     //Variant 2 is exporting of invoices under one sheet

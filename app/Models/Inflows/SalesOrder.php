@@ -31,6 +31,8 @@ class SalesOrder extends Model
         'attachment',
         'uploaded_date',
         'uuid',
+        'creator_id',
+        'project_id',
     ];
 
     protected $searchableFields = [
