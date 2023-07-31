@@ -64,7 +64,7 @@ class CashVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        return view(userSide(). '.outflows.cash-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
+        return view(userSide() . '.outflows.cash-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
     }
 
     public function store(CashVoucherStoreRequest $request)
@@ -308,7 +308,7 @@ class CashVoucherController extends Controller
                 ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
             ];
 
-            return view(userSide(). '.outflows.cash-vouchers.show', compact(
+            return view(userSide() . '.outflows.cash-vouchers.show', compact(
                 'appStatuses',
                 'breadcrumbs',
                 'org',

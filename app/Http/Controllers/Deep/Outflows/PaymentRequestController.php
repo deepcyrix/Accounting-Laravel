@@ -87,35 +87,35 @@ class PaymentRequestController extends Controller
                 if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
 
-                    return view(userSide(). '.outflows.payment-requests.wca', compact('breadcrumbs', 'payees', 'caid', 'ca', 'org', 'projects', 'signatories'));
+                    return view(userSide() . '.outflows.payment-requests.wca', compact('breadcrumbs', 'payees', 'caid', 'ca', 'org', 'projects', 'signatories'));
                 }
             }
             if ($pca && $pca->payment_request_id == null) {
                 if ($pca->status == 'submitted' || $pca->status == 'uploaded') {
                     $pcaid = $request->caid;
 
-                    return view(userSide(). '.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects', 'signatories'));
+                    return view(userSide() . '.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects', 'signatories'));
                 }
             }
             if ($cv && $cv->payment_request_id == null) {
                 if ($cv->status == 'submitted' || $cv->status == 'uploaded') {
                     $cvid = $request->caid;
 
-                    return view(userSide(). '.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
+                    return view(userSide() . '.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
                 }
             }
             if ($chv && $chv->payment_request_id == null) {
                 if ($chv->status == 'submitted' || $chv->status == 'uploaded') {
                     $chvid = $request->caid;
 
-                    return view(userSide(). '.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
+                    return view(userSide() . '.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
                 }
             }
             if ($pcv && $pcv->payment_request_id == null) {
                 if ($pcv->status == 'submitted' || $pcv->status == 'uploaded') {
                     $pcvid = $request->caid;
 
-                    return view(userSide(). '.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
+                    return view(userSide() . '.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
                 }
             }
             if ($txv && $txv->payment_request_id == null) {
@@ -123,14 +123,14 @@ class PaymentRequestController extends Controller
                     $txvid = $request->caid;
                 }
 
-                return view(userSide(). '.outflows.payment-requests.wtv', compact('breadcrumbs', 'txvid', 'payees', 'txv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
+                return view(userSide() . '.outflows.payment-requests.wtv', compact('breadcrumbs', 'txvid', 'payees', 'txv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
             }
             if (!$pca && !$ca && !$cv && !$chv && !$pcv && !$txv) {
                 return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this entry.');
             }
         }
 
-        return view(userSide(). '.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'payees', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects', 'signatories'));
+        return view(userSide() . '.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'payees', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects', 'signatories'));
     }
 
     public function store(PrfStoreRequest $request)
@@ -332,7 +332,7 @@ class PaymentRequestController extends Controller
             $pettyCashVouchers = PettyCashVoucher::organizationWide()->whereStatus('approved')->get();
             $telexVouchers = TelexVoucher::organizationWide()->whereStatus('approved')->get();
 
-            return view(userSide(). '.outflows.payment-requests.show', compact(
+            return view(userSide() . '.outflows.payment-requests.show', compact(
                 'breadcrumbs',
                 'org',
                 'signatories',

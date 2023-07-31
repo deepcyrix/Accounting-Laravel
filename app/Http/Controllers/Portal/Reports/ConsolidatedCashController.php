@@ -30,7 +30,7 @@ class ConsolidatedCashController extends Controller
             ->get();
 
         return response()->json([
-          'html' => view(userSide(). '.reports.cash-position.consolidated.all-bank-daily')->with(compact('allBankBalances'))->render(),
+          'html' => view(userSide() . '.reports.cash-position.consolidated.all-bank-daily')->with(compact('allBankBalances'))->render(),
         ]);
     }
 

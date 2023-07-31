@@ -21,6 +21,7 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
 
     Route::controller(SalesOrderController::class)->prefix('sales-orders')
         ->name('sales-orders.')->group(function () {
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             Route::post('{cipher}/submit', 'submit')->name('submit');
             Route::post('{cipher}/upload', 'upload')->name('upload');
             Route::post('{cipher}/approve', 'approve')->name('approve');
@@ -137,7 +138,7 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
     Route::post('/other-inflows/{cipher}/submit', [OtherInflowController::class, 'submit'])->name('other-inflows.submit');
 
     //Archive Other Inflow
-    Route::get('/other-inflows/records/archives', [OtherInflowController::class, 'archives'])->name('other-inflows.archives');
+    Route::get('/other-inflows/archives', [OtherInflowController::class, 'archives'])->name('other-inflows.archives');
     Route::delete('/other-inflows/force-delete/{id}', [OtherInflowController::class, 'forceDelete'])->name('other-inflows.forceDelete');
     Route::get('/other-inflows/restore/{id}', [OtherInflowController::class, 'restore'])->name('other-inflows.restore');
     Route::post('/other-inflows/batch-force-delete', [OtherInflowController::class, 'batchForceDelete'])->name('other-inflows.batchForceDelete');

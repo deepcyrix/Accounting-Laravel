@@ -65,7 +65,7 @@ class TelexVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        return view(userSide(). '.outflows.telex-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
+        return view(userSide() . '.outflows.telex-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
     }
 
     public function store(TelexVoucherStoreRequest $request)

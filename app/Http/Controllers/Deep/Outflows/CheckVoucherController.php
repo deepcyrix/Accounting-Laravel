@@ -68,7 +68,7 @@ class CheckVoucherController extends Controller
 
         $banks = Bank::all();
 
-        return view(userSide(). '.outflows.check-vouchers.create', compact('banks', 'breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
+        return view(userSide() . '.outflows.check-vouchers.create', compact('banks', 'breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
     }
 
     public function store(CheckVoucherStoreRequest $request)
@@ -164,7 +164,7 @@ class CheckVoucherController extends Controller
                 ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
             ];
 
-            return view(userSide(). '.outflows.check-vouchers.show', compact(
+            return view(userSide() . '.outflows.check-vouchers.show', compact(
                 'breadcrumbs',
                 'org',
                 'signatories',
