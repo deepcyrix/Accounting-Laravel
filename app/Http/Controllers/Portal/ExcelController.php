@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
+use App\Models\Funds\FundAccount;
+use App\Models\Funds\FundTransaction;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
@@ -39,45 +41,51 @@ class ExcelController extends Controller
             ->with('salesOrderItems')
             ->where('category', session('category'));
         $salesOrders = dateRangeSession($salesOrders, 'date');
-        $headers = [
-                'SOID',
-                'Status',
-                'Customer',
-                'Amount',
-                'Date',
-                'Item',
-                'Description',
-                'Quantity',
-                'Unit Cost',
-                'SubTotal',
-            ];
 
         $list = collect([]);
 
-        $salesOrders->chunk(1000, function ($salesOrders) use (&$list) {
+        $salesOrders->chunk(1000, function ($salesOrders) use (&$list,&$options) {
             foreach ($salesOrders as $so) {
                 foreach ($so->salesOrderItems as $item) {
-                    $row = [
-                        $so->code,
-                        $so->currentStatus()->name ?? '-',
-                        ucwords($so->customer->entry) ?? '-',
-                        monefy($so->amount),
-                        date('m/d/Y', strtotime($so->date)),
-                        $item->item ?? '-',
-                        $item->description ?? '-',
-                        $item->qty ?? '-',
-                        $item->unit_cost ?? '-',
-                        $item->amount,
+                    $records = [
+                        'SOID' => $so->code,
+                        'Organization' => $so->organization->name,
+                        'Status' => $so->currentStatus()->name ?? '-',
+                        'Customer' => ucwords($so->customer->entry),
+                        'Amount' => monefy($so->amount),
+                        'Date'=>  date('m/d/Y', strtotime($so->date)),
+                        'Project' => $so->project->name,
+                        'Item ID' => $item->id ?? '',
+                        'Item' => $item->item ?? '-',
+                        'Description'=> $item->description ?? '-',
+                        'Quantity'=> $item->qty ?? '-',
+                        'Unit Cost'=> $item->unit_cost ?? '-',
+                        'SubTotal'=> $item->amount,
+                        'Breakdown' => '',
+                        'Breakdown Quantity'=> '',
+                        'Creator' => $so->creator->full_name
                     ];
-                    $list->push($row);
+                    $list->push($records);
+                    foreach ($item->itemBreakdowns as $ib) {
+                        $record_ib = [
+                            'Breakdown' => $ib->description,
+                            'Breakdown Quantity' => $ib->qty,
+                        ];
+                        $records = array_merge($records, $record_ib);
+                        $list->push($records);
+                        //$list->put('Breakdown',$dw->description);
+                    }
                 }
             }
         });
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel(generatorModel($salesOrders, $headers, $list)))
-        ->download($org->code . '-' . session('category') . '-orders-report.xlsx');
+        
+        return (new FastExcel($list))->download($org->code . '-' . session('category') . '-orders-report.xlsx');
+
+        // return (new FastExcel(generatorModel($salesOrders, $headers, $list)))
+        // ->download($org->code . '-' . session('category') . '-orders-report.xlsx');
     }
 
     //Variant 2 is exporting of invoices under one sheet
@@ -1052,6 +1060,45 @@ class ExcelController extends Controller
         $list->push($year);
 
         return (new FastExcel($list))->download($bankAccount->bank_filter . 'bank-transactions-report.xlsx');
+    }
+
+    public function generateFundTrans()
+    {
+        $org = auser()->organization;
+        $xyear = session('xyear');
+        $fund_account_id = session('fund_account_id');
+
+        $fundTrans = FundTransaction::query()->organizationWide();
+        $fundTrans->where('fund_account_id', $fund_account_id);
+        $fundTrans->whereYear('date', $xyear);
+
+        $list = collect([]);
+        $fundAccount = FundAccount::find($fund_account_id);
+        $fundTrans->chunk(1000, function ($fundTrans) use (&$list) {
+
+            foreach ($fundTrans as $record) {
+                $recordx = [
+                    'Fund Account' => $record->fundAccount->label,
+                    'Fund Code' => $record->code,
+                    'Transaction Date' => date('m/d/Y', strtotime($record->date)),
+                    'Description' => $record->desc,
+                    'Withdrawal' => $record->withdrawal ?? null,
+                    'Deposit' => $record->deposit ?? null,
+                    'VAT Input' => $record->vat_input ?? null,
+                    'VAT Output' => $record->vat_output ?? null,
+                    'Reference' => $record->reference,
+                    'Remarks' => $record->remarks,
+                    'Source Doc' => $record->attachments()->first()->attachment,
+                    'Balance' => $record->balance ?? null,
+                ];
+                $list->push($recordx);
+            }
+            //}
+        });
+        $year = ['Period Year:', $xyear];
+        $list->push($year);
+
+        return (new FastExcel($list))->download($fundAccount->label . 'fund-transactions-report.xlsx');
     }
 
     public function generateBankAccounts()

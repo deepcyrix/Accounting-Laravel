@@ -55,6 +55,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::get('/reports/others-xlsx', 'generateOthers')->name('others-xlsx');
 
             Route::get('/reports/bank-trans-xlsx', 'generateBankTrans')->name('transactions-xlsx');
+            Route::get('/reports/fund-trans-xlsx', 'generateFundTrans')->name('fund-transactions-xlsx');
             Route::get('/reports/bank-accounts-xlsx', 'generateBankAccounts')->name('bank-accounts-xlsx');
         });
     // Route::get('/reports/sales-xlsx', [ExcelController::class, 'generateSalesOrders'])->name('reports.sales-xlsx');

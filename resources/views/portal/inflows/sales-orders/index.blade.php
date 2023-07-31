@@ -27,7 +27,7 @@
       </a>
       @endcanany
       @canany(['batch-delete salesorders','export salesorders'])
-      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.sales-xlsx')])
+      @include('_partials.drop-actions', ['xlxs' => route('portal.reports.sales-xlsx'), 'import' => route('portal.sales-orders.import')])
       @endcanany
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
@@ -47,6 +47,36 @@
 @section('modals')
 @include('_partials.batch-delete-modal', ['url' => route('portal.sales-orders.batchDelete')])
 @include('_partials.delete-modal', ['entity' => 'Sales Order'])
+{{-- <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+    <form id="batch-approve-form" action="{{ route('portal.sales-orders.import') }}" method="POST" enctype="multipart/form-data">
+    @csrf
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-info"></div>
+        <div class="modal-body text-center py-4">
+          <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-info icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
+          <div class="text-muted mb-3">Upload XLSX File<br> Upload the file to import the entries <b class="idLength text-info"></b><br> </div>
+          <input type="file" class="form-control" name="importfile" id="importfile" required>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a></div>
+              <div class="col"><button type="submit" class="btn btn-info w-100" data-bs-dismiss="modal">
+                  <i class="ti ti-file-upload me-1"></i>Import <span class="idLength mx-1"></span> items
+                </button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div> --}}
+
 @endsection
 
 @section('offcanvas')

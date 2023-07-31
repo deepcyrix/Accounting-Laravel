@@ -39,7 +39,7 @@ class SalesOrderFactory extends Factory
             $count = $this->faker->randomNumber(2);
             for ($i = 1; $i <= $count; $i++) {
                 $qty = $this->faker->randomNumber(2);
-                $unit_cost = $this->faker->randomNumber(5);
+                $unit_cost = $this->faker->randomNumber(3);
                 $amount = $unit_cost * $qty;
                 $so->salesOrderItems()->save(
                     SalesOrderItem::create([

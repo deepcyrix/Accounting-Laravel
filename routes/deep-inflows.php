@@ -33,6 +33,7 @@ Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
             Route::delete('force-delete/{id}', 'forceDelete')->name('forceDelete');
             Route::post('batch-force-delete', 'batchForceDelete')->name('batchForceDelete');
             Route::post('batch-restore', 'batchRestore')->name('batchRestore');
+            Route::post('/import', 'import')->name('import');
         });
     Route::resource('sales-orders', SalesOrderController::class);
 
