@@ -14,11 +14,11 @@ class CashPositionController extends Controller
     {
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (!$latestAcct) {
-            return redirect()->route('deep.bank-accounts.index')
+            return redirect()->route(userSide(). 'bank-accounts.index')
             ->with('info', 'Please create Bank Account first..');
         }
 
-        return view('deep.reports.cash-position.index');
+        return view(userSide(). 'reports.cash-position.index');
     }
 
     public function daily(Request $request)
@@ -35,7 +35,7 @@ class CashPositionController extends Controller
             ->get();
 
         return response()->json([
-          'html' => view('deep.reports.cash-position.summary.daily')->with(compact('balancesPerDay'))->render(),
+          'html' => view(userSide(). 'reports.cash-position.summary.daily')->with(compact('balancesPerDay'))->render(),
         ]);
     }
 
@@ -43,7 +43,7 @@ class CashPositionController extends Controller
     {
         $balancesPerWeek = BankBalance::select(DB::raw('bank_account_id, YEAR(date) as year, WEEK(date) as week, status, MAX(date) as end_of_week, MAX(balance) as balance'))
             ->where('organization_id', auser()->active_organization_id)
-            ->whereIn('status', ['confirmed', 'running'])
+            // ->whereIn('status', ['confirmed', 'running'])
             ->where('date', '>=', now()->subWeeks(25))
             ->groupBy('bank_account_id', 'year', 'week', 'balance', 'status')
             ->orderBy('bank_account_id', 'asc')
@@ -52,7 +52,7 @@ class CashPositionController extends Controller
             ->get();
 
         return response()->json([
-          'html' => view('deep.reports.cash-position.summary.weekly')->with(compact('balancesPerWeek'))->render(),
+          'html' => view(userSide(). 'reports.cash-position.summary.weekly')->with(compact('balancesPerWeek'))->render(),
         ]);
     }
 
@@ -61,14 +61,14 @@ class CashPositionController extends Controller
         $balancesPerMonth = DB::table('bank_balances')
             ->select('bank_account_id', DB::raw('LAST_DAY(date) as month_ending_date'), 'status', DB::raw('YEAR(date) as year'), DB::raw('MAX(balance) as balance'))
             ->where('organization_id', auser()->active_organization_id)
-            ->whereIn('status', ['confirmed', 'running'])
+            // ->whereIn('status', ['confirmed', 'running'])
             ->groupBy('bank_account_id', 'status', 'month_ending_date', 'year')
             ->orderBy('bank_account_id', 'asc')
             ->orderBy('year', 'asc')
             ->get();
 
         return response()->json([
-          'html' => view('deep.reports.cash-position.summary.monthly')->with(compact('balancesPerMonth'))->render(),
+          'html' => view(userSide(). 'reports.cash-position.summary.monthly')->with(compact('balancesPerMonth'))->render(),
         ]);
     }
 
@@ -88,13 +88,13 @@ class CashPositionController extends Controller
                 DB::raw('QUARTER(date) as quarter'),
                 DB::raw('MAX(balance) as balance')
             )
-            ->whereIn('status', ['confirmed', 'running'])
+            // ->whereIn('status', ['confirmed', 'running'])
             ->whereIn('date', $quarter_end_dates)
             ->groupBy('bank_account_id', 'year', 'quarter', 'date')
             ->get();
 
         return response()->json([
-          'html' => view('deep.reports.cash-position.summary.quarterly')->with(compact('balancesPerQuarter', 'years'))->render(),
+          'html' => view(userSide(). 'reports.cash-position.summary.quarterly')->with(compact('balancesPerQuarter', 'years'))->render(),
         ]);
     }
 
@@ -108,18 +108,45 @@ class CashPositionController extends Controller
                 DB::raw('MAX(balance) as balance')
             )
             ->where('organization_id', auser()->active_organization_id)
-            ->whereIn('status', ['confirmed', 'running'])
+            // ->whereIn('status', ['confirmed', 'running'])
             ->groupBy('bank_account_id', 'year')
             ->orderBy('bank_account_id', 'asc')
             ->orderBy('year', 'asc')
             ->get();
 
         return response()->json([
-          'html' => view('deep.reports.cash-position.summary.yearly')->with(compact('balancesPerYear'))->render(),
+          'html' => view(userSide(). 'reports.cash-position.summary.yearly')->with(compact('balancesPerYear'))->render(),
         ]);
     }
 
     public function perbank(Request $request)
+    {
+        $date = now()->subDays(30)->format('Y-m-d');
+        $perBankBalances = DB::table('bank_balances')
+            ->where('bank_balances.organization_id', auser()->active_organization_id)
+            ->select(
+                'bank_balances.bank_account_id',
+                'bank_balances.date',
+                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'),
+                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
+                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
+                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
+                DB::raw('SUM(bank_transactions.deposit) as deposits')
+            )
+            ->leftJoin('bank_transactions', function ($join) {
+                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
+                     ->on('bank_transactions.date', '=', 'bank_balances.date');
+            })
+            ->where('bank_balances.date', '>=', $date)
+            ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
+            ->get();
+
+        return response()->json([
+          'html' => view(userSide(). 'reports.cash-position.consolidated.per-bank')->with(compact('perBankBalances'))->render(),
+        ]);
+    }
+
+    public function perbankWeekly(Request $request)
     {
         $date = now()->subDays(30)->format('Y-m-d');
         $perBankBalances = DB::table('bank_balances')
@@ -141,34 +168,44 @@ class CashPositionController extends Controller
             ->get();
 
         return response()->json([
-          'html' => view('deep.reports.cash-position.consolidated.per-bank')->with(compact('perBankBalances'))->render(),
+          'html' => view(userSide(). '.reports.cash-position.consolidated.per-bank')->with(compact('perBankBalances'))->render(),
         ]);
     }
 
-    public function perbankDaily(Request $request)
+    public function allbankDaily(Request $request)
     {
-        // $balancesPerDay = DB::table('bank_balances')
-        //     ->select('bank_account_id', 'date', 'status', DB::raw('MAX(balance) as balance'))
-        //     ->where('organization_id', auser()->active_organization_id)
-        //     ->whereIn('status', ['confirmed', 'beginning'])
-        //     ->where('date', '>=', now()->subDays(30)->toDateString())
-        //     ->orderBy('bank_account_id', 'asc')
-        //     ->groupBy('bank_account_id', 'date', 'status')
-        //     ->orderByRaw('FIELD(status, "confirmed", "running", "beginning")')
-        //     ->orderBy('date', 'asc')
-        //     ->get();
-
-        // return response()->json([
-        //   'html' => view('portal.reports.cash-position.summary.daily')->with(compact('balancesPerDay'))->render(),
-        // ]);
-
         $date = now()->subDays(30)->format('Y-m-d');
-        $perBankBalances = DB::table('bank_balances')
+        $allBankBalances = DB::table('bank_balances')
+            ->where('bank_balances.organization_id', auser()->active_organization_id)
+            ->select(
+                'bank_balances.date',
+                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
+                DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
+                DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
+                DB::raw('SUM(bank_transactions.deposit) as deposits')
+            )
+            ->leftJoin('bank_transactions', function ($join) {
+                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
+                     ->on('bank_transactions.date', '=', 'bank_balances.date');
+            })
+            ->where('bank_balances.date', '>=', $date)
+            ->groupBy('bank_balances.date')
+            ->get();
+
+        return response()->json([
+          'html' => view(userSide(). 'reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
+        ]);
+    }
+
+    public function phpbankDaily(Request $request)
+    {
+        $date = now()->subDays(30)->format('Y-m-d');
+        $allBankBalances = DB::table('bank_balances')
             ->where('bank_balances.organization_id', auser()->active_organization_id)
             ->select(
                 'bank_balances.bank_account_id',
                 'bank_balances.date',
-                DB::raw('MAX(CASE WHEN bank_balances.status = "beginning" THEN bank_balances.balance END) as beginning_balance'),
+                DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
                 DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
                 DB::raw('SUM(bank_transactions.withdrawal) as withdrawals'),
                 DB::raw('SUM(bank_transactions.deposit) as deposits')
@@ -181,8 +218,15 @@ class CashPositionController extends Controller
             ->groupBy('bank_balances.bank_account_id', 'bank_balances.date')
             ->get();
 
+        $allBankBalancesPHP = $allBankBalances->reject(function ($item) {
+            $ba = BankAccount::find($item->bank_account_id);
+            if ($ba->currency->iso_code != 'PHP') {
+                return $item->bank_account_id;
+            }
+        });
+
         return response()->json([
-          'html' => view('deep.reports.cash-position.consolidated.per-bank')->with(compact('perBankBalances'))->render(),
+          'html' => view(userSide(). '.reports.cash-position.consolidated.php-bank')->with(compact('allBankBalancesPHP'))->render(),
         ]);
     }
 
@@ -207,7 +251,7 @@ class CashPositionController extends Controller
             ->get();
 
         return response()->json([
-          'html' => view('deep.reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
+          'html' => view(userSide(). 'reports.cash-position.consolidated.all-bank')->with(compact('allBankBalances'))->render(),
         ]);
     }
 
@@ -240,7 +284,7 @@ class CashPositionController extends Controller
         });
 
         return response()->json([
-          'html' => view('deep.reports.cash-position.consolidated.php-bank')->with(compact('allBankBalancesPHP'))->render(),
+          'html' => view(userSide(). 'reports.cash-position.consolidated.php-bank')->with(compact('allBankBalancesPHP'))->render(),
         ]);
     }
 
@@ -273,7 +317,7 @@ class CashPositionController extends Controller
         });
 
         return response()->json([
-          'html' => view('deep.reports.cash-position.consolidated.usd-bank')->with(compact('allBankBalancesUSD'))->render(),
+          'html' => view(userSide(). 'reports.cash-position.consolidated.usd-bank')->with(compact('allBankBalancesUSD'))->render(),
         ]);
     }
 }

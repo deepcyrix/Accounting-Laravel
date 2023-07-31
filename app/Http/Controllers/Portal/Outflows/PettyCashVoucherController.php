@@ -65,7 +65,7 @@ class PettyCashVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        return view('portal.outflows.petty-cash-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
+        return view(userSide(). '.outflows.petty-cash-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
     }
 
     public function store(PcvStoreRequest $request)
@@ -179,7 +179,7 @@ class PettyCashVoucherController extends Controller
                 ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
             ];
 
-            return view('portal.outflows.petty-cash-vouchers.show', compact(
+            return view(userSide(). '.outflows.petty-cash-vouchers.show', compact(
                 'breadcrumbs',
                 'activities',
                 'org',

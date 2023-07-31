@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\AckReceiptStoreRequest;
 use  App\Models\Activity;
 use App\Models\Bank;
+use App\Models\DefaultSignatory;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\MediaFile;
 use Illuminate\Http\Request;
@@ -50,9 +51,11 @@ class AcknowledgementReceiptController extends Controller
             ['name'=> 'Create Acknowledgement Receipt Entry for ' . $org->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'acknowledgement-receipts')->get()->sortBy('level');
         $banks = Bank::all();
 
-        return view('deep.inflows.acknowledgement-receipts.create', compact('breadcrumbs', 'org', 'banks'));
+        return view('deep.inflows.acknowledgement-receipts.create', compact('breadcrumbs', 'org', 'banks', 'signatories'));
     }
 
     public function store(AckReceiptStoreRequest $request)
@@ -73,6 +76,7 @@ class AcknowledgementReceiptController extends Controller
             'received_date' => $request->received_date ?? date('Y-m-d'),
             'creator_id' => auser()->id,
         ]);
+        createSignatories($ack, $request);
 
         return redirect()->route('deep.acknowledgement-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgement Receipt saved!');
     }
@@ -91,11 +95,17 @@ class AcknowledgementReceiptController extends Controller
                 ['name'=>   'Acknowledgement Receipt Entry details'],
             ];
 
+            if ($receipt->signatories->count() > 0) {
+                $signatories = $receipt->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'acknowledgement-receipts')->get()->sortBy('level');
+            }
             $activities = Activity::where('subject_type', AcknowledgementReceipt::class)
                 ->where('subject_id', $receipt->id)
                 ->get();
 
-            return view('deep.inflows.acknowledgement-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities'));
+            return view('deep.inflows.acknowledgement-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities', 'signatories'));
         } else {
             return redirect()->route('deep.acknowledgement-receipts.index')
                 ->with('danger', 'Invalid Acknowledgement Receipt entry..');

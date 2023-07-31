@@ -214,7 +214,7 @@ class ServiceInvoiceController extends InvoiceController
                 ->where('subject_id', $invoice->id)
                 ->get();
 
-            return view('portal.inflows.service-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories'));
+            return view(userSide(). '.inflows.service-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories'));
         } else {
             return redirect()->route('portal.service-invoices.index')
                 ->with('danger', 'Invalid invoice entry..');

@@ -62,8 +62,7 @@ class BankTransactionController extends Controller
 
     public function store(BankTransactionStoreRequest $request)
     {
-        $this->authorize('create', BankTransaction::class);
-
+        $validated = $request->validated();
         $org = auser()->organization;
         $bankAcctId = $request->bank_account_id;
 

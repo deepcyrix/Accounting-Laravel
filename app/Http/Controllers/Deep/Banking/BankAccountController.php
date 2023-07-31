@@ -127,8 +127,10 @@ class BankAccountController extends Controller
             'bank_account_id' => 'required|numeric|exists:bank_accounts,id',
         ]);
 
-        $date = $request->beb_date;
-        $requestDate = Carbon::createFromFormat('d-M-y', $date)->format('Y-m-d');
+        $requestDate = $request->beb_date;
+        if (!ymdDateFormat($requestDate)) {
+            $requestDate = Carbon::createFromFormat('d-M-y', $requestDate)->format('Y-m-d');
+        }
         $bankAccountId = $request->bank_account_id;
 
         $bankAccount = BankAccount::find($bankAccountId);
@@ -149,7 +151,7 @@ class BankAccountController extends Controller
             return response()->json(['type' => 'error', 'msg' => 'Balance entry not found.']);
         }
 
-        $dateFormatted = Carbon::parse($date)->format('M d, Y');
+        $dateFormatted = Carbon::parse($requestDate)->format('M d, Y');
 
         return response()->json([
             'type' => 'success',

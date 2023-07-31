@@ -7,6 +7,7 @@ use App\Http\Requests\Deep\InvoiceStoreRequest;
 use App\Http\Requests\Deep\InvoiceUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
+use App\Models\DefaultSignatory;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Project;
@@ -59,6 +60,8 @@ class SalesInvoiceController extends InvoiceController
             ['name'=>'Create Sales Invoice for ' . $organization->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'sales-invoices')->get()->sortBy('level');
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
@@ -74,14 +77,14 @@ class SalesInvoiceController extends InvoiceController
                 return redirect()->route(userSide() . '.sales-invoices.show', $soid_cipher)->withDanger('Cannot create sales invoice for this sales order entry.');
             } else {
                 if ($order->currentStatus()->name == 'Approved by client') {
-                    return view(userSide() . '.inflows.sales-invoices.create-wso', compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'customers', 'projects'));
+                    return view(userSide() . '.inflows.sales-invoices.create-wso', compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'customers', 'projects', 'signatories'));
                 } else {
                     return redirect()->back()->withDanger('Cannot create sales invoice for this sales order entry.');
                 }
             }
         }
 
-        return view(userSide() . '.inflows.sales-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects'));
+        return view(userSide() . '.inflows.sales-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'signatories'));
     }
 
     public function store(InvoiceStoreRequest $request)
@@ -199,12 +202,19 @@ class SalesInvoiceController extends InvoiceController
                 ['name'=>   'Sales Invoice Entry details'],
             ];
 
+            if ($invoice->signatories->count() > 0) {
+                $signatories = $invoice->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'sales-invoices')->get()->sortBy('level');
+            }
+
             $statuses = listStatuses('sales-invoices', $invoice);
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)
                 ->get();
 
-            return view('deep.inflows.sales-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities'));
+            return view('deep.inflows.sales-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories'));
         } else {
             return redirect()->route('deep.sales-invoices.index')
                 ->with('danger', 'Invalid invoice entry..');

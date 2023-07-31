@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\AllocationStoreRequest;
 use App\Http\Requests\Deep\AllocationUpdateRequest;
 use App\Models\Activity;
+use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\AllocationItem;
 use App\Models\Outflows\BudgetAllocation;
@@ -57,10 +58,12 @@ class BudgetAllocationController extends Controller
             ['name'=> 'Create Budget Allocation Entry for ' . $org->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'budget-allocations')->get()->sortBy('level');
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
 
-        return view('deep.outflows.budget-allocations.create', compact('breadcrumbs', 'org', 'payees', 'projects'));
+        return view(userSide(). '.outflows.budget-allocations.create', compact('breadcrumbs', 'org', 'payees', 'projects', 'signatories'));
     }
 
     public function storeAllocation($request, $approxDate, $startDate = null, $endDate = null)
@@ -98,6 +101,7 @@ class BudgetAllocationController extends Controller
         $ba->notes = $request->notes;
         $ba->save();
         tracelog($ba, 'created');
+        createSignatories($ba, $request);
 
         $items = json_decode($request->so_lines);
         $count = count($items);
@@ -252,11 +256,18 @@ class BudgetAllocationController extends Controller
             ['name'=>   'Budget Allocation Form details'],
         ];
 
+        if ($allocation->signatories->count() > 0) {
+            $signatories = $allocation->signatories->sortBy('level');
+        } else {
+            $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'budget-allocations')->get()->sortBy('level');
+        }
         $activities = Activity::where('subject_type', BudgetAllocation::class)->where('subject_id', $allocation->id)->get();
 
-        return view('deep.outflows.budget-allocations.show', compact(
+        return view(userSide(). '.outflows.budget-allocations.show', compact(
             'breadcrumbs',
             'org',
+            'signatories',
             'allocation',
             'activities',
             'cipher'

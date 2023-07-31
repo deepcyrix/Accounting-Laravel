@@ -7,6 +7,7 @@ use App\Http\Requests\Deep\OtherInflowStoreRequest;
 use App\Http\Requests\Deep\OtherInflowUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
+use App\Models\DefaultSignatory;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\OtherInflowItem;
 use App\Models\MediaFile;
@@ -83,11 +84,12 @@ class OtherInflowController extends Controller
             ['link'=> route('deep.other-inflows.index'), 'name'=>'Other Inflows'],
             ['name'=> 'Create Other Inflows Entry for ' . $org->name],
         ];
-
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'other-inflows')->get()->sortBy('level');
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
-        return view('deep.inflows.other-inflows.create', compact('breadcrumbs', 'org', 'customers', 'projects'));
+        return view('deep.inflows.other-inflows.create', compact('breadcrumbs', 'org', 'customers', 'projects', 'signatories'));
     }
 
     public function storeInflows($request, $expectedDate, $startDate = null, $endDate = null)
@@ -107,6 +109,7 @@ class OtherInflowController extends Controller
         $ot->creator_id = auser()->id;
         $ot->save();
         tracelog($ot, 'created');
+        createSignatories($ot, $request);
 
         $inflowItems = json_decode($request->brk_lines);
         $count = count($inflowItems);
@@ -254,6 +257,12 @@ class OtherInflowController extends Controller
                 ['link'=> route('deep.other-inflows.index'), 'name'=>'Other Inflows'],
                 ['name'=>   'Other Inflow Entry details'],
             ];
+            if ($ot->signatories->count() > 0) {
+                $signatories = $ot->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'other-inflows')->get()->sortBy('level');
+            }
             $projects = Project::organizationWide()->get();
             $activities = Activity::where('subject_type', OtherInflow::class)
                 ->where('subject_id', $ot->id)

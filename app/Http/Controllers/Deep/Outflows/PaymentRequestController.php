@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\PrfReviewRequest;
 use App\Http\Requests\Deep\PrfStoreRequest;
 use App\Models\Activity;
+use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
@@ -66,6 +67,8 @@ class PaymentRequestController extends Controller
             ['name'=>'Create PRF for ' . $org->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'payment-requests')->get()->sortBy('level');
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
         $taxCodes = TaxCode::all();
@@ -84,35 +87,35 @@ class PaymentRequestController extends Controller
                 if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
 
-                    return view('deep.outflows.payment-requests.wca', compact('breadcrumbs', 'payees', 'caid', 'ca', 'org', 'projects'));
+                    return view(userSide(). '.outflows.payment-requests.wca', compact('breadcrumbs', 'payees', 'caid', 'ca', 'org', 'projects', 'signatories'));
                 }
             }
             if ($pca && $pca->payment_request_id == null) {
                 if ($pca->status == 'submitted' || $pca->status == 'uploaded') {
                     $pcaid = $request->caid;
 
-                    return view('deep.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
+                    return view(userSide(). '.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects', 'signatories'));
                 }
             }
             if ($cv && $cv->payment_request_id == null) {
                 if ($cv->status == 'submitted' || $cv->status == 'uploaded') {
                     $cvid = $request->caid;
 
-                    return view('deep.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
+                    return view(userSide(). '.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
                 }
             }
             if ($chv && $chv->payment_request_id == null) {
                 if ($chv->status == 'submitted' || $chv->status == 'uploaded') {
                     $chvid = $request->caid;
 
-                    return view('deep.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
+                    return view(userSide(). '.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
                 }
             }
             if ($pcv && $pcv->payment_request_id == null) {
                 if ($pcv->status == 'submitted' || $pcv->status == 'uploaded') {
                     $pcvid = $request->caid;
 
-                    return view('deep.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
+                    return view(userSide(). '.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
                 }
             }
             if ($txv && $txv->payment_request_id == null) {
@@ -120,27 +123,14 @@ class PaymentRequestController extends Controller
                     $txvid = $request->caid;
                 }
 
-                return view('deep.outflows.payment-requests.wtv', compact('breadcrumbs', 'txvid', 'payees', 'txv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes'));
+                return view(userSide(). '.outflows.payment-requests.wtv', compact('breadcrumbs', 'txvid', 'payees', 'txv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
             }
             if (!$pca && !$ca && !$cv && !$chv && !$pcv && !$txv) {
                 return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this entry.');
             }
         }
 
-        // if ($request->has('pcaid')) {
-        //     $pca = ProjectCashAdvance::whereCode($request->pcaid)->first();
-        //     if ($pca && $pca->payment_request_id == null) {
-        //         if ($pca->status == 'submitted') {
-        //             $pcaid = $request->pcaid;
-        //         }
-
-        //         return view('deep.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects'));
-        //     } else {
-        //         return redirect()->route('deep.project-payment-requests.show', $request->pcaid)->withDanger('Cannot create payment request for this project cash advance entry.');
-        //     }
-        // }
-
-        return view('deep.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'payees', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects'));
+        return view(userSide(). '.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'payees', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects', 'signatories'));
     }
 
     public function store(PrfStoreRequest $request)
@@ -161,6 +151,7 @@ class PaymentRequestController extends Controller
             $pr->payee_id = getPayee($request->payee);
             $pr->tax_code_id = $request->tax_code_id;
             $pr->save();
+            createSignatories($pr, $request);
 
             if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
@@ -326,6 +317,12 @@ class PaymentRequestController extends Controller
                 ['name'=>   'Payment Request Form details'],
             ];
 
+            if ($pr->signatories->count() > 0) {
+                $signatories = $pr->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                    ->where('document_type', 'payment-requests')->get()->sortBy('level');
+            }
             $statuses = listStatuses('prf', $pr);
             $activities = Activity::where('subject_type', PaymentRequest::class)->where('subject_id', $pr->id)->get();
 
@@ -335,9 +332,10 @@ class PaymentRequestController extends Controller
             $pettyCashVouchers = PettyCashVoucher::organizationWide()->whereStatus('approved')->get();
             $telexVouchers = TelexVoucher::organizationWide()->whereStatus('approved')->get();
 
-            return view('deep.outflows.payment-requests.show', compact(
+            return view(userSide(). '.outflows.payment-requests.show', compact(
                 'breadcrumbs',
                 'org',
+                'signatories',
                 'pr',
                 'cipher',
                 'statuses',

@@ -7,6 +7,7 @@ use App\Http\Requests\Deep\SalesOrderStoreRequest;
 use App\Http\Requests\Deep\SalesOrderUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
+use App\Models\DefaultSignatory;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Project;
 use App\Models\StatusFlag;
@@ -55,10 +56,12 @@ class JobOrderController extends OrderController
             ['name'=> 'Create Job Order Entry for ' . $org->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'job-orders')->get()->sortBy('level');
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
-        return view(userSide() . '.inflows.job-orders.create', compact('breadcrumbs', 'org', 'customers', 'projects'));
+        return view(userSide() . '.inflows.job-orders.create', compact('breadcrumbs', 'org', 'customers', 'projects', 'signatories'));
     }
 
     public function store(SalesOrderStoreRequest $request)
@@ -160,12 +163,18 @@ class JobOrderController extends OrderController
                 ['name'=>   'Job Order Entry details'],
             ];
 
+            if ($so->signatories->count() > 0) {
+                $signatories = $so->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'job-orders')->get()->sortBy('level');
+            }
             $statuses = listStatuses('job-orders', $so);
             $activities = Activity::where('subject_type', SalesOrder::class)
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view(userSide() . '.inflows.job-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities'));
+            return view(userSide() . '.inflows.job-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities', 'signatories'));
         } else {
             return redirect()->route(userSide() . '.service-invoices.index')
                 ->with('danger', 'Invalid Job Order entry..');

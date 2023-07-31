@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Deep\Outflows;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\CashVoucherStoreRequest;
 use App\Models\Activity;
+use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\CashItem;
 use App\Models\Outflows\CashVoucher;
@@ -52,7 +53,8 @@ class CashVoucherController extends Controller
             ['link'=> route('deep.cash-vouchers.index'), 'name'=>'Cash Vouchers'],
             ['name'=> 'Create Cash Voucher Entry for ' . $org->name],
         ];
-
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'cash-vouchers')->get()->sortBy('level');
         $payees = Vendor::organizationWide()->get();
 
         $pr = null;
@@ -62,7 +64,7 @@ class CashVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        return view('deep.outflows.cash-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr'));
+        return view(userSide(). '.outflows.cash-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
     }
 
     public function store(CashVoucherStoreRequest $request)
@@ -84,6 +86,7 @@ class CashVoucherController extends Controller
             $cv->total_amt = $request->total_amt;
             $cv->status = $request->status;
             $cv->save();
+            createSignatories($cv, $request);
 
             $count = count($request->cv_item_group);
             for ($i = 0; $i < $count; $i++) {
@@ -287,7 +290,12 @@ class CashVoucherController extends Controller
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
-
+            if ($cv->signatories->count() > 0) {
+                $signatories = $cv->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                    ->where('document_type', 'cash-vouchers')->get()->sortBy('level');
+            }
             $activities = Activity::where('subject_type', CashVoucher::class)
                 ->where('subject_id', $cv->id)
                 ->get();
@@ -300,10 +308,11 @@ class CashVoucherController extends Controller
                 ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
             ];
 
-            return view('deep.outflows.cash-vouchers.show', compact(
+            return view(userSide(). '.outflows.cash-vouchers.show', compact(
                 'appStatuses',
                 'breadcrumbs',
                 'org',
+                'signatories',
                 'cv',
                 'cipher',
                 'steps',

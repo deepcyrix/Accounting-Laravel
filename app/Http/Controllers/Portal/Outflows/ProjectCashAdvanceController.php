@@ -62,7 +62,7 @@ class ProjectCashAdvanceController extends Controller
                 ->where('document_type', 'project-cash-advances')->get()->sortBy('level');
         $projects = Project::all();
 
-        return view('portal.outflows.project-cash-advances.create', compact('breadcrumbs', 'org', 'projects', 'signatories'));
+        return view(userSide(). '.outflows.project-cash-advances.create', compact('breadcrumbs', 'org', 'projects', 'signatories'));
     }
 
     public function quickCreate()
@@ -79,7 +79,7 @@ class ProjectCashAdvanceController extends Controller
                 ->where('document_type', 'project-cash-advances')->get()->sortBy('level');
         $projects = Project::all();
 
-        return view('portal.outflows.project-cash-advances.quick-create', compact('breadcrumbs', 'org', 'projects', 'signatories'));
+        return view(userSide(). '.outflows.project-cash-advances.quick-create', compact('breadcrumbs', 'org', 'projects', 'signatories'));
     }
 
     public function quickStore(PcaQuickStoreRequest $request)
@@ -236,7 +236,7 @@ class ProjectCashAdvanceController extends Controller
                 ->where('subject_id', $pca->id)
                 ->get();
 
-            return view('portal.outflows.project-cash-advances.show', compact(
+            return view(userSide(). '.outflows.project-cash-advances.show', compact(
                 'breadcrumbs',
                 'org',
                 'signatories',

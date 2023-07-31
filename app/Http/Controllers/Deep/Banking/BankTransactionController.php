@@ -13,6 +13,7 @@ use App\Models\MediaFile;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
+use Rap2hpoutre\FastExcel\FastExcel;
 use Storage;
 use Str;
 
@@ -426,6 +427,7 @@ class BankTransactionController extends Controller
                     'date' => $record->date,
                     'balance' => $record->balance,
                     'status' => $record->status,
+                    'currency' => $record->bankAccount->currency_symbol,
                 ];
             }
         }

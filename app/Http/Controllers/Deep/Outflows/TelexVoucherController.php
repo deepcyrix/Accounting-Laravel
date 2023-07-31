@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Deep\Outflows;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\TelexVoucherStoreRequest;
 use App\Models\Activity;
+use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\TelexItem;
@@ -53,6 +54,8 @@ class TelexVoucherController extends Controller
             ['name'=> 'Create Telex Voucher Entry for ' . $org->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'telex-vouchers')->get()->sortBy('level');
         $payees = Vendor::organizationWide()->get();
 
         $pr = null;
@@ -62,7 +65,7 @@ class TelexVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        return view('deep.outflows.telex-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr'));
+        return view(userSide(). '.outflows.telex-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
     }
 
     public function store(TelexVoucherStoreRequest $request)
@@ -84,6 +87,7 @@ class TelexVoucherController extends Controller
             $cv->total_amt = $request->total_amt;
             $cv->status = $request->status;
             $cv->save();
+            createSignatories($cv, $request);
 
             $count = count($request->cv_item_group);
             for ($i = 0; $i < $count; $i++) {
@@ -287,7 +291,12 @@ class TelexVoucherController extends Controller
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
-
+            if ($cv->signatories->count() > 0) {
+                $signatories = $cv->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                    ->where('document_type', 'telex-vouchers')->get()->sortBy('level');
+            }
             $activities = Activity::where('subject_type', TelexVoucher::class)
                 ->where('subject_id', $cv->id)
                 ->get();
@@ -304,6 +313,7 @@ class TelexVoucherController extends Controller
                 'appStatuses',
                 'breadcrumbs',
                 'org',
+                'signatories',
                 'cv',
                 'cipher',
                 'steps',

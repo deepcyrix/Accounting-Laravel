@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Deep\CheckVoucherStoreRequest;
 use App\Models\Activity;
 use App\Models\Bank;
+use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\CheckItem;
 use App\Models\Outflows\CheckVoucher;
@@ -54,6 +55,8 @@ class CheckVoucherController extends Controller
             ['name'=> 'Create Check Voucher Entry for ' . $org->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'check-vouchers')->get()->sortBy('level');
         $payees = Vendor::organizationWide()->get();
 
         $pr = null;
@@ -65,7 +68,7 @@ class CheckVoucherController extends Controller
 
         $banks = Bank::all();
 
-        return view('deep.outflows.check-vouchers.create', compact('banks', 'breadcrumbs', 'org', 'payees', 'prid', 'pr'));
+        return view(userSide(). '.outflows.check-vouchers.create', compact('banks', 'breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
     }
 
     public function store(CheckVoucherStoreRequest $request)
@@ -91,6 +94,7 @@ class CheckVoucherController extends Controller
             // $cv->total_credit = $request->total_credit;
             $cv->receiver = $request->receiver;
             $cv->save();
+            createSignatories($cv, $request);
 
             $count = count($request->cv_item_group);
             for ($i = 0; $i < $count; $i++) {
@@ -142,7 +146,12 @@ class CheckVoucherController extends Controller
             ];
 
             $paymentRequests = PaymentRequest::organizationWide()->get();
-
+            if ($cv->signatories->count() > 0) {
+                $signatories = $cv->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                    ->where('document_type', 'check-vouchers')->get()->sortBy('level');
+            }
             $activities = Activity::where('subject_type', CheckVoucher::class)
                 ->where('subject_id', $cv->id)
                 ->get();
@@ -155,9 +164,10 @@ class CheckVoucherController extends Controller
                 ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
             ];
 
-            return view('deep.outflows.check-vouchers.show', compact(
+            return view(userSide(). '.outflows.check-vouchers.show', compact(
                 'breadcrumbs',
                 'org',
+                'signatories',
                 'cv',
                 'cipher',
                 'steps',

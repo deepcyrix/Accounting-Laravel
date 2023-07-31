@@ -63,7 +63,7 @@ class BudgetAllocationController extends Controller
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
 
-        return view('portal.outflows.budget-allocations.create', compact('breadcrumbs', 'org', 'payees', 'projects', 'signatories'));
+        return view(userSide(). '.outflows.budget-allocations.create', compact('breadcrumbs', 'org', 'payees', 'projects', 'signatories'));
     }
 
     public function storeAllocation($request, $approxDate, $startDate = null, $endDate = null)
@@ -264,7 +264,7 @@ class BudgetAllocationController extends Controller
         }
         $activities = Activity::where('subject_type', BudgetAllocation::class)->where('subject_id', $allocation->id)->get();
 
-        return view('portal.outflows.budget-allocations.show', compact(
+        return view(userSide(). '.outflows.budget-allocations.show', compact(
             'breadcrumbs',
             'org',
             'signatories',

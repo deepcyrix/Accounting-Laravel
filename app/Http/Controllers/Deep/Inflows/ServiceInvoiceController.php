@@ -7,6 +7,7 @@ use App\Http\Requests\Deep\InvoiceStoreRequest;
 use App\Http\Requests\Deep\InvoiceUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
+use App\Models\DefaultSignatory;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Project;
@@ -59,6 +60,8 @@ class ServiceInvoiceController extends InvoiceController
             ['name'=>'Create Service Invoice for ' . $organization->name],
         ];
 
+        $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'service-invoices')->get()->sortBy('level');
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
@@ -74,14 +77,14 @@ class ServiceInvoiceController extends InvoiceController
                 return redirect()->route(userSide() . '.service-invoices.show', $soid_cipher)->withDanger('Cannot create service invoice for this service order entry.');
             } else {
                 if ($order->currentStatus()->name == 'Approved by client') {
-                    return view(userSide() . '.inflows.service-invoices.create-wjo', compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'customers', 'projects'));
+                    return view(userSide() . '.inflows.service-invoices.create-wjo', compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'customers', 'projects', 'signatories'));
                 } else {
                     return redirect()->back()->withDanger('Cannot create service invoice for this service order entry.');
                 }
             }
         }
 
-        return view(userSide() . '.inflows.service-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects'));
+        return view(userSide() . '.inflows.service-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'signatories'));
     }
 
     public function store(InvoiceStoreRequest $request)
@@ -107,8 +110,8 @@ class ServiceInvoiceController extends InvoiceController
                     'remarks' => 'Job Order has been marked with service invoices created',
                 ]);
                 $order->statusFlags()->save($status);
-                tracelog($order, 'marked with service invoice created');
                 Notification::send($order->creator, new StatusChangedNotification($order));
+                tracelog($order, 'marked with service invoice created');
             }
             $this->storeInvoice($invoice, $request);
             DB::commit();
@@ -199,12 +202,19 @@ class ServiceInvoiceController extends InvoiceController
                 ['name'=>   'Service Invoice Entry details'],
             ];
 
+            if ($invoice->signatories->count() > 0) {
+                $signatories = $invoice->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                ->where('document_type', 'service-invoices')->get()->sortBy('level');
+            }
+
             $statuses = listStatuses('service-invoices', $invoice);
             $activities = Activity::where('subject_type', Invoice::class)
                 ->where('subject_id', $invoice->id)
                 ->get();
 
-            return view('deep.inflows.service-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities'));
+            return view(userSide(). '.inflows.service-invoices.show', compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories'));
         } else {
             return redirect()->route('deep.service-invoices.index')
                 ->with('danger', 'Invalid invoice entry..');
@@ -250,8 +260,8 @@ class ServiceInvoiceController extends InvoiceController
                 'remarks' => 'Service Invoice sent to client for review',
             ]);
             $invoice->statusFlags()->save($status);
-            tracelog($invoice, 'sent to client for review');
             Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+            tracelog($invoice, 'sent to client for review');
         }
 
         return redirect()->route(userSide() . '.service-invoices.show', $cipher)
@@ -282,8 +292,8 @@ class ServiceInvoiceController extends InvoiceController
                 'remarks' => 'EWT 2307 Tax certificate file has been uploaded to invoice',
             ]);
             $invoice->statusFlags()->save($status);
-            tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
             Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+            tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
         }
 
         return redirect()->route(userSide() . '.service-invoices.show', $cipher)->withSuccess('EWT 2307 Tax certificate file has been uploaded.');

@@ -59,7 +59,7 @@ class CashAdvanceController extends Controller
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'cash-advances')->get()->sortBy('level');
 
-        return view('portal.outflows.cash-advances.create', compact('breadcrumbs', 'org', 'signatories'));
+        return view(userSide(). '.outflows.cash-advances.create', compact('breadcrumbs', 'org', 'signatories'));
     }
 
     public function quickCreate()
@@ -203,7 +203,7 @@ class CashAdvanceController extends Controller
             $paymentRequests = PaymentRequest::organizationWide()->get();
             $activities = Activity::where('subject_type', CashAdvance::class)->where('subject_id', $ca->id)->get();
 
-            return view('portal.outflows.cash-advances.show', compact(
+            return view(userSide(). '.outflows.cash-advances.show', compact(
                 'breadcrumbs',
                 'activities',
                 'signatories',
