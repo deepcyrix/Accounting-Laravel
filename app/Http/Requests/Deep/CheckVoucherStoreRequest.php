@@ -44,6 +44,9 @@ class CheckVoucherStoreRequest extends FormRequest
             // 'ca_item_group' => 'nullable|array',
             // 'ca_item_group.*.debit' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
             // 'ca_item_group.*.credit' => 'nullable|regex:/^\d+(\.\d{1,2})?$/',
+            'sign_title_*' => 'nullable',
+            'sign_name_*' => 'required_with:sign_title_*|nullable',
+            'sign_position_*' => 'required_with:sign_title_*|nullable',
         ];
     }
 
@@ -51,6 +54,8 @@ class CheckVoucherStoreRequest extends FormRequest
     {
         return [
             'cv_item_group.*.particular_amt.regex' => 'Particular amount invalid format. (use $XX.XX format)',
+            'sign_name_*.required_with' => 'Signatory name missing.',
+            'sign_position_*.required_with' => 'Signatory position missing.',
         ];
     }
 }

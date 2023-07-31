@@ -35,7 +35,9 @@ class CashVoucherStoreRequest extends FormRequest
             'cv_item_group' => 'required|array|min:1',
             'cv_item_group.*.particular_item' => 'nullable|required|string',
             'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
-            // 'reviewer_id' => 'nullable|required_if:status,==,submitted|exists:users,id',
+            'sign_title_*' => 'nullable',
+            'sign_name_*' => 'required_with:sign_title_*|nullable',
+            'sign_position_*' => 'required_with:sign_title_*|nullable',
         ];
     }
 
@@ -50,6 +52,8 @@ class CashVoucherStoreRequest extends FormRequest
             'cv_item_group.*.lq_budget_amt.required_if' => 'Atleast 1 Budget Amount is required if liquidation form added.',
             'lq_item_group.*.lq_budget_item.required_if' => 'Atleast 1 Budget Item is required.',
             'lq_item_group.*.lq_budget_item.regex' => 'Budget item invalid format. (use $XX.XX format)',
+            'sign_name_*.required_with' => 'Signatory name missing.',
+            'sign_position_*.required_with' => 'Signatory position missing.',
         ];
     }
 }

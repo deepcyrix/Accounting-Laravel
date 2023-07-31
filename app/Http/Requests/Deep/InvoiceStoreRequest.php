@@ -40,6 +40,10 @@ class InvoiceStoreRequest extends FormRequest
             'vat' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'total' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'totalDue' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+
+            'sign_title_*' => 'nullable',
+            'sign_name_*' => 'required_with:sign_title_*|nullable',
+            'sign_position_*' => 'required_with:sign_title_*|nullable',
         ];
     }
 
@@ -50,6 +54,8 @@ class InvoiceStoreRequest extends FormRequest
             'total.regex' => 'Total invalid format. (use $XX.XX format)',
             'vat.regex' => 'Total invalid format. (use $XX.XX format)',
             'totalDue.regex' => 'Total invalid format. (use $XX.XX format)',
+            'sign_name_*.required_with' => 'Signatory name missing.',
+            'sign_position_*.required_with' => 'Signatory position missing.',
         ];
     }
 }

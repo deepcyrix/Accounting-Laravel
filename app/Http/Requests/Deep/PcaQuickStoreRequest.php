@@ -30,6 +30,9 @@ class PcaQuickStoreRequest extends FormRequest
             'budget_amt' => 'required|numeric',
             'purpose' => 'required|max:255|string',
             'request_date' => 'required|date',
+            'sign_title_*' => 'nullable',
+            'sign_name_*' => 'required_with:sign_title_*|nullable',
+            'sign_position_*' => 'required_with:sign_title_*|nullable',
         ];
     }
 
@@ -39,6 +42,8 @@ class PcaQuickStoreRequest extends FormRequest
             'purpose.required' => 'Purpose field is required.',
             'budget_amt.required' => 'Budget Amount field is required.',
             'requestor.required' => 'Requestor is required.',
+            'sign_name_*.required_with' => 'Signatory name missing.',
+            'sign_position_*.required_with' => 'Signatory position missing.',
         ];
     }
 }
