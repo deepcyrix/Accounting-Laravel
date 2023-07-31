@@ -45,9 +45,9 @@
                   <div class="col-md-7">
                     <div class="position-relative">
                       <select id="customer-select" class="customerselect" name="customer_id" required>
-                        <option value="" disabled selected>--Select--</option>
+                        <option value="" disabled>--Select--</option>
                         @foreach($customers as $customer)
-                          <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
+                          <option value="{{ $customer->id }}" {{ $customer->id == $order->customer_id? 'selected':'' }}>{{ $customer->entry }}</option>
                         @endforeach
                       </select>
                       <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
@@ -90,9 +90,9 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <select name="project_id" class="projectselect form-control">
-                        <option selected disabled></option>
+                        <option selected></option>
                         @foreach($projects as $project)
-                          <option value="{{ $project->id }}">{{ $project->name }}</option>
+                          <option value="{{ $project->id }}" {{ $project->id == $order->project_id? 'selected':'' }}>{{ $project->name }}</option>
                         @endforeach
                       </select>
                     </dd>

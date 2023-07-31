@@ -45,7 +45,7 @@
                   <div class="col-md-7">
                     <div class="position-relative">
                       <select id="customer-select" class="customerselect" name="customer_id" required>
-                        <option value="" disabled selected>--Select--</option>
+                        <option value="" disabled>--Select--</option>
                         @foreach($customers as $customer)
                           <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
                         @endforeach
@@ -90,9 +90,9 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <select name="project_id" class="projectselect form-control">
-                        <option selected disabled></option>
+                        <option selected></option>
                         @foreach($projects as $project)
-                          <option value="{{ $project->id }}">{{ $project->name }}</option>
+                          <option value="{{ $project->id }}" {{ $project->id == $order->project_id? 'selected':'' }}>{{ $project->name }}</option>
                         @endforeach
                       </select>
                     </dd>
@@ -549,19 +549,6 @@ var ItemTotal = function() {
   });
 
   self.grandTotal = ko.pureComputed(function() {
-    // var rtn = parseFloat(self.grandSubtotal()) + parseFloat(self.grandVatTotal());
-    // return rtn.toFixed(2);
-      // var vat = 0;
-      // var vatx = 0;
-      // var vatr = 0;
-      // $.each(self.lines(), function() {
-      //   vat += this.vatableTotal()
-      //   vatx += this.zeroRated()
-      //   vatr += this.vatExempt()
-      // });
-      // var rtn = parseFloat(vat) + parseFloat(vatr) + parseFloat(vatx)
-      // + parseFloat(self.grandVatTotal());
-      // return rtn.toFixed(2);var vat = 0;
     rtn = parseFloat(self.grandSubtotal());
     return rtn.toFixed(2);
   });
