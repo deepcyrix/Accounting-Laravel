@@ -8,18 +8,18 @@ use App\Http\Requests\Portal\SalesOrderUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
-use App\Models\Organization;
 use App\Models\Inflows\OrderItemBreakdown;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
+use App\Models\Organization;
 use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
 use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
-use Str;
 use Rap2hpoutre\FastExcel\FastExcel;
+use Str;
 
 class SalesOrderController extends OrderController
 {
@@ -369,13 +369,12 @@ class SalesOrderController extends OrderController
             'importfile' => 'required|file|mimes:xlsx',
         ]);
 
-
         if ($request->hasFile('importfile')) {
             $file = $request->file('importfile');
             $filePath = $file->path();
             $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
-            $requiredHeaders = ['SOID','Organization' ,'Status','Customer','Amount','Date',
-            'Item ID','Item','Description','Quantity','Unit Cost','SubTotal','Creator' ];
+            $requiredHeaders = ['SOID', 'Organization', 'Status', 'Customer', 'Amount', 'Date',
+            'Item ID', 'Item', 'Description', 'Quantity', 'Unit Cost', 'SubTotal', 'Creator', ];
 
             $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
 
@@ -400,10 +399,9 @@ class SalesOrderController extends OrderController
                             if ($lastName) {
                                 $subquery->orWhere('last_name', 'LIKE', "%{$lastName}%");
                             }
-                            
                         });
                 })->first();
-                if($order){
+                if ($order) {
                     $order->code = $line['SOID'];
                     $order->organization_id = $org->id;
                     $order->creator_id = auser()->id;
@@ -412,8 +410,7 @@ class SalesOrderController extends OrderController
                     $order->customer_id = $customer->id;
                     $order->project_id = $project->id;
                     $order->save();
-                }
-                else{
+                } else {
                     $order = new SalesOrder(
                         [
                             'code' => $line['SOID'] ?? '',
@@ -450,23 +447,22 @@ class SalesOrderController extends OrderController
                         );
                     }
                 }
-                if($line['Breakdown'] != null && $line['Breakdown Quantity' != null]){
+                if ($line['Breakdown'] != null && $line['Breakdown Quantity' != null]) {
                     $bri = OrderItemBreakdown::where('description', 'LIKE', "%{$line['Breakdown']}%")
-                                ->where('qty', 'LIKE',"%{$line['Breakdown Quantity']}%")
+                                ->where('qty', 'LIKE', "%{$line['Breakdown Quantity']}%")
                                 ->first();
-                    if($bri){
+                    if ($bri) {
                         $bri->sales_order_item_id = $item->id;
                         $bri->description = $line['Breakdown'];
                         $bri->qty = $line['Breakdown Quantity'];
                         $bri->save();
-                    }else{
+                    } else {
                         $bri = new OrderItemBreakdown();
                         $bri->sales_order_item_id = $item->id;
                         $bri->description = $line['Breakdown'];
                         $bri->qty = $line['Breakdown Quantity'];
                         $bri->save();
                     }
-                    
                 }
 
                 return $order;

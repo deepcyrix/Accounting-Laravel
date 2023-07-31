@@ -44,7 +44,7 @@ class ExcelController extends Controller
 
         $list = collect([]);
 
-        $salesOrders->chunk(1000, function ($salesOrders) use (&$list,&$options) {
+        $salesOrders->chunk(1000, function ($salesOrders) use (&$list, &$options) {
             foreach ($salesOrders as $so) {
                 foreach ($so->salesOrderItems as $item) {
                     $records = [
@@ -63,7 +63,7 @@ class ExcelController extends Controller
                         'SubTotal'=> $item->amount,
                         'Breakdown' => '',
                         'Breakdown Quantity'=> '',
-                        'Creator' => $so->creator->full_name
+                        'Creator' => $so->creator->full_name,
                     ];
                     $list->push($records);
                     foreach ($item->itemBreakdowns as $ib) {
@@ -81,7 +81,6 @@ class ExcelController extends Controller
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
-        
         return (new FastExcel($list))->download($org->code . '-' . session('category') . '-orders-report.xlsx');
 
         // return (new FastExcel(generatorModel($salesOrders, $headers, $list)))
@@ -1075,7 +1074,6 @@ class ExcelController extends Controller
         $list = collect([]);
         $fundAccount = FundAccount::find($fund_account_id);
         $fundTrans->chunk(1000, function ($fundTrans) use (&$list) {
-
             foreach ($fundTrans as $record) {
                 $recordx = [
                     'Fund Account' => $record->fundAccount->label,

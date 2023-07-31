@@ -477,6 +477,7 @@ class FundTransactionController extends Controller
 
         return response()->json(['grouped'=>$grouped]);
     }
+
     public function import(Request $request)
     {
         $request->validate([
@@ -543,10 +544,10 @@ class FundTransactionController extends Controller
                 if ($line['Source Doc'] && Storage::disk()->exists($line['Source Doc'])) {
                     $uuid = Str::uuid();
                     // Extract the path
-                    $path = substr($line['Source Doc'], 12, $lastSlashPos - 12); 
+                    $path = substr($line['Source Doc'], 12, $lastSlashPos - 12);
                     // Assuming 'attachments/' has a fixed length of 12 characters
-                    if($fundTransaction->attachments()->first()->attachment === $line['Source Doc']){
-                        $fundTransaction->attachments()->where('attachment',$line['Source Doc'])->delete();
+                    if ($fundTransaction->attachments()->first()->attachment === $line['Source Doc']) {
+                        $fundTransaction->attachments()->where('attachment', $line['Source Doc'])->delete();
                     }
                     $media = new MediaFile([
                         'name' => $path,
