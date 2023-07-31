@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Portal;
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
+use App\Models\Funds\FundAccount;
+use App\Models\Funds\FundTransaction;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
@@ -1058,6 +1060,45 @@ class ExcelController extends Controller
         $list->push($year);
 
         return (new FastExcel($list))->download($bankAccount->bank_filter . 'bank-transactions-report.xlsx');
+    }
+
+    public function generateFundTrans()
+    {
+        $org = auser()->organization;
+        $xyear = session('xyear');
+        $fund_account_id = session('fund_account_id');
+
+        $fundTrans = FundTransaction::query()->organizationWide();
+        $fundTrans->where('fund_account_id', $fund_account_id);
+        $fundTrans->whereYear('date', $xyear);
+
+        $list = collect([]);
+        $fundAccount = FundAccount::find($fund_account_id);
+        $fundTrans->chunk(1000, function ($fundTrans) use (&$list) {
+
+            foreach ($fundTrans as $record) {
+                $recordx = [
+                    'Fund Account' => $record->fundAccount->label,
+                    'Fund Code' => $record->code,
+                    'Transaction Date' => date('m/d/Y', strtotime($record->date)),
+                    'Description' => $record->desc,
+                    'Withdrawal' => $record->withdrawal ?? null,
+                    'Deposit' => $record->deposit ?? null,
+                    'VAT Input' => $record->vat_input ?? null,
+                    'VAT Output' => $record->vat_output ?? null,
+                    'Reference' => $record->reference,
+                    'Remarks' => $record->remarks,
+                    'Source Doc' => $record->attachments()->first()->attachment,
+                    'Balance' => $record->balance ?? null,
+                ];
+                $list->push($recordx);
+            }
+            //}
+        });
+        $year = ['Period Year:', $xyear];
+        $list->push($year);
+
+        return (new FastExcel($list))->download($fundAccount->label . 'fund-transactions-report.xlsx');
     }
 
     public function generateBankAccounts()
