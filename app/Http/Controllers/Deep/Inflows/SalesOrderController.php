@@ -8,13 +8,17 @@ use App\Http\Requests\Deep\SalesOrderUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
+use App\Models\Inflows\OrderItemBreakdown;
 use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\SalesOrderItem;
+use App\Models\Organization;
 use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
 use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Notification;
+use Rap2hpoutre\FastExcel\FastExcel;
 use Str;
 
 class SalesOrderController extends OrderController
@@ -357,5 +361,115 @@ class SalesOrderController extends OrderController
         }
 
         return view(userSide() . '.inflows.sales-orders.archives', compact('breadcrumbs', 'salesOrders'));
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'importfile' => 'required|file|mimes:xlsx',
+        ]);
+
+        if ($request->hasFile('importfile')) {
+            $file = $request->file('importfile');
+            $filePath = $file->path();
+            $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
+            $requiredHeaders = ['SOID', 'Organization', 'Status', 'Customer', 'Amount', 'Date',
+            'Item ID', 'Item', 'Description', 'Quantity', 'Unit Cost', 'SubTotal', 'Creator', ];
+
+            $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
+
+            if (count($missingHeaders) > 0) {
+                session()->flash('danger', 'Invalid file format. Missing headers: ' . implode(', ', $missingHeaders));
+
+                return redirect()->back();
+            }
+
+            $order = (new FastExcel())->sheet(1)->import($file, function ($line) {
+                $order = SalesOrder::where('code', '=', $line['SOID'])->first();
+                $org = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
+                $project = Project::where('name', 'LIKE', "%{$line['Project']}%")->first();
+                $customer = Customer::where(function ($query) use ($line) {
+                    $query->where('company_name', 'LIKE', "%{$line['Customer']}%")
+                        ->orWhere(function ($subquery) use ($line) {
+                            $names = explode(' ', $line['Customer']);
+                            $firstName = $names[0];
+                            $lastName = count($names) > 1 ? $names[count($names) - 1] : null;
+                            $subquery->where('first_name', 'LIKE', "%{$firstName}%");
+
+                            if ($lastName) {
+                                $subquery->orWhere('last_name', 'LIKE', "%{$lastName}%");
+                            }
+                        });
+                })->first();
+                if ($order) {
+                    $order->code = $line['SOID'];
+                    $order->organization_id = $org->id;
+                    $order->creator_id = auser()->id;
+                    $order->date = $line['Date'];
+                    $order->amount = $line['Amount'];
+                    $order->customer_id = $customer->id;
+                    $order->project_id = $project->id;
+                    $order->save();
+                } else {
+                    $order = new SalesOrder(
+                        [
+                            'code' => $line['SOID'] ?? '',
+                            'date' => $line['Date'],
+                            'amount' => $line['Amount'],
+                            'customer_id' => $customer->id,
+                            'project_id' => $project->id,
+                            'creator_id' => auser()->id,
+                            'organization_id' => $org->id ?? '',
+                        ]
+                    );
+                    $order->saveQuietly();
+                }
+                if ($line['Item ID'] != null) {
+                    $item = SalesOrderItem::find($line['Item ID']);
+                    if ($item) {
+                        $item->sales_order_id = $order->id;
+                        $item->item = $line['Item'];
+                        $item->description = $line['Description'];
+                        $item->qty = $line['Quantity'];
+                        $item->unit_cost = $line['Unit Cost'];
+                        $item->amount = $line['Subtotal'];
+                        $item->save();
+                    } else {
+                        $item = SalesOrderItem::create(
+                            [
+                                'sales_order_id' => $order->id,
+                                'item' => $line['Item'],
+                                'description' => $line['Description'],
+                                'qty' => $line['Quantity'],
+                                'unit_cost' => $line['Unit Cost'],
+                                'amount' => $line['Subtotal'],
+                            ]
+                        );
+                    }
+                }
+                if ($line['Breakdown'] != null && $line['Breakdown Quantity' != null]) {
+                    $bri = OrderItemBreakdown::where('description', 'LIKE', "%{$line['Breakdown']}%")
+                                ->where('qty', 'LIKE', "%{$line['Breakdown Quantity']}%")
+                                ->first();
+                    if ($bri) {
+                        $bri->sales_order_item_id = $item->id;
+                        $bri->description = $line['Breakdown'];
+                        $bri->qty = $line['Breakdown Quantity'];
+                        $bri->save();
+                    } else {
+                        $bri = new OrderItemBreakdown();
+                        $bri->sales_order_item_id = $item->id;
+                        $bri->description = $line['Breakdown'];
+                        $bri->qty = $line['Breakdown Quantity'];
+                        $bri->save();
+                    }
+                }
+
+                return $order;
+            });
+        }
+        session()->flash('success', 'Sales Order data has been imported! Existing entries were updated!');
+
+        return redirect()->route(userSide() . '.sales-orders.index');
     }
 }

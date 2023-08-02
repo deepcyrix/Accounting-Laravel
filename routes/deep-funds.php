@@ -31,6 +31,7 @@ Route::group(['prefix'=>'deep/funds', 'middleware'=> ['type:deepend',
     Route::controller(FundTransactionController::class)->prefix('fund-transactions')
     ->name('fund-transactions.')->group(function () {
         // Route::post('upload/multiple/{id}', 'multipleUpload')->name('multipleUpload');
+        Route::post('import', 'import')->name('import');
         Route::post('upload/{id}', 'uploadStatement')->name('uploadStatement');
         Route::post('fetch/statement', 'fetchFundStatement')->name('fetchFundStatement');
         Route::post('table/fetch', 'fetch')->name('fetch');
