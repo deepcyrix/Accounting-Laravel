@@ -90,7 +90,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/perspectives', PerspectiveController::class)->except(['create', 'show', 'edit']);
     Route::post('/perspectives/batch-delete', [PerspectiveController::class, 'batchDelete'])->name('perspectives.batchDelete');
 
-    Route::resource('/projects', ProjectController::class)->except(['create', 'show', 'edit']);
+    Route::resource('/projects', ProjectController::class)->except(['create', 'show']);
     Route::post('/projects/batch-delete', [ProjectController::class, 'batchDelete'])->name('projects.batchDelete');
 
     Route::resource('/customers', CustomerController::class)->except(['create', 'show']);
