@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.portal-header')
 
 @section('title', 'Dashboard')
 
@@ -40,7 +40,7 @@
       <div class="dashboard-heading pb-3">
         <div class="d-flex justify-content-between">
           <div>
-              <h1 class="greeting mb-0">Good Afternoon, Cyrus</h1>
+              <h1 class="greeting mb-0">Good Afternoon, Elyon</h1>
               <span class="date">20 July,</span> <span class="day">Wednesday</span>
           </div>
           <div class="time">

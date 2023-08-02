@@ -171,24 +171,6 @@ a.nav-link:hover > span.nav-link-title {
   overflow: hidden;
 }
 
-
-/* ---------------------------------------------------
-    CUSTOM
------------------------------------------------------ */ 
-/*.dashboard-heading h1.greeting {
-  color: #0098f7;
-}
-.dashboard-heading span.date, 
-.dashboard-heading span.day {
-  font-size: 1rem;
-  font-weight: 500;
-}
-.dashboard-heading span.day,
-.dashboard-heading .time>h1, 
-.dashboard-heading .country {
-  color:#004ba5;
-}*/
-
 /* ---------------------------------------------------
     MEDIAQUERIES
 ----------------------------------------------------- */

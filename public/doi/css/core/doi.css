@@ -38,7 +38,7 @@
 Changed #1ea1f1 to #196cc5
 *
 */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap');
+/*@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap');
 
 :root {
   --tblr-blue: #206bc4;
@@ -94,7 +94,7 @@ Changed #1ea1f1 to #196cc5
   --tblr-body-line-height: 1.4285714286;
   --tblr-body-color: #1e293b;
   --tblr-body-bg: #f5f7fb;
-}
+}*/
 
 
 .topnavheader {
@@ -106,4 +106,22 @@ Changed #1ea1f1 to #196cc5
 
 .card.card-max-vh {
   height: 88vh !important;
+}
+
+/* ---------------------------------------------------
+    CUSTOM
+----------------------------------------------------- */ 
+.dashboard-heading h1.greeting {
+  color: #2487c8;
+}
+.dashboard-heading span.date, 
+.dashboard-heading span.day {
+  font-size: 1rem;
+  font-weight: 500;
+}
+.dashboard-heading span.date
+.dashboard-heading span.day,
+.dashboard-heading .time>h1, 
+.dashboard-heading .country {
+  color: #163264 /*#004ba5*/;
 }
