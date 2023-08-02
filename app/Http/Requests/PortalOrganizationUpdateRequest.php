@@ -29,8 +29,8 @@ class PortalOrganizationUpdateRequest extends FormRequest
         $rules = [
             'organization_name' => ['required', 'max:255'],
             'tin' => ['required', 'string', 'max:40'],
-            'website' => ['required', 'url'],
-            'contact_number' => ['required', 'max:255'],
+            'website' => ['nullable', 'url'],
+            'contact_number' => ['nullable', 'max:255'],
             'line_one' => ['required', 'max:255'],
             'line_two' => ['nullable', 'max:255'],
             'country' => ['required'],
