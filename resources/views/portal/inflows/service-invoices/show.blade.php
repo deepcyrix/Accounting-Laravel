@@ -306,7 +306,7 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Amount</label>
-          <input type="number" step="0.1" id="amount" class="form-control" name="amount" placeholder="Amount" required>
+          <input type="number" step="0.01" id="amount" class="form-control" name="amount" placeholder="Amount" required>
           @include('_particles.validation', [
             'invalid' => 'enter amount'
           ])
