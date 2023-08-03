@@ -28,7 +28,7 @@
           {{-- <td>{{ $bankAccount->accountType->name }}</td> --}}
           <td>{{ $bankAccount->label }}</td>
           <td>{{ $bankAccount->currency->country_symbol }}</td>
-          <td><a href="/portal/banking/bank-transactions?bank_account_id={{ vaultin($bankAccount->id) }}">{{ decimy($bankAccount->current_balance) }}</a></td>
+          <td><a href="/portal/banking/bank-transactions?bank_account_id={{ vaultin($bankAccount->id) }}">{{ decimy($bankAccount->latest_entry->balance) }}</a></td>
           <td class="text-center">{{ $bankAccount->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
