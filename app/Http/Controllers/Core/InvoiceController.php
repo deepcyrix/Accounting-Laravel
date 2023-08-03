@@ -24,12 +24,6 @@ class InvoiceController extends Controller
         $project = Project::find($request->project_id);
         if ($project) {
             $inv->project_id = $project->id;
-        } else {
-            $project = Project::create([
-                'name' => $request->project_id,
-            ]);
-            tracelog($project, 'created');
-            $inv->project_id = $project->id;
         }
 
         $inv->tax_code_id = $request->tax_code_id;
