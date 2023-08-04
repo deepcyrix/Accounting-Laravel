@@ -1082,6 +1082,7 @@ $(document).on('change', '#sel_year', function() {
 <script type="text/javascript">
   function fetchActiveBalance(acct_id){
     $.get(route('portal.bank-accounts.fetchBalance', acct_id), function (data) {
+      console.log(data,acct_id);
       var formatter = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: data[1].iso_code,

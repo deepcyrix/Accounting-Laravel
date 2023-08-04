@@ -30,7 +30,7 @@ class PerBankCashController extends Controller
             ->get();
 
         return response()->json([
-          'html' => view(userSide() . 'reports.cash-position.perbank.daily')->with(compact('perBankBalances'))->render(),
+          'html' => view(userSide() . '.reports.cash-position.perbank.daily')->with(compact('perBankBalances'))->render(),
         ]);
     }
 
@@ -58,7 +58,7 @@ class PerBankCashController extends Controller
             ->get();
 
         return response()->json([
-            'html' => view(userSide() . 'reports.cash-position.perbank.weekly')->with(compact('perBankBalances'))->render(),
+            'html' => view(userSide() . '.reports.cash-position.perbank.weekly')->with(compact('perBankBalances'))->render(),
         ]);
     }
 
@@ -84,7 +84,7 @@ class PerBankCashController extends Controller
             ->get();
 
         return response()->json([
-            'html' => view(userSide() . 'reports.cash-position.perbank.monthly')->with(compact('perBankBalances'))->render(),
+            'html' => view(userSide() . '.reports.cash-position.perbank.monthly')->with(compact('perBankBalances'))->render(),
         ]);
     }
 
@@ -113,7 +113,7 @@ class PerBankCashController extends Controller
             ->get();
 
         return response()->json([
-            'html' => view(userSide() . 'reports.cash-position.perbank.quarterly')->with(compact('perBankBalances'))->render(),
+            'html' => view(userSide() . '.reports.cash-position.perbank.quarterly')->with(compact('perBankBalances'))->render(),
         ]);
     }
 
@@ -139,7 +139,7 @@ class PerBankCashController extends Controller
             ->get();
 
         return response()->json([
-        'html' => view(userSide() . 'reports.cash-position.perbank.yearly')->with(compact('perBankBalances'))->render(),
+        'html' => view(userSide() . '.reports.cash-position.perbank.yearly')->with(compact('perBankBalances'))->render(),
         ]);
     }
 }

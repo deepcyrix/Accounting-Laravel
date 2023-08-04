@@ -24,7 +24,7 @@
 	        <select id="select-period" name="rcf_type" class="form-select">
 	        	@php
 					    $options = [
-					        ['value' => 'daily', 'label' => 'Daily'],
+					        ['value' => '', 'label' => 'Daily'],
 					        ['value' => 'weekly', 'label' => 'Weekly'],
 					        ['value' => 'monthly', 'label' => 'Monthly'],
 					        ['value' => 'quarterly', 'label' => 'Quarterly'],
@@ -68,7 +68,10 @@
 				    <div class="report-header-details mt-5">
 				    	<img class="print-logo" id="client_logo" src="{{ getDynamicFile($organization->logo) }}" height="60px" />
 				    	<h3 class="report-title">Cash Position Report &<br /> Rolling Cash Flow Forecast ({{ request()->rcf_type? ucfirst(request()->rcf_type):'Daily' }})</h3>
-				    	<span class="report-date-title mb-3">As of {{ date('M d, Y', strtotime(end($rangeBefore))) }} - {{ date('M d, Y') }}</span>
+				    	<span class="report-date-title mb-3">
+							As of {{ request()->rcf_type ? date('M d, Y', strtotime(reset($rangeBefore))) : date('M d, Y', strtotime(end($rangeBefore))) }} - 
+							{{ request()->reportDate ? date('M d, Y', strtotime(request()->reportDate)) : date('M d, Y') }}
+						</span>
 				    </div>
 
 				    <section id="cash-pos-report" class="mt-4">
@@ -126,7 +129,9 @@
 								    <thead>
 								      <tr>
 								        <th></th>
-								        @foreach($bankBalances->pluck('date')->unique() as $date)
+								        {{-- @foreach($bankBalances->pluck('date')->unique() as $date) --}}
+										@php sort($rangeBefore) @endphp
+										@foreach($rangeBefore as $date)
            								<th>{{ aesDate($date, request()->rcf_type) }}</th>
            							@endforeach
 								      </tr>
@@ -136,21 +141,37 @@
 								    	@php
 									    	$ba = App\Models\Banking\BankAccount::find($bb);
 									    @endphp
-							        <tr>
-							            <th>{{ $ba->bank_filter }}</th>
-							            @foreach($bankBalances->pluck('date')->unique() as $date)
-	           								<td class="text-end">{{ decimy($bankBalances->where('bank_account_id', $ba->id)->where('date', $date)->first()? $bankBalances->where('bank_account_id', $ba->id)->where('date', $date)->first()->balance : 0) }}</td>
-	           							@endforeach
-							        </tr>
+										<tr>
+											<th>{{ $ba->bank_filter }}</th>
+											{{-- @foreach($bankBalances->pluck('date')->unique() as $date) --}}
+											@foreach($rangeBefore as $date)
+												{{-- <td class="text-end">
+													{{ decimy($bankBalances->where('bank_account_id', $ba->id)->where('date','>=', $date)->first()? $bankBalances->where('bank_account_id', $ba->id)->where('date','<', $date)->first()->balance : 0) }}
+												</td> --}}
+												<td class="text-end">
+													{{ decimy($ba->balances()->where('date','<=', $date)->latest('date')->first()? $ba->balances()->where('date','<=', $date)->latest('date')->first()->balance : 0) }}
+												</td>
+												{{-- <td class="text-end"{{ decimy($lastEntryBalance ? $lastEntryBalance->balance : 0) }}></td> --}}
+											@endforeach
+										</tr>
 							        @endforeach
 								    </tbody>
-
+									
 								    <tbody class="summary">
 								      <tr class="grand-total">
 								        <th>Total</th>
-								        @foreach($bankBalances->pluck('date')->unique() as $date)
-								        	<td class="text-end">{{ decimy($bankBalances->where('date', $date)->sum('balance')) }}</td>
-								        @endforeach
+								        {{-- @foreach($bankBalances->pluck('date')->unique() as $date) --}}
+											@foreach($rangeBefore as $date)
+												@php
+													$balanceSum = 0;
+													foreach ($bankAccounts as $account){
+														$balanceSum += $account->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance;
+													}
+												@endphp
+								        		{{-- <td class="text-end">{{ decimy($ba->balances()->where('date','<=', $date)->sum('balance')) }}</td> --}}
+												<td class="text-end">{{ decimy($balanceSum) }}</td>
+											@endforeach
+								        {{-- @endforeach --}}
 								      </tr>
 								    </tbody>
 								  </table>
@@ -170,6 +191,7 @@
 								    <thead>
 								      <tr>
 								        <th></th>
+										@php sort($rangeFromNow) @endphp
 								        @foreach($rangeFromNow as $date)
            								<th>{{ aesDate($date, request()->rcf_type) }}</th>
            							@endforeach
@@ -334,7 +356,7 @@
 			              <td>{{ $othInflow->notes }}</td>
 			              <td>{{ $othInflow->description }}</td>
 			              <td><span class="date">{{ date('M d, Y', strtotime($othInflow->expected_date)) }}</span></td>
-			              <td>{{ decimy($othInflow->expected_amt) }}</td>
+			              <td>{{ decimy($othInflow->total_expected_amt) }}</td>
 	            			</td>
 			            </tr>
 			            @empty
@@ -347,7 +369,7 @@
 			        <div class="row ps-1 pe-2">
 			        	<div class="grand-total offset-8 col-4 d-flex">
 			        		<div>Total</div>
-			        		<div class="ms-auto">{{ decimy($otherInflows->sum('expected_amt')) }}</div>
+			        		<div class="ms-auto">{{ decimy($otherInflows->sum('total_expected_amt')) }}</div>
 			        	</div>
 			        </div>
 				    </section>

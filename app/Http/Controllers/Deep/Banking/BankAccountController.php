@@ -190,12 +190,10 @@ class BankAccountController extends Controller
 
     public function fetchBalance($id)
     {
-        $bankAccountData = BankAccount::where('id', $id)
-            ->pluck('current_balance', 'currency')
-            ->toArray();
+        $bankAccountData = BankAccount::where('id', $id)->first();
 
-        $bb = $bankAccountData['current_balance'] ?? '0.00';
-        $currency = $bankAccountData['currency'];
+        $bb = $bankAccountData->latest_entry?->balance ?? '0.00';
+        $currency = $bankAccountData->currency;
 
         return response()->json([$bb, $currency]);
     }
