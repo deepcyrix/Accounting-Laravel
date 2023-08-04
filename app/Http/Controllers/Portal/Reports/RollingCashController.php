@@ -151,7 +151,7 @@ class RollingCashController extends Controller
         }
 
         $budgetAllocations = BudgetAllocation::organizationWide()
-            ->whereIn('status', ['uploaded', 'submitted','processed'])
+            ->whereIn('status', ['uploaded', 'submitted','processed','active'])
             ->where(function ($query) use ($rangeFromNow) {
                 $query->whereBetween('approx_date', [$rangeFromNow[0], end($rangeFromNow)]);
             })
