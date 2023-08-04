@@ -191,6 +191,7 @@
 								    <thead>
 								      <tr>
 								        <th></th>
+										@php sort($rangeFromNow) @endphp
 								        @foreach($rangeFromNow as $date)
            								<th>{{ aesDate($date, request()->rcf_type) }}</th>
            							@endforeach

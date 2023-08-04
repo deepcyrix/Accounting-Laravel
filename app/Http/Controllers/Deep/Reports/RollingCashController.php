@@ -3,17 +3,21 @@
 namespace App\Http\Controllers\Deep\Reports;
 
 use App\Http\Controllers\Controller;
+use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\PaymentRequest;
+use App\Policies\RollingCashPolicy;
 use Illuminate\Http\Request;
 
 class RollingCashController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('view-any', RollingCashPolicy::class);
+
         $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -22,11 +26,11 @@ class RollingCashController extends Controller
         ];
 
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
-        $rangeBefore = daysBefore(5, $reportDate);
-        $rangeFromNow = daysFromNow(5, $reportDate);
+        // $rangeBefore = daysBefore(5, $reportDate);
+        // $rangeFromNow = daysFromNow(5, $reportDate);
 
         $title = 'Daily Rolling Cash Flow Forecast';
-        if ($request->rcf_type) {
+        // if ($request->rcf_type) {
             switch($request->rcf_type) {
                 case 'weekly':
                     $rangeBefore = weeksBefore(5, $reportDate);
@@ -49,28 +53,46 @@ class RollingCashController extends Controller
                     $title = 'Yearly Rolling Cash Flow Forecast';
                     break;
                 default:
+                    $rangeBefore = daysBefore(5, $reportDate);
+                    $rangeFromNow = daysFromNow(5, $reportDate);
+                    $title = 'Daily Rolling Cash Flow Forecast';
                     break;
             }
-        }
-
+        //}
         if (request()->reportDate) {
-            $latestDate = $rangeFromNow[0];
+            $latestDate = $reportDate;
         } else {
             $latestDate = BankBalance::organizationWide()
             ->where('status', '=', 'confirmed')
             ->max('date');
         }
 
+        $bankAccounts = BankAccount::organizationWide()->get();
+
         $bankBalances = BankBalance::organizationWide()
             ->where(function ($query) use ($rangeBefore, $latestDate) {
                 $query->whereIn('date', $rangeBefore)
-                    ->orWhere('date', $latestDate);
+                    ->orWhere('date','<', $latestDate);
             })
             ->where('status', '=', 'confirmed')
             ->orderBy('date', 'asc')
             ->get();
 
-        $lastBankBalanceTotal = $bankBalances->where('date', $latestDate)->sum('balance');
+        //$balanceSum += $account->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance;
+        $balanceSum = 0;
+        foreach ($bankAccounts as $account) {
+            $latestBalance = $account->balances()
+                ->where('date', '<=', $latestDate)
+                ->where('status', 'confirmed')
+                ->latest('date')
+                ->first();
+
+            if ($latestBalance) {
+                $balanceSum += $latestBalance->balance;
+            }
+        }
+
+        $lastBankBalanceTotal = $balanceSum;
         // $lastBankBalanceTotal = $bankBalances->first()->balance;
         // dd($lastBankBalance, $latestDate);
         // // $lastBankBalanceTotal = 0;
@@ -105,7 +127,7 @@ class RollingCashController extends Controller
         foreach ($rangeFromNow as $dueDate) {
             $otherInflowsForDueDate = $otherInflowsByDueDate->get($dueDate);
             if ($otherInflowsForDueDate) {
-                $otherInflowTotals[$dueDate] = $otherInflowsForDueDate->sum('expected_amt');
+                $otherInflowTotals[$dueDate] = $otherInflowsForDueDate->sum('total_expected_amt');
             } else {
                 $otherInflowTotals[$dueDate] = 0;
             }
@@ -129,7 +151,7 @@ class RollingCashController extends Controller
         }
 
         $budgetAllocations = BudgetAllocation::organizationWide()
-            ->whereIn('status', ['uploaded', 'submitted'])
+            ->whereIn('status', ['uploaded', 'submitted','processed'])
             ->where(function ($query) use ($rangeFromNow) {
                 $query->whereBetween('approx_date', [$rangeFromNow[0], end($rangeFromNow)]);
             })
@@ -201,32 +223,6 @@ class RollingCashController extends Controller
 
         $rollingCash5 = [$f2, $f5, $f8, $f67];
 
-        return view('deep.reports.rolling-cash', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5'));
-    }
-
-    public function weekly(Request $request)
-    {
-        $organization = auser()->organization;
-        $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
-            ['name' => 'Reports'],
-            ['name' => 'Rolling Cash Flow Forecast Report for ' . $organization->name],
-        ];
-
-        $weeksBefore = weeksBefore();
-        $weeksFromNow = weeksFromNow();
-        dd($weeksBefore, $weeksFromNow);
-    }
-
-    public function viewing(Request $request)
-    {
-        $org = auser()->organization;
-        $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Reports'],
-            ['name'=>'Rolling Cash Flow Forecast Report for GFTG Property Holdings Corporation'],
-        ];
-
-        return view('deep.reports.forda-screenshots.rcff-daily', compact('breadcrumbs'));
+        return view('portal.reports.rolling-cash', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5','bankAccounts'));
     }
 }

@@ -30,6 +30,9 @@
       @foreach($balancesPerDay->pluck('date')->unique() as $date)
         <td data-column="bank-ending">
         @if($balances->where('date', $date)->count() > 0)
+          @php
+            $lastBalance = $balances->where('date', $date)->first()->balance;
+          @endphp
           @if($balances->where('date', $date)->first()->status != 'confirmed')
             <span class="text-yellow">
               {{ decimy($balances->where('date', $date)->first()->balance) }}
@@ -37,6 +40,8 @@
           @else
             {{ decimy($balances->where('date', $date)->first()->balance) }}
           @endif
+        @else
+            {{ decimy($lastBalance) }}
         @endif
       </td>
       @endforeach
@@ -48,8 +53,15 @@
     <tr class="fw-bold">
       <th class="vheader-label">Total</th>
       @foreach($balancesPerDay->pluck('date')->unique() as $date)
+        @php
+          $balanceSum = 0;
+          foreach (App\Models\Banking\BankAccount::organizationWide()->get() as $account){
+            $balanceSum += $account->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance;
+          }
+        @endphp
       <td data-column="bank-ending">
-        {{ decimy($balancesPerDay->where('date', $date)->sum('balance')) }}
+        {{-- {{ decimy($balancesPerDay->where('date', $date)->sum('balance')) }} --}}
+        {{ decimy($balanceSum) }}
       </td>
       @endforeach
     </tr>
