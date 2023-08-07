@@ -11,6 +11,7 @@ use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\PaymentRequest;
 use App\Policies\RollingCashPolicy;
 use Illuminate\Http\Request;
+use Carbon\Carbon;
 
 class RollingCashController extends Controller
 {
@@ -122,15 +123,28 @@ class RollingCashController extends Controller
         })
         ->get();
 
-        $otherInflowsByDueDate = $otherInflows->groupBy('expected_date');
+        $otherInflowsByDueDate = $otherInflows;
         $otherInflowTotals = [];
-        foreach ($rangeFromNow as $dueDate) {
-            $otherInflowsForDueDate = $otherInflowsByDueDate->get($dueDate);
+        $excludedDates = $rangeFromNow; // Initialize an array to hold excluded dates
+        foreach ($rangeFromNow as $index => $dueDate) {
+            
+            //$otherInflowsForDueDate = $otherInflowsByDueDate->get($dueDate);
+            // Get the inflows for the current due date that have expected_date less than $dueDate
+            $date = Carbon::parse('2023-08-04')->addDay();
+            $date2 = Carbon::parse('2023-08-11')->addDay();
+
+            $otherInflowsForDueDate = $otherInflowsByDueDate->whereBetween('expected_date', [$date,$date2])
+                                        ->where('expected_date','<=',$dueDate);
+            if($index == 2){
+                dd($index,$excludedDates,$otherInflowsForDueDate);
+            }
+            
             if ($otherInflowsForDueDate) {
                 $otherInflowTotals[$dueDate] = $otherInflowsForDueDate->sum('total_expected_amt');
             } else {
                 $otherInflowTotals[$dueDate] = 0;
             }
+            
         }
 
         $paymentRequests = PaymentRequest::organizationWide()

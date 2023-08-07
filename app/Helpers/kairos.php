@@ -437,10 +437,10 @@ function monthsFromNow($numMonths = 5, $date = null)
         $date = date('Y-m-d');
     }
 
-    // Get current month's latest weekday that is not greater than today
-    $latestWeekday = date('Y-m-d');
-    if (date('N', strtotime($latestWeekday)) >= 6) { // If today is weekend, get last friday
-        $latestWeekday = date('Y-m-d', strtotime('last friday', strtotime($latestWeekday)));
+    // Get the first weekday of the current month
+    $firstWeekday = date('Y-m-01');
+    if (date('N', strtotime($firstWeekday)) >= 6) { // If the 1st day is a weekend, get the following Monday
+        $firstWeekday = date('Y-m-d', strtotime('next monday', strtotime($firstWeekday)));
     }
 
     // Get the last weekday of each of the next four months
@@ -454,7 +454,7 @@ function monthsFromNow($numMonths = 5, $date = null)
     }
 
     // Replace the first date with the latest weekday
-    $dates[0] = $latestWeekday;
+    //$dates[0] = $firstWeekday;
 
     return $dates;
 }
@@ -514,28 +514,32 @@ function quartersFromNow($numQuarters = 5, $date = null)
         $date = date('Y-m-d');
     }
 
-    // Get current quarter's latest weekday that is not greater than today
-    $latestWeekday = date('Y-m-d');
-    if (date('N', strtotime($latestWeekday)) >= 6) { // If today is weekend, get last friday
-        $latestWeekday = date('Y-m-d', strtotime('last friday', strtotime($latestWeekday)));
+    // Get current quarter's latest weekday that is not greater than the given date
+    $latestWeekday = $date;
+    if (date('N', strtotime($latestWeekday)) >= 6) { // If given date is a weekend, get the next monday
+        $latestWeekday = date('Y-m-d', strtotime('next monday', strtotime($latestWeekday)));
     }
+    $latestQuarter = ceil(date('n', strtotime($latestWeekday)) / 3); // Get the current quarter
+    $latestYear = date('Y', strtotime($latestWeekday)); // Get the current year
 
-    // Get the last weekday of each of the next four quarters
+    // Get next four quarters' last weekday
     $dates = [];
     for ($i = 0; $i < $numQuarters; $i++) {
-        $quarterStartMonth = ((ceil(date('n') / 3) + $i) * 3 - 2) % 12;
-        if ($quarterStartMonth == 0) {
-            $quarterStartMonth = 12;
+        $quarter = $latestQuarter + $i;
+        $year = $latestYear;
+        if ($quarter > 4) {
+            $quarter -= 4;
+            $year += 1;
         }
-        $date = new DateTimeImmutable(date('Y') . '-' . $quarterStartMonth . '-01 last day of +0 month');
+        $date = new DateTimeImmutable("$year-" . ($quarter * 3) . '-01 last day of');
         while ($date->format('N') >= 6) {
             $date = $date->modify('-1 day');
         }
         $dates[] = $date->format('Y-m-d');
     }
 
-    // Replace the first date with the latest weekday
-    $dates[0] = $latestWeekday;
+    // Replace the last date with the latest weekday
+    //$dates[$numQuarters - 1] = $latestWeekday;
 
     return $dates;
 }
@@ -587,26 +591,41 @@ function yearsFromNow($numYears = 5, $date = null)
         $date = date('Y-m-d');
     }
 
-    // Get current year's latest day that is not greater than today
-    $latestDay = date('Y-m-d');
-    if (date('N', strtotime($latestDay)) >= 6) { // If today is weekend, get last friday
-        $latestDay = date('Y-m-d', strtotime('last friday', strtotime($latestDay)));
+    // Get current year's latest day that is not greater than the given date
+    $latestDay = $date;
+    if (date('N', strtotime($latestDay)) >= 6) { // If given date is a weekend, set to last day of the year
+        $latestDay = date('Y-12-31', strtotime($latestDay));
     }
+    $latestYear = date('Y', strtotime($latestDay)); // Get the current year
 
-    // Get the last day of each of the next four years
+    // Get next four years' last day
     $dates = [];
-    for ($i = 1; $i <= $numYears; $i++) {
-        $date = new DateTimeImmutable("+$i year December 31st");
+    for ($i = 0; $i < $numYears; $i++) {
+        $year = $latestYear + $i;
+        $date = new DateTimeImmutable("$year-12-31");
         while ($date->format('N') >= 6) {
             $date = $date->modify('-1 day');
         }
         $dates[] = $date->format('Y-m-d');
     }
 
-    // Replace the first date with the latest day
-    $dates[0] = $latestDay;
+    // Replace the last date with the latest day
+    //$dates[0] = $latestDay;
 
     return $dates;
+}
+
+function generateDateRange($startDate, $endDate) {
+    $start = new DateTimeImmutable($startDate);
+    $end = new DateTimeImmutable($endDate);
+    $dateRange = [];
+
+    while ($start <= $end) {
+        $dateRange[] = $start->format('Y-m-d');
+        $start = $start->modify('+1 day');
+    }
+
+    return $dateRange;
 }
 
 /**
