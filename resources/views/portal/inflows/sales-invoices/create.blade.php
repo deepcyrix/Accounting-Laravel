@@ -38,41 +38,66 @@
               @include('_particles.org-info', ['organization' => $organization])
               <div class="row">
                 <div class="col-md-6">
-                  <div class="col-auto mb-sm-0 mb-1">
-                    <h4 class="pb-2">Invoice To: </h4>
+                  <div class="col-auto mb-sm-0 {{-- mb-1 --}}">
+                    <h4 {{-- class="pb-2" --}}>Invoice To: </h4>
                   </div>
-                  <div class="col-md-7">
-                    <div class="position-relative">
-                      <select id="customer-select" class="customerselect" name="customer_id" required>
-                        <option value="" disabled selected>--Select--</option>
-                        @foreach($customers as $customer)
-                          <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
-                        @endforeach
-                      </select>
-                      <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                        <div class="spinner-border" role="status"></div>
+                  <div class="col-md-8">
+                    <div class="row">
+                      <div class="col">
+                        <select id="customer-select" class="customerselect" name="customer_id" required>
+                          <option value="" disabled selected>--Select--</option>
+                          @foreach($customers as $customer)
+                            <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
+                          @endforeach
+                        </select>
+                        <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                          <div class="spinner-border" role="status"></div>
+                        </div>
+                      </div>
+                      <div class="col-auto d-flex align-items-center">
+                        {{-- <span class="fs-3"> --}}<a href="#"><i class="ti ti-pencil"></i> Edit</a> {{-- | <a href="#"><i class="ti ti-x"></i> Clear</a> --}} {{-- </span> --}}
                       </div>
                     </div>
                     <p class="text-muted form-text">
-                      can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
+                      Can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
                     </p>
+
+                    <div class="fs-5">
+                      <div class="mb-1">
+                        <span class="me-1">Address:</span>
+                        <span class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No Address Found</span>
+                      </div>
+                      <div class="mb-1">
+                        <span class="me-1">Email:</span>
+                        <span class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No Email Address Found</span>
+                      </div>
+                      <div class="mb-1">
+                        <span class="me-1">Contact:</span>
+                        <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">No Contact Number Found</span>
+                      </div>
+                      <div class="mb-1">
+                        <span class="me-1">TIN:</span>
+                        <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">No TIN found</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div class="col-md-6">
                   <dl class="row mb-2 ms-5">
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                      <span class="h4 text-capitalize mb-0 text-nowrap">Invoice #:</span>
+                      <span class="h4 text-capitalize mb-0 text-nowrap">Invoice No:</span>
                     </dt>
-                    <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-px-150">
+                    <dd class="col-sm-6">
+                      <span class="text-muted fs-4 fw-bold"><<<span> Auto <span>>></span>
+                      <!--div class="w-px-150">
                         <strong>Draft Invoice{{-- {{ $invoiceNum }} --}}</strong>
-                      </div>
+                      </div-->
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-px-150">
+                      <div class="w-100{{-- w-px-150 --}}">
                         <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
@@ -80,7 +105,7 @@
                       <span class="fw-normal">Due Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-px-150">
+                      <div class="w-100{{-- w-px-150 --}}">
                         <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                       </div>
                     </dd>
@@ -205,8 +230,9 @@
               <div class="row py-sm-3">
                 <div class="col-md-6 mb-md-0 mb-3">
                   <div class="mb-3">
-                    <label class="form-label fw-semibold">Private Notes:</label>
-                    <textarea class="form-control" name="private_notes" rows="4" id="note" placeholder="Invoice private notes.."></textarea>
+                    <label class="form-label fw-semibold">Public Notes:</label>
+                    {{-- <textarea class="form-control" name="private_notes" rows="4" id="note" placeholder="Invoice private notes.."></textarea> --}}
+                    <textarea class="editor form-control border-0" name="public_notes" id="ckeditor" placeholder="Invoice Public Notes"></textarea>
                   </div>
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
@@ -279,7 +305,7 @@
               <div class="row">
                 <div class="col-12">
                   <div class="mb-3">
-                    <label for="public_notes" class="form-label fw-semibold">Public Notes:</label>
+                    <label for="public_notes" class="form-label fw-semibold">Private Notes:</label>
                     <textarea class="form-control" name="public_notes" rows="2" id="note" placeholder="Invoice public notes.."></textarea>
                   </div>
                 </div>
@@ -313,10 +339,12 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
+  <script src="{{asset('doi/js/vendors/editor/ckeditor/ckeditor.js')}}"></script>
   @include('_particles.customer-select')
 @endsection
 
 @section('page-scripts')
+<script src="{{asset('doi/js/scripts/forms/editor/ckeditor.js')}}"></script>
 @include('_partials.validation-js')
 <script type="text/javascript">
   $(".customerselect").select2({
