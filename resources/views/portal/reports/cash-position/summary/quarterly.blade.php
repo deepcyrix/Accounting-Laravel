@@ -23,15 +23,38 @@
     <tr>
       <th data-column="bank-account"><a href="/portal/banking/bank-transactions?bank_account_id={{ vaultin($ba->id) }}">
         {{ $ba->bank_filter }}</a>
-        @if($ba->latest_entry->status != 'confirmed')
+        @if($ba->balances()->latest('date')->orderBy('id','desc')->first()->status != 'confirmed')
         <span class="text-yellow">*</span>
         @endif
       </th>
+      @php
+        $lastBalance = 0;
+        $lastStatus = 'confirmed';
+      @endphp
       @foreach($balancesPerQuarter->pluck('year')->unique() as $year)
       @for($quarter = 1; $quarter <= 4; $quarter++)
       <td data-column="bank-ending">
         @if($balances->where('year', $year)->where('quarter', $quarter)->count() > 0)
-        {{ decimy($balances->where('year', $year)->where('quarter', $quarter)->first()->balance) }}
+          @php
+            $lastBalance = $balances->where('year', $year)->where('quarter', $quarter)->first()->balance;
+            $lastStatus = $balances->where('year',$year)->where('quarter', $quarter)->first()->status;
+          @endphp
+          @if($balances->where('year',$year)->where('quarter', $quarter)->first()->status != 'confirmed')
+            <span class="text-yellow">
+              {{ decimy($balances->where('year', $year)->where('quarter', $quarter)->first()->balance) }}
+            </span>
+          @else
+            {{ decimy($balances->where('year', $year)->where('quarter', $quarter)->first()->balance) }}
+          @endif
+        @else
+          {{-- @if($lastStatus != 'confirmed')
+          <span class="text-yellow">
+            {{ decimy($lastBalance) }}
+          </span>
+          @else
+          {{ decimy($lastBalance) }}
+          @endif --}}
+          {{ decimy(0) }}
         @endif
       </td>
       @endfor
@@ -46,8 +69,22 @@
       @foreach($balancesPerQuarter->pluck('year')->unique() as $year)
       {{-- {{ $balancesPerQuarter}} --}}
       @for($quarter = 1; $quarter <= 4; $quarter++)
+        @php
+          $balanceSum = 0;
+          foreach (App\Models\Banking\BankAccount::organizationWide()->get() as $account){
+            //$account->balances()->where('date','<=', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->latest('date')
+            $month = ($quarter - 1) * 3 + 3;// Calculate the last month of the quarter
+            $balanceSum += $account->balances()
+                                  //->where('date','<=', date("Y-m-t", strtotime($year . '-' . $month . '-01')))
+                                  ->whereIn('date', generateDateRange(\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-' . $month . '-01')))->startOfQuarter()->toDateString(),\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-' . $month . '-01')))->endOfQuarter()->toDateString()))
+                                  ->latest('date')
+                                  ->first()
+                                  ->balance;
+          }
+        @endphp
       <td data-column="bank-ending">
-        {{ decimy($balancesPerQuarter->where('year', $year)->where('quarter', $quarter)->sum('balance')) }}
+        {{-- {{ decimy($balancesPerQuarter->where('year', $year)->where('quarter', $quarter)->sum('balance')) }} --}}
+        {{ decimy($balanceSum) }}
       </td>
       @endfor
       @endforeach

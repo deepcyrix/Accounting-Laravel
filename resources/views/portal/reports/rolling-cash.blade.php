@@ -149,7 +149,7 @@
 													{{ decimy($bankBalances->where('bank_account_id', $ba->id)->where('date','>=', $date)->first()? $bankBalances->where('bank_account_id', $ba->id)->where('date','<', $date)->first()->balance : 0) }}
 												</td> --}}
 												<td class="text-end">
-													{{ decimy($ba->balances()->where('date','<=', $date)->latest('date')->first()? $ba->balances()->where('date','<=', $date)->latest('date')->first()->balance : 0) }}
+													{{ decimy($ba->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()? $ba->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance : 0) }}
 												</td>
 												{{-- <td class="text-end"{{ decimy($lastEntryBalance ? $lastEntryBalance->balance : 0) }}></td> --}}
 											@endforeach
