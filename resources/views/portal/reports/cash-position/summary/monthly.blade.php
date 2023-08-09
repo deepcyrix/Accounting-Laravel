@@ -36,25 +36,25 @@
       <td data-column="bank-ending">
         @if($balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->count() > 0)
           @php
-            $lastBalance = $balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->first()->balance;
-            $lastStatus = $balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->first()->status;
+            $lastBalance = $balances->where('year', $year)->where('date','<=', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->sortByDesc('date')->first()->balance;
+            $lastStatus = $balances->where('year', $year)->where('date','<=', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->sortByDesc('date')->first()->status;
           @endphp
-          @if($balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->first()->status != 'confirmed')
+          @if($balances->where('year', $year)->where('date','<=', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->sortByDesc('date')->first()->status != 'confirmed')
               <span class="text-yellow">
-                  {{ decimy($balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->first()->balance) }}
+                {{ decimy($balances->where('year', $year)->where('date','<=', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->sortByDesc('date')->first()->balance) }}
               </span>
           @else
-              {{ decimy($balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->first()->balance) }}
+              {{ decimy($balances->where('year', $year)->where('date','<=', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->sortByDesc('date')->first()->balance) }}
           @endif
         @else
-          {{-- @if($lastStatus != 'confirmed')
+          @if($lastStatus != 'confirmed')
           <span class="text-yellow">
             {{ decimy($lastBalance) }}
           </span>
           @else
           {{ decimy($lastBalance) }}
-          @endif --}}
-          {{ decimy(0) }}
+          @endif
+          {{-- {{ decimy(0) }} --}}
         @endif
 
 
@@ -79,8 +79,8 @@
           $balanceSum = 0;
           foreach (App\Models\Banking\BankAccount::organizationWide()->get() as $account){
             $balanceSum += $account->balances()
-                          ->whereIn('date', generateDateRange(\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-' . $month . '-01')))->startOfMonth()->toDateString(),\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-' . $month . '-01')))->endOfMonth()->toDateString()))
-                          //->where('date', '<=',date('Y-m-t', strtotime($year . '-' . $month . '-01')))
+                          //->whereIn('date', generateDateRange(\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-' . $month . '-01')))->startOfMonth()->toDateString(),\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-' . $month . '-01')))->endOfMonth()->toDateString()))
+                          ->where('date', '<=',date('Y-m-t', strtotime($year . '-' . $month . '-01')))
                           ->latest('date')
                           ->first()
                           ->balance;

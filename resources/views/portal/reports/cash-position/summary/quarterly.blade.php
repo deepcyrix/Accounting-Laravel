@@ -47,14 +47,14 @@
             {{ decimy($balances->where('year', $year)->where('quarter', $quarter)->first()->balance) }}
           @endif
         @else
-          {{-- @if($lastStatus != 'confirmed')
+          @if($lastStatus != 'confirmed')
           <span class="text-yellow">
             {{ decimy($lastBalance) }}
           </span>
           @else
           {{ decimy($lastBalance) }}
-          @endif --}}
-          {{ decimy(0) }}
+          @endif
+          {{-- {{ decimy(0) }} --}}
         @endif
       </td>
       @endfor
@@ -75,8 +75,8 @@
             //$account->balances()->where('date','<=', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->latest('date')
             $month = ($quarter - 1) * 3 + 3;// Calculate the last month of the quarter
             $balanceSum += $account->balances()
-                                  //->where('date','<=', date("Y-m-t", strtotime($year . '-' . $month . '-01')))
-                                  ->whereIn('date', generateDateRange(\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-' . $month . '-01')))->startOfQuarter()->toDateString(),\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-' . $month . '-01')))->endOfQuarter()->toDateString()))
+                                  ->where('date','<=', date("Y-m-t", strtotime($year . '-' . $month . '-01')))
+                                  //->whereIn('date', generateDateRange(\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-' . $month . '-01')))->startOfQuarter()->toDateString(),\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-' . $month . '-01')))->endOfQuarter()->toDateString()))
                                   ->latest('date')
                                   ->first()
                                   ->balance;

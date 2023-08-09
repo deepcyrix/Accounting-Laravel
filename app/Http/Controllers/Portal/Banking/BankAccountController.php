@@ -254,7 +254,7 @@ class BankAccountController extends Controller
             'date' => 'required|date',
         ]);
 
-        $bb = BankBalance::accountWide(vaultout($request->bank_account_id))
+        $bb = BankBalance::accountWide($request->bank_account_id)
             ->whereStatus('beginning')->first();
 
         if ($bb) {

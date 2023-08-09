@@ -46,7 +46,7 @@ class CashPositionController extends Controller
     {
         $balancesPerWeek = BankBalance::select(DB::raw('bank_account_id, YEAR(date) as year, WEEK(date) as week, status, MAX(date) as end_of_week, MAX(balance) as balance'))
             ->where('organization_id', auser()->active_organization_id)
-            ->whereIn('status', ['confirmed', 'running'])
+            //->whereIn('status', ['confirmed', 'running'])
             ->where('date', '>=', now()->subWeeks(25))
             ->groupBy('bank_account_id', 'year', 'week', 'balance', 'status')
             ->orderBy('bank_account_id', 'asc')
@@ -63,13 +63,14 @@ class CashPositionController extends Controller
     public function monthly(Request $request)
     {
         $balancesPerMonth = DB::table('bank_balances')
-            ->select('bank_account_id', DB::raw('LAST_DAY(date) as month_ending_date'),DB::raw('DATE_FORMAT(date, "%Y-%m-01") as month_starting_date'), 'status', DB::raw('YEAR(date) as year'), DB::raw('MAX(balance) as balance'))
+            ->select('bank_account_id', DB::raw('LAST_DAY(date) as month_ending_date'),DB::raw('DATE_FORMAT(date, "%Y-%m-01") as month_starting_date'), 'status', DB::raw('YEAR(date) as year'), DB::raw('MAX(balance) as balance'),'date')
             ->where('organization_id', auser()->active_organization_id)
             // ->whereIn('status', ['confirmed', 'running'])
-            ->groupBy('bank_account_id', 'status', 'month_ending_date', 'year','month_starting_date')
+            ->groupBy('bank_account_id', 'status', 'month_ending_date', 'year','month_starting_date','date')
             ->orderBy('bank_account_id', 'asc')
             ->orderBy('status', 'desc')
             ->orderBy('year', 'asc')
+            ->orderBy('date','asc')
             ->get();
 
         return response()->json([

@@ -41,7 +41,7 @@
             {{ decimy($balances->where('date', $date)->first()->balance) }}
           @endif
         @else
-            {{ decimy(0) }}
+            {{ decimy($lastBalance) }}
         @endif
       </td>
       @endforeach
@@ -57,7 +57,7 @@
           $balanceSum = 0;
           foreach (App\Models\Banking\BankAccount::organizationWide()->get() as $account){
             $balanceSum += $account->balances()
-                              ->where('date','=', $date)
+                              ->where('date','<=', $date)
                               ->latest('date')
                               ->first()
                               ->balance;
