@@ -8,8 +8,6 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 
 <style type="text/css">
@@ -72,7 +70,7 @@
     color: #206bc4;
     font-weight: normal;
     background: #fafbfc;
-  } 
+  }
   th.vheader-label {
     vertical-align: bottom;
   }
@@ -105,15 +103,15 @@
     color: #fff;
     text-decoration: none !important;
   }
-  th.year-header:not(:last-child), 
-  .month-view th:nth-child(12):not(:last-child), 
+  th.year-header:not(:last-child),
+  .month-view th:nth-child(12):not(:last-child),
   .month-view td:nth-child(13):not(:last-child),
-  .quarter-view th:nth-child(4):not(:last-child), 
+  .quarter-view th:nth-child(4):not(:last-child),
   .quarter-view td:nth-child(5):not(:last-child),
   .annual-view th:not(:last-child),
   .annual-view td:not(:last-child) {
     border-right: 1px solid #ccd6e6;
-  } 
+  }
 </style>
 @endsection
 
@@ -125,7 +123,7 @@
       // == WIDGET STATS AREA START
       // ======================================================================== -->
 
-      @widget('cash_position_widgets')
+      {{-- @widget('cash_position_widgets') --}}
 
   <!-- ========================================================================
       // == WIDGET STATS AREA END
@@ -139,12 +137,12 @@
           </a>
         </li>
         <li class="nav-item">
-          <a href="#tab-per-bank" onclick="SwitchPerBank()" class="nav-link nav-link-title" data-bs-toggle="tab">
+          <a href="#tab-per-bank" onclick="loadTable('daily', 'perbank')" class="nav-link nav-link-title" data-bs-toggle="tab">
             Cash Position (Per Bank)
           </a>
         </li>
         <li class="nav-item">
-          <a href="#tab-conso" onclick="Consolidate()" class="nav-link nav-link-title" data-bs-toggle="tab">
+          <a href="#tab-conso" onclick="loadTable('daily', 'consolidated')" class="nav-link nav-link-title" data-bs-toggle="tab">
             Cash Position (Consolidated)
           </a>
         </li>
@@ -164,7 +162,8 @@
     </div>
   </div>
 </div>
-<input type="hidden" id="activeReportType">
+<input type="hidden" id="activeFrequencyType">
+<input type="hidden" id="activeTabType">
 @endsection
 
 @section('vendor-scripts')
@@ -172,7 +171,6 @@
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script src="{{asset('doi/js/vendors/dropdown-hover.js')}}"></script>
 <script src="{{ asset('doi/js/vendors/sweet-alert2/sweetalert2.min.js')}}"></script>
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
@@ -183,21 +181,15 @@
     $("#filter-zone").toggle();
   });
 </script>
-{{-- <script type="text/javascript">
-  $(document).ready(function() {
-    var table = $('#main-table-day');
-    var scrollWidth = table.get(0).scrollWidth;
-    table.scrollLeft(scrollWidth);
-  });
-</script> --}}
 
 <script type="text/javascript">
-  loadTable(null);
+  loadTable('daily', 'summary');
 
-  function tablerswitch(viewType){
+  function tablerswitch(frequencyType, tabType) {
     switchActiveBtn();
-    $('#activeReportType').val(viewType);
-    loadTable(viewType);
+    $('#activeFrequencyType').val(frequencyType);
+    $('#activeTabType').val(tabType);
+    loadTable(frequencyType, tabType);
   }
 
   function switchActiveBtn(){
@@ -210,32 +202,62 @@
     });
   }
 
-  function loadTable(viewType) {
-    if (viewType === undefined || viewType === null) {
-      viewType = 'daily';
+  function loadTable(frequencyType, tabType) {
+    if (frequencyType === undefined || frequencyType === null) {
+      frequencyType = 'daily';
     }
-    console.log(viewType);
+    if (tabType === undefined || tabType === null) {
+      tabType = 'summary';
+    }
+    console.log(frequencyType);
+    console.log(tabType);
+    var urlPush = '';
+    var tableID = '#main-table-report';
+    if (tabType == 'summary'){
+      urlPush = '/deep/reports/cash-positions-' + frequencyType;
+      tableID = '#main-table-report';
+    } else if (tabType == 'perbank'){
+      urlPush = '/deep/reports/cash-positions-perbank-' + frequencyType;
+      tableID = '#main-table-perbank-report';
+    } else {
+      urlPush = '/deep/reports/cash-positions-consolidated-' + frequencyType;
+    }
+    console.log('to load: ' + urlPush);
     $('#loader').show();
-    $.ajax({
-      url: '/deep/reports/cash-positions-' + viewType,
-      type: 'GET',
-      success: function(response) {
-        $('#loader').hide();
-        $('#main-table-report').empty();
-        $('#main-table-report').html(response.html);
-        console.log('table updated');
-      },
-      error: function(xhr, status, error) {
-        $('#loader').hide();
-        console.log(xhr.responseText);
-      }
-    });
+    if(tabType != 'consolidated'){
+      $.ajax({
+        url: urlPush,
+        type: 'GET',
+        success: function(response) {
+          console.log(response);
+          $('#loader').hide();
+          if (tabType == 'summary'){
+            $('#main-table-report').empty();
+            $('#main-table-report').html(response.html);
+          } else {
+            $('#main-table-perbank-report').empty();
+            $('#main-table-perbank-report').html(response.html);
+          }
+          console.log('table updated');
+        },
+        error: function(xhr, status, error) {
+          $('#loader').hide();
+          console.log(xhr.responseText);
+        }
+      });
+    } else {
+      console.log('switched to consolidated mode');
+      SwitchAllBank(frequencyType);
+      SwitchPhpBank(frequencyType);
+      SwitchUsdBank(frequencyType);
+      console.log('consolidated table updated');
+    }
   }
 
-  function SwitchPerBank()
+  function SwitchPerBank(frequencyType)
   {
     $.ajax({
-      url: '/deep/reports/cash-positions-perbank',
+      url: '/deep/reports/cash-positions-perbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         $('#loader').hide();
@@ -249,17 +271,10 @@
     });
   }
 
-  function Consolidate()
-  {
-    SwitchAllBank();
-    SwitchPhpBank();
-    SwitchUsdBank();
-  }
-
-  function SwitchAllBank()
+  function SwitchAllBank(frequencyType)
   {
     $.ajax({
-      url: '/deep/reports/cash-positions-allbank',
+      url: '/deep/reports/cash-positions-allbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         $('#loader').hide();
@@ -272,10 +287,11 @@
       }
     });
   }
-  function SwitchPhpBank()
+
+  function SwitchPhpBank(frequencyType)
   {
     $.ajax({
-      url: '/deep/reports/cash-positions-phpbank',
+      url: '/deep/reports/cash-positions-phpbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         $('#loader').hide();
@@ -289,10 +305,10 @@
     });
   }
 
-  function SwitchUsdBank()
+  function SwitchUsdBank(frequencyType)
   {
     $.ajax({
-      url: '/deep/reports/cash-positions-usdbank',
+      url: '/deep/reports/cash-positions-usdbank-' + frequencyType,
       type: 'GET',
       success: function(response) {
         $('#loader').hide();
