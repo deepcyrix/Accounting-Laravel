@@ -16,14 +16,22 @@
     <tr>
       <th data-column="bank-account"><a href="/portal/banking/bank-transactions?bank_account_id={{ vaultin($ba->id) }}">
         {{ $ba->bank_filter }}</a>
-        @if($ba->latest_entry->status != 'confirmed')
+        @if($ba->balances()->latest('date')->orderBy('id','desc')->first()->status != 'confirmed')
         <span class="text-yellow">*</span>
         @endif
       </th>
       @foreach($balancesPerYear->pluck('year')->unique() as $year)
       <td data-column="bank-ending">
         @if($balances->where('year', $year)->count() > 0)
-        {{ decimy($balances->where('year', $year)->first()->balance) }}
+          
+          @if ($balances->where('year',$year)->first()->status != 'confirmed')
+            <span class="text-yellow">
+              {{ decimy($balances->where('year', $year)->first()->balance) }}
+            </span>
+          @else
+            {{ decimy($balances->where('year', $year)->first()->balance) }}
+          @endif
+        
         @endif
       </td>
       @endforeach
@@ -36,7 +44,18 @@
       <th class="vheader-label">Total</th>
       @foreach($balancesPerYear->pluck('year')->unique() as $year)
       <td data-column="bank-ending">
-        {{ decimy($balancesPerYear->where('year', $year)->sum('balance')) }}
+        @php
+          $balanceSum = 0;
+          foreach (App\Models\Banking\BankAccount::organizationWide()->get() as $account){
+            $balanceSum += $account->balances()
+                                  ->whereIn('date',generateDateRange(\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-01-01')))->startOfYear()->toDateString(),\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-01-01')))->endOfYear()->toDateString()))
+                                  ->latest('date')
+                                  ->first()
+                                  ->balance;
+          }
+        @endphp
+        {{-- {{ decimy($balancesPerYear->where('year', $year)->sum('balance')) }} --}}
+        {{ decimy($balanceSum) }}
       </td>
       @endforeach
     </tr>

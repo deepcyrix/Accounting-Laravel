@@ -107,17 +107,6 @@ class BankTransactionController extends Controller
                 ->withDanger('Cannot create entry when beginning balance date is invalid.');
         }
 
-        if ($runningEntry) {
-            //case: transaction type is withdrawal and balance is zero
-            if ($request->txntype == 'withdrawal' && $runningEntry->balance == 0) {
-                return redirect()->back()
-                    ->withDanger('Cannot create withdraw entry when running balance is 0.00');
-            }
-            //case: when there is latest running entry, update it
-            $runningEntry->balance = $request->balance;
-            $runningEntry->save();
-        }
-
         $bt = new BankTransaction();
         $bt->organization_id = auser()->active_organization_id;
         $bt->bank_account_id = $bankAcctId;
@@ -133,6 +122,18 @@ class BankTransactionController extends Controller
         $bt->creator_id = auser()->id;
 
         $bt->save();
+
+        if ($runningEntry) {
+            //case: transaction type is withdrawal and balance is zero
+            if ($request->txntype == 'withdrawal' && $runningEntry->balance == 0) {
+                return redirect()->back()
+                    ->withDanger('Cannot create withdraw entry when running balance is 0.00');
+            }
+            //case: when there is latest running entry, update it
+            $runningEntry->balance = $request->balance;
+            $runningEntry->save();
+        }
+
         if (request()->hasFile('source_doc')) {
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();

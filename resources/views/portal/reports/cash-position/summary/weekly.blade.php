@@ -17,7 +17,7 @@
           $weeks = $balancesPerWeek->where('year', $year)->pluck('week')->unique();
         @endphp
         @if(count($weeks) > 0)
-          @foreach($weeks as $week)
+          @foreach($weeks->sort() as $week)
             <th data-column="bank-date">{{ date('M-d', strtotime($year . '-W' . str_pad($week, 2, '0', STR_PAD_LEFT) . '-5')) }}</th>
           @endforeach
         @endif
@@ -32,19 +32,41 @@
       @if($ba->is_active)
       <tr>
         <th data-column="bank-account"><a href="/portal/banking/bank-transactions?bank_account_id={{ vaultin($ba->id) }}">{{ $ba->bank_filter }}</a>
-          @if($ba->latest_entry->status != 'confirmed')
+          @if($ba->balances()->latest('date')->orderBy('id','desc')->first()->status != 'confirmed')
             <span class="text-yellow">*</span>
           @endif
         </th>
+        @php
+          $lastBalance = 0;
+          $lastStatus = 'confirmed';
+        @endphp
         @foreach($balancesPerWeek->pluck('year')->unique() as $year)
           @php
             $weeks = $balancesPerWeek->where('year', $year)->pluck('week')->unique();
           @endphp
           @if(count($weeks) > 0)
-            @foreach($weeks as $week)
+            @foreach($weeks->sort() as $week)
               <td data-column="bank-ending">
                 @if($balances->where('year', $year)->where('week', $week)->count() > 0)
-                  {{ decimy($balances->where('year', $year)->where('week', $week)->first()->balance) }}
+                  @php
+                    $lastBalance = $balances->where('year', $year)->where('week', $week)->first()->balance;
+                  @endphp
+                  @if($balances->where('year', $year)->where('week', $week)->first()->status != 'confirmed')
+                    <span class="text-yellow">
+                      {{ decimy($balances->where('year', $year)->where('week', $week)->first()->balance) }}
+                    </span>
+                  @else
+                    {{ decimy($balances->where('year', $year)->where('week', $week)->first()->balance) }}
+                  @endif
+                @else
+                @if($lastStatus != 'confirmed')
+                  <span class="text-yellow">
+                    {{ decimy($lastBalance) }}
+                  </span>
+                @else
+                  {{ decimy($lastBalance) }}
+                @endif
+                  {{-- {{ decimy(0) }} --}}
                 @endif
               </td>
             @endforeach
@@ -59,15 +81,31 @@
       <th class="vheader-label">Total</th>
       @foreach($balancesPerWeek->pluck('year')->unique() as $year)
         @php
-          $weeks = $balancesPerWeek->where('year', $year)->pluck('week')->unique();
+          $weeks = $balancesPerWeek->where('year', $year)->pluck('week','end_of_week')->unique();
+          //dd($weeks);
         @endphp
         @if(count($weeks) > 0)
-          @foreach($weeks as $week)
+          {{-- @php
+            dd($weeks,$weeks->sort());
+          @endphp --}}
+          @foreach($weeks->sort() as $date => $week)
             <td data-column="bank-ending">
               @php
-                $totalWeek = decimy($balancesPerWeek->where('year', $year)->where('week', $week)->sum('balance'));
+                $balanceSum = 0;
+                foreach (App\Models\Banking\BankAccount::organizationWide()->get() as $account){
+                  $balanceSum += $account->balances()
+                                    //->whereIn('date', generateDateRange(\Carbon\Carbon::parse($date)->startOfWeek()->toDateString(), \Carbon\Carbon::parse($date)->endOfWeek()->toDateString()))
+                                    ->where('date','<=',\Carbon\Carbon::parse($date)->endOfWeek()->toDateString())
+                                    ->latest('date')
+                                    ->first()
+                                    ->balance;
+                }
+                
               @endphp
-              {{ $totalWeek > 0? $totalWeek : '-' }}
+              {{-- @php
+                $totalWeek = decimy($balancesPerWeek->where('year', $year)->where('week', $week)->sum('balance'));
+              @endphp --}}
+              {{ $balanceSum > 0? decimy($balanceSum) : '-' }}
             </td>
           @endforeach
         @endif

@@ -23,7 +23,7 @@
     <tr>
       <th data-column="bank-account">
         <a href="/deep/banking/bank-transactions?bank_account_id={{ vaultin($ba->id) }}">{{ $ba->bank_filter }}</a>
-        @if($ba->latest_entry->status != 'confirmed')
+        @if($ba->balances()->latest('date')->orderBy('id','desc')->first()->status != 'confirmed')
         <span class="text-yellow">*</span>
         @endif
       </th>
@@ -56,7 +56,11 @@
         @php
           $balanceSum = 0;
           foreach (App\Models\Banking\BankAccount::organizationWide()->get() as $account){
-            $balanceSum += $account->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance;
+            $balanceSum += $account->balances()
+                              ->where('date','<=', $date)
+                              ->latest('date')
+                              ->first()
+                              ->balance;
           }
         @endphp
       <td data-column="bank-ending">
