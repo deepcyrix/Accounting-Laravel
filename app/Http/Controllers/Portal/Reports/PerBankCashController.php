@@ -32,18 +32,27 @@ class PerBankCashController extends Controller
             ->groupBy('bank_balances.bank_account_id', 'bank_balances.date','bank_balances.status')
             ->orderBy('bank_balances.date','asc')
             ->get();
-        $bankAccounts = BankBalance::
-                    where('bank_balances.organization_id', auser()->active_organization_id)
-                    ->leftJoin('bank_transactions', function ($join) {
-                        $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
-                             ->on('bank_transactions.date', '=', 'bank_balances.date');
-                    })
-                    ->where(function ($query) use ($datex) {
-                        $query
-                            ->where('bank_balances.date','>=', $datex);
-                    })
-                    ->orderBy('bank_balances.date', 'asc')
-                    ->get()
+        $bankAccounts = DB::table('bank_balances')
+        ->where('bank_balances.organization_id', auser()->active_organization_id)
+        ->select(
+            'bank_transactions.id',
+            'bank_balances.bank_account_id',
+            'bank_balances.date',
+            'bank_balances.status',
+            DB::raw('MAX(CASE WHEN bank_balances.status = "running" THEN bank_balances.balance END) as running_balance'),
+            DB::raw('MAX(CASE WHEN bank_balances.status = "confirmed" THEN bank_balances.balance END) as ending_balance'),
+            'bank_transactions.withdrawal',
+            'bank_transactions.deposit',
+        )
+        ->leftJoin('bank_transactions', function ($join) {
+            $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
+                 ->on('bank_transactions.date', '=', 'bank_balances.date');
+        })
+        ->where('bank_balances.date', '>=', $datex)
+        ->groupBy('bank_balances.bank_account_id', 'bank_balances.date','bank_balances.status','bank_transactions.id','bank_transactions.withdrawal',
+        'bank_transactions.deposit',)
+        ->orderBy('bank_balances.date','asc')
+        ->get()
                     ->groupBy('bank_account_id');
 
         return response()->json([
@@ -207,9 +216,37 @@ class PerBankCashController extends Controller
             )
             ->groupBy('bank_balances.bank_account_id', 'quarter', 'year')
             ->get();
+        
+        $balancesPerQuarter = BankBalance::where('bank_balances.organization_id', auth()->user()->active_organization_id)
+            ->select(
+                'bank_balances.bank_account_id',
+                'bank_balances.date',
+                'bank_balances.status',
+                DB::raw('YEAR(bank_balances.date) as year'),
+                DB::raw('QUARTER(bank_balances.date) as quarter'),
+                DB::raw('MAX(bank_balances.balance) as balance'),
+                'bank_transactions.withdrawal',
+                'bank_transactions.deposit',
+                'bank_transactions.id',
+            )
+            // ->whereIn('status', ['confirmed', 'running'])
+            // ->whereIn('date', $quarter_end_dates)
+            ->leftJoin('bank_transactions', function ($join) {
+                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
+                    ->on('bank_transactions.date', '=', 'bank_balances.date');
+            })
+            ->latest('date')
+            ->groupBy('bank_balances.bank_account_id', 'year', 'quarter', 'bank_balances.date','bank_balances.status',
+                'bank_transactions.withdrawal',
+                'bank_transactions.deposit',
+                'bank_transactions.id',)
+            ->orderBy('bank_balances.status', 'desc')
+            ->orderBy('quarter', 'asc')
+            ->orderBy('year', 'asc')
+            ->get();
 
         return response()->json([
-            'html' => view(userSide() . '.reports.cash-position.perbank.quarterly')->with(compact('perBankBalances'))->render(),
+            'html' => view(userSide() . '.reports.cash-position.perbank.quarterly')->with(compact('perBankBalances','balancesPerQuarter'))->render(),
         ]);
     }
 
@@ -234,8 +271,38 @@ class PerBankCashController extends Controller
             ->groupBy('bank_balances.bank_account_id', DB::raw('YEAR(bank_balances.date)'))
             ->get();
 
+        $balancesPerYear = DB::table('bank_balances')
+            ->select(
+                'bank_transactions.id',
+                'bank_balances.bank_account_id',
+                'bank_balances.date',
+                'bank_balances.status',
+                DB::raw('YEAR(bank_balances.date) as year'),
+                DB::raw('MAX(bank_balances.date) as year_ending_date'),
+                DB::raw('MAX(bank_balances.balance) as balance'),
+                'bank_transactions.withdrawal',
+                'bank_transactions.deposit',
+                'bank_transactions.id',
+            )
+            ->leftJoin('bank_transactions', function ($join) {
+                $join->on('bank_transactions.bank_account_id', '=', 'bank_balances.bank_account_id')
+                    ->on('bank_transactions.date', '=', 'bank_balances.date');
+            })
+            ->where('bank_balances.organization_id', auser()->active_organization_id)
+            // ->whereIn('status', ['confirmed', 'running'])
+            ->latest('bank_balances.date')
+            ->groupBy('bank_balances.bank_account_id', 'year','bank_balances.status','bank_balances.date','bank_transactions.id',
+            'bank_transactions.withdrawal',
+                'bank_transactions.deposit',
+                'bank_transactions.id',)
+            ->orderBy('bank_transactions.id','desc')
+            ->orderBy('bank_balances.bank_account_id', 'asc')
+            ->orderBy('year', 'asc')
+            ->get();
+
+
         return response()->json([
-        'html' => view(userSide() . '.reports.cash-position.perbank.yearly')->with(compact('perBankBalances'))->render(),
+        'html' => view(userSide() . '.reports.cash-position.perbank.yearly')->with(compact('perBankBalances','balancesPerYear'))->render(),
         ]);
     }
 }

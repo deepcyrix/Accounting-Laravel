@@ -108,7 +108,7 @@
               <td data-column="bank-date">
                 @php
                   $balanceSum = 0;
-                  foreach ($datas->where('date',$date)->unique() as $account){
+                  foreach ($datas->where('date',$date)->unique('id') as $account){
                     $balanceSum += $account->deposit;
                   }
                 @endphp
@@ -123,7 +123,7 @@
               <td data-column="bank-date">
                 @php
                   $balanceSum = 0;
-                  foreach ($datas->where('date',$date)->unique() as $account){
+                  foreach ($datas->where('date',$date)->unique('id') as $account){
                     $balanceSum += $account->withdrawal;
                   }
                 @endphp
