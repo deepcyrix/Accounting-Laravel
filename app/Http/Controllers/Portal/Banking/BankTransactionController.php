@@ -104,21 +104,22 @@ class BankTransactionController extends Controller
                     'remarks' => 'Running Balance',
                 ]);
             }
+
+            if ($runningEntry) {
+                //case: transaction type is withdrawal and balance is zero
+                if ($request->txntype == 'withdrawal' && $runningEntry->balance == 0) {
+                    return redirect()->back()
+                        ->withDanger('Cannot create withdraw entry when running balance is 0.00');
+                }
+                //case: when there is latest running entry, update it
+                $runningEntry->balance = $request->balance;
+                $runningEntry->save();
+            }
         } else {
             return redirect()->back()
                 ->withDanger('Cannot create entry when beginning balance date is invalid.');
         }
 
-        if ($runningEntry) {
-            //case: transaction type is withdrawal and balance is zero
-            if ($request->txntype == 'withdrawal' && $runningEntry->balance == 0) {
-                return redirect()->back()
-                    ->withDanger('Cannot create withdraw entry when running balance is 0.00');
-            }
-            //case: when there is latest running entry, update it
-            $runningEntry->balance = $request->balance;
-            $runningEntry->save();
-        }
 
         $bt = new BankTransaction();
         $bt->organization_id = auser()->active_organization_id;
@@ -214,7 +215,15 @@ class BankTransactionController extends Controller
     {
         $this->authorize('delete', BankTransaction::class);
 
-        BankTransaction::find($id)->delete();
+        $bt = BankTransaction::find($id);
+
+        $runningEntry = BankBalance::accountWide($bt->bankAccount->id)
+            ->dateWide($bt->date) //get runing entry by date
+            ->whereStatus('running')->latest()->delete();
+        $confirmedEntry = BankBalance::accountWide($bt->bankAccount->id)
+            ->dateWide($bt->date) //get runing entry by date
+            ->whereStatus('confirmed')->latest()->delete();
+        $bt->delete();
 
         return redirect()->route('portal.bank-transactions.index')->with('success', 'Successfully Deleted Bank Transaction');
     }

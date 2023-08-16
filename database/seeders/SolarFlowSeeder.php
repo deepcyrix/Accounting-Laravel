@@ -74,6 +74,9 @@ class SolarFlowSeeder extends Seeder
         $org->platforms()->attach(5);
 
         $user = User::find(2);
-        $user->organizations()->attach(1);
+        // Check if the user is not already attached to the organization
+        if (!$user->organizations->contains($organizationId)) {
+            $user->organizations()->attach(1);
+        }
     }
 }

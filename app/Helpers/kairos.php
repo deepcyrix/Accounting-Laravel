@@ -298,7 +298,7 @@ function daysBefore($numDays = 5, $date = null)
     while ($daysCount < $numDays - 1) { // subtract 1 to account for starting date
         $nextDay = date('Y-m-d', strtotime($date . ' -1 day'));
         $dayOfWeek = date('N', strtotime($nextDay)); // Get day of the week (1 = Monday, 7 = Sunday)
-        if ($dayOfWeek <= 5) { // Check if the day is a weekday (Monday to Friday)
+        if ($dayOfWeek <= 7) { // Check if the day is a weekday (Monday to Friday)
             $workingDays[] = $nextDay;
             $daysCount++;
         }
@@ -325,7 +325,7 @@ function daysFromNow($numDays = 5, $date = null)
     while ($daysCount < $numDays - 1) { // subtract 1 to account for starting date
         $nextDay = date('Y-m-d', strtotime($date . ' +1 day'));
         $dayOfWeek = date('N', strtotime($nextDay)); // Get day of the week (1 = Monday, 7 = Sunday)
-        if ($dayOfWeek <= 5) { // Check if the day is a weekday (Monday to Friday)
+        if ($dayOfWeek <= 7) { // Check if the day is a weekday (Monday to Friday)
             $workingDays[] = $nextDay;
             $daysCount++;
         }
@@ -347,11 +347,14 @@ function weeksBefore($numFridays = 5, $date = null)
     }
 
     $fridays = [];
-    $date = date('Y-m-d');
+    //$date = date('Y-m-d');
     $dayOfWeek = date('N', strtotime($date)); // Get day of the week (1 = Monday, 7 = Sunday)
 
     // Get this week's Friday
-    $nextFriday = date('Y-m-d', strtotime('next Friday', strtotime($date)));
+    $nextFriday = date('Y-m-d', strtotime($date));
+    if($dayOfWeek != 5){
+        $nextFriday = date('Y-m-d', strtotime('next Friday', strtotime($date)));
+    }
     $fridays[] = $nextFriday;
 
     // Get previous Fridays
@@ -376,11 +379,12 @@ function weeksFromNow($numFridays = 5, $date = null)
     }
 
     $fridays = [];
-    $date = date('Y-m-d');
+    //$date = date('Y-m-d');
     $dayOfWeek = date('N', strtotime($date)); // Get day of the week (1 = Monday, 7 = Sunday)
-    $daysToAdd = 5 - $dayOfWeek; // Get the number of days until the next Friday
-    $nextFriday = date('Y-m-d', strtotime($date . ' +' . $daysToAdd . ' day')); // Get the date of the next Friday
-    $daysCount = 0;
+    $nextFriday = date('Y-m-d', strtotime($date));
+    if($dayOfWeek != 5){
+        $nextFriday = date('Y-m-d', strtotime('next Friday', strtotime($date)));
+    }
     while ($daysCount < $numFridays) {
         $fridays[] = $nextFriday;
         $daysCount++;

@@ -113,7 +113,7 @@
                   <td data-column="bank-ending">
                     @if($balances->where('year', $year)->where('week', $week)->count() > 0)
                       @php
-                        $timestamp = strtotime($year . 'W' . $week);
+                        $timestamp = strtotime($year . 'W' . sprintf('%02d', $week));
                         $date = date('Y-m-d', $timestamp);
                         $lastBalance = $ba->balances()->where('date','<', $date)->latest('date')->orderBy('id','desc')->first()?->balance;
                       @endphp

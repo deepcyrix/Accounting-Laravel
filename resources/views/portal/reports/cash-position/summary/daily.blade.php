@@ -33,12 +33,12 @@
           @php
             $lastBalance = $balances->where('date', $date)->first()->balance;
           @endphp
-          @if($balances->where('date', $date)->first()->status != 'confirmed')
+          @if($ba->balances()->where('date',$date)->latest('date')->orderBy('id','desc')->first()->status != 'confirmed')
             <span class="text-yellow">
-              {{ decimy($balances->where('date', $date)->first()->balance) }}
+              {{ decimy($ba->balances()->where('date',$date)->latest('date')->orderBy('date','desc')->orderBy('id','desc')->first()->balance) }}
             </span>
           @else
-            {{ decimy($balances->where('date', $date)->first()->balance) }}
+            {{ decimy($ba->balances()->where('date',$date)->latest('date')->orderBy('date','desc')->orderBy('id','desc')->first()->balance) }}
           @endif
         @else
             {{ decimy($lastBalance) }}

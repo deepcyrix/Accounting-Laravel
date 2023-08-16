@@ -18,7 +18,7 @@
         @endphp
         @if(count($weeks) > 0)
           @foreach($weeks->sort() as $week)
-            <th data-column="bank-date">{{ date('M-d', strtotime($year . '-W' . str_pad($week, 2, '0', STR_PAD_LEFT) . '-5')) }}</th>
+            <th data-column="bank-date">{{ date('M-d', strtotime($year . '-W' . str_pad($week, 2, '0', STR_PAD_LEFT) . '-7')) }}</th>
           @endforeach
         @endif
       @endforeach
@@ -46,6 +46,10 @@
           @endphp
           @if(count($weeks) > 0)
             @foreach($weeks->sort() as $week)
+              @php
+                $timestamp = strtotime($year . 'W' . sprintf('%02d', $week));
+                $date = date('Y-m-d', $timestamp);
+              @endphp
               <td data-column="bank-ending">
                 @if($balances->where('year', $year)->where('week', $week)->count() > 0)
                   @php
@@ -56,7 +60,7 @@
                       {{ decimy($balances->where('year', $year)->where('week', $week)->first()->balance) }}
                     </span>
                   @else
-                    {{ decimy($balances->where('year', $year)->where('week', $week)->first()->balance) }}
+                    {{ decimy($ba->balances()->where('date','<=', \Carbon\Carbon::parse($date)->endOfWeek()->toDateString())->latest('date')->first()->balance) }}
                   @endif
                 @else
                 @if($lastStatus != 'confirmed')
@@ -81,17 +85,19 @@
       <th class="vheader-label">Total</th>
       @foreach($balancesPerWeek->pluck('year')->unique() as $year)
         @php
-          $weeks = $balancesPerWeek->where('year', $year)->pluck('week','end_of_week')->unique();
+          $weeks = $balancesPerWeek->where('year', $year)->pluck('week')->unique();
           //dd($weeks);
         @endphp
         @if(count($weeks) > 0)
           {{-- @php
             dd($weeks,$weeks->sort());
           @endphp --}}
-          @foreach($weeks->sort() as $date => $week)
+          @foreach($weeks->sort() as $week)
             <td data-column="bank-ending">
               @php
                 $balanceSum = 0;
+                $timestamp = strtotime($year . 'W' . sprintf('%02d', $week));
+                $date = date('Y-m-d', $timestamp);
                 foreach (App\Models\Banking\BankAccount::organizationWide()->get() as $account){
                   $balanceSum += $account->balances()
                                     //->whereIn('date', generateDateRange(\Carbon\Carbon::parse($date)->startOfWeek()->toDateString(), \Carbon\Carbon::parse($date)->endOfWeek()->toDateString()))
@@ -105,7 +111,7 @@
               {{-- @php
                 $totalWeek = decimy($balancesPerWeek->where('year', $year)->where('week', $week)->sum('balance'));
               @endphp --}}
-              {{ $balanceSum > 0? decimy($balanceSum) : '-' }}
+              {{ $balanceSum > 0? decimy($balanceSum) : decimy(0) }}
             </td>
           @endforeach
         @endif

@@ -44,11 +44,11 @@ class CashPositionController extends Controller
 
     public function weekly(Request $request)
     {
-        $balancesPerWeek = BankBalance::select(DB::raw('bank_account_id, YEAR(date) as year, WEEK(date) as week, status, MAX(date) as end_of_week, MAX(balance) as balance'))
+        $balancesPerWeek = BankBalance::select(DB::raw('bank_account_id, YEAR(date) as year, WEEK(date) as week, status, MAX(date) as end_of_week, MAX(balance) as balance,date'))
             ->where('organization_id', auser()->active_organization_id)
             //->whereIn('status', ['confirmed', 'running'])
             ->where('date', '>=', now()->subWeeks(25))
-            ->groupBy('bank_account_id', 'year', 'week', 'balance', 'status')
+            ->groupBy('bank_account_id', 'year', 'week', 'balance', 'status','date')
             ->orderBy('bank_account_id', 'asc')
             ->orderBy('status', 'desc')
             ->orderBy('year')
