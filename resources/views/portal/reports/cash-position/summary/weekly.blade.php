@@ -1,4 +1,4 @@
-<table id="main-table month-view" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+{{-- <table id="main-table month-view" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
   <thead>
     <tr>
       <th class="vheader-label text-bottom" rowspan="2">*Amounts in PHP</th>
@@ -71,7 +71,7 @@
                   {{ decimy($lastBalance) }}
                 @endif
                   {{-- {{ decimy(0) }} --}}
-                @endif
+                {{-- @endif
               </td>
             @endforeach
           @endif
@@ -92,7 +92,7 @@
           {{-- @php
             dd($weeks,$weeks->sort());
           @endphp --}}
-          @foreach($weeks->sort() as $week)
+          {{-- @foreach($weeks->sort() as $week)
             <td data-column="bank-ending">
               @php
                 $balanceSum = 0;
@@ -111,10 +111,63 @@
               {{-- @php
                 $totalWeek = decimy($balancesPerWeek->where('year', $year)->where('week', $week)->sum('balance'));
               @endphp --}}
-              {{ $balanceSum > 0? decimy($balanceSum) : decimy(0) }}
+              {{-- {{ $balanceSum > 0? decimy($balanceSum) : decimy(0) }}
             </td>
           @endforeach
         @endif
+      @endforeach
+    </tr>
+  </tfoot>
+</table> --}}
+
+
+<table id="main-table-day" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+  <thead>
+    <tr>
+      <th class="vheader-label" rowspan="2">*Amounts in PHP</th>
+      {{-- <th colspan="{{ count($dateRange) }}" class="text-center">2023</th> --}}
+    </tr>
+    <tr>
+      @foreach ($dateRange as $week)
+        <th class="latest" data-column="bank-date">{{ $week->copy()->endOfWeek()->format("M d") }}</th>
+      @endforeach
+    </tr>
+  </thead>
+  <tbody>
+    @foreach ($bankAccounts as $ba)
+      @if ($ba->is_active)
+        <tr>
+          <th data-column="bank-account">
+            <a href="/portal/banking/bank-transactions?bank_account_id={{ vaultin($ba->id) }}">{{ $ba->bank_filter }}</a>
+            @if ($ba->balances()->latest('date')->orderBy('id', 'desc')->first()->status != 'confirmed')
+              <span class="text-yellow">*</span>
+            @endif
+          </th>
+          
+          @foreach ($dateRange as $week)
+            <td data-column="bank-ending">
+              @php
+                $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d');
+                $latestBalance = $ba->balances->where('date', '=', $formattedWeekEnd)->first();
+              @endphp
+              {{ decimy($latestBalance ? $latestBalance->balance : null) ?? '-' }}
+            </td>
+          @endforeach
+          
+        </tr>
+      @endif
+    @endforeach
+  </tbody>
+  <tfoot>
+    <tr class="fw-bold">
+      <th class="vheader-label">Total</th>
+      @foreach ($dateRange as $week)
+        <td data-column="bank-ending">
+          @php
+            $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d');
+          @endphp
+          {{ decimy($totalBalances[$formattedWeekEnd]) ?? '-' }}
+        </td>
       @endforeach
     </tr>
   </tfoot>

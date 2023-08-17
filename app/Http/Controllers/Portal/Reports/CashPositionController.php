@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Policies\CashPositionPolicy;
+use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
 
@@ -26,55 +27,130 @@ class CashPositionController extends Controller
 
     public function daily(Request $request)
     {
-        $balancesPerDay = DB::table('bank_balances')
-            ->select('bank_account_id', 'date', 'status', DB::raw('MAX(balance) as balance'))
-            ->where('organization_id', auser()->active_organization_id)
-            // ->whereIn('status', ['confirmed', 'running'])
-            ->where('date', '>=', now()->subDays(30)->toDateString())
-            ->orderBy('bank_account_id', 'asc')
-            ->groupBy('bank_account_id', 'date', 'status')
-            ->orderByRaw('FIELD(status, "confirmed", "running", "beginning")')
-            ->orderBy('date', 'asc')
+        // $balancesPerDay = DB::table('bank_balances')
+        //     ->select('bank_account_id', 'date', 'status', DB::raw('MAX(balance) as balance'))
+        //     ->where('organization_id', auser()->active_organization_id)
+        //     // ->whereIn('status', ['confirmed', 'running'])
+        //     ->where('date', '>=', now()->subDays(30)->toDateString())
+        //     ->orderBy('bank_account_id', 'asc')
+        //     ->groupBy('bank_account_id', 'date', 'status')
+        //     ->orderByRaw('FIELD(status, "confirmed", "running", "beginning")')
+        //     ->orderBy('date', 'asc')
+        //     ->get();
+
+        $startDate = now()->subDays(30)->toDateString();
+        $endDate = now()->toDateString();
+    
+        $dateRange = Carbon::parse($startDate)->daysUntil($endDate)->toArray();
+        $bankAccounts = BankAccount::organizationWide()
+            ->with([
+                'balances' => function ($query) use ($startDate, $endDate) {
+                    $query->whereBetween('date', [$startDate, $endDate]);
+                }
+            ])
             ->get();
+            //->where('date', '>=', now()->subDays(30)->toDateString())
+        $totalBalances = [];
+        foreach ($dateRange as $day) {
+            $formattedDay = $day->format('Y-m-d'); // Format the day as string
+            $totalBalances[$formattedDay] = $bankAccounts->sum(function ($ba) use ($formattedDay) {
+                return $ba->balances->where('date', $formattedDay)->first()->balance ?? 0;
+            });
+        }
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.summary.daily')->with(compact('balancesPerDay'))->render(),
+          'html' => view(userSide() . '.reports.cash-position.summary.daily')->with(compact('bankAccounts','dateRange','totalBalances'))->render(),
         ]);
     }
 
     public function weekly(Request $request)
     {
-        $balancesPerWeek = BankBalance::select(DB::raw('bank_account_id, YEAR(date) as year, WEEK(date) as week, status, MAX(date) as end_of_week, MAX(balance) as balance,date'))
-            ->where('organization_id', auser()->active_organization_id)
-            //->whereIn('status', ['confirmed', 'running'])
-            ->where('date', '>=', now()->subWeeks(25))
-            ->groupBy('bank_account_id', 'year', 'week', 'balance', 'status','date')
-            ->orderBy('bank_account_id', 'asc')
-            ->orderBy('status', 'desc')
-            ->orderBy('year')
-            ->orderBy('week')
+        // $balancesPerWeek = BankBalance::select(DB::raw('bank_account_id, YEAR(date) as year, WEEK(date) as week, status, MAX(date) as end_of_week, MAX(balance) as balance,date'))
+        //     ->where('organization_id', auser()->active_organization_id)
+        //     //->whereIn('status', ['confirmed', 'running'])
+        //     ->where('date', '>=', now()->subWeeks(25))
+        //     ->groupBy('bank_account_id', 'year', 'week', 'balance', 'status','date')
+        //     ->orderBy('bank_account_id', 'asc')
+        //     ->orderBy('status', 'desc')
+        //     ->orderBy('year')
+        //     ->orderBy('week')
+        //     ->get();
+
+        $startDate = now()->subWeeks(25)->startOfWeek()->toDateString(); // Start from 25 weeks ago
+        $endDate = now()->toDateString();
+    
+        $dateRange = Carbon::parse($startDate)->weeksUntil($endDate)->toArray();
+    
+        $bankAccounts = BankAccount::organizationWide()
+            ->with([
+                'balances' => function ($query) use ($startDate, $endDate) {
+                    $query->whereBetween('date', [$startDate, $endDate])->latest('date');
+                }
+            ])
             ->get();
+    
+        $totalBalances = [];
+        foreach ($dateRange as $week) {
+            $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d'); // End of the week
+            foreach ($bankAccounts as $ba) {
+                $latestBalance = $ba->balances->where('date', '=', $formattedWeekEnd)->first();
+                $totalBalances[$formattedWeekEnd] = ($totalBalances[$formattedWeekEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : 0);
+            }
+        }
+        
+        //dd($dateRange,$endDate);
+
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.summary.weekly')->with(compact('balancesPerWeek'))->render(),
+          'html' => view(userSide() . '.reports.cash-position.summary.weekly')->with(compact('bankAccounts', 'dateRange', 'totalBalances','latestBalances'))->render(),
         ]);
     }
 
     public function monthly(Request $request)
     {
-        $balancesPerMonth = DB::table('bank_balances')
-            ->select('bank_account_id', DB::raw('LAST_DAY(date) as month_ending_date'),DB::raw('DATE_FORMAT(date, "%Y-%m-01") as month_starting_date'), 'status', DB::raw('YEAR(date) as year'), DB::raw('MAX(balance) as balance'),'date')
-            ->where('organization_id', auser()->active_organization_id)
-            // ->whereIn('status', ['confirmed', 'running'])
-            ->groupBy('bank_account_id', 'status', 'month_ending_date', 'year','month_starting_date','date')
-            ->orderBy('bank_account_id', 'asc')
-            ->orderBy('status', 'desc')
-            ->orderBy('year', 'asc')
-            ->orderBy('date','asc')
+        // $balancesPerMonth = DB::table('bank_balances')
+        //     ->select('bank_account_id', DB::raw('LAST_DAY(date) as month_ending_date'),DB::raw('DATE_FORMAT(date, "%Y-%m-01") as month_starting_date'), 'status', DB::raw('YEAR(date) as year'), DB::raw('MAX(balance) as balance'),'date')
+        //     ->where('organization_id', auser()->active_organization_id)
+        //     // ->whereIn('status', ['confirmed', 'running'])
+        //     ->groupBy('bank_account_id', 'status', 'month_ending_date', 'year','month_starting_date','date')
+        //     ->orderBy('bank_account_id', 'asc')
+        //     ->orderBy('status', 'desc')
+        //     ->orderBy('year', 'asc')
+        //     ->orderBy('date','asc')
+        //     ->get();
+
+        $startDate = now()->startOfYear()->toDateString(); // Start of the current year
+        $endDate = now()->endOfYear()->toDateString(); // End of the current year
+    
+        $dateRange = Carbon::parse($startDate)->monthsUntil($endDate)->toArray();
+    
+        $bankAccounts = BankAccount::organizationWide()
+            ->with([
+                'balances' => function ($query) use ($startDate, $endDate) {
+                    $query->whereBetween('date', [$startDate, $endDate])->latest('date');
+                }
+            ])
             ->get();
+    
+        $totalBalances = [];
+        
+        foreach ($dateRange as $month) {
+            $formattedMonthEnd = $month->copy()->endOfMonth()->format('Y-m-d'); // End of the month
+            $previousMonthBalance = [];
+            foreach ($bankAccounts as $ba) {
+                //$latestBalance = $ba->balances->whereBetween('date', [$formattedMonthStart,$formattedMonthEnd])->first();
+                $latestBalance = $ba->balances->where('date', '=', $formattedMonthEnd)->first();
+                if (!isset($previousMonthBalance[$ba->id])) {
+                    $previousMonthBalance[$ba->id] = $latestBalance ? $latestBalance->balance : 0;
+                }
+                $totalBalances[$formattedMonthEnd] = ($totalBalances[$formattedMonthEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : $previousMonthBalance[$ba->id]);
+                $previousMonthBalance[$ba->id] = $totalBalances[$formattedMonthEnd]; // Update previous month balance
+            }
+        }
+        //dd($totalBalances,$previousMonthBalance);
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.summary.monthly')->with(compact('balancesPerMonth'))->render(),
+          'html' => view(userSide() . '.reports.cash-position.summary.monthly')->with(compact('bankAccounts', 'dateRange', 'totalBalances'))->render(),
         ]);
     }
 
