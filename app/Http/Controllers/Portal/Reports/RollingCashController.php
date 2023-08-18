@@ -125,7 +125,7 @@ class RollingCashController extends Controller
 
         $otherInflows = OtherInflow::organizationWide()
         ->where('status', 'active')
-        ->where(function ($query) use ($rangeFromNow) {
+        ->where(function ($query) use ($reportDate,$rangeFromNow) {
             // $query->whereBetween('expected_date', [$rangeFromNow[0], end($rangeFromNow)]);
             $query->whereIn('expected_date', generateDateRange($reportDate,end($rangeFromNow)));
         })
@@ -178,7 +178,7 @@ class RollingCashController extends Controller
 
         $budgetAllocations = BudgetAllocation::organizationWide()
             ->whereIn('status', ['uploaded', 'submitted','processed','active'])
-            ->where(function ($query) use ($rangeFromNow) {
+            ->where(function ($query) use ($reportDate,$rangeFromNow) {
                 $query->whereIn('approx_date', generateDateRange($reportDate,end($rangeFromNow)));
             })
             ->get();
