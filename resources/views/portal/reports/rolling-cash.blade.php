@@ -165,7 +165,7 @@
 												@php
 													$balanceSum = 0;
 													foreach ($bankAccounts as $account){
-														$balanceSum += $account->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance;
+														$balanceSum += $account->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()?->balance;
 													}
 												@endphp
 								        		{{-- <td class="text-end">{{ decimy($ba->balances()->where('date','<=', $date)->sum('balance')) }}</td> --}}
