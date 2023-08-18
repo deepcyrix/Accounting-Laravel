@@ -107,9 +107,9 @@
                             $newDate = date("Y-m-d", strtotime("-1 month",strtotime($year . '-' . $month . '-01')));
                             // Get the last day of the new month
                             $lastDay = date("Y-m-t", strtotime($newDate));
-                            $lastBalance = $ba->balances()->where('date','<=', $lastDay)->latest('date')->orderBy('id','desc')->first()->balance;
+                            $lastBalance = $ba->balances()->where('date','<=', $lastDay)->latest('date')->orderBy('id','desc')->first()?->balance;
                           @endphp
-                          {{ decimy($ba->balances()->where('date','<=', $lastDay)->latest('date')->orderBy('id','desc')->first()->balance) }}
+                          {{ decimy($ba->balances()->where('date','<=', $lastDay)->latest('date')->orderBy('id','desc')->first()?->balance) }}
                         @else
                           {{ decimy($lastBalance) }}
                         @endif
@@ -170,7 +170,7 @@
                             $newDate = date("Y-m-d", strtotime("-1 month",strtotime($year . '-' . $month . '-01')));
                             // Get the last day of the new month
                             $lastDay = date("Y-m-t", strtotime($newDate));
-                            $balanceSum = $ba->balances()->where('date','<=', $lastDay)->latest('date')->orderBy('id','desc')->first()->balance;
+                            $balanceSum = $ba->balances()->where('date','<=', $lastDay)->latest('date')->orderBy('id','desc')->first()?->balance;
                             $balanceSum -= $balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->unique('id')->sum('withdrawal');
                             $balanceSum += $balances->where('year', $year)->where('month_ending_date', date("Y-m-t", strtotime($year . '-' . $month . '-01')))->unique('id')->sum('deposit');
                             $lastBalance = $balanceSum;

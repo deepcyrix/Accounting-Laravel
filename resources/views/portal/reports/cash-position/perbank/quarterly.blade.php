@@ -110,7 +110,7 @@
                             //->where('date', '<=' ,date('Y-m-t',strtotime($year . '-' . $month . '-01')))
                             ->latest('date')
                             ->orderBy('id','desc')
-                            ->first()->balance;
+                            ->first()?->balance;
                     // if($quarter == 3){
                     //   dd($balance,$month,date('Y-m-t', strtotime("-1 month", strtotime($year . '-' . $month . '-01'))));
                     // }
@@ -187,7 +187,7 @@
                           //->where('date', '<=' ,date('Y-m-t',strtotime($year . '-' . $month . '-01')))
                           ->latest('date')
                           ->orderBy('id','asc')
-                          ->first()->balance;
+                          ->first()?->balance;
                     $balanceSum = $balance;
                     $balanceSum -= $balances->where('year', $year)->where('quarter', $quarter)->unique('id')->sum('withdrawal');
                     $balanceSum += $balances->where('year', $year)->where('quarter', $quarter)->unique('id')->sum('deposit');

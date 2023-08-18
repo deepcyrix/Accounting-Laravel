@@ -79,7 +79,7 @@
                                   //->whereIn('date', generateDateRange(\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-' . $month . '-01')))->startOfQuarter()->toDateString(),\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-' . $month . '-01')))->endOfQuarter()->toDateString()))
                                   ->latest('date')
                                   ->first()
-                                  ->balance;
+                                  ?->balance;
           }
         @endphp
       <td data-column="bank-ending">

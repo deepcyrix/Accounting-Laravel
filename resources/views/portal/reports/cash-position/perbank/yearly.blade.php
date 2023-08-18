@@ -94,7 +94,7 @@
                                             ->latest('date')
                                             ->orderBy('id','desc')
                                             ->first()
-                                            ->balance;
+                                            ?->balance;
                               @endphp
                               @if($balance)
                                 <span class="">
@@ -188,7 +188,7 @@
                                             ->latest('date')
                                             ->orderBy('id','asc')
                                             ->first()
-                                            ->balance;
+                                            ?->balance;
                               @endphp
                               @if($balance)
                                 <span class="">

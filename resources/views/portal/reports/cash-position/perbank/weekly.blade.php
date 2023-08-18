@@ -115,9 +115,9 @@
                       @php
                         $timestamp = strtotime($year . 'W' . $week);
                         $date = date('Y-m-d', $timestamp);
-                        $lastBalance = $ba->balances()->where('date','<', $date)->latest('date')->orderBy('id','desc')->first()->balance;
+                        $lastBalance = $ba->balances()->where('date','<', $date)->latest('date')->orderBy('id','desc')->first()?->balance;
                       @endphp
-                      {{ decimy($ba->balances()->where('date','<', $date)->latest('date')->orderBy('id','desc')->first()->balance) }}
+                      {{ decimy($ba->balances()->where('date','<', $date)->latest('date')->orderBy('id','desc')->first()?->balance) }}
                     @else
                       {{ decimy($lastBalance) }}
                     @endif
@@ -242,9 +242,9 @@
                   <td data-column="bank-ending">
                     @if($balances->where('year', $year)->where('week', $week)->count() > 0)
                       @php
-                        $lastBalance = $balances->where('year', $year)->where('week', $week)->first()->balance;
+                        $lastBalance = $balances->where('year', $year)->where('week', $week)->first()?->balance;
                       @endphp
-                      {{ decimy($balances->where('year', $year)->where('week', $week)->first()->balance) }}
+                      {{ decimy($balances->where('year', $year)->where('week', $week)->first()?->balance) }}
                     @else
                       {{ decimy($lastBalance) }}
                     @endif

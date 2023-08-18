@@ -83,7 +83,7 @@
                           ->where('date', '<=',date('Y-m-t', strtotime($year . '-' . $month . '-01')))
                           ->latest('date')
                           ->first()
-                          ->balance;
+                          ?->balance;
             //$balanceSum += $account->balances()->where('date', '<=',date('Y-m-t', strtotime($year . '-' . $month . '-01')))->latest('date')->first()->balance;
           }
           

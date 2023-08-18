@@ -51,7 +51,7 @@
                                   ->whereIn('date',generateDateRange(\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-01-01')))->startOfYear()->toDateString(),\Carbon\Carbon::parse(date('Y-m-t',strtotime($year . '-01-01')))->endOfYear()->toDateString()))
                                   ->latest('date')
                                   ->first()
-                                  ->balance;
+                                  ?->balance;
           }
         @endphp
         {{-- {{ decimy($balancesPerYear->where('year', $year)->sum('balance')) }} --}}
