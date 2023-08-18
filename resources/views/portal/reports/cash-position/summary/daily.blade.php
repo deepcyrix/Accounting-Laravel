@@ -103,7 +103,21 @@
                 $formattedDay = $day->format('Y-m-d');
                 //dd($ba->balances->where('date', $formattedDay),$day);
               @endphp
-              {{ decimy($ba->balances->where('date', $formattedDay)->first()->balance) ?? '-' }}
+              @if ($ba->balances->where('date', $formattedDay)->count() > 0)
+                <span class="{{ 
+                  $ba->balances->where('date', $formattedDay)
+                              ->sortBy('status')
+                              ->first(function ($balance) {
+                                  return in_array($balance->status, ['confirmed', 'beginning']);
+                              }) 
+                              ? '' 
+                              : 'text-yellow' 
+                }}">
+                  {{ decimy($ba->balances->where('date', $formattedDay)->sortBy('status')->first()->balance) ?? '-' }}
+                </span>
+              @else
+                {{ decimy(0) }}
+              @endif
             </td>
           @endforeach
           
