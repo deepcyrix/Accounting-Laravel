@@ -28,11 +28,23 @@ class SalesOrderController extends OrderController
             ['name'=>'Documents'],
             ['name'=>'Sales Orders for ' . $org->name],
         ];
+
+        $listedStatus = [
+            'Draft',
+            'Sent to client',
+            'Approved by client',
+            'With sales invoice',
+            'Fulfilled',
+        ];
+
+
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $salesOrders = SalesOrder::organizationWide()
             ->whereCategory('sales')
             ->search($search)
             ->sortable()
+            ->statusSort($status, $listedStatus)
             ->latest();
 
         $salesOrders = setSessionDateRangePaginate($request, 'salesOrders', $salesOrders, 'date');
@@ -42,7 +54,7 @@ class SalesOrderController extends OrderController
             return view(userSide() . '.inflows.sales-orders.table', compact('salesOrders'));
         }
 
-        return view(userSide() . '.inflows.sales-orders.index', compact('breadcrumbs', 'salesOrders'));
+        return view(userSide() . '.inflows.sales-orders.index', compact('breadcrumbs', 'salesOrders', 'listedStatus'));
     }
 
     public function create()
