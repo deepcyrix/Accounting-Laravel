@@ -31,10 +31,20 @@ class SalesInvoiceController extends InvoiceController
             ['name' => 'Sales Invoices for ' . $org->name],
         ];
 
+        $listedStatus = [
+            'Draft',
+            'Sent to client',
+            'Partially collected',
+            'Fully collected',
+            'Tax Certificate On-hand'
+        ];
+
         $customers = Customer::organizationWide()->get();
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $invoices = Invoice::organizationWide()
             ->whereCategory('sales')
+            ->statusSort($status, $listedStatus)
             ->search($search)
             ->sortable()
             ->latest();
@@ -46,7 +56,7 @@ class SalesInvoiceController extends InvoiceController
             return view('portal.inflows.sales-invoices.table', compact('invoices'));
         }
 
-        return view('portal.inflows.sales-invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers'));
+        return view('portal.inflows.sales-invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers', 'listedStatus'));
     }
 
     public function create(Request $request)
