@@ -2,6 +2,7 @@
 
 namespace App\Widgets;
 
+use App\Models\Inflows\Invoice;
 use Arrilot\Widgets\AbstractWidget;
 
 class SalesInvoices extends AbstractWidget
@@ -19,8 +20,41 @@ class SalesInvoices extends AbstractWidget
      */
     public function run()
     {
+        $total = Invoice::organizationWide()->whereCategory('sales')->count();
+
+        $draftCount = Invoice::organizationWide()->whereCategory('sales')
+        ->whereHas('statusFlags', function ($query) {
+            $query->where('name', 'Draft');
+        })->count();
+
+        $sentCount = Invoice::organizationWide()->whereCategory('sales')
+            ->whereHas('statusFlags', function ($query) {
+                $query->where('name', 'Sent to client');
+            })->count();
+
+        $partiallyCollectedCount = Invoice::organizationWide()->whereCategory('sales')
+            ->whereHas('statusFlags', function ($query) {
+                $query->where('name', 'Partially collected');
+            })->count();
+
+        $fullyCollectedCount = Invoice::organizationWide()->whereCategory('sales')
+            ->whereHas('statusFlags', function ($query) {
+                $query->where('name', 'Fully collected');
+            })->count();
+
+        $taxCertCount = Invoice::organizationWide()->whereCategory('sales')
+            ->whereHas('statusFlags', function ($query) {
+                $query->where('name', 'Tax Certificate On-hand');
+            })->count();
+
         return view('widgets.sales_invoices', [
             'config' => $this->config,
+            'total' => $total,
+            'draftCount' => $draftCount,
+            'sentCount' => $sentCount,
+            'partiallyCollectedCount' => $partiallyCollectedCount,
+            'fullyCollectedCount' => $fullyCollectedCount,
+            'taxCertCount' => $taxCertCount
         ]);
     }
 }

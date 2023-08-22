@@ -8,7 +8,7 @@
           </div>
           <div class="col">
             <div class="subheader">Total Entries</div>
-            <div class="fw-bold fs-2">1,000,000</div>
+            <div class="fw-bold fs-2">{{ $total }}</div>
           </div>
         </div>
       </div>
@@ -23,7 +23,7 @@
           </div>
           <div class="col">
             <div class="subheader">Draft</div>
-            <div class="fw-bold fs-2">100,000</div>
+            <div class="fw-bold fs-2">{{ $draftCount }}</div>
           </div>
         </div>
       </div>
@@ -38,7 +38,7 @@
           </div>
           <div class="col">
             <div class="subheader">Sent to Client</div>
-            <div class="fw-bold fs-2">50,000</div>
+            <div class="fw-bold fs-2">{{ $sentCount }}</div>
           </div>
         </div>
       </div>
@@ -53,7 +53,7 @@
           </div>
           <div class="col">
             <div class="subheader">Partially Collected</div>
-            <div class="fw-bold fs-2">12,333</div>
+            <div class="fw-bold fs-2">{{ $partiallyCollectedCount }}</div>
           </div>
         </div>
       </div>
@@ -68,7 +68,7 @@
           </div>
           <div class="col">
             <div class="subheader">Fully Collected</div>
-            <div class="fw-bold fs-2">12,333</div>
+            <div class="fw-bold fs-2">{{ $fullyCollectedCount }}</div>
           </div>
         </div>
       </div>
@@ -83,7 +83,7 @@
           </div>
           <div class="col">
             <div class="subheader">Tax Cert On-hand</div>
-            <div class="fw-bold fs-2">12,333</div>
+            <div class="fw-bold fs-2">{{ $taxCertCount }}</div>
           </div>
         </div>
       </div>
