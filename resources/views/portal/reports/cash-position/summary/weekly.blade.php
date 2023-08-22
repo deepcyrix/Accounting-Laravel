@@ -125,7 +125,9 @@
   <thead>
     <tr>
       <th class="vheader-label" rowspan="2">*Amounts in PHP</th>
-      {{-- <th colspan="{{ count($dateRange) }}" class="text-center">2023</th> --}}
+      @foreach ($uniqueYears as $year)
+        <th colspan="{{ $yearCounts[$year] }}" class="text-center">{{ $year }}</th>
+      @endforeach
     </tr>
     <tr>
       @foreach ($dateRange as $week)
@@ -144,13 +146,24 @@
             @endif
           </th>
           
-          @foreach ($dateRange as $week)
+          {{-- @foreach ($dateRange as $week)
             <td data-column="bank-ending">
               @php
                 $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d');
                 $latestBalance = $ba->balances->where('date', '=', $formattedWeekEnd)->first();
               @endphp
               {{ decimy($latestBalance ? $latestBalance->balance : null) ?? '-' }}
+            </td>
+          @endforeach --}}
+          @foreach ($dateRange as $week)
+            @php
+              $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d');
+              $status = $weekBalances[$formattedWeekEnd][$ba->id]['status'];
+            @endphp
+            <td data-column="bank-ending">
+              <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                {{ decimy($weekBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+              </span>
             </td>
           @endforeach
           

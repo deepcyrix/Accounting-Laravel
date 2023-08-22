@@ -103,9 +103,14 @@
 <table id="main-table-day" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
   <thead>
     <tr>
-      <th class="vheader-label">*Amounts in PHP</th>
+      <th class="vheader-label" rowspan="2">*Amounts in PHP</th>
+      @foreach ($uniqueYears as $year)
+        <th colspan="{{ $yearCounts[$year] }}" class="text-center">{{ $year }}</th>
+      @endforeach
+    </tr>
+    <tr>
       @foreach ($dateRange as $month)
-        <th class="latest" data-column="bank-date">{{ $month->copy()->endOfMonth()->format("M Y") }}</th>
+        <th class="latest" data-column="bank-date">{{ $month->copy()->endOfMonth()->format("M") }}</th>
       @endforeach
     </tr>
   </thead>
@@ -120,7 +125,7 @@
             @endif
           </th>
           
-          @foreach ($dateRange as $month)
+          {{-- @foreach ($dateRange as $month)
             <td data-column="bank-ending">
               @php
                 $formattedMonthEnd = $month->copy()->endOfMonth()->format('Y-m-d');
@@ -135,6 +140,19 @@
                 //$previousMonthBalance[$ba->id] = $monthlyBalance;
               @endphp
               {{ decimy($monthlyBalance) ?? '-' }}
+            </td>
+          @endforeach --}}
+
+          @foreach ($dateRange as $month)
+            @php
+              $formattedMonthEnd = $month->copy()->endOfMonth()->format('Y-m-d');
+              $status = $monthBalances[$formattedMonthEnd][$ba->id]['status'];
+              //dd(($status === 'confirmed' || $status === 'beginning'),$monthBalances[$formattedMonthEnd]);
+            @endphp
+            <td data-column="bank-ending">
+              <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                {{ decimy($monthBalances[$formattedMonthEnd][$ba->id]['balance']) }}
+              </span>
             </td>
           @endforeach
           

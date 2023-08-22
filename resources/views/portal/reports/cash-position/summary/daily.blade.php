@@ -97,7 +97,7 @@
           {{-- <td data-column="bank-ending">1000</td> --}}
           
           <!-- Loop through each day to display balances -->
-          @foreach ($dateRange as $day)
+          {{-- @foreach ($dateRange as $day)
             <td data-column="bank-ending">
               @php
                 $formattedDay = $day->format('Y-m-d');
@@ -118,6 +118,18 @@
               @else
                 {{ decimy(0) }}
               @endif
+            </td>
+          @endforeach --}}
+          @foreach ($dateRange as $day)
+            @php
+              $formattedDay = $day->format('Y-m-d');
+              //dd($dayBalances[$formattedDay][$ba->id],$formattedDay);
+              $status = $dayBalances[$formattedDay][$ba->id]['status'];
+            @endphp
+            <td data-column="bank-ending">
+              <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                {{ decimy($dayBalances[$formattedDay][$ba->id]['balance']) }}
+              </span>
             </td>
           @endforeach
           
