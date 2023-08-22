@@ -32,11 +32,12 @@
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
 <div class="container-fluid">
+  @widget('cash_voucher')
   <div id="tag_container">
     @include('deep.outflows.cash-vouchers.table')
   </div>
