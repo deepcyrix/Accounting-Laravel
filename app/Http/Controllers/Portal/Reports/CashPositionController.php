@@ -156,32 +156,59 @@ class CashPositionController extends Controller
 
     public function quarterly(Request $request)
     {
-        $years = [2022, 2023];
-        $quarter_end_dates = collect($years)
-            ->flatMap(function ($year) {
-                return getQuarterEndDates($year);
-            })
-            ->toArray();
-        $balancesPerQuarter = BankBalance::organizationWide()
-            ->select(
-                'bank_account_id',
-                'date',
-                'status',
-                DB::raw('YEAR(date) as year'),
-                DB::raw('QUARTER(date) as quarter'),
-                DB::raw('MAX(balance) as balance')
-            )
-            // ->whereIn('status', ['confirmed', 'running'])
-            // ->whereIn('date', $quarter_end_dates)
-            ->latest('date')
-            ->groupBy('bank_account_id', 'year', 'quarter', 'date','status')
-            ->orderBy('status', 'desc')
-            ->orderBy('quarter', 'asc')
-            ->orderBy('year', 'asc')
+        // $years = [2022, 2023];
+        // $quarter_end_dates = collect($years)
+        //     ->flatMap(function ($year) {
+        //         return getQuarterEndDates($year);
+        //     })
+        //     ->toArray();
+        // $balancesPerQuarter = BankBalance::organizationWide()
+        //     ->select(
+        //         'bank_account_id',
+        //         'date',
+        //         'status',
+        //         DB::raw('YEAR(date) as year'),
+        //         DB::raw('QUARTER(date) as quarter'),
+        //         DB::raw('MAX(balance) as balance')
+        //     )
+        //     // ->whereIn('status', ['confirmed', 'running'])
+        //     // ->whereIn('date', $quarter_end_dates)
+        //     ->latest('date')
+        //     ->groupBy('bank_account_id', 'year', 'quarter', 'date','status')
+        //     ->orderBy('status', 'desc')
+        //     ->orderBy('quarter', 'asc')
+        //     ->orderBy('year', 'asc')
+        //     ->get();
+        $startDate = now()->startOfYear()->subYears(1)->toDateString(); // Start of the previous year
+        $endDate = now()->endOfYear()->toDateString(); // End of the current year
+        
+        $dateRange = Carbon::parse($startDate)->quartersUntil($endDate)->toArray();
+        
+        $bankAccounts = BankAccount::organizationWide()
+            ->with([
+                'balances' => function ($query) use ($startDate, $endDate) {
+                    $query->whereBetween('date', [$startDate, $endDate])->latest('date');
+                }
+            ])
             ->get();
+        
+        $totalBalances = [];
+        $previousQuarterBalances = [];
+
+        foreach ($dateRange as $quarter) {
+            $formattedQuarterEnd = $quarter->copy()->endOfQuarter()->format('Y-m-d'); // End of the quarter
+            foreach ($bankAccounts as $ba) {
+                $latestBalance = $ba->balances->where('date', '<=', $formattedQuarterEnd)->first();
+                if (!isset($previousQuarterBalances[$ba->id])) {
+                    $previousQuarterBalances[$ba->id] = $latestBalance ? $latestBalance->balance : 0;
+                }
+                $totalBalances[$formattedQuarterEnd] = ($totalBalances[$formattedQuarterEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : $previousQuarterBalances[$ba->id]);
+                $previousQuarterBalances[$ba->id] = $totalBalances[$formattedQuarterEnd]; // Update previous quarter balance
+            }
+        }
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.summary.quarterly')->with(compact('balancesPerQuarter', 'years'))->render(),
+            'html' => view(userSide() . '.reports.cash-position.summary.quarterly')->with(compact('bankAccounts', 'dateRange', 'totalBalances'))->render(),
         ]);
     }
 
