@@ -40,6 +40,7 @@
 
 @section('content')
 <div class="container-fluid">
+  @widget('acknowledgement_receipt')
   <div id="tag_container">
     @include('portal.inflows.acknowledgement-receipts.table')
   </div>
