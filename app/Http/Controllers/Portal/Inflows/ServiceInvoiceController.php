@@ -31,12 +31,22 @@ class ServiceInvoiceController extends InvoiceController
             ['name' => 'Service Invoices for ' . $org->name],
         ];
 
+        $listedStatus = [
+            'Draft',
+            'Sent to client',
+            'Partially collected',
+            'Fully collected',
+            'Tax Certificate On-hand'
+        ];
+
         $customers = Customer::organizationWide()->get();
         $search = $request->get('search', '');
+        $status = $request->get('status', '');
         $invoices = Invoice::organizationWide()
             ->whereCategory('service')
             ->search($search)
             ->sortable()
+            ->statusSort($status, $listedStatus)
             ->latest();
 
         $invoices = setSessionDateRangePaginate($request, 'invoices', $invoices, 'inv_date');
@@ -46,7 +56,7 @@ class ServiceInvoiceController extends InvoiceController
             return view('portal.inflows.service-invoices.table', compact('invoices'));
         }
 
-        return view('portal.inflows.service-invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers'));
+        return view('portal.inflows.service-invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers', 'listedStatus'));
     }
 
     public function create(Request $request)
