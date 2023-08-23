@@ -185,10 +185,8 @@ class BankAccountController extends Controller
         $bankAccount = BankAccount::find($bankAccountId);
         $balanceEntry = BankBalance::accountWide($bankAccountId)
             ->dateWide($date)->whereStatus('confirmed')->first();
-
         if ($balanceEntry) {
-            $balanceEntry->status = 'running';
-            $balanceEntry->save();
+            $balanceEntry->delete();
         } else {
             return response()->json(['type' => 'error', 'msg' => 'Balance entry not found.']);
         }

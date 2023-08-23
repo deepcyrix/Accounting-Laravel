@@ -1127,14 +1127,16 @@ $(document).on('change', '#sel_year', function() {
         const transactions = data.transactions;
         $('#bebdate_label').text('Transaction Date: ' + data.transactions[0].formattedDate);
         const selectElement = document.getElementById("transactionDropdown");
+        selectElement.innerHTML = '';
         transactions.forEach(transaction => {
           const option = document.createElement("option");
           option.value = transaction.code;
           option.text = `${transaction.code}: ` + formatCurrency(transaction.balance, data.currency);
           selectElement.appendChild(option);
         });
+        console.log(transactions.length);
         if (transactions.length > 0) {
-          selectElement.selectedIndex = transactions.length;
+          selectElement.selectedIndex = transactions.length - 1;
         }
       });
   });
