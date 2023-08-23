@@ -399,10 +399,22 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-confirm-form" action="{{ route('portal.bank-accounts.confirm') }}" method="POST">
+          <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route('portal.bank-accounts.confirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_date">
             <input type="hidden" name="bank_account_id" id="bank_account_idx">
+            <div class="mb-3">
+              <label class="form-label required" id="bebdate_label">Transactions for </label>
+              <select class="form-control" name="trans_code" id="transactionDropdown" required>
+                <option value="" disabled>Select</option>
+              </select>
+              <div class="valid-feedback">
+                Looks good!
+              </div>
+              <div class="invalid-feedback">
+                Please select transaction entry
+              </div>
+            </div>
             <div class="row">
               <div class="col-auto">
                 <a href="#" class="btn w-100" data-bs-dismiss="modal">
@@ -1105,11 +1117,26 @@ $(document).on('change', '#sel_year', function() {
   $('#modal-confirm-beb').on('show.bs.modal', function(e) {
     var link = $(e.relatedTarget),
       bebdate = link.data('beb_date'),
+      bankAccount = $('#rec_bank_account').val(),
       modal = $(this);
       modal.find('#beb_date').val(bebdate);
-      modal.find('#bank_account_idx').val($('#rec_bank_account').val());
-      console.log(bebdate + ' ' + $('#rec_bank_account').val());
-    // $('#modal-confirm-beb-form').attr('action', url);
+      modal.find('#bank_account_idx').val(bankAccount);
+      console.log(bebdate + ' ' + bankAccount);
+
+      $.get(route('portal.bank-transactions.fetchDayTransactions', [bankAccount, bebdate]), function (data) {
+        const transactions = data.transactions;
+        $('#bebdate_label').text('Transaction Date: ' + data.transactions[0].formattedDate);
+        const selectElement = document.getElementById("transactionDropdown");
+        transactions.forEach(transaction => {
+          const option = document.createElement("option");
+          option.value = transaction.code;
+          option.text = `${transaction.code}: ` + formatCurrency(transaction.balance, data.currency);
+          selectElement.appendChild(option);
+        });
+        if (transactions.length > 0) {
+          selectElement.selectedIndex = transactions.length;
+        }
+      });
   });
 </script>
 
@@ -1148,7 +1175,8 @@ $(document).on('change', '#sel_year', function() {
       data: {
         _token: $('meta[name="csrf-token"]').attr('content'),
         beb_date: $('#beb_date').val(),
-        bank_account_id: $('#bank_account_idx').val()
+        bank_account_id: $('#bank_account_idx').val(),
+        trans_code: $('#transactionDropdown').val()
       },
       success: function(response) {
         $('#modal-confirm-beb').modal('hide');

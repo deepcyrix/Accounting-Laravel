@@ -18,6 +18,7 @@ Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
 
     Route::post('bank-transactions/fetch/balance-history', [BankTransactionController::class, 'fetchBalanceHistory'])->name('bank-transactions.fetchBalanceHistory');
 
+    Route::get('bank-transactions-confirm/{account}/fetch/{date}/daytransactions', [BankTransactionController::class, 'fetchDayTransactions'])->name('bank-transactions.fetchDayTransactions');
     Route::post('bank-transactions-import', [BankTransactionController::class, 'import'])->name('bank-transactions.import');
     Route::post('bank-transactions-upload/multiple/{id}', [BankTransactionController::class, 'multipleUpload'])->name('bank-transactions.multipleUpload');
     Route::post('bank-transactions-upload/{id}', [BankTransactionController::class, 'uploadStatement'])->name('bank-transactions.uploadStatement');

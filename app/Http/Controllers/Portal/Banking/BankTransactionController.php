@@ -93,7 +93,7 @@ class BankTransactionController extends Controller
                 return redirect()->back()
                     ->withDanger('Cannot create withdraw entry when beginning balance is 0.00');
             }
-            //case: craete first running entry when there is none
+            //case: create first running entry when there is none
             if (!$runningEntry) {
                 BankBalance::create([
                     'organization_id' => $org->id,
@@ -238,6 +238,18 @@ class BankTransactionController extends Controller
 
         return redirect()->route('portal.bank-transactions.index')
             ->with('success', 'Selected entries have been deleted!');
+    }
+
+    public function fetchDayTransactions($acct, $date)
+    {
+        $transactions = BankTransaction::organizationWide()
+            ->accountWide($acct)->dateWide($date)
+            ->select(['bank_account_id', 'code', 'balance', 'date'])->get();
+
+        return response()->json([
+            'transactions'=>$transactions,
+            'currency' => $transactions[0]->bankAccount->currency_symbol
+        ]);
     }
 
     public function fetch(Request $request)
