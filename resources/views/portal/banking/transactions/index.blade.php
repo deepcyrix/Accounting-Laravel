@@ -102,7 +102,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       <div class="col-12 mb-3" id="filter-zone">
-        <form id="selform" action="{{-- {{ route('portal.bank-trans') }} --}}" method="GET">
+        <form id="selform" action="" method="GET">
         @csrf
             <div class="row">
               <div class="col-5 me-0">
