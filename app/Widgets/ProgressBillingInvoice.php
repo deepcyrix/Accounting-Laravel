@@ -4,48 +4,29 @@ namespace App\Widgets;
 
 use App\Models\Inflows\Invoice;
 use Arrilot\Widgets\AbstractWidget;
+use Illuminate\Database\Eloquent\Model;
 
 class ProgressBillingInvoice extends AbstractWidget
 {
-    /**
-     * The configuration array.
-     *
-     * @var array
-     */
     protected $config = [];
 
-    /**
-     * Treat this method as a controller action.
-     * Return view() or other content to display.
-     */
+    protected Model $model;
+
     public function run()
     {
+        $this->model = new Invoice();
+
         $total = Invoice::organizationWide()->whereCategory('progress-billing')->count();
 
-        $draftCount = Invoice::organizationWide()->whereCategory('progress-billing')
-        ->whereHas('statusFlags', function ($query) {
-            $query->where('name', 'Draft');
-        })->count();
+        $draftCount = $draftCount = $this->queryStatusCount('Draft');
 
-        $sentCount = Invoice::organizationWide()->whereCategory('progress-billing')
-            ->whereHas('statusFlags', function ($query) {
-                $query->where('name', 'Sent to client');
-            })->count();
+        $sentCount = $this->queryStatusCount('Sent to Client');
 
-        $partiallyCollectedCount = Invoice::organizationWide()->whereCategory('progress-billing')
-            ->whereHas('statusFlags', function ($query) {
-                $query->where('name', 'Partially collected');
-            })->count();
+        $partiallyCollectedCount = $this->queryStatusCount('Partially collected');
 
-        $fullyCollectedCount = Invoice::organizationWide()->whereCategory('progress-billing')
-            ->whereHas('statusFlags', function ($query) {
-                $query->where('name', 'Fully collected');
-            })->count();
+        $fullyCollectedCount = $this->queryStatusCount('Fully collected');
 
-        $taxCertCount = Invoice::organizationWide()->whereCategory('progress-billing')
-            ->whereHas('statusFlags', function ($query) {
-                $query->where('name', 'Tax Certificate On-hand');
-            })->count();
+        $taxCertCount = $this->queryStatusCount('Tax Certificate On-hand');
 
         return view('widgets.progress_billing_invoice', [
             'config' => $this->config,
@@ -56,5 +37,19 @@ class ProgressBillingInvoice extends AbstractWidget
             'fullyCollectedCount' => $fullyCollectedCount,
             'taxCertCount' => $taxCertCount
         ]);
+    }
+
+    public function queryStatusCount(string $statusName): int
+    {
+        return Invoice::organizationWide()->whereCategory('progress-billing')
+            ->whereHas('statusFlags', function ($q) use ($statusName) {
+                $q->where('name', $statusName)
+                    ->where('id', function ($q) {
+                        $q->selectRaw('MAX(id)')
+                            ->from('status_flags')
+                            ->whereColumn('flaggable_id', $this->model->getTable().'.'.$this->model->getKeyName())
+                            ->where('status_flags.flaggable_type', $this->model->getMorphClass());
+                    });
+            })->count();
     }
 }
