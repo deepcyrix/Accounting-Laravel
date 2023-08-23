@@ -102,7 +102,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       <div class="col-12 mb-3" id="filter-zone">
-        <form id="selform" action="{{-- {{ route('portal.bank-trans') }} --}}" method="GET">
+        <form id="selform" action="" method="GET">
         @csrf
             <div class="row">
               <div class="col-5 me-0">
@@ -399,10 +399,22 @@
       </div>
       <div class="modal-footer">
         <div class="w-100">
-          <form id="modal-confirm-form" action="{{ route('portal.bank-accounts.confirm') }}" method="POST">
+          <form id="modal-confirm-form" class="needs-validation" novalidate action="{{ route('portal.bank-accounts.confirm') }}" method="POST">
             @csrf
             <input type="hidden" name="beb_date" id="beb_date">
             <input type="hidden" name="bank_account_id" id="bank_account_idx">
+            <div class="mb-3">
+              <label class="form-label required" id="bebdate_label">Transactions for </label>
+              <select class="form-control" name="trans_code" id="transactionDropdown" required>
+                <option value="" disabled>Select</option>
+              </select>
+              <div class="valid-feedback">
+                Looks good!
+              </div>
+              <div class="invalid-feedback">
+                Please select transaction entry
+              </div>
+            </div>
             <div class="row">
               <div class="col-auto">
                 <a href="#" class="btn w-100" data-bs-dismiss="modal">
@@ -750,7 +762,7 @@ function load_table(xbank_account_id, xyear) {
       },
       dataType: "json",
       },
-      order: [[2, 'asc'], [12, 'desc']],
+      order: [[2, 'asc'], [1, 'asc']],
       columns: [
         { "data": "id" },
         { "data": "code" },
@@ -882,17 +894,10 @@ function load_table(xbank_account_id, xyear) {
               </td>`;
           }
         },
-        // {
-        //   targets: 9,
-        //   render: function(data, type, full, meta) {
-        //       return '<a href="#">' + data + '</a>';
-        //   }
-        // },
         { orderable: false, targets: [3,4,5,6,7,8] },
         { className: 'dt-body-right bordered', targets: [4,5,6,10,11] },
         { className: 'bordered text-wrap', targets: [3] },
         { className: 'text-center', targets: [9] },
-        // { visible: false, targets: [8,9] },
         {
           // Actions
           targets: -1,
@@ -909,19 +914,7 @@ function load_table(xbank_account_id, xyear) {
               @can('delete banktransactions')
               <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('portal.bank-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
               @endcan
-              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href=""><i class="ti ti-eye me-1"></i>View Details</a></li>
-                    <li class="mt-0 mb-0">
-                      <hr class="dropdown-divider">
-                    </li>
-                    <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-symlink me-1"></i>View PRF</a></li>
-                    <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-report me-1"></i>View Liquidation</a></li>
-                    <li>
-                      <hr class="dropdown-divider">
-                    </li>
-                    <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
-                  </ul>`
+              `
             );
           }
         }
@@ -1105,11 +1098,27 @@ $(document).on('change', '#sel_year', function() {
   $('#modal-confirm-beb').on('show.bs.modal', function(e) {
     var link = $(e.relatedTarget),
       bebdate = link.data('beb_date'),
+      bankAccount = $('#rec_bank_account').val(),
       modal = $(this);
       modal.find('#beb_date').val(bebdate);
-      modal.find('#bank_account_idx').val($('#rec_bank_account').val());
-      console.log(bebdate + ' ' + $('#rec_bank_account').val());
-    // $('#modal-confirm-beb-form').attr('action', url);
+      modal.find('#bank_account_idx').val(bankAccount);
+
+      $.get(route('portal.bank-transactions.fetchDayTransactions', [bankAccount, bebdate]), function (data) {
+        const transactions = data.transactions;
+        $('#bebdate_label').text('Transaction Date: ' + data.transactions[0].formattedDate);
+        const selectElement = document.getElementById("transactionDropdown");
+        selectElement.innerHTML = '';
+        transactions.forEach(transaction => {
+          const option = document.createElement("option");
+          option.value = transaction.code;
+          option.text = `${transaction.code}: ` + formatCurrency(transaction.balance, data.currency);
+          selectElement.appendChild(option);
+        });
+
+        if (transactions.length > 0) {
+          selectElement.selectedIndex = transactions.length - 1;
+        }
+      });
   });
 </script>
 
@@ -1148,7 +1157,8 @@ $(document).on('change', '#sel_year', function() {
       data: {
         _token: $('meta[name="csrf-token"]').attr('content'),
         beb_date: $('#beb_date').val(),
-        bank_account_id: $('#bank_account_idx').val()
+        bank_account_id: $('#bank_account_idx').val(),
+        trans_code: $('#transactionDropdown').val()
       },
       success: function(response) {
         $('#modal-confirm-beb').modal('hide');

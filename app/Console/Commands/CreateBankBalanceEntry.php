@@ -35,18 +35,25 @@ class CreateBankBalanceEntry extends Command
             $latestTransaction = $account->latest_transaction_entry;
             $latestDate = Carbon::parse($latestTransaction->date);
             $currentDate = Carbon::now();
+            $latestDateFormatted = $latestDate->format('Y-m-d');
 
             while ($latestDate->lessThanOrEqualTo($currentDate)) {
+                $latestDatebalanceEntry = BankBalance::accountWide($account->id)
+                    ->dateWide($latestDateFormatted)->first();
+                if ($latestDatebalanceEntry) {
+                    $latestDatebalanceEntry->delete();
+                }
                 $bb = BankBalance::create([
                     'organization_id' => $account->organization_id,
                     'bank_account_id' => $account->id,
-                    'date' => $latestDate,
+                    'date' => $latestDateFormatted,
                     'balance' => $latestTransaction->balance,
                     'status' => 'running',
                 ]);
-                $latestDate->addDay();
 
                 tracelog($bb, 'Bank balance history created for bank account ' . $account->bank_filter . ' on ' . $latestDate);
+
+                $latestDate->addDay(); //add day for next iteration
             }
         }
     }

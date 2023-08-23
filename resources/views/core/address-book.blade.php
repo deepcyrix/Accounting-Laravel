@@ -15,14 +15,14 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
+      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-map icon"></i>
         Add Address
       </a>
       {{-- @include('_partials.drop-actions') --}}
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -36,7 +36,7 @@
             <div>
               <div class="card-title">
                 <a href="" target="_blank">
-                  {{ ucfirst($address->type) ?? '-' }} 
+                  {{ ucfirst($address->type) ?? '-' }}
                   {{-- ({{ $address->is_active == true ? 'default '.$address->type : '-' }}) --}}
                   {{ $address->is_active == true ? '(default address)' : '' }}
                 </a>
