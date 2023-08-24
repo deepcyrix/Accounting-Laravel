@@ -762,7 +762,7 @@ function load_table(xbank_account_id, xyear) {
       },
       dataType: "json",
       },
-      order: [[2, 'asc'], [12, 'desc']],
+      order: [[2, 'asc'], [1, 'asc']],
       columns: [
         { "data": "id" },
         { "data": "code" },
@@ -894,17 +894,10 @@ function load_table(xbank_account_id, xyear) {
               </td>`;
           }
         },
-        // {
-        //   targets: 9,
-        //   render: function(data, type, full, meta) {
-        //       return '<a href="#">' + data + '</a>';
-        //   }
-        // },
         { orderable: false, targets: [3,4,5,6,7,8] },
         { className: 'dt-body-right bordered', targets: [4,5,6,10,11] },
         { className: 'bordered text-wrap', targets: [3] },
         { className: 'text-center', targets: [9] },
-        // { visible: false, targets: [8,9] },
         {
           // Actions
           targets: -1,
@@ -921,19 +914,7 @@ function load_table(xbank_account_id, xyear) {
               @can('delete banktransactions')
               <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('portal.bank-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
               @endcan
-              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href=""><i class="ti ti-eye me-1"></i>View Details</a></li>
-                    <li class="mt-0 mb-0">
-                      <hr class="dropdown-divider">
-                    </li>
-                    <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-symlink me-1"></i>View PRF</a></li>
-                    <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-report me-1"></i>View Liquidation</a></li>
-                    <li>
-                      <hr class="dropdown-divider">
-                    </li>
-                    <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
-                  </ul>`
+              `
             );
           }
         }
@@ -1121,7 +1102,6 @@ $(document).on('change', '#sel_year', function() {
       modal = $(this);
       modal.find('#beb_date').val(bebdate);
       modal.find('#bank_account_idx').val(bankAccount);
-      console.log(bebdate + ' ' + bankAccount);
 
       $.get(route('portal.bank-transactions.fetchDayTransactions', [bankAccount, bebdate]), function (data) {
         const transactions = data.transactions;
@@ -1134,7 +1114,7 @@ $(document).on('change', '#sel_year', function() {
           option.text = `${transaction.code}: ` + formatCurrency(transaction.balance, data.currency);
           selectElement.appendChild(option);
         });
-        console.log(transactions.length);
+
         if (transactions.length > 0) {
           selectElement.selectedIndex = transactions.length - 1;
         }
