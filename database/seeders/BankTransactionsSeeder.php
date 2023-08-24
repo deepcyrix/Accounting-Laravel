@@ -34,22 +34,22 @@ class BankTransactionsSeeder extends Seeder
             $bankBalanceModel->save();
         }
 
-        foreach ($dates as $date) {
-            foreach ($bankAccountIds as $bankAccountId) {
-                $balance3 = [
-                    'organization_id' => 1,
-                    'bank_account_id' => $bankAccountId,
-                    'date' => $date->toDateString(),
-                    'balance' => rand(10000, 1000000),
-                    'status' => 'confirmed',
-                    'remarks' => 'Ending balance',
-                    'created_at' => Carbon::now(),
-                    'updated_at' => Carbon::now(),
-                ];
-                $bankBalanceModel = new BankBalance($balance3);
-                $bankBalanceModel->save();
-            }
-        }
+        // foreach ($dates as $date) {
+        //     foreach ($bankAccountIds as $bankAccountId) {
+        //         $balance3 = [
+        //             'organization_id' => 1,
+        //             'bank_account_id' => $bankAccountId,
+        //             'date' => $date->toDateString(),
+        //             'balance' => rand(10000, 1000000),
+        //             'status' => 'confirmed',
+        //             'remarks' => 'Ending balance',
+        //             'created_at' => Carbon::now(),
+        //             'updated_at' => Carbon::now(),
+        //         ];
+        //         $bankBalanceModel = new BankBalance($balance3);
+        //         $bankBalanceModel->save();
+        //     }
+        // }
 
         // Populate Bank Transactions
         $dates = CarbonPeriod::create(Carbon::now()->subDays(180), Carbon::now());
@@ -64,7 +64,9 @@ class BankTransactionsSeeder extends Seeder
                         ->first()->balance ?? 0;
                     $withdrawal = null;
                     $deposit = null;
-                    if (rand(0, 1)) {
+                    // Generate a random number between 0 and the previous balance
+                    // to ensure that the withdrawal amount doesn't exceed the balance
+                    if ($prevBalance[$bankAccountId] > 0 && rand(0, 1) == 1) {
                         $withdrawal = rand(1, $prevBalance[$bankAccountId]);
                     } else {
                         $deposit = rand(1, 999999);
@@ -90,6 +92,29 @@ class BankTransactionsSeeder extends Seeder
                     // Generate transaction code
                     $bankTransactionModel = new BankTransaction($bankTransaction);
                     $bankTransactionModel->save();
+
+                    $confirmedEntry = BankBalance::accountWide($bankAccountId)
+                        ->dateWide($bankTransactionModel->date) //get runing entry by date
+                        ->whereStatus('confirmed')->latest()->first();
+
+                    
+                    if(!$confirmedEntry){
+                        $balance3 = [
+                            'organization_id' => 1,
+                            'bank_account_id' => $bankAccountId,
+                            // 'bank_transaction_id' => $bankTransactionModel->id,
+                            'date' => $date->toDateString(),
+                            'balance' => $bankTransactionModel->balance,
+                            'status' => 'confirmed',
+                            'remarks' => 'Ending balance',
+                            'created_at' => Carbon::now(),
+                            'updated_at' => Carbon::now(),
+                        ];
+                        
+                        $bankBalanceModel = new BankBalance($balance3);
+                        $bankBalanceModel->save();
+                    }
+                    
                 }
             }
         }

@@ -270,7 +270,7 @@ class OtherInflowController extends Controller
 
             return view(
                 'deep.inflows.other-inflows.show',
-                compact('breadcrumbs', 'org', 'ot', 'activities', 'projects')
+                compact('breadcrumbs', 'org', 'ot', 'activities', 'projects','signatories')
             );
         } else {
             return redirect()->route('deep.other-inflows.index')

@@ -75,9 +75,14 @@ class BankAccount extends Model
         return $this->balances()->confirmed()->first();
     }
 
+    // public function getLatestEntryAttribute()
+    // {
+    //     return $this->balances()->latest('date')->first();
+    // }
+
     public function getLatestEntryAttribute()
     {
-        return $this->balances()->latest('date')->first();
+        return $this->balances()->latest('date')->orderBy('id','desc')->first();
     }
 
     public function getLatestTransactionEntryAttribute()

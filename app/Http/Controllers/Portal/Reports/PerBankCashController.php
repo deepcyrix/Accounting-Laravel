@@ -126,6 +126,7 @@ class PerBankCashController extends Controller
                 'bank_transactions.withdrawal',
                 'bank_transactions.deposit',
                 'bank_transactions.id',
+                'bank_balances.date'
                 )
                 ->where('bank_balances.organization_id', auser()->active_organization_id)
                 ->whereIn('status', ['confirmed', 'running'])
@@ -135,11 +136,12 @@ class PerBankCashController extends Controller
                         ->on('bank_transactions.date', '=', 'bank_balances.date');
                 })
                 ->groupBy('bank_account_id', 'year', 'week', 'bank_balances.balance', 'status','bank_transactions.withdrawal',
-                'bank_transactions.deposit','bank_transactions.id',)
+                'bank_transactions.deposit','bank_transactions.id','bank_balances.date')
                 ->orderBy('bank_account_id', 'desc')
                 ->orderBy('status', 'desc')
                 ->orderBy('year')
                 ->orderBy('week')
+                ->latest('bank_balances.date')
                 ->get();
 
         return response()->json([

@@ -7,6 +7,7 @@ use App\Models\MediaFile;
 use App\Models\Organization;
 use App\Models\Scopes\Searchable;
 use App\Models\Signatory;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -101,6 +102,11 @@ class AcknowledgementReceipt extends Model
         return $this->attachments()->whereType('ff')->first()->uuid;
     }
 
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+    
     /**Start Custom Events here */
     public function uploaded()
     {

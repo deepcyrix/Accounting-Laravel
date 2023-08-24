@@ -17,18 +17,19 @@ class OtherInflowFactory extends Factory
     public function definition()
     {
         $frequency = $this->faker->randomElement(['onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly']);
+        $randomDate = $this->faker->dateTimeBetween('2023-08-01', '2023-09-31')->format('Y-m-d');
         if ($frequency == 'onetime') {
             $expected_date = $this->faker->date;
             $startDate = null;
             $endDate = null;
         } else {
-            $startDate = $this->faker->dateTimeBetween('-1 month', 'now');
+            $startDate = $this->faker->dateTimeBetween('-1 month', $randomDate);
             $endDate = $this->faker->dateTimeBetween($startDate, '+1 month');
         }
 
         return [
             'description' => $this->faker->text(10),
-            'expected_date' => date('Y-m-d'),
+            'expected_date' => $randomDate,
             'start_date' => $startDate,
             'end_date' => $endDate,
             'total_expected_amt' => $this->faker->randomNumber(3),
