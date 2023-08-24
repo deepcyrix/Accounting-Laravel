@@ -95,16 +95,11 @@ class RollingCashController extends Controller
         }
 
         $lastBankBalanceTotal = $balanceSum;
-        // $lastBankBalanceTotal = $bankBalances->first()->balance;
-        // dd($lastBankBalance, $latestDate);
-        // // $lastBankBalanceTotal = 0;
-        // if($lastBankBalance){
-        //     $lastBankBalanceTotal = $lastBankBalance->balance;
-        // }
-        // dd($latestDate, $lastBankBalance);
         $invoices = Invoice::organizationWide()
-            ->whereIn('due_date', generateDateRange($reportDate,end($rangeFromNow)))
+            //->whereIn('due_date', generateDateRange($reportDate,end($rangeFromNow)))
+            ->where('due_date', '<=', end($rangeFromNow))
             ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->orderBy('due_date')
             ->get();
         $invoicesByDueDate = $invoices;
         $invoiceTotals = [];
@@ -115,6 +110,9 @@ class RollingCashController extends Controller
                 $date = $date->toDateString();
             }
             $invoicesForDueDate = $invoicesByDueDate->whereIn('due_date', generateDateRange($date,$dueDate));
+            if($index == 0){
+                $invoicesForDueDate = $invoicesByDueDate->where('due_date','<=', $dueDate);
+            }
             if ($invoicesForDueDate) {
                 $invoiceTotals[$dueDate] = $invoicesForDueDate->sum('total');
             } else {
@@ -127,8 +125,10 @@ class RollingCashController extends Controller
         ->where('status', 'active')
         ->where(function ($query) use ($reportDate,$rangeFromNow) {
             // $query->whereBetween('expected_date', [$rangeFromNow[0], end($rangeFromNow)]);
-            $query->whereIn('expected_date', generateDateRange($reportDate,end($rangeFromNow)));
+            //$query->whereIn('expected_date', generateDateRange($reportDate,end($rangeFromNow)));
+            $query->where('expected_date', '<=', end($rangeFromNow));
         })
+        ->orderBy('expected_date')
         ->get();
         $otherInflowsByDueDate = $otherInflows;
         $otherInflowTotals = [];
@@ -141,9 +141,9 @@ class RollingCashController extends Controller
             }
             $otherInflowsForDueDate = $otherInflowsByDueDate
                                         ->whereIn('expected_date', generateDateRange($date,$dueDate));
-            // if($index == 0){
-            //     dd(generateDateRange($date,$dueDate),$date,$dueDate,$rangeFromNow);
-            // }
+            if($index == 0){
+                $otherInflowsForDueDate = $otherInflowsByDueDate->where('expected_date','<=', $dueDate);
+            }
             
             if ($otherInflowsForDueDate) {
                 $otherInflowTotals[$dueDate] = $otherInflowsForDueDate->sum('total_expected_amt');
@@ -154,10 +154,13 @@ class RollingCashController extends Controller
         }
 
         $paymentRequests = PaymentRequest::organizationWide()
-            ->whereIn('req_payment_date', generateDateRange($reportDate,end($rangeFromNow)))
+            //->whereIn('req_payment_date', generateDateRange($reportDate,end($rangeFromNow)))
+            ->where('req_payment_date', '<=', end($rangeFromNow))
             ->whereHas('statusFlags', function ($query) {
                 $query->whereIn('name', ['Approved/Uploaded PDF', 'Closed']);
-            })->get();
+            })
+            ->orderBy('req_payment_date')
+            ->get();
 
         $paymentRequestsByDueDate = $paymentRequests;
         $paymentRequestTotals = [];
@@ -168,6 +171,9 @@ class RollingCashController extends Controller
                 $date = $date->toDateString();
             }
             $paymentRequestsForDueDate = $paymentRequestsByDueDate->whereIn('req_payment_date', generateDateRange($date,$dueDate));
+            if($index == 0){
+                $paymentRequestsForDueDate = $paymentRequestsByDueDate->where('req_payment_date','<=', $dueDate);
+            }
             if ($paymentRequestsForDueDate) {
                 $paymentRequestTotals[$dueDate] = $paymentRequestsForDueDate->sum('total_amt');
             } else {
@@ -179,8 +185,10 @@ class RollingCashController extends Controller
         $budgetAllocations = BudgetAllocation::organizationWide()
             ->whereIn('status', ['uploaded', 'submitted','processed','active'])
             ->where(function ($query) use ($reportDate,$rangeFromNow) {
-                $query->whereIn('approx_date', generateDateRange($reportDate,end($rangeFromNow)));
+                //$query->whereIn('approx_date', generateDateRange($reportDate,end($rangeFromNow)));
+                $query->where('approx_date', '<=', end($rangeFromNow));
             })
+            ->orderBy('approx_date')
             ->get();
 
         $budgetAllocationsByDueDate = $budgetAllocations;
@@ -192,6 +200,9 @@ class RollingCashController extends Controller
                 $date = $date->toDateString();
             }
             $budgetAllocationsForDueDate = $budgetAllocationsByDueDate->whereIn('approx_date', generateDateRange($date,$dueDate));
+            if($index == 0){
+                $budgetAllocationsForDueDate = $budgetAllocationsByDueDate->where('approx_date','<=', $dueDate);
+            }
             if ($budgetAllocationsForDueDate) {
                 $budgetAllocationTotals[$dueDate] = $budgetAllocationsForDueDate->sum('total_amt');
             } else {

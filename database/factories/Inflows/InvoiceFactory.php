@@ -25,7 +25,7 @@ class InvoiceFactory extends Factory
      */
     public function definition()
     {
-        $randomDate = $this->faker->dateTimeBetween('2019-01-01', '2023-04-31')->format('Y-m-d');
+        $randomDate = $this->faker->dateTimeBetween('2023-08-01', '2023-09-31')->format('Y-m-d');
         $dueDate = $this->faker->dateTimeInInterval($randomDate, $interval = '+5 days')->format('Y-m-d');
 
         return [

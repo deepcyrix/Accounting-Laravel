@@ -355,7 +355,12 @@
 			              <td>{{ $othInflow->customer->entry }}</td>
 			              <td>{{ $othInflow->notes }}</td>
 			              <td>{{ $othInflow->description }}</td>
-			              <td><span class="date">{{ date('M d, Y', strtotime($othInflow->expected_date)) }}</span></td>
+			              <td>
+							<span class="date">{{ date('M d, Y', strtotime($othInflow->expected_date)) }}</span>
+							@if(isPastDue($othInflow->expected_date, date('Y-m-d')))
+			              		<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($othInflow->expected_date, date('Y-m-d')) }} Days Past Due</a></div>
+			              	@endif
+						  </td>
 			              <td>{{ decimy($othInflow->total_expected_amt) }}</td>
 	            			</td>
 			            </tr>
@@ -445,7 +450,12 @@
 			              	</ul>
 			              </td>
 			              <td>{{ $ba->purpose }}</td>
-			              <td><span class="date">{{ date('M d, Y', strtotime($ba->approx_date)) }}</span></td>
+			              <td>
+							<span class="date">{{ date('M d, Y', strtotime($ba->approx_date)) }}</span>
+							@if(isPastDue($ba->approx_date, date('Y-m-d')))
+			              		<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($ba->approx_date, date('Y-m-d')) }} Days Past Due</a></div>
+			              	@endif
+						</td>
 			              <td>{{ decimy($ba->total_amt) }}</td>
 			            </tr>
 			            @empty
