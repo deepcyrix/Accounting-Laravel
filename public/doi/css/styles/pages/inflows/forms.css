@@ -78,7 +78,8 @@ div.admin-section {
   border-bottom: 2px dashed lightgray;
   text-align: center;
   height: 10px;
-  margin: 20em -1.4em 0;
+  /*margin: 20em -1.4em 0;*/
+  margin: 12em -1.4em 0;
 }
 div.admin-section span {
   background: #fff;

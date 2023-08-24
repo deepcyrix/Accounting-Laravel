@@ -64,8 +64,12 @@
 
                     <div class="fs-5">
                       <div class="mb-1">
+                        <span class="me-1">TIN:</span>
+                        <span class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No TIN found</span> {{-- 110-412-122-000 --}}
+                      </div>
+                      <div class="mb-1">
                         <span class="me-1">Address:</span>
-                        <span class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No Address Found</span>
+                        {{-- <span class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No Address Found</span> --}}B20 L4, 3rd St., Alfonso Village, <br /> Alapan I-B, Imus, Cavite
                       </div>
                       <div class="mb-1">
                         <span class="me-1">Email:</span>
@@ -73,11 +77,7 @@
                       </div>
                       <div class="mb-1">
                         <span class="me-1">Contact:</span>
-                        <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">No Contact Number Found</span>
-                      </div>
-                      <div class="mb-1">
-                        <span class="me-1">TIN:</span>
-                        <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">No TIN found</span>
+                        {{-- <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">No Contact Number Found</span> --}}+639-26-699-7044
                       </div>
                     </div>
                   </div>
@@ -232,7 +232,7 @@
                   <div class="mb-3">
                     <label class="form-label fw-semibold">Public Notes:</label>
                     {{-- <textarea class="form-control" name="private_notes" rows="4" id="note" placeholder="Invoice private notes.."></textarea> --}}
-                    <textarea class="editor form-control border-0" name="public_notes" id="ckeditor" placeholder="Invoice Public Notes"></textarea>
+                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice Public Notes"></textarea>
                   </div>
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
@@ -301,12 +301,16 @@
                   </div>
                 </div>
               </div>
+              <div class="admin-section no-print">
+                <span>Admin Section</span>
+              </div>
 
-              <div class="row">
+              <div class="row mt-5">
                 <div class="col-12">
                   <div class="mb-3">
                     <label for="public_notes" class="form-label fw-semibold">Private Notes:</label>
-                    <textarea class="form-control" name="public_notes" rows="2" id="note" placeholder="Invoice public notes.."></textarea>
+                   {{--  <textarea class="form-control" name="public_notes" rows="2" id="note" placeholder="Invoice public notes.."></textarea> --}}
+                   <textarea class="editor form-control border-0" name="private_notes" id="ckeditor" placeholder="Invoice Private Notes..."></textarea>
                   </div>
                 </div>
               </div>
@@ -346,6 +350,22 @@
 @section('page-scripts')
 <script src="{{asset('doi/js/scripts/forms/editor/ckeditor.js')}}"></script>
 @include('_partials.validation-js')
+<script>
+  // CKEDITOR.replace( 'public-notes-editor' );
+  CKEDITOR.replace('public-notes-editor', {
+    toolbarGroups: [
+        { name: 'basicstyles', groups: ['basicstyles', 'cleanup'] },
+        { name: 'paragraph', groups: ['list', 'indent', 'align'] },
+        { name: 'styles', groups: ['styles'] },
+        { name: 'colors', groups: ['colors'] },
+        { name: 'clipboard', groups: ['undo', 'redo'] },
+        { name: 'others', groups: ['others'] }
+    ],
+    removeButtons: 'Cut,Copy,Paste,PasteText,PasteFromWord,Anchor,Subscript,Superscript,Table,HorizontalRule,SpecialChar,Image,Link,Unlink,Maximize,Source,About,Save,Templates,NewPage,Preview,Print,Styles,Font,FontSize,CopyFormatting,RemoveFormat',
+    format_tags: 'p;h1;h2;h3;pre',
+    removeDialogTabs: 'image:advanced;link:advanced'
+});
+</script>
 <script type="text/javascript">
   $(".customerselect").select2({
     dropdownAutoWidth: true,
