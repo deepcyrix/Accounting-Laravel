@@ -35,11 +35,12 @@
       @endcanany
       @include('_partials.filter-anchor')
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
 <div class="container-fluid">
+  @widget('acknowledgement_receipt')
   <div id="tag_container">
     @include('deep.inflows.acknowledgement-receipts.table')
   </div>

@@ -37,6 +37,7 @@
 
 @section('content')
 <div class="container-fluid">
+  @widget('telex_voucher')
   <div id="tag_container">
     @include('deep.outflows.telex-vouchers.table')
   </div>

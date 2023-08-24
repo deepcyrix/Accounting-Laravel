@@ -39,6 +39,7 @@
 
 @section('content')
 <div class="container-fluid">
+  @widget('service_invoice')
   <div id="tag_container">
     @include('portal.inflows.service-invoices.table')
   </div>
