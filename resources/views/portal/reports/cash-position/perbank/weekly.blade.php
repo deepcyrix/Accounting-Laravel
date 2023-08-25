@@ -63,7 +63,7 @@
 </div>
 @endforeach --}}
 
-@foreach($balancesPerWeek->groupBy('bank_account_id') as $bank => $balances)
+{{-- @foreach($balancesPerWeek->groupBy('bank_account_id') as $bank => $balances)
 <div class="card pb-0 mb-3">
   @php
     // dd($bank->balances);
@@ -127,31 +127,9 @@
                 {{ decimy(0) }}
               @endif
             @endforeach
-            {{-- @foreach ($balances->groupBy('end_of_week') as $date => $data)
-              @if($bank->balances()->where('date','<=',$date)->latest('date')->orderBy('id','desc')->first() != null)
-                <td data-column="bank-date">
-                  {{ decimy($bank->balances()->where('date','<=',$date)->latest('date')->orderBy('id','desc')->first()->balance) }}
-                </td>
-              @else
-                <td data-column="bank-date">
-                  {{ decimy(0) }}
-                </td>
-              @endif
-            @endforeach --}}
           </tr>
           <tr>
             <th data-column="bank-account" class="vertical-header-column">Total Deposits</th>
-              {{-- @foreach ($bank->balances->groupBy('end_of_week') as $week => $deposit)
-                <td data-column="bank-date">
-                  @php
-                  $balanceSum = 0;
-                  foreach ($deposit->groupBy('date')->where('date','<=',$week) as $date => $account){
-                    $balanceSum += $account->where('date', $date)->unique('id')->sum('deposit');
-                  }
-                  @endphp
-                  {{ decimy($balanceSum) }}
-                </td>
-              @endforeach --}}
               @php
                 $lastBalance = 0;
               @endphp
@@ -179,17 +157,6 @@
           </tr>
           <tr>
             <th data-column="bank-account" class="vertical-header-column">Total Withdrawals</th>
-            {{-- @foreach ($bank->balances->groupBy('end_of_week') as $week => $data)
-                <td data-column="bank-date">
-                  @php
-                  $balanceSum = 0;
-                  foreach ($data->groupBy('date')->where('date','<=',$week) as $date => $account){
-                    $balanceSum += $account->where('date', $date)->unique('id')->sum('withdrawal');
-                  }
-                  @endphp
-                  {{ decimy($balanceSum) }}
-                </td>
-              @endforeach --}}
               @php
                 $lastBalance = 0;
               @endphp
@@ -217,19 +184,6 @@
           </tr>
           <tr>
             <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
-            {{-- @foreach ($bank->balances->groupBy('end_of_week') as $week => $data)
-              <td data-column="bank-date">
-                @php
-                $balanceSum = 0;            
-                foreach ($data->groupBy('date')->where('date','<=',$week) as $date => $account){
-                  $balanceSum += $account->where('date', $date)->unique('id')->sum('balance');
-                  $balanceSum -= $account->where('date', $date)->unique('id')->sum('withdrawal');
-                  //$balanceSum += $account->where('date', $date)->unique('id')->sum('deposit');
-                }
-                @endphp
-                {{ decimy($balanceSum) }}
-              </td>
-            @endforeach --}}
             @php
               $lastBalance = 0;
             @endphp
@@ -253,6 +207,87 @@
               @else
                 {{ $decimy(0) }}
               @endif
+            @endforeach
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+@endforeach --}}
+
+@foreach($bankAccounts as $ba)
+<div class="card pb-0 mb-3">
+  <div class="mb-0 pt-3 px-3 fs-4 fw-bold">{{ $ba->bank_filter }}</div>
+  <div class="card-body m-0">
+    <div id="table-scroll" class="table-scroll">
+      <table id="main-table" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+        <thead>
+          <tr>
+            <th class="vheader-label text-bottom" rowspan="2">*Amounts in PHP</th>
+            {{-- <th class="year-header" data-column="bank-date" colspan="{{ count($weeks) }}">{{ $year }}</th> --}}
+          </tr>
+          <tr>
+            @foreach ($dateRange as $week)
+              <th class="latest" data-column="bank-date">{{ $week->copy()->endOfWeek()->format("M d") }}</th>
+            @endforeach
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th data-column="bank-account">Beginning Balance</th>
+            @foreach ($dateRange as $week)
+              @php
+                $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d');
+                $status = $beginBalances[$formattedWeekEnd][$ba->id]['status'];
+              @endphp
+              <td data-column="bank-ending">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                  {{ decimy($beginBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+                </span>
+              </td>
+            @endforeach
+          </tr>
+          <tr>
+            <th data-column="bank-account" class="vertical-header-column">Total Deposits</th>
+            @foreach ($dateRange as $week)
+              @php
+                $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d');
+                $status = $depositBalances[$formattedWeekEnd][$ba->id]['status'];
+              @endphp
+              <td data-column="bank-ending">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                  {{ decimy($depositBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+                </span>
+              </td>
+            @endforeach
+          </tr>
+          <tr>
+            <th data-column="bank-account" class="vertical-header-column">Total Withdrawals</th>
+            @foreach ($dateRange as $week)
+              @php
+                $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d');
+                $status = $withdrawalBalances[$formattedWeekEnd][$ba->id]['status'];
+              @endphp
+              <td data-column="bank-ending">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                  {{ decimy($withdrawalBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+                </span>
+              </td>
+            @endforeach
+          </tr>
+          <tr>
+            <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
+            @foreach ($dateRange as $week)
+              @php
+                $formattedWeekEnd = $week->copy()->endOfWeek()->format('Y-m-d');
+                $status = $weekBalances[$formattedWeekEnd][$ba->id]['status'];
+              @endphp
+              <td data-column="bank-ending">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                  {{ decimy($weekBalances[$formattedWeekEnd][$ba->id]['balance']) }}
+                </span>
+              </td>
             @endforeach
           </tr>
         </tbody>
