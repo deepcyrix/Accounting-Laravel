@@ -385,6 +385,7 @@ function weeksFromNow($numFridays = 5, $date = null)
     if($dayOfWeek != 5){
         $nextFriday = date('Y-m-d', strtotime('next Friday', strtotime($date)));
     }
+    $daysCount = 0;
     while ($daysCount < $numFridays) {
         $fridays[] = $nextFriday;
         $daysCount++;
