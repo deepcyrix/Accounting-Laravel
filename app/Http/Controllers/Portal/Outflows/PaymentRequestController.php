@@ -795,7 +795,7 @@ class PaymentRequestController extends Controller
             $pr->statusFlags()->save($status);
             $pr->save();
             tracelog($pr, 'saved for printing');
-            Notifcation::send($pr->creator, new StatusChangedNotification($pr));
+            Notification::send($pr->creator, new StatusChangedNotification($pr));
         }
 
         return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess('Payment Request Entry has been submitted for printing.');

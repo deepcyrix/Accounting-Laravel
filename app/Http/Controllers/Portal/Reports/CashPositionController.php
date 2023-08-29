@@ -138,7 +138,6 @@ class CashPositionController extends Controller
             'bankAccounts', 
             'dateRange', 
             'totalBalances',
-            'latestBalances',
             'uniqueYears',
             'yearCounts',
             'weekBalances'
