@@ -17,7 +17,7 @@ class OtherInflowFactory extends Factory
     public function definition()
     {
         $frequency = $this->faker->randomElement(['onetime', 'daily', 'weekly', 'monthly', 'quarterly', 'yearly']);
-        $randomDate = $this->faker->dateTimeBetween('2023-08-01', '2023-09-31')->format('Y-m-d');
+        $randomDate = $this->faker->dateTimeBetween('2022-01-01', '2024-12-31')->format('Y-m-d');
         if ($frequency == 'onetime') {
             $expected_date = $this->faker->date;
             $startDate = null;
