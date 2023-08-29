@@ -37,7 +37,7 @@ class InvoiceFactory extends Factory
             'vatx' => $this->faker->randomNumber(2),
             // 'wth' => $this->faker->randomNumber(2),
             'subtotal' => $this->faker->randomNumber(2),
-            'total' => $this->faker->randomNumber(2),
+            'total' => 0,
             'ptd' => $this->faker->randomNumber(2),
             'public_notes' => $this->faker->text,
             'private_notes' => $this->faker->text,
@@ -74,7 +74,7 @@ class InvoiceFactory extends Factory
             $count = $this->faker->numberBetween(1, 10);
             for ($i = 1; $i <= $count; $i++) {
                 $qty = $this->faker->numberBetween(10, 20);
-                $unit_cost = $this->faker->randomNumber(5);
+                $unit_cost = mt_rand(1, 50) * $this->faker->randomElement([5,10]);
                 $amount = $unit_cost * $qty;
                 $invItem = InvoiceItem::create([
                     'invoice_id' => $inv->id,
@@ -89,19 +89,19 @@ class InvoiceFactory extends Factory
                 $inv->total += $amount;
                 $inv->save();
 
-                $totalChildQty = 0;
-                $countx = $this->faker->randomNumber(1);
-                for ($i = 1; $i <= $countx; $i++) {
-                    $childQty = $this->faker->numberBetween(1, $qty - $totalChildQty);
-                    $totalChildQty += $childQty;
-                    $invItem->itemBreakdowns()->save(
-                        ItemBreakdown::create([
-                            'invoice_item_id' => $invItem->id,
-                            'description' => 'Breakdown',
-                            'qty' => $childQty,
-                        ])
-                    );
-                }
+                // $totalChildQty = 0;
+                // $countx = $this->faker->randomNumber(1);
+                // for ($i = 1; $i <= $countx; $i++) {
+                //     $childQty = $this->faker->numberBetween(1, $qty - $totalChildQty);
+                //     $totalChildQty += $childQty;
+                //     $invItem->itemBreakdowns()->save(
+                //         ItemBreakdown::create([
+                //             'invoice_item_id' => $invItem->id,
+                //             'description' => 'Breakdown',
+                //             'qty' => $childQty,
+                //         ])
+                //     );
+                // }
             }
 
             if ($inv->category == 'progress-billing') {

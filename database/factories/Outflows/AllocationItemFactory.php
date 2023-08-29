@@ -20,7 +20,7 @@ class AllocationItemFactory extends Factory
             'code' => date('ymd') . str_pad(mt_rand(1000, 9999), 6, '0', STR_PAD_LEFT),
             'ref_no' => mt_rand(100000, 999999),
             'allocation_item' => $this->faker->sentence(),
-            'approx_amt' => rand(100, 999),
+            'approx_amt' => mt_rand(0, 50) * $this->faker->randomElement([5,10]),
         ];
     }
 }

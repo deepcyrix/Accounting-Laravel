@@ -659,21 +659,30 @@ var ItemTotal = function() {
   };
 
   self.removeBreakline = function(breakline) {
-    $.each(self.lines(), function() {
-      var line = this;
+    // $.each(self.lines(), function() {
       if(breakline.id()){
         $.ajax({
           url: route('deep.progress-billing-invoices.removeBreak',breakline.id()),
           type: 'DELETE',
           success: function(result){
-            line.breakdowns.remove(breakline);
+            $.each(self.lines(), function() {
+              var line = this;
+              line.breakdowns.remove(breakline);
+            })
           }
         });
       }
       else{
+        $.each(self.lines(), function() {
+          var line = this;
+        line.breakdowns.remove(breakline)
         line.breakdowns.remove(breakline)
       }
-    })
+          line.breakdowns.remove(breakline)
+      }
+        })
+      }
+    // })
   };
 
   self.addLine = function() { self.lines.push(new ItemLine()) };
