@@ -21,25 +21,14 @@ class BudgetAllocationWidget extends AbstractWidget
     public function run()
     {
         $total = BudgetAllocation::count();
-        $drafts = BudgetAllocation::whereStatus('draft')->count();
-        $submitted = BudgetAllocation::whereStatus('submitted')->count();
-        $uploaded = BudgetAllocation::whereStatus('uploaded')->count();
-        $requested = BudgetAllocation::whereStatus('requested')->count();
-        $closed = BudgetAllocation::whereStatus('closed')->count();
-
-        $uploadedx = BudgetAllocation::with('attachments')->get()
-            ->loadMorphCount('mediable', [
-                BudgetAllocation::class => ['budget_allocations'],
-            ])->count();
+        $activeCount = BudgetAllocation::whereStatus('active')->count();
+        $processedCount = BudgetAllocation::whereStatus('processed')->count();
 
         return view('widgets.budget-allocations', [
             'config' => $this->config,
             'total' => $total,
-            'drafts' => $drafts,
-            'submitted' => $submitted,
-            'uploaded' => intval($uploaded) + intval($uploadedx),
-            'requested' => $requested,
-            'closed' => $closed,
+            'activeCount' => $activeCount,
+            'processedCount' => $processedCount,
         ]);
     }
 }
