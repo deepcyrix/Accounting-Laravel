@@ -38,6 +38,19 @@
     },
     {
       "type": "navheader",
+      "navheader": "Media Management",
+      "permission": "view data settings area"
+    },
+    {
+      "type": "",
+      "url": "deep/media-files",
+      "name": "Media Files",
+      "slug": "deep.media-files.index",
+      "icon": "photo",
+      "permission": "list addresses"
+    },
+    {
+      "type": "navheader",
       "navheader": "Data Settings",
       "permission": "view data settings area"
     },
@@ -72,7 +85,7 @@
       "icon": "triangle-square-circle",
       "permission": "list perspectives"
     },
-    
+
     {
       "type": "url",
       "url": "{PRIMECC_URL}/core/currencies",

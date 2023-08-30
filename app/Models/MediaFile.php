@@ -28,6 +28,11 @@ class MediaFile extends Model
         return $this->morphTo();
     }
 
+    public function getMediableNameAttribute()
+    {
+        return class_basename($this->mediable_type);
+    }
+
     public static function boot()
     {
         parent::boot();
