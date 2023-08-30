@@ -41,18 +41,20 @@ class CreateBankBalanceEntry extends Command
                 $latestDatebalanceEntry = BankBalance::accountWide($account->id)
                     ->dateWide($latestDateFormatted)->first();
                 if ($latestDatebalanceEntry) {
-                    $latestDatebalanceEntry->delete();
+                    if($latestDatebalanceEntry->status == 'running') {
+                        $latestDatebalanceEntry->delete();
+                        $bb = BankBalance::create([
+                            'organization_id' => $account->organization_id,
+                            'bank_account_id' => $account->id,
+                            'date' => $latestDateFormatted,
+                            'balance' => $latestTransaction->balance,
+                            'status' => 'running',
+                        ]);
+                        tracelog($bb, 'Bank balance history created for bank account ' . $account->bank_filter . ' on ' . $latestDate);
+                    } else {
+                        //Don't do anything because it's already confirmed
+                    }
                 }
-                $bb = BankBalance::create([
-                    'organization_id' => $account->organization_id,
-                    'bank_account_id' => $account->id,
-                    'date' => $latestDateFormatted,
-                    'balance' => $latestTransaction->balance,
-                    'status' => 'running',
-                ]);
-
-                tracelog($bb, 'Bank balance history created for bank account ' . $account->bank_filter . ' on ' . $latestDate);
-
                 $latestDate->addDay(); //add day for next iteration
             }
         }

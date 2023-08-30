@@ -1,6 +1,6 @@
 @extends('_layouts.deep')
 
-@section('title', 'Application Platforms')
+@section('title', 'Media Files')
 
 @section('vendor-styles')
 @endsection
@@ -59,7 +59,7 @@
             <div class="card-header align-items-start border-0">
               <div>
                 <div class="card-title">
-                  <a href="#">{{ $item->name }} {{ $item->mediable_name }}
+                  <a href="#">{{ $item->name }} ({{ $item->mediable_name }})
                   </a>
                 </div>
               </div>
