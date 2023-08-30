@@ -5,7 +5,7 @@
         <div class="row align-items-center">
           <div class="col text-center">
             <div class="subheader">Total Entries</div>
-            <div class="fw-bold fs-2"><i class="ti ti-files me-1"></i>{{ $total }}</div> 
+            <div class="fw-bold fs-2"><i class="ti ti-files me-1"></i>{{ $total }}</div>
           </div>
         </div>
       </div>
@@ -15,9 +15,9 @@
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
-          <div class="col text-center"> 
-            <div class="subheader">Drafts</div>
-            <div class="fw-bold fs-2"><i class="ti ti-vocabulary me-1"></i>{{ $drafts }}</div>
+          <div class="col text-center">
+            <div class="subheader">Active</div>
+            <div class="fw-bold fs-2"><i class="ti ti-activity me-1"></i>{{ $activeCount }}</div>
           </div>
         </div>
       </div>
@@ -27,45 +27,9 @@
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
-          <div class="col text-center"> 
-            <div class="subheader">Ready For Printing</div>
-            <div class="fw-bold fs-2"><i class="ti ti-printer me-1"></i>{{ $submitted }}</div>
-          </div>
-        </div>
-      </div>
-    </a>
-  </div>
-  <div class="col-sm-6 col-lg-2">
-    <a href="#" class="card card-sm border-0 p-0">
-      <div class="card-body p-2">
-        <div class="row align-items-center">
-          <div class="col text-center"> 
-            <div class="subheader">With Uploaded PDF</div>
-            <div class="fw-bold fs-2"><i class="ti ti-file-check me-1"></i>{{ $uploaded }}</div>
-          </div>
-        </div>
-      </div>
-    </a>
-  </div>
-  <div class="col-sm-6 col-lg-2">
-    <a href="#" class="card card-sm border-0 p-0">
-      <div class="card-body p-2">
-        <div class="row align-items-center">
-          <div class="col text-center"> 
-            <div class="subheader">Requested PRF</div>
-            <div class="fw-bold fs-2"><i class="ti ti-file-check me-1"></i>{{ $requested }}</div>
-          </div>
-        </div>
-      </div>
-    </a>
-  </div>
-  <div class="col-sm-6 col-lg-2">
-    <a href="#" class="card card-sm border-0 p-0">
-      <div class="card-body p-2">
-        <div class="row align-items-center">
-          <div class="col text-center"> 
-            <div class="subheader">Closed</div>
-            <div class="fw-bold fs-2"><i class="ti ti-file-like me-1"></i>{{ $closed }}</div>
+          <div class="col text-center">
+            <div class="subheader">Processed</div>
+            <div class="fw-bold fs-2"><i class="ti ti-device-imac-cog me-1"></i>{{ $processedCount }}</div>
           </div>
         </div>
       </div>

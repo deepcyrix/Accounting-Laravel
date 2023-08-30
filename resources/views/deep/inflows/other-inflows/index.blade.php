@@ -39,6 +39,7 @@
 
 @section('content')
 <div class="container-fluid">
+  @widget('other_inflow')
   <div id="tag_container">
     @include('deep.inflows.other-inflows.table')
   </div>
