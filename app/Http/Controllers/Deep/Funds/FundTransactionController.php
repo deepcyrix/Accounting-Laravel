@@ -13,6 +13,7 @@ use App\Models\MediaFile;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Http\Request;
+use Rap2hpoutre\FastExcel\FastExcel;
 use Storage;
 use Str;
 
@@ -475,5 +476,95 @@ class FundTransactionController extends Controller
         $grouped = collect($list);
 
         return response()->json(['grouped'=>$grouped]);
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'importfile' => 'required|file|mimes:xlsx',
+            'fund_account_id' => 'required|string',
+        ]);
+
+        if ($request->hasFile('importfile')) {
+            $file = $request->file('importfile');
+            $filePath = $file->path();
+            $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
+
+            $requiredHeaders = ['Fund Code', 'Transaction Date', 'Description', 'Deposit', 'Withdrawal', 'Balance', 'Remarks', 'Reference', 'Source Doc', 'VAT Input', 'VAT Output'];
+
+            $missingHeaders = array_diff($requiredHeaders, array_keys($headers));
+
+            if (count($missingHeaders) > 0) {
+                session()->flash('danger', 'Invalid file format. Missing headers: ' . implode(', ', $missingHeaders));
+
+                return redirect()->back();
+            }
+
+            $fundAccount = FundAccount::find(vaultout($request->fund_account_id));
+            $fundTransaction = (new FastExcel())->sheet(1)->import($file, function ($line) use ($fundAccount) {
+                if (isset($line['Fund Account']) && $line['Fund Account'] !== $fundAccount->label) {
+                    return; // Skip this row (ignore it)
+                }
+                $fundTransaction = FundTransaction::organizationWide()
+                    ->where('code', '=', $line['Fund Code'])->first();
+                if ($fundTransaction) {
+                    $fundTransaction->organization_id = auser()->active_organization_id;
+                    $fundTransaction->code = $line['Fund Code'];
+                    $fundTransaction->date = $line['Transaction Date'];
+                    $fundTransaction->desc = $line['Description'];
+                    $fundTransaction->withdrawal = intval($line['Withdrawal']) ?? null;
+                    $fundTransaction->deposit = intval($line['Deposit']) ?? null;
+                    $fundTransaction->balance = $line['Balance'];
+                    $fundTransaction->vat_input = $line['VAT Input'];
+                    $fundTransaction->vat_output = $line['VAT Output'];
+                    $fundTransaction->remarks = $line['Remarks'];
+                    $fundTransaction->reference = $line['Reference'];
+                    $fundTransaction->fund_account_id = $fundTransaction->fund_account_id;
+                    $fundTransaction->source_doc = $line['Source Doc'];
+                    $fundTransaction->creator_id = auser()->id; // System Administrator
+                    $fundTransaction->save();
+                } else {
+                    $fundTransaction = FundTransaction::create([
+                        'organization_id' => auser()->active_organization_id,
+                        'code' => $line['Fund Code'],
+                        'date' => $line['Transaction Date'],
+                        'desc' => $line['Description'],
+                        'withdrawal' => intval($line['Withdrawal']) ?? null,
+                        'deposit' => intval($line['Deposit']) ?? null,
+                        'balance' => $line['Balance'],
+                        'vat_input' => $line['VAT Input'],
+                        'vat_output' => $line['VAT Output'],
+                        'remarks' => $line['Remarks'],
+                        'reference' => $line['Reference'],
+                        'fund_account_id' => $fundAccount->id,
+                        'source_doc' => $line['Source Doc'],
+                        'creator_id' => 1, // System Administrator
+                    ]);
+                }
+                if ($line['Source Doc'] && Storage::disk()->exists($line['Source Doc'])) {
+                    $uuid = Str::uuid();
+                    // Extract the path
+                    $path = substr($line['Source Doc'], 12, $lastSlashPos - 12);
+                    // Assuming 'attachments/' has a fixed length of 12 characters
+                    if ($fundTransaction->attachments()->first()->attachment === $line['Source Doc']) {
+                        $fundTransaction->attachments()->where('attachment', $line['Source Doc'])->delete();
+                    }
+                    $media = new MediaFile([
+                        'name' => $path,
+                        'uuid' => $uuid,
+                        'attachment' => $line['Source Doc'],
+                        'type' => 'ff',
+                        'creator_id' => auser()->id,
+                    ]);
+                    $fundTransaction->attachments()->save($media);
+                }
+
+                return $fundTransaction;
+            });
+
+            session()->flash('success', 'Fund Transaction data has been imported! Existing entries were updated!');
+
+            return redirect()->route('deep.fund-transactions.index', $request->fund_account_id);
+        }
     }
 }

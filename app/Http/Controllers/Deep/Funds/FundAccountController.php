@@ -234,11 +234,10 @@ class FundAccountController extends Controller
         if ($bb) {
             $bb->balance = $request->balance;
             $bb->date = $request->date;
-            $bb->status = 'confirmed';
             $bb->save();
 
             return redirect()->back()
-            ->withSuccess('Beginning balance for ' . $bb->fundAccount->bank_filter . ' has been updated!');
+            ->withSuccess('Beginning balance for ' . $bb->fundAccount->label . ' has been updated!');
         } else {
             return redirect()->back()
             ->withDanger('Something went wrong!');

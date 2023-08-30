@@ -19,7 +19,7 @@
     width: 60px;
   }
   table#dt-fund-trans tbody tr:hover,
-  #dt-fund-trans tr:hover > .dtfc-fixed-left { 
+  #dt-fund-trans tr:hover > .dtfc-fixed-left {
     background-color: #f0f6fc; !important;
     z-index: 555;
   }
@@ -86,7 +86,7 @@
   #dt-fund-trans .dtfc-fixed-left {
     z-index: 5;
     background-color: #fff;
-  } 
+  }
   a.file-attach {
     text-decoration: none;
     font-size: 1rem;
@@ -344,7 +344,48 @@
 
 @section('modals')
 @include('_partials.batch-delete-modal', ['url' => route('deep.fund-transactions.batchDelete')])
-@include('_partials.delete-modal', ['entity' => 'Fund Transaction'])
+@include('_partials.delete-modal', ['entity' => 'fund Transaction'])
+
+<div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+    <form id="batch-import-form" action="{{ route('deep.fund-transactions.import') }}" method="POST" enctype="multipart/form-data">
+    @csrf
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-primary"></div>
+        <div class="modal-body text-center py-4">
+          <!-- Download SVG icon from http://tabler-icons.io/i/alert-triangle -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-primary icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+            <path d="M14 3v4a1 1 0 0 0 1 1h4"></path>
+            <path d="M5 13v-8a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2h-5.5m-9.5 -2h7m-3 -3l3 3l-3 3"></path>
+         </svg>
+          <h3>Import a xlsx format file.</h3>
+          <div class="modal-body">
+            <div class="input-group custom-file-button">
+              <label class="input-group-text" for="inputGroupFile"><i class="ti ti-cloud-upload icon"></i></label>
+              <input type="file" class="form-control" name="importfile" id="inputGroupFile">
+              <input type="hidden" name="fund_account_id" value="{{ vaultin($latestAcct->id) }}">
+            </div>
+            <small class="text-muted form-text">Please upload file less than 25 MB.</small>
+        </div>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a></div>
+              <div class="col"><button type="submit" class="btn btn-primary w-100" data-bs-dismiss="modal">
+                  <i class="ti ti-file-import me-1"></i> Upload
+                </button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div class="modal modal-blur fade" id="modal-confirm-beb" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
@@ -429,7 +470,7 @@
       <div class="modal-body">
         <div class="text-center none" id="loader">
           <div class="spinner-grow text-blue" role="status"></div>
-            </div>
+        </div>
         <div class="scroll-track-visible ms-3" id="balance-history-list">
         </div>
       </div>
@@ -446,11 +487,11 @@
       <div class="modal-header">
         <h5 class="modal-title">Fund Statements Files</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
+      </div>
       <div class="modal-body">
         <div class="text-center none" id="loader2">
           <div class="spinner-grow text-blue" role="status"></div>
-          </div>
+        </div>
         <div class="scroll-track-visible ms-3" id="fund-statement-list">
         </div>
       </div>
@@ -724,7 +765,7 @@ function load_table(xfund_account_id, xyear) {
         { "data": "vat_input" },
         { "data": "vat_output" },
         { "data": "created_at" },
-        { "data": "id" }
+        { "data": "id" },
       ],
       scrollX: true,
       fixedColumns: {
@@ -769,7 +810,7 @@ function load_table(xfund_account_id, xyear) {
           if (fundStatementAttached) {
             html += '<div class="ms-auto">' +
                   '<a href="'+ route('deep.media-files.retrieve', that_data.fund_statement_file.uuid) +'" id="view-bs" target="_blank">' +
-                    '<i class="ti ti-file-invoice"></i>  View Fund Statement' +
+                    '<i class="ti ti-file-invoice"></i>  View fund Statement' +
                   '</a>' +
                 '</div>';
 
@@ -808,7 +849,7 @@ function load_table(xfund_account_id, xyear) {
           searchable: false,
           checkboxes: true,
           render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input">';
+            return '<input type="checkbox" class="dt-checkboxes form-check-input" value="'+ data +'">';
           },
           checkboxes: {
             selectAllRender: '<input type="checkbox" class="form-check-input">'
@@ -860,9 +901,14 @@ function load_table(xfund_account_id, xyear) {
           orderable: false,
           render: function (data, type, full, meta) {
             return (
-              `<span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addfundTrans"
+              `
+              @can('update fundtransactions')
+              <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addfundTrans"
                data-id="` + full['vaultInCode'] + `"><i class="ti ti-edit"></i></a>
+              @endcan
+              @can('delete fundtransactions')
               <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('deep.fund-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
+              @endcan
               <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
                   <ul class="dropdown-menu dropdown-menu-end">
                     <li><a class="dropdown-item" href=""><i class="ti ti-eye me-1"></i>View Details</a></li>
@@ -906,17 +952,27 @@ function load_table(xfund_account_id, xyear) {
             <i class="ti ti-filter icon me-0"></i>
           </button>
       </li>
+      @can('export fundtransactions')
       <li class="list-inline-item mx-0">
-        <a class="btn btn-outline-primary" href="`+ route('deep.reports.transactions-xlsx') +`">
+        <a class="btn btn-outline-primary" href="`+ route('deep.reports.fund-transactions-xlsx') +`">
           <i class="ti ti-database-export me-1"></i> Export
         </a>
       </li>
+      @endcan
+      @can('import fundtransactions')
+      <li class="list-inline-item mx-0">
+        <a data-bs-toggle="modal" data-bs-target="#entity-import" class="btn btn-outline-primary">
+          <i class="ti ti-database-import me-1"></i> Import
+        </a>
+      </li>
+      @endcan
     </ul>
     `;
     var fundAcctId = $('#sel_fund_account').val();
     var currentBalance = $('#current_bal').text();
     var tool = `
     <ul class="list-inline mb-0">
+      @can('create fundtransactions')
         <li class="list-inline-item mx-0">
           <div class="dropdown">
             <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
@@ -932,13 +988,15 @@ function load_table(xfund_account_id, xyear) {
             </div>
           </div>
         </li>
+      @endcan
+      @canany(['import fundtransactions', 'export fundtransactions', 'batch-delete fundtransactions'])
         <li class="list-inline-item mx-0">
           <div class="dropdown">
             <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
               <i class="ti ti-command me-1"></i> Bulk Actions
             </button>
             <div class="dropdown-menu dropdown-menu-end">
-              <a class="dropdown-item" data-bs-target="#bulk-delete" data-bs-toggle="modal">
+              <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
                 <i class="ti ti-trash me-2"></i> Delete Selected
               </a>
               <a
@@ -969,6 +1027,7 @@ function load_table(xfund_account_id, xyear) {
             </div>
           </div>
         </li>
+        @endcan
       </ul>`;
       // Check if the current balance is 0.00
       if (currentBalance == 0.00) {
@@ -990,8 +1049,6 @@ $(document).on('change', '#sel_fund_account', function() {
 
     $('#dt-fund-trans').DataTable().destroy();
     load_table(xfund_account_id, xyear);
-
-    // hidden input in form
     $('input[name=fund_account_id]').val($('#sel_fund_account').val());
 
     //Change fund Filter in create
@@ -1094,12 +1151,16 @@ $(document).on('change', '#sel_year', function() {
       },
       success: function(response) {
         $('#modal-confirm-beb').modal('hide');
-        toastr.success(response.msg, 'Success!', { "progressBar": true });
-        $('#dt-fund-trans').DataTable().destroy();
-        load_table($('#rec_fund_account').val(), $('#sel_year').val());
+        if(response.type == 'success') {
+          toastr.success(response.msg, 'Success!', { "progressBar": true });
+          $('#dt-fund-trans').DataTable().destroy();
+          load_table($('#rec_fund_account').val(), $('#sel_year').val());
+        } else {
+          toastr.error(response.msg, 'Error!', { "progressBar": false });
+        }
       },
       error: function(jqXHR, textStatus, errorThrown) {
-        toastr.error('Error with confirming fund ending balance..', 'Error!', { "progressBar": true });
+        toastr.error('Error with confirming fund ending balance..', 'Error!', { "progressBar": false });
       }
     });
   });
@@ -1195,13 +1256,13 @@ $(document).on('change', '#sel_year', function() {
     $('.cipher_code').val($(this).data('id'));
     let fund_id = $('.cipher_code').val();
     myDropzone2.options.url = route('deep.fund-transactions.multipleUpload', fund_id);
-    
+
   });
 </script>
 <script>
   var myDropzoneOptions = {
     url: "#", // This will be the url where the action attribute
-    autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data 
+    autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data
     addRemoveLinks: true, // This include the remove button
     parallelUploads: 1,
     maxFiles: 1,
@@ -1271,7 +1332,7 @@ $(document).on('change', '#sel_year', function() {
         .val('')
         .prop('checked', false)
         .prop('selected', false);
-        
+
         $('#datePeriod').modal('hide');
         $(':input','#date-period-form')
         .not(':button, :submit, :reset, :hidden')
@@ -1290,7 +1351,7 @@ $(document).on('change', '#sel_year', function() {
   //let id = $('#cipher_code').val();
   var myDropzone = new Dropzone("div#myDropzone", myDropzoneOptions);
   var myDropzone2 = new Dropzone("div#myDropzone2", myDropzoneOptions);
-    
+
   Dropzone.autoDiscover = false;
 </script>
 
@@ -1320,7 +1381,7 @@ $(document).on('change', '#sel_year', function() {
                         </div>`
             response.grouped[key].forEach(function(item) {
               htmlList += `<div class="mb-1">
-                            <span>` + formatCurrency(item.balance) + `</span>(` + item.status + ` balance)
+                            <span>` + formatCurrency(item.balance, item.currency) + `</span>(` + item.status + ` balance)
                           </div>`
             });
           }
@@ -1334,7 +1395,7 @@ $(document).on('change', '#sel_year', function() {
                   </div>
                   <p class="empty-title">No history found</p>
                   <p class="empty-subtitle text-muted">
-                    No bank balance history found on this account.
+                    No fund balance history found on this account.
                   </p>
                 </div>`;
         }
@@ -1353,19 +1414,17 @@ $(document).on('change', '#sel_year', function() {
   $(document).on('click','#view-bs-files', function(e){
     e.preventDefault();
     fund_account_id = $('#rec_fund_account').val();
-    xyear = $('#sel_year').val();
     var htmlList ='';
     $.ajax({
-      url: route('deep.fund-transactions.fetchFundStatement'),
+      url: route('deep.fund-transactions.fetchfundStatement'),
       type: "POST",
       data:{
         fund_account_id: fund_account_id,
-        xyear: xyear
       },
       dataType:"json",
-      beforeSend: function () 
-      { 
-        $('#loader').show();
+      beforeSend: function ()
+      {
+        $('#loader2').show();
         $('#fund-statement-list')[0].innerHTML = '';
       },
       success: function (response) {
@@ -1403,11 +1462,11 @@ $(document).on('change', '#sel_year', function() {
                   </p>
                 </div>`;
         }
-        
+
       },
       complete: function ()
-      { 
-        $('#loader').hide();
+      {
+        $('#loader2').hide();
       },
       error: function(data){
         console.log('Error');
