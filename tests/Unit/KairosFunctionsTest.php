@@ -322,7 +322,7 @@ class KairosFunctionsTest extends TestCase
         // Expected output: Array with the last 4 weekdays of the previous months and the latest weekday of the current month
         // Example: ["2023-01-27", "2023-02-24", "2023-03-31", "2023-04-28", "2023-05-22"]
         $this->assertEquals(5, count($result));
-        $this->assertRegExp('/^\d{4}-\d{2}-\d{2}$/', $result[0]);
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $result[0]);
         // Add more assertions for other dates in the array
 
         // Test case 2: Custom number of months (2 months)
