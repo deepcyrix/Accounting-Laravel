@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Core\MediaController;
+use App\Http\Controllers\Deep\MediaController as DeepMediaController;
 use App\Http\Controllers\Deep\CompanyController;
 use App\Http\Controllers\Deep\ExcelController;
 use App\Http\Controllers\Deep\InvitationController;
@@ -27,6 +28,8 @@ Route::group(['prefix'=>'deep', 'middleware'=> ['type:deepend', 'auth', 'verifie
 
     Route::resource('platforms', PlatformController::class)->except(['create'])->middleware(['auth', 'verified']);
     Route::get('/platform/{uuid}/logo', [PlatformController::class, 'retrieve'])->name('platforms.retrieve');
+
+    Route::resource('media-files', DeepMediaController::class)->except(['create', 'edit']);
 
     Route::get('/organization/{uuid}/logo', [OrganizationController::class, 'retrieve'])->name('organizations.retrieve');
     Route::post('/organizations/batch-delete', [OrganizationController::class, 'batchDelete'])->name('organizations.batchDelete');
