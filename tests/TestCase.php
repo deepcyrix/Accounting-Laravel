@@ -124,7 +124,7 @@ abstract class TestCase extends BaseTestCase
             'res_date' => $this->faker->date
         ];
         $this->json('post','/deep/clients/{uuid}/employees',$attributes);
-       
+
         $employee= Employee::all();
         return $employee;
     }
@@ -143,7 +143,7 @@ abstract class TestCase extends BaseTestCase
             // 'deleted_date' => $this->faker->date
         ];
         $this->json('post','/deep/clients/{uuid}/projects',$attributes);
-        
+
         $project= Project::all();
         return $project;
     }
@@ -165,7 +165,7 @@ abstract class TestCase extends BaseTestCase
             'branch_number' => '2'
         ];
         $this->json('post','/deep/clients/{uuid}/banks',$attributes);
-       
+
         $bank= Bank::all();
         return $bank;
     }
@@ -182,7 +182,7 @@ abstract class TestCase extends BaseTestCase
             'vat_type' => 'vat',
         ];
         $this->json('post','/deep/clients/{uuid}/customers',$attributes);
-       
+
         $customer = Customer::all();
         return $customer;
     }

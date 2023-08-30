@@ -17,6 +17,11 @@ use App\Policies\FundAccountPolicy;
 use App\Policies\FundTransactionPolicy;
 use App\Policies\RollingCashPolicy;
 
+use Illuminate\Support\Facades\Route;
+use Intervention\Image\Facades\Image;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+
 Route::get('/login-deep', function () {
     $user = \App\Models\User::find(1);
     Auth::login($user);
@@ -102,12 +107,12 @@ Route::get('compression', function () {
     dump('done');
 });
 
-class _testing implements Compressable
-{
-    public function compress($from, $to = null): bool
-    {
-        Image::make($from)->save($to ?? $from, 60);
+// class _testingx implements Compressable
+// {
+//     public function compress($from, $to = null): bool
+//     {
+//         Image::make($from)->save($to ?? $from, 60);
 
-        return true;
-    }
-}
+//         return true;
+//     }
+// }

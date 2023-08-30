@@ -16,10 +16,6 @@ class BankTransactionControllerTest extends TestCase
     {
         parent::setUp();
 
-        // $this->actingAs(
-        //     so::factory()->create(['email' => 'admin@admin.com'])
-        // );
-
         $this->signInClient();
         $this->seed(\Database\Seeders\AccountTypeSeeder::class);
         BankAccount::factory()
@@ -36,12 +32,6 @@ class BankTransactionControllerTest extends TestCase
             ->create();
 
         $response = $this->get(route('portal.bank-transactions.index')); //make sure the route is correct
-
-        // $ajax_response = $this->json('post', route('portal.bank-transactions.fetch'));
-        // $ajax_response->assertStatus(200)
-        //         ->assertJson([
-        //             'code' => 200
-        //         ]);
 
         $response
             ->assertOk()
