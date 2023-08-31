@@ -27,16 +27,6 @@ class CashPositionController extends Controller
 
     public function daily(Request $request)
     {
-        // $balancesPerDay = DB::table('bank_balances')
-        //     ->select('bank_account_id', 'date', 'status', DB::raw('MAX(balance) as balance'))
-        //     ->where('organization_id', auser()->active_organization_id)
-        //     // ->whereIn('status', ['confirmed', 'running'])
-        //     ->where('date', '>=', now()->subDays(30)->toDateString())
-        //     ->orderBy('bank_account_id', 'asc')
-        //     ->groupBy('bank_account_id', 'date', 'status')
-        //     ->orderByRaw('FIELD(status, "confirmed", "running", "beginning")')
-        //     ->orderBy('date', 'asc')
-        //     ->get();
 
         $startDate = now()->subDays(30)->toDateString();
         $endDate = now()->toDateString();
@@ -75,16 +65,6 @@ class CashPositionController extends Controller
 
     public function weekly(Request $request)
     {
-        // $balancesPerWeek = BankBalance::select(DB::raw('bank_account_id, YEAR(date) as year, WEEK(date) as week, status, MAX(date) as end_of_week, MAX(balance) as balance,date'))
-        //     ->where('organization_id', auser()->active_organization_id)
-        //     //->whereIn('status', ['confirmed', 'running'])
-        //     ->where('date', '>=', now()->subWeeks(25))
-        //     ->groupBy('bank_account_id', 'year', 'week', 'balance', 'status','date')
-        //     ->orderBy('bank_account_id', 'asc')
-        //     ->orderBy('status', 'desc')
-        //     ->orderBy('year')
-        //     ->orderBy('week')
-        //     ->get();
 
         $startDate = now()->subWeeks(25)->startOfWeek()->toDateString(); // Start from 25 weeks ago
         $endDate = now()->toDateString();
@@ -147,16 +127,6 @@ class CashPositionController extends Controller
 
     public function monthly(Request $request)
     {
-        // $balancesPerMonth = DB::table('bank_balances')
-        //     ->select('bank_account_id', DB::raw('LAST_DAY(date) as month_ending_date'),DB::raw('DATE_FORMAT(date, "%Y-%m-01") as month_starting_date'), 'status', DB::raw('YEAR(date) as year'), DB::raw('MAX(balance) as balance'),'date')
-        //     ->where('organization_id', auser()->active_organization_id)
-        //     // ->whereIn('status', ['confirmed', 'running'])
-        //     ->groupBy('bank_account_id', 'status', 'month_ending_date', 'year','month_starting_date','date')
-        //     ->orderBy('bank_account_id', 'asc')
-        //     ->orderBy('status', 'desc')
-        //     ->orderBy('year', 'asc')
-        //     ->orderBy('date','asc')
-        //     ->get();
 
         $startDate = now()->startOfYear()->toDateString(); // Start of the current year
         $endDate = now()->endOfYear()->toDateString(); // End of the current year
@@ -222,29 +192,6 @@ class CashPositionController extends Controller
 
     public function quarterly(Request $request)
     {
-        // $years = [2022, 2023];
-        // $quarter_end_dates = collect($years)
-        //     ->flatMap(function ($year) {
-        //         return getQuarterEndDates($year);
-        //     })
-        //     ->toArray();
-        // $balancesPerQuarter = BankBalance::organizationWide()
-        //     ->select(
-        //         'bank_account_id',
-        //         'date',
-        //         'status',
-        //         DB::raw('YEAR(date) as year'),
-        //         DB::raw('QUARTER(date) as quarter'),
-        //         DB::raw('MAX(balance) as balance')
-        //     )
-        //     // ->whereIn('status', ['confirmed', 'running'])
-        //     // ->whereIn('date', $quarter_end_dates)
-        //     ->latest('date')
-        //     ->groupBy('bank_account_id', 'year', 'quarter', 'date','status')
-        //     ->orderBy('status', 'desc')
-        //     ->orderBy('quarter', 'asc')
-        //     ->orderBy('year', 'asc')
-        //     ->get();
         $startDate = now()->startOfYear()->subYears(1)->toDateString(); // Start of the previous year
         $endDate = now()->endOfYear()->toDateString(); // End of the current year
         
@@ -309,24 +256,6 @@ class CashPositionController extends Controller
 
     public function yearly(Request $request)
     {
-        // $balancesPerYear = DB::table('bank_balances')
-        //     ->select(
-        //         'id',
-        //         'bank_account_id',
-        //         'date',
-        //         'status',
-        //         DB::raw('YEAR(date) as year'),
-        //         DB::raw('MAX(date) as year_ending_date'),
-        //         DB::raw('MAX(balance) as balance')
-        //     )
-        //     ->where('organization_id', auser()->active_organization_id)
-        //     // ->whereIn('status', ['confirmed', 'running'])
-        //     ->latest('date')
-        //     ->groupBy('bank_account_id', 'year','status','date','id')
-        //     ->orderBy('id','desc')
-        //     ->orderBy('bank_account_id', 'asc')
-        //     ->orderBy('year', 'asc')
-        //     ->get();
 
         $startDate = now()->startOfYear()->subYears(3)->toDateString(); // Start of the past 2 years
         $endDate = now()->endOfYear()->toDateString(); // End of the current year
@@ -336,7 +265,7 @@ class CashPositionController extends Controller
         $bankAccounts = BankAccount::organizationWide()
             ->with([
                 'balances' => function ($query) use ($startDate, $endDate) {
-                    $query->whereBetween('date', [$startDate, $endDate])->latest('date');
+                    $query->whereBetween('date', [$startDate, $endDate]);
                 }
             ])
             ->get();
@@ -346,15 +275,17 @@ class CashPositionController extends Controller
         $yearBalances = [];
         foreach ($dateRange as $year) {
             $formattedYearEnd = $year->copy()->endOfYear()->format('Y-m-d'); // End of the year
+            $formattedYearStart = $year->copy()->startOfYear()->format('Y-m-d');
+            $formattedYearEndx = $year->copy()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
             foreach ($bankAccounts as $ba) {
-                $latestBalance = $ba->balances->where('date', '<=', $formattedYearEnd)->first();
+                $latestBalance = $ba->balances->whereBetween('date', [$formattedYearStart,$formattedYearEndx])->sortBy('status')->sortByDesc('date')->first();
                 if (!isset($previousYearBalances[$ba->id])) {
                     $previousYearBalances[$ba->id] = $latestBalance ? $latestBalance->balance : 0;
                 }
                 $totalBalances[$formattedYearEnd] = ($totalBalances[$formattedYearEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : $previousYearBalances[$ba->id]);
                 $previousYearBalances[$ba->id] = $totalBalances[$formattedYearEnd]; // Update previous year balance
                 
-                $balance = $ba->balances->where('date','<=', $formattedYearEnd)->sortBy('status')->first();
+                $balance = $ba->balances->whereBetween('date', [$formattedYearStart,$formattedYearEndx])->sortBy('status')->sortByDesc('date')->first();
                 $yearBalance[$ba->id] = [
                     'balance' => $balance ? $balance->balance : null,
                     'status' => $balance ? $balance->status : null,

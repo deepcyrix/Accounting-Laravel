@@ -34,34 +34,31 @@ class BankTransactionsSeeder extends Seeder
             $bankBalanceModel->save();
         }
 
-        // foreach ($dates as $date) {
-        //     foreach ($bankAccountIds as $bankAccountId) {
-        //         $balance3 = [
-        //             'organization_id' => 1,
-        //             'bank_account_id' => $bankAccountId,
-        //             'date' => $date->toDateString(),
-        //             'balance' => rand(10000, 1000000),
-        //             'status' => 'confirmed',
-        //             'remarks' => 'Ending balance',
-        //             'created_at' => Carbon::now(),
-        //             'updated_at' => Carbon::now(),
-        //         ];
-        //         $bankBalanceModel = new BankBalance($balance3);
-        //         $bankBalanceModel->save();
-        //     }
-        // }
-
         // Populate Bank Transactions
         $dates = CarbonPeriod::create(Carbon::now()->subDays(180), Carbon::now());
         foreach ($dates as $date) {
             $prevBalance = [];
+            $prevDate = $date->copy()->subDays(1);
             foreach ($bankAccountIds as $bankAccountId) {
                 for ($i = 1; $i <= rand(2, 5); $i++) {
-                    $prevBalance[$bankAccountId] = DB::table('bank_balances')
-                        ->where('bank_account_id', $bankAccountId)
-                        ->where('date', $date->toDateString())
-                        ->orderBy('id', 'desc')
-                        ->first()->balance ?? 0;
+                    if($i == 1){
+                        $prevBalance[$bankAccountId] =  DB::table('bank_transactions')
+                                            ->where('bank_account_id', $bankAccountId)
+                                            ->where('date', $prevDate->toDateString())
+                                            ->latest('date')
+                                            ->orderBy('id', 'desc')
+                                            ->first()->balance;
+                    }
+                    else{
+                        $prevBalance[$bankAccountId] =  DB::table('bank_transactions')
+                                            ->where('bank_account_id', $bankAccountId)
+                                            ->where('date', $date->toDateString())
+                                            ->latest('date')
+                                            ->orderBy('id', 'desc')
+                                            ->first()->balance;
+                    }
+                    
+
                     $withdrawal = null;
                     $deposit = null;
                     // Generate a random number between 0 and the previous balance
@@ -85,8 +82,8 @@ class BankTransactionsSeeder extends Seeder
                         'balance' => $balance,
                         'source_doc' => $bankAccountId % 2 == 0 ? Str::random(10) : null,
                         'bank_account_id' => $bankAccountId,
-                        'created_at' => Carbon::now(),
-                        'updated_at' => Carbon::now(),
+                        'created_at' => Carbon::now()->addMinutes(rand(1,4)),
+                        'updated_at' => Carbon::now()->addMinutes(rand(1,4)),
                         'creator_id' => 2,
                     ];
                     // Generate transaction code
@@ -97,23 +94,56 @@ class BankTransactionsSeeder extends Seeder
                         ->dateWide($bankTransactionModel->date) //get runing entry by date
                         ->whereStatus('confirmed')->latest()->first();
 
+                    $runningEntry = BankBalance::accountWide($bankAccountId)
+                        ->dateWide($bankTransactionModel->date) //get runing entry by date
+                        ->whereStatus('running')->latest()->first();
+
                     
-                    if(!$confirmedEntry){
-                        $balance3 = [
-                            'organization_id' => 1,
-                            'bank_account_id' => $bankAccountId,
-                            // 'bank_transaction_id' => $bankTransactionModel->id,
-                            'date' => $date->toDateString(),
-                            'balance' => $bankTransactionModel->balance,
-                            'status' => 'confirmed',
-                            'remarks' => 'Ending balance',
-                            'created_at' => Carbon::now(),
-                            'updated_at' => Carbon::now(),
-                        ];
-                        
-                        $bankBalanceModel = new BankBalance($balance3);
-                        $bankBalanceModel->save();
-                    }
+                    //if(!$confirmedEntry){
+                        // $balance3 = [
+                        //     'organization_id' => 1,
+                        //     'bank_account_id' => $bankAccountId,
+                        //     // 'bank_transaction_id' => $bankTransactionModel->id,
+                        //     'date' => $date->toDateString(),
+                        //     'balance' => $bankTransactionModel->balance,
+                        //     'status' => 'confirmed',
+                        //     'remarks' => 'Ending balance',
+                        //     'created_at' => Carbon::now(),
+                        //     'updated_at' => Carbon::now(),
+                        // ];
+
+                        $balance3 = BankBalance::updateOrCreate(
+                            ['id'=> $runningEntry?->id ?? null], //Where clause conditions here
+                            [
+                                'organization_id' => 1,
+                                'bank_account_id' => $bankAccountId,
+                                // 'bank_transaction_id' => $bankTransactionModel->id,
+                                'date' => $date->toDateString(),
+                                'balance' => $bankTransactionModel->balance,
+                                'status' => 'running',
+                                'remarks' => 'Running balance',
+                                'created_at' => Carbon::now()->addMinutes(rand(1,4)),
+                                'updated_at' => Carbon::now()->addMinutes(rand(1,4)),
+                            ] // Columns that will be updated/created here
+                        );
+
+                        $balance3x = BankBalance::updateOrCreate(
+                            ['id'=> $confirmedEntry?->id ?? null], //Where clause conditions here
+                            [
+                                'organization_id' => 1,
+                                'bank_account_id' => $bankAccountId,
+                                // 'bank_transaction_id' => $bankTransactionModel->id,
+                                'date' => $date->toDateString(),
+                                'balance' => $bankTransactionModel->balance,
+                                'status' => 'confirmed',
+                                'remarks' => 'Ending balance',
+                                'created_at' => Carbon::now()->addMinutes(rand(1,4)),
+                                'updated_at' => Carbon::now()->addMinutes(rand(1,4)),
+                            ] // Columns that will be updated/created here
+                        );
+                        // $bankBalanceModel = new BankBalance($balance3);
+                        // $bankBalanceModel->save();
+                    //}
                     
                 }
             }
