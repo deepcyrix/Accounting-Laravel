@@ -37,48 +37,11 @@
               @include('_particles.org-info', ['organization' => $organization])
               <div class="row">
                 <div class="col-md-6">
-                  <div class="col-auto mb-sm-0 {{-- mb-1 --}}">
-                    <h4 {{-- class="pb-2" --}}>Invoice To: </h4>
+                  <div class="col-auto mb-sm-0">
+                    <h4>Invoice To: </h4>
                   </div>
                   <div class="col-md-8">
-                    <div class="row">
-                      <div class="col">
-                        <select id="customer-select" class="customerselect" name="customer_id" required>
-                          <option value="" disabled selected>--Select--</option>
-                          @foreach($customers as $customer)
-                            <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
-                          @endforeach
-                        </select>
-                        <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                          <div class="spinner-border" role="status"></div>
-                        </div>
-                      </div>
-                      <div class="col-auto d-flex align-items-center">
-                        {{-- <span class="fs-3"> --}}<a href="#"><i class="ti ti-pencil"></i> Edit</a> {{-- | <a href="#"><i class="ti ti-x"></i> Clear</a> --}} {{-- </span> --}}
-                      </div>
-                    </div>
-                    <p class="text-muted form-text">
-                      Can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
-                    </p>
-
-                    <div class="fs-5">
-                      <div class="mb-1">
-                        <span class="me-1">TIN:</span>
-                        <span class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No TIN found</span> 
-                      </div>
-                      <div class="mb-1">
-                        <span class="me-1">Address:</span>
-                        <span class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No Address Found</span>
-                      </div>
-                      <div class="mb-1">
-                        <span class="me-1">Email:</span>
-                        <span class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No Email Address Found</span>
-                      </div>
-                      <div class="mb-1">
-                        <span class="me-1">Contact:</span>
-                        <span class="badge badge-outline text-yellow text-capitalize fw-normal fs-6">No Contact Number Found</span>
-                      </div>
-                    </div>
+                    @include('_partials.customer-select2')
                   </div>
                 </div>
                 <div class="col-md-6">
@@ -88,9 +51,6 @@
                     </dt>
                     <dd class="col-sm-6">
                       <span class="text-muted fs-4 fw-bold"><<<span> Auto <span>>></span>
-                      <!--div class="w-px-150">
-                        <strong>Draft Invoice{{-- {{ $invoiceNum }} --}}</strong>
-                      </div-->
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="fw-normal">Invoice Date:</span>
@@ -302,7 +262,7 @@
 
               @include('_partials.docs-admin-section')
 
-              
+
             </div>
           </form>
         </div>
@@ -348,10 +308,10 @@
     removeButtons: 'Cut,Copy,Paste,PasteText,PasteFromWord,Anchor,Subscript,Superscript,Table,HorizontalRule,SpecialChar,Image,Link,Unlink,Maximize,Source,About,Save,Templates,NewPage,Preview,Print,Styles,Font,FontSize,CopyFormatting,RemoveFormat,Blockquote',
     format_tags: 'p;h1;h2;h3;pre',
     removeDialogTabs: 'image:advanced;link:advanced',
-    extraCss: '.cke_toolbar a.cke_button { padding: 4px 8px; margin: 0 2px; }', 
+    extraCss: '.cke_toolbar a.cke_button { padding: 4px 8px; margin: 0 2px; }',
     toolbar: [
         { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike'] },
-        { name: 'paragraph', items: ['NumberedList', 'BulletedList', 'Outdent', 'Indent', 'JustifyLeft', 'JustifyCenter', 'JustifyRight'] }, 
+        { name: 'paragraph', items: ['NumberedList', 'BulletedList', 'Outdent', 'Indent', 'JustifyLeft', 'JustifyCenter', 'JustifyRight'] },
         { name: 'styles', items: ['Format'] },
         { name: 'colors', items: ['TextColor', 'BGColor'] },
         { name: 'clipboard', items: ['Undo', 'Redo'] },
@@ -392,12 +352,8 @@
     }
 });
 </script>
+@include('_partials.customer-dropdown-js')
 <script type="text/javascript">
-  $(".customerselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Customer"
-  });
   $(".projectselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
@@ -410,6 +366,7 @@
     placeholder: "Select ATC"
   });
 </script>
+
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
@@ -429,6 +386,7 @@ function formatCurrency(value) {
   });
   return formatter.format(value);
 }
+
 
 //Register Custom Validation
 ko.validation.rules['notGreater'] = {

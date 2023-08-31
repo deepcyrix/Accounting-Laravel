@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Core\InterfaceController;
 use App\Http\Controllers\Core\AddressController;
 use App\Http\Controllers\Core\BankController;
 use App\Http\Controllers\Core\CategoryController;
@@ -20,6 +21,11 @@ use App\Http\Controllers\Core\VendorController;
 use App\Http\Controllers\Core\VerbController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/get-customers', [InterfaceController::class, 'getOptions'])
+    ->name('customers.getOptions');
+Route::get('/get-customer-details/{id}', [InterfaceController::class, 'getDetails'])
+    ->name('customers.getDetails');
 
 //ADMIN GROUP
 Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {

@@ -115,13 +115,14 @@
 
           <section id="payment-info">
             <div class="d-flex justify-content-between">
-              {{-- <div id="invoice-notes" class="mt-5 ps-3 pe-4">
+              <div id="invoice-notes" class="mt-5 ps-3 pe-4">
                 <p>
-                  <strong>Payment Options:</strong>
+                  @include('_partials.sanitized-tags', ['content' => $invoice->public_notes])
+                  {{-- <strong>Payment Options:</strong>
                   <p>*Cash : deposit to Asian United Bank (AUB): SolarNRG Philippines Inc. - 059-01-000063-1 <br>
                   **Check : please make checks payable to SOLARNRG PHILIPPINES INC.</p>
-                </p>
-              </div> --}}
+                </p> --}}
+              </div>
 
               <div id="total-breakdown" class="ms-auto pt-4 px-2">
                 <table id="breakdowns" class="table text-end ps-5 mb-5">
@@ -179,11 +180,6 @@
                 </table>
               </div>
             </div>
-          </section>
-
-          <section id="doc-footer" class="p-4">
-            <span class="fw-semibold">Note:</span>
-            <span>{{ $invoice->public_notes ?? '' }}
           </section>
 
           @can('list signatories')
