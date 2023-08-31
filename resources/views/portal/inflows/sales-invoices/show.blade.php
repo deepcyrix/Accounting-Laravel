@@ -183,7 +183,9 @@
 
           <section id="doc-footer" class="p-4">
             <span class="fw-semibold">Note:</span>
-            <span>{{ $invoice->public_notes ?? '' }}
+            <span>
+              @include('_partials.sanitized-tags', ['content' => $invoice->public_notes])
+            </span>
           </section>
 
           @can('list signatories')
