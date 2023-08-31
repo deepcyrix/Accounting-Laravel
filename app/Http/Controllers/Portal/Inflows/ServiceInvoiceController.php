@@ -36,7 +36,7 @@ class ServiceInvoiceController extends InvoiceController
             'Sent to client',
             'Partially collected',
             'Fully collected',
-            'Tax Certificate On-hand'
+            'Tax Certificate On-hand',
         ];
 
         $customers = Customer::organizationWide()->get();

@@ -17,7 +17,7 @@ class BudgetAllocationFactory extends Factory
 {
     protected $withRepeat = true;
 
-    /** @var Collection|array $items */
+    /** @var Collection|array */
     protected $items = [];
 
     public function definition()
@@ -55,20 +55,20 @@ class BudgetAllocationFactory extends Factory
     {
         return $this->afterCreating(function (BudgetAllocation $ba) {
             dump($ba->allocationItems->count());
-            if($ba->allocationItems->count() == 0) {
-                dump("Added allocation item");
+            if ($ba->allocationItems->count() == 0) {
+                dump('Added allocation item');
                 AllocationItem::factory()->count(mt_rand(1, 10))->create([
-                    'budget_allocation_id' => $ba->id
+                    'budget_allocation_id' => $ba->id,
                 ])->each(function ($ba_item) use ($ba) {
                     $ba->updateQuietly(['total_amt' => $ba->total_amt + $ba_item->approx_amt]);
                 });
             }
 
-            if($ba->frequency == 'onetime') {
+            if ($ba->frequency == 'onetime') {
                 return;
             }
 
-            if($ba->frequency == 'daily') {
+            if ($ba->frequency == 'daily') {
                 $interval = Carbon::parse($ba->start_date)->diffInDays($ba->end_date);
                 $entriesCount = $interval + 1;
                 for ($i = 0; $i < $entriesCount; $i++) {
@@ -80,7 +80,7 @@ class BudgetAllocationFactory extends Factory
                 return;
             }
 
-            if($ba->frequency == 'monthly') {
+            if ($ba->frequency == 'monthly') {
                 dump('reached montly');
                 $currentDate = Carbon::parse($ba->approx_date)->copy();
                 $selectedDay = $currentDate->day;
@@ -93,7 +93,7 @@ class BudgetAllocationFactory extends Factory
                 }
             }
 
-            if($ba->frequency == 'weekly') {
+            if ($ba->frequency == 'weekly') {
                 dump('reached weekly');
                 $currentDate = Carbon::parse($ba->start_date)->copy();
                 $selectedWeekday = rand(1, 7);
@@ -107,19 +107,18 @@ class BudgetAllocationFactory extends Factory
                 }
             }
 
-            if($ba->frequency == 'quarterly') {
+            if ($ba->frequency == 'quarterly') {
                 dump('reached quarterly');
                 $approxDate = Carbon::parse($ba->approx_date);
                 $recurrences = getQuarterlyRecurrences($ba->startDate, $ba->endDate, $approxDate);
                 foreach ($recurrences as $recurrence) {
                     $this->createExisting($ba, Carbon::parse($recurrence));
-
                 }
 
                 return;
             }
 
-            if($ba->frequency == 'yearly') {
+            if ($ba->frequency == 'yearly') {
                 dump('reached yearly');
                 $startYear = Carbon::parse($ba->startDate)->year;
                 $endYear = Carbon::parse($ba->endDate)->year;
@@ -151,7 +150,7 @@ class BudgetAllocationFactory extends Factory
             'notes',
             'purpose',
             'frequency',
-            'status'
+            'status',
         ]), ['approx_date' => $approxDate->toDateString()]));
 
         $allocationItems = AllocationItem::query()->whereBudgetAllocationId($budgetAllocation->id)->get();

@@ -36,7 +36,7 @@ class PettyCashVoucher extends AbstractWidget
             'drafts' => $drafts,
             'submitted' => $submitted,
             'uploaded' => $uploaded,
-            'approved' => $approved
+            'approved' => $approved,
         ]);
     }
 }

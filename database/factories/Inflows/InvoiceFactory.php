@@ -74,7 +74,7 @@ class InvoiceFactory extends Factory
             $count = $this->faker->numberBetween(1, 10);
             for ($i = 1; $i <= $count; $i++) {
                 $qty = $this->faker->numberBetween(10, 20);
-                $unit_cost = mt_rand(1, 50) * $this->faker->randomElement([5,10]);
+                $unit_cost = mt_rand(1, 50) * $this->faker->randomElement([5, 10]);
                 $amount = $unit_cost * $qty;
                 $invItem = InvoiceItem::create([
                     'invoice_id' => $inv->id,

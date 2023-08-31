@@ -352,7 +352,7 @@ function weeksBefore($numFridays = 5, $date = null)
 
     // Get this week's Friday
     $nextFriday = date('Y-m-d', strtotime($date));
-    if($dayOfWeek != 5){
+    if ($dayOfWeek != 5) {
         $nextFriday = date('Y-m-d', strtotime('next Friday', strtotime($date)));
     }
     $fridays[] = $nextFriday;
@@ -382,7 +382,7 @@ function weeksFromNow($numFridays = 5, $date = null)
     //$date = date('Y-m-d');
     $dayOfWeek = date('N', strtotime($date)); // Get day of the week (1 = Monday, 7 = Sunday)
     $nextFriday = date('Y-m-d', strtotime($date));
-    if($dayOfWeek != 5){
+    if ($dayOfWeek != 5) {
         $nextFriday = date('Y-m-d', strtotime('next Friday', strtotime($date)));
     }
     $daysCount = 0;
@@ -620,7 +620,8 @@ function yearsFromNow($numYears = 5, $date = null)
     return $dates;
 }
 
-function generateDateRange($startDate, $endDate) {
+function generateDateRange($startDate, $endDate)
+{
     $start = new DateTimeImmutable($startDate);
     $end = new DateTimeImmutable($endDate);
     $dateRange = [];
