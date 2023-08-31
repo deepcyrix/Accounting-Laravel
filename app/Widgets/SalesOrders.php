@@ -51,7 +51,7 @@ class SalesOrders extends AbstractWidget
                     ->where('id', function ($q) {
                         $q->selectRaw('MAX(id)')
                             ->from('status_flags')
-                            ->whereColumn('flaggable_id', $this->model->getTable().'.'.$this->model->getKeyName())
+                            ->whereColumn('flaggable_id', $this->model->getTable() . '.' . $this->model->getKeyName())
                             ->where('status_flags.flaggable_type', $this->model->getMorphClass());
                     });
             })->count();

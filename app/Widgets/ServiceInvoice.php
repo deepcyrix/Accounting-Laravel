@@ -54,7 +54,7 @@ class ServiceInvoice extends AbstractWidget
             'sentCount' => $sentCount,
             'partiallyCollectedCount' => $partiallyCollectedCount,
             'fullyCollectedCount' => $fullyCollectedCount,
-            'taxCertCount' => $taxCertCount
+            'taxCertCount' => $taxCertCount,
         ]);
     }
 }

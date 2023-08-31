@@ -82,7 +82,7 @@ class BankAccount extends Model
 
     public function getLatestEntryAttribute()
     {
-        return $this->balances()->latest('date')->orderBy('id','desc')->first();
+        return $this->balances()->latest('date')->orderBy('id', 'desc')->first();
     }
 
     public function getLatestTransactionEntryAttribute()

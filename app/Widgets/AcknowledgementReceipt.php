@@ -39,7 +39,7 @@ class AcknowledgementReceipt extends AbstractWidget
             'total' => $total,
             'pendingCount' => $pendingCount,
             'recievedCount' => $recievedCount,
-            'withFileCount' => $withFileCount
+            'withFileCount' => $withFileCount,
         ]);
     }
 }

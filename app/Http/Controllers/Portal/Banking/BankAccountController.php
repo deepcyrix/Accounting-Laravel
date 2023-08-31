@@ -133,7 +133,7 @@ class BankAccountController extends Controller
         $request->validate([
             'beb_date' => 'required|date:Y-m-d',
             'bank_account_id' => 'required|numeric|exists:bank_accounts,id',
-            'trans_code' => 'required|alpha_num'
+            'trans_code' => 'required|alpha_num',
         ]);
 
         $requestDate = $request->beb_date;
@@ -146,7 +146,7 @@ class BankAccountController extends Controller
         $balanceEntry = BankBalance::accountWide($bankAccountId)
             ->dateWide($requestDate)->whereStatus('running')->first();
         $latestTransaction = BankTransaction::where('code', $request->trans_code)->first();
-        if(!$latestTransaction){
+        if (!$latestTransaction) {
             $latestTransaction = BankTransaction::accountWide($bankAccountId)
             ->dateWide($requestDate)->latest()->first();
         }
@@ -158,7 +158,7 @@ class BankAccountController extends Controller
                 'date' => $requestDate,
                 'bank_account_id' => $bankAccountId,
                 'status' => 'confirmed',
-                'remarks' => $latestTransaction->code
+                'remarks' => $latestTransaction->code,
             ]);
         } else {
             return response()->json(['type' => 'error', 'msg' => 'Balance entry not found.']);
