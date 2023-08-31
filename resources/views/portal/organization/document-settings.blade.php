@@ -81,6 +81,7 @@
   <form action="#" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
     <div class="offcanvas-body">
       @csrf
+      @method('PATCH')
       <div class="mb-3">
         <label class="form-label">Apply to:</label>
         <select id="mod-select" class="modselect" name="document_type">
@@ -175,7 +176,7 @@
     $('#form-title').text('Edit Signatory For');
 
     offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('PATCH');
+    offcanvas.find('input[name=method]').val('PATCH');
 
     $.get(route('portal.organization.document-settings.edit', settings_id), function (data) {
       offcanvas.find('#mod-select').val(data.signatory.document_type).trigger('change');
