@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Portal\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
-use App\Models\Banking\BankBalance;
 use App\Policies\CashPositionPolicy;
 use Carbon\Carbon;
 use DB;
@@ -27,19 +26,18 @@ class CashPositionController extends Controller
 
     public function daily(Request $request)
     {
-
         $startDate = now()->subDays(30)->toDateString();
         $endDate = now()->toDateString();
-    
+
         $dateRange = Carbon::parse($startDate)->daysUntil($endDate)->toArray();
         $bankAccounts = BankAccount::organizationWide()
             ->with([
                 'balances' => function ($query) use ($startDate, $endDate) {
                     $query->whereBetween('date', [$startDate, $endDate]);
-                }
+                },
             ])
             ->get();
-            //->where('date', '>=', now()->subDays(30)->toDateString())
+        //->where('date', '>=', now()->subDays(30)->toDateString())
         $totalBalances = [];
         $dayBalances = [];
         foreach ($dateRange as $day) {
@@ -59,26 +57,25 @@ class CashPositionController extends Controller
         }
 
         return response()->json([
-          'html' => view(userSide() . '.reports.cash-position.summary.daily')->with(compact('bankAccounts','dateRange','totalBalances','dayBalances'))->render(),
+          'html' => view(userSide() . '.reports.cash-position.summary.daily')->with(compact('bankAccounts', 'dateRange', 'totalBalances', 'dayBalances'))->render(),
         ]);
     }
 
     public function weekly(Request $request)
     {
-
         $startDate = now()->subWeeks(25)->startOfWeek()->toDateString(); // Start from 25 weeks ago
         $endDate = now()->toDateString();
-    
+
         $dateRange = Carbon::parse($startDate)->weeksUntil($endDate)->toArray();
-    
+
         $bankAccounts = BankAccount::organizationWide()
             ->with([
                 'balances' => function ($query) use ($startDate, $endDate) {
                     $query->whereBetween('date', [$startDate, $endDate])->latest('date');
-                }
+                },
             ])
             ->get();
-    
+
         $totalBalances = [];
         $weekBalances = [];
         foreach ($dateRange as $week) {
@@ -86,7 +83,7 @@ class CashPositionController extends Controller
             foreach ($bankAccounts as $ba) {
                 $latestBalance = $ba->balances->where('date', '=', $formattedWeekEnd)->first();
                 $totalBalances[$formattedWeekEnd] = ($totalBalances[$formattedWeekEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : 0);
-            
+
                 $balance = $ba->balances->where('date', $formattedWeekEnd)->sortBy('status')->first();
                 $weekBalance[$ba->id] = [
                     'balance' => $balance ? $balance->balance : null,
@@ -95,52 +92,49 @@ class CashPositionController extends Controller
             }
             $weekBalances[$formattedWeekEnd] = $weekBalance;
         }
-        
+
         //dd($dateRange,$endDate);
 
         $uniqueYears = [];
         $yearCounts = [];
-        foreach($dateRange as $date){
+        foreach ($dateRange as $date) {
             $year = $date->year;
             if (!in_array($year, $uniqueYears)) {
                 $uniqueYears[] = $year;
                 $yearCounts[$year] = 1;
-            }
-            else {
+            } else {
                 $yearCounts[$year]++;
             }
         }
-        
 
         return response()->json([
           'html' => view(userSide() . '.reports.cash-position.summary.weekly')
           ->with(compact(
-            'bankAccounts', 
-            'dateRange', 
-            'totalBalances',
-            'uniqueYears',
-            'yearCounts',
-            'weekBalances'
-            ))->render(),
+              'bankAccounts',
+              'dateRange',
+              'totalBalances',
+              'uniqueYears',
+              'yearCounts',
+              'weekBalances'
+          ))->render(),
         ]);
     }
 
     public function monthly(Request $request)
     {
-
         $startDate = now()->startOfYear()->toDateString(); // Start of the current year
         $endDate = now()->endOfYear()->toDateString(); // End of the current year
-    
+
         $dateRange = Carbon::parse($startDate)->monthsUntil($endDate)->toArray();
-    
+
         $bankAccounts = BankAccount::organizationWide()
             ->with([
                 'balances' => function ($query) use ($startDate, $endDate) {
                     $query->whereBetween('date', [$startDate, $endDate])->latest('date');
-                }
+                },
             ])
             ->get();
-    
+
         $totalBalances = [];
         $monthBalances = [];
         foreach ($dateRange as $month) {
@@ -154,7 +148,7 @@ class CashPositionController extends Controller
                 }
                 $totalBalances[$formattedMonthEnd] = ($totalBalances[$formattedMonthEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : $previousMonthBalance[$ba->id]);
                 $previousMonthBalance[$ba->id] = $totalBalances[$formattedMonthEnd]; // Update previous month balance
-                
+
                 $balance = $ba->balances->where('date', $formattedMonthEnd)->sortBy('status')->first();
                 $monthBalance[$ba->id] = [
                     'balance' => $balance ? $balance->balance : null,
@@ -166,13 +160,12 @@ class CashPositionController extends Controller
         //dd($totalBalances,$monthBalances);
         $uniqueYears = [];
         $yearCounts = [];
-        foreach($dateRange as $date){
+        foreach ($dateRange as $date) {
             $year = $date->year;
             if (!in_array($year, $uniqueYears)) {
                 $uniqueYears[] = $year;
                 $yearCounts[$year] = 1;
-            }
-            else {
+            } else {
                 $yearCounts[$year]++;
             }
         }
@@ -180,13 +173,13 @@ class CashPositionController extends Controller
         return response()->json([
           'html' => view(userSide() . '.reports.cash-position.summary.monthly')
           ->with(compact(
-            'bankAccounts', 
-            'dateRange', 
-            'totalBalances',
-            'uniqueYears',
-            'yearCounts',
-            'monthBalances'
-            ))->render(),
+              'bankAccounts',
+              'dateRange',
+              'totalBalances',
+              'uniqueYears',
+              'yearCounts',
+              'monthBalances'
+          ))->render(),
         ]);
     }
 
@@ -194,17 +187,17 @@ class CashPositionController extends Controller
     {
         $startDate = now()->startOfYear()->subYears(1)->toDateString(); // Start of the previous year
         $endDate = now()->endOfYear()->toDateString(); // End of the current year
-        
+
         $dateRange = Carbon::parse($startDate)->quartersUntil($endDate)->toArray();
-        
+
         $bankAccounts = BankAccount::organizationWide()
             ->with([
                 'balances' => function ($query) use ($startDate, $endDate) {
                     $query->whereBetween('date', [$startDate, $endDate])->latest('date');
-                }
+                },
             ])
             ->get();
-        
+
         $totalBalances = [];
         $previousQuarterBalances = [];
         $quarterBalances = [];
@@ -218,7 +211,7 @@ class CashPositionController extends Controller
                 //$totalBalances[$formattedQuarterEnd] = ($totalBalances[$formattedQuarterEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : $previousQuarterBalances[$ba->id]);
                 $totalBalances[$formattedQuarterEnd] = ($totalBalances[$formattedQuarterEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : 0);
                 $previousQuarterBalances[$ba->id] = $totalBalances[$formattedQuarterEnd]; // Update previous quarter balance
-                
+
                 $balance = $ba->balances->where('date', $formattedQuarterEnd)->sortBy('status')->first();
                 $quarterBalance[$ba->id] = [
                     'balance' => $balance ? $balance->balance : null,
@@ -230,13 +223,12 @@ class CashPositionController extends Controller
 
         $uniqueYears = [];
         $yearCounts = [];
-        foreach($dateRange as $date){
+        foreach ($dateRange as $date) {
             $year = $date->year;
             if (!in_array($year, $uniqueYears)) {
                 $uniqueYears[] = $year;
                 $yearCounts[$year] = 1;
-            }
-            else {
+            } else {
                 $yearCounts[$year]++;
             }
         }
@@ -250,26 +242,25 @@ class CashPositionController extends Controller
                 'uniqueYears',
                 'yearCounts',
                 'quarterBalances'
-                ))->render(),
+            ))->render(),
         ]);
     }
 
     public function yearly(Request $request)
     {
-
         $startDate = now()->startOfYear()->subYears(3)->toDateString(); // Start of the past 2 years
         $endDate = now()->endOfYear()->toDateString(); // End of the current year
-        
+
         $dateRange = Carbon::parse($startDate)->yearsUntil($endDate)->toArray();
-        
+
         $bankAccounts = BankAccount::organizationWide()
             ->with([
                 'balances' => function ($query) use ($startDate, $endDate) {
                     $query->whereBetween('date', [$startDate, $endDate]);
-                }
+                },
             ])
             ->get();
-        
+
         $totalBalances = [];
         $previousYearBalances = [];
         $yearBalances = [];
@@ -278,14 +269,14 @@ class CashPositionController extends Controller
             $formattedYearStart = $year->copy()->startOfYear()->format('Y-m-d');
             $formattedYearEndx = $year->copy()->endOfYear()->endOfDay()->format('Y-m-d H:i:s');
             foreach ($bankAccounts as $ba) {
-                $latestBalance = $ba->balances->whereBetween('date', [$formattedYearStart,$formattedYearEndx])->sortBy('status')->sortByDesc('date')->first();
+                $latestBalance = $ba->balances->whereBetween('date', [$formattedYearStart, $formattedYearEndx])->sortBy('status')->sortByDesc('date')->first();
                 if (!isset($previousYearBalances[$ba->id])) {
                     $previousYearBalances[$ba->id] = $latestBalance ? $latestBalance->balance : 0;
                 }
                 $totalBalances[$formattedYearEnd] = ($totalBalances[$formattedYearEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : $previousYearBalances[$ba->id]);
                 $previousYearBalances[$ba->id] = $totalBalances[$formattedYearEnd]; // Update previous year balance
-                
-                $balance = $ba->balances->whereBetween('date', [$formattedYearStart,$formattedYearEndx])->sortBy('status')->sortByDesc('date')->first();
+
+                $balance = $ba->balances->whereBetween('date', [$formattedYearStart, $formattedYearEndx])->sortBy('status')->sortByDesc('date')->first();
                 $yearBalance[$ba->id] = [
                     'balance' => $balance ? $balance->balance : null,
                     'status' => $balance ? $balance->status : null,
@@ -297,11 +288,11 @@ class CashPositionController extends Controller
         return response()->json([
           'html' => view(userSide() . '.reports.cash-position.summary.yearly')
           ->with(compact(
-            'bankAccounts',
-            'dateRange', 
-            'totalBalances',
-            'yearBalances'
-            ))->render(),
+              'bankAccounts',
+              'dateRange',
+              'totalBalances',
+              'yearBalances'
+          ))->render(),
         ]);
     }
 

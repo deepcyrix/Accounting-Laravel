@@ -41,7 +41,6 @@ class SalesOrderController extends OrderController
             'Fulfilled',
         ];
 
-
         $search = $request->get('search', '');
         $status = $request->get('status', '');
         $salesOrders = SalesOrder::organizationWide()

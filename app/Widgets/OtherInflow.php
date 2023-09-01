@@ -28,7 +28,7 @@ class OtherInflow extends AbstractWidget
             'config' => $this->config,
             'total' => $total,
             'activeCount' => $activeCount,
-            'receivedCount' => $recievedCount
+            'receivedCount' => $recievedCount,
         ]);
     }
 }

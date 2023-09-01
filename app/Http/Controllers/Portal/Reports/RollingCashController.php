@@ -10,9 +10,8 @@ use App\Models\Inflows\OtherInflow;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\PaymentRequest;
 use App\Policies\RollingCashPolicy;
-use Illuminate\Http\Request;
 use Carbon\Carbon;
-use DB;
+use Illuminate\Http\Request;
 
 class RollingCashController extends Controller
 {
@@ -33,33 +32,33 @@ class RollingCashController extends Controller
 
         $title = 'Daily Rolling Cash Flow Forecast';
         // if ($request->rcf_type) {
-            switch($request->rcf_type) {
-                case 'weekly':
-                    $rangeBefore = weeksBefore(5, $reportDate);
-                    $rangeFromNow = weeksFromNow(5, $reportDate);
-                    $title = 'Weekly Rolling Cash Flow Forecast';
-                    break;
-                case 'monthly':
-                    $rangeBefore = monthsBefore(5, $reportDate);
-                    $rangeFromNow = monthsFromNow(5, $reportDate);
-                    $title = 'Monthly Rolling Cash Flow Forecast';
-                    break;
-                case 'quarterly':
-                    $rangeBefore = quartersBefore(4, $reportDate);
-                    $rangeFromNow = quartersFromNow(5, $reportDate);
-                    $title = 'Quarterly Rolling Cash Flow Forecast';
-                    break;
-                case 'yearly':
-                    $rangeBefore = yearsBefore(4, $reportDate);
-                    $rangeFromNow = yearsFromNow(5, $reportDate);
-                    $title = 'Yearly Rolling Cash Flow Forecast';
-                    break;
-                default:
-                    $rangeBefore = daysBefore(5, $reportDate);
-                    $rangeFromNow = daysFromNow(5, $reportDate);
-                    $title = 'Daily Rolling Cash Flow Forecast';
-                    break;
-            }
+        switch($request->rcf_type) {
+            case 'weekly':
+                $rangeBefore = weeksBefore(5, $reportDate);
+                $rangeFromNow = weeksFromNow(5, $reportDate);
+                $title = 'Weekly Rolling Cash Flow Forecast';
+                break;
+            case 'monthly':
+                $rangeBefore = monthsBefore(5, $reportDate);
+                $rangeFromNow = monthsFromNow(5, $reportDate);
+                $title = 'Monthly Rolling Cash Flow Forecast';
+                break;
+            case 'quarterly':
+                $rangeBefore = quartersBefore(4, $reportDate);
+                $rangeFromNow = quartersFromNow(5, $reportDate);
+                $title = 'Quarterly Rolling Cash Flow Forecast';
+                break;
+            case 'yearly':
+                $rangeBefore = yearsBefore(4, $reportDate);
+                $rangeFromNow = yearsFromNow(5, $reportDate);
+                $title = 'Yearly Rolling Cash Flow Forecast';
+                break;
+            default:
+                $rangeBefore = daysBefore(5, $reportDate);
+                $rangeFromNow = daysFromNow(5, $reportDate);
+                $title = 'Daily Rolling Cash Flow Forecast';
+                break;
+        }
         //}
         if (request()->reportDate) {
             $latestDate = $reportDate;
@@ -74,7 +73,7 @@ class RollingCashController extends Controller
         $bankBalances = BankBalance::organizationWide()
             ->where(function ($query) use ($rangeBefore, $latestDate) {
                 $query->whereIn('date', $rangeBefore)
-                    ->orWhere('date','<', $latestDate);
+                    ->orWhere('date', '<', $latestDate);
             })
             ->where('status', '=', 'confirmed')
             ->orderBy('date', 'asc')
@@ -105,13 +104,13 @@ class RollingCashController extends Controller
         $invoiceTotals = [];
         $date = $reportDate;
         foreach ($rangeFromNow as $index => $dueDate) {
-            if($index != 0){
+            if ($index != 0) {
                 $date = Carbon::parse($date)->addDay();
                 $date = $date->toDateString();
             }
-            $invoicesForDueDate = $invoicesByDueDate->whereIn('due_date', generateDateRange($date,$dueDate));
-            if($index == 0){
-                $invoicesForDueDate = $invoicesByDueDate->where('due_date','<=', $dueDate);
+            $invoicesForDueDate = $invoicesByDueDate->whereIn('due_date', generateDateRange($date, $dueDate));
+            if ($index == 0) {
+                $invoicesForDueDate = $invoicesByDueDate->where('due_date', '<=', $dueDate);
             }
             if ($invoicesForDueDate) {
                 $invoiceTotals[$dueDate] = $invoicesForDueDate->sum('total');
@@ -123,7 +122,7 @@ class RollingCashController extends Controller
 
         $otherInflows = OtherInflow::organizationWide()
         ->where('status', 'active')
-        ->where(function ($query) use ($reportDate,$rangeFromNow) {
+        ->where(function ($query) use ($reportDate, $rangeFromNow) {
             // $query->whereBetween('expected_date', [$rangeFromNow[0], end($rangeFromNow)]);
             //$query->whereIn('expected_date', generateDateRange($reportDate,end($rangeFromNow)));
             $query->where('expected_date', '<=', end($rangeFromNow));
@@ -134,17 +133,16 @@ class RollingCashController extends Controller
         $otherInflowTotals = [];
         $date = $reportDate;
         foreach ($rangeFromNow as $index => $dueDate) {
-            
-            if($index != 0){
+            if ($index != 0) {
                 $date = Carbon::parse($date)->addDay();
                 $date = $date->toDateString();
             }
             $otherInflowsForDueDate = $otherInflowsByDueDate
-                                        ->whereIn('expected_date', generateDateRange($date,$dueDate));
-            if($index == 0){
-                $otherInflowsForDueDate = $otherInflowsByDueDate->where('expected_date','<=', $dueDate);
+                                        ->whereIn('expected_date', generateDateRange($date, $dueDate));
+            if ($index == 0) {
+                $otherInflowsForDueDate = $otherInflowsByDueDate->where('expected_date', '<=', $dueDate);
             }
-            
+
             if ($otherInflowsForDueDate) {
                 $otherInflowTotals[$dueDate] = $otherInflowsForDueDate->sum('total_expected_amt');
             } else {
@@ -166,13 +164,13 @@ class RollingCashController extends Controller
         $paymentRequestTotals = [];
         $date = $reportDate;
         foreach ($rangeFromNow as $index=> $dueDate) {
-            if($index != 0){
+            if ($index != 0) {
                 $date = Carbon::parse($date)->addDay();
                 $date = $date->toDateString();
             }
-            $paymentRequestsForDueDate = $paymentRequestsByDueDate->whereIn('req_payment_date', generateDateRange($date,$dueDate));
-            if($index == 0){
-                $paymentRequestsForDueDate = $paymentRequestsByDueDate->where('req_payment_date','<=', $dueDate);
+            $paymentRequestsForDueDate = $paymentRequestsByDueDate->whereIn('req_payment_date', generateDateRange($date, $dueDate));
+            if ($index == 0) {
+                $paymentRequestsForDueDate = $paymentRequestsByDueDate->where('req_payment_date', '<=', $dueDate);
             }
             if ($paymentRequestsForDueDate) {
                 $paymentRequestTotals[$dueDate] = $paymentRequestsForDueDate->sum('total_amt');
@@ -183,8 +181,8 @@ class RollingCashController extends Controller
         }
 
         $budgetAllocations = BudgetAllocation::organizationWide()
-            ->whereIn('status', ['uploaded', 'submitted','processed','active'])
-            ->where(function ($query) use ($reportDate,$rangeFromNow) {
+            ->whereIn('status', ['uploaded', 'submitted', 'processed', 'active'])
+            ->where(function ($query) use ($reportDate, $rangeFromNow) {
                 //$query->whereIn('approx_date', generateDateRange($reportDate,end($rangeFromNow)));
                 $query->where('approx_date', '<=', end($rangeFromNow));
             })
@@ -195,13 +193,13 @@ class RollingCashController extends Controller
         $budgetAllocationTotals = [];
         $date = $reportDate;
         foreach ($rangeFromNow as $index => $dueDate) {
-            if($index != 0){
+            if ($index != 0) {
                 $date = Carbon::parse($date)->addDay();
                 $date = $date->toDateString();
             }
-            $budgetAllocationsForDueDate = $budgetAllocationsByDueDate->whereIn('approx_date', generateDateRange($date,$dueDate));
-            if($index == 0){
-                $budgetAllocationsForDueDate = $budgetAllocationsByDueDate->where('approx_date','<=', $dueDate);
+            $budgetAllocationsForDueDate = $budgetAllocationsByDueDate->whereIn('approx_date', generateDateRange($date, $dueDate));
+            if ($index == 0) {
+                $budgetAllocationsForDueDate = $budgetAllocationsByDueDate->where('approx_date', '<=', $dueDate);
             }
             if ($budgetAllocationsForDueDate) {
                 $budgetAllocationTotals[$dueDate] = $budgetAllocationsForDueDate->sum('total_amt');
@@ -266,6 +264,6 @@ class RollingCashController extends Controller
 
         $rollingCash5 = [$f2, $f5, $f8, $f67];
 
-        return view('portal.reports.rolling-cash', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5','bankAccounts'));
+        return view('portal.reports.rolling-cash', compact('breadcrumbs', 'rangeBefore', 'rangeFromNow', 'title', 'organization', 'bankBalances', 'invoices', 'invoiceTotals', 'otherInflows', 'otherInflowTotals', 'paymentRequests', 'paymentRequestTotals', 'budgetAllocations', 'budgetAllocationTotals', 'rollingCash1', 'rollingCash2', 'rollingCash3', 'rollingCash4', 'rollingCash5', 'bankAccounts'));
     }
 }

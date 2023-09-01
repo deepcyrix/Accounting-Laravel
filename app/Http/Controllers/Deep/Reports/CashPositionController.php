@@ -63,14 +63,14 @@ class CashPositionController extends Controller
     public function monthly(Request $request)
     {
         $balancesPerMonth = DB::table('bank_balances')
-            ->select('bank_account_id', DB::raw('LAST_DAY(date) as month_ending_date'),DB::raw('DATE_FORMAT(date, "%Y-%m-01") as month_starting_date'), 'status', DB::raw('YEAR(date) as year'), DB::raw('MAX(balance) as balance'),'date')
+            ->select('bank_account_id', DB::raw('LAST_DAY(date) as month_ending_date'), DB::raw('DATE_FORMAT(date, "%Y-%m-01") as month_starting_date'), 'status', DB::raw('YEAR(date) as year'), DB::raw('MAX(balance) as balance'), 'date')
             ->where('organization_id', auser()->active_organization_id)
             // ->whereIn('status', ['confirmed', 'running'])
-            ->groupBy('bank_account_id', 'status', 'month_ending_date', 'year','month_starting_date','date')
+            ->groupBy('bank_account_id', 'status', 'month_ending_date', 'year', 'month_starting_date', 'date')
             ->orderBy('bank_account_id', 'asc')
             ->orderBy('status', 'desc')
             ->orderBy('year', 'asc')
-            ->orderBy('date','asc')
+            ->orderBy('date', 'asc')
             ->get();
 
         return response()->json([
@@ -98,7 +98,7 @@ class CashPositionController extends Controller
             // ->whereIn('status', ['confirmed', 'running'])
             // ->whereIn('date', $quarter_end_dates)
             ->latest('date')
-            ->groupBy('bank_account_id', 'year', 'quarter', 'date','status')
+            ->groupBy('bank_account_id', 'year', 'quarter', 'date', 'status')
             ->orderBy('status', 'desc')
             ->orderBy('quarter', 'asc')
             ->orderBy('year', 'asc')
@@ -124,8 +124,8 @@ class CashPositionController extends Controller
             ->where('organization_id', auser()->active_organization_id)
             // ->whereIn('status', ['confirmed', 'running'])
             ->latest('date')
-            ->groupBy('bank_account_id', 'year','status','date','id')
-            ->orderBy('id','desc')
+            ->groupBy('bank_account_id', 'year', 'status', 'date', 'id')
+            ->orderBy('id', 'desc')
             ->orderBy('bank_account_id', 'asc')
             ->orderBy('year', 'asc')
             ->get();

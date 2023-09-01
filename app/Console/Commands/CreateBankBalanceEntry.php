@@ -41,7 +41,7 @@ class CreateBankBalanceEntry extends Command
                 $latestDatebalanceEntry = BankBalance::accountWide($account->id)
                     ->dateWide($latestDateFormatted)->first();
                 if ($latestDatebalanceEntry) {
-                    if($latestDatebalanceEntry->status == 'running') {
+                    if ($latestDatebalanceEntry->status == 'running') {
                         $latestDatebalanceEntry->delete();
                         $bb = BankBalance::create([
                             'organization_id' => $account->organization_id,

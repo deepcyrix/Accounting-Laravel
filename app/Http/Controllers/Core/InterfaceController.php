@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Core;
 
-use App\Models\Customer;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Customer;
 
 class InterfaceController extends Controller
 {
@@ -19,12 +18,14 @@ class InterfaceController extends Controller
                 'text' => $option->entry,
             ];
         }
+
         return response()->json($formattedOptions);
     }
 
     public function getDetails($id)
     {
         $customer = Customer::find($id);
+
         return response()->json($customer);
     }
 }

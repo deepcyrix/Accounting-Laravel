@@ -16,11 +16,10 @@ use App\Policies\CustodianPolicy;
 use App\Policies\FundAccountPolicy;
 use App\Policies\FundTransactionPolicy;
 use App\Policies\RollingCashPolicy;
-
-use Illuminate\Support\Facades\Route;
-use Intervention\Image\Facades\Image;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Intervention\Image\Facades\Image;
 
 Route::get('/login-deep', function () {
     $user = \App\Models\User::find(1);

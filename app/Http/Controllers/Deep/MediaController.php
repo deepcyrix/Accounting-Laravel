@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Deep;
 
-use App\Models\MediaFile;
 use App\Http\Controllers\Controller;
+use App\Models\MediaFile;
 use Illuminate\Http\Request;
 
 class MediaController extends Controller

@@ -14,22 +14,21 @@ trait StatusSortable
     public function scopeStatusSort(Builder $query, string $status, array $listedStatus)
     {
         // If the model has model
-        if(method_exists(static::class, 'statusFlags') && in_array($status, $listedStatus)) {
+        if (method_exists(static::class, 'statusFlags') && in_array($status, $listedStatus)) {
             return $query->whereHas('statusFlags', function ($q) use ($status) {
                 $q->where('name', $status)
                     ->where('id', function ($q) {
                         $q->selectRaw('MAX(id)')
                             ->from('status_flags')
-                            ->whereColumn('flaggable_id', $this->getTable().'.'.$this->getKeyName())
+                            ->whereColumn('flaggable_id', $this->getTable() . '.' . $this->getKeyName())
                             ->where('status_flags.flaggable_type', $this->getMorphClass());
-
                     });
             });
         }
 
         // if the model has embedded status column and listed status is associative array
-        if(Arr::isAssoc($listedStatus) && array_key_exists($status, $listedStatus)) {
-            if(in_array('status', $this->getFillable())) {
+        if (Arr::isAssoc($listedStatus) && array_key_exists($status, $listedStatus)) {
+            if (in_array('status', $this->getFillable())) {
                 return $query->where('status', $status);
             }
         }

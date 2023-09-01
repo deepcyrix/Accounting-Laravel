@@ -106,7 +106,7 @@ class AcknowledgementReceipt extends Model
     {
         return $this->belongsTo(User::class, 'creator_id');
     }
-    
+
     /**Start Custom Events here */
     public function uploaded()
     {

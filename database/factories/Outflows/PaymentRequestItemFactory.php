@@ -23,8 +23,8 @@ class PaymentRequestItemFactory extends Factory
             'organization_id' => 1,
             'payment_request_id' => PaymentRequest::all('id')->random()->first()->id,
             'name' => $this->faker->words(3, true),
-            'amt' => mt_rand(0, 50) * $this->faker->randomElement([5,10]),
-            'purpose' => $this->faker->words(3, true)
+            'amt' => mt_rand(0, 50) * $this->faker->randomElement([5, 10]),
+            'purpose' => $this->faker->words(3, true),
         ];
     }
 

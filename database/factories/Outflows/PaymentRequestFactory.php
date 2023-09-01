@@ -30,7 +30,7 @@ class PaymentRequestFactory extends Factory
 
             'code' => date('ymd') . str_pad(rand(100000, 999999), 6, '0', STR_PAD_LEFT),
             'requestor' => $this->faker->words(mt_rand(3, 5), true),
-            'type' => $this->faker->randomElement(['re','ip']),
+            'type' => $this->faker->randomElement(['re', 'ip']),
             'mop' => 'wt',
             'purpose' => $this->faker->sentence(),
             'request_date' => $date,
@@ -67,11 +67,10 @@ class PaymentRequestFactory extends Factory
             }
 
             PaymentRequestItem::factory()->count(mt_rand(1, 10))->create([
-                'payment_request_id' => $pr
+                'payment_request_id' => $pr,
             ])->each(function ($pri) use ($pr) {
                 $pr->updateQuietly(['total_amt' => $pr->total_amt + $pri->amt]);
             });
-
         });
     }
 }
