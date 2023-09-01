@@ -288,7 +288,9 @@ class OtherInflowController extends Controller
     public function edit($cipher)
     {
         $org = auser()->organization;
-        $ot = OtherInflow::with('items')->whereCode(vaultout($cipher))->first();
+        $ot = OtherInflow::with('items')
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
         $this->authorize('update', $ot, OtherInflow::class);
 
         $breadcrumbs = [

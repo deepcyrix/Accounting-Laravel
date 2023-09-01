@@ -142,7 +142,9 @@ class TelexVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        $telexVoucher = TelexVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $telexVoucher = TelexVoucher::organizationWide()
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
         $this->authorize('update', $telexVoucher, TelexVoucher::class);
 
         if ($telexVoucher && $telexVoucher->status == 'draft' && $telexVoucher->organization_id == auser()->active_organization_id) {

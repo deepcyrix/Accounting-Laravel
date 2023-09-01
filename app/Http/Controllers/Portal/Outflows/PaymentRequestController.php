@@ -363,7 +363,9 @@ class PaymentRequestController extends Controller
 
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
-        $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
+        $pr = PaymentRequest::organizationWide()
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
         $this->authorize('update', $pr, PaymentRequest::class);
 
         $taxCodes = TaxCode::all();

@@ -264,7 +264,9 @@ class ProjectCashAdvanceController extends Controller
 
         $projects = Project::all();
 
-        $projectCashAdvance = ProjectCashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
+        $projectCashAdvance = ProjectCashAdvance::organizationWide()
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
         $this->authorize('update', $projectCashAdvance, ProjectCashAdvance::class);
         if ($projectCashAdvance && $projectCashAdvance->status == 'draft' && $projectCashAdvance->organization_id == auser()->active_organization_id) {
             return view('portal.outflows.project-cash-advances.edit', compact('breadcrumbs', 'organization', 'projectCashAdvance', 'cipher', 'projects'));

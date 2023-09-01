@@ -141,7 +141,9 @@ class CashVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        $cashVoucher = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $cashVoucher = CashVoucher::organizationWide()
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
         $this->authorize('update', $cashVoucher, CashVoucher::class);
 
         if ($cashVoucher && $cashVoucher->status == 'draft' && $cashVoucher->organization_id == auser()->active_organization_id) {

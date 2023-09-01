@@ -201,7 +201,9 @@ class CheckVoucherController extends Controller
 
         $banks = Bank::all();
 
-        $checkVoucher = CheckVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $checkVoucher = CheckVoucher::organizationWide()
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
         $this->authorize('update', $checkVoucher, CheckVoucher::class);
 
         if ($checkVoucher && $checkVoucher->status == 'draft' && $checkVoucher->organization_id == auser()->active_organization_id) {

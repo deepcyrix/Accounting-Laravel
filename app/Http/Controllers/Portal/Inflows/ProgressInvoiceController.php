@@ -116,7 +116,9 @@ class ProgressInvoiceController extends InvoiceController
     public function edit($cipher)
     {
         $organization = auser()->organization;
-        $inv = Invoice::with('invoiceItems.itemBreakdowns')->whereCode(vaultout($cipher))->first();
+        $inv = Invoice::with('invoiceItems.itemBreakdowns')
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
         $this->authorize('update', $inv, Invoice::class);
 
         $breadcrumbs = [
