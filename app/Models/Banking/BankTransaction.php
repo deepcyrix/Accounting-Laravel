@@ -139,6 +139,16 @@ class BankTransaction extends Model
         return $query->where('bank_account_id', $acctId);
     }
 
+    public function isWithdrawal()
+    {
+        return (bool) $this->withdrawal;
+    }
+
+    public function isDeposit()
+    {
+        return (bool) $this->deposit;
+    }
+
     public static function boot()
     {
         parent::boot();
