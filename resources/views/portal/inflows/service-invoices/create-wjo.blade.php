@@ -9,15 +9,14 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style type="text/css">
-  /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
   input::-webkit-inner-spin-button {
     -webkit-appearance: none;
     margin: 0;
   }
-
   /* Firefox */
   input[type=number] {
     -moz-appearance: textfield;
@@ -39,41 +38,26 @@
               @include('_particles.org-info', ['organization' => $organization])
               <div class="row">
                 <div class="col-md-6">
-                  <div class="col-auto mb-sm-0 mb-1">
-                    <h4 class="pb-2">Invoice To: </h4>
+                  <div class="col-auto mb-sm-0">
+                    <h4>Invoice To: </h4>
                   </div>
-                  <div class="col-md-7">
-                    <div class="position-relative">
-                      <select id="customer-select" class="customerselect" name="customer_id" required>
-                        <option value="" disabled>--Select--</option>
-                        @foreach($customers as $customer)
-                          <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
-                        @endforeach
-                      </select>
-                      <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                        <div class="spinner-border" role="status"></div>
-                      </div>
-                    </div>
-                    <p class="text-muted form-text">
-                      can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
-                    </p>
+                  <div class="col-md-8">
+                    @include('_partials.customer-dropdown')
                   </div>
                 </div>
                 <div class="col-md-6">
                   <dl class="row mb-2 ms-5">
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                      <span class="h4 text-capitalize mb-0 text-nowrap">Invoice #:</span>
+                      <span class="h4 text-capitalize mb-0 text-nowrap">Invoice No:</span>
                     </dt>
-                    <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-px-150">
-                        <strong>Draft Invoice{{-- {{ $invoiceNum }} --}}</strong>
-                      </div>
+                    <dd class="col-sm-6">
+                      <span class="text-muted fs-4 fw-bold"><<<span> Auto <span>>></span>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-px-150">
+                      <div class="w-100{{-- w-px-150 --}}">
                         <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
@@ -81,7 +65,7 @@
                       <span class="fw-normal">Due Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-px-150">
+                      <div class="w-100{{-- w-px-150 --}}">
                         <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                       </div>
                     </dd>
@@ -90,20 +74,18 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <select name="project_id" class="projectselect form-control">
-                        <option selected></option>
+                        <option selected disabled></option>
                         @foreach($projects as $project)
-                          <option value="{{ $project->id }}" {{ $project->id == $order->project_id? 'selected':'' }}>{{ $project->name }}</option>
+                          <option value="{{ $project->id }}">{{ $project->name }}</option>
                         @endforeach
                       </select>
                     </dd>
                   </dl>
                 </div>
               </div>
-
-              <hr class="my-2" />
+              <hr class="my-2"/>
               <div class="row p-sm-3 p-0">
               </div>
-
               <div class="mb-3 mt-1">
                 <table class="table">
                   <thead>
@@ -206,10 +188,10 @@
               <hr class="my-2 mx-n4" />
 
               <div class="row py-sm-3">
-                <div class="col-md-6 mb-md-0 mb-3">
+                <div class="col-md-6 mb-md-0 mb-1">
                   <div class="mb-3">
-                    <label class="form-label fw-semibold">Private Notes:</label>
-                    <textarea class="form-control" name="private_notes" rows="4" id="note" placeholder="Invoice private notes.."></textarea>
+                    <label class="form-label fw-semibold">Public Notes:</label>
+                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice Public Notes"></textarea>
                   </div>
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
@@ -279,18 +261,8 @@
                 </div>
               </div>
 
-              <div class="row">
-                <div class="col-12">
-                  <div class="mb-3">
-                    <label for="public_notes" class="form-label fw-semibold">Public Notes:</label>
-                    <textarea class="form-control" name="public_notes" rows="2" id="note" placeholder="Invoice public notes.."></textarea>
-                  </div>
-                </div>
-              </div>
+              @include('_partials.docs-admin-section')
 
-              @can('list signatories')
-              @include('_partials.signatories-form', ['signatories' => $signatories])
-              @endcan
             </div>
           </form>
         </div>
@@ -313,20 +285,78 @@
 </div>
 @endsection
 
+@section('modals')
+
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
+  <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   @include('_particles.customer-select')
 @endsection
 
 @section('page-scripts')
 @include('_partials.validation-js')
-<script type="text/javascript">
-  $(".customerselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Customer"
+<script>
+  CKEDITOR.replace('public-notes-editor', {
+    toolbarGroups: [
+        { name: 'basicstyles', groups: ['basicstyles', 'cleanup'] },
+        { name: 'paragraph', groups: ['list', 'indent', 'align'] },
+        { name: 'styles', groups: ['styles'] },
+        { name: 'colors', groups: ['colors'] },
+        { name: 'clipboard', groups: ['undo', 'redo'] },
+        { name: 'others', groups: ['others'] }
+    ],
+    removeButtons: 'Cut,Copy,Paste,PasteText,PasteFromWord,Anchor,Subscript,Superscript,Table,HorizontalRule,SpecialChar,Image,Link,Unlink,Maximize,Source,About,Save,Templates,NewPage,Preview,Print,Styles,Font,FontSize,CopyFormatting,RemoveFormat,Blockquote',
+    format_tags: 'p;h1;h2;h3;pre',
+    removeDialogTabs: 'image:advanced;link:advanced',
+    extraCss: '.cke_toolbar a.cke_button { padding: 4px 8px; margin: 0 2px; }',
+    toolbar: [
+        { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike'] },
+        { name: 'paragraph', items: ['NumberedList', 'BulletedList', 'Outdent', 'Indent', 'JustifyLeft', 'JustifyCenter', 'JustifyRight'] },
+        { name: 'styles', items: ['Format'] },
+        { name: 'colors', items: ['TextColor', 'BGColor'] },
+        { name: 'clipboard', items: ['Undo', 'Redo'] },
+        { name: 'others', items: ['-'] },
+    ]
   });
+</script>
+<script>
+  CKEDITOR.replace('private-notes-editor', {
+    toolbarGroups: [
+        { name: 'basicstyles', groups: ['basicstyles', 'cleanup'] },
+        { name: 'paragraph', groups: ['list', 'indent', 'align'] },
+        { name: 'styles', groups: ['styles'] },
+        { name: 'colors', groups: ['colors'] },
+        { name: 'clipboard', groups: ['undo', 'redo'] },
+        { name: 'others', groups: ['others'] }
+    ],
+    removeButtons: 'Cut,Copy,Paste,PasteText,PasteFromWord,Anchor,Subscript,Superscript,Table,HorizontalRule,SpecialChar,Image,Link,Unlink,Maximize,Source,About,Save,Templates,NewPage,Preview,Print,Styles,Font,FontSize,CopyFormatting,RemoveFormat,JustifyLeft,JustifyCenter,JustifyRight,Blockquote',
+    format_tags: 'p;h1;h2;h3;pre',
+    removeDialogTabs: 'image:advanced;link:advanced',
+    extraCss: '.cke_toolbar a.cke_button { padding: 4px 8px; margin: 0 2px; }',
+    toolbar: [
+        { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike'] },
+        { name: 'paragraph', items: ['NumberedList', 'BulletedList', 'Outdent', 'Indent'] },
+        { name: 'styles', items: ['Format'] },
+        { name: 'colors', items: ['TextColor', 'BGColor'] },
+        { name: 'clipboard', items: ['Undo', 'Redo'] },
+        { name: 'others', items: ['-'] },
+    ],
+    autoGrow_minHeight: 100,
+    autoGrow_bottomSpace: 10
+  });
+
+  CKEDITOR.on('instanceReady', function(event) {
+    if (event.editor.name === 'private-notes-editor') {
+        var editor = event.editor;
+        editor.resize(editor.container.$.style.width, editor.config.autoGrow_minHeight);
+    }
+});
+</script>
+@include('_partials.customer-dropdown-js')
+<script type="text/javascript">
   $(".projectselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
@@ -339,6 +369,7 @@
     placeholder: "Select ATC"
   });
 </script>
+
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
@@ -520,8 +551,6 @@ var ItemTotal = function() {
   });
 
   self.grandVatTotal = ko.pureComputed(function() {
-    // var rtn = self.grandSubtotal() * 0.12;
-    // return rtn.toFixed(2);
     var vat = 0;
     $.each(self.lines(), function() { vat += this.vatTotal()});
     return vat.toFixed(2);
@@ -639,7 +668,7 @@ var ItemTotal = function() {
               });
               // self.invDowns(JSON.stringify(downs));
               self.invStatus('draft');
-              $("#invoice-form").submit();
+              $("#invoice-form")[0].submit();
             } else if (result.dismiss === "cancel") {
             }
           });
@@ -647,7 +676,6 @@ var ItemTotal = function() {
         else {
           toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
         }
-
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
