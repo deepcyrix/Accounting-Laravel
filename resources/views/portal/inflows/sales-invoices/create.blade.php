@@ -41,7 +41,7 @@
                     <h4>Invoice To: </h4>
                   </div>
                   <div class="col-md-8">
-                    @include('_partials.customer-select2')
+                    @include('_partials.customer-dropdown')
                   </div>
                 </div>
                 <div class="col-md-6">
@@ -262,7 +262,6 @@
 
               @include('_partials.docs-admin-section')
 
-
             </div>
           </form>
         </div>
@@ -285,11 +284,14 @@
 </div>
 @endsection
 
+@section('modals')
+
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
-  {{-- <script src="{{ asset('doi/js/vendors/editor/ckeditor4-fullwplugin/ckeditor.js') }}"></script> --}}
   @include('_particles.customer-select')
 @endsection
 
