@@ -20,7 +20,6 @@
     if (value) {
       $spanEl.text(value);
       $spanEl.removeClass('badge badge-outline text-' + color);
-      $spanEl.addClass('text-success');
     } else {
       $spanEl.text('No ' + type + ' Found');
       if (!$spanEl.hasClass('badge badge-outline text-' + color)) {
