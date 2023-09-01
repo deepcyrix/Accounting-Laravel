@@ -115,7 +115,8 @@ class AcknowledgementReceiptController extends Controller
     public function edit($cipher)
     {
         $org = auser()->organization;
-        $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->first();
+        $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
         $this->authorize('update', $receipt, AcknowledgementReceipt::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],

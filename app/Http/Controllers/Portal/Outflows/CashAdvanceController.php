@@ -229,7 +229,9 @@ class CashAdvanceController extends Controller
             ['name'=> 'Edit Cash Advance Entry for ' . $organization->name],
         ];
 
-        $cashAdvance = CashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
+        $cashAdvance = CashAdvance::organizationWide()
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
         $this->authorize('update', $cashAdvance, CashAdvance::class);
         if ($cashAdvance && $cashAdvance->status == 'draft' && $cashAdvance->organization_id == auser()->active_organization_id) {
             return view('portal.outflows.cash-advances.edit', compact('breadcrumbs', 'organization', 'cashAdvance', 'cipher'));

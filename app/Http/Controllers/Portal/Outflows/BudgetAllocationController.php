@@ -443,7 +443,9 @@ class BudgetAllocationController extends Controller
     public function edit($cipher)
     {
         $org = auser()->organization;
-        $ba = BudgetAllocation::with('allocationItems')->whereCode(vaultout($cipher))->first();
+        $ba = BudgetAllocation::with('allocationItems')
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
         $this->authorize('update', $ba, BudgetAllocation::class);
 
         $breadcrumbs = [

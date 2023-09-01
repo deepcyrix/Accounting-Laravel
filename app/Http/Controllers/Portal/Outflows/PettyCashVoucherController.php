@@ -214,7 +214,9 @@ class PettyCashVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        $pcv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
+        $pcv = PettyCashVoucher::organizationWide()
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
         $this->authorize('update', $pcv, PettyCashVoucher::class);
 
         if ($pcv && $pcv->status == 'draft' && $pcv->organization_id == auser()->active_organization_id) {

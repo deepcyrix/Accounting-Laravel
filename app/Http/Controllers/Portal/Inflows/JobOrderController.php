@@ -118,7 +118,9 @@ class JobOrderController extends OrderController
     public function edit($cipher)
     {
         $org = auser()->organization;
-        $so = SalesOrder::with('salesOrderItems.itemBreakdowns')->whereCode(vaultout($cipher))->first();
+        $so = SalesOrder::with('salesOrderItems.itemBreakdowns')
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
         $this->authorize('update', $so, SalesOrder::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
