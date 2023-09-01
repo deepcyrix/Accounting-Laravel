@@ -15,14 +15,14 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
+      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-map icon"></i>
         Add Address
       </a>
       @include('_partials.drop-actions')
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -258,48 +258,6 @@
   });
 </script>
 
-{{-- <script>
-  $(document).on('change', '#mod-type', function () {
-    var modtype = $("#mod-type").val();
-    if(modtype == 'User'){
-      $('#userselect').prop('required', true);
-      $('#user-div').show();
-      $('#orgselect').prop('required', false);
-      $('#org-div').hide();
-      $('#custselect').prop('required', false);
-      $('#cust-div').hide();
-      $('#vendselect').prop('required', false);
-      $('#vend-div').hide();
-    } else if(modtype == 'Vendor'){
-      $('#userselect').prop('required', false);
-      $('#user-div').hide();
-      $('#orgselect').prop('required', false);
-      $('#org-div').hide();
-      $('#custselect').prop('required', false);
-      $('#cust-div').hide();
-      $('#vendselect').prop('required', true);
-      $('#vend-div').show();
-    } else if(modtype == 'Customer'){
-      $('#userselect').prop('required', false);
-      $('#user-div').hide();
-      $('#orgselect').prop('required', false);
-      $('#org-div').hide();
-      $('#custselect').prop('required', true);
-      $('#cust-div').show();
-      $('#vendselect').prop('required', false);
-      $('#vend-div').hide();
-    } else {
-      $('#userselect').prop('required', false);
-      $('#user-div').hide();
-      $('#orgselect').prop('required', true);
-      $('#org-div').show();
-      $('#custselect').prop('required', false);
-      $('#cust-div').hide();
-      $('#vendselect').prop('required', false);
-      $('#vend-div').hide();
-    }
-  });
-</script> --}}
 <script>
   $(document).on('change', '#mod-type', function() {
     const modtype = $(this).val();

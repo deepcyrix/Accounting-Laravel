@@ -14,7 +14,6 @@
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-
     <div class="col-md-12 col-lg-9 mb-3">
       <!-- statuses -->
       <div class="row">
@@ -118,10 +117,6 @@
               <div id="invoice-notes" class="mt-5 ps-3 pe-4">
                 <p>
                   @include('_partials.sanitized-tags', ['content' => $invoice->public_notes])
-                  {{-- <strong>Payment Options:</strong>
-                  <p>*Cash : deposit to Asian United Bank (AUB): SolarNRG Philippines Inc. - 059-01-000063-1 <br>
-                  **Check : please make checks payable to SOLARNRG PHILIPPINES INC.</p>
-                </p> --}}
               </div>
 
               <div id="total-breakdown" class="ms-auto pt-4 px-2">
@@ -253,7 +248,6 @@
         </div>
 
         {{-- add cta that will send to customer's email, add email to customer primecc structure --}}
-
         @if($invoice->sales_order_id)
         <div class="col-md-6 col-lg-12">
           @include('_particles.related-order', [

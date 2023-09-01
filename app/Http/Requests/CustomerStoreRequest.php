@@ -33,6 +33,12 @@ class CustomerStoreRequest extends FormRequest
             'email' => 'required|email|max:50',
             'tin' => 'required|alpha_num|max:12',
             'contact_num' => 'nullable|alpha_num',
+
+            'line' => ['required', 'max:255', 'string'],
+            'city' => ['required', 'max:255', 'string'],
+            'region' => ['required', 'max:255', 'string'],
+            'country' => ['required', 'max:255', 'string'],
+            'zip' => ['required', 'max:255', 'string'],
         ];
     }
 }

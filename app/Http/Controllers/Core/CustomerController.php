@@ -105,6 +105,16 @@ class CustomerController extends Controller
         $cus->contact_num = $request->contact_num;
         $cus->save();
 
+        $address = new Address();
+        $address->type = 'primary';
+        $address->line = $request->line;
+        $address->city = $request->city;
+        $address->region = $request->region;
+        $address->country = $request->country;
+        $address->zip = $request->zip;
+        $address->save();
+        $cus->addresses()->save($address);
+
         return response()->json(['message' => 'Customer created successfully']);
     }
 

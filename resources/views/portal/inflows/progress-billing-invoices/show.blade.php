@@ -31,15 +31,17 @@
               <div class="invoice-info px-4" style="margin-top:-6px;">
                 <span class="fw-bold form-title-pbi">PROGRESS BILLING <br> INVOICE</span>
                 <p id="form-control-no" class="subtitle mb-2"><strong>PBI#{{ $invoice->code }}</strong></p>
-                <div class="mb-1">
+                <div class="mb-2">
                   <span class="me-1">Date Issued:</span>
                   <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->inv_date)) }}</span>
                 </div>
-                <div class="mb-1">
+                <div class="mb-2">
                   <span class="me-1">Date Due:</span>
                   <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
                 </div>
-                <div class="mb-1">
+
+            {{-- Added Project field in Sales Order --}}
+                <div class="mb-2">
                   <span class="me-1">Project:</span>
                   <span class="fw-semibold">{{ $invoice->project->name }}</span>
                 </div>
@@ -112,13 +114,10 @@
 
           <section id="payment-info">
             <div class="d-flex justify-content-between">
-              {{-- <div id="invoice-notes" class="mt-5 ps-3 pe-4">
+              <div id="invoice-notes" class="mt-5 ps-3 pe-4">
                 <p>
-                  <strong>Payment Options:</strong>
-                  <p>*Cash : deposit to Asian United Bank (AUB): SolarNRG Philippines Inc. - 059-01-000063-1 <br>
-                  **Check : please make checks payable to SOLARNRG PHILIPPINES INC.</p>
-                </p>
-              </div> --}}
+                  @include('_partials.sanitized-tags', ['content' => $invoice->public_notes])
+              </div>
 
               <div id="total-breakdown" class="ms-auto pt-4 px-2">
                 <table id="breakdowns" class="table text-end ps-5 mb-5">
@@ -192,13 +191,6 @@
                 </table>
               </div>
             </div>
-          </section>
-
-          <section id="doc-footer" class="p-4">
-            <span class="fw-semibold">Note:</span>
-            <span>
-              @include('_partials.sanitized-tags', ['content' => $invoice->public_notes])
-            </span>
           </section>
 
           @can('list signatories')
@@ -361,7 +353,6 @@
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');``
 
-    //Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
       .not(':button, :submit, :reset, :hidden')
       .val('')

@@ -20,6 +20,7 @@
     if (value) {
       $spanEl.text(value);
       $spanEl.removeClass('badge badge-outline text-' + color);
+      $spanEl.addClass('text-success');
     } else {
       $spanEl.text('No ' + type + ' Found');
       if (!$spanEl.hasClass('badge badge-outline text-' + color)) {
@@ -33,9 +34,11 @@
       url: '/get-customer-details/' + selectedValue,
       type: 'GET',
       success: function (response) {
-        toggleCustomerInfo('#span-tin', 'TIN', response.tin);
-        toggleCustomerInfo('#span-email', 'Email', response.email);
-        toggleCustomerInfo('#span-contact', 'Contact Number', response.contact_num, 'yellow');
+        // console.log(response);
+        toggleCustomerInfo('#span-tin', 'TIN', response.customer.tin);
+        toggleCustomerInfo('#span-email', 'Email', response.customer.email);
+        toggleCustomerInfo('#span-address', 'Address', response.address);
+        toggleCustomerInfo('#span-contact', 'Contact Number', response.customer.contact_num, 'yellow');
       },
       error: function (error) {
         console.error(error);
