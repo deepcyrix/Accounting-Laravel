@@ -389,7 +389,6 @@ function formatCurrency(value) {
   return formatter.format(value);
 }
 
-
 //Register Custom Validation
 ko.validation.rules['notGreater'] = {
     validator: function (val, params) {

@@ -25,7 +25,7 @@ class InterfaceController extends Controller
     public function getDetails($id)
     {
         $customer = Customer::find($id);
-
-        return response()->json($customer);
+        $address = $customer->primaryAddress() ? $customer->primaryAddress()->entry_display : null;
+        return response()->json(['customer' => $customer, 'address' => $address]);
     }
 }
