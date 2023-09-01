@@ -356,7 +356,6 @@ var ItemBreakdown = function(item){
 var ItemLine = function(soItem) {
   var self = this;
 
-  // self.url = route('deep.sales-orders.removeItem',soItem.id);
   self.id = ko.observable(soItem? soItem.id : '');
   self.item = ko.observable(soItem? soItem.item:'');
   self.description = ko.observable(soItem? soItem.description:'');
@@ -536,7 +535,7 @@ var ItemTotal = function() {
         }).then(function(result) {
           if (result.value) {
             $.ajax({
-              url: route('portal.sales-orders.removeItem',line.id()),
+              url: route('portal.orders.removeItem',line.id()),
               type: 'DELETE',
               success: function(result){
                 self.lines.remove(line)

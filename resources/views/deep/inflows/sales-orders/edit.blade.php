@@ -356,7 +356,6 @@ var ItemBreakdown = function(item){
 var ItemLine = function(soItem) {
   var self = this;
 
-  // self.url = route('deep.sales-orders.removeItem',soItem.id);
   self.id = ko.observable(soItem? soItem.id : '');
   self.item = ko.observable(soItem? soItem.item:'');
   self.description = ko.observable(soItem? soItem.description:'');
@@ -539,17 +538,17 @@ var ItemTotal = function() {
               url: route('deep.orders.removeItem',line.id()),
               type: 'DELETE',
               success: function(result){
-                self.lines.remove(line) 
+                self.lines.remove(line)
               }
             });
           } else if (result.dismiss === "cancel") {
           }
-        }); 
+        });
       }
       else{
         self.lines.remove(line);
       }
-      
+
     };
 };
 ko.applyBindings(new ItemTotal());
