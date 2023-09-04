@@ -118,7 +118,7 @@ class CustomerController extends Controller
         return response()->json(['message' => 'Customer created successfully']);
     }
 
-    public function ajaxUpdate(Request $request)
+    public function ajaxUpdate(CustomerStoreRequest $request)
     {
         $cus = Customer::find($request->customer_edit_id);
         if ($cus) {
@@ -132,14 +132,21 @@ class CustomerController extends Controller
             $cus->contact_num = $request->contact_num;
             $cus->save();
 
-            $address = $cus->primaryAddress();
-            $address->type = 'primary';
+            if($cus->primaryAddress()) {
+                $address = $cus->primaryAddress();
+            } else {
+                $address = new Address();
+                $address->type = 'primary';
+            }
             $address->line = $request->line;
             $address->city = $request->city;
             $address->region = $request->region;
             $address->country = $request->country;
             $address->zip = $request->zip;
             $address->save();
+            if(!$cus->primaryAddress()) {
+                $cus->addresses()->save($address);
+            }
             return response()->json(['message' => 'Customer updated successfully']);
         } else {
             return response()->json(['message' => 'Customer not found..']);
