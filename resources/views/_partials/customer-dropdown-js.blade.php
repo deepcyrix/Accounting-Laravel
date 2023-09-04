@@ -13,6 +13,62 @@
       }
     }
   });
+
+  $(document).on('click', '.store-customer', function () {
+    var url = route('core.customers.ajaxStore');
+    var modal = $('#modal-create');
+    var form = $('#create-customer-form');
+    form[0].reset();
+    form.attr('action', url);
+    modal.find('.modal-title').text('Create Customer with Address');
+    modal.find('#form-submit-btn').text('Create Customer');
+    // modal.find('input[name=_method]').val('POST');
+
+    //Clears out the whole inputs in the form
+    $(':input','#modal-create')
+      .not(':button, :submit, :reset, :hidden')
+      .val('')
+      .prop('checked', false)
+      .prop('selected', false);
+  });
+
+  $(document).on('click', '.update-customer', function () {
+    var url = route('core.customers.ajaxUpdate');
+    var cust_id = $('#customer-select').val();
+    var form = $('#create-customer-form');
+    form[0].reset();
+    form.attr('action', url);
+    // form.find('input[name=_method]').val('PATCH');
+    form.find('input[name="customer_edit_id"]').remove();
+
+    var modal = $('#modal-create');
+    modal.find('.modal-title').text('Update Customer Details');
+    modal.find('#form-submit-btn').text('Update Customer');
+
+    $.get(route('customers.getDetails', cust_id), function (data) {
+      var hiddenInput = $('<input>')
+        .attr({ type: 'hidden', name: 'customer_edit_id', value: cust_id });
+      form.append(hiddenInput);
+      if(data.customer.company_name && data.customer.first_name == null) {
+        modal.find('#customer-type').val('corp').trigger('change');
+        modal.find('#company_name').val(data.customer.company_name);
+      } else {
+        modal.find('#customer-type').val('ind').trigger('change');
+        modal.find('#first_name').val(data.customer.first_name);
+        modal.find('#middle_name').val(data.customer.middle_name);
+        modal.find('#last_name').val(data.customer.last_name);
+      }
+      modal.find('#tin').val(data.customer.tin);
+      modal.find('#email_address').val(data.customer.email);
+      modal.find('#contact_num').val(data.customer.contact_num);
+      modal.find('#line').val(data.customer.line);
+      modal.find('#city').val(data.customer.city);
+      modal.find('#region').val(data.customer.region);
+      modal.find('#country').val(data.customer.country);
+      modal.find('#zip').val(data.customer.zip);
+    });
+  });
+
   function toggleCustomerInfo(elementId, type, value, color)
   {
     const $spanEl = $(elementId);
@@ -29,6 +85,10 @@
   }
   $('.customerselect').on('select2:select', function (e) {
     var selectedValue = e.params.data.id;
+    var editLink = $('#edit-link');
+    if (!editLink.is(":visible")) {
+        editLink.toggle(true);
+    }
     $.ajax({
       url: '/get-customer-details/' + selectedValue,
       type: 'GET',

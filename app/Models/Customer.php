@@ -32,7 +32,7 @@ class Customer extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
-    protected $appends = ['entry'];
+    protected $appends = ['entry', 'line', 'city', 'region', 'country', 'zip'];
 
     // Add the following method to override the connection
     public function getConnectionName()
@@ -57,6 +57,26 @@ class Customer extends Model
         } else {
             return $this->first_name . ' ' . $this->last_name;
         }
+    }
+
+    public function getLineAttribute() {
+        return $this->primaryAddress() ? $this->primaryAddress()->line: null;
+    }
+
+    public function getCityAttribute() {
+        return $this->primaryAddress() ? $this->primaryAddress()->city: null;
+    }
+
+    public function getRegionAttribute() {
+        return $this->primaryAddress() ? $this->primaryAddress()->region: null;
+    }
+
+    public function getCountryAttribute() {
+        return $this->primaryAddress() ? $this->primaryAddress()->country: null;
+    }
+
+    public function getZipAttribute() {
+        return $this->primaryAddress() ? $this->primaryAddress()->zip: null;
     }
 
     public function addresses()

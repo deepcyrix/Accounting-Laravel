@@ -24,7 +24,7 @@ class CustomerStoreRequest extends FormRequest
     public function rules()
     {
         return [
-            'organization_id' => 'required|exists:mysql2.organizations,id',
+            'customer_edit_id' => 'nullable|exists:customers,id',
             'address_id' => 'nullable|exists:mysql2.addresses,id',
             'company_name' => 'nullable|required_without:first_name|string|max:50',
             'first_name' => 'nullable|required_without:company_name|string|max:50',

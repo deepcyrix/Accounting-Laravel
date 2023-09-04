@@ -10,7 +10,7 @@
 </div>
 <div class="mb-3">
   <label class="form-label required">City</label>
-  <input type="text" class="form-control" name="city" placeholder="Enter city name" id="validationCity" required>
+  <input type="text" class="form-control" name="city" placeholder="Enter city name" id="city" required>
   <div class="valid-feedback">
     Looks good!
   </div>
@@ -20,7 +20,7 @@
 </div>
 <div class="mb-3">
   <label class="form-label required">Region</label>
-  <input type="text" class="form-control" name="region" placeholder="Enter region name" id="validationRegion" required>
+  <input type="text" class="form-control" name="region" placeholder="Enter region name" id="region" required>
   <div class="valid-feedback">
     Looks good!
   </div>
@@ -30,7 +30,7 @@
 </div>
 <div class="mb-3">
   <label class="form-label required">Country</label>
-  <input type="text" class="form-control" name="country" placeholder="Enter country name" id="validationCountry" required>
+  <input type="text" class="form-control" name="country" placeholder="Enter country name" id="country" required>
   <div class="valid-feedback">
     Looks good!
   </div>
@@ -40,7 +40,7 @@
 </div>
 <div class="mb-3">
   <label class="form-label required">Zip/Postal Code</label>
-  <input type="number" maxlength="7" class="form-control" name="zip" placeholder="Enter zip code" id="validationZip" required>
+  <input type="number" maxlength="7" class="form-control" name="zip" placeholder="Enter zip code" id="zip" required>
   <div class="valid-feedback">
     Looks good!
   </div>

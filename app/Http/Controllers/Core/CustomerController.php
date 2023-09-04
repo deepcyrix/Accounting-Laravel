@@ -79,7 +79,7 @@ class CustomerController extends Controller
     public function update(CustomerUpdateRequest $request, $id)
     {
         $cus = Customer::find($id);
-        $cus->organization_id = $request->organization_id;
+        $cus->organization_id = auser()->active_organization_id;
         $cus->company_name = $request->company_name;
         $cus->first_name = $request->first_name;
         $cus->middle_name = $request->middle_name;
@@ -95,7 +95,7 @@ class CustomerController extends Controller
     public function ajaxStore(CustomerStoreRequest $request)
     {
         $cus = new Customer();
-        $cus->organization_id = $request->organization_id;
+        $cus->organization_id = auser()->active_organization_id;
         $cus->company_name = $request->company_name;
         $cus->first_name = $request->first_name;
         $cus->middle_name = $request->middle_name;
@@ -116,6 +116,34 @@ class CustomerController extends Controller
         $cus->addresses()->save($address);
 
         return response()->json(['message' => 'Customer created successfully']);
+    }
+
+    public function ajaxUpdate(Request $request)
+    {
+        $cus = Customer::find($request->customer_edit_id);
+        if ($cus) {
+            $cus->organization_id = auser()->active_organization_id;
+            $cus->company_name = $request->company_name;
+            $cus->first_name = $request->first_name;
+            $cus->middle_name = $request->middle_name;
+            $cus->last_name = $request->last_name;
+            $cus->email = $request->email;
+            $cus->tin = $request->tin;
+            $cus->contact_num = $request->contact_num;
+            $cus->save();
+
+            $address = $cus->primaryAddress();
+            $address->type = 'primary';
+            $address->line = $request->line;
+            $address->city = $request->city;
+            $address->region = $request->region;
+            $address->country = $request->country;
+            $address->zip = $request->zip;
+            $address->save();
+            return response()->json(['message' => 'Customer updated successfully']);
+        } else {
+            return response()->json(['message' => 'Customer not found..']);
+        }
     }
 
     public function fetch(Request $request)

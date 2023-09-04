@@ -23,9 +23,9 @@ use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/get-customers', [InterfaceController::class, 'getOptions'])
-    ->name('customers.getOptions');
+    ->name('customers.getOptions')->middleware(['auth', 'verified', 'caffeinated']);
 Route::get('/get-customer-details/{id}', [InterfaceController::class, 'getDetails'])
-    ->name('customers.getDetails');
+    ->name('customers.getDetails')->middleware(['auth', 'verified', 'caffeinated']);
 
 //ADMIN GROUP
 Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {
@@ -130,4 +130,5 @@ Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated
 
     Route::get('/customers/fetch', [CustomerController::class, 'fetch'])->name('customers.fetch');
     Route::post('/customers/ajaxStore', [CustomerController::class, 'ajaxStore'])->name('customers.ajaxStore');
+    Route::post('/customers/ajaxUpdate', [CustomerController::class, 'ajaxUpdate'])->name('customers.ajaxUpdate');
 });
