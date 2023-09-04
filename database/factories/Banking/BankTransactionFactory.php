@@ -7,7 +7,6 @@ use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankTransaction;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Lottery;
 
 class BankTransactionFactory extends Factory
@@ -19,17 +18,17 @@ class BankTransactionFactory extends Factory
         $data = [
             'code' => $this->faker->unique->text(255),
             'date' => $this->faker->dateTimeInInterval('-3 months', '+1 day'),
-            'desc' => $this->faker->words(mt_rand(2,5), true),
+            'desc' => $this->faker->words(mt_rand(2, 5), true),
             'vat_input' => $this->faker->randomNumber(4),
             'vat_output' => $this->faker->randomNumber(4),
-            'remarks' => $this->faker->words(mt_rand(2,5), true),
+            'remarks' => $this->faker->words(mt_rand(2, 5), true),
             'balance' => 0,
             'organization_id' => 1,
             'bank_account_id' => $this->faker->numberBetween(1, 10),
             'creator_id' => 1,
         ];
 
-        if((bool) mt_rand(0,1)) {
+        if ((bool) mt_rand(0, 1)) {
             $data['deposit'] = $this->faker->randomNumber(4);
         } else {
             $data['withdrawal'] = $this->faker->randomNumber(4);
@@ -67,7 +66,7 @@ class BankTransactionFactory extends Factory
 
     private function createBalance(BankAccount $bankAccount, BankTransaction $bankTransaction)
     {
-        if(! $bankAccount->hasBeginningEntry()) {
+        if (!$bankAccount->hasBeginningEntry()) {
             $bankBalance = BankBalance::create([
                 'organization_id' => 1,
                 'bank_account_id' => $bankAccount->id,
@@ -80,7 +79,7 @@ class BankTransactionFactory extends Factory
 
         /** @var \App\Models\Banking\BankBalance|null $balance */
         $balance = $bankAccount->getLatestEntryAttribute();
-        if($bankTransaction->isDeposit()) {
+        if ($bankTransaction->isDeposit()) {
             $bankBalance = BankBalance::create([
                 'organization_id' => 1,
                 'bank_account_id' => $bankAccount->id,
@@ -93,7 +92,7 @@ class BankTransactionFactory extends Factory
             ]);
         }
 
-        if($bankTransaction->isWithdrawal()) {
+        if ($bankTransaction->isWithdrawal()) {
             $bankBalance = BankBalance::create([
                 'organization_id' => 1,
                 'bank_account_id' => $bankAccount->id,
@@ -107,13 +106,12 @@ class BankTransactionFactory extends Factory
         }
 
         return $bankBalance;
-
     }
 
     private function updateTransactionBalance(BankBalance $bankBalance, BankTransaction $bankTransaction)
     {
         $bankTransaction->update([
-            'balance' => $bankBalance->balance
+            'balance' => $bankBalance->balance,
         ]);
     }
 }
