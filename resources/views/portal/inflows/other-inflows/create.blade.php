@@ -72,12 +72,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Customer Name:</td>
                         <td class="col-8 p-2">
-                          <select class="form-control custselect" name="customer_id" id="payee-select">
-                            <option selected disabled>Select Customer</option>
-                            @foreach($customers as $cust)
-                              <option id="{{ $cust->code }}" value="{{ $cust->id }}">{{ $cust->entry }}</option>
-                            @endforeach
-                          </select>
+                          @include('_partials.customer-dropdown')
                         </td>
                       </tr>
                       <tr>
@@ -237,16 +232,13 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
+  @include('_particles.customer-select')
 @endsection
 
 @section('page-scripts')
+@include('_partials.customer-dropdown-js')
 @include('_partials.format-currency-js')
 <script>
-  $(".custselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    tags: true
-  });
   $("#freq-type").select2({
     placeholder: "Select Frequency",
     dropdownAutoWidth: true,

@@ -72,13 +72,12 @@ class ProgressInvoiceController extends InvoiceController
 
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'progress-billing-invoices')->get()->sortBy('level');
-        $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = Taxcode::all();
         $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
 
-        return view(userSide() . '.inflows.progress-billing-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'signatories'));
+        return view(userSide() . '.inflows.progress-billing-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'projects', 'signatories'));
     }
 
     public function store(InvoiceStoreRequest $request)

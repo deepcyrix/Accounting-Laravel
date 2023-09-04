@@ -86,10 +86,9 @@ class OtherInflowController extends Controller
         ];
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'other-inflows')->get()->sortBy('level');
-        $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
-        return view('portal.inflows.other-inflows.create', compact('breadcrumbs', 'org', 'customers', 'projects', 'signatories'));
+        return view('portal.inflows.other-inflows.create', compact('breadcrumbs', 'org', 'projects', 'signatories'));
     }
 
     public function storeInflows($request, $expectedDate, $startDate = null, $endDate = null)

@@ -68,10 +68,9 @@ class JobOrderController extends OrderController
 
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'job-orders')->get()->sortBy('level');
-        $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
-        return view(userSide() . '.inflows.job-orders.create', compact('breadcrumbs', 'org', 'customers', 'projects', 'signatories'));
+        return view(userSide() . '.inflows.job-orders.create', compact('breadcrumbs', 'org', 'projects', 'signatories'));
     }
 
     public function store(SalesOrderStoreRequest $request)
