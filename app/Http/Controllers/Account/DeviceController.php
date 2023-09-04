@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
 use App\Models\Device;
+use Auth;
+use Hash;
 use Illuminate\Http\Request;
 use Session;
 
@@ -43,9 +45,21 @@ class DeviceController extends Controller
      */
     public function logoutAllDevices(Request $request)
     {
-        Device::where('user_id', auth()->id())
+        $request->validate(['password' => 'required']);
+
+        if(! Hash::check($request->input('password'), auth()->user()->getAuthPassword())) {
+            return redirect()
+                ->route('account.devices.index')
+                ->withErrors('Password does not match');
+        }
+
+        $devices = Device::where('user_id', auth()->id())
             ->where('id', '!=', Session::getId())
-            ->delete();
+            ->get();
+
+        $devices->map(fn($d) => $d->delete());
+
+        Auth::logoutOtherDevices($request->input('password'));
 
         return redirect()->route('account.devices.index')
             ->with('success', 'All other device sessions removed successfully!');

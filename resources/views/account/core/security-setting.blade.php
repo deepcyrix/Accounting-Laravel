@@ -59,7 +59,7 @@
                         <div class="col">
                           <a href="#" class="text-body d-block">{{ $device->device_info }}</a>
                           <div class="d-block text-muted mt-n1">
-                            {{ $device->os }} &#183; 
+                            {{ $device->os }} &#183;
                             <span class="badge bg-green-lt text-capitalize fw-normal fs-6 my-auto">
                               {{ Carbon\Carbon::parse($device->last_activity)->diffForHumans() }}
                             </span>
@@ -87,10 +87,7 @@
               </div>
               <div class="card-footer">
                 <div class="d-flex justify-content-end">
-                  <a href="{{ count($devices) > 1 ? route('account.devices.logoutAll') : '#' }}" 
-                    class="{{ count($devices) == 1 ? 'disabled' : '' }}">
-                    Log out of all sessions
-                  </a>
+                  <a href="#" @if(count($devices) > 1) data-bs-toggle="modal" data-bs-target="#entity-password" @endif >Log out of all sessions</a>
                 </div>
               </div>
             </div>
@@ -99,4 +96,39 @@
       </div>
     </div>
   </div>
+@endsection
+
+@section('modals')
+<div class="modal modal-blur fade" id="entity-password" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+    <form id="password-form" action="{{ route('account.devices.logoutAll') }}" method="POST" enctype="multipart/form-data">
+    @csrf
+      <div class="modal-content">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <div class="modal-status bg-primary"></div>
+        <div class="modal-body text-center py-4">
+          <h3>Enter your password</h3>
+          <div class="modal-body">
+            <div class="input-group">
+              <input type="password" name="password" id="password" class="form-control">
+            </div>
+        </div>
+        </div>
+        <div class="modal-footer">
+          <div class="w-100">
+            <div class="row">
+              <div class="col"><a href="#" class="btn w-100" data-bs-dismiss="modal">
+                  Cancel
+                </a></div>
+              <div class="col"><button type="submit" class="btn btn-primary w-100" data-bs-dismiss="modal">
+                  <i class="ti ti-file-import me-1"></i> Submit
+                </button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
 @endsection
