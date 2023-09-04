@@ -22,7 +22,6 @@
     form.attr('action', url);
     modal.find('.modal-title').text('Create Customer with Address');
     modal.find('#form-submit-btn').text('Create Customer');
-    // modal.find('input[name=_method]').val('POST');
 
     //Clears out the whole inputs in the form
     $(':input','#modal-create')
@@ -38,7 +37,6 @@
     var form = $('#create-customer-form');
     form[0].reset();
     form.attr('action', url);
-    // form.find('input[name=_method]').val('PATCH');
     form.find('input[name="customer_edit_id"]').remove();
 
     var modal = $('#modal-create');
@@ -84,7 +82,7 @@
     }
   }
   $('.customerselect').on('select2:select', function (e) {
-    var selectedValue = e.params.data.id;
+    const selectedValue = e.params.data.id;
     var editLink = $('#edit-link');
     if (!editLink.is(":visible")) {
         editLink.toggle(true);
@@ -93,7 +91,6 @@
       url: '/get-customer-details/' + selectedValue,
       type: 'GET',
       success: function (response) {
-        // console.log(response);
         toggleCustomerInfo('#span-tin', 'TIN', response.customer.tin);
         toggleCustomerInfo('#span-email', 'Email', response.customer.email);
         toggleCustomerInfo('#span-address', 'Address', response.address);

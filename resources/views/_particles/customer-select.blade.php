@@ -178,8 +178,12 @@
         success: function(response) {
           toastr.success(''+response.message, 'Success!', { "progressBar": true });
           $('#modal-create').modal('hide');
+          const cust_id = $('#customer_edit_id').val();
           $('#create-customer-form')[0].reset();
           rePopulate();
+          if(cust_id) {
+            $('#customer-select').val(cust_id).triggger('change');
+          }
         },
         complete: function ()
         {
