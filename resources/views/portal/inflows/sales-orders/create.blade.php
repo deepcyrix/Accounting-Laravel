@@ -22,14 +22,6 @@
         <div class="card card-lg">
           <div class="card-body p-3">
             @include('_particles.org-info', ['organization' => $org])
-              {{-- <div class="row">
-                <div class="col-4">
-                </div>
-                <div class="col-5"></div>
-                <div class="col-3">
-                  <img id="org_logo" src="{{ getDynamicFile($org->logo) }}">
-                </div>
-              </div> --}}
             <div class="row mb-3">
               <div class="col">
               </div>
@@ -49,19 +41,11 @@
                         <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <div class="position-relative">
-                            <select id="customer-select" class="customerselect" name="customer_id" required>
-                              <option value="" disabled selected>--Select--</option>
-                              @foreach($customers as $customer)
-                                <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
-                              @endforeach
-                            </select>
+                            @include('_partials.customer-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                               <div class="spinner-border" role="status"></div>
                             </div>
                           </div>
-                          <p class="text-muted form-text">
-                            can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
-                          </p>
                         </td>
                       </tr>
                       <tr>
@@ -239,12 +223,9 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
+@include('_partials.customer-dropdown-js')
 @include('_partials.format-currency-js')
 <script type="text/javascript">
-  $(".customerselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
   $(".projectselect").select2({
     dropdownAutoWidth: true,
     width: '100%'
