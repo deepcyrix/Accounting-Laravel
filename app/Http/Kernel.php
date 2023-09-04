@@ -22,6 +22,8 @@ class Kernel extends HttpKernel
         \App\Http\Middleware\TrimStrings::class,
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
         \App\Http\Middleware\RefreshPermissionsMiddleware::class,
+        \Ivannofick\Laravelminifyobfuscate\Middleware\MinifyHtml::class,
+        \Ivannofick\Laravelminifyobfuscate\Middleware\MinifyJavascript::class,
     ];
 
     /**
