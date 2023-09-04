@@ -72,7 +72,6 @@ class ServiceInvoiceController extends InvoiceController
 
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'service-invoices')->get()->sortBy('level');
-        $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = Taxcode::all();
@@ -87,14 +86,14 @@ class ServiceInvoiceController extends InvoiceController
                 return redirect()->route(userSide() . '.service-invoices.show', $soid_cipher)->withDanger('Cannot create service invoice for this service order entry.');
             } else {
                 if ($order->currentStatus()->name == 'Approved by client') {
-                    return view(userSide() . '.inflows.service-invoices.create-wjo', compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'customers', 'projects', 'signatories'));
+                    return view(userSide() . '.inflows.service-invoices.create-wjo', compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'projects', 'signatories'));
                 } else {
                     return redirect()->back()->withDanger('Cannot create service invoice for this service order entry.');
                 }
             }
         }
 
-        return view(userSide() . '.inflows.service-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'signatories'));
+        return view(userSide() . '.inflows.service-invoices.create', compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'projects', 'signatories'));
     }
 
     public function store(InvoiceStoreRequest $request)

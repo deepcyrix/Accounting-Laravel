@@ -468,7 +468,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 @endsection
 
 @section('page-scripts')

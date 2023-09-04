@@ -73,10 +73,9 @@ class SalesOrderController extends OrderController
 
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'sales-orders')->get()->sortBy('level');
-        $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
-        return view(userSide() . '.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'customers', 'projects', 'signatories'));
+        return view(userSide() . '.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'projects', 'signatories'));
     }
 
     public function store(SalesOrderStoreRequest $request)

@@ -33,15 +33,6 @@
         <div class="card card-lg">
           <div class="card-body p-3">
             @include('_particles.org-info', ['organization' => $org])
-            {{-- <div class="row">
-              <div class="col-3">
-              </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">OTHER INFLOW</h1>
-              </div>
-              <div class="col-3">
-              </div>
-            </div> --}}
             <section id="doc-title">
               <h1 class="text-center">OTHER INFLOW FORM</h1>
               <div id="doc-id" class="text-center mb-3">
@@ -72,18 +63,13 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Customer Name:</td>
                         <td class="col-8 p-2">
-                          <select class="form-control custselect" name="customer_id" id="payee-select">
-                            <option selected disabled>Select Customer</option>
-                            @foreach($customers as $cust)
-                              <option id="{{ $cust->code }}" value="{{ $cust->id }}">{{ $cust->entry }}</option>
-                            @endforeach
-                          </select>
+                          @include('_partials.customer-dropdown')
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Description:</td>
                         <td class="col-8 p-1">
-                          <textarea class="form-control" data-bs-toggle="autosize" name="description" placeholder="Write description here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                          <textarea class="form-control" data-bs-toggle="autosize" name="description" placeholder="Write description here..." style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
                         </td>
                       </tr>
                       <tr>
@@ -237,16 +223,13 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
+  @include('_particles.customer-select')
 @endsection
 
 @section('page-scripts')
+@include('_partials.customer-dropdown-js')
 @include('_partials.format-currency-js')
 <script>
-  $(".custselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    tags: true
-  });
   $("#freq-type").select2({
     placeholder: "Select Frequency",
     dropdownAutoWidth: true,
@@ -262,10 +245,6 @@
 </script>
 <script type="text/javascript">
   function compareMsg(){
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
     var totalBrkdwnAmt = $('#total_amt_breakdown_inp').val();
     var totalAmt = $('#total_amt').val();
     var totalmsg = $('#breakdown_cta');
@@ -275,10 +254,10 @@
     } else {
       if(totalBrkdwnAmt > totalAmt){
         var xdiff1 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatter.format(Math.abs(xdiff1)) + '</span>.');
+        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatCurrency(Math.abs(xdiff1)) + '</span>.');
       } else {
         var xdiff2 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-success">Cash to return: ' + formatter.format(Math.abs(xdiff2)) + '</span>.');
+        totalmsg.html('<span class="text-success">Cash to return: ' + formatCurrency(Math.abs(xdiff2)) + '</span>.');
       }
     }
   }
