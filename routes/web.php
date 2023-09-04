@@ -60,7 +60,7 @@ Route::group(['prefix'=>'account', 'as'=>'account.', 'middleware'=> ['auth', 've
 
     Route::get('devices/logged-in-devices', [DeviceController::class, 'index'])
         ->name('devices.index');
-    Route::get('devices/logout/all', [DeviceController::class, 'logoutAllDevices'])
+    Route::post('devices/logout/all', [DeviceController::class, 'logoutAllDevices'])
         ->name('devices.logoutAll');
     Route::get('devices/logout/{device_id}', [DeviceController::class, 'logoutDevice'])
         ->name('devices.logoutDevice');
