@@ -171,39 +171,39 @@
 			          <table id="breakdowns" class="table text-end ps-5 mb-5">
 			          	<tbody>
 			          		<tr>
-			          			<td>Subtotal:</td> 
+			          			<td>Subtotal:</td>
 			          			<td>₱11,078.00</td>
 			          		</tr>
 			          		<tr>
-			          			<td>VAT Sales:</td> 
+			          			<td>VAT Sales:</td>
 			          			<td>₱5,337.50</td>
 			          		</tr>
 			          		<tr>
-			          			<td>VAT Zero-Rated:</td> 
+			          			<td>VAT Zero-Rated:</td>
 			          			<td>₱5,100.00</td>
 			          		</tr>
 			          		<tr>
-			          			<td>VAT Exempt:</td> 
+			          			<td>VAT Exempt:</td>
 			          			<td>₱0.00</td>
 			          		</tr>
 			          		<tr>
-			          			<td>Subtotal Sales:</td> 
+			          			<td>Subtotal Sales:</td>
 			          			<td>₱10,437.00</td>
 			          		</tr>
 			          		<tr>
-			          			<td>VAT:</td> 
+			          			<td>VAT:</td>
 			          			<td>₱640.50</td>
 			          		</tr>
 			          		<tr id="total-1">
-			          			<td>Total Amount Due for Non withholding Tax Agent:</td> 
+			          			<td>Total Amount Due for Non withholding Tax Agent:</td>
 			          			<td>₱11,078.00</td>
 			          		</tr>
 			          		<tr>
-			          			<td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>WV050: 12%</strong>):</td> 
+			          			<td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>WV050: 12%</strong>):</td>
 			          			<td>₱3,948.00</td>
 			          		</tr>
 			          		<tr id="total-2">
-			          			<td>Total Amount Due For Withholding Tax Agent:</td> 
+			          			<td>Total Amount Due For Withholding Tax Agent:</td>
 			          			<td>₱9,825.50</td>
 			          		</tr>
 			          	</tbody>
@@ -273,7 +273,6 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
@@ -305,7 +304,7 @@
         spinner.hide();
 
         printButton.prop('disabled', false);
-      }, 500); 
+      }, 500);
     });
   });
 </script>
@@ -313,8 +312,8 @@
 <script>
 	/* For resizing company name if it overflows the given max-height */
 	$(document).ready(function() {
-	  var fontSizeScreen = 25; 
-	  var fontSizePrint = 17; 
+	  var fontSizeScreen = 25;
+	  var fontSizePrint = 17;
 
 	  adjustFontSize();
 

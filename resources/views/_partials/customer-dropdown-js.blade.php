@@ -38,6 +38,24 @@
         toggleCustomerInfo('#span-email', 'Email', response.customer.email);
         toggleCustomerInfo('#span-address', 'Address', response.address);
         toggleCustomerInfo('#span-contact', 'Contact Number', response.customer.contact_num, 'yellow');
+        if(response.customer.tin && response.customer.email && response.address) {
+          $('#submit-btn').prop('disabled', false);
+          toastr.success('Customer info updated!', 'Notice!', { "progressBar": true });
+        } else {
+          $('#submit-btn').prop('disabled', true);
+          let errorMessage = 'Please update required information:';
+          if (!response.customer || !response.customer.tin) {
+            errorMessage += ' <br>Customer TIN is missing.';
+          }
+          if (!response.customer || !response.customer.email) {
+            errorMessage += ' <br>Customer email is missing.';
+          }
+          if (!response.address) {
+            errorMessage += ' <br>Customer Address is missing.';
+          }
+          toastr.options.allowHtml = true;
+          toastr.error(errorMessage, 'Notice!', { "progressBar": true });
+        }
       },
       error: function (error) {
         console.error(error);
