@@ -8,11 +8,11 @@
     </div>
   </div>
   <div class="col-auto d-flex align-items-center">
-    <a href="#"><i class="ti ti-pencil"></i> Edit</a>
+    <a href="#" id="edit-link" class="update-customer" style="display: none;" data-bs-toggle="modal" data-bs-target="#modal-create"><i class="ti ti-pencil"></i> Edit</a>
   </div>
 </div>
 <p class="text-muted form-text">
-  Can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
+  Can't find the customer? <a href="#" class="store-customer" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
 </p>
 
 <div class="fs-5">

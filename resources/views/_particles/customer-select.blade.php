@@ -1,9 +1,4 @@
 <div>
-  {{-- <p class="text-muted form-text">
-    can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
-  </p> --}}
-  <!-- Include your modal HTML and form to create a new customer -->
-  <!-- You can use Livewire modal component or any other modal library -->
   <div class="modal modal-blur fade" id="modal-create" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
       <div class="modal-content">
@@ -13,7 +8,6 @@
         </div>
         <form id="create-customer-form" method="POST" enctype="multipart/form-data">
           @csrf
-          <input type="hidden" name="organization_id" value="{{ auser()->organization->id }}">
           <div class="modal-body">
             <div class="col-12 row">
               <div class="col-7 row">
@@ -169,9 +163,10 @@
   $(document).ready(function() {
     $('#create-customer-form').submit(function(event) {
       event.preventDefault();
+      var form = $('#create-customer-form');
       var formData = new FormData(this);
       $.ajax({
-        url: '{{ route('core.customers.ajaxStore') }}',
+        url: form.attr('action'),
         type: 'POST',
         data: formData,
         processData: false,
@@ -181,7 +176,6 @@
           $('#form-submit-btn').prop('disabled', true);
         },
         success: function(response) {
-
           toastr.success(''+response.message, 'Success!', { "progressBar": true });
           $('#modal-create').modal('hide');
           $('#create-customer-form')[0].reset();

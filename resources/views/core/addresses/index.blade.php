@@ -280,7 +280,7 @@
     $('#form-title').text('Add Address');
 
     offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('POST');``
+    offcanvas.find('input[name=_method]').val('POST');
 
     //Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
@@ -295,7 +295,7 @@
   $(document).on('click', '.update-record', function () {
     var mod_id = $(this).data('id');
     var offcanvas = $('#offcanvas-form');
-    var url = route('core.addresses.update', mod_id);
+    var url = route('customers.getDetails', mod_id);
 
     $('#form-title').text('Edit Address');
     offcanvas.attr('action', url);
