@@ -226,24 +226,11 @@
       </div>
 
       <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-flex bd-highlight mb-2">
-                <div class="bd-highlight">
-                  <button id="draft-btn" data-bind='click: draftForm' class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span></button>
-                </div>
-                <div class="ms-auto bd-highlight">
-                  <button id="submit-btn" data-bind='click: submitForm' class="btn btn-success"><i class="ti ti-printer icon"></i> Save For Printing</button>
-                </div>
-              </div>
-              <div class="d-grid gap-2">
-                <hr class="m-0">
-                <button id="reset-btn" data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_partials.outflows-group-buttons', [
+          'draftId' => 'cv-draft',
+          'forPrintId' => 'cv-submit',
+          'resetId' => 'cv-reset'
+        ])
       </div>
     </div>
   </div>
