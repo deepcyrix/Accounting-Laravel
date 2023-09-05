@@ -45,12 +45,7 @@
                   <div class="form-group row">
                     <label class="form-label col-3">Paid to</label>
                     <div class="col">
-                      <select class="form-control payeeselect" name="payee" id="payee-select">
-                          <option selected disabled>Select Payee</option>
-                          @foreach($payees as $payee)
-                            <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->entry }}</option>
-                          @endforeach
-                        </select>
+                      @include('_partials.vendor-dropdown', ['selectName' => 'payee'])
                     </div>
                   </div>
                   <div class="form-group row">
@@ -207,9 +202,11 @@
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+  @include('_particles.vendor-select')
 @endsection
 
 @section('page-scripts')
+@include('_partials.vendor-dropdown-js')
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
       $(".cvitem-repeater").repeater({
