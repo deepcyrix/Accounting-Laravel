@@ -55,18 +55,7 @@
                 @include('_particles.org-info', ['organization' => $org])
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1">
                   <div class="form-group my-auto">
-                    <div class="row mb-2">
-                      <label class="form-label col-3 my-auto text-uppercase">Payee</label>
-                      <div class="col">
-                        {{-- <input type="text" name="payee" class="form-control form-control-lg"> --}}
-                        <select class="form-control payeeselect" name="payee" id="payee-select">
-                          <option selected disabled>Select Payee</option>
-                          @foreach($payees as $payee)
-                            <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->entry }}</option>
-                          @endforeach
-                        </select>
-                      </div>
-                    </div>
+                    @include('_partials.vendor-dropdown')
                   </div>
                 </div>
                 <div class="col-lg-4 col-sm-12 order-1 order-md-2">
@@ -238,9 +227,11 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+  @include('_particles.vendor-select')
 @endsection
 
 @section('page-scripts')
+  @include('_partials.vendor-dropdown-js')
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
       $(".cvitem-repeater").repeater({

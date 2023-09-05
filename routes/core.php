@@ -26,6 +26,13 @@ Route::get('/get-customers', [InterfaceController::class, 'getOptions'])
     ->name('customers.getOptions')->middleware(['auth', 'verified', 'caffeinated']);
 Route::get('/get-customer-details/{id}', [InterfaceController::class, 'getDetails'])
     ->name('customers.getDetails')->middleware(['auth', 'verified', 'caffeinated']);
+Route::get('/get-vendors', [InterfaceController::class, 'getVendors'])
+    ->name('vendors.getVendors')
+    ->middleware(['auth', 'verified', 'caffeinated']);
+Route::get('/get-vendor-details/{id}', [InterfaceController::class, 'getVendor'])
+    ->name('vendors.getDetails')
+    ->middleware(['auth', 'verified', 'caffeinated']);
+
 
 //ADMIN GROUP
 Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {
@@ -127,6 +134,8 @@ Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated
 
     Route::get('/vendors/fetch', [VendorController::class, 'fetch'])->name('vendors.fetch');
     Route::post('/vendors/ajaxStore', [VendorController::class, 'ajaxStore'])->name('vendors.ajaxStore');
+    Route::post('/vendors/ajaxStore-withAddress', [VendorController::class, 'ajaxStoreWithAddress'])->name('vendors.ajaxStoreWithAddress');
+    Route::post('/vendors/ajaxUpdate-withAddress', [VendorController::class, 'ajaxUpdateWithAddress'])->name('vendors.ajaxUpdateWithAddress');
 
     Route::get('/customers/fetch', [CustomerController::class, 'fetch'])->name('customers.fetch');
     Route::post('/customers/ajaxStore', [CustomerController::class, 'ajaxStore'])->name('customers.ajaxStore');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
+use App\Models\Vendor;
 
 class InterfaceController extends Controller
 {
@@ -28,5 +29,25 @@ class InterfaceController extends Controller
         $address = $customer->primaryAddress() ? $customer->primaryAddress()->entry_display : null;
 
         return response()->json(['customer' => $customer, 'address' => $address]);
+    }
+
+    public function getVendors()
+    {
+        return response()->json(
+            Vendor::organizationWide()
+            ->get()
+            ->map(fn ($vendor) => ['id' => $vendor->id, 'text' => $vendor->entry])
+        );
+    }
+
+    public function getVendor($id)
+    {
+        $vendor = Vendor::find($id);
+        $address = $vendor->primaryAddress() ? $vendor->primaryAddress()->entry_display : null;
+        return response()->json([
+            'vendor' => $vendor,
+            'address' => $address,
+            'formAddress' => $vendor->primaryAddress() ?? null
+        ]);
     }
 }
