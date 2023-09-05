@@ -1,21 +1,30 @@
 @extends('_layouts.portal')
 
-@section('title', $organization->name. ' Document Settings')
+@section('title', $organization->name. ' Data Management')
+
+@section('vendor-styles')
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+@endsection
 
 @section('page-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
-<link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+  @include('_partials.table-header-dark')
+  <style>
+    .icon-sm {
+      font-size: 14px;
+    }
+  </style>
 @endsection
 
 @section('header-actions')
 <div class="col-auto ms-auto">
   <div class="btn-list">
-    @can('create salesorders')
+    @include('_partials.search-form')
+    {{-- @can('create salesorders')
     <a id="create-btn" href="{{ route('portal.sales-orders.create') }}" class="btn btn-primary store-record">
       <i class="ti ti-download icon"></i>
       Export Data
     </a>
-    @endcan
+    @endcan --}}
     @canany(['batch-delete salesorders','export salesorders'])
     @include('_partials.drop-actions', ['xlxs' => route('portal.reports.sales-xlsx'), 'import' => route('portal.sales-orders.import')])
     @endcanany
@@ -34,11 +43,39 @@
       </div>
       <div class="col d-flex flex-column">
         <div class="card-body">
-          <div class="mb-4">
-            <h2 class="mt-1">Data Management</h2>
-            <p>Here you can manage your export history..</p>
+          <div class="mb-3">
+            <h2 class="mt-1">
+              Data Management
+            </h2>
+            <p>Here you can manage your export request history..</p>
+            <form action="{{ route('portal.organization.data-management.store') }}" method="POST">
+              <div class="row mb-2">
+                <div class="col-4">
+                  <label for="modules" class="form-label required">Modules</label>
+                  <select id="modules-select" class="form-control" multiple name="modules" required>
+                    @foreach($modules as $module)
+                      <option>{{ $module }}</option>
+                    @endforeach
+                  </select>
+                </div>
+                <div class="col">
+                  <label for="start_date" class="form-label required">Start Date</label>
+                  <input type="date" class="form-control" id="start_date" name="start_date" required>
+                </div>
+                <div class="col">
+                  <label for="end_date" class="form-label required">End Date</label>
+                  <input type="date" class="form-control" id="end_date" name="end_date" required>
+                </div>
+                <div class="col">
+                  <label for="submit" class="form-label">&nbsp;</label>
+                  <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-download icon"></i>New Export
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
-          <div class="px-3">
+          <div class="px-3 border">
             @include('portal.organization.data-exports.table')
           </div>
         </div>
@@ -49,6 +86,8 @@
 @endsection
 
 @section('modals')
+@include('_partials.batch-delete-modal', ['url' => route('portal.sales-invoices.batchDelete')])
+@include('_partials.delete-modal', ['entity' => 'Sales Invoice'])
 @endsection
 
 @section('offcanvas')
@@ -62,4 +101,15 @@
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
 @include('_partials.ajax-table-js')
+@include('_partials.search-js')
+@include('_partials.batch-delete-js')
+@include('_partials.delete-js')
+@include('_partials.calendar-js')
+<script type="text/javascript">
+  $("#modules-select").select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Module"
+  });
+</script>
 @endsection

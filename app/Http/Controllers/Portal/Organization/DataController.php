@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 
 class DataController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $organization = auser()->organization;
         $breadcrumbs = [
@@ -19,14 +19,26 @@ class DataController extends Controller
         ];
 
         $modules = getDocModules();
-        $exports = ExportRequest::organizationWide()->get();
+        $search = $request->get('search', '');
+        $exportRequests = ExportRequest::organizationWide()
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view('portal.organization.data-exports.tabler', compact('exportRequests'));
+        }
+
         return view('portal.organization.data-exports.index', compact(
-            'breadcrumbs', 'organization', 'modules', 'exports'
+            'breadcrumbs', 'organization', 'modules', 'exportRequests'
         ));
     }
 
-    public function export(Request $request)
+    public function store(Request $request)
     {
+
         ExportDataJob::dispatch();
     }
 }

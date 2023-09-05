@@ -24,8 +24,8 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         Route::get('/activity-log', [OrganizationLogController::class, 'index'])->name('logs');
         Route::resource('/document-settings', SettingsController::class);
 
-        Route::get('/data-management', [DataController::class, 'index'])
-            ->name('data-management.index');
+        Route::resource('/data-management', DataController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
 
         /*
          * Organization User Management

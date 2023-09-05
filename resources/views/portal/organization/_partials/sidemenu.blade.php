@@ -18,7 +18,14 @@
 
     @include('_partials.sidemenu-item', [
       'route' => 'portal.organization.data-management.index',
-      'label' => 'Organization Data',
+      'label' => 'Media Assets Management',
+      'description' => 'View uploaded media assets',
+      'icon' => 'photo'
+    ])
+
+    @include('_partials.sidemenu-item', [
+      'route' => 'portal.organization.data-management.index',
+      'label' => 'Export Data',
       'description' => 'View data-related options',
       'icon' => 'database'
     ])
