@@ -1430,6 +1430,7 @@ $(document).on('change', '#sel_year', function() {
       url: route('portal.bank-transactions.fetchBankStatement'),
       type: "POST",
       data:{
+        xyear: $('#sel_year').val(),
         bank_account_id: bank_account_id,
       },
       dataType:"json",
