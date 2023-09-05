@@ -210,20 +210,10 @@
             'pr' => $pr
           ])
         @endif
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <button id="cv-submit" class="btn btn-success mb-1"><i class="ti ti-printer icon"></i> Save For Printing</button>
-              </div>
-              <div class="d-grid gap-2">
-                <hr class="m-0">
-                <button id="cv-draft" class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="top">Save As Draft</span></button>
-                <button id="cv-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_partials.form-group-buttons', [
+          'submitText' => 'Save for Printing',
+          'submitIcon' => 'printer'
+        ])
       </div>
     </div>
   </div>
@@ -324,7 +314,7 @@
   </script>
 
   <script type="text/javascript" defer>
-    $('#cv-reset').click(function(event) {
+    $('#reset-btn').click(function(event) {
       event.preventDefault();
       Swal.fire({
         title: "Are you sure to reset form?",
@@ -343,7 +333,7 @@
       });
     });
 
-    $('#cv-draft').click(function() {
+    $('#draft-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
         $('#cv_status').val('draft');
@@ -353,7 +343,7 @@
       }
     });
 
-    $('#cv-submit').click(function() {
+    $('#submit-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
         Swal.fire({
