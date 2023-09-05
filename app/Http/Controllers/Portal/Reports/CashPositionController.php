@@ -43,7 +43,7 @@ class CashPositionController extends Controller
         foreach ($dateRange as $day) {
             $formattedDay = $day->format('Y-m-d'); // Format the day as string
             $totalBalances[$formattedDay] = $bankAccounts->sum(function ($ba) use ($formattedDay) {
-                return $ba->balances->where('date', $formattedDay)->first()->balance ?? 0;
+                return $ba->balances->where('date', $formattedDay)->sortBy('status')->first()->balance ?? 0;
             });
 
             foreach ($bankAccounts as $ba) {
