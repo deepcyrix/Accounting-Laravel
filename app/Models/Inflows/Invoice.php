@@ -182,6 +182,11 @@ class Invoice extends Model
         return $query->where('organization_id', auser()->active_organization_id);
     }
 
+    public function scopeCategoryWide($query, $category)
+    {
+        return $query->where('category', $category);
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class);

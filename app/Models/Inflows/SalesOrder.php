@@ -74,6 +74,11 @@ class SalesOrder extends Model
         return $query->where('organization_id', auser()->active_organization_id);
     }
 
+    public function scopeCategoryWide($query, $category)
+    {
+        return $query->where('category', $category);
+    }
+
     public function invoice()
     {
         return $this->hasOne(Invoice::class)->latest();
