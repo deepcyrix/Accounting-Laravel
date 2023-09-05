@@ -59,7 +59,7 @@
                         <div class="col">
                           <a href="#" class="text-body d-block">{{ $device->device_info }}</a>
                           <div class="d-block text-muted mt-n1">
-                            {{ $device->os }} &#183;
+                            {{ $device->os }} &#183; 
                             <span class="badge bg-green-lt text-capitalize fw-normal fs-6 my-auto">
                               {{ Carbon\Carbon::parse($device->last_activity)->diffForHumans() }}
                             </span>

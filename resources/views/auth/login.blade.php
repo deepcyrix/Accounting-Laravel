@@ -11,17 +11,14 @@
     <div id="login-2-bg" class="col-12 col-lg-6 col-xl-8 d-none d-lg-flex">
       <div class="d-flex align-items-center">
         <div class="app-title">
-          <h1>Cash Flow <br /> Management System</h1>
-          <p>Maximize Your Surplus Potential</p>
+          @include('_layouts.sections.branding.description')
         </div>
       </div>
     </div>
     <div id="login-2-form" class="col-12 col-lg-6 col-xl-4 bg-white d-flex flex-column justify-content-center">
       <div class="container container-tight my-5 px-lg-5">
         <div class="text-center mb-4">
-            {{-- <a href="." class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/assets/branding/doi-logo.png') }}" height="38" alt="doi_logo"></a> --}}
-            {{-- <a href="." class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/assets/branding/Final Logo-1.png') }}" height="75" alt="maxima_logo"></a> --}}
-            <a href="." class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/assets/branding/Final Logo-2.png') }}" height="75" alt="maxima_logo"></a>
+            @include('_layouts.sections.branding.logo')
         </div>
           <h2 class="card-title text-center mb-4">Login to your account</h2>
           <form class="card-md" method="POST" action="{{ route('login') }}">
@@ -71,7 +68,7 @@
           </div>
       </div>
     </div>
-   
+
   </div>
 @endsection
 

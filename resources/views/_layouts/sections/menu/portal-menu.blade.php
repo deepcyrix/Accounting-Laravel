@@ -4,10 +4,7 @@
       <span class="navbar-toggler-icon"></span>
     </button>
     <h1 class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
-      <a href="/">
-        {{-- <img src="{{ asset('doi/assets/branding/doi-logo.png') }}" height="22" alt="Overflow" {{-- class="navbar-brand-image" --}> --}}
-        <img src="{{ asset('doi/assets/branding/Final Logo-2.png') }}" height="30" alt="Overflow" {{-- class="navbar-brand-image" --}}>
-      </a>
+      @include('_layouts.sections.branding.logo', ['height' => 17])
     </h1>
     <div class="navbar-nav flex-row order-md-last">
       {{-- <a href="/lock-screen?url={{ url()->current() }}" class="nav-link px-0" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Lock Screen">

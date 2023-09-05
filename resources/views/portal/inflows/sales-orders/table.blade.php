@@ -116,5 +116,5 @@
     </div>
     <div class="px-3">
       {!! $salesOrders->render() !!}
-    </div>
+  </div>
 </div>
