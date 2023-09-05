@@ -292,15 +292,15 @@
       </div>
       <div class="mb-3" id="withdrawal-div" style="display: none;">
         <label class="form-label required">Withdrawal</label>
-        <input type="number" id="withdrawal-field" step="0.1" class="form-control" name="withdrawal" placeholder="Withdrawal">
+        <input type="number" id="withdrawal-field" step="0.01" class="form-control" name="withdrawal" placeholder="Withdrawal">
       </div>
       <div class="mb-3" id="deposit-div" style="display: none;">
         <label class="form-label required">Deposit</label>
-        <input type="number" id="deposit-field" step="0.1" class="form-control" name="deposit" placeholder="Deposit">
+        <input type="number" id="deposit-field" step="0.01" class="form-control" name="deposit" placeholder="Deposit">
       </div>
       <div class="mb-3">
         <label class="form-label required">Balance</label>
-        <input type="number" step="0.1" id="balance" class="form-control" name="balance" placeholder="Balance">
+        <input type="number" step="0.01" id="balance" class="form-control" name="balance" placeholder="Balance">
       </div>
       <div class="mb-3">
         <label class="form-label">Remarks</label>
@@ -316,11 +316,11 @@
       </div>
       <div class="mb-3">
         <label class="form-label">VAT Input</label>
-        <input type="number" step="0.1" class="form-control" name="vat_input" placeholder="VAT Input">
+        <input type="number" step="0.01" class="form-control" name="vat_input" placeholder="VAT Input">
       </div>
       <div class="mb-5">
         <label class="form-label">VAT Output</label>
-        <input type="number" step="0.1" class="form-control" name="vat_output" placeholder="VAT Output">
+        <input type="number" step="0.01" class="form-control" name="vat_output" placeholder="VAT Output">
       </div>
       {{-- <div class="mb-5">
         <label class="form-check form-switch">
@@ -539,7 +539,7 @@
           </div>
           <div class="mb-3">
             <label class="form-label required">Balance ({{ $latestAcct->currency->iso_code }})</label>
-            <input type="number" id="modal-bb-balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="{{ $acctBalance }}">
+            <input type="number" id="modal-bb-balance" step="0.01" class="form-control" name="balance" placeholder="Balance" value="{{ $acctBalance }}">
           </div>
         </div>
         <div class="modal-footer">
