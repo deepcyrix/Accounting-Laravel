@@ -154,10 +154,9 @@
       </div>
 
       <div class="col-lg-3">
-        @include('_partials.outflows-group-buttons', [
-          'draftId' => 'caf-draft',
-          'forPrintId' => 'caf-submit',
-          'resetId' => 'caf-reset'
+        @include('_partials.form-group-buttons', [
+          'submitText' => 'Save for Printing',
+          'submitIcon' => 'printer'
         ])
       </div>
     </div>
@@ -220,7 +219,7 @@
   });
 </script>
 <script type="text/javascript" defer>
-  $('#caf-reset').click(function(event) {
+  $('#reset-btn').click(function(event) {
     event.preventDefault();
     Swal.fire({
       title: "Are you sure to reset form?",
@@ -238,7 +237,7 @@
       }
     });
   });
-  $('#caf-draft').click(function() {
+  $('#draft-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
       Swal.fire({
@@ -260,7 +259,7 @@
       toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }
   });
-  $('#caf-submit').click(function() {
+  $('#submit-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
       Swal.fire({

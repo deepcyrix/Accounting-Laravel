@@ -226,10 +226,10 @@
       </div>
 
       <div class="col-lg-3">
-        @include('_partials.outflows-group-buttons', [
-          'draftId' => 'cv-draft',
-          'forPrintId' => 'cv-submit',
-          'resetId' => 'cv-reset'
+        @include('_partials.form-group-buttons', [
+          'hasKnockout' => true,
+          'submitText' => 'Save for Printing',
+          'submitIcon' => 'printer'
         ])
       </div>
     </div>

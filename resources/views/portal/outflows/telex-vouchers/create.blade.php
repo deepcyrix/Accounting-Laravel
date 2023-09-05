@@ -160,10 +160,9 @@
             'pr' => $pr
           ])
         @endif
-        @include('_partials.outflows-group-buttons', [
-          'draftId' => 'cv-draft',
-          'forPrintId' => 'cv-submit',
-          'resetId' => 'cv-reset'
+        @include('_partials.form-group-buttons', [
+          'submitText' => 'Save for Printing',
+          'submitIcon' => 'printer'
         ])
       </div>
     </div>
@@ -259,7 +258,7 @@
     });
   </script>
   <script type="text/javascript" defer>
-    $('#cv-reset').click(function(event) {
+    $('#reset-btn').click(function(event) {
       event.preventDefault();
       Swal.fire({
         title: "Are you sure to reset form?",
@@ -278,7 +277,7 @@
       });
     });
 
-    $('#cv-draft').click(function() {
+    $('#draft-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
         $('#cv_status').val('draft');
@@ -288,7 +287,7 @@
       }
     });
 
-    $('#cv-submit').click(function() {
+    $('#submit-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
         Swal.fire({
