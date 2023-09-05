@@ -525,6 +525,7 @@ class BankTransactionController extends Controller
                 }
                 $bankTransaction = BankTransaction::organizationWide()
                     ->where('code', '=', $line['Bank Code'])->first();
+                $requestDate = Carbon::parse($line['Transaction Date']);
                 if ($bankTransaction) {
                     $bankTransaction->organization_id = auser()->active_organization_id;
                     $bankTransaction->code = $line['Bank Code'];
@@ -545,7 +546,7 @@ class BankTransactionController extends Controller
                     $bankTransaction = BankTransaction::create([
                         'organization_id' => auser()->active_organization_id,
                         'code' => $line['Bank Code'],
-                        'date' => $line['Transaction Date'],
+                        'date' => $requestDate->toDateString(),
                         'desc' => $line['Description'],
                         'withdrawal' => intval($line['Withdrawal']) ?? null,
                         'deposit' => intval($line['Deposit']) ?? null,
@@ -575,6 +576,65 @@ class BankTransactionController extends Controller
                         'creator_id' => auser()->id,
                     ]);
                     $bankTransaction->attachments()->save($media);
+                }
+                if($bankTransaction){
+                    $beginningEntry = BankBalance::accountWide($bankAccount->id)->whereStatus('beginning')->first();
+                    $runningEntry = BankBalance::accountWide($bankAccount->id)
+                        ->dateWide($request->date) //get runing entry by date
+                        ->whereStatus('running')->latest()->first();
+                    $confirmedEntry = BankBalance::accountWide($bankAccount->id)
+                        ->dateWide($request->date) //get runing entry by date
+                        ->whereStatus('confirmed')->latest()->first();
+
+                    
+                    if ($confirmedEntry) {
+                        //case: balance for date has been confirmed, abort new transaction entry for this date
+                        return redirect()->back()
+                                ->withDanger('Cannot create entry when entered date has confirmed balance already.');
+                    }
+
+                    if ($beginningEntry) {
+                        $beginningDate = Carbon::parse($beginningEntry->date);
+                        //case: request date should be greater than or equal to beginning balance date
+                        if ($beginningDate > $requestDate) {
+                            return redirect()->back()
+                                ->withDanger('Cannot create entry when entered date is less than beginning balance date');
+                        }
+                        //case: transaction type is withdrawal and balance is zero
+                        if ($request->txntype == 'withdrawal' && $beginningEntry->balance == 0) {
+                            return redirect()->back()
+                                ->withDanger('Cannot create withdraw entry when beginning balance is 0.00');
+                        }
+                        //case: create first running entry when there is none
+                        if (!$runningEntry) {
+                            BankBalance::updateOrCreate(
+                            [
+                                'date' => $requestDate->toDateString() ?? ''
+                            ],
+                            [
+                                'organization_id' => $bankTransaction->organization_id,
+                                'bank_account_id' => $bankAccount->id,
+                                'date' => $requestDate->toDateString(),
+                                'balance' => $line['Balance'],
+                                'status' => 'running',
+                                'remarks' => 'Running Balance',
+                            ]);
+                        }
+
+                        if ($runningEntry) {
+                            //case: transaction type is withdrawal and balance is zero
+                            if ($request->txntype == 'withdrawal' && $runningEntry->balance == 0) {
+                                return redirect()->back()
+                                    ->withDanger('Cannot create withdraw entry when running balance is 0.00');
+                            }
+                            //case: when there is latest running entry, update it
+                            $runningEntry->balance = $request->balance;
+                            $runningEntry->save();
+                        }
+                    } else {
+                        return redirect()->back()
+                            ->withDanger('Cannot create entry when beginning balance date is invalid.');
+                    }
                 }
 
                 return $bankTransaction;

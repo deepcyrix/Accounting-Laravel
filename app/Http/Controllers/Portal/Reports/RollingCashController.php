@@ -67,6 +67,9 @@ class RollingCashController extends Controller
             ->where('status', '=', 'confirmed')
             ->max('date');
         }
+        if($latestDate === null){
+            $latestDate = date('Y-m-d');
+        }
 
         $bankAccounts = BankAccount::organizationWide()->get();
 

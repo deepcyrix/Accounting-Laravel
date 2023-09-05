@@ -121,7 +121,7 @@
           </div>
           <div class="mb-3">
             <label class="form-label" id="bb-label">Balance</label>
-            <input type="number" id="bb_balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="0.00">
+            <input type="number" id="bb_balance" step="0.01" class="form-control" name="balance" placeholder="Balance" value="0.00">
             @include('_particles.validation', [
               'invalid' => 'enter beginning balance'
             ])
