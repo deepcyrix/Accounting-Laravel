@@ -114,6 +114,104 @@ class VendorController extends Controller
         return response()->json(['message' => 'Vendor created successfully']);
     }
 
+    public function ajaxStoreWithAddress(Request $request)
+    {
+        $request->validate([
+            'vendor_edit_id' => 'nullable|exists:customers,id',
+            'address_id' => 'nullable|exists:mysql2.addresses,id',
+            'company_name' => 'nullable|required_without:first_name|string|max:50',
+            'first_name' => 'nullable|required_without:company_name|string|max:50',
+            'middle_name' => 'nullable|string|max:50',
+            'last_name' => 'nullable|required_without:company_name|string|max:50',
+            'email' => 'required|email|max:50',
+            'tin' => 'required|alpha_num|max:12',
+            'contact_num' => 'nullable|alpha_num',
+
+            'line' => ['required', 'max:255', 'string'],
+            'city' => ['required', 'max:255', 'string'],
+            'region' => ['required', 'max:255', 'string'],
+            'country' => ['required', 'max:255', 'string'],
+            'zip' => ['required', 'max:255', 'string'],
+        ]);
+
+        $cus = new Vendor();
+        $cus->organization_id = auser()->active_organization_id;
+        $cus->company_name = $request->company_name;
+        $cus->first_name = $request->first_name;
+        $cus->middle_name = $request->middle_name;
+        $cus->last_name = $request->last_name;
+        $cus->email = $request->email;
+        $cus->tin = $request->tin;
+        $cus->contact_num = $request->contact_num;
+        $cus->save();
+
+        $address = new Address();
+        $address->type = 'primary';
+        $address->line = $request->line;
+        $address->city = $request->city;
+        $address->region = $request->region;
+        $address->country = $request->country;
+        $address->zip = $request->zip;
+        $address->save();
+        $cus->addresses()->save($address);
+
+        return response()->json(['message' => 'Customer created successfully']);
+    }
+
+    public function ajaxUpdateWithAddress(Request $request)
+    {
+        $request->validate([
+            'vendor_edit_id' => 'nullable|exists:vendors,id',
+            'address_id' => 'nullable|exists:mysql2.addresses,id',
+            'company_name' => 'nullable|required_without:first_name|string|max:50',
+            'first_name' => 'nullable|required_without:company_name|string|max:50',
+            'middle_name' => 'nullable|string|max:50',
+            'last_name' => 'nullable|required_without:company_name|string|max:50',
+            'email' => 'required|email|max:50',
+            'tin' => 'required|alpha_num|max:12',
+            'contact_num' => 'nullable|alpha_num',
+
+            'line' => ['required', 'max:255', 'string'],
+            'city' => ['required', 'max:255', 'string'],
+            'region' => ['required', 'max:255', 'string'],
+            'country' => ['required', 'max:255', 'string'],
+            'zip' => ['required', 'max:255', 'string'],
+        ]);
+
+        $cus = Vendor::find($request->vendor_edit_id);
+
+        abort_if(! $cus, 404, ['message' => 'Vendor not found']);
+
+        $cus->organization_id = auser()->active_organization_id;
+        $cus->company_name = $request->company_name;
+        $cus->first_name = $request->first_name;
+        $cus->middle_name = $request->middle_name;
+        $cus->last_name = $request->last_name;
+        $cus->email = $request->email;
+        $cus->tin = $request->tin;
+        $cus->contact_num = $request->contact_num;
+        $cus->save();
+
+        if($cus->primaryAddress()) {
+            $address = $cus->primaryAddress();
+        } else {
+            $address = new Address();
+            $address->type = 'primary';
+        }
+        $address->line = $request->line;
+        $address->city = $request->city;
+        $address->region = $request->region;
+        $address->country = $request->country;
+        $address->zip = $request->zip;
+        $address->save();
+        if(!$cus->primaryAddress()) {
+            $cus->addresses()->save($address);
+        }
+
+        return response()->json(['message' => 'Customer created successfully']);
+    }
+
+
     public function fetch(Request $request)
     {
         // Retrieve the options data from the database or any other source
