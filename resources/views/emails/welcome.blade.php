@@ -3,7 +3,7 @@
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>PrimeCC | Recovery Code</title>
+	<title>{{ env('APP_NAME') }} | Recovery Code</title>
 	<style type m m="text/css">
 		*{
 			font-family: Arial, Helvetica, sans-serif;
@@ -105,7 +105,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
               <td style="padding: 20px 0px !important; margin: auto">
                 <a href="#">
                   <img src="{{ asset('doi/prime-logo.png') }}" 
-                  alt="PrimeCC Logo" width="150" style="display: block; margin: 0 auto;">
+                  alt="{{ env('APP_NAME') }} Logo" width="150" style="display: block; margin: 0 auto;">
                 </a>
               </td>
             </tr>
@@ -134,7 +134,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                 background-color:white; 
                 color: #506683;
                 margin: auto">
-                <h3><strong>Welcome to PrimeCC by DeepOffice!</strong>,</h3>
+                <h3><strong>Welcome to {{ env('APP_NAME') }} by DeepOffice!</strong>,</h3>
                 <p>Hi <strong>{{ $details->first_name }}</strong>,</p> 
                 <p>
                   Thank you for completing the registration.<br>
@@ -147,7 +147,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                   Should you have questions or clarifications regarding your account, kindly email the administrator <i>system@deepofficeprime.com</i>.
                 </p>
                 <p>Sincerely yours,<br />
-                <b>PrimeCC Team</b></p>
+                <b>{{ env('APP_NAME') }} Team</b></p>
             </tr>
           </table>
         </td>
@@ -268,7 +268,7 @@ style="border-collapse: collapse; margin: auto; background-color: #f8fafc">
                       font-size:.85rem;
                       font-weight:300;">
                       <p><i>You are receiving this email because you are subscribed 
-                        to our PrimeCC website or in our DeepOffice services. 
+                        to our {{ env('APP_NAME') }} website or in our DeepOffice services. 
                         If you think you are receiving this by mistake, kindly disregard this message. 
                         For inquiries and comments, kindly contact us.</i></p>
                       

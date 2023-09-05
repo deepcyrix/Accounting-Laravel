@@ -12,18 +12,16 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
     <meta http-equiv="X-UA-Compatible" content="ie=edge"/>
-    <title>@yield('title') | Maxima</title>
+    @include('_layouts.sections.branding.ico')
+    @include('_layouts.sections.branding.title')
     <!-- CSS files -->
-    <link rel="icon" type="image/png" href="{{ asset('doi/assets/branding/maxima.ico') }}">
-    {{-- <link rel="stylesheet" href="{{asset('doi/css/core/doi.css')}}"> --}}
+    <link rel="stylesheet" href="{{asset('doi/css/core/doi.css')}}">
     <link rel="stylesheet" href="{{asset('doi/css/core/tabler-doi.css')}}">
     <link rel="stylesheet" href="{{asset('css/demo.min.css')}}">
     <link rel="stylesheet" href="{{asset('doi/css/styles/layouts/combined.css')}}">
     <link rel="stylesheet" href="{{asset('doi/css/styles/layouts/prime.css')}}">
     <link href="{{ asset('doi/css/themes/theme-dark-custom.css') }}" rel="stylesheet"/>
     @include('_layouts.structure.styles')
-    {{-- <link rel="stylesheet" href="https://unpkg.com/@tabler/icons@latest/iconfont/tabler-icons.min.css"> --}}
-    {{-- <link rel="stylesheet" href="https://unpkg.com/@tabler/icons@1.119.0/iconfont/tabler-icons.min.css"> --}}
     <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}">
     @yield('vendor-styles')
     @yield('page-styles')

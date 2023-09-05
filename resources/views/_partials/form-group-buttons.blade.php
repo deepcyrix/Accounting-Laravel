@@ -12,9 +12,7 @@
             @disabled($disabledDraft ?? false)
           >
             <i class="ti ti-vocabulary icon"></i>
-            <span data-bs-toggle="tooltip" title="{{ $draftText ?? 'Save as Draft' }}" data-bs-placement="top">
-              {{ $draftText ?? 'Save as Draft' }}
-            </span>
+            {{ $draftText ?? 'Save as Draft' }}
           </button>
         @endif
         @if($removeSubmit ?? true)
@@ -27,9 +25,7 @@
             @disabled($disabledSubmit ?? false)
           >
             <i class="ti ti-{{ $submitIcon ?? 'send' }} icon"></i>
-            <span data-bs-toggle="tooltip" title="{{ $submitText ?? 'Mark as Sent to Client' }}" data-bs-placement="top">
-              {{ $submitText ??  'Mark as Sent to Client' }}
-            </span>
+            {{ $submitText ??  'Mark as Sent to Client' }}
           </button>
         @endif
         @if($removeReset ?? true)

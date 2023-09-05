@@ -9,7 +9,7 @@
 <head>
 	<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>PrimeCC | Invitation</title>
+	<title>{{ env('APP_NAME') }} | Invitation</title>
 	<style type m m="text/css">
 		*{
 			font-family: Arial, Helvetica, sans-serif;

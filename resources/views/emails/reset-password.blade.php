@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reset Password | Overflow CFM</title>
+    <title>Reset Password | {{ env('APP_NAME') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;1,100;1,200;1,300;1,400;1,500;1,600&display=swap" rel="stylesheet">
@@ -114,7 +114,7 @@
         {{-- <img src="{{ asset('/doi/deep.png') }}" alt="deepoffice_logo" title="Logo" height="22px" width="auto"> --}}
         <img src="{{ asset('doi//email-img/email-header.png') }}" class="responsive-img">
         <div class="app-logo text-center">
-            <img src="{{ asset('doi/images/branding/doi-logo.png') }}" alt="overflow_by_deepoffice_logo" height="50px">
+            <img src="{{ asset('doi/assets/branding/Final Logo-2.png') }}" alt="maxima_logo" height="75px">
         </div>
         <div class="content-header" style="margin-bottom: 10px">
           <img src="{{ asset('doi/email-img/reset-password-img.png') }}" style="width: 320px;">
@@ -122,7 +122,7 @@
         
         <div class="message">
             <h2>Password Reset</h2>
-            <p style="text-align: left;">Dear <b>Overflow CFM</b> User,</p>
+            <p style="text-align: left;">Dear <b>Maxima</b> User,</p>
             {{-- <p style="text-align: left;">Dear <strong>{{ $details['firstname'] }}</strong>,</p> --}}
             <p>A password reset for your account was requested. 
               Please click the button below to change your password.</p> <br>
@@ -135,12 +135,12 @@
             <p>If you did not authorize this change, please contact us immediately.</p>
 
             <p>Should you have questions or clarifications regarding your account, 
-              kindly email the administrator at <b>cfm@deepofficehub.com</b>.</p>
+              kindly email the administrator at <b>maxima@deepofficehub.com</b>.</p>
   
             <p>Thank you.</p> <br>
   
             <p>Sincerely yours,<br/>
-            <b>Overflow Team</b></p>
+            <b>{{ env('APP_NAME') }} Team</b></p>
           </div>
 
         <hr style="border:1px solid #dfdfdf">

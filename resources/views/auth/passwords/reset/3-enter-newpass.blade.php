@@ -8,7 +8,7 @@
 
 @section('content')
   <div id="forgot-pass" class="page page-center">
-    <div class="container-tight"> 
+    <div class="container-tight">
       <form class="card card-lg border-0" action="{{ route('password.update') }}" method="POST" autocomplete="off">
         @csrf
         <input type="hidden" name="token" value="{{ request()->token }}">
@@ -17,7 +17,7 @@
     <!-- STEP 3 (PASSWORD RESET): Enter new password -->
           <div class="step-3">
             <div class="text-center mb-4">
-              <a href="/" class="navbar-brand navbar-brand-autodark"><img src="{{ asset('doi/images/branding/doi-logo.png') }}" height="38" alt="doi_logo"></a>
+              @include('_layouts.sections.branding.logo')
             </div>
             <h2 class="card-title text-center mb-3">Reset your Password</h2>
             <div class="mb-4">
@@ -43,7 +43,7 @@
                   </span>
                 @enderror
               </div>
-            </div> 
+            </div>
             <div class="mb-2">
               <label class="form-label">
               Confirm password
@@ -62,14 +62,14 @@
             </div>
             <div class="text-center text-muted mt-3">
               <a class="muted-link" href="{{ route('login') }}" tabindex="-1">Back to login</a>
-            </div>  
+            </div>
           </div>
     <!-- STEP 3 (PASSWORD RESET) END -->
         </div>
-      </form>    
+      </form>
     </div>
   </div>
-  
+
 @endsection
 
 @section("page-scripts")
