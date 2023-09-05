@@ -14,7 +14,7 @@
     <!-- STEP 2 (PASSWORD RESET): Check email for a password reset link -->
           <div class="step-2">
             <div class="text-center mb-4">
-              @include('_layouts.sections.branding.logo', ['height' => '38'])
+              @include('_layouts.sections.branding.logo')
             </div>
             <h2 class="card-title text-center mb-3">Check your email</h2>
             <div class="text-center mb-4">

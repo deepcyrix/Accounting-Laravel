@@ -114,7 +114,7 @@
         {{-- <img src="{{ asset('/doi/deep.png') }}" alt="deepoffice_logo" title="Logo" height="22px" width="auto"> --}}
         <img src="{{ asset('doi//email-img/email-header.png') }}" class="responsive-img">
         <div class="app-logo text-center">
-            <img src="{{ asset('doi/images/branding/doi-logo.png') }}" alt="overflow_by_deepoffice_logo" height="50px">
+            <img src="{{ asset('doi/assets/branding/Final Logo-2.png') }}" alt="maxima_logo" height="75px">
         </div>
         <div class="content-header" style="margin-bottom: 10px">
           <img src="{{ asset('doi/email-img/reset-password-img.png') }}" style="width: 320px;">
@@ -122,7 +122,7 @@
         
         <div class="message">
             <h2>Password Reset</h2>
-            <p style="text-align: left;">Dear <b>Overflow CFM</b> User,</p>
+            <p style="text-align: left;">Dear <b>Maxima</b> User,</p>
             {{-- <p style="text-align: left;">Dear <strong>{{ $details['firstname'] }}</strong>,</p> --}}
             <p>A password reset for your account was requested. 
               Please click the button below to change your password.</p> <br>
@@ -135,7 +135,7 @@
             <p>If you did not authorize this change, please contact us immediately.</p>
 
             <p>Should you have questions or clarifications regarding your account, 
-              kindly email the administrator at <b>cfm@deepofficehub.com</b>.</p>
+              kindly email the administrator at <b>maxima@deepofficehub.com</b>.</p>
   
             <p>Thank you.</p> <br>
   

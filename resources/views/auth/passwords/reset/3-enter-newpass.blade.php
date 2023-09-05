@@ -17,7 +17,7 @@
     <!-- STEP 3 (PASSWORD RESET): Enter new password -->
           <div class="step-3">
             <div class="text-center mb-4">
-              @include('_layouts.sections.branding.logo', ['height' => '38'])
+              @include('_layouts.sections.branding.logo')
             </div>
             <h2 class="card-title text-center mb-3">Reset your Password</h2>
             <div class="mb-4">

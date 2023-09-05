@@ -18,7 +18,7 @@
     <div id="login-2-form" class="col-12 col-lg-6 col-xl-4 bg-white d-flex flex-column justify-content-center">
       <div class="container container-tight my-5 px-lg-5">
         <div class="text-center mb-4">
-            @include('_layouts.sections.branding.logo', ['height' => 75])
+            @include('_layouts.sections.branding.logo')
         </div>
           <h2 class="card-title text-center mb-4">Login to your account</h2>
           <form class="card-md" method="POST" action="{{ route('login') }}">

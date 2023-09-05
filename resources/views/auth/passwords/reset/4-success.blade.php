@@ -14,7 +14,7 @@
     <!-- STEP 4 (PASSWORD RESET): Password Reset successful confirmation -->
           <div class="step-4">
             <div class="text-center mb-4">
-              @include('_layouts.sections.branding.logo', ['height' => '38'])
+              @include('_layouts.sections.branding.logo')
             </div>
             <h2 class="card-title text-center mb-3">Password Reset Confirmed</h2>
             <div class="text-center mb-4">
