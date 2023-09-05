@@ -198,7 +198,7 @@
       </div>
 
       <div class="col-lg-3">
-        @include('_partials.inflows-group-buttons')
+        @include('_partials.form-group-buttons', ['hasKnockout' => true])
       </div>
     </div>
   </div>
