@@ -6,7 +6,6 @@
       url: '/get-vendors',
       dataType: 'json',
       processResults: function (data) {
-        console.log(data)
         return {
           results: data
         };
