@@ -123,12 +123,12 @@ class PerBankCashController extends Controller
                 $withdraw = $ba->transactions->whereBetween('date', [$formattedWeekStart, $formattedWeekEnd])->sum('withdrawal');
                 $withdrawalBalance[$ba->id] = [
                     'balance' => $withdraw ? $withdraw : null,
-                    'status' => $withdraw ? $withdraw->status : null,
+                    'status' => $balance ? $balance->status : null,
                 ];
                 $deposit = $ba->transactions->whereBetween('date', [$formattedWeekStart, $formattedWeekEnd])->sum('deposit');
                 $depositBalance[$ba->id] = [
                     'balance' => $balance ? $deposit : null,
-                    'status' => $deposit ? $deposit->status : null,
+                    'status' => $balance ? $balance->status : null,
                 ];
             }
             $weekBalances[$formattedWeekEnd] = $weekBalance;
@@ -195,12 +195,12 @@ class PerBankCashController extends Controller
                 $withdraw = $ba->transactions->whereBetween('date', [$formattedMonthStart, $formattedMonthEnd])->sum('withdrawal');
                 $withdrawalBalance[$ba->id] = [
                     'balance' => $withdraw ? $withdraw : null,
-                    'status' => $withdraw ? $withdraw->status : null,
+                    'status' => $balance ? $balance->status : null,
                 ];
                 $deposit = $ba->transactions->whereBetween('date', [$formattedMonthStart, $formattedMonthEnd])->sum('deposit');
                 $depositBalance[$ba->id] = [
                     'balance' => $deposit ? $deposit : null,
-                    'status' => $deposit ? $deposit->status : null,
+                    'status' => $balance ? $balance->status : null,
                 ];
             }
             $monthBalances[$formattedMonthEnd] = $monthBalance;
@@ -266,12 +266,12 @@ class PerBankCashController extends Controller
                 $withdraw = $ba->transactions->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEnd])->sum('withdrawal');
                 $withdrawalBalance[$ba->id] = [
                     'balance' => $withdraw ? $withdraw : null,
-                    'status' => $withdraw ? $withdraw->status : null,
+                    'status' => $balance ? $balance->status : null,
                 ];
                 $deposit = $ba->transactions->whereBetween('date', [$formattedQuarterStart, $formattedQuarterEnd])->sum('deposit');
                 $depositBalance[$ba->id] = [
                     'balance' => $deposit ? $deposit : null,
-                    'status' => $deposit ? $deposit->status : null,
+                    'status' => $balance ? $balance->status : null,
                 ];
             }
             $quarterBalances[$formattedQuarterEnd] = $quarterBalance;
@@ -351,12 +351,12 @@ class PerBankCashController extends Controller
                 $withdraw = $ba->transactions->whereBetween('date', [$formattedYearStart, $formattedYearEnd])->sum('withdrawal');
                 $withdrawalBalance[$ba->id] = [
                     'balance' => $withdraw ? $withdraw : null,
-                    'status' => $withdraw ? $withdraw->status : null,
+                    'status' => $balance ? $balance->status : null,
                 ];
                 $deposit = $ba->transactions->whereBetween('date', [$formattedYearStart, $formattedYearEnd])->sum('deposit');
                 $depositBalance[$ba->id] = [
-                    'balance' => $balance ? $deposit : null,
-                    'status' => $deposit ? $deposit->status : null,
+                    'balance' => $deposit ? $deposit : null,
+                    'status' => $balance ? $balance->status : null,
                 ];
             }
             $yearBalances[$formattedYearEnd] = $yearBalance;
@@ -374,7 +374,6 @@ class PerBankCashController extends Controller
             'withdrawalBalances',
             'depositBalances',
             'beginBalances',
-            'uniqueYears',
             'yearCounts'
         ))->render(),
         ]);
