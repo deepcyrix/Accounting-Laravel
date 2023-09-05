@@ -3,12 +3,12 @@
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Portal\HomeController;
+use App\Http\Controllers\Portal\Organization\DataController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
 use App\Http\Controllers\Portal\Organization\SettingsController;
 use App\Http\Controllers\Portal\OrganizationController;
 use App\Http\Controllers\Portal\OrganizationLogController;
 use App\Http\Controllers\Portal\OrganizationUserController;
-use App\Http\Controllers\Portal\PerspectiveController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
@@ -23,6 +23,9 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         Route::put('/{organization}', [OrganizationController::class, 'update'])->name('update');
         Route::get('/activity-log', [OrganizationLogController::class, 'index'])->name('logs');
         Route::resource('/document-settings', SettingsController::class);
+
+        Route::get('/data-management', [DataController::class, 'index'])
+            ->name('data-management.index');
 
         /*
          * Organization User Management
@@ -40,12 +43,6 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::get('/company/{uuid}/logo', [OrganizationController::class, 'retrieve'])->name('logo.retrieve');
     Route::get('/company/{uuid}/icon', [OrganizationController::class, 'retrieveIcon'])->name('icon.retrieve');
 
-    //Settings
-    // Route::get('/settings/dip-list', [PerspectiveController::class, 'dip_index'])->name('settings.dip-list');
-    // Route::get('/settings/dip-create', [PerspectiveController::class, 'dip_create'])->name('settings.dip-create');
-    // Route::get('/settings/dip-edit', [PerspectiveController::class, 'dip_edit'])->name('settings.dip-edit');
-    // Route::view('settings/cashflow/categories', 'portal.settings.cashflow.categories')->name('cashflow-categories');
-
     //Excel Report
     Route::controller(ExcelController::class)->prefix('reports')
         ->name('reports.')->group(function () {
@@ -58,12 +55,6 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::get('/reports/fund-trans-xlsx', 'generateFundTrans')->name('fund-transactions-xlsx');
             Route::get('/reports/bank-accounts-xlsx', 'generateBankAccounts')->name('bank-accounts-xlsx');
         });
-    // Route::get('/reports/sales-xlsx', [ExcelController::class, 'generateSalesOrders'])->name('reports.sales-xlsx');
-    // Route::get('/reports/invoices-xlsx', [ExcelController::class, 'generateInvoices'])->name('reports.invoices-xlsx');
-    // Route::get('/reports/receipts-xlsx', [ExcelController::class, 'generateReceipts'])->name('reports.receipts-xlsx');
-
-    // Route::get('/reports/bank-trans-xlsx', [ExcelController::class, 'generateBankTrans'])->name('reports.transactions-xlsx');
-
     Route::prefix('organization-settings')->group(function () {
         Route::view('activity-log', 'portal.settings.org-settings.activity-log')->name('org-settings.activity-log');
         Route::view('billing-setting', 'portal.settings.org-settings.billing-setting')->name('org-settings.billing-setting');

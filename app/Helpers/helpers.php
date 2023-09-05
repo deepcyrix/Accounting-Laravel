@@ -232,6 +232,27 @@ function determineName($name)
 }
 
 /**
+ * Format a given number of bytes into a human-readable string representation.
+ *
+ * @param int|float $bytes The number of bytes to format.
+ * @param int $precision (Optional) The number of decimal places to round the result to. Default is 2.
+ * @return string A string representing the formatted bytes with appropriate units (e.g., B, KB, MB, GB, TB).
+ */
+function formatBytes($bytes, $precision = 2) {
+    $units = ['B', 'KB', 'MB', 'GB', 'TB'];
+
+    $bytes = max($bytes, 0); // Ensure that $bytes is non-negative.
+    // Calculate the appropriate unit and exponent for the given number of bytes.
+    $pow = floor(($bytes ? log($bytes) : 0) / log(1024));
+    // Ensure that $pow doesn't exceed the maximum unit available in $units array.
+    $pow = min($pow, count($units) - 1);
+
+    $bytes /= (1 << (10 * $pow));
+
+    return round($bytes, $precision) . ' ' . $units[$pow];
+}
+
+/**
  * @param string $str
  * @return string
  */
