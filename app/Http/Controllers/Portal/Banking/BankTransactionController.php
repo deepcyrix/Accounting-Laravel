@@ -215,14 +215,24 @@ class BankTransactionController extends Controller
         $this->authorize('delete', BankTransaction::class);
 
         $bt = BankTransaction::find($id);
-
-        $runningEntry = BankBalance::accountWide($bt->bankAccount->id)
-            ->dateWide($bt->date) //get runing entry by date
-            ->whereStatus('running')->latest()->delete();
         $confirmedEntry = BankBalance::accountWide($bt->bankAccount->id)
             ->dateWide($bt->date) //get runing entry by date
-            ->whereStatus('confirmed')->latest()->delete();
+            ->whereStatus('confirmed')->latest()->first();
+        if($confirmedEntry){
+            return redirect()->route('portal.bank-transactions.index')->with('warning', 'Cannot Delete Transaction when confirmed');
+        }
+        $runningEntry = BankBalance::accountWide($bt->bankAccount->id)
+            ->dateWide($bt->date) //get runing entry by date
+            ->whereStatus('running')->latest()->first();
         $bt->delete();
+        
+        $replaceBalance = BankTransaction::where('date',$bt->date)
+            ->where('bank_account_id',$bt->bank_account_id)
+            ->latest()
+            ->first();
+        
+        $runningEntry->balance = $replaceBalance->balance ?? 0;
+        $runningEntry->save();
 
         return redirect()->route('portal.bank-transactions.index')->with('success', 'Successfully Deleted Bank Transaction');
     }
