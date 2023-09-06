@@ -90,4 +90,5 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::view('lock-screen', 'auth.lock-screen')->name('lock-screen');
 
     Route::view('revamped-outflows', 'portal.outflows.revamped-outflows')->name('revamped-outflows');
+    Route::view('signa', 'portal.signa')->name('signa');
 });
