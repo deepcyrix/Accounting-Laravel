@@ -59,24 +59,29 @@ class Customer extends Model
         }
     }
 
-    public function getLineAttribute() {
-        return $this->primaryAddress() ? $this->primaryAddress()->line: null;
+    public function getLineAttribute()
+    {
+        return $this->primaryAddress() ? $this->primaryAddress()->line : null;
     }
 
-    public function getCityAttribute() {
-        return $this->primaryAddress() ? $this->primaryAddress()->city: null;
+    public function getCityAttribute()
+    {
+        return $this->primaryAddress() ? $this->primaryAddress()->city : null;
     }
 
-    public function getRegionAttribute() {
-        return $this->primaryAddress() ? $this->primaryAddress()->region: null;
+    public function getRegionAttribute()
+    {
+        return $this->primaryAddress() ? $this->primaryAddress()->region : null;
     }
 
-    public function getCountryAttribute() {
-        return $this->primaryAddress() ? $this->primaryAddress()->country: null;
+    public function getCountryAttribute()
+    {
+        return $this->primaryAddress() ? $this->primaryAddress()->country : null;
     }
 
-    public function getZipAttribute() {
-        return $this->primaryAddress() ? $this->primaryAddress()->zip: null;
+    public function getZipAttribute()
+    {
+        return $this->primaryAddress() ? $this->primaryAddress()->zip : null;
     }
 
     public function addresses()

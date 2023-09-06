@@ -132,7 +132,7 @@ class CustomerController extends Controller
             $cus->contact_num = $request->contact_num;
             $cus->save();
 
-            if($cus->primaryAddress()) {
+            if ($cus->primaryAddress()) {
                 $address = $cus->primaryAddress();
             } else {
                 $address = new Address();
@@ -144,9 +144,10 @@ class CustomerController extends Controller
             $address->country = $request->country;
             $address->zip = $request->zip;
             $address->save();
-            if(!$cus->primaryAddress()) {
+            if (!$cus->primaryAddress()) {
                 $cus->addresses()->save($address);
             }
+
             return response()->json(['message' => 'Customer updated successfully']);
         } else {
             return response()->json(['message' => 'Customer not found..']);
