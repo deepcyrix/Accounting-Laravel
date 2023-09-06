@@ -163,7 +163,7 @@
           // Reset the form fields
           $('#create-payee-form')[0].reset();
 
-          rePopulate();
+          //rePopulate();
         },
         complete: function ()
         { 

@@ -180,7 +180,7 @@
           $('#modal-vendor-create').modal('hide');
           const vendor_id = $('#vendor_edit_id').val();
           $('#create-vendor-form')[0].reset();
-          rePopulate();
+          //rePopulate();
           if(vendor_id) {
             $('#vendor-select').val(vendor_id).triggger('change');
           }
