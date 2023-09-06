@@ -238,7 +238,8 @@ function determineName($name)
  * @param int $precision (Optional) The number of decimal places to round the result to. Default is 2.
  * @return string A string representing the formatted bytes with appropriate units (e.g., B, KB, MB, GB, TB).
  */
-function formatBytes($bytes, $precision = 2) {
+function formatBytes($bytes, $precision = 2)
+{
     $units = ['B', 'KB', 'MB', 'GB', 'TB'];
 
     $bytes = max($bytes, 0); // Ensure that $bytes is non-negative.

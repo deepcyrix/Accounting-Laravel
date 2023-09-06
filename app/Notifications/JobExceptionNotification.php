@@ -3,9 +3,9 @@
 namespace App\Notifications;
 
 use App\Models\User;
-use Illuminate\Notifications\Notification;
-use Illuminate\Notifications\Messages\MailMessage;
 use Exception;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
 
 class JobExceptionNotification extends Notification
 {
@@ -58,7 +58,6 @@ class JobExceptionNotification extends Notification
             ->line($this->exception->getFile() . ' at line ' . $this->exception->getLine())
             ->line('Please review and resolve this issue.');
     }
-
 
     public function toDatabase($notifiable)
     {

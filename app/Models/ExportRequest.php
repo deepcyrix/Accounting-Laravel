@@ -17,7 +17,7 @@ class ExportRequest extends Model
         'code', 'organization_id', 'user_id',
         'modules', 'start_date', 'end_date',
         'status', 'file_path', 'start_time', 'end_time',
-        'file_size'
+        'file_size',
     ];
 
     protected $searchableFields = [];

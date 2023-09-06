@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
-use App\Http\Requests\Portal\DataExportRequest;
-use App\Models\ExportRequest;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\Portal\DataExportRequest;
 use App\Jobs\ExportModuleToExcel;
 use App\Jobs\ZipExportedFiles;
+use App\Models\ExportRequest;
+use Illuminate\Http\Request;
 
 class DataController extends Controller
 {
@@ -34,7 +34,10 @@ class DataController extends Controller
         }
 
         return view('portal.organization.data-exports.index', compact(
-            'breadcrumbs', 'organization', 'modules', 'exportRequests'
+            'breadcrumbs',
+            'organization',
+            'modules',
+            'exportRequests'
         ));
     }
 

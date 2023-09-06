@@ -2,29 +2,27 @@
 
 namespace App\Jobs;
 
-use Illuminate\Support\Facades\File;
+use App\Models\ExportRequest;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
-
-use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\BudgetAllocation;
-use App\Models\Outflows\PettyCashVoucher;
+use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
 use App\Models\Outflows\CheckVoucher;
-use App\Models\Outflows\TelexVoucher;
-use App\Models\Outflows\CashAdvance;
+use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
-
+use App\Models\Outflows\TelexVoucher;
+use App\Notifications\JobExceptionNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\File;
 use Rap2hpoutre\FastExcel\FastExcel;
-use App\Models\ExportRequest;
-use App\Notifications\JobExceptionNotification;
 
 class ExportModuleToExcel implements ShouldQueue
 {
@@ -53,7 +51,7 @@ class ExportModuleToExcel implements ShouldQueue
                 'cash-vouchers' => CashVoucher::class,
                 'check-vouchers' => CheckVoucher::class,
                 'petty-cash-vouchers' => PettyCashVoucher::class,
-                'telex-vouchers' => TelexVoucher::class
+                'telex-vouchers' => TelexVoucher::class,
             ];
             $invoiceModules = [
                 'sales-invoices' => 'sales-invoices',

@@ -2,14 +2,14 @@
 
 namespace App\Jobs;
 
+use App\Models\ExportRequest;
+use App\Notifications\ExportCompletedNotification;
+use App\Notifications\JobExceptionNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use App\Models\ExportRequest;
-use App\Notifications\ExportCompletedNotification;
-use App\Notifications\JobExceptionNotification;
 use Illuminate\Support\Facades\File;
 
 class ZipExportedFiles implements ShouldQueue
