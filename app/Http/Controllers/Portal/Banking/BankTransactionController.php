@@ -513,6 +513,7 @@ class BankTransactionController extends Controller
             'bank_account_id' => 'required|string',
         ]);
 
+        $successfulUploadsCount = 0;
         if ($request->hasFile('importfile')) {
             $file = $request->file('importfile');
             $filePath = $file->path();
@@ -646,12 +647,19 @@ class BankTransactionController extends Controller
                             ->withDanger('Cannot create entry when beginning balance date is invalid.');
                     }
                 }
-
+                if ($bankTransaction) {
+                    // Increment the successful uploads count
+                    $successfulUploadsCount++;
+                }
                 return $bankTransaction;
             });
-
-            session()->flash('success', 'Bank Transaction data has been imported! Existing entries were updated!');
-
+            if($successfulUploadsCount > 0){
+                session()->flash('success', 'Bank Transaction data has been imported! Existing entries were updated!');
+            }
+            else{
+                session()->flash('warning', 'No Data has been uploaded');
+            }
+            
             return redirect()->route('portal.bank-transactions.index', $request->bank_account_id);
         }
     }
