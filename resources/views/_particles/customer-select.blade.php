@@ -134,31 +134,31 @@
 
 <script type="text/javascript">
   function rePopulate() {
-    $.ajax({
-      url: '{{ route('core.customers.fetch') }}',
-      type: 'GET',
-      beforeSend: function ()
-      {
-        $('#select-loader').removeClass('d-none');
-        $('#customer-select').prop('disabled', true);
-      },
-      success: function(data) {
-        // Populate the select element with the options data
-        var select = $('#customer-select');
-        select.empty(); // Clear previous options
+    // $.ajax({
+    //   url: '{{ route('core.customers.fetch') }}',
+    //   type: 'GET',
+    //   beforeSend: function ()
+    //   {
+    //     $('#select-loader').removeClass('d-none');
+    //     $('#customer-select').prop('disabled', true);
+    //   },
+    //   // success: function(data) {
+    //   //   // Populate the select element with the options data
+    //   //   var select = $('#customer-select');
+    //   //   select.empty(); // Clear previous options
 
-        select.append($('<option></option>').val('').text('--Select--').prop('disabled', true).prop('selected', true))
-        // Add the new options
-        $.each(data, function(index, option) {
-          select.append($('<option></option>').val(option.id).text(option.entry));
-        });
-      },
-      complete: function ()
-      {
-        $('#select-loader').addClass('d-none');
-        $('#customer-select').prop('disabled', false);
-      },
-    });
+    //   //   select.append($('<option></option>').val('').text('--Select--').prop('disabled', true).prop('selected', true))
+    //   //   // Add the new options
+    //   //   $.each(data, function(index, option) {
+    //   //     select.append($('<option></option>').val(option.id).text(option.entry));
+    //   //   });
+    //   // },
+    //   complete: function ()
+    //   {
+    //     $('#select-loader').addClass('d-none');
+    //     $('#customer-select').prop('disabled', false);
+    //   },
+    // });
   };
   $(document).ready(function() {
     $('#create-customer-form').submit(function(event) {
@@ -180,7 +180,7 @@
           $('#modal-create').modal('hide');
           const cust_id = $('#customer_edit_id').val();
           $('#create-customer-form')[0].reset();
-          rePopulate();
+          //rePopulate();
           if(cust_id) {
             $('#customer-select').val(cust_id).triggger('change');
           }
