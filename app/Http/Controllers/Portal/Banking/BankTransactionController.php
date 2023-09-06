@@ -215,14 +215,24 @@ class BankTransactionController extends Controller
         $this->authorize('delete', BankTransaction::class);
 
         $bt = BankTransaction::find($id);
-
-        $runningEntry = BankBalance::accountWide($bt->bankAccount->id)
-            ->dateWide($bt->date) //get runing entry by date
-            ->whereStatus('running')->latest()->delete();
         $confirmedEntry = BankBalance::accountWide($bt->bankAccount->id)
             ->dateWide($bt->date) //get runing entry by date
-            ->whereStatus('confirmed')->latest()->delete();
+            ->whereStatus('confirmed')->latest()->first();
+        if($confirmedEntry){
+            return redirect()->route('portal.bank-transactions.index')->with('warning', 'Cannot Delete Transaction when confirmed');
+        }
+        $runningEntry = BankBalance::accountWide($bt->bankAccount->id)
+            ->dateWide($bt->date) //get runing entry by date
+            ->whereStatus('running')->latest()->first();
         $bt->delete();
+        
+        $replaceBalance = BankTransaction::where('date',$bt->date)
+            ->where('bank_account_id',$bt->bank_account_id)
+            ->latest()
+            ->first();
+        
+        $runningEntry->balance = $replaceBalance->balance ?? 0;
+        $runningEntry->save();
 
         return redirect()->route('portal.bank-transactions.index')->with('success', 'Successfully Deleted Bank Transaction');
     }
@@ -504,6 +514,7 @@ class BankTransactionController extends Controller
         ]);
 
         if ($request->hasFile('importfile')) {
+            $successfulUploadsCount = 0;
             $file = $request->file('importfile');
             $filePath = $file->path();
             $headers = (new FastExcel)->sheet(1)->import($filePath)->first();
@@ -519,7 +530,7 @@ class BankTransactionController extends Controller
             }
 
             $bankAccount = BankAccount::find(vaultout($request->bank_account_id));
-            $bankTransaction = (new FastExcel())->sheet(1)->import($file, function ($line) use ($bankAccount) {
+            $bankTransaction = (new FastExcel())->sheet(1)->import($file, function ($line) use ($bankAccount, &$successfulUploadsCount) {
                 if (isset($line['Bank Account']) && $line['Bank Account'] !== $bankAccount->bank_filter) {
                     return; // Skip this row (ignore it)
                 }
@@ -534,8 +545,8 @@ class BankTransactionController extends Controller
                     $bankTransaction->withdrawal = intval($line['Withdrawal']) ?? null;
                     $bankTransaction->deposit = intval($line['Deposit']) ?? null;
                     $bankTransaction->balance = $line['Balance'];
-                    $bankTransaction->vat_input = $line['VAT Input'];
-                    $bankTransaction->vat_output = $line['VAT Output'];
+                    $bankTransaction->vat_input =  $line['VAT Input'] != null ? $line['VAT Input'] : null;
+                    $bankTransaction->vat_output =  $line['VAT Output'] != null ? $line['VAT Output'] : null;
                     $bankTransaction->remarks = $line['Remarks'];
                     $bankTransaction->reference = $line['Reference'];
                     $bankTransaction->bank_account_id = $bankTransaction->bank_account_id;
@@ -551,8 +562,8 @@ class BankTransactionController extends Controller
                         'withdrawal' => intval($line['Withdrawal']) ?? null,
                         'deposit' => intval($line['Deposit']) ?? null,
                         'balance' => $line['Balance'],
-                        'vat_input' => $line['VAT Input'],
-                        'vat_output' => $line['VAT Output'],
+                        'vat_input' => $line['VAT Input'] != null ? $line['VAT Input'] : null,
+                        'vat_output' => $line['VAT Output'] != null ? $line['VAT Output'] : null,
                         'remarks' => $line['Remarks'],
                         'reference' => $line['Reference'],
                         'bank_account_id' => $bankAccount->id,
@@ -609,7 +620,8 @@ class BankTransactionController extends Controller
                         if (!$runningEntry) {
                             BankBalance::updateOrCreate(
                             [
-                                'date' => $requestDate->toDateString() ?? ''
+                                'date' => $requestDate->toDateString() ?? '',
+                                'status' => 'running' ?? ''
                             ],
                             [
                                 'organization_id' => $bankTransaction->organization_id,
@@ -636,12 +648,19 @@ class BankTransactionController extends Controller
                             ->withDanger('Cannot create entry when beginning balance date is invalid.');
                     }
                 }
-
+                if ($bankTransaction) {
+                    // Increment the successful uploads count
+                    $successfulUploadsCount++;
+                }
                 return $bankTransaction;
             });
-
-            session()->flash('success', 'Bank Transaction data has been imported! Existing entries were updated!');
-
+            if($successfulUploadsCount > 0){
+                session()->flash('success', 'Bank Transaction data has been imported! Existing entries were updated!');
+            }
+            else{
+                session()->flash('warning', 'No Data has been uploaded');
+            }
+            
             return redirect()->route('portal.bank-transactions.index', $request->bank_account_id);
         }
     }

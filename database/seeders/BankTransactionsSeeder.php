@@ -47,7 +47,7 @@ class BankTransactionsSeeder extends Seeder
                                             ->where('date', $prevDate->toDateString())
                                             ->latest('date')
                                             ->orderBy('id', 'desc')
-                                            ->first()->balance;
+                                            ->first()?->balance ?? 0;
                     } else {
                         $prevBalance[$bankAccountId] = DB::table('bank_transactions')
                                             ->where('bank_account_id', $bankAccountId)
