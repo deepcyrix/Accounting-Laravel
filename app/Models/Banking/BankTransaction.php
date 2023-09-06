@@ -159,7 +159,7 @@ class BankTransaction extends Model
 
         static::creating(function ($model) {
             $model->organization_id = auser()->active_organization_id ?? 1;
-            $num = self::whereDate('created_at', '=', date('Y-m-d'))->max('id') + 1;
+            $num = self::where('bank_account_id', $model->bank_account_id)->count() + 1;
             $model->code = $model->bankAccount->bank->alias . substr(vaultout($model->bankAccount->account_number), -4) . $model->bankAccount->currency->iso_code . str_pad($num, 7, '0', STR_PAD_LEFT);
         });
     }
