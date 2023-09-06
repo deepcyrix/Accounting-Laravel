@@ -4,7 +4,7 @@
       <thead>
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-          <th class="dtheader">@sortablelink('modules')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('code')<x-sorter/></th>
           <th class="dtheader">@sortablelink('start_date')<x-sorter/></th>
           <th class="dtheader">@sortablelink('end_date')<x-sorter/></th>
           <th class="dtheader text-end">@sortablelink('status')<x-sorter/></th>
@@ -20,7 +20,10 @@
             <input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $exp->id }}">
           </td>
           <td>
-            {{ $exp->modules }}
+            <span class="text-primary">{{ $exp->code }}</span>
+            {{-- @foreach(json_decode($exp->modules) as $module)
+              {{ kebabToWords($module) }}@if(!$loop->last),<br>@endif
+            @endforeach --}}
           </td>
           <td class="text-center">
             {{  date('M d, Y', strtotime($exp->start_date))  }}

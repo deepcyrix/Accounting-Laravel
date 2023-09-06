@@ -187,6 +187,11 @@ class Invoice extends Model
         return $query->where('category', $category);
     }
 
+    public function scopeRangeWide($query, $start, $end)
+    {
+        return $query->whereBetween('created_at', [$start, $end]);
+    }
+
     public function creator()
     {
         return $this->belongsTo(User::class);

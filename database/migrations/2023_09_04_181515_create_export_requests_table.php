@@ -15,6 +15,7 @@ return new class extends Migration
     {
         Schema::create('export_requests', function (Blueprint $table) {
             $table->id();
+            $table->string('code')->unique()->index();
             $table->unsignedBigInteger('organization_id');
             $table->unsignedBigInteger('user_id');
             $table->json('modules');

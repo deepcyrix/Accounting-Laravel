@@ -11,6 +11,7 @@ use Illuminate\Notifications\Notification;
 class NewUserNotification extends Notification implements ShouldBroadcast
 {
     use Queueable;
+    public $user;
 
     /**
      * Create a new notification instance.

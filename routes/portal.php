@@ -27,6 +27,8 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         Route::resource('/data-management', DataController::class)
             ->only(['index', 'store', 'update', 'destroy']);
 
+        Route::get('/data-management/download-export/{id}', [DataController::class, 'download'])
+            ->name('data-management.download');
         /*
          * Organization User Management
          */

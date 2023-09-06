@@ -16,7 +16,11 @@
           <span class="status-dot status-dot-animated bg-primary d-block"></span>
         </div>
         <div class="col-auto">
-          <img class="avatar rounded-circle" src="{{ $notification->data['uuid'] ? route('account.users.retrieve', $notification->data['uuid']) : asset('doi/prime-icon.png') }}">
+          @if(isset($notification->data['uuid']))
+          <img class="avatar rounded-circle" src="{{ route('account.users.retrieve', $notification->data['uuid']) }}">
+          @else
+          <img class="avatar rounded-circle" src="{{ asset('doi/prime-icon.png') }}">
+          @endif
         </div>
         <div class="col text-truncate">
           <a href="{{ $notification->data['link'] }}" class="text-primary fw-bold d-block">{{ $notification->data['title'] }}</a>
