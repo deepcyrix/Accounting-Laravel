@@ -90,9 +90,9 @@ div.admin-section span {
 /*.approvals {
   padding-top: 4em;
 }*/
-.signatory-entry {
+/*.signatory-entry {
   padding-top: 4em !important;
-}
+}*/
 /*#edit-signatories,
 #doc-footer{
   display: none;
@@ -113,7 +113,25 @@ div.admin-section span {
 #btn-print:disabled #spinner {
   display: block;
 }
-
+#signatory-input {
+  border: 1px solid #e6e7e9;
+  border-radius: 5px;
+  padding: 20px !important;
+}
+.signatories-output .signatory-entry {
+  padding-top: 4em !important;
+}
+.signatory-entry input {
+  font-size: 0.955em;
+  padding: 3px;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-radius: 0;
+}
+#signatories-input-settings {
+  display: none;
+}
 @media screen and (max-width: 480px) {
   /* CSS rules for extra-small screens */
 }

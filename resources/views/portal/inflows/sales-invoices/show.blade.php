@@ -164,7 +164,7 @@
                     @endif
                     <tr><td class="pt-5"></td></tr>
                     <tr>
-                      <td>Paid to Date:</td>
+                        <td>Paid to Date:</td>
                       <td>{{ monefy($invoice->ptd ?? 0) }}</td>
                     </tr>
                     <tr>
@@ -176,12 +176,10 @@
               </div>
             </div>
           </section>
-
-          @can('list signatories')
-          @include('_partials.signatories', ['signatories' => $signatories])
-          @endcan
+          @include('_partials.docs-admin-section')
         </div>
       </div>
+      @include('_partials.private-notes')
     </div>
 
     <div class="col-md-12 col-lg-3">
@@ -334,6 +332,7 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
+@include('_partials.signatories-js')
 <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
 <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 <script>
