@@ -202,7 +202,9 @@
               <span id="current_bal">{{ format2dec($acctBalance) }}
               </span>
             </div>
-            <a class="fs-3 me-1 edit-bal" href="" data-bs-toggle="modal" data-bs-target="#modal-editbb"><i class="ti ti-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Edit Latest Running Balance"></i></a>
+            <a class="fs-3 me-1 edit-bal" href="" data-bs-toggle="modal" data-bs-target="{{ $latestAcct->balances()->count() > 1? '#modal-editcb' : '#modal-editbb'}}">
+              <i class="ti ti-edit" data-bs-toggle="tooltip" data-bs-placement="top" title="" data-bs-original-title="Edit Latest Running Balance"></i>
+            </a>
           </div>
         </div>
       </div>
@@ -522,6 +524,43 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form action="{{ route('portal.bank-accounts.updateBeginning') }}" method="POST">
+        @csrf
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Bank Code</label>
+            <input type="hidden" name="bank_account_id" value="{{ vaultin($latestAcct->id) }}">
+            <h4 class="bank_filter">{{ $latestAcct->bank_filter }}</h4>
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">Balance Date</label>
+            <div class="row mx-1">
+                <input type="date" class="form-control
+                @error('date') is-invalid @enderror"
+                name="date" required value="{{ $acctDate }}">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">Balance ({{ $latestAcct->currency->iso_code }})</label>
+            <input type="number" id="modal-bb-balance" step="0.01" class="form-control" name="balance" placeholder="Balance" value="{{ $acctBalance }}">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal modal-blur fade" id="modal-editcb" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Set Current Balance</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="{{ route('portal.bank-accounts.updateCurrent') }}" method="POST">
         @csrf
         <div class="modal-body">
           <div class="mb-3">

@@ -11,6 +11,7 @@ Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
     Route::get('/bank-accounts/{id}/balance/{day}', [BankAccountController::class, 'fetchDateBalance'])->name('bank-accounts.fetchDateBalance');
     Route::get('/bank-accounts/{id}/statement/{day}', [BankAccountController::class, 'fetchStatement'])->name('bank-accounts.fetchStatement');
     Route::post('/bank-account/update-beginning', [BankAccountController::class, 'updateBeginning'])->name('bank-accounts.updateBeginning');
+    Route::post('/bank-account/update-current', [BankAccountController::class, 'updateCurrent'])->name('bank-accounts.updateCurrent');
     Route::post('bank-transactions-confirm', [BankAccountController::class, 'confirm'])->name('bank-accounts.confirm');
     Route::post('bank-transactions-unconfirm', [BankAccountController::class, 'unconfirm'])->name('bank-accounts.unconfirm');
     Route::post('/bank-accounts/batch-delete', [BankAccountController::class, 'batchDelete'])->name('bank-accounts.batchDelete');
