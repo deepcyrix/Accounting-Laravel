@@ -44,9 +44,9 @@ class ServiceInvoiceController extends InvoiceController
         $status = $request->get('status', '');
         $invoices = Invoice::organizationWide()
             ->whereCategory('service')
+            ->statusSort($status, $listedStatus)
             ->search($search)
             ->sortable()
-            ->statusSort($status, $listedStatus)
             ->latest();
 
         $invoices = setSessionDateRangePaginate($request, 'invoices', $invoices, 'inv_date');
@@ -119,8 +119,8 @@ class ServiceInvoiceController extends InvoiceController
                     'remarks' => 'Job Order has been marked with service invoices created',
                 ]);
                 $order->statusFlags()->save($status);
-                Notification::send($order->creator, new StatusChangedNotification($order));
                 tracelog($order, 'marked with service invoice created');
+                Notification::send($order->creator, new StatusChangedNotification($order));
             }
             $this->storeInvoice($invoice, $request);
             DB::commit();

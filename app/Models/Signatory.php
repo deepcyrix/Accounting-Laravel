@@ -16,6 +16,16 @@ class Signatory extends Model
         'signatoryable_id', 'signatoryable_type', 'level',
     ];
 
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
     public function signatoryable()
     {
         return $this->morphTo();

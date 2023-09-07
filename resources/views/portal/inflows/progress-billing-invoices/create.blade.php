@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <style type="text/css">
   input::-webkit-outer-spin-button,
   input::-webkit-inner-spin-button {
@@ -185,7 +186,6 @@
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
-
               <div class="row py-sm-3">
                 <div class="col-md-6 mb-md-0 mb-1">
                   <div class="mb-3">
@@ -273,12 +273,11 @@
                   </div>
                 </div>
               </div>
-
-              @include('_partials.docs-admin-section')
-
+              @include('_partials.documents.admin-section.signatories-create-page')
             </div>
           </form>
         </div>
+        @include('_partials.private-notes')
       </div>
     </div>
     <div class="col-3">
@@ -289,76 +288,42 @@
 @endsection
 
 @section('modals')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
 
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
 @endsection
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
+  <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
   @include('_particles.customer-select')
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
-<script>
-  CKEDITOR.replace('public-notes-editor', {
-    toolbarGroups: [
-        { name: 'basicstyles', groups: ['basicstyles', 'cleanup'] },
-        { name: 'paragraph', groups: ['list', 'indent', 'align'] },
-        { name: 'styles', groups: ['styles'] },
-        { name: 'colors', groups: ['colors'] },
-        { name: 'clipboard', groups: ['undo', 'redo'] },
-        { name: 'others', groups: ['others'] }
-    ],
-    removeButtons: 'Cut,Copy,Paste,PasteText,PasteFromWord,Anchor,Subscript,Superscript,Table,HorizontalRule,SpecialChar,Image,Link,Unlink,Maximize,Source,About,Save,Templates,NewPage,Preview,Print,Styles,Font,FontSize,CopyFormatting,RemoveFormat,Blockquote',
-    format_tags: 'p;h1;h2;h3;pre',
-    removeDialogTabs: 'image:advanced;link:advanced',
-    extraCss: '.cke_toolbar a.cke_button { padding: 4px 8px; margin: 0 2px; }',
-    toolbar: [
-        { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike'] },
-        { name: 'paragraph', items: ['NumberedList', 'BulletedList', 'Outdent', 'Indent', 'JustifyLeft', 'JustifyCenter', 'JustifyRight'] },
-        { name: 'styles', items: ['Format'] },
-        { name: 'colors', items: ['TextColor', 'BGColor'] },
-        { name: 'clipboard', items: ['Undo', 'Redo'] },
-        { name: 'others', items: ['-'] },
-    ]
-  });
-</script>
-<script>
-  CKEDITOR.replace('private-notes-editor', {
-    toolbarGroups: [
-        { name: 'basicstyles', groups: ['basicstyles', 'cleanup'] },
-        { name: 'paragraph', groups: ['list', 'indent', 'align'] },
-        { name: 'styles', groups: ['styles'] },
-        { name: 'colors', groups: ['colors'] },
-        { name: 'clipboard', groups: ['undo', 'redo'] },
-        { name: 'others', groups: ['others'] }
-    ],
-    removeButtons: 'Cut,Copy,Paste,PasteText,PasteFromWord,Anchor,Subscript,Superscript,Table,HorizontalRule,SpecialChar,Image,Link,Unlink,Maximize,Source,About,Save,Templates,NewPage,Preview,Print,Styles,Font,FontSize,CopyFormatting,RemoveFormat,JustifyLeft,JustifyCenter,JustifyRight,Blockquote',
-    format_tags: 'p;h1;h2;h3;pre',
-    removeDialogTabs: 'image:advanced;link:advanced',
-    extraCss: '.cke_toolbar a.cke_button { padding: 4px 8px; margin: 0 2px; }',
-    toolbar: [
-        { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike'] },
-        { name: 'paragraph', items: ['NumberedList', 'BulletedList', 'Outdent', 'Indent'] },
-        { name: 'styles', items: ['Format'] },
-        { name: 'colors', items: ['TextColor', 'BGColor'] },
-        { name: 'clipboard', items: ['Undo', 'Redo'] },
-        { name: 'others', items: ['-'] },
-    ],
-    autoGrow_minHeight: 100,
-    autoGrow_bottomSpace: 10
-  });
-
-  CKEDITOR.on('instanceReady', function(event) {
-    if (event.editor.name === 'private-notes-editor') {
-        var editor = event.editor;
-        editor.resize(editor.container.$.style.width, editor.config.autoGrow_minHeight);
-    }
-});
-</script>
+@include('_partials.documents.admin-section.signatories-create-page-js', [
+  'module' => 'progress-billing-invoices'
+])
+@include('_partials.basic-ckeditor', ['field_id' => 'public-notes-editor'])
 @include('_partials.customer-dropdown-js')
+@include('_partials.format-currency-js')
 <script type="text/javascript">
   $(".projectselect").select2({
     dropdownAutoWidth: true,
@@ -381,16 +346,6 @@ function validateInput(event) {
   if (specialChars.test(input)) {
     event.preventDefault();
   }
-}
-function decimaly(value) {
-  return value.toFixed(2);
-}
-function formatCurrency(value) {
-  var formatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'PHP',
-  });
-  return formatter.format(value);
 }
 
 //Register Custom Validation

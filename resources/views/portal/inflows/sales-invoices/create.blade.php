@@ -10,8 +10,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')
-}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <style type="text/css">
   input::-webkit-outer-spin-button,
@@ -33,7 +32,7 @@
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
-          <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.sales-invoices.store') }}" method="POST" enctype="multipart/form-data">
+          <form class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.sales-invoices.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
               @include('_particles.org-info', ['organization' => $organization])
@@ -187,7 +186,6 @@
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
-
               <div class="row py-sm-3">
                 <div class="col-md-6 mb-md-0 mb-1">
                   <div class="mb-3">
@@ -261,12 +259,10 @@
                   </div>
                 </div>
               </div>
-
-              @include('_partials.docs-admin-section')
+              @include('_partials.documents.admin-section.signatories-create-page')
             </div>
           </form>
         </div>
-
         @include('_partials.private-notes')
       </div>
     </div>
@@ -278,39 +274,24 @@
 @endsection
 
 @section('modals')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
 
-  <div class="modal modal-blur fade" id="modal-confirm" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-      <div class="modal-content">
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        <div class="modal-status bg-danger"></div>
-        <div class="modal-body text-center py-4">
-          <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 9v2m0 4v.01" /><path d="M5 19h14a2 2 0 0 0 1.84 -2.75l-7.1 -12.25a2 2 0 0 0 -3.5 0l-7.1 12.25a2 2 0 0 0 1.75 2.75" /></svg>
-
-          <h3>Your changes are not yet saved</h3>
-          <div class="text-muted">Are you sure you want to exit without saving your changes?</div>
-        </div>
-        <div class="modal-footer">
-          <div class="w-100">
-            <div class="row">
-              <div class="col">
-                <a href="#" class="btn w-100" data-bs-dismiss="modal">
-                  Cancel
-                </a>
-              </div>
-              <div class="col">
-                <a id="exit-nosave" href="#" class="btn btn-danger w-100" data-bs-dismiss="modal">
-                  Exit without saving
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
 @endsection
-
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -321,66 +302,14 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
-@include('_partials.signatories-js')
-<script>
-  CKEDITOR.replace('public-notes-editor', {
-    toolbarGroups: [
-        { name: 'basicstyles', groups: ['basicstyles', 'cleanup'] },
-        { name: 'paragraph', groups: ['list', 'indent', 'align'] },
-        { name: 'styles', groups: ['styles'] },
-        { name: 'colors', groups: ['colors'] },
-        { name: 'clipboard', groups: ['undo', 'redo'] },
-        { name: 'others', groups: ['others'] }
-    ],
-    removeButtons: 'Cut,Copy,Paste,PasteText,PasteFromWord,Anchor,Subscript,Superscript,Table,HorizontalRule,SpecialChar,Image,Link,Unlink,Maximize,Source,About,Save,Templates,NewPage,Preview,Print,Styles,Font,FontSize,CopyFormatting,RemoveFormat,Blockquote',
-    format_tags: 'p;h1;h2;h3;pre',
-    removeDialogTabs: 'image:advanced;link:advanced',
-    extraCss: '.cke_toolbar a.cke_button { padding: 4px 8px; margin: 0 2px; }',
-    toolbar: [
-        { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike'] },
-        { name: 'paragraph', items: ['NumberedList', 'BulletedList', 'Outdent', 'Indent', 'JustifyLeft', 'JustifyCenter', 'JustifyRight'] },
-        { name: 'styles', items: ['Format'] },
-        { name: 'colors', items: ['TextColor', 'BGColor'] },
-        { name: 'clipboard', items: ['Undo', 'Redo'] },
-        { name: 'others', items: ['-'] },
-    ]
-  });
-</script>
-{{-- <script>
-  CKEDITOR.replace('private-notes-editor', {
-    toolbarGroups: [
-        { name: 'basicstyles', groups: ['basicstyles', 'cleanup'] },
-        { name: 'paragraph', groups: ['list', 'indent', 'align'] },
-        { name: 'styles', groups: ['styles'] },
-        { name: 'colors', groups: ['colors'] },
-        { name: 'clipboard', groups: ['undo', 'redo'] },
-        { name: 'others', groups: ['others'] }
-    ],
-    removeButtons: 'Cut,Copy,Paste,PasteText,PasteFromWord,Anchor,Subscript,Superscript,Table,HorizontalRule,SpecialChar,Image,Link,Unlink,Maximize,Source,About,Save,Templates,NewPage,Preview,Print,Styles,Font,FontSize,CopyFormatting,RemoveFormat,JustifyLeft,JustifyCenter,JustifyRight,Blockquote',
-    format_tags: 'p;h1;h2;h3;pre',
-    removeDialogTabs: 'image:advanced;link:advanced',
-    extraCss: '.cke_toolbar a.cke_button { padding: 4px 8px; margin: 0 2px; }',
-    toolbar: [
-        { name: 'basicstyles', items: ['Bold', 'Italic', 'Underline', 'Strike'] },
-        { name: 'paragraph', items: ['NumberedList', 'BulletedList', 'Outdent', 'Indent'] },
-        { name: 'styles', items: ['Format'] },
-        { name: 'colors', items: ['TextColor', 'BGColor'] },
-        { name: 'clipboard', items: ['Undo', 'Redo'] },
-        { name: 'others', items: ['-'] },
-    ],
-    autoGrow_minHeight: 100,
-    autoGrow_bottomSpace: 10
-  });
-
-  CKEDITOR.on('instanceReady', function(event) {
-    if (event.editor.name === 'private-notes-editor') {
-        var editor = event.editor;
-        editor.resize(editor.container.$.style.width, editor.config.autoGrow_minHeight);
-    }
-  });
-</script> --}}
+@include('_partials.documents.admin-section.signatories-create-page-js', [
+  'module' => 'sales-invoices'
+])
+@include('_partials.basic-ckeditor', ['field_id' => 'public-notes-editor'])
 @include('_partials.customer-dropdown-js')
+@include('_partials.format-currency-js')
 <script type="text/javascript">
   $(".projectselect").select2({
     dropdownAutoWidth: true,
@@ -403,16 +332,6 @@ function validateInput(event) {
   if (specialChars.test(input)) {
     event.preventDefault();
   }
-}
-function decimaly(value) {
-  return value.toFixed(2);
-}
-function formatCurrency(value) {
-  var formatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'PHP',
-  });
-  return formatter.format(value);
 }
 
 //Register Custom Validation
