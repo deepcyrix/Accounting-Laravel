@@ -98,6 +98,7 @@ class SalesInvoiceController extends InvoiceController
 
     public function store(InvoiceStoreRequest $request)
     {
+        // dd($request);
         $this->authorize('create', Invoice::class);
         $isValidJson = Str::isJson($request->invLines);
         if (!$isValidJson) {

@@ -5,13 +5,13 @@
     updateOutputSection();
 
     // Function to generate unique names for inputs
-    function generateInputNames(index) {
-        return {
-            title: 'signatories[' + index + '][sign_title]',
-            name: 'signatories[' + index + '][sign_name]',
-            position: 'signatories[' + index + '][sign_position]'
-        };
-    }
+    // function generateInputNames(index) {
+    //     return {
+    //         title: 'signatories[' + index + '][sign_title]',
+    //         name: 'signatories[' + index + '][sign_name]',
+    //         position: 'signatories[' + index + '][sign_position]'
+    //     };
+    // }
 
     function loadSignatories() {
       $.ajax({
@@ -54,12 +54,12 @@
               </div>
             `;
             $('#repeater-div').append(signatoryItem);
-            var inputNames = generateInputNames(index);
+            // var inputNames = generateInputNames(index);
             // Update input field names with unique names
-            $(this).find('.sign-title').attr('name', inputNames.title);
-            $(this).find('.sign-name').attr('name', inputNames.name);
-            $(this).find('.sign-position').attr('name', inputNames.position);
-            index++;
+            // $(this).find('.sign-title').attr('name', inputNames.title);
+            // $(this).find('.sign-name').attr('name', inputNames.name);
+            // $(this).find('.sign-position').attr('name', inputNames.position);
+            // index++;
           });
         },
         error: function (error) {
@@ -153,6 +153,12 @@
           $(deleteElement).slideUp();
         });
       }
+    });
+
+    $("#submit-btn").submit(function(e) {
+      e.preventDefault();
+      const formData = $(this).serialize();
+      console.log(formData);
     });
   });
 </script>

@@ -16,9 +16,9 @@ use App\Models\Vendor;
  */
 function createSignatories($model, $request)
 {
+    $model->signatories()->delete();
     $count = count($request->signatories);
     for ($i = 1; $i < $count; $i++) {
-        $model->signatories()->delete();
         $signatory = new Signatory([
             'organization_id' => auser()->active_organization_id,
             'title' => $request->signatories[$i]['sign_title'],

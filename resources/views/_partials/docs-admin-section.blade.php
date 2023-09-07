@@ -48,13 +48,13 @@
         <div class="signatory-entry col-4 row p-1 m-0" data-repeater-item id="repeater-blueprint" style="display: none;">
           <div class="col p-0 mt-4 signatory-input">
             <div class="form-group d-block">
-              <input type="text" class="form-control sign-title text-center" name="sign_title" placeholder="Role Title">
+              <input type="text" class="form-control sign-title text-center" name="signatories[0][sign_title]" placeholder="Role Title">
             </div>
             <div class="form-group d-block">
-              <input type="text" class="form-control sign-name text-center fw-bold mt-4" name="sign_name" placeholder="Name">
+              <input type="text" class="form-control sign-name text-center fw-bold mt-4" name="signatories[0][sign_name]" placeholder="Name">
             </div>
             <div class="form-group d-block">
-              <input type="text" class="form-control sign-position text-center" name="sign_position" placeholder="Position">
+              <input type="text" class="form-control sign-position text-center" name="signatories[0][sign_position]" placeholder="Position">
             </div>
           </div>
           <div class="col-auto p-0">
