@@ -5,7 +5,7 @@
     </button>
     <h1 class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
       <a href="/">
-        <img src="https://solarflow.test/doi/assets/branding/Final Logo-2.png" height="30" alt="{{ env('APP_NAME') }}">
+        <img src="/doi/assets/branding/Final Logo-2.png" height="30" alt="{{ env('APP_NAME') }}">
       </a>
     </h1>
     <div class="navbar-nav flex-row order-md-last">
@@ -21,8 +21,11 @@
       <a href="?theme=light" class="nav-link px-0 hide-theme-light" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Enable light mode">
         <i class="ti ti-sun icon"></i>
       </a> --}}
-      <div class="nav-item dropdown d-md-flex">
+       <div class="nav-item dropdown d-md-flex">
         @include('_layouts.sections.menu.menu-items.user-notifications', ['notifications' => auser()->unreadNotifications])
+      </div>
+      <div class="nav-item dropdown">
+        @include('_layouts.sections.menu.menu-items.org-dropdown')
       </div>
       <div class="nav-item dropdown">
         @include('_layouts.sections.menu.menu-items.user-dropdown')
