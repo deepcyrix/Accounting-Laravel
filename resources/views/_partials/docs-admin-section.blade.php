@@ -14,33 +14,15 @@
 
 
 <!------------------------------- Output Section ----------------------------->
-<section {{-- id="invoice-footer" --}} class="signatories-output mt-4 mb-3">
+<section class="signatories-output mt-4 mb-3">
   <div class="row d-flex justify-content-center text-center">
+    @foreach($signatories as $sign)
     <div class="signatory-entry col-4">
-      <div class="sign-title">Created By:</div>
-      <div class="fw-bold mt-4">Cyrix Joshua B. Corpuz</div>
-      <div id="position">Consulting Associate</div>
+      <div class="sign-title">{{ $sign->title }}</div>
+      <div class="fw-bold mt-4">{{ $sign->name }}</div>
+      <div id="position">{{ $sign->position }}</div>
     </div>
-    <div class="signatory-entry col-4">
-      <div class="sign-title">Approved By:</div>
-      <div class="fw-bold mt-4">Mira Jhontana C. Reyes</div>
-      <div id="position">Assistant Manager</div>
-    </div>
-    <div class="signatory-entry col-4">
-      <div class="sign-title">Reviewed By:</div>
-      <div class="fw-bold mt-4">Ricky F. Dela Cruz</div>
-      <div id="position">Manager</div>
-    </div>
-    <div class="signatory-entry col-4">
-      <div class="sign-title">Facilitated By:</div>
-      <div class="fw-bold mt-4">John Robert D. Catalan</div>
-      <div id="position">Manager</div>
-    </div>
-    <div class="signatory-entry col-4">
-      <div class="sign-title">Overseered By:</div>
-      <div class="fw-bold mt-4">Pamela-Ruth C. Esquivel</div>
-      <div id="position">CEO/President</div>
-    </div>
+    @endforeach
   </div>
 </section>
 <!------------------------------- Output Section End ------------------------->
@@ -50,7 +32,7 @@
 <!---------------------------- Input/Edit Section ---------------------------->
 <div id="signatories-input-settings" class="mt-4">
   <div class="signatories-header">
-    <div class="d-flex align-items-center my-3">
+    <div class="d-flex align-items-center my-3 mb-0">
       <div class="me-auto"><h4 class="mb-0">Signatories Settings</h4></div>
       <div>
         <!-- when this button is clicked, it will close the edit state section and will prompt a confimation modal if the user wants to exit without saving -->
@@ -67,30 +49,33 @@
     </div>
   </div>
 
-  <form action="#">
+  <form action="#" method="post">
+    @csrf
     <div class="signatory-repeater">
-      <div class="row d-flex justify-content-center text-center" data-repeater-list="multiple">
-        <div class="signatory-entry col-4 row p-1 m-0" data-repeater-item>
-          <div id="signatory-input" class="col p-0 mt-4">
+      <div class="row d-flex justify-content-center text-center" id="repeater-div" data-repeater-list="multiple">
+
+        <div class="signatory-entry col-4 row p-1 m-0" data-repeater-item id="repeater-blueprint" style="display: none;">
+          <div class="col p-0 mt-4 signatory-input">
             <div class="form-group d-block">
-              <input type="text" class="form-control sign-title text-center" placeholder="Role Title">
+              <input type="text" class="form-control sign-title text-center" name="sign_title_0" placeholder="Role Title">
             </div>
             <div class="form-group d-block">
-              <input type="text" class="form-control text-center fw-bold mt-4" placeholder="Name">
+              <input type="text" class="form-control text-center fw-bold mt-4" name="sign_name_0" placeholder="Name">
             </div>
             <div class="form-group d-block">
-              <input type="text" class="form-control text-center" placeholder="Position">
+              <input type="text" class="form-control text-center" name="sign_position_0" placeholder="Position">
             </div>
           </div>
           <div class="col-auto p-0">
             <button class="btn btn-icon btn-ghost-danger mt-4" type="button" data-repeater-delete>
-              <i class="ti ti-x icon"></i>                
+              <i class="ti ti-x icon"></i>
             </button>
           </div>
         </div>
+
       </div>
-      <div id class="col-auto mt-3">
-        <button class="non-focus btn btn-outline-primary" type="button" data-repeater-create>ADD NEW</button>
+      <div class="col-auto mt-3">
+        <button id="add-item" class="non-focus btn btn-outline-primary" type="button" data-repeater-create>ADD NEW</button>
       </div>
     </div>
   </form>

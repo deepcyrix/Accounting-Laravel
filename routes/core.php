@@ -22,17 +22,25 @@ use App\Http\Controllers\Core\VerbController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/get-customers', [InterfaceController::class, 'getOptions'])
-    ->name('customers.getOptions')->middleware(['auth', 'verified', 'caffeinated']);
-Route::get('/get-customer-details/{id}', [InterfaceController::class, 'getDetails'])
-    ->name('customers.getDetails')->middleware(['auth', 'verified', 'caffeinated']);
-Route::get('/get-vendors', [InterfaceController::class, 'getVendors'])
-    ->name('vendors.getVendors')
-    ->middleware(['auth', 'verified', 'caffeinated']);
-Route::get('/get-vendor-details/{id}', [InterfaceController::class, 'getVendor'])
-    ->name('vendors.getDetails')
-    ->middleware(['auth', 'verified', 'caffeinated']);
+Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
+    Route::get('/get-customers', [InterfaceController::class, 'getOptions'])
+        ->name('customers.getOptions');
 
+    Route::get('/get-customer-details/{id}', [InterfaceController::class, 'getDetails'])
+        ->name('customers.getDetails');
+
+    Route::get('/get-vendors', [InterfaceController::class, 'getVendors'])
+        ->name('vendors.getVendors');
+
+    Route::get('/get-vendor-details/{id}', [InterfaceController::class, 'getVendor'])
+        ->name('vendors.getDetails');
+
+    Route::get('/get-signatories/{type}', [InterfaceController::class, 'getSignatories'])
+        ->name('signatories.fetch');
+
+    Route::get('/save-signatories/{type}', [InterfaceController::class, 'saveSignatories'])
+        ->name('signatories.store');
+});
 
 //ADMIN GROUP
 Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verified', 'caffeinated'], 'as'=>'core.'], function () {

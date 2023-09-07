@@ -153,11 +153,11 @@
     var url = route('portal.organization.document-settings.store');
     var offcanvas = $('#offcanvas-form');
 
-    $('#form-title').text('Add Signatory For');
+    $('#form-title').text('Add Signatory For ');
 
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');
-    offcanvas.find('#form-submit-btn').text('Invite');
+    offcanvas.find('#form-submit-btn').text('SAVE');
 
     $('#offcanvas-form')[0].reset();
     $(':input','#offcanvas-form')
@@ -173,7 +173,7 @@
     var offcanvas = $('#offcanvas-form');
     var url = route('portal.organization.document-settings.update', settings_id);
 
-    $('#form-title').text('Edit Signatory For');
+    $('#form-title').text('Edit Signatory For ');
 
     offcanvas.attr('action', url);
     offcanvas.find('input[name=method]').val('PATCH');

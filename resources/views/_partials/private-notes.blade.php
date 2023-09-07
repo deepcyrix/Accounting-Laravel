@@ -4,8 +4,7 @@
 	  	<div class="col-12">
         <div class="mb-2">
           <label for="private_notes" class="form-label fw-semibold">Private Notes:</label>
-          <textarea class="form-control" name="private_notes" rows="2" id="private-notes" placeholder="Invoice private notes..." ></textarea>
-          {{--<textarea id="private-notes-editor" name="private_notes" placeholder="Invoice Private Notes..." ></textarea>--}}
+          <textarea class="form-control" form="invoice-form" name="private_notes" rows="2" id="private-notes" placeholder="Invoice private notes..." ></textarea>
         </div>
       </div>
     </div>
