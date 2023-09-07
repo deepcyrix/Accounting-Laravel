@@ -12,22 +12,13 @@
   </div>
 </div>
 
-
 <!------------------------------- Output Section ----------------------------->
 <section class="signatories-output mt-4 mb-3">
-  <div class="row d-flex justify-content-center text-center">
-    @foreach($signatories as $sign)
-    <div class="signatory-entry col-4">
-      <div class="sign-title">{{ $sign->title }}</div>
-      <div class="fw-bold mt-4">{{ $sign->name }}</div>
-      <div id="position">{{ $sign->position }}</div>
-    </div>
-    @endforeach
+  <div class="row d-flex justify-content-center text-center" id="signatories-output-div">
+    {{-- content loading via ajax --}}
   </div>
 </section>
 <!------------------------------- Output Section End ------------------------->
-
-
 
 <!---------------------------- Input/Edit Section ---------------------------->
 <div id="signatories-input-settings" class="mt-4">
@@ -49,21 +40,21 @@
     </div>
   </div>
 
-  <form action="#" method="post">
-    @csrf
+  {{-- <form action="#" method="post">
+    @csrf --}}
     <div class="signatory-repeater">
-      <div class="row d-flex justify-content-center text-center" id="repeater-div" data-repeater-list="multiple">
-
+      <div class="row d-flex justify-content-center text-center" id="repeater-div" data-repeater-list="signatories">
+        {{-- this is blueprint for repeater item --}}
         <div class="signatory-entry col-4 row p-1 m-0" data-repeater-item id="repeater-blueprint" style="display: none;">
           <div class="col p-0 mt-4 signatory-input">
             <div class="form-group d-block">
-              <input type="text" class="form-control sign-title text-center" name="sign_title_0" placeholder="Role Title">
+              <input type="text" class="form-control sign-title text-center" name="sign_title" placeholder="Role Title">
             </div>
             <div class="form-group d-block">
-              <input type="text" class="form-control text-center fw-bold mt-4" name="sign_name_0" placeholder="Name">
+              <input type="text" class="form-control sign-name text-center fw-bold mt-4" name="sign_name" placeholder="Name">
             </div>
             <div class="form-group d-block">
-              <input type="text" class="form-control text-center" name="sign_position_0" placeholder="Position">
+              <input type="text" class="form-control sign-position text-center" name="sign_position" placeholder="Position">
             </div>
           </div>
           <div class="col-auto p-0">
@@ -72,13 +63,13 @@
             </button>
           </div>
         </div>
-
+        {{-- other signatory items loading via ajax from default signatory setting --}}
       </div>
       <div class="col-auto mt-3">
         <button id="add-item" class="non-focus btn btn-outline-primary" type="button" data-repeater-create>ADD NEW</button>
       </div>
     </div>
-  </form>
+  {{-- </form> --}}
 </div>
 <!--------------------------- Input/Edit Section End -------------------------->
 

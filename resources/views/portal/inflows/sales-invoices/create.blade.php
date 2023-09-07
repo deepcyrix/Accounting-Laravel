@@ -261,8 +261,8 @@
                     </div>
                   </div>
                 </div>
+                @include('_partials.docs-admin-section')
               </form>
-              @include('_partials.docs-admin-section')
             </div>
           </div>
         @include('_partials.private-notes')
@@ -348,6 +348,7 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
+@include('_partials.jshelpers.strings')
 @include('_partials.signatories-js', ['module' => 'sales-invoices'])
 @include('_partials.basic-ckeditor', ['field_id' => 'public-notes-editor'])
 @include('_partials.customer-dropdown-js')

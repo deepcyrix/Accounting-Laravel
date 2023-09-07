@@ -35,15 +35,16 @@ class InvoiceStoreRequest extends FormRequest
             'invStatus' => 'required|string|in:draft,sent',
             'invLines' => ['required', new InvoiceItemJsonRule],
             'downpayments' => 'nullable|json',
-            // 'approver_id' => 'required_if:invStatus,submitted|numeric|exists:users,id',
+
             'subtotal' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'vat' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'total' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'totalDue' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
 
-            'sign_title_*' => 'nullable',
-            'sign_name_*' => 'required_with:sign_title_*|nullable',
-            'sign_position_*' => 'required_with:sign_title_*|nullable',
+            'signatories' => 'nullable|array|min:1',
+            'signatories.*.sign_title' => 'nullable|string',
+            'signatories.*.sign_name' => 'required_with:signatories.*.sign_title|nullable|string',
+            'signatories.*.sign_position' => 'required_with:signatories.*.sign_title|nullable|string',
         ];
     }
 
@@ -54,8 +55,8 @@ class InvoiceStoreRequest extends FormRequest
             'total.regex' => 'Total invalid format. (use $XX.XX format)',
             'vat.regex' => 'Total invalid format. (use $XX.XX format)',
             'totalDue.regex' => 'Total invalid format. (use $XX.XX format)',
-            'sign_name_*.required_with' => 'Signatory name missing.',
-            'sign_position_*.required_with' => 'Signatory position missing.',
+            'signatories.*.sign_name.required_with' => 'Signatory name missing.',
+            'signatories.*.sign_position.required_with' => 'Signatory position missing.',
         ];
     }
 }

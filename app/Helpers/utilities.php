@@ -16,26 +16,15 @@ use App\Models\Vendor;
  */
 function createSignatories($model, $request)
 {
-    // Get all input fields with names starting with "sign_title_", "sign_name_", and "sign_position_"
-    $signTitles = $request->only(preg_grep('/^sign_title_\d+/', array_keys($request->all())));
-    $signNames = $request->only(preg_grep('/^sign_name_\d+/', array_keys($request->all())));
-    $signPositions = $request->only(preg_grep('/^sign_position_\d+/', array_keys($request->all())));
-
-    $model->signatories()->delete(); //delete all signatures first
-
-    // Loop through the arrays to get the values for each level
-    foreach ($signTitles as $key => $value) {
-        $level = substr($key, strrpos($key, '_') + 1);
-        $title = $signTitles[$key];
-        $name = $signNames['sign_name_' . $level];
-        $position = $signPositions['sign_position_' . $level];
-
+    $count = count($request->signatories);
+    for ($i = 1; $i < $count; $i++) {
+        $model->signatories()->delete();
         $signatory = new Signatory([
             'organization_id' => auser()->active_organization_id,
-            'title' => $title,
-            'name' => $name,
-            'position' => $position,
-            'level' => $level,
+            'title' => $request->signatories[$i]['sign_title'],
+            'name' => $request->signatories[$i]['sign_name'],
+            'position' => $request->signatories[$i]['sign_position'],
+            'level' => $i,
         ]);
         $model->signatories()->save($signatory);
     }

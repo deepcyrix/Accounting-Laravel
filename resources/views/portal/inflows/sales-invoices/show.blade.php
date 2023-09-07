@@ -176,7 +176,7 @@
               </div>
             </div>
           </section>
-          @include('_partials.docs-admin-section')
+          @include('_partials.signatories.show')
         </div>
       </div>
       @include('_partials.private-notes')
@@ -332,7 +332,7 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
-@include('_partials.signatories-js')
+{{-- @include('_partials.signatories-js') --}}
 <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
 <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
 <script>
