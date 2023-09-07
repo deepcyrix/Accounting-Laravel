@@ -4,15 +4,6 @@
     loadSignatories();
     updateOutputSection();
 
-    // Function to generate unique names for inputs
-    // function generateInputNames(index) {
-    //     return {
-    //         title: 'signatories[' + index + '][sign_title]',
-    //         name: 'signatories[' + index + '][sign_name]',
-    //         position: 'signatories[' + index + '][sign_position]'
-    //     };
-    // }
-
     function loadSignatories() {
       $.ajax({
         url: '/get-signatories/' + doctype,
@@ -22,7 +13,6 @@
 
           data.length < 2 ? $('#repeater-div').removeClass('justify-content-center') : $('#repeater-div').addClass('justify-content-center');
 
-          var index = 0; // Initialize the index
           $.each(data, function (index, signatory) {
             var outputSignatory = `
             <div class="signatory-entry col-4">
@@ -54,12 +44,6 @@
               </div>
             `;
             $('#repeater-div').append(signatoryItem);
-            // var inputNames = generateInputNames(index);
-            // Update input field names with unique names
-            // $(this).find('.sign-title').attr('name', inputNames.title);
-            // $(this).find('.sign-name').attr('name', inputNames.name);
-            // $(this).find('.sign-position').attr('name', inputNames.position);
-            // index++;
           });
         },
         error: function (error) {

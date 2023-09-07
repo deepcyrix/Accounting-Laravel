@@ -176,12 +176,10 @@
               </div>
             </div>
           </section>
-
-          @can('list signatories')
-          @include('_partials.signatories', ['signatories' => $signatories])
-          @endcan
+          @include('_partials.documents.admin-section.signatories-show-page')
         </div>
       </div>
+      @include('_partials.private-notes')
     </div>
 
     <div class="col-md-12 col-lg-3">
