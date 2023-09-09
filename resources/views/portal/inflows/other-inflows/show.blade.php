@@ -185,7 +185,7 @@
       <div class="col-lg-3">
 
         @if($ot->status == 'active')
-          @include('_particles.upload-file', [
+          @include('_partials.form.fields.upload-file', [
             'url' => route('portal.other-inflows.upload',vaultin($ot->code)),
             'entity' => 'Other Inflow'
           ])

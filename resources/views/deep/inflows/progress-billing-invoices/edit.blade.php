@@ -336,12 +336,16 @@
 </div>
 @endsection
 
+@section('modals')
+@include('_partials.modals.customer-create')
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
   {{-- knockout validation extension remove if problem occurs --}}
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
-  @include('_particles.customer-select')
+  @include('_particles.modals.customer-create-js')
 @endsection
 
 @section('page-scripts')

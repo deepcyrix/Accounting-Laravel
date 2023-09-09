@@ -147,7 +147,7 @@
                     </div>
                   </div>
                 @else
-                  @include('_particles.upload-file', [
+                  @include('_partials.form.fields.upload-file', [
                     'url' => route('deep.sales-orders.upload', $cipher),
                     'entity' => 'Sales Order'
                   ])

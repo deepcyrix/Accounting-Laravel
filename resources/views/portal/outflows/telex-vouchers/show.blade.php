@@ -154,7 +154,7 @@
         @endif
 
         @if($cv->status == 'submitted')
-          @include('_particles.upload-file', [
+          @include('_partials.form.fields.upload-file', [
             'entity' => 'Telex Voucher',
             'url' => route('portal.telex-vouchers.upload', $cipher)
           ])

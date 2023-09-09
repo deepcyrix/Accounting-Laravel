@@ -146,7 +146,7 @@
                   </div>
                 </div>
               @else
-                @include('_particles.upload-file', [
+                @include('_partials.form.fields.upload-file', [
                   'url' => route('portal.job-orders.upload', $cipher),
                   'entity' => 'Job Order'
                 ])

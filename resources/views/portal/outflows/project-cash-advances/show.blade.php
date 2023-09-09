@@ -420,7 +420,7 @@
         @endif
 
         @if($pca->status == 'submitted')
-          @include('_particles.upload-file', [
+          @include('_partials.form.fields.upload-file', [
             'url' => route('portal.project-cash-advances.upload', $cipher),
             'entity' => 'Project Cash Advance'
           ])

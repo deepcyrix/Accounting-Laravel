@@ -169,11 +169,15 @@
   </div>
 @endsection
 
+@section('modals')
+@include('_partials.modals.vendor-create')
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_particles.vendor-select')
+  @include('_partials.modals.vendor-create-js')
 @endsection
 
 @section('page-scripts')

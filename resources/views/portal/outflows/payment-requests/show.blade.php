@@ -565,14 +565,14 @@
         @endswitch
 
         @if($pr->mop == 'wt' && $pr->currentStatus()->name == 'Approved/Uploaded PDF' && !$pr->hasWtFile())
-          @include('_particles.upload-file', [
+          @include('_partials.form.fields.upload-file', [
             'url' => route('portal.payment-requests.uploadwt', $cipher),
             'entity' => 'Bank/Wire Transfer Document'
           ])
         @endif
 
         @if($pr->currentStatus()->name == 'For Printing')
-          @include('_particles.upload-file', [
+          @include('_partials.form.fields.upload-file', [
             'url' => route('portal.payment-requests.upload', $cipher),
             'entity' => 'Payment Request'
           ])

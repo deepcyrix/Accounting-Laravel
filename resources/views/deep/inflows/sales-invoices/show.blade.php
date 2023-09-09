@@ -220,7 +220,7 @@
               </div>
             </div>
           @else
-            @include('_particles.upload-file', [
+            @include('_partials.form.fields.upload-file', [
               'url' => route('deep.sales-invoices.upload', $cipher),
               'entity' => 'Sales Invoice'
             ])
@@ -244,7 +244,7 @@
           @break
         @case('Fully collected')
           @if($invoice->tax_code_id)
-            @include('_particles.upload-file', [
+            @include('_partials.form.fields.upload-file', [
                 'url' => route('deep.sales-invoices.uploadCert', $cipher),
                 'entity' => 'Tax Certificate'
               ])

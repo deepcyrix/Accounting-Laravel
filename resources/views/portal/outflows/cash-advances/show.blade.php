@@ -309,7 +309,7 @@
         @endif
 
         @if($ca->status == 'submitted')
-          @include('_particles.upload-file', [
+          @include('_partials.form.fields.upload-file', [
             'url' => route('portal.cash-advances.upload', $cipher),
             'entity' => 'Cash Advance'
           ])

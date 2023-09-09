@@ -190,7 +190,7 @@
         @endif
 
         @if($cv->status == 'submitted')
-          @include('_particles.upload-file', [
+          @include('_partials.form.fields.upload-file', [
             'entity' => 'Petty Cash Voucher',
             'url' => route('deep.petty-cash-vouchers.upload', $cipher)
           ])

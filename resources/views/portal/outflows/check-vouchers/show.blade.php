@@ -286,7 +286,7 @@
         @endif
 
         @if($cv->status == 'submitted')
-          @include('_particles.upload-file', [
+          @include('_partials.form.fields.upload-file', [
             'entity' => 'Check Voucher',
             'url' => route('portal.check-vouchers.upload', $cipher)
           ])

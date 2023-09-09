@@ -81,7 +81,7 @@
         </div>
         <div class="col-md-6 col-lg-12">
           @if(!$receipt->hasFormFile())
-            @include('_particles.upload-file', [
+            @include('_partials.form.fields.upload-file', [
               'url' => route('portal.acknowledgement-receipts.upload', vaultin($receipt->code)),
               'entity' => 'Acknowledgement Receipt'
             ])
