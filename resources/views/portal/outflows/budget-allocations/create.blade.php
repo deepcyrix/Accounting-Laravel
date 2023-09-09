@@ -23,7 +23,7 @@
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <section id="doc-title">
               <h1 class="text-center">BUDGET ALLOCATION FORM</h1>
               <div id="doc-id" class="text-center mb-3">

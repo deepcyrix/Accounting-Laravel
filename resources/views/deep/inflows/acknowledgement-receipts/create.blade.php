@@ -39,7 +39,7 @@
           @csrf
         <div class="card" id="form-printable">
           <div class="card-body px-4">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <p align="center" style="margin:0 50px; ">&nbsp;</p>
               {{-- <h1 align="center" style="margin:0 50px; ">
                 <b style="font-weight:800">ACKNOWLEDGEMENT RECEIPT</b>

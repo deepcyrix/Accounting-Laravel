@@ -25,7 +25,7 @@
       <!-- /statuses -->
       <div id="outflows-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
-          @include('_particles.org-info', ['organization' => $org])
+          @include('_partials.displays.org-info', ['organization' => $org])
 
           <section id="doc-title">
             <h1 class="text-center">BUDGET ALLOCATION FORM</h1>
@@ -122,7 +122,7 @@
       <div class="col-md-6 col-lg-12">
 
         @if($allocation->status == 'active')
-          @include('_partials.form.fields.upload-file', [
+          @include('_partials.forms.file-upload', [
             'url' => route('deep.budget-allocations.upload', $cipher),
             'entity' => 'Budget Allocation'
           ])

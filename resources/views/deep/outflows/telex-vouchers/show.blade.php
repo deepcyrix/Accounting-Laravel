@@ -46,7 +46,7 @@
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body scroll  p-3" id="form-printable">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <div class="row d-flex justify-content-between">
               <div class="col-lg-6 col-md-4 col-sm-12 col-4 ">
                 <div class="form-group row">
@@ -160,7 +160,7 @@
         @endif
 
         @if($cv->status == 'submitted')
-          @include('_partials.form.fields.upload-file', [
+          @include('_partials.forms.file-upload', [
             'entity' => 'Telex Voucher',
             'url' => route('deep.telex-vouchers.upload', $cipher)
           ])
@@ -173,7 +173,7 @@
           ])
         @else
           @if($cv->status == 'uploaded')
-            @include('_particles.create-prf', [
+            @include('_partials.forms.prf-create', [
               'side' => 'deep',
               'ca' => $cv
             ])
@@ -182,7 +182,7 @@
 
         @if($cv->status == 'uploaded' && $cv->paymentRequest)
           @if($cv->creator_id == auser()->id)
-            @include('_particles.approve-entry', ['url' => route('deep.telex-vouchers.approve', $cipher)])
+            @include('_partials.forms.approve-entry', ['url' => route('deep.telex-vouchers.approve', $cipher)])
           @endif
         @endif
 

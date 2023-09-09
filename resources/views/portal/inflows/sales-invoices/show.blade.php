@@ -24,7 +24,7 @@
       <!-- /statuses -->
       <div id="salesinvoice-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
-          @include('_particles.org-info', ['organization' => $organization])
+          @include('_partials.displays.org-info', ['organization' => $organization])
           <section id="doc-header">
             <div class="d-flex justify-content-between">
               @include('_partials.displays.customer-info', ['customer' => $invoice->customer])
@@ -205,7 +205,7 @@
                   </div>
                 </div>
               @else
-                @include('_partials.form.fields.upload-file', [
+                @include('_partials.forms.file-upload', [
                   'url' => route('portal.sales-invoices.upload', $cipher),
                   'entity' => 'Sales Invoice'
                 ])
@@ -229,7 +229,7 @@
               @break
             @case('Fully collected')
               @if($invoice->tax_code_id)
-                @include('_partials.form.fields.upload-file', [
+                @include('_partials.forms.file-upload', [
                     'url' => route('portal.sales-invoices.uploadCert', $cipher),
                     'entity' => 'Tax Certificate'
                   ])

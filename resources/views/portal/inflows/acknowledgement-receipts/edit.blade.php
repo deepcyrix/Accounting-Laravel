@@ -46,7 +46,7 @@
           @method('PATCH')
         <div class="card" id="form-printable">
           <div class="card-body px-4">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
               <section id="doc-header" class="text-center pb-3">
                 <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
                 <div id=""><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>
@@ -84,7 +84,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -121,7 +121,7 @@
            event.preventDefault();
            event.stopPropagation();
          }
- 
+
          form.classList.add('was-validated')
        }, false);
      });
@@ -179,7 +179,7 @@ var AckModel = function() {
       });
     }
 };
- 
+
 ko.applyBindings(new AckModel());
 </script>
 @endsection

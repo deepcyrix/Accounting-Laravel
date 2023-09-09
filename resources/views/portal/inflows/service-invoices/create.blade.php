@@ -35,7 +35,7 @@
           <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.service-invoices.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
-              @include('_particles.org-info', ['organization' => $organization])
+              @include('_partials.displays.org-info', ['organization' => $organization])
               <div class="row">
                 <div class="col-md-6">
                   <div class="col-auto mb-sm-0">

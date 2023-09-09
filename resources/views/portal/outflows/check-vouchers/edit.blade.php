@@ -39,7 +39,7 @@
   .table-hover>tbody>tr:hover>*{
     --tblr-table-accent-bg: none;
   }
-  
+
 </style>
 @endsection
 
@@ -53,7 +53,7 @@
             @method('PATCh')
             <div class="card-body">
               <div class="row d-flex justify-content-between">
-                @include('_particles.org-info', ['organization' => $org])
+                @include('_partials.displays.org-info', ['organization' => $org])
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1">
                   <div class="form-group my-auto">
                     <div class="row mb-2">
@@ -83,7 +83,7 @@
                   <div class="form-group row">
                     <label class="form-label col col-3">Date: </label>
                     <div class="col">
-                      <input type="date" name="request_date" class="form-control form-control-sm" 
+                      <input type="date" name="request_date" class="form-control form-control-sm"
                       id="datepicker-2" value="{{ $checkVoucher->request_date ?? date('Y-m-d') }}"/>
                     </div>
                   </div>
@@ -260,7 +260,7 @@
         show: function () {
           $(this).slideDown();
         },
-        hide: function(deleteElement) {      
+        hide: function(deleteElement) {
         Swal.fire({
             title: "Are you sure to delete this item?",
             text: "You will not able to revert this",
@@ -275,7 +275,7 @@
               $( ".particular_amt" ).trigger( "change" );
             } else if (result.dismiss === "cancel") {
             }
-        });                                                  
+        });
         }
       });
     }
@@ -336,7 +336,7 @@
       // compareMsg();
     });
   </script>
-  
+
   <script type="text/javascript" defer>
     $('#cv-reset').click(function(event) {
       event.preventDefault();

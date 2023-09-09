@@ -26,7 +26,7 @@
         <!-- /statuses -->
         <div id="salesorder-doc" class="doc-preview card border-0 mb-3">
           <div id="form-printable" class="card-body">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <section id="doc-header">
               <div class="d-flex justify-content-between">
                 @include('_partials.displays.customer-info', ['customer' => $so->customer])
@@ -147,14 +147,14 @@
                     </div>
                   </div>
                 @else
-                  @include('_partials.form.fields.upload-file', [
+                  @include('_partials.forms.file-upload', [
                     'url' => route('deep.sales-orders.upload', $cipher),
                     'entity' => 'Sales Order'
                   ])
                 @endif
                 @break
               @case('Approved by client')
-                @include('_particles.create-invoice', [
+                @include('_partials.forms.invoice-create', [
                   'url' => route('deep.sales-invoices.create'),
                   'entity' => 'Sales Invoice',
                   'cipher' => $cipher

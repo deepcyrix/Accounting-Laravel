@@ -46,7 +46,7 @@
           @method('PATCH')
         <div class="card" id="form-printable">
           <div class="card-body px-4">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
               <section id="doc-header" class="text-center pb-3">
                 <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
                 <div id=""><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>

@@ -90,7 +90,7 @@
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            @include('_particles.org-info', ['organization' => $organization])
+            @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row">
               <div class="col-3">
               </div>

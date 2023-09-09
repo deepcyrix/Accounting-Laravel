@@ -46,7 +46,7 @@
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <div class="row">
               <div class="col-8 my-auto">
                 <div class="form-group my-auto">
@@ -278,7 +278,7 @@
         ])
         @else
           @if($cv->status == 'uploaded' || $cv->status == 'approved')
-            @include('_particles.create-prf', [
+            @include('_partials.forms.prf-create', [
               'side' => 'portal',
               'ca' => $cv
             ])
@@ -286,7 +286,7 @@
         @endif
 
         @if($cv->status == 'submitted')
-          @include('_partials.form.fields.upload-file', [
+          @include('_partials.forms.file-upload', [
             'entity' => 'Check Voucher',
             'url' => route('portal.check-vouchers.upload', $cipher)
           ])
@@ -294,7 +294,7 @@
 
         @if($cv->status == 'uploaded' && $cv->paymentRequest)
           @if($cv->creator_id == auser()->id)
-            @include('_particles.approve-entry', ['url' => route('portal.check-vouchers.approve', $cipher)])
+            @include('_partials.forms.approve-entry', ['url' => route('portal.check-vouchers.approve', $cipher)])
           @endif
         @endif
 

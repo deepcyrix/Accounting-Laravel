@@ -27,7 +27,7 @@
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <div class="row">
               <div class="col-3">
               </div>
@@ -382,7 +382,7 @@
 
         @if($pca->status == 'liquidated' && $pca->paymentRequest && $pca->paymentRequest->status == 'Closed' && $pca->liquidations->whereNotNull('actual_amt')->count() > 0)
           @if($pca->reimbursement || $pca->cashReturn)
-            @include('_particles.approve-entry', [
+            @include('_partials.forms.approve-entry', [
               'url' => route('portal.project-cash-advances.approve', $cipher)
             ])
           @endif
@@ -415,12 +415,12 @@
           ])
         @else
           @if($pca->status == 'uploaded')
-            @include('_particles.create-prf', ['side' => 'portal','ca'=>$pca])
+            @include('_partials.forms.prf-create', ['side' => 'portal','ca'=>$pca])
           @endif
         @endif
 
         @if($pca->status == 'submitted')
-          @include('_partials.form.fields.upload-file', [
+          @include('_partials.forms.file-upload', [
             'url' => route('portal.project-cash-advances.upload', $cipher),
             'entity' => 'Project Cash Advance'
           ])
@@ -428,7 +428,7 @@
 
         @if($pca->status == 'liquidated')
           {{-- @if($pca->reimbursement || $pca->cashReturn)
-            @include('_particles.approve-entry', [
+            @include('_partials.forms.approve-entry', [
               'url' => route('portal.project-cash-advances.approve', vaultin($pca->code))
             ])
           @else

@@ -38,7 +38,7 @@
             @csrf
             @method('PATCH')
             <div class="card-body">
-              @include('_particles.org-info', ['organization' => $organization])
+              @include('_partials.displays.org-info', ['organization' => $organization])
               <div class="row">
                 <div class="col-md-6">
                   <div class="col-auto mb-sm-0 mb-1">

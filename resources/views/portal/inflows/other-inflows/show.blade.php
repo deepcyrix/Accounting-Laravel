@@ -22,7 +22,7 @@
       <div class="col-lg-9 mb-3">
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <div class="row">
               <div class="col-3">
               </div>
@@ -185,7 +185,7 @@
       <div class="col-lg-3">
 
         @if($ot->status == 'active')
-          @include('_partials.form.fields.upload-file', [
+          @include('_partials.forms.file-upload', [
             'url' => route('portal.other-inflows.upload',vaultin($ot->code)),
             'entity' => 'Other Inflow'
           ])

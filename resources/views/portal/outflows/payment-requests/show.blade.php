@@ -25,7 +25,7 @@
       <!-- /statuses -->
       <div id="outflows-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
-          @include('_particles.org-info', ['organization' => $org])
+          @include('_partials.displays.org-info', ['organization' => $org])
 
           <section id="doc-title">
             <h1 class="text-center">PAYMENT REQUEST FORM</h1>
@@ -485,7 +485,7 @@
         @endif
 
         @if($pr->currentStatus()->name == 'Approved/Uploaded PDF' && $pr->hasApprovedVoucherFile())
-          @include('_particles.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
+          @include('_partials.forms.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
         @endif
 
         @switch($pr->mop)
@@ -559,20 +559,20 @@
             @break
           @case('wt')
             @if($pr->currentStatus()->name == 'WT File Uploaded' && $pr->hasWtFile())
-              @include('_particles.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
+              @include('_partials.forms.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
             @endif
             @break
         @endswitch
 
         @if($pr->mop == 'wt' && $pr->currentStatus()->name == 'Approved/Uploaded PDF' && !$pr->hasWtFile())
-          @include('_partials.form.fields.upload-file', [
+          @include('_partials.forms.file-upload', [
             'url' => route('portal.payment-requests.uploadwt', $cipher),
             'entity' => 'Bank/Wire Transfer Document'
           ])
         @endif
 
         @if($pr->currentStatus()->name == 'For Printing')
-          @include('_partials.form.fields.upload-file', [
+          @include('_partials.forms.file-upload', [
             'url' => route('portal.payment-requests.upload', $cipher),
             'entity' => 'Payment Request'
           ])

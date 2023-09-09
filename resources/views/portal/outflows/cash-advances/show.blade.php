@@ -25,7 +25,7 @@
       <!-- /statuses -->
       <div id="outflows-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
-          @include('_particles.org-info', ['organization' => $organization])
+          @include('_partials.displays.org-info', ['organization' => $organization])
 
           <section id="doc-title">
             <h1 class="text-center">CASH ADVANCE FORM</h1>
@@ -271,7 +271,7 @@
 
         @if($ca->status == 'liquidated' && $ca->paymentRequest && $ca->paymentRequest->status == 'Closed' && $ca->liquidations->whereNotNull('actual_amt')->count() > 0)
           @if($ca->reimbursement || $ca->cashReturn)
-            @include('_particles.approve-entry', [
+            @include('_partials.forms.approve-entry', [
               'url' => route('portal.cash-advances.approve', $cipher)
             ])
           @endif
@@ -304,12 +304,12 @@
           ])
         @else
           @if($ca->status == 'uploaded')
-            @include('_particles.create-prf', ['side' => 'portal'])
+            @include('_partials.forms.prf-create', ['side' => 'portal'])
           @endif
         @endif
 
         @if($ca->status == 'submitted')
-          @include('_partials.form.fields.upload-file', [
+          @include('_partials.forms.file-upload', [
             'url' => route('portal.cash-advances.upload', $cipher),
             'entity' => 'Cash Advance'
           ])

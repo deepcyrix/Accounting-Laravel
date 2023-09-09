@@ -21,7 +21,7 @@
           <form class="project-repeater" id="cv-form" action="{{ route('portal.cash-vouchers.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
-              @include('_particles.org-info', ['organization' => $org])
+              @include('_partials.displays.org-info', ['organization' => $org])
               <div class="row d-flex justify-content-between">
                 <div class="col-lg-4 col-sm-12 order-2 order-md-1">
                   <div class="form-group row">

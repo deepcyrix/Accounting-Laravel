@@ -27,7 +27,7 @@
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            @include('_particles.org-info', ['organization' => $organization])
+            @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row">
               <div class="col-3">
               </div>
@@ -375,7 +375,7 @@
 
         @if($ca->status == 'liquidated' && $ca->paymentRequest && $ca->paymentRequest->status == 'Closed' && $ca->liquidations->whereNotNull('actual_amt')->count() > 0)
           @if($ca->reimbursement || $ca->cashReturn)
-            @include('_particles.approve-entry', [
+            @include('_partials.forms.approve-entry', [
               'url' => route('deep.cash-advances.approve', $cipher)
             ])
           @endif
@@ -408,12 +408,12 @@
           ])
         @else
           @if($ca->status == 'uploaded')
-            @include('_particles.create-prf', ['side' => 'deep'])
+            @include('_partials.forms.prf-create', ['side' => 'deep'])
           @endif
         @endif
 
         @if($ca->status == 'submitted')
-          @include('_partials.form.fields.upload-file', [
+          @include('_partials.forms.file-upload', [
             'url' => route('deep.cash-advances.upload', $cipher),
             'entity' => 'Cash Advance'
           ])
@@ -421,7 +421,7 @@
 
         @if($ca->status == 'liquidated')
           {{-- @if($ca->reimbursement || $ca->cashReturn)
-            @include('_particles.approve-entry', [
+            @include('_partials.forms.approve-entry', [
               'url' => route('deep.cash-advances.approve', vaultin($ca->code))
             ])
           @else
