@@ -6,13 +6,13 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
+      @include('_partials.forms.search')
       @can('create fundaccounts')
       <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
@@ -125,8 +125,8 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('deep.fund-accounts.batchDelete')])
-@include('_partials.delete-modal', ['entity' => 'Fund'])
+@include('_partials.modals.batch-delete', ['url' => route('deep.fund-accounts.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Fund'])
 @endsection
 
 @section('vendor-scripts')
@@ -136,10 +136,10 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
 
 <script>
   $(".basic").select2({

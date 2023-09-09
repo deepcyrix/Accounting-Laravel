@@ -343,8 +343,8 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('deep.fund-transactions.batchDelete')])
-@include('_partials.delete-modal', ['entity' => 'fund Transaction'])
+@include('_partials.modals.batch-delete', ['url' => route('deep.fund-transactions.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'fund Transaction'])
 
 <div class="modal modal-blur fade" id="entity-import" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
@@ -698,9 +698,9 @@
 <script src="{{ asset('doi/js/scripts/interface/plugins/sweet-alert2.js')}}"></script>
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
-@include('_partials.format-currency-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
+@include('_partials.jshelpers.currency-format-js')
 <script>
   $(".fundsel").select2({
     placeholder: "Select fund",

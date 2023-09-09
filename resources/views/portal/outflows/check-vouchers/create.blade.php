@@ -58,7 +58,7 @@
                     <div class="row mb-2">
                       <div class="col">
                         <label class="form-label col-3 my-auto text-uppercase">Payee</label>
-                        @include('_partials.vendor-dropdown', ['selectName' => 'payee'])
+                        @include('_partials.forms.fields.vendors-dropdown')
                       </div>
                     </div>
                   </div>
@@ -227,7 +227,7 @@
 @endsection
 
 @section('page-scripts')
-@include('_partials.vendor-dropdown-js')
+@include('_partials.forms.fields.vendors-dropdown-js')
 
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {

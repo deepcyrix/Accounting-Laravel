@@ -8,21 +8,21 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
+      @include('_partials.forms.search')
+      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-tag icon"></i>
         Add Projects
       </a>
       @include('_partials.drop-actions')
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -57,8 +57,8 @@
         <div class="mb-3">
           <label for="form-label required">Start Date</label>
           <input type="date" class="form-control
-            @error('start') is-invalid @enderror" 
-            name="start" 
+            @error('start') is-invalid @enderror"
+            name="start"
             required value="{{ date('Y-m-d') }}" required>
             <div class="valid-feedback">
               Looks good!
@@ -70,8 +70,8 @@
         <div class="mb-3">
           <label for="form-label required">Due Date</label>
           <input type="date" class="form-control
-            @error('due') is-invalid @enderror" 
-            name="due" 
+            @error('due') is-invalid @enderror"
+            name="due"
             required value="{{ date('Y-m-d') }}" required>
             <div class="valid-feedback">
               Looks good!
@@ -111,8 +111,8 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('core.projects.batchDelete')])
-@include('_partials.delete-modal', ['entity' => 'Project'])
+@include('_partials.modals.batch-delete', ['url' => route('core.projects.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Project'])
 @endsection
 
 @section('vendor-scripts')
@@ -122,10 +122,10 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
 
 <script type="text/javascript">
   $(".orgselect").select2({

@@ -3,14 +3,14 @@
 @section('title', 'Module Permissions')
 
 @section('page-styles')
-@include('_partials.table-header-dark')
+@include('_partials.tables.styles.header-dark')
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.4/css/dataTables.bootstrap5.min.css">
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      <a data-bs-toggle="offcanvas" href="#add-record" role="button" aria-controls="offcanvasEnd" 
+      <a data-bs-toggle="offcanvas" href="#add-record" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-plus icon"></i>
         Add Module Permission
@@ -26,7 +26,7 @@
         </div>
       </div>
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -47,7 +47,7 @@
     @include('core.permissions.table')
   </div>
 </div>
-@endsection 
+@endsection
 
 @section('modals')
 <div class="modal modal-blur fade" id="batch-delete" tabindex="-1" role="dialog" aria-hidden="true">
@@ -123,8 +123,8 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.batch-delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.modals.batch-delete-js')
 <script>
   $(document).on('click', '.store-record', function () {
     var url = route('core.permissions.store');

@@ -10,7 +10,7 @@
 
 @section('page-styles')
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/category-tagging.css') }}">
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
   <style type="text/css">
   	.hiddenRow {
 	  	padding: 0 !important;
@@ -18,21 +18,21 @@
 	  .accordion-body {
 	  	padding: 1rem;
 	  }
-	
+
   </style>
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
+      @include('_partials.forms.search')
 	      <a href="{{-- {{ route('portal.sales-orders.create') }} --}}" class="btn btn-primary store-record">
 	        <i class="ti ti-plus icon"></i>
 	        New Sales Order
 	      </a>
       @include('_partials.drop-actions')
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -45,7 +45,7 @@
 	            <div class="row align-items-center">
 	              <div class="col text-center">
 	                <div class="subheader">Total Sales Orders</div>
-	                <div class="fw-bold fs-2">14</div> 
+	                <div class="fw-bold fs-2">14</div>
 	              </div>
 	            </div>
 	          </div>
@@ -57,19 +57,19 @@
 	            <div class="row align-items-center">
 	              <div class="col text-center">
 	                <div class="subheader">Total Tagged{{--  Sales Orders --}}</div>
-	                <div class="fw-bold fs-2">4</div> 
+	                <div class="fw-bold fs-2">4</div>
 	              </div>
 	            </div>
 	          </div>
 	        </a>
-	      </div>	
+	      </div>
 		    <div class="col-sm-6 col-lg-2">
 	        <a href="#" class="card card-sm border-0 p-0">
 	          <div class="card-body p-2">
 	            <div class="row align-items-center">
 	              <div class="col text-center">
 	                <div class="subheader">Total Untagged{{--  Sales Orders --}}</div>
-	                <div class="fw-bold fs-2">12</div> 
+	                <div class="fw-bold fs-2">12</div>
 	              </div>
 	            </div>
 	          </div>
@@ -81,7 +81,7 @@
 	            <div class="row align-items-center">
 	              <div class="col text-center">
 	                <div class="subheader">Total Line Items</div>
-	                <div class="fw-bold fs-2">70</div> 
+	                <div class="fw-bold fs-2">70</div>
 	              </div>
 	            </div>
 	          </div>
@@ -93,7 +93,7 @@
 	            <div class="row align-items-center">
 	              <div class="col text-center">
 	                <div class="subheader">Total Tagged{{--  Line Items --}}</div>
-	                <div class="fw-bold fs-2">58</div> 
+	                <div class="fw-bold fs-2">58</div>
 	              </div>
 	            </div>
 	          </div>
@@ -105,7 +105,7 @@
 	            <div class="row align-items-center">
 	              <div class="col text-center">
 	                <div class="subheader">Total Untagged{{--  Line Items --}}</div>
-	                <div class="fw-bold fs-2">14</div> 
+	                <div class="fw-bold fs-2">14</div>
 	              </div>
 	            </div>
 	          </div>
@@ -129,7 +129,7 @@
           Open items
         </a>
       </div>
-	
+
       <div class="card px-0 mb-3">
 			  <div class="table-responsive">
 			    <table id="tbl-mainHeader" class="table card-table table-vcenter text-nowrap datatable">
@@ -145,7 +145,7 @@
 			          <th class="dtheader text-center" style="width:8rem">Tags</th>
 			        </tr>
 			      </thead>
-			      <tbody id="invoice-1"> 
+			      <tbody id="invoice-1">
 				        <tr data-bs-toggle="collapse" data-bs-target="#demo1" class="accordion-item">
 				        	<td class="w-1">
 	      						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
@@ -377,9 +377,9 @@
 			    </table>
 		    </div>
 		   {{--  <div class="px-3">
-		      
+
 		    </div> --}}
-			</div>	
+			</div>
 		</div>
 	</div>
 @endsection
@@ -555,7 +555,7 @@
           selectableLastNode: true,
           withSelectAll: true
         });
-        
+
         comboTree3 = $('#justAnInputBox1').comboTree({
           source : SampleJSONData,
           isMultiple: true,

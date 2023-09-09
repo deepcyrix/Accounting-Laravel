@@ -6,21 +6,21 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
+      @include('_partials.forms.search')
+      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-scale icon"></i>
         Add Tax Code
       </a>
       @include('_partials.drop-actions')
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -84,9 +84,9 @@
 @endsection
 
 @section('modals')
-@include('_partials.search-form')
-@include('_partials.batch-delete-modal', ['url' => route('core.tax-codes.batchDelete')])
-@include('_partials.delete-modal', ['entity' => 'Tax Code'])
+@include('_partials.forms.search')
+@include('_partials.modals.batch-delete', ['url' => route('core.tax-codes.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Tax Code'])
 @endsection
 
 @section('vendor-scripts')
@@ -96,10 +96,10 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
 
 <script>
   $(document).on('click', '.store-record', function () {

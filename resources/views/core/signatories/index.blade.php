@@ -8,21 +8,21 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd" 
+      @include('_partials.forms.search')
+      <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-rubber-stamp icon"></i>
         Add Signatory
       </a>
       @include('_partials.drop-actions')
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -59,7 +59,7 @@
               Please select module type
             </div>
           </div>
-          
+
           <div class="mb-3" id="cust-div" style="display: none;">
             <label class="form-label required labeled">Model <i>(can select multiple)</i></label>
             <select class="cust-select" id="custselect" name="selentries[]" multiple>
@@ -117,8 +117,8 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('core.signatories.batchDelete')])
-@include('_partials.delete-modal', ['entity' => 'Signatory'])
+@include('_partials.modals.batch-delete', ['url' => route('core.signatories.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Signatory'])
 @endsection
 
 @section('vendor-scripts')
@@ -128,10 +128,10 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
 
 <script type="text/javascript">
   $(".org-select").select2({
@@ -160,7 +160,7 @@
       var selectedModel = $(this).val();
       var selectedModelText = $(this).find('option:selected').text();
       var relatedData = {!! json_encode($modelsWithSignatories) !!};
-      
+
       // Find the selected model based on the value
       var selectedModelData = relatedData.find(function(item) {
         return item.model === selectedModel;
@@ -174,7 +174,7 @@
       selectedModelData.data.forEach(function(item) {
         $('#custselect').append('<option value="' + item.id + '">' + item.code + '</option>');
       });
-      
+
       // Show the second select div
       $('#cust-div').show();
     });

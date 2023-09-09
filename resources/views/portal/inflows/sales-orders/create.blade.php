@@ -41,7 +41,7 @@
                         <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <div class="position-relative">
-                            @include('_partials.customer-dropdown')
+                            @include('_partials.forms.fields.customers-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                               <div class="spinner-border" role="status"></div>
                             </div>
@@ -213,8 +213,8 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
-@include('_partials.customer-dropdown-js')
-@include('_partials.format-currency-js')
+@include('_partials.forms.fields.customers-dropdown-js')
+@include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".projectselect").select2({
     dropdownAutoWidth: true,

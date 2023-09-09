@@ -47,7 +47,7 @@
             <h2 class="mt-1 mb-4">Users</h2>
             <div class="row mb-3">
               <div class="col-4">
-                @include('_partials.search-form')
+                @include('_partials.forms.search')
               </div>
               <div class="col-auto ms-auto">
                 <a data-bs-toggle="modal" href="#editUser" role="button"
@@ -345,10 +345,10 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
 @include('_partials.calendar-js')
 <script>
   var phoneMask = IMask(

@@ -234,7 +234,7 @@
 @endsection
 
 @section('page-scripts')
-@include('_partials.format-currency-js')
+@include('_partials.jshelpers.currency-format-js')
 <script>
   momentStart = moment('{{ $ot->start_date }}').format('MM/DD/YYYY hh:mm:ss');
   momentEnd = moment('{{ $ot->end_date }}').format('MM/DD/YYYY hh:mm:ss');

@@ -58,7 +58,7 @@
                   <div class="form-group row">
                     <label class="form-label col-3">TO</label>
                     <div class="col">
-                      @include('_partials.vendor-dropdown', ['selectName' => 'payee'])
+                      @include('_partials.forms.fields.vendors-dropdown')
                     </div>
                   </div>
                 </div>
@@ -190,7 +190,7 @@
 @endsection
 
 @section('page-scripts')
-  @include('_partials.vendor-dropdown-js')
+  @include('_partials.forms.fields.vendors-dropdown-js')
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
       $(".cvitem-repeater").repeater({

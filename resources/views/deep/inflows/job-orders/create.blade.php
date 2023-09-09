@@ -231,7 +231,7 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
-@include('_partials.format-currency-js')
+@include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".customerselect").select2({
     dropdownAutoWidth: true,

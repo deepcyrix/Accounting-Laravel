@@ -28,7 +28,7 @@
           @include('_particles.org-info', ['organization' => $organization])
           <section id="doc-header">
             <div class="d-flex justify-content-between">
-              @include('_particles.customer-info', ['customer' => $invoice->customer])
+              @include('_partials.displays.customer-info', ['customer' => $invoice->customer])
               <div class="invoice-info px-4" style="margin-top:-6px;">
                 <span class="fw-bold form-title">SALES INVOICE</span>
                 <p id="form-control-no" class="subtitle mb-2"><strong>SLI#{{ $invoice->code }}</strong></p>

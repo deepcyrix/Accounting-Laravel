@@ -42,7 +42,7 @@
                     <h4>Invoice To: </h4>
                   </div>
                   <div class="col-md-8">
-                    @include('_partials.customer-dropdown')
+                    @include('_partials.forms.fields.customers-dropdown')
                   </div>
                 </div>
                 <div class="col-md-6">
@@ -355,7 +355,7 @@
     }
 });
 </script>
-@include('_partials.customer-dropdown-js')
+@include('_partials.forms.fields.customers-dropdown-js')
 <script type="text/javascript">
   $(".projectselect").select2({
     dropdownAutoWidth: true,

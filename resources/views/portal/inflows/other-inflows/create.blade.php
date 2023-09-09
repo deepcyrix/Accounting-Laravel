@@ -63,7 +63,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Customer Name:</td>
                         <td class="col-8 p-2">
-                          @include('_partials.customer-dropdown')
+                          @include('_partials.forms.fields.customers-dropdown')
                         </td>
                       </tr>
                       <tr>
@@ -214,8 +214,8 @@
 @endsection
 
 @section('page-scripts')
-@include('_partials.customer-dropdown-js')
-@include('_partials.format-currency-js')
+@include('_partials.forms.fields.customers-dropdown-js')
+@include('_partials.jshelpers.currency-format-js')
 <script>
   $("#freq-type").select2({
     placeholder: "Select Frequency",

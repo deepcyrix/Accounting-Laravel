@@ -22,15 +22,6 @@
         <div class="card card-lg">
           <div class="card-body p-3">
            @include('_particles.org-info', ['organization' => $org])
-            {{-- <div class="row">
-              <div class="col-3">
-              </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">PAYMENT REQUEST FORM</h1>
-              </div>
-              <div class="col-3">
-              </div>
-            </div> --}}
             <section id="doc-title">
               <h1 class="text-center">PAYMENT REQUEST FORM</h1>
               <div id="doc-id" class="text-center mb-3">
@@ -196,7 +187,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 p-2">
-                          @include('_partials.vendor-dropdown', ['selectName' => 'payee'])
+                          @include('_partials.forms.fields.vendors-dropdown')
                         </td>
                       </tr>
                       <tr style="display: none;" id="budget-portion">
@@ -368,7 +359,7 @@
     tags: true
   });
 </script>
-@include('_partials.vendor-dropdown-js')
+@include('_partials.forms.fields.vendors-dropdown-js')
 <script type="text/javascript">
   function clearform($flag){
     if($flag){

@@ -7,13 +7,13 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
+      @include('_partials.forms.search')
       @can('create salesorders')
       <a id="create-btn" href="{{ route('deep.sales-orders.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
@@ -45,8 +45,8 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('deep.sales-orders.batchDelete')])
-@include('_partials.delete-modal', ['entity' => 'Sales Order'])
+@include('_partials.modals.batch-delete', ['url' => route('deep.sales-orders.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Sales Order'])
 @endsection
 
 @section('offcanvas')
@@ -69,10 +69,10 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
 @include('_partials.calendar-js')
 
 <script type="text/javascript">

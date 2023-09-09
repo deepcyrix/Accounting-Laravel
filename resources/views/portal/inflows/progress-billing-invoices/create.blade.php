@@ -42,7 +42,7 @@
                     <h4>Invoice To: </h4>
                       </div>
                   <div class="col-md-8">
-                    @include('_partials.customer-dropdown')
+                    @include('_partials.forms.fields.customers-dropdown')
                   </div>
                 </div>
                 <div class="col-md-6">
@@ -273,7 +273,7 @@
                   </div>
                 </div>
               </div>
-              @include('_partials.documents.admin-section.signatories-create-page')
+              @include('_partials.signatories.create-page')
             </div>
           </form>
         </div>
@@ -318,12 +318,12 @@
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
-@include('_partials.documents.admin-section.signatories-create-page-js', [
+@include('_partials.signatories.create-page-js', [
   'module' => 'progress-billing-invoices'
 ])
-@include('_partials.basic-ckeditor', ['field_id' => 'public-notes-editor'])
-@include('_partials.customer-dropdown-js')
-@include('_partials.format-currency-js')
+@include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
+@include('_partials.forms.fields.customers-dropdown-js')
+@include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".projectselect").select2({
     dropdownAutoWidth: true,

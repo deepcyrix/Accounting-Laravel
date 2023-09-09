@@ -69,7 +69,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.delete-modal', ['entity' => 'Signatory Settings']);
+@include('_partials.modals.delete', ['entity' => 'Signatory Settings']);
 @endsection
 
 @section('offcanvas')
@@ -139,7 +139,7 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
-@include('_partials.delete-js')
+@include('_partials.modals.delete-js')
 <script type="text/javascript">
   $(".modselect").select2({
     dropdownAutoWidth: true,

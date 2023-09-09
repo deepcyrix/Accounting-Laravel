@@ -8,21 +8,21 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
-      <a data-bs-toggle="offcanvas" href="#add-org" role="button" aria-controls="offcanvasEnd" 
+      @include('_partials.forms.search')
+      <a data-bs-toggle="offcanvas" href="#add-org" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-building-skyscraper icon"></i>
         Add Organization
       </a>
       @include('_partials.drop-actions')
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -35,8 +35,8 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('deep.organizations.batchDelete')])
-@include('_partials.delete-modal', ['entity' => 'Organization'])
+@include('_partials.modals.batch-delete', ['url' => route('deep.organizations.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Organization'])
 
 <div class="modal fade scroll-out align-top" id="entity-profile" tabindex="-1" role="dialog" aria-labelledby="overlayInviteUsersLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-scrollable short">
@@ -45,8 +45,8 @@
         <h5 class="modal-title" id="overlayInviteUsersLabel"><i class="ti ti-map-pins icon"></i> Organization Profile</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-      <form class="needs-validation" id="modal-form" novalidate 
-        action="" 
+      <form class="needs-validation" id="modal-form" novalidate
+        action=""
         method="POST" enctype="multipart/form-data">
         @csrf
         @method('PATCH')
@@ -239,10 +239,10 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
 
 <script type="text/javascript">
   $(".platformselect").select2({
@@ -330,7 +330,7 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('deep.organizations.edit', org_id), function (data) {
-      
+
       if(data[0].logo && data[0].uuid){
         // var logostyle = 'background-image: url(' + route('deep.organizations.retrieve', data[0].uuid) + ')';
         var logostyle = 'background-image: url(' + '{{ config('solarflow.primecc_url') }}' + '/storage/' + data[0].logo + ')';

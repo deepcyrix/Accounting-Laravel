@@ -67,7 +67,7 @@
                           <select class="form-control custselect" name="customer_id" id="payee-select">
                             <option selected disabled>Select Customer</option>
                             @foreach($customers as $cust)
-                              <option id="{{ $cust->code }}" 
+                              <option id="{{ $cust->code }}"
                                 value="{{ $cust->id }}"
                                 {{ $ot->customer_id == $cust->id ? 'selected' : '' }}>
                                 {{ $cust->entry }}
@@ -234,7 +234,7 @@
 @endsection
 
 @section('page-scripts')
-@include('_partials.format-currency-js')
+@include('_partials.jshelpers.currency-format-js')
 <script>
   momentStart = moment('{{ $ot->start_date }}').format('MM/DD/YYYY hh:mm:ss');
   momentEnd = moment('{{ $ot->end_date }}').format('MM/DD/YYYY hh:mm:ss');
@@ -253,7 +253,7 @@
 </script>
 <script>
   $(document).ready(function(){
-    
+
     $('#freq-type').on('change',function(){
       var frequency = $('#freq-type').val();
       if(frequency == 'onetime'){

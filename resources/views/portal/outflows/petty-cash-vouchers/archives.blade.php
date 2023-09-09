@@ -7,18 +7,18 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
+      @include('_partials.forms.search')
       @canany('batch-permanent-delete pettycashvouchers', 'batch-restore pettycashvouchers')
       @include('_partials.drop-actions-archives')
       @endcanany
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -73,7 +73,7 @@ message="Do you really want to restore the selected entries?" button="Restore">
   <!--message variable optional message="message" -->
 </x-modal.restore>
 
-@include('_partials.delete-modal', ['entity' => 'Petty Cash Voucher'])
+@include('_partials.modals.delete', ['entity' => 'Petty Cash Voucher'])
 @endsection
 
 @section('offcanvas')
@@ -85,8 +85,8 @@ message="Do you really want to restore the selected entries?" button="Restore">
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
 @endsection

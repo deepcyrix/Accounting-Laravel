@@ -240,7 +240,7 @@
 @endsection
 
 @section('page-scripts')
-@include('_partials.format-currency-js')
+@include('_partials.jshelpers.currency-format-js')
 <script>
   $(".custselect").select2({
     dropdownAutoWidth: true,

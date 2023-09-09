@@ -10,7 +10,7 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('content')
@@ -40,9 +40,9 @@
 <script src="{{asset('doi/js/vendors/dropzone/dropzone.min.js')}}"></script>
 
 <script>
-  var myDropzone = new Dropzone("div#myDropzone", { 
+  var myDropzone = new Dropzone("div#myDropzone", {
     url:'{{ route("core.media-files.multipleStore", ["folder"=> $folder,"model"=> class_basename($modelClass),"id" => vaultin($modelClass->code)]) }}', // This will be the url where the action attribute
-    autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data 
+    autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data
     addRemoveLinks: true, // This include the remove button
     parallelUploads: 10,
     maxFiles: 10,
@@ -63,7 +63,7 @@
             confirmButtonText: "Ok, I Understand!",
             reverseButtons: true,
           });
-          this.removeFile(file); 
+          this.removeFile(file);
         }
         $('#added-form').append(`<div class="row" id="`+file.upload.uuid+`">
               <div class="col-12">
@@ -149,7 +149,7 @@
         });
     }
   });
-    
+
   Dropzone.autoDiscover = false;
 </script>
 @endsection

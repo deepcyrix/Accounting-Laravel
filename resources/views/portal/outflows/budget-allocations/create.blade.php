@@ -56,7 +56,7 @@
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 p-2">
                           <div class="position-relative">
-                            @include('_partials.vendor-dropdown', ['selectName' => 'payee'])
+                            @include('_partials.forms.fields.vendors-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                               <div class="spinner-border" role="status"></div>
                             </div>
@@ -248,8 +248,8 @@
   @endsection
 
 @section('page-scripts')
-  @include('_partials.vendor-dropdown-js')
-  @include('_partials.format-currency-js')
+  @include('_partials.forms.fields.vendors-dropdown-js')
+  @include('_partials.jshelpers.currency-format-js')
 <script>
   $(".payeeselect").select2({
     dropdownAutoWidth: true,

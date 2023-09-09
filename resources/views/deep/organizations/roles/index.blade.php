@@ -8,7 +8,7 @@
 @endsection
 
 @section('pages-styles')
-@include('_partials.table-header-dark')
+@include('_partials.tables.styles.header-dark')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <style>
@@ -34,7 +34,7 @@
     <div class="col-4">
       <div class="col-auto ms-auto">
         <div class="btn-list">
-          <a data-bs-toggle="modal" href="#inviteUsers" role="button" 
+          <a data-bs-toggle="modal" href="#inviteUsers" role="button"
             class="btn btn-primary">
               <i class="ti ti-plus icon"></i>
             Create Role
@@ -73,7 +73,7 @@
 @section('page-scripts')
 {{-- @include('_partials.validation-js') --}}
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
 @endsection

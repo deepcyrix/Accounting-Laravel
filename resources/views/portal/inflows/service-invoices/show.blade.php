@@ -27,7 +27,7 @@
           @include('_particles.org-info', ['organization' => $organization])
           <section id="doc-header">
             <div class="d-flex justify-content-between">
-              @include('_particles.customer-info', ['customer' => $invoice->customer])
+              @include('_partials.displays.customer-info', ['customer' => $invoice->customer])
               <div class="invoice-info px-4" style="margin-top:-6px;">
                 <span class="fw-bold form-title">SERVICE INVOICE</span>
                 <p id="form-control-no" class="subtitle mb-2"><strong>SVI#{{ $invoice->code }}</strong></p>
@@ -116,7 +116,7 @@
             <div class="d-flex justify-content-between">
               <div id="invoice-notes" class="mt-5 ps-3 pe-4">
                 <p>
-                  @include('_partials.sanitized-tags', ['content' => $invoice->public_notes])
+                  @include('_partials.forms.fields.sanitized-tags', ['content' => $invoice->public_notes])
               </div>
 
               <div id="total-breakdown" class="ms-auto pt-4 px-2">
@@ -176,7 +176,7 @@
               </div>
             </div>
           </section>
-          @include('_partials.documents.admin-section.signatories-show-page')
+          @include('_partials.signatories.show-page')
         </div>
       </div>
       @include('_partials.private-notes')

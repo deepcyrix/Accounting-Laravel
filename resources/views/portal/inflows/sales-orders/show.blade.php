@@ -29,7 +29,7 @@
             @include('_particles.org-info', ['organization' => $org])
             <section id="doc-header">
               <div class="d-flex justify-content-between">
-                @include('_particles.customer-info', ['customer' => $so->customer])
+                @include('_partials.displays.customer-info', ['customer' => $so->customer])
                 <div class="invoice-info px-4" style="margin-top:-6px;">
                   <span class="fw-bold form-title">SALES ORDER</span>
                   <p id="form-control-no" class="subtitle mb-2"><strong>SO#{{ $so->code }}</strong></p>
