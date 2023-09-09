@@ -214,7 +214,7 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
-  @include('_particles.modals.customer-create-js')
+  @include('_partials.modals.customer-create-js')
 @endsection
 
 @section('page-scripts')

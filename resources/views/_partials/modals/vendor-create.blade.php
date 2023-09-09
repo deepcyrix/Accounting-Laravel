@@ -2,7 +2,7 @@
   <div class="modal-dialog modal-lg" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Create Vendor with Address</h5>
+        <h5 class="modal-title">Create Payee with Address</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <form id="create-vendor-form" method="POST" enctype="multipart/form-data">
@@ -63,7 +63,7 @@
               </div>
             </div>
             <div class="col-5" style="border-left: 1px solid #bcc2bc; padding-left: 10px;">
-              @include('_particles.form.fields.address-fields')
+              @include('_partials.forms.fields.address-fields')
             </div>
           </div>
         </div>

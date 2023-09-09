@@ -329,7 +329,7 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
-  @include('_particles.modals.customer-create-js')
+  @include('_partials.modals.customer-create-js')
 @endsection
 
 @section('page-scripts')

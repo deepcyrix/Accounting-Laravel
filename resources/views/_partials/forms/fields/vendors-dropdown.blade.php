@@ -1,7 +1,7 @@
 <div class="row">
   <div class="col">
     <select id="vendor-select" class="vendorselect form-select" name="vendor_id" required>
-      <option value="" disabled selected>--Select Vendor--</option>
+      <option value="" disabled selected>--Select Payee--</option>
     </select>
     <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
       <div class="spinner-border" role="status"></div>
