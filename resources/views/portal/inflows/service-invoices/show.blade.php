@@ -179,7 +179,7 @@
           @include('_partials.signatories.show-page')
         </div>
       </div>
-      @include('_partials.private-notes')
+      @include('_partials.forms.fields.private-notes')
     </div>
 
     <div class="col-md-12 col-lg-3">
@@ -265,8 +265,8 @@
             @include('_particles.print-doc')
           @endif
 
-          @include('_partials.collection-log', ['histories' => $invoice->histories])
-          @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
+          @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+          @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
         </div>
       </div>
     </div>

@@ -212,7 +212,7 @@
         ])
 
         @include('_particles.print-doc')
-        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Other Inflow'])
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Other Inflow'])
       </div>
     </div>
   </div>

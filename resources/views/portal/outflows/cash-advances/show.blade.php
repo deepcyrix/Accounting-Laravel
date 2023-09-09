@@ -19,7 +19,7 @@
       <!-- statuses -->
       <div class="row">
         <div class="col-12 text-center px-2">
-          @include('_partials.activity-steps', ['steps' => $steps, 'model' => $ca])
+          @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $ca])
         </div>
       </div>
       <!-- /statuses -->
@@ -316,7 +316,7 @@
         @endif
 
         @if($ca->status == 'liquidated')
-          @include('_partials.cash-end', ['ca' => $ca, 'side' => 'portal'])
+          @include('_partials.forms.cash-end', ['ca' => $ca, 'side' => 'portal'])
         @endif
 
         @if($ca->status == 'uploaded')
@@ -343,7 +343,7 @@
           @include('_particles.print-doc')
         @endif
 
-        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
       </div>
     </div>
   </div>

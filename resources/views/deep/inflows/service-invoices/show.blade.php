@@ -274,8 +274,8 @@
         @include('_particles.print-doc')
       @endif
 
-      @include('_partials.collection-log', ['histories' => $invoice->histories])
-      @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
+      @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+      @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
   </div>
     </div>
   </div>

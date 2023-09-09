@@ -498,7 +498,7 @@
               ])
             @else
               @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
-                @include('_particles.create-voucher', [
+                @include('_partials.forms.voucher-create', [
                   'entity' => 'Cash Voucher',
                   'url' => route('deep.cash-vouchers.create'),
                   'cipher' => $cipher
@@ -515,7 +515,7 @@
               ])
             @else
               @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
-                @include('_particles.create-voucher', [
+                @include('_partials.forms.voucher-create', [
                   'entity' => 'Check Voucher',
                   'url' => route('deep.check-vouchers.create'),
                   'cipher' => $cipher
@@ -532,7 +532,7 @@
               ])
             @else
               @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
-                @include('_particles.create-voucher', [
+                @include('_partials.forms.voucher-create', [
                   'entity' => 'Petty Cash Voucher',
                   'url' => route('deep.petty-cash-vouchers.create'),
                   'cipher' => $cipher
@@ -549,7 +549,7 @@
               ])
             @else
               @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
-                @include('_particles.create-voucher', [
+                @include('_partials.forms.voucher-create', [
                   'entity' => 'Telex Voucher',
                   'url' => route('deep.telex-vouchers.create'),
                   'cipher' => $cipher
@@ -625,7 +625,7 @@
           @include('_particles.print-doc')
         @endif
 
-        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
       </div>
     </div>
   </div>

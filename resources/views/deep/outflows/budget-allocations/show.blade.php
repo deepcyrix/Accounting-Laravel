@@ -152,7 +152,7 @@
           @include('_particles.print-doc')
         @endif
 
-        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Budget Allocation'])
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Budget Allocation'])
       </div>
     </div>
   </div>

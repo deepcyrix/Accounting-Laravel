@@ -263,7 +263,7 @@
             </div>
           </form>
         </div>
-        @include('_partials.private-notes')
+        @include('_partials.forms.fields.private-notes')
       </div>
     </div>
     <div class="col-3">

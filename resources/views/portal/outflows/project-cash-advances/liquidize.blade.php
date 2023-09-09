@@ -441,7 +441,7 @@
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
+            @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
           </div>
         </div>
       </div>

@@ -209,7 +209,7 @@
               @include('_particles.print-doc')
             @endif
 
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
+            @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Order'])
           </div>
         </div>
       </div>
