@@ -29,6 +29,7 @@
 
 @section('content')
 <div class="container-fluid">
+  @widget('fund_account')
   <div id="tag_container">
     @include('portal.funds.fund-accounts.table')
   </div>
