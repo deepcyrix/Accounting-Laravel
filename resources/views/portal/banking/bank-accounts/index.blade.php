@@ -29,7 +29,7 @@
 
 @section('content')
 <div class="container-fluid">
-  @widget('bank_account'B)
+  @widget('bank_account')
   <div id="tag_container">
     @include('portal.banking.bank-accounts.table')
   </div>
