@@ -180,7 +180,7 @@
           @endif
         @endif
 
-        @include('_particles.multiple-uploads', [
+        @include('_partials.forms.multiple-uploads', [
           'folder' => 'Outflows',
           'model' => $cv
         ])

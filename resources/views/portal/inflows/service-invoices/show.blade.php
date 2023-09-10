@@ -256,7 +256,7 @@
         @endif
 
         <div class="col-md-6 col-lg-12">
-          @include('_particles.multiple-uploads', [
+          @include('_partials.forms.multiple-uploads', [
             'folder' => 'Inflows',
             'model' => $invoice
           ])
@@ -291,28 +291,28 @@
           <label for="form-label required">Date</label>
           <input type="date" class="form-control
             @error('date') is-invalid @enderror" name="date" value="{{ date("m/d/Y") }}" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter start date'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label required">Amount</label>
           <input type="number" step="0.01" id="amount" class="form-control" name="amount" placeholder="Amount" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter amount'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Reference ID</label>
           <input type="text" class="form-control" name="reference" placeholder="Reference ID" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter reference'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Remarks</label>
            <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
-           @include('_particles.validation', [
+           @include('_partials.validation', [
             'invalid' => 'write remarks..'
           ])
         </div>

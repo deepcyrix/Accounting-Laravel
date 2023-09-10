@@ -50,28 +50,28 @@
               <option value="{{$bank->id}}">{{$bank->name}}</option>
             @endforeach
           </select>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select bank'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Number</label>
           <input type="number" min="10" maxlength="12" class="form-control" name="account_number" placeholder="Enter account number" id="account_number" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter account number'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Routing Number</label>
           <input type="number" min="9" maxlength="12" class="form-control" name="routing_number" placeholder="Enter routing number" id="routing_number">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter routing number'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Label</label>
           <input type="text" class="form-control" maxlength="20" name="label" placeholder="Enter account label" id="account_label" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter account label'
           ])
         </div>
@@ -86,7 +86,7 @@
                 </option>
               @endforeach
             </select>
-            @include('_particles.validation', [
+            @include('_partials.validation', [
               'invalid' => 'select account type'
             ])
           </div>
@@ -102,7 +102,7 @@
                 </option>
               @endforeach
             </select>
-            @include('_particles.validation', [
+            @include('_partials.validation', [
               'invalid' => 'select currency'
             ])
           </div>
@@ -111,14 +111,14 @@
           <div class="mb-3">
             <label class="form-label">Balance Date</label>
             <input type="date" id="bb_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
-            @include('_particles.validation', [
+            @include('_partials.validation', [
               'invalid' => 'select balance date'
             ])
           </div>
           <div class="mb-3">
             <label class="form-label" id="bb-label">Balance</label>
             <input type="number" id="bb_balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="0.00">
-            @include('_particles.validation', [
+            @include('_partials.validation', [
               'invalid' => 'enter beginning balance'
             ])
           </div>

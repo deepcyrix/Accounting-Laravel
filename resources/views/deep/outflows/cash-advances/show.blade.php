@@ -363,11 +363,11 @@
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <label class="form-label">For CALF Closing Requirements</label>
-              @include('_particles.span-check', ['log' => 'Payment Request exists'])
+              @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
               @if($ca->reimbursement || $ca->cashReturn)
-                @include('_particles.span-check', ['log' => 'Cash Return/Reimbursement exists'])
+                @include('_partials.displays.span-check', ['log' => 'Cash Return/Reimbursement exists'])
               @else
-                @include('_particles.span-x', ['log' => 'Cash Return/Reimbursement does not exist'])
+                @include('_partials.displays.span-x', ['log' => 'Cash Return/Reimbursement does not exist'])
               @endif
             </div>
           </div>
@@ -385,16 +385,16 @@
               <div class="card-body row m-1">
                 <label class="form-label">For Liquidation Requirements</label>
                 @if($ca->paymentRequest)
-                  @include('_particles.span-check', ['log' => 'Payment Request exists'])
+                  @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
                   @if($ca->paymentRequest->status != 'Closed')
-                    @include('_particles.span-x', ['log' => 'Payment Request is not yet closed'])
+                    @include('_partials.displays.span-x', ['log' => 'Payment Request is not yet closed'])
                     @include('_particles.outflows-cta.ca-switcher', ['ca' => $ca])
                   @else
-                    @include('_particles.span-check', ['log' => 'Payment Request is closed'])
+                    @include('_partials.displays.span-check', ['log' => 'Payment Request is closed'])
                     @include('_particles.outflows-cta.ca-switcher', ['ca' => $ca])
                   @endif
                 @else
-                  @include('_particles.span-x', ['log' => 'Payment Request does not exist'])
+                  @include('_partials.displays.span-x', ['log' => 'Payment Request does not exist'])
                 @endif
               </div>
             </div>
@@ -445,7 +445,7 @@
           @endif
         @endif
 
-        @include('_particles.multiple-uploads', [
+        @include('_partials.forms.multiple-uploads', [
           'folder' => 'Outflows',
           'model' => $ca
         ])

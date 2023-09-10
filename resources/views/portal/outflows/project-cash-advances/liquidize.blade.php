@@ -84,7 +84,6 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            {{-- @include('portal.outflows._partials.ca-steps', ['ca' => $projectCashAdvance]) --}}
           </div>
         </div>
         <!-- /statuses -->

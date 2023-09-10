@@ -34,7 +34,7 @@
           <!-- Invoice Add-->
           <div class="card invoice-preview-card">
             <div class="card-body">
-              @include('_partials.docs-admin-section')
+              @include('_partials.signatories.create-page')
             </div>
           </div>
         </div>
@@ -91,5 +91,5 @@
 
 
 @section('page-scripts')
-  @include('_partials.signatories-js')
+  @include('_partials.signatories.create-page-js')
 @endsection

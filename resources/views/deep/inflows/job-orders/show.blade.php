@@ -200,7 +200,7 @@
         </div>
 
         <div class="col-md-6 col-lg-12">
-        @include('_particles.multiple-uploads', [
+        @include('_partials.forms.multiple-uploads', [
           'folder' => 'Inflows',
           'model' => $so
         ])

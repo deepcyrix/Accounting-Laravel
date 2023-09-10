@@ -88,7 +88,7 @@ message="Do you really want to restore the selected entries?" button="Restore">
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
 @include('_partials.tables.ajax-table-js')
-@include('_partials.search-js')
+@include('_partials.forms.search-js')
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
 @endsection

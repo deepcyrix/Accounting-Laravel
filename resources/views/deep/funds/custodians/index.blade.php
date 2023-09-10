@@ -45,28 +45,28 @@
         <div class="mb-3">
           <label class="form-label required">Name</label>
           <input type="text" class="form-control" maxlength="15" name="name" placeholder="Enter custodian name" id="custodian_name" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter custodian name'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label required">Position</label>
           <input type="text" class="form-control" maxlength="15" name="position" placeholder="Enter position.." id="custodian_position" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter custodian position'
           ])
         </div>
         <div class="col-md-6 mb-3">
           <label class="form-label required">Email</label>
           <input type="email" class="form-control" name="email" placeholder="Email" id="custodian_email" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter valid email'
           ])
         </div>
         <div class="col-md-6 mb-3">
           <label class="form-label">Contact Number</label>
           <input type="text" class="form-control" name="contact_num" placeholder="Contact number" id="custodian_contact">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter valid contact number'
           ])
         </div>

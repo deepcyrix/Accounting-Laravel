@@ -145,12 +145,6 @@
       </div>
 
       <div class="col-lg-3">
-        <!-- status CTA switcher -->
-        {{-- @switch($cv->status)
-          @case($cv->status)
-            @include('deep.outflows._particles.cv-'.$cv->status, ['cv' => $cv])
-            @break
-        @endswitch --}}
         @if($cv->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
             'ca' => $cv,
@@ -186,7 +180,7 @@
           @endif
         @endif
 
-        @include('_particles.multiple-uploads', [
+        @include('_partials.forms.multiple-uploads', [
           'folder' => 'Outflows',
           'model' => $cv
         ])

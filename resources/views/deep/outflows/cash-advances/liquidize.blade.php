@@ -82,7 +82,6 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            {{-- @include('deep.outflows._partials.ca-steps', ['ca' => $cashAdvance]) --}}
           </div>
         </div>
         <!-- /statuses -->

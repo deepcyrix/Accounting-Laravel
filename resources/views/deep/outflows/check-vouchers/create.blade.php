@@ -55,7 +55,7 @@
                 @include('_partials.displays.org-info', ['organization' => $org])
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1">
                   <div class="form-group my-auto">
-                    @include('_partials.vendor-dropdown')
+                    @include('_partials.forms.fields.vendors-dropdown')
                   </div>
                 </div>
                 <div class="col-lg-4 col-sm-12 order-1 order-md-2">

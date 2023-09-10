@@ -56,7 +56,7 @@
               </option>
             @endforeach
           </select>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select custodian'
           ])
         </div>
@@ -67,21 +67,21 @@
             <option value="revolving">Revolving</option>
             <option value="petty-cash">Petty Cash</option>
           </select>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select category'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Label</label>
           <input type="text" class="form-control" name="label" placeholder="Enter Label" id="label">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter label'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Purpose</label>
           <textarea class="form-control" name="purpose" id="purpose" rows="2" placeholder="purpose" required></textarea>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter purpose'
           ])
         </div>
@@ -95,21 +95,21 @@
               </option>
             @endforeach
           </select>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select currency'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Balance Date</label>
           <input type="date" id="bb_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select balance date'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label" id="bb-label">Balance</label>
           <input type="number" id="bb_balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="0.00">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter beginning balance'
           ])
         </div>

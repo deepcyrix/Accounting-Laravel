@@ -4,13 +4,19 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\View;
+use Illuminate\Support\Str;
 
 class CheckBladePartialsExist extends Command
 {
-    protected $signature = 'blade:check-partials';
+    protected $signature = 'blade:check-partials {--eo : Set to 1 if errors only}';
 
     protected $description = 'Check if Blade partials exist';
+
+    protected $partialDirectories = [
+        'views/_partials',
+        'views/_layouts',
+        'views/_particles',
+    ];
 
     public function __construct()
     {
@@ -19,33 +25,39 @@ class CheckBladePartialsExist extends Command
 
     public function handle()
     {
-        $partialDirectories = [
-            resource_path('views/_partials'),
-            resource_path('views/_layouts'),
-        ];
+        $this->checkPartials();
+    }
 
-        foreach ($partialDirectories as $directory) {
-            if (!File::isDirectory($directory)) {
-                $this->error("Directory '$directory' does not exist.");
-                continue;
-            }
+    private function checkPartials()
+    {
+        $bladeFiles = File::allFiles(base_path('resources/views'));
 
-            $files = File::allFiles($directory);
+        foreach ($bladeFiles as $file) {
+            $contents = file_get_contents($file->getPathname());
+            preg_match_all('/@include\(\'([^\']+)\'+/', $contents, $matches);
 
-            foreach ($files as $file) {
-                $relativePath = str_replace(resource_path('views'), '', $file->getPathname());
-                $bladePartial = str_replace(['/', '\\'], '.', $relativePath);
-                $bladePartial = ltrim($bladePartial, '.');
-
-                // Remove the .blade.php extension before checking existence
-                $bladePartial = preg_replace('/\.blade\.php$/i', '', $bladePartial);
-
-                if (View::exists($bladePartial)) {
-                    $this->info("Blade partial '$bladePartial' exists.");
-                } else {
-                    $this->error("Blade partial '$bladePartial' does not exist.");
-                }
+            foreach ($matches[1] as $partialPath) {
+                $this->validatePartial($partialPath, $file->getPathname());
             }
         }
+    }
+
+    private function validatePartial($partialPath, $bladeFile)
+    {
+        $optionValue = $this->option('eo') ?? 0;
+        foreach ($this->partialDirectories as $directory) {
+            // Construct the full path to the Blade partial
+            $fullPartialPath = resource_path('views/'. str_replace('.', '/', $partialPath));
+
+            // Check if the partial exists in the correct directory
+            if (File::exists($fullPartialPath . '.blade.php')) {
+                if($optionValue != 1) {
+                    $this->info("Blade partial '$partialPath' in '$bladeFile' exists in '$directory'.");
+                }
+                return;
+            }
+        }
+
+        $this->error("Blade partial '$partialPath' in '$bladeFile' does not exist in the correct directory.");
     }
 }

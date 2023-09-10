@@ -90,28 +90,28 @@
             <option value="{{ $module }}">{{ kebabToWords($module) }}</option>
           @endforeach
         </select>
-        @include('_particles.validation', [
+        @include('_partials.validation', [
             'invalid' => 'select module'
           ])
       </div>
       <div class="mb-3">
         <label class="form-label required">Title</label>
         <input type="text" class="form-control" name="title" placeholder="Enter title" id="validationTitle" required>
-        @include('_particles.validation', [
+        @include('_partials.validation', [
           'invalid' => 'enter title'
         ])
       </div>
       <div class="mb-3">
         <label class="form-label required">Name</label>
         <input type="text" class="form-control" name="name" placeholder="Enter name" id="validationName" required>
-        @include('_particles.validation', [
+        @include('_partials.validation', [
           'invalid' => 'enter name'
         ])
       </div>
       <div class="mb-3">
         <label class="form-label required">Position</label>
         <input type="text" class="form-control" name="position" placeholder="Enter position" id="validationPosition" required>
-        @include('_particles.validation', [
+        @include('_partials.validation', [
           'invalid' => 'enter position'
         ])
       </div>
@@ -119,7 +119,7 @@
         <label class="form-label">Level(Optional)</label>
         <input type="number" step="1" min="0" class="form-control" name="level" placeholder="Enter level" id="validationLevel">
         <small>If no level, will auto increment based on highest level.</small>
-        @include('_particles.validation', [
+        @include('_partials.validation', [
           'invalid' => 'enter level'
         ])
       </div>
