@@ -16,19 +16,15 @@ class BankAccount extends AbstractWidget
         $total = BankingBankAccount::organizationWide()->count();
         $active = BankingBankAccount::organizationWide()->active()->count();
 
-        $exchangeRate = Money::getRate(
-            auser()->organization->getPrimaryCurrency(),
-            auser()->organization->getSecondaryCurrency()
-        );
         $primaryCurrency = BankingBankAccount::organizationWide()
+            ->whereCurrencyId(auser()->organization->currency->id)
             ->get()
             ->sum(fn (BankingBankAccount $account) => $account->getLatestEntryAttribute()->balance );
 
         $secondaryCurrency = BankingBankAccount::organizationWide()
+            ->whereCurrencyId(auser()->organization->secondary->id)
             ->get()
-            ->sum(function ($account) use ($exchangeRate) {
-                return $account->getLatestEntryAttribute()->balance * $exchangeRate;
-            });
+            ->sum(fn (BankingBankAccount $account) => $account->getLatestEntryAttribute()->balance );
 
         return view('widgets.bank_account', [
             'config' => $this->config,
