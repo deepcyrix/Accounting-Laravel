@@ -17,23 +17,29 @@ class Organization extends Model
     protected $fillable = ['uuid', 'logo', 'icon_logo', 'code', 'name', 'parent_id', 'industry_id'];
     protected $searchableFields = ['code', 'name', 'type', 'status', 'platforms.name', 'parent.name'];
 
-    public function getPrimaryAddressAttribute()
-    {
-        $primary = $this->addresses()->whereType('primary')->first();
-
-        return $primary ? $primary->entry : 'No Primary Address..';
-    }
-
-    public function getPrimaryAttribute()
-    {
-        $primary = $this->addresses()->whereType('primary')->first();
-
-        return $primary;
-    }
-
     public function platforms()
     {
         return $this->belongsToMany(Platform::class);
+    }
+
+    public function getPrimaryCurrency()
+    {
+        return $this->currency->iso_code;
+    }
+
+    public function getSecondaryCurrency()
+    {
+        return $this->secondary->iso_code;
+    }
+
+    public function currency()
+    {
+        return $this->belongsTo(Currency::class, 'currency_id');
+    }
+
+    public function secondary()
+    {
+        return $this->belongsTo(Currency::class, 'other_currency_id');
     }
 
     public function addresses()
@@ -64,6 +70,11 @@ class Organization extends Model
     public function industry()
     {
         return $this->belongsTo(Industry::class);
+    }
+
+    public function feedbacks()
+    {
+        return $this->hasMany(Feedback::class);
     }
 
     public static function boot()
