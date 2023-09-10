@@ -21,17 +21,7 @@ class MediaController extends Controller
             abort(404);
         }
 
-        //$modelClass = App::getNamespace() . $model;
-        //$modelClass = "App\\Models\\" .$model;
         $modelClass = $modelClass::where('code', $decipher)->first();
-
-        // $breadcrumbs = [
-        //     ['link' => '/', 'name'=>'Home'],
-        //     ['name' => 'Documents'],
-        //     ['name' => $folder],
-        //     ['name' => $modelClass->organization->name],
-        //     ['name' => $model . ' Entry for ' . $model . ' #' . $modelClass->code],
-        // ];
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Documents'],
@@ -63,7 +53,6 @@ class MediaController extends Controller
             $uuid = Str::uuid();
             $file = $request->file('attachment');
             $extension = $file->getClientOriginalExtension();
-            // Check if the file is an image
             if (in_array($extension, ['jpg', 'jpeg', 'png'])) {
                 try {
                     $imageSize = getimagesize($file->path());
@@ -77,8 +66,6 @@ class MediaController extends Controller
 
             $filename = str_replace(' ', '_', $uuid) . '.' . $file->getClientOriginalExtension();
 
-            // $path = '/' . auser()->id . '/' . date('Y') . '/' . date('Y.m') . '/' . $filename;
-            // $request->attachment->storeAs($model.'/', $path);
             $path = $filename;
             $path = $file->storeAs($model . '/' . $modelClass->code, $path);
 
@@ -128,7 +115,6 @@ class MediaController extends Controller
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
         if ($file->attachment != null) {
             $pathToFile = storage_path('app/' . $file->attachment);
-            // return response()->file($pathToFile);
             return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';

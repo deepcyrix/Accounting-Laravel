@@ -13,7 +13,6 @@ class HomeController extends Controller
             ->organizationWide()
             ->get();
 
-        // dd($activities);
         return view('portal.home');
     }
 }

@@ -513,12 +513,6 @@ class PaymentRequestController extends Controller
                         $uuid = Str::uuid();
                         $pri->save();
                         if ($request->has($strFile)) {
-                            // Delete existing file
-                            // $existingFile = $pri->attachments()->first();
-                            // if ($existingFile) {
-                            //     dd($existingFile);
-                            //     $existingFile->delete();
-                            // }
                             $file = request()->file($strFile);
                             $filename = $pri->organization->code . '/payment-request-items/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                             $path = $filename;
@@ -562,71 +556,6 @@ class PaymentRequestController extends Controller
 
             return redirect()->route('portal.payment-requests.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
-        // $pr->organization_id = $organization->id;
-        // $pr->request_date = $request->request_date;
-        // $pr->requestor = $request->requestor;
-        // $pr->type = $request->request_type;
-        // $pr->purpose = $request->purpose;
-        // // $pr->status = $request->status;
-        // $pr->req_payment_date = $request->req_payment_date;
-        // $pr->instructions = $request->instructions;
-        // $pr->payee = $request->payee;
-        // $pr->project = $request->project;
-        // $pr->save();
-
-        // if ($request->cash_advance_id) {
-        //     $ca = CashAdvance::find($request->cash_advance_id);
-        //     $ca->payment_request_id = $pr->id;
-        //     $ca->save();
-        // } else {
-        //     $pr->total_amt = $request->total_amt_breakdown_inp;
-        //     $pr->save();
-        //     PaymentRequestItem::where('payment_request_id', $pr->id)->delete();
-        //     $count = count($request->pr_item_group);
-        //     for ($i = 0; $i < $count; $i++) {
-        //         $pri = new PaymentRequestItem();
-        //         $pri->organization_id = $organization->id;
-        //         $pri->payment_request_id = $pr->id;
-        //         $pri->name = $request->pr_item_group[$i]['expense_item'];
-        //         $pri->amt = $request->pr_item_group[$i]['expense_item_amt'];
-        //         $pri->attachment = $request->pr_item_group[$i]['expense_item_file'];
-        //         $pri->save();
-
-        //         $uuid = Str::uuid();
-
-        //         $strFile = 'pr_item_group.' . $i . '.expense_item_file';
-        //         if ($request->hasFile($strFile)) {
-        //             $file = $request->file($strFile);
-        //             $filename = str_replace(' ', '_', $uuid) . '.' . $file->getorganizationOriginalExtension();
-        //             $path = '/' . $organization->cipher . '/' . date('Y') . '/' . date('Y.m') . '/pri/' . $filename;
-        //             $request->pr_item_group[$i]['expense_item_file']->storeAs('prf-items', $path);
-        //             $pri->attachment = $path;
-        //         }
-        //     }
-        // }
-
-        // if ($request->status == 'draft') {
-        //     $status = new StatusFlag([
-        //         'name' => 'Drafted',
-        //     ]);
-        //     $pr->statusFlags()->save($status);
-        //     tracelog($pr, 'drafted');
-        // } else {
-        //     $status = new StatusFlag([
-        //         'name' => 'For Printing',
-        //         'remarks' => 'Payment Request form saved for printing',
-        //     ]);
-        //     $pr->statusFlags()->save($status);
-        //     tracelog($pr, 'saved for printing');
-        // }
-
-        // $status_msg = [
-        //     'draft' => 'Payment Request form saved as draft!',
-        //     'submitted' => 'Payment Request form saved for printing!',
-        // ];
-
-        // return redirect()->route('portal.payment-requests.show', $cipher)
-        //     ->withSuccess($status_msg[$request->status]);
     }
 
     //////////////////////////////////////
@@ -644,7 +573,6 @@ class PaymentRequestController extends Controller
             $pr->request_date = $request->request_date;
             $pr->mop = $request->mop;
             $pr->type = $request->request_type;
-            // $pr->status = $request->status;
             $pr->req_payment_date = $request->req_payment_date;
             $pr->instructions = $request->instructions;
             $pr->payee_id = getPayee($request->payee);
@@ -731,12 +659,6 @@ class PaymentRequestController extends Controller
                         $uuid = Str::uuid();
                         $pri->save();
                         if ($request->has($strFile)) {
-                            // Delete existing file
-                            // $existingFile = $pri->attachments()->first();
-                            // if ($existingFile) {
-                            //     dd($existingFile);
-                            //     $existingFile->delete();
-                            // }
                             $file = request()->file($strFile);
                             $filename = $pri->organization->code . '/payment-request-items/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                             $path = $filename;
@@ -758,27 +680,6 @@ class PaymentRequestController extends Controller
             return redirect()->route('portal.payment-requests.show', vaultin($pr->code))
             ->withSuccess('Successfully updated the Payment Request entry');
 
-            // if ($request->status == 'draft') {
-            //     $status = new StatusFlag([
-            //         'name' => 'Draft',
-            //         'remarks' => 'Payment Request form saved as draft',
-            //     ]);
-            //     $pr->statusFlags()->save($status);
-            //     DB::commit();
-            //     tracelog($pr, 'drafted');
-
-            //     return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
-            // } else {
-            //     $status = new StatusFlag([
-            //         'name' => 'For Printing',
-            //         'remarks' => 'Payment Request form saved for printing',
-            //     ]);
-            //     $pr->statusFlags()->save($status);
-            //     DB::commit();
-            //     tracelog($pr, 'saved for printing');
-
-            //     return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
-            // }
         } catch (\Exception $e) {
             DB::rollback();
 

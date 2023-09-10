@@ -90,8 +90,6 @@ class CheckVoucherController extends Controller
             $cv->check_num = $request->check_num;
             $cv->check_date = $request->check_date;
             $cv->total_amt = $request->total_amt;
-            // $cv->total_debit = $request->total_debit;
-            // $cv->total_credit = $request->total_credit;
             $cv->receiver = $request->receiver;
             $cv->save();
             createSignatories($cv, $request);
@@ -236,8 +234,6 @@ class CheckVoucherController extends Controller
             $cv->check_num = $request->check_num;
             $cv->check_date = $request->check_date;
             $cv->total_amt = $request->total_amt;
-            // $cv->total_debit = $request->total_debit;
-            // $cv->total_credit = $request->total_credit;
             $cv->receiver = $request->receiver;
             $cv->save();
 

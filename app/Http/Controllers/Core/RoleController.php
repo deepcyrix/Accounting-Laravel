@@ -54,11 +54,7 @@ class RoleController extends Controller
         $entitiesx = [];
         foreach ($permissions as $permission) {
             $ranges = explode(' ', $permission->name);
-            // if(count($ranges) > 2){
-            //     dd($ranges);
-            // }
             if ($ranges == 'delete') {
-                dd($ranges);
             }
             if ($ranges == 'delete') {
                 $records = [
@@ -70,7 +66,6 @@ class RoleController extends Controller
                 ];
             }
 
-            // $entities->push(array_unique($records));
             array_push($entitiesx, $records['name']);
         }
         $entities = array_unique($entitiesx);
@@ -139,18 +134,6 @@ class RoleController extends Controller
             array_push($entitiesx, $records['name']);
         }
         $entities = array_unique($entitiesx);
-        // $arrays = array();
-        // foreach($entities as $entity){
-        //     array_push($arrays,$entity['name']);
-        // }
-        // dd(array_unique($array));
-
-        // $entities = [
-        //     'clients', 'kycdocs', 'minutes', 'credentials', 'guides', 'working-papers', 'transactions', 'deliverables',
-        //     'reports', 'queries', 'banks', 'contracts', 'customers', 'vendors', 'projects', 'employees', 'client-users',
-        //     'inventories', 'fixed-assets', 'users', 'roles', 'permissions', 'documents', 'minute-items','teams'
-        // ];
-
         return view('core.roles.edit', compact('role', 'rolePermissions', 'entities'));
     }
 

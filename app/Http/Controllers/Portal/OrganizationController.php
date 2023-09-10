@@ -14,10 +14,7 @@ class OrganizationController extends Controller
 {
     public function index()
     {
-        /** @var Organization */
         $organization = auser()->organization;
-
-        //$this->authorize('view', $organization);
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Organization'],
@@ -128,7 +125,6 @@ class OrganizationController extends Controller
     {
         $org = Organization::whereUuid($uuid)->firstOrFail();
         if ($org->logo) {
-            // return directAwsFile($org->logo);
             $pathToFile = config('solarflow.primecc_url') . '/storage/' . $org->logo;
 
             return response()->download($pathToFile, null, [], null);
@@ -143,7 +139,6 @@ class OrganizationController extends Controller
     {
         $org = Organization::whereUuid($uuid)->firstOrFail();
         if ($org->icon_logo) {
-            // return directAwsFile($org->icon_logo);
             $pathToFile = config('solarflow.primecc_url') . '/storage/' . $org->icon_logo;
 
             return response()->download($pathToFile, null, [], null);

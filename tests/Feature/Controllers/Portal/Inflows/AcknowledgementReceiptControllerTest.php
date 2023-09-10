@@ -3,28 +3,18 @@
 namespace Tests\Feature\Controllers\Portal\Inflows;
 
 use App\Models\Inflows\AcknowledgementReceipt;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
-use Illuminate\Http\Testing\File;
-use Illuminate\Http\Testing\FileFactory;
 use Tests\TestCase;
 
-class AcknowledementReceiptControllerTest extends TestCase
+class AcknowledgementReceiptControllerTest extends TestCase
 {
     protected function setUp(): void
     {
         parent::setUp();
 
-        // $this->actingAs(
-        //     so::factory()->create(['email' => 'admin@admin.com'])
-        // );
-
         $this->signInClient();
         $this->seed(\Database\Seeders\ProjectSeeder::class);
         $this->seed(\Database\Seeders\CustomerSeeder::class);
         $this->seed(\Database\Seeders\SolarFlowSeeder::class);
-        $this->seed(\Database\Seeders\ServiceItemsTableSeeder::class);
-        $this->seed(\Database\Seeders\InvoicePeriodsTableSeeder::class);
 
         $this->withoutExceptionHandling();
     }
@@ -35,11 +25,11 @@ class AcknowledementReceiptControllerTest extends TestCase
             ->count(5)
             ->create();
 
-        $response = $this->get(route('portal.acknowledgement-receipts.index')); //make sure the route is correct
+        $response = $this->get(route('portal.acknowledgement-receipts.index'));
 
         $response
             ->assertOk()
-            ->assertViewIs('portal.inflows.acknowledgement-receipts.index') //Make sure the file is located correctly
+            ->assertViewIs('portal.inflows.acknowledgement-receipts.index')
             ->assertViewHas('receipts');
     }
 

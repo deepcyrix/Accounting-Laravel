@@ -114,8 +114,6 @@ class UserController extends Controller
         }
         $user->organizations()->detach();
         $user->organizations()->attach($request->organizations);
-        // dd($user);
-        // dd($user->getRoleNames()->first());
         session()->flash('success', 'Selected user has been updated!');
 
         return redirect()->route('deep.users.index');
@@ -174,15 +172,12 @@ class UserController extends Controller
     public function archives()
     {
         $users = User::onlyTrashed()->get();
-        // dd($users);
         return view('core.users.archives', compact('users'));
     }
 
     public function restore(Request $request, $id)
     {
-        // dd($id);
         $user = User::where('id', '=', $id)->restore();
-        // $user->restore();
         session()->flash('success', 'User has been restored successfully!');
 
         return redirect()->route('core.users.archives');
@@ -226,7 +221,6 @@ class UserController extends Controller
 
             return redirect()->route('core.users.archives');
         }
-        dd($request->bulkids);
     }
 
     public function batchForceDelete(Request $request)

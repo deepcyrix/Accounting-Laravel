@@ -82,9 +82,6 @@ class ExcelController extends Controller
         $list->push($date);
 
         return (new FastExcel($list))->download($org->code . '-' . session('category') . '-orders-report.xlsx');
-
-        // return (new FastExcel(generatorModel($salesOrders, $headers, $list)))
-        // ->download($org->code . '-' . session('category') . '-orders-report.xlsx');
     }
 
     //Variant 2 is exporting of invoices under one sheet
@@ -168,9 +165,6 @@ class ExcelController extends Controller
     public function generateInvoices()
     {
         $org = auser()->organization;
-
-        //$invoices = session('invoices');
-
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
             $enddate = session('enddate');
@@ -292,9 +286,6 @@ class ExcelController extends Controller
 
         return (new FastExcel(generatorModel($receipts, $headers, $list)))
         ->download($org->code . '-receipts-report.xlsx');
-
-        //dd($list);
-        //return (new FastExcel($list))->download($org->code . '-receipts-report.xlsx');
     }
 
     public function generateOthers()
@@ -334,7 +325,6 @@ class ExcelController extends Controller
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
-        //dd($list);
         return (new FastExcel($list))->download($org->code . '-other-inflows-report.xlsx');
     }
 
@@ -397,7 +387,6 @@ class ExcelController extends Controller
                         'Item Purpose'=> $lq->purpose ?? '-',
                         'Attachment'=> $lq->uuid ? route('portal.liquidations.retrieve', $lq->uuid) : '-',
                     ];
-                    // dd($records);
                     $list2->push($records);
                 }
             }
@@ -478,7 +467,6 @@ class ExcelController extends Controller
                         'Item Purpose'=> $lq->purpose ?? '-',
                         'Attachment'=> $lq->uuid ? route('portal.liquidations.retrieve', $lq->uuid) : '-',
                     ];
-                    // dd($records);
                     $list2->push($records);
                 }
             }
@@ -513,7 +501,6 @@ class ExcelController extends Controller
 
         $paymentRequests->chunk(1000, function ($paymentRequests) use (&$list) {
             foreach ($paymentRequests as $pr) {
-                //dd($pr->paymentBreakdown);
                 switch($pr->type) {
                     case 'ca':
                         $list = $this->prAdvance($pr, $list);
@@ -527,8 +514,6 @@ class ExcelController extends Controller
                 }
             }
         });
-        // $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
-        // $list->push($date);
 
         return (new FastExcel($list))->download($org->code . '-prf-report.xlsx');
     }
@@ -572,7 +557,6 @@ class ExcelController extends Controller
                 'Purpose' => $pri->purpose,
                 'Input Tax Type'=> $pri->input_tax_type ? inputTaxType($pri->input_tax_type) : '-',
                         'Input Tax'=> $pri->input_tax ? decimy($pri->input_tax) : '-',
-                //'Attachment' => null,
 
                 'Budget Item' => $pri->budget_item,
                 'Purpose' => 'SD' . $pri->purpose,
@@ -581,15 +565,6 @@ class ExcelController extends Controller
                 'Creator' => $pr->creator->full_name,
                 'Date Drafted' => $pr->drafted_date ? date('m/d/Y H:i:s', strtotime($pr->drafted_date)) : null,
                 'Date Submitted' => $pr->submitted_date ? date('m/d/Y H:i:s', strtotime($pr->submitted_date)) : null,
-
-                // 'Reviewer' => $pr->reviewer ? $pr->reviewer->full_name : null,
-                // 'Date Reviewed' => $pr->reviewed_date ? date('m/d/Y H:i:s', strtotime($pr->reviewed_date)) : null,
-                // 'Review Notes' => $pr->review_notes ?? null,
-
-                // 'Approver' => $pr->approver ? $pr->approver->full_name : null,
-                // 'Date Approved' => $pr->approved_date ? date('m/d/Y H:i:s', strtotime($pr->approved_date)) : null,
-                // 'Date Rejected' => $pr->rejected_date ? date('m/d/Y H:i:s', strtotime($pr->rejected_date)) : null,
-                // 'Decline Reason' => $pr->decline_reason ?? null,
 
                 'Created At' => date('m/d/Y H:i A', strtotime($pr->created_at)),
                 'Last Update' => date('m/d/Y H:i A', strtotime($pr->updated_at)),
@@ -639,7 +614,6 @@ class ExcelController extends Controller
                 'Tax Purpose' => $pri->purpose,
                 'Tax Type' => $pri->input_tax_type ? inputTaxType($pri->input_tax_type) : '-',
                 'Tax Amount' => $pri->input_tax ?? '-',
-                // 'Attachment' => route('deep.payment-request-items.retrieve', $pri->uuid),
 
                 'Budget Item' => null,
                 'Purpose' => null,
@@ -648,15 +622,6 @@ class ExcelController extends Controller
                 'Creator' => $pr->creator->full_name,
                 'Date Drafted' => $pr->drafted_date ? date('m/d/Y H:i:s', strtotime($pr->drafted_date)) : null,
                 'Date Submitted' => $pr->submitted_date ? date('m/d/Y H:i:s', strtotime($pr->submitted_date)) : null,
-
-                // 'Reviewer' => $pr->reviewer ? $pr->reviewer->full_name : null,
-                // 'Date Reviewed' => $pr->reviewed_date ? date('m/d/Y H:i:s', strtotime($pr->reviewed_date)) : null,
-                // 'Review Notes' => $pr->review_notes ?? null,
-
-                // 'Approver' => $pr->approver ? $pr->approver->full_name : null,
-                // 'Date Approved' => $pr->approved_date ? date('m/d/Y H:i:s', strtotime($pr->approved_date)) : null,
-                // 'Date Rejected' => $pr->rejected_date ? date('m/d/Y H:i:s', strtotime($pr->rejected_date)) : null,
-                // 'Decline Reason' => $pr->decline_reason ?? null,
 
                 'Created At' => date('m/d/Y H:i A', strtotime($pri->created_at)),
                 'Last Update' => date('m/d/Y H:i A', strtotime($pri->updated_at)),
@@ -698,11 +663,6 @@ class ExcelController extends Controller
             'Creator',
             'Date Drafted',
             'Date Submitted',
-            // 'Reviewer',
-            // 'Date Reviewed',
-            // 'Review Notes',
-            // 'Approver',
-            // 'Date Approved',
             'Created At',
             'Last Update',
         ];
@@ -745,9 +705,6 @@ class ExcelController extends Controller
                 }
             }
         });
-        // $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
-        // $list->push($date);
-
         return (new FastExcel(generatorModel($cashVouchers, $headers, $list)))
         ->download($org->code . '-cav-report.xlsx');
     }
@@ -792,13 +749,6 @@ class ExcelController extends Controller
                         'Date Drafted' => $cv->drafted_date ? date('m/d/Y H:i:s', strtotime($cv->drafted_date)) : null,
                         'Date Submitted' => $cv->submitted_date ? date('m/d/Y H:i:s', strtotime($cv->submitted_date)) : null,
 
-                        // 'Reviewer' => $cv->reviewer ? $cv->reviewer->full_name : null,
-                        // 'Date Reviewed' => $cv->reviewed_date ? date('m/d/Y H:i:s', strtotime($cv->reviewed_date)) : null,
-                        // 'Review Notes' => $cv->review_notes ?? null,
-
-                        // 'Approver' => $cv->approver ? $cv->approver->full_name : null,
-                        // 'Date Approved' => $cv->approved_date ? date('m/d/Y H:i:s', strtotime($cv->approved_date)) : null,
-
                         'Created At' => date('m/d/Y H:i A', strtotime($cvi->created_at)),
                         'Last Update' => date('m/d/Y H:i A', strtotime($cvi->updated_at)),
 
@@ -807,8 +757,6 @@ class ExcelController extends Controller
                 }
             }
         });
-        // $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
-        // $list->push($date);
 
         return (new FastExcel($list))->download($org->code . '-chv-report.xlsx');
     }
@@ -850,13 +798,6 @@ class ExcelController extends Controller
                         'Date Drafted' => $pcv->drafted_date ? date('m/d/Y H:i:s', strtotime($pcv->drafted_date)) : null,
                         'Date Submitted' => $pcv->submitted_date ? date('m/d/Y H:i:s', strtotime($pcv->submitted_date)) : null,
 
-                        // 'Reviewer' => $pcv->reviewer ? $pcv->reviewer->full_name : null,
-                        // 'Date Reviewed' => $pcv->reviewed_date ? date('m/d/Y H:i:s', strtotime($pcv->reviewed_date)) : null,
-                        // 'Review Notes' => $pcv->review_notes ?? null,
-
-                        // 'Approver' => $pcv->approver ? $pcv->approver->full_name : null,
-                        // 'Date Approved' => $pcv->approved_date ? date('m/d/Y H:i:s', strtotime($pcv->approved_date)) : null,
-
                         'Created At' => date('m/d/Y H:i A', strtotime($pcvi->created_at)),
                         'Last Update' => date('m/d/Y H:i A', strtotime($pcvi->updated_at)),
 
@@ -865,9 +806,6 @@ class ExcelController extends Controller
                 }
             }
         });
-        // $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
-        // $list->push($date);
-
         return (new FastExcel($list))->download($org->code . '-pcv-report.xlsx');
     }
 
@@ -909,13 +847,6 @@ class ExcelController extends Controller
                         'Creator' => $record->creator->full_name,
                         'Date Drafted' => $record->drafted_date ? date('m/d/Y H:i:s', strtotime($record->drafted_date)) : null,
                         'Date Submitted' => $record->submitted_date ? date('m/d/Y H:i:s', strtotime($record->submitted_date)) : null,
-
-                        // 'Reviewer' => $record->reviewer ? $record->reviewer->full_name : null,
-                        // 'Date Reviewed' => $record->reviewed_date ? date('m/d/Y H:i:s', strtotime($record->reviewed_date)) : null,
-                        // 'Review Notes' => $record->review_notes ?? null,
-
-                        // 'Approver' => $record->approver ? $record->approver->full_name : null,
-                        // 'Date Approved' => $record->approved_date ? date('m/d/Y H:i:s', strtotime($record->approved_date)) : null,
 
                         'Created At' => date('m/d/Y H:i A', strtotime($item->created_at)),
                         'Last Update' => date('m/d/Y H:i A', strtotime($item->updated_at)),
@@ -1026,16 +957,10 @@ class ExcelController extends Controller
         $bankTrans->where('bank_account_id', $bank_account_id);
         $bankTrans->whereYear('date', $xyear);
 
-        // $bankTrans = $bankTrans->groupBy(function($statement) {
-        //     return Carbon::parse($statement->date)->format('m/d/Y');
-        // });
 
         $list = collect([]);
         $bankAccount = BankAccount::find($bank_account_id);
         $bankTrans->chunk(1000, function ($bankTrans) use (&$list) {
-            //foreach ($bankTrans as $key => $records) {
-            // $recordy = ['Group Date'=> $key ];
-            // $list->push($recordy);
             foreach ($bankTrans as $record) {
                 $recordx = [
                     'Bank Account' => $record->bankAccount->bank_filter,
@@ -1112,18 +1037,10 @@ class ExcelController extends Controller
         }
 
         $bankAccounts = BankAccount::query()->organizationWide();
-        //$bankAccounts->where('bank_account_id', $bank_account_id);
-
-        // $bankTrans = $bankTrans->groupBy(function($statement) {
-        //     return Carbon::parse($statement->date)->format('m/d/Y');
-        // });
 
         $list = collect([]);
 
         $bankAccounts->chunk(1000, function ($bankAccounts) use (&$list) {
-            //foreach ($bankTrans as $key => $records) {
-            // $recordy = ['Group Date'=> $key ];
-            // $list->push($recordy);
             foreach ($bankAccounts as $record) {
                 $recordx = [
                     'Bank' => $record->bank->name,
@@ -1136,10 +1053,7 @@ class ExcelController extends Controller
                 ];
                 $list->push($recordx);
             }
-            //}
         });
-        //$year = ['Period Year:', $xyear];
-        //$list->push($year);
         return (new FastExcel($list))->download($org->code . '-bank-accounts-report.xlsx');
     }
 }

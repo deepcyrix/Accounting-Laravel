@@ -82,29 +82,21 @@
       @foreach($balancesPerWeek->pluck('year')->unique() as $year)
         @php
           $weeks = $balancesPerWeek->where('year', $year)->pluck('week','end_of_week')->unique();
-          //dd($weeks);
         @endphp
         @if(count($weeks) > 0)
-          {{-- @php
-            dd($weeks,$weeks->sort());
-          @endphp --}}
           @foreach($weeks->sort() as $date => $week)
             <td data-column="bank-ending">
               @php
                 $balanceSum = 0;
                 foreach (App\Models\Banking\BankAccount::organizationWide()->get() as $account){
                   $balanceSum += $account->balances()
-                                    //->whereIn('date', generateDateRange(\Carbon\Carbon::parse($date)->startOfWeek()->toDateString(), \Carbon\Carbon::parse($date)->endOfWeek()->toDateString()))
                                     ->where('date','<=',\Carbon\Carbon::parse($date)->endOfWeek()->toDateString())
                                     ->latest('date')
                                     ->first()
                                     ->balance;
                 }
-                
+
               @endphp
-              {{-- @php
-                $totalWeek = decimy($balancesPerWeek->where('year', $year)->where('week', $week)->sum('balance'));
-              @endphp --}}
               {{ $balanceSum > 0? decimy($balanceSum) : '-' }}
             </td>
           @endforeach

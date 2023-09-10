@@ -28,25 +28,10 @@ class UpdateProfileRequest extends FormRequest
      */
     public function rules()
     {
-//        dd($this->user()->id);
         return [
             'first_name' => 'required|min:3',
             'last_name' => 'required|min:3',
             'email' => ['required', 'email', Rule::unique('mysql2.users', 'email')->ignore(\Auth::id())],
         ];
     }
-
-//    public function bodyParameters()
-//    {
-//        return [
-//            'name' => [
-//                'description' => 'The Name of the post',
-//            ],
-//            'email' => [
-//                'description' => 'The unique email of the user.',
-//                'example' => 'houston.powlowski@example.net',
-//            ],
-//
-//        ];
-//    }
 }

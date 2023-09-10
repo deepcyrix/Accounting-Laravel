@@ -63,7 +63,6 @@ class PerBankCashController extends Controller
             $depositBalances[$formattedDay] = $depositBalance;
             $beginBalances[$formattedDay] = $beginBalance;
         }
-        //dd($dayBalances,$withdrawalBalances,$depositBalances);
 
         return response()->json([
           'html' => view(userSide() . '.reports.cash-position.perbank.daily')
@@ -108,7 +107,6 @@ class PerBankCashController extends Controller
 
             foreach ($bankAccounts as $ba) {
                 $balance = $ba->balances->whereBetween('date', [$formattedWeekStart, $formattedWeekEnd])->sortByDesc('date')->sortBy('status')->first();
-                //$balance = $ba->balances()->whereBetween('date', [$formattedWeekStart,$formattedWeekEnd])->latest('created_at')->first();
                 $balancex = $ba->balances()->where('date', $formattedWeekMinus)->orderBy('status', 'desc')->latest('created_at')->first();
                 $weekBalance[$ba->id] = [
                     'balance' => $balance ? $balance->balance : null,
@@ -136,7 +134,6 @@ class PerBankCashController extends Controller
             $depositBalances[$formattedWeekEnd] = $depositBalance;
             $beginBalances[$formattedWeekEnd] = $beginBalance;
         }
-        //dd($weekBalances,$withdrawalBalances,$depositBalances,$beginBalances,$dateRange);
 
         return response()->json([
             'html' => view(userSide() . '.reports.cash-position.perbank.weekly')

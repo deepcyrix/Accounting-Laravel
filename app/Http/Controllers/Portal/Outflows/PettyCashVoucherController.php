@@ -99,7 +99,6 @@ class PettyCashVoucherController extends Controller
                 $strFile = 'cv_item_group.' . $i . '.attachment';
                 if ($request->has($strFile)) {
                     $uuid = Str::uuid();
-                    // $ci->uuid = $uuid;
                     if ($request->hasFile($strFile)) {
                         foreach ($ci->attachments()->whereType('sf') as $cisf) {
                             if (Storage::disk('attachments')->exists($cisf->attachment)) {
@@ -111,7 +110,6 @@ class PettyCashVoucherController extends Controller
                         $filename = $pcv->organization->code . '/petty-cash-vouchers/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                         $path = $filename;
                         $path = $file->storeAs('attachments', $path);
-                        // $path = $file->storeAs('attachments', $path);
                         $media = new MediaFile([
                             'name' => $filename,
                             'uuid' => $uuid,
@@ -268,16 +266,9 @@ class PettyCashVoucherController extends Controller
                         'amt' => $request->cv_item_group[$i]['particular_amt'],
                     ]
                 );
-                // $ci = new PettyCashItem();
-                // $ci->organization_id = $org->id;
-                // $ci->petty_cash_voucher_id = $pcv->id;
-                // $ci->name = $request->cv_item_group[$i]['particular_item'];
-                // $ci->amt = $request->cv_item_group[$i]['particular_amt'];
-                // $ci->save();
                 $strFile = 'cv_item_group.' . $i . '.attachment';
                 if ($request->has($strFile)) {
                     $uuid = Str::uuid();
-                    // $ci->uuid = $uuid;
                     if ($request->hasFile($strFile)) {
                         foreach ($ci->attachments()->whereType('sf') as $cisf) {
                             if (Storage::disk('attachments')->exists($cisf->attachment)) {
@@ -289,7 +280,6 @@ class PettyCashVoucherController extends Controller
                         $filename = $pcv->organization->code . '/petty-cash-vouchers/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                         $path = $filename;
                         $path = $file->storeAs('attachments', $path);
-                        // $path = $file->storeAs('attachments', $path);
                         $media = new MediaFile([
                             'name' => $filename,
                             'uuid' => $uuid,
@@ -338,7 +328,6 @@ class PettyCashVoucherController extends Controller
             $cv->uploaded_date = date('Y-m-d H:i:s');
             $cv->save();
             $uuid = Str::uuid();
-            // $cv->uuid = $uuid;
             if (request()->hasFile('entity_upload_file')) {
                 $cvff = $cv->attachments()->whereType('ff')->first();
                 if ($cvff && Storage::disk('attachments')->exists($cvff->attachment)) {

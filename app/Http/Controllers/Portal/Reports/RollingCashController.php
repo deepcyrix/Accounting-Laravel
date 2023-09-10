@@ -27,11 +27,8 @@ class RollingCashController extends Controller
         ];
 
         $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
-        // $rangeBefore = daysBefore(5, $reportDate);
-        // $rangeFromNow = daysFromNow(5, $reportDate);
 
         $title = 'Daily Rolling Cash Flow Forecast';
-        // if ($request->rcf_type) {
         switch($request->rcf_type) {
             case 'weekly':
                 $rangeBefore = weeksBefore(5, $reportDate);
@@ -59,7 +56,6 @@ class RollingCashController extends Controller
                 $title = 'Daily Rolling Cash Flow Forecast';
                 break;
         }
-        //}
         if (request()->reportDate) {
             $latestDate = $reportDate;
         } else {
@@ -82,7 +78,6 @@ class RollingCashController extends Controller
             ->orderBy('date', 'asc')
             ->get();
 
-        //$balanceSum += $account->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance;
         $balanceSum = 0;
         foreach ($bankAccounts as $account) {
             $latestBalance = $account->balances()
@@ -98,7 +93,6 @@ class RollingCashController extends Controller
 
         $lastBankBalanceTotal = $balanceSum;
         $invoices = Invoice::organizationWide()
-            //->whereIn('due_date', generateDateRange($reportDate,end($rangeFromNow)))
             ->where('due_date', '<=', end($rangeFromNow))
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->orderBy('due_date')
@@ -126,8 +120,6 @@ class RollingCashController extends Controller
         $otherInflows = OtherInflow::organizationWide()
         ->where('status', 'active')
         ->where(function ($query) use ($reportDate, $rangeFromNow) {
-            // $query->whereBetween('expected_date', [$rangeFromNow[0], end($rangeFromNow)]);
-            //$query->whereIn('expected_date', generateDateRange($reportDate,end($rangeFromNow)));
             $query->where('expected_date', '<=', end($rangeFromNow));
         })
         ->orderBy('expected_date')
@@ -155,7 +147,6 @@ class RollingCashController extends Controller
         }
 
         $paymentRequests = PaymentRequest::organizationWide()
-            //->whereIn('req_payment_date', generateDateRange($reportDate,end($rangeFromNow)))
             ->where('req_payment_date', '<=', end($rangeFromNow))
             ->whereHas('statusFlags', function ($query) {
                 $query->whereIn('name', ['Approved/Uploaded PDF', 'Closed']);
@@ -186,7 +177,6 @@ class RollingCashController extends Controller
         $budgetAllocations = BudgetAllocation::organizationWide()
             ->whereIn('status', ['uploaded', 'submitted', 'processed', 'active'])
             ->where(function ($query) use ($reportDate, $rangeFromNow) {
-                //$query->whereIn('approx_date', generateDateRange($reportDate,end($rangeFromNow)));
                 $query->where('approx_date', '<=', end($rangeFromNow));
             })
             ->orderBy('approx_date')

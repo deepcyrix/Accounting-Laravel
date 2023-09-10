@@ -511,12 +511,6 @@ class PaymentRequestController extends Controller
                         $uuid = Str::uuid();
                         $pri->save();
                         if ($request->has($strFile)) {
-                            // Delete existing file
-                            // $existingFile = $pri->attachments()->first();
-                            // if ($existingFile) {
-                            //     dd($existingFile);
-                            //     $existingFile->delete();
-                            // }
                             $file = request()->file($strFile);
                             $filename = $pri->organization->code . '/payment-request-items/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                             $path = $filename;
@@ -729,12 +723,6 @@ class PaymentRequestController extends Controller
                         $uuid = Str::uuid();
                         $pri->save();
                         if ($request->has($strFile)) {
-                            // Delete existing file
-                            // $existingFile = $pri->attachments()->first();
-                            // if ($existingFile) {
-                            //     dd($existingFile);
-                            //     $existingFile->delete();
-                            // }
                             $file = request()->file($strFile);
                             $filename = $pri->organization->code . '/payment-request-items/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                             $path = $filename;

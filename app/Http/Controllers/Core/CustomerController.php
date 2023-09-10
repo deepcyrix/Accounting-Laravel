@@ -218,7 +218,6 @@ class CustomerController extends Controller
             }
             $customer = (new FastExcel())->sheet(1)->import($file, function ($line) {
                 $customer = Customer::where('code', '=', $line['Code'])->first();
-                //$address = Address::find($line['Address ID']);
                 $org = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
                 if ($customer) {
                     $customer->code = $line['Code'];
@@ -273,7 +272,6 @@ class CustomerController extends Controller
                         );
                     }
                     $customer->addresses()->save($address);
-                    //$customer->addresses()->update(['is_active' => $line['Default'] == 'yes' ? true : false]);
                 }
 
                 return $customer;
