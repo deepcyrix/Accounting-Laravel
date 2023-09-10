@@ -126,4 +126,24 @@ class Money
 
         return $rates[$toCurrency];
     }
+
+    public static function getRate($fromIsoCode, $toIsoCode): float
+    {
+        $response = Http::withHeaders([
+            'Content-Type' => 'text/plain',
+            'apikey' => 'CqrrV8tgtb1MCaOz6aJwo71se2eXQm2y',
+        ])->withOptions([
+            'keep_alive' => true,
+        ])->get('https://api.apilayer.com/exchangerates_data/latest', [
+            'symbols' => $toIsoCode,
+            'base' => $fromIsoCode,
+        ]);
+
+        $json = json_decode($response->body(), true);
+        if (!$response->ok()) {
+            throw new Exception('Failed to get exchange rate');
+        }
+
+        return $json['rates'][$toIsoCode];
+    }
 }
