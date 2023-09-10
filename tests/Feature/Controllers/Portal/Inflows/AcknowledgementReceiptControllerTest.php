@@ -19,6 +19,44 @@ class AcknowledgementReceiptControllerTest extends TestCase
         $this->withoutExceptionHandling();
     }
 
+    protected function mockPolicy($ability, $model, $result)
+    {
+        \Gate::define($ability, function ($user, $model) use ($result) {
+            return $result;
+        });
+    }
+
+    // public function test_displays_index_view_with_acknowledgement_receipt()
+    // {
+    //     // You may need to set up your test environment and user here
+
+    //     // Mock a user and organization
+    //     $user = factory(\App\User::class)->create();
+    //     $organization = factory(\App\Organization::class)->create();
+    //     $user->organization()->associate($organization);
+    //     $user->save();
+
+    //     // Mock the Request
+    //     $request = new Request();
+
+    //     // Mock the authorization check
+    //     $this->actingAs($user);
+    //     $this->mockPolicy('view-any', AcknowledgementReceipt::class, true);
+
+    //     // Call the controller method
+    //     $controller = new YourController(); // Replace with the actual namespace of your controller
+    //     $response = $controller->index($request);
+
+    //     // Assertions
+    //     $response->assertViewIs('portal.inflows.acknowledgement-receipts.index');
+    //     $response->assertViewHas('breadcrumbs');
+    //     $response->assertViewHas('org');
+    //     $response->assertViewHas('receipts');
+    //     $response->assertViewHas('banks');
+
+    //     // You can add more specific assertions as needed
+    // }
+
     public function test_displays_index_view_with_acknowledgement_receipt()
     {
         $receipts = AcknowledgementReceipt::factory()

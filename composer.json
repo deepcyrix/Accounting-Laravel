@@ -54,6 +54,7 @@
     },
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^2.12",
+        "brianium/paratest": "^6.4",
         "fakerphp/faker": "^1.21",
         "laracasts/cypress": "^3.0",
         "laravel/dusk": "^6.22",
