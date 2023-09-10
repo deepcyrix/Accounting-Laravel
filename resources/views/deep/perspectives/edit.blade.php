@@ -36,11 +36,11 @@
         Save
       </button>
     </div>
-  </div>  
+  </div>
 @endsection
 
 @section('content')
-<div class="container-fluid"> 
+<div class="container-fluid">
 
   <div class="dip-form-creation row">
 
@@ -79,7 +79,7 @@
             </a>
           </div> --}}
           <div id="tree-cfinflows-categories" class="clean-tree" style="z-index:5"></div>
-          
+
         </div>
       </div>
     </div>
@@ -94,7 +94,7 @@
             <input type="hidden" name="categories" id="selected-categories">
             <div class="mb-3">
               <label class="form-label">Name</label>
-              <input type="text" class="form-control" name="name" 
+              <input type="text" class="form-control" name="name"
               placeholder="Enter name" value="{{ $perspective->name }}" >
             </div>
             <div class="mb-3">
@@ -134,7 +134,7 @@
                   @endforeach
                 @endif
               @endforeach
-          </ul>          
+          </ul>
           </div>
         </div>
       </div>
@@ -277,8 +277,8 @@
 
 @section('page-scripts')
   {{-- <script src="{{ asset('doi/js/scripts/interface/plugins/cashflow-categories.js') }}"></script> --}}
-  
-  
+
+
   <!-- ========================================================================
   // == Includes here are the AJAX functions of categories and populating the hidden input
   // == of the categories
@@ -290,7 +290,7 @@
   <script src="{{ asset('doi/js/scripts/interface/plugins/categories-jstree.js') }}"></script>
 
   <script type="text/javascript">
-  	$(function () { 
+  	$(function () {
   		$('#module-tree').jstree({
   			core: {
 	        themes: {
@@ -306,7 +306,7 @@
 	      // ],
   		});
   	});
-  
+
   </script>
 
   <script type="text/javascript">
@@ -351,15 +351,9 @@
       @endif
     ];
 
-    
+
 
     jQuery(document).ready(function($) {
-      // var selectedModuleIds = [
-      //   @foreach($perspective->modules as $module)
-      //     '{{ $module->id }}',
-      //   @endforeach
-      // ];
-      // console.log(selectedModuleIds);
 
       var moduletree = $('#select-modules').comboTree({
         source : modulesJson,
@@ -367,14 +361,6 @@
         cascadeSelect: true,
         collapse: false,
       });
-
-      // loop through the options and set the selected property
-      // $('.comboTreeDropDownContainer').find('li').each(function() {
-      //   console.log('success');
-      //   if (selectedModuleIds.includes($(this).val())) {
-      //     $(this).prop('selected', true);
-      //   }
-      // });
 
       moduletree.onChange(function(){
         $('#module_ids').val(moduletree.getSelectedIds());

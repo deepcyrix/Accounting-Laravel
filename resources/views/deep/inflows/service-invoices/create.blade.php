@@ -379,20 +379,9 @@ ko.validation.init({
 
 var ItemBreakdown = function(){
   var self = this;
-  //self.itemLine = ko.observable(itemLine);
-  //Extend and validation belong to validation extension
   self.brk_desc = ko.observable().extend({ required: {message: 'Description Breakdown is required '} });
-  //self.brk_qty = ko.observable().extend({ required: true });
-  // self.itemLine.subscribe(function(newValue) {
-  //   console.log(self.itemLine(),newValue);
-
-  // });
   self.brk_qty = ko.observable().extend({
-    required: {message:'Quantity Breakdown is required '} ,
-    // notGreater: {
-    //   params:self.itemLine(),
-    //   message: 'Quantity Breakdown must not be greater than quantity'
-    // }
+    required: {message:'Quantity Breakdown is required '},
   });
 
 
@@ -517,8 +506,6 @@ var ItemTotal = function() {
   });
 
   self.grandVatTotal = ko.pureComputed(function() {
-    // var rtn = self.grandSubtotal() * 0.12;
-    // return rtn.toFixed(2);
     var vat = 0;
     $.each(self.lines(), function() { vat += this.vatTotal()});
     return vat.toFixed(2);
@@ -546,19 +533,6 @@ var ItemTotal = function() {
   });
 
   self.grandTotal = ko.pureComputed(function() {
-    // var rtn = parseFloat(self.grandSubtotal()) + parseFloat(self.grandVatTotal());
-    // return rtn.toFixed(2);
-      // var vat = 0;
-      // var vatx = 0;
-      // var vatr = 0;
-      // $.each(self.lines(), function() {
-      //   vat += this.vatableTotal()
-      //   vatx += this.zeroRated()
-      //   vatr += this.vatExempt()
-      // });
-      // var rtn = parseFloat(vat) + parseFloat(vatr) + parseFloat(vatx)
-      // + parseFloat(self.grandVatTotal());
-      // return rtn.toFixed(2);var vat = 0;
     rtn = parseFloat(self.grandSubtotal());
     return rtn.toFixed(2);
   });
@@ -577,7 +551,7 @@ var ItemTotal = function() {
   });
 
   self.percentTotal = ko.pureComputed(function() {
-    var total = 0; //var chs = 0;
+    var total = 0;
     $.each(self.downlines(), function() {
       total += parseFloat(this.dwn_percent());
     });
@@ -687,7 +661,6 @@ var ItemTotal = function() {
                   dwn_amt: down.dwn_amt(),
                 }
               });
-              // self.invDowns(JSON.stringify(downs));
               self.invStatus('sent');
               $("#invoice-form")[0].submit();
             } else if (result.dismiss === "cancel") {

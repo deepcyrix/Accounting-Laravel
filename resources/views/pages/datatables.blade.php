@@ -1093,7 +1093,6 @@
         var api = this.api();
         var rows = api.rows( {page:'current'} ).nodes();
         var last=null;
-        console.log(  api.rows( {page:'current'} ).nodes() );
         api.column(groupColumn, {page:'current'} ).data().each( function ( group, i ) {
           if ( last !== group ) {
               $(rows).eq( i ).before(
@@ -1197,7 +1196,6 @@
       }
   },
   dom: '<"row"<"col-12 col-md-4 d-flex justify-content-start"f><"col-12 col-md-4"l><"col-12 col-md-4 d-flex justify-content-end"<"toolbar">>>t<"row"<"col-12 col-md-6"i><"col-12 col-md-6"p>>',
-    // dom: '<"top"<"row"<"col-6"<"row d-flex justify-content-between"<"col-6"f><"col-6"l>>><"col-6 d-flex justify-content-end"<"toolbar mb-0">>>>t<"bottom"ip><"clear">',
   "lengthMenu": [[10, 25, 50, 100], [10, 25, 50, 100]]
   });
 

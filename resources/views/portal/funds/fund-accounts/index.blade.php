@@ -185,7 +185,6 @@
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('portal.fund-accounts.edit', mod_id), function (data) {
-      // console.log(data);
       offcanvas.find('#custodian_id').val(data[0].custodian_id).trigger('change');
       offcanvas.find('#category').val(data[0].category).attr('selected', 'selected');
       offcanvas.find('#label').val(data[0].label);

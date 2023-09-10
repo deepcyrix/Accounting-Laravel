@@ -36,7 +36,7 @@
         @csrf
       <div class="text-center mx-2">
         <p class="text-muted">Please confirm your account by entering tthe authorization code.</p>
-        
+
         <div class="m-3">
           <input type="text" class="passInput" name="pass" maxlength="1" autocomplete="off" autofocus>
           <input type="text" class="passInput" name="pass" maxlength="1" autocomplete="off">
@@ -50,8 +50,8 @@
             </span>
           @enderror
         </div>
-          
-          
+
+
       </div>
       <div class="card-footer">
         <div class="row align-items-center">
@@ -67,8 +67,8 @@
           </div>
         </div>
       </div>
-      
-      
+
+
     </form>
     </div>
   </div>
@@ -119,7 +119,7 @@
       // Split string to Array or characters
       const s = [...clip];
       // Populate inputs. Focus last input.
-      $inp.val(i => s[i]).eq(5).focus(); 
+      $inp.val(i => s[i]).eq(5).focus();
     },
     input(ev) { // For Typing
       const i = $inp.index(this);
@@ -129,7 +129,7 @@
       const i = $inp.index(this);
       if (!this.value && ev.key === "Backspace" && i) $inp.eq(i - 1).focus();
     }
-    
+
   });
 </script>
 <script>
@@ -138,7 +138,6 @@
     $("input[name='pass']").each(function() {
         types.push($(this).val());
     });
-    //console.log(types); // array
 
     var num = types.map(str => { return Number(str);});
     var otp = (num = []) => {

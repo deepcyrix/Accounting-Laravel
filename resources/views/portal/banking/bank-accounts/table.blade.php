@@ -8,7 +8,6 @@
           <th class="dtheader">@sortablelink('code', 'Code')</th>
           <th class="dtheader">@sortablelink('account_number','Account Number')</th>
           <th class="dtheader">@sortablelink('routing_number','Routing Number')</th>
-          {{-- <th class="dtheader">@sortablelink('account_type_id','Account Type')</th> --}}
           <th class="dtheader">@sortablelink('label')</th>
           <th class="dtheader">@sortablelink('currency_id', 'Currency')</th>
           <th class="dtheader">Balance</th>
@@ -25,7 +24,6 @@
           <td><span class="badge bg-{{ $bankAccount->is_active? 'success':'danger' }}-lt">{{ $bankAccount->bank_filter }}</span></td>
           <td>{{ '*****' . substr(vaultout($bankAccount->account_number), -4) }}</td>
           <td>{{ $bankAccount->routing_number }}</td>
-          {{-- <td>{{ $bankAccount->accountType->name }}</td> --}}
           <td>{{ $bankAccount->label }}</td>
           <td>{{ $bankAccount->currency->country_symbol }}</td>
           <td><a href="/portal/banking/bank-transactions?bank_account_id={{ vaultin($bankAccount->id) }}">{{ decimy($bankAccount->latest_entry->balance) }}</a></td>
@@ -51,9 +49,6 @@
               <li>
                 <hr class="dropdown-divider">
               </li>
-              {{-- <li>
-                <a class="dropdown-item" href="javascript:void(0);" style="color: {{ $bankAccount->is_active? 'red':'green' }} !important;"><i class="ti ti-file-symlink me-1"></i>{{ $bankAccount->is_active? 'Close':'Reactivate' }} Account</a>
-              </li> --}}
               @can('update bankaccounts')
               <li>
                 <form action="{{ route('portal.bank-accounts.toggleActive', vaultin($bankAccount->id)) }}" id="toggle-redirect" method="post">

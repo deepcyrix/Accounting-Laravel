@@ -145,8 +145,7 @@
               <label class="form-label required">Role</label>
               <select id="role-select" class="roleselect" name="roles[]" multiple required>
                 @foreach($roles as $role)
-                  <option value="{{ $role->id }}"> {{-- User --}} {{ $role->name }}</option>
-                  {{-- <option value="value{{ $role->id }}"> Manager {{ $role->name }}</option> --}}
+                  <option value="{{ $role->id }}"> {{ $role->name }}</option>
                 @endforeach
               </select>
               <div class="valid-feedback">
@@ -390,12 +389,6 @@
       $('#user_position').text(data.user.bio);
       $('#user_role').text(role);
     });
-
-    // $.get(route('portal.organization.users.permissions', user_id), function (data) {
-      // console.console.log(data.permissions);
-      // sessionStorage.removeItem('userperms');
-      // sessionStorage.setItem('userperms', data.permissions);
-    // });
   });
 </script>
 <script type="text/javascript">

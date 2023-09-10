@@ -474,7 +474,6 @@
           $('#budget-total-amt-double').text("{{ monefy($ca->budget_amt) }}");
 
           var mapLiquidations = {!! $ca->liquidations->toJson() !!};
-          // console.log(mapLiquidations);
           var msx = '';
           mapLiquidations.forEach(function(lq) {
             msx = msx + `<div class="col-5">` + lq.budget_item + `</div><div class="col-5">SD` + lq.purpose + `</div><div class="col-2 text-end">` + formatter.format(lq.budget_amt) + `</div>`;
@@ -501,7 +500,6 @@
       style: 'currency',
       currency: 'PHP',
     });
-    console.log(selectOption);
     switch (selectOption) {
       @foreach($projectCashAdvances as $pca)
         case "{{ $pca->id }}":
@@ -582,17 +580,14 @@
   });
 
   $("#atc_conf input:radio").click(() => {
-    // console.log("clicked");
     if(document.getElementById('birform_yes').checked) {
       document.getElementById('taxcode-selector').disabled = false;
     }else if(document.getElementById('birform_no').checked) {
       document.getElementById('taxcode-selector').disabled = true;
-      // document.getElementById('taxcode-selector').value = null;
       $('#taxcode-selector').val(null);
       $('#taxcode-selector').trigger('change');
     }
   });
-  //$("#atc_conf input:radio:first").prop("checked", true).trigger("click");
 
 </script>
 <script type="text/javascript">

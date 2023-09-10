@@ -1107,8 +1107,6 @@ $(document).on('change', '#sel_year', function() {
       modal = $(this);
       modal.find('#beb_date').val(bebdate);
       modal.find('#fund_account_idx').val($('#rec_fund_account').val());
-      console.log(bebdate + ' ' + $('#rec_fund_account').val());
-    // $('#modal-confirm-beb-form').attr('action', url);
   });
 </script>
 
@@ -1119,8 +1117,6 @@ $(document).on('change', '#sel_year', function() {
       modal = $(this);
       modal.find('#beb_datex').val(bebdate);
       modal.find('#fund_account_idxx').val($('#rec_fund_account').val());
-      console.log(bebdate + ' ' + $('#rec_fund_account').val());
-    // $('#modal-confirm-beb-form').attr('action', url);
   });
 </script>
 
@@ -1431,14 +1427,12 @@ $(document).on('change', '#sel_year', function() {
         if(response.grouped.length != 0){
           for (var key in response.grouped) {
             // output the key
-            //console.log(key);
             htmlList += `<div class="group group-start">
                           <h4>`+ key +`</h4>
                         </div>`
             // loop through the nested array
             response.grouped[key].forEach(function(item) {
               // output the filename property
-              //console.log(item.filename);
               url = route('portal.media-files.retrieve', item.uuid);
               htmlList += `<div class="mb-2">
                             <a href="`+ url +`" id="bs-file-item" target="_blank">

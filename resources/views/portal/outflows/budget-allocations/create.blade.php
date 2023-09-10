@@ -383,8 +383,6 @@
   if (approxDateRow.style.display !== 'none') {
     approxDateInput.addEventListener('change', function() {
       var selectedDate = this.value;
-      console.log("Approximate Date changed to: " + selectedDate);
-      // Perform additional actions or logic based on the selected date
     });
   }
 </script>
@@ -394,9 +392,6 @@
     var self = this;
     self.budget_item = ko.observable();
     self.budget_amt = ko.observable(1);
-    // self.subtotal = ko.pureComputed(function() {
-    //   return self.budget_amt();
-    // });
   };
 
   var ItemTotal = function() {
@@ -410,7 +405,6 @@
           return {
             budget_item: line.budget_item(),
             budget_amt: line.budget_amt(),
-            //subtotal: line.subtotal()
           }
         });
         self.soItems(JSON.stringify(dataToSave));

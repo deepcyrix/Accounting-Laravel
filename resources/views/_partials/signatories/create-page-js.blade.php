@@ -88,7 +88,7 @@
     });
 
     $("#add-item").click(function() {
-      console.log('btn-add-item clicked');
+      // add functions here when add button is clicked
     });
 
     $("#close-edit").click(function() {
@@ -142,7 +142,6 @@
     $("#submit-btn").submit(function(e) {
       e.preventDefault();
       const formData = $(this).serialize();
-      console.log(formData);
     });
   });
 </script>

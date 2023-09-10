@@ -209,8 +209,6 @@
     if (tabType === undefined || tabType === null) {
       tabType = 'summary';
     }
-    console.log(frequencyType);
-    console.log(tabType);
     var urlPush = '';
     var tableID = '#main-table-report';
     if (tabType == 'summary'){
@@ -222,14 +220,12 @@
     } else {
       urlPush = '/portal/reports/cash-positions-consolidated-' + frequencyType;
     }
-    console.log('to load: ' + urlPush);
     $('#loader').show();
     if(tabType != 'consolidated'){
       $.ajax({
         url: urlPush,
         type: 'GET',
         success: function(response) {
-          console.log(response);
           $('#loader').hide();
           if (tabType == 'summary'){
             $('#main-table-report').empty();
@@ -238,19 +234,15 @@
             $('#main-table-perbank-report').empty();
             $('#main-table-perbank-report').html(response.html);
           }
-          console.log('table updated');
         },
         error: function(xhr, status, error) {
           $('#loader').hide();
-          console.log(xhr.responseText);
         }
       });
     } else {
-      console.log('switched to consolidated mode');
       SwitchAllBank(frequencyType);
       SwitchPhpBank(frequencyType);
       SwitchUsdBank(frequencyType);
-      console.log('consolidated table updated');
     }
   }
 
@@ -266,7 +258,6 @@
       },
       error: function(xhr, status, error) {
         $('#loader').hide();
-        console.log(xhr.responseText);
       }
     });
   }
@@ -283,7 +274,6 @@
       },
       error: function(xhr, status, error) {
         $('#loader').hide();
-        console.log(xhr.responseText);
       }
     });
   }
@@ -300,7 +290,6 @@
       },
       error: function(xhr, status, error) {
         $('#loader').hide();
-        console.log(xhr.responseText);
       }
     });
   }
@@ -317,7 +306,6 @@
       },
       error: function(xhr, status, error) {
         $('#loader').hide();
-        console.log(xhr.responseText);
       }
     });
   }
