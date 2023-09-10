@@ -35,7 +35,7 @@
             @csrf
             @method('PATCH')
             <div class="card-body">
-              @include('_particles.org-info', ['organization' => $organization])
+              @include('_partials.displays.org-info', ['organization' => $organization])
               <div class="row">
                 <div class="col-md-6">
                   <div class="col-auto mb-sm-0 mb-1">
@@ -322,13 +322,18 @@
 </div>
 @endsection
 
+@section('modals')
+@include('_partials.modals.customer-create')
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
-  @include('_particles.customer-select')
+  @include('_partials.modals.customer-create-js')
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".customerselect").select2({
     dropdownAutoWidth: true,
@@ -355,16 +360,6 @@ function validateInput(event) {
   if (specialChars.test(input)) {
     event.preventDefault();
   }
-}
-function decimaly(value) {
-  return value.toFixed(2);
-}
-function formatCurrency(value) {
-  var formatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'PHP',
-  });
-  return formatter.format(value);
 }
 
 //Register Custom Validation

@@ -18,9 +18,9 @@
             <h2 class="mt-1 mb-4">My Account</h2>
               <div class="d-flex py-1 align-items-center">
                 @if(auser()->avatar)
-                  <img class="avatar avatar-xl me-3" 
-                  id="attachment-img-tag" 
-                  src="/{{ auser()->avatar }}" 
+                  <img class="avatar avatar-xl me-3"
+                  id="attachment-img-tag"
+                  src="/{{ auser()->avatar }}"
                   {{-- src="{{route('account.users.retrieve', auser()->uuid) }}"  --}}
                   height="40" width="40">
                 @else
@@ -38,7 +38,7 @@
                 </form>
                 <div class="text-center" id="loader" style="display: none;">
                   <div class="spinner-grow text-blue" role="status"></div>
-                </div> 
+                </div>
                 </div>
               </div>
           <form class="needs-validation" novalidate method="POST" action="{{route('user-profile-information.update')}}" enctype="multipart/form-data">
@@ -49,28 +49,28 @@
               <div class="col-md">
                 <div class="form-label required">First Name: </div>
                 <input type="text" class="form-control" name="first_name" placeholder="First Name" value="{{auser()->first_name}}" required>
-                @include('_particles.validation', [
+                @include('_partials.validation', [
                   'invalid' => 'first name required'
                 ])
               </div>
               <div class="col-md">
                 <div class="form-label">Middle Name: </div>
                 <input type="text" class="form-control" name="middle_name" placeholder="Middle Name" value="{{auser()->middle_name}}">
-                @include('_particles.validation', [
+                @include('_partials.validation', [
                   'invalid' => 'middle name required'
                 ])
               </div>
               <div class="col-md">
                 <div class="form-label required">Last Name: </div>
                 <input type="text" class="form-control" name="last_name" placeholder="Last Name" value="{{auser()->last_name}}" required>
-                @include('_particles.validation', [
+                @include('_partials.validation', [
                   'invalid' => 'last name required'
                 ])
               </div>
               <div class="col-md">
                 <div class="form-label">Suffix: </div>
                 <input type="text" class="form-control" name="suffix" placeholder="Suffix" value="{{auser()->suffix}}">
-                @include('_particles.validation', [
+                @include('_partials.validation', [
                   'invalid' => 'suffix required'
                 ])
               </div>
@@ -80,7 +80,7 @@
                 <label class="form-label required">Position</label>
                 <input type="text" class="form-control" name="bio"
                   placeholder="Position" value="{{auser()->bio}}" required>
-                  @include('_particles.validation', [
+                  @include('_partials.validation', [
                   'invalid' => 'position required'
                 ])
               </div>
@@ -90,7 +90,7 @@
                   <input type="date" class="form-control @error('birthday') is-invalid @enderror" name="birthday"
                     placeholder="2000-01-01" value="{{ date('Y-m-d', strtotime(auser()->birthday)) }}" required/>
                 </div>
-                @include('_particles.validation', [
+                @include('_partials.validation', [
                   'invalid' => 'birthday required'
                 ])
               </div>
@@ -100,7 +100,7 @@
                   <label class="form-label required">Phone <small class="text-muted"></small></label>
                   <input type="text" id="phone-mask" class="form-control" name="phone"
                     placeholder="Phone Number" value="{{auser()->phone}}" required>
-                    @include('_particles.validation', [
+                    @include('_partials.validation', [
                       'invalid' => 'phone number required'
                     ])
                 </div>
@@ -112,7 +112,7 @@
                       <strong>{{ $message }}</strong>
                     </span>
                   @enderror
-                  @include('_particles.validation', [
+                  @include('_partials.validation', [
                     'invalid' => 'email address required'
                   ])
                 </div>
@@ -148,8 +148,8 @@
       data: formData,
       processData: false,
       contentType: false,
-      beforeSend: function () 
-      { 
+      beforeSend: function ()
+      {
         $('#loader').show();
         $('#upload-avatar-form').hide();
       },
@@ -161,7 +161,7 @@
         });
       },
       complete: function ()
-      { 
+      {
         $('#loader').hide();
         $('#upload-avatar-form').show();
       },

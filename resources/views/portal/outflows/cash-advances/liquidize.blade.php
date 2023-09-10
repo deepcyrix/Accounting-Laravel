@@ -82,7 +82,6 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            {{-- @include('portal.outflows._partials.ca-steps', ['ca' => $cashAdvance]) --}}
           </div>
         </div>
         <!-- /statuses -->
@@ -440,7 +439,7 @@
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
+            @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
           </div>
         </div>
       </div>

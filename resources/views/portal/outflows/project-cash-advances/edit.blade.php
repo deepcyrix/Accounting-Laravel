@@ -24,7 +24,7 @@
           @method('PATCH')
         <div class="card card-lg">
           <div class="card-body p-3">
-            @include('_particles.org-info', ['organization' => $organization])
+            @include('_partials.displays.org-info', ['organization' => $organization])
             <section id="doc-title">
               <h1 class="text-center">PROJECT CASH ADVANCE FORM</h1>
               <div id="doc-id" class="text-center mb-3">

@@ -21,13 +21,13 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $pca])
+            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $pca])
           </div>
         </div>
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <div class="row">
               <div class="col-3">
               </div>
@@ -370,11 +370,11 @@
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <label class="form-label">For CALF Closing Requirements</label>
-              @include('_particles.span-check', ['log' => 'Payment Request exists'])
+              @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
               @if($pca->reimbursement || $pca->cashReturn)
-                @include('_particles.span-check', ['log' => 'Cash Return/Reimbursement exists'])
+                @include('_partials.displays.span-check', ['log' => 'Cash Return/Reimbursement exists'])
               @else
-                @include('_particles.span-x', ['log' => 'Cash Return/Reimbursement does not exist'])
+                @include('_partials.displays.span-x', ['log' => 'Cash Return/Reimbursement does not exist'])
               @endif
             </div>
           </div>
@@ -382,7 +382,7 @@
 
         @if($pca->status == 'liquidated' && $pca->paymentRequest && $pca->paymentRequest->status == 'Closed' && $pca->liquidations->whereNotNull('actual_amt')->count() > 0)
           @if($pca->reimbursement || $pca->cashReturn)
-            @include('_particles.approve-entry', [
+            @include('_partials.forms.approve-entry', [
               'url' => route('portal.project-cash-advances.approve', $cipher)
             ])
           @endif
@@ -392,16 +392,16 @@
               <div class="card-body row m-1">
                 <label class="form-label">For Liquidation Requirements</label>
                 @if($pca->paymentRequest)
-                  @include('_particles.span-check', ['log' => 'Payment Request exists'])
+                  @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
                   @if($pca->paymentRequest->status != 'Closed')
-                    @include('_particles.span-x', ['log' => 'Payment Request is not yet closed'])
+                    @include('_partials.displays.span-x', ['log' => 'Payment Request is not yet closed'])
                     @include('_particles.outflows-cta.ca-switcher', ['ca' => $pca])
                   @else
-                    @include('_particles.span-check', ['log' => 'Payment Request is closed'])
+                    @include('_partials.displays.span-check', ['log' => 'Payment Request is closed'])
                     @include('_particles.outflows-cta.ca-switcher', ['ca' => $pca])
                   @endif
                 @else
-                  @include('_particles.span-x', ['log' => 'Payment Request does not exist'])
+                  @include('_partials.displays.span-x', ['log' => 'Payment Request does not exist'])
                 @endif
               </div>
             </div>
@@ -415,12 +415,12 @@
           ])
         @else
           @if($pca->status == 'uploaded')
-            @include('_particles.create-prf', ['side' => 'portal','ca'=>$pca])
+            @include('_partials.forms.prf-create', ['side' => 'portal','ca'=>$pca])
           @endif
         @endif
 
         @if($pca->status == 'submitted')
-          @include('_particles.upload-file', [
+          @include('_partials.forms.file-upload', [
             'url' => route('portal.project-cash-advances.upload', $cipher),
             'entity' => 'Project Cash Advance'
           ])
@@ -428,12 +428,12 @@
 
         @if($pca->status == 'liquidated')
           {{-- @if($pca->reimbursement || $pca->cashReturn)
-            @include('_particles.approve-entry', [
+            @include('_partials.forms.approve-entry', [
               'url' => route('portal.project-cash-advances.approve', vaultin($pca->code))
             ])
           @else
         @endif --}}
-          @include('_partials.cash-end', ['ca' => $pca, 'side' => 'portal'])
+          @include('_partials.forms.cash-end', ['ca' => $pca, 'side' => 'portal'])
         @endif
 
         @if($pca->status == 'uploaded')
@@ -452,7 +452,7 @@
           @endif
         @endif
 
-        @include('_particles.multiple-uploads', [
+        @include('_partials.forms.multiple-uploads', [
           'folder' => 'Outflows',
           'model' => $pca
         ])
@@ -461,7 +461,7 @@
           @include('_particles.print-doc')
         @endif
 
-        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Project Cash Advance'])
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Project Cash Advance'])
       </div>
     </div>
   </div>

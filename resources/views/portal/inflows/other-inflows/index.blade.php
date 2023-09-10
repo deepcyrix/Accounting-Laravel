@@ -9,13 +9,13 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
+      @include('_partials.forms.search')
       @can('create otherinflows')
       <a href="{{ route('portal.other-inflows.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
@@ -47,8 +47,8 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('portal.other-inflows.batchDelete')])
-@include('_partials.delete-modal', ['entity' => 'Other Inflow'])
+@include('_partials.modals.batch-delete', ['url' => route('portal.other-inflows.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Other Inflow'])
 @endsection
 
 @section('offcanvas')
@@ -98,7 +98,7 @@
               </option>
             @endforeach
           </select>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select project'
           ])
         </div>
@@ -110,14 +110,14 @@
               <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
             @endforeach
           </select>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select customer'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label required">Description</label>
           <textarea class="form-control" name="description" rows="2" placeholder="Description" required></textarea>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter description'
           ])
         </div>
@@ -133,21 +133,21 @@
             <option value="quarterly">Quarterly</option>
             <option value="yearly">Yearly</option>
           </select>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select frequency'
           ])
         </div>
         <div id="expected-div" class="mb-3">
           <label class="form-label required">Expected Date</label>
           <input type="date" class="form-control" name="expected_date" required="true">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter expected date'
           ])
         </div>
         <div id="period-div" class="mb-3" style="display: none;">
           <label class="form-label required">Applicable Period</label>
           <input id="reportrange" type="text" class="form-control" name="range_date" required="false">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select applicable period'
             ])
         </div>
@@ -155,14 +155,14 @@
 				<div class="mb-3">
           <label class="form-label required">Expected Amount</label>
           <input type="number" class="form-control" name="expected_amt" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter expected amount'
           ])
         </div>
 				<div class="mb-3">
           <label class="form-label">Actual Amount(optional)</label>
           <input type="number" class="form-control" name="actual_amt">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter actual amount'
           ])
         </div>
@@ -173,21 +173,21 @@
 						<option value="active">Active</option>
 						<option value="received">Received</option>
           </select>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select project'
           ])
         </div>
 				<div class="mb-3">
           <label class="form-label">Received Date</label>
           <input type="date" class="form-control" name="received_date">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter received date'
           ])
         </div> --}}
 				<div class="mb-3">
           <label class="form-label">Notes</label>
           <textarea class="form-control" name="notes" rows="2" placeholder="Notes"></textarea>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter notes'
           ])
         </div>
@@ -212,10 +212,10 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
 @include('_partials.calendar-js')
 <script>
   $("#freq-type").select2({

@@ -33,7 +33,7 @@
     <div class="col-md-12 col-lg-9">
       <div id="ack-report-preview" class="card border-0 mb-3">
         <div class="card-body" id="form-printable">
-          @include('_particles.org-info', ['organization' => $org])
+          @include('_partials.displays.org-info', ['organization' => $org])
           <section id="doc-header" class="text-center pb-3">
             <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
             <div id="ack-code"><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>
@@ -81,20 +81,20 @@
         </div>
         <div class="col-md-6 col-lg-12">
           @if(!$receipt->hasFormFile())
-            @include('_particles.upload-file', [
+            @include('_partials.forms.file-upload', [
               'url' => route('portal.acknowledgement-receipts.upload', vaultin($receipt->code)),
               'entity' => 'Acknowledgement Receipt'
             ])
           @endif
         </div>
 
-        @include('_particles.multiple-uploads', [
+        @include('_partials.forms.multiple-uploads', [
           'folder' => 'Inflows',
           'model' => $receipt
         ])
 
         @include('_particles.print-doc')
-        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Acknowledgement Receipt'])
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Acknowledgement Receipt'])
       </div>
     </div>
   </div>

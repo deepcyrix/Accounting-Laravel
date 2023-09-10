@@ -6,13 +6,13 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
+      @include('_partials.forms.search')
       @can('create custodians')
       <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
@@ -49,28 +49,28 @@
         <div class="mb-3">
           <label class="form-label required">Name</label>
           <input type="text" class="form-control" maxlength="15" name="name" placeholder="Enter custodian name" id="custodian_name" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter custodian name'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label required">Position</label>
           <input type="text" class="form-control" maxlength="15" name="position" placeholder="Enter position.." id="custodian_position" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter custodian position'
           ])
         </div>
         <div class="col-md-6 mb-3">
           <label class="form-label required">Email</label>
           <input type="email" class="form-control" name="email" placeholder="Email" id="custodian_email" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter valid email'
           ])
         </div>
         <div class="col-md-6 mb-3">
           <label class="form-label">Contact Number</label>
           <input type="text" class="form-control" name="contact_num" placeholder="Contact number" id="custodian_contact">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter valid contact number'
           ])
         </div>
@@ -86,8 +86,8 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('portal.custodians.batchDelete')])
-@include('_partials.delete-modal', ['entity' => 'Custodian'])
+@include('_partials.modals.batch-delete', ['url' => route('portal.custodians.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Custodian'])
 @endsection
 
 @section('vendor-scripts')
@@ -97,10 +97,10 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
 
 <script>
   $(document).on('click', '.store-record', function () {

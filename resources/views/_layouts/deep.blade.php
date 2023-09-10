@@ -31,12 +31,10 @@
   <body data-framework="laravel">
     <div class="page content-tblr">
       @include('_layouts.sections.menu.deep-vertical')
-      {{-- @include('layouts.sections.navbar.navbar-functions') --}}
       <div class="overlay"></div>
       <div id="content" class="page-wrapper">
 
         @include('_layouts.sections.menu.deep-horizontal')
-        {{-- @include('_layouts.sections.menu.hover-menu') --}}
         @if(!empty($breadcrumbs))
           @include('_layouts.sections.breadcrumb.arrow')
         @else

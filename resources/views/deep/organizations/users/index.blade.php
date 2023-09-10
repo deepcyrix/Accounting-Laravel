@@ -8,7 +8,7 @@
 @endsection
 
 @section('pages-styles')
-@include('_partials.table-header-dark')
+@include('_partials.tables.styles.header-dark')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <style>
@@ -36,7 +36,7 @@
           <div class="row align-items-center">
             <div class="col text-center">
               <div class="subheader">Total Users</div>
-              <div class="fw-bold fs-2">{{ $org->users()->count() }}</div> 
+              <div class="fw-bold fs-2">{{ $org->users()->count() }}</div>
             </div>
           </div>
         </div>
@@ -48,7 +48,7 @@
         <div class="card-body p-2">
           <div class="row align-items-center">
             <div class="col-auto">
-              <img src="{{ route('deep.platforms.retrieve', $platform->uuid) }}" height="25" alt="{{ $platform->name }}" class="ms-1"> 
+              <img src="{{ route('deep.platforms.retrieve', $platform->uuid) }}" height="25" alt="{{ $platform->name }}" class="ms-1">
             </div>
             <div class="col">
               <div class="subheader">{{ $platform->name }}</div>
@@ -66,7 +66,7 @@
     <div class="col-3">
       <div class="col-auto ms-auto">
         <div class="btn-list">
-          <a data-bs-toggle="modal" href="#inviteUsers" role="button" 
+          <a data-bs-toggle="modal" href="#inviteUsers" role="button"
             class="btn btn-primary">
               <i class="ti ti-user-plus icon"></i>
             Invite User
@@ -199,9 +199,9 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
 <script type="text/javascript">
   $(".orgselect").select2({
     dropdownAutoWidth: true,

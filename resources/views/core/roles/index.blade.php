@@ -3,7 +3,7 @@
 @section('title', 'Roles and Permissions')
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
@@ -25,7 +25,7 @@
         </div>
       </div>
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -89,6 +89,6 @@
 
 @section('page-scripts')
 @include('_partials.checkbox-js')
-@include('_partials.batch-delete-js')
-@include('_partials.ajax-table-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.tables.ajax-table-js')
 @endsection

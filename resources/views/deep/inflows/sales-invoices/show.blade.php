@@ -25,10 +25,10 @@
       <!-- /statuses -->
       <div id="salesinvoice-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
-          @include('_particles.org-info', ['organization' => $organization])
+          @include('_partials.displays.org-info', ['organization' => $organization])
           <section id="doc-header">
             <div class="d-flex justify-content-between">
-              @include('_particles.customer-info', ['customer' => $invoice->customer])
+              @include('_partials.displays.customer-info', ['customer' => $invoice->customer])
               <div class="invoice-info px-4" style="margin-top:-6px;">
                 <span class="fw-bold form-title">SALES INVOICE</span>
                 <p id="form-control-no" class="subtitle mb-2"><strong>SLI#{{ $invoice->code }}</strong></p>
@@ -220,7 +220,7 @@
               </div>
             </div>
           @else
-            @include('_particles.upload-file', [
+            @include('_partials.forms.file-upload', [
               'url' => route('deep.sales-invoices.upload', $cipher),
               'entity' => 'Sales Invoice'
             ])
@@ -244,7 +244,7 @@
           @break
         @case('Fully collected')
           @if($invoice->tax_code_id)
-            @include('_particles.upload-file', [
+            @include('_partials.forms.file-upload', [
                 'url' => route('deep.sales-invoices.uploadCert', $cipher),
                 'entity' => 'Tax Certificate'
               ])
@@ -267,7 +267,7 @@
       @endif
 
         <div class="col-md-6 col-lg-12">
-        @include('_particles.multiple-uploads', [
+        @include('_partials.forms.multiple-uploads', [
           'folder' => 'Inflows',
           'model' => $invoice
         ])
@@ -276,8 +276,8 @@
           @include('_particles.print-doc')
         @endif
 
-        @include('_partials.collection-log', ['histories' => $invoice->histories])
-        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice'])
+        @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice'])
       </div>
   </div>
     </div>
@@ -302,28 +302,28 @@
           <label for="form-label required">Date</label>
           <input type="date" class="form-control
             @error('date') is-invalid @enderror" name="date" value="{{ date("m/d/Y") }}" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter start date'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label required">Amount</label>
           <input type="number" step="0.01" id="amount" class="form-control" name="amount" placeholder="Amount" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter amount'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Reference ID</label>
           <input type="text" class="form-control" name="reference" placeholder="Reference ID" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter reference'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Remarks</label>
            <textarea class="form-control" name="remarks" rows="2" placeholder="Remarks"></textarea>
-           @include('_particles.validation', [
+           @include('_partials.validation', [
             'invalid' => 'write remarks..'
           ])
         </div>

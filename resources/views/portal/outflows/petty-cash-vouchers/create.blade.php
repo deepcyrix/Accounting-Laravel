@@ -53,12 +53,12 @@
             @csrf
             <div class="card-body">
               <div class="row d-flex justify-content-between">
-                @include('_particles.org-info', ['organization' => $org])
+                @include('_partials.displays.org-info', ['organization' => $org])
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1 mt-4">
                   <div class="form-group row">
                     <label class="form-label col-3">TO</label>
                     <div class="col">
-                      @include('_partials.vendor-dropdown', ['selectName' => 'payee'])
+                      @include('_partials.forms.fields.vendors-dropdown')
                     </div>
                   </div>
                 </div>
@@ -183,14 +183,18 @@
   </div>
 @endsection
 
+@section('modals')
+@include('_partials.modals.vendor-create')
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_particles.vendor-select')
+  @include('_partials.modals.vendor-create-js')
 @endsection
 
 @section('page-scripts')
-  @include('_partials.vendor-dropdown-js')
+  @include('_partials.forms.fields.vendors-dropdown-js')
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
       $(".cvitem-repeater").repeater({

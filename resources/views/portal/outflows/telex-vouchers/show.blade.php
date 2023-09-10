@@ -40,13 +40,13 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $cv])
+            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $cv])
           </div>
         </div>
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body scroll  p-3" id="form-printable">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <div class="row d-flex justify-content-between">
               <div class="col-lg-6 col-md-4 col-sm-12 col-4 ">
                 <div class="form-group row">
@@ -154,7 +154,7 @@
         @endif
 
         @if($cv->status == 'submitted')
-          @include('_particles.upload-file', [
+          @include('_partials.forms.file-upload', [
             'entity' => 'Telex Voucher',
             'url' => route('portal.telex-vouchers.upload', $cipher)
           ])
@@ -167,7 +167,7 @@
           ])
         @else
           @if($cv->status == 'uploaded')
-            @include('_particles.create-prf', [
+            @include('_partials.forms.prf-create', [
               'side' => 'portal',
               'ca' => $cv
             ])
@@ -176,11 +176,11 @@
 
         @if($cv->status == 'uploaded' && $cv->paymentRequest)
           @if($cv->creator_id == auser()->id)
-            @include('_particles.approve-entry', ['url' => route('portal.telex-vouchers.approve', $cipher)])
+            @include('_partials.forms.approve-entry', ['url' => route('portal.telex-vouchers.approve', $cipher)])
           @endif
         @endif
 
-        @include('_particles.multiple-uploads', [
+        @include('_partials.forms.multiple-uploads', [
           'folder' => 'Outflows',
           'model' => $cv
         ])
@@ -189,7 +189,7 @@
           @include('_particles.print-doc')
         @endif
 
-        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Telex Voucher'])
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Telex Voucher'])
       </div>
     </div>
   </div>

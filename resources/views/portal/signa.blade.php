@@ -34,7 +34,7 @@
           <!-- Invoice Add-->
           <div class="card invoice-preview-card">
             <div class="card-body">
-              @include('_partials.docs-admin-section')
+              @include('_partials.signatories.create-page')
             </div>
           </div>
         </div>
@@ -77,16 +77,19 @@
   </div>
 @endsection
 
+@section('modals')
+@include('_partials.modals.customer-create')
+@endsection
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_particles.customer-select')
+  @include('_partials.modals.customer-create-js')
 @endsection
 
 
 @section('page-scripts')
-  @include('_partials.signatories-js')
+  @include('_partials.signatories.create-page-js')
 @endsection

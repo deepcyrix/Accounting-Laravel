@@ -35,14 +35,14 @@
           <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.service-invoices.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
-              @include('_particles.org-info', ['organization' => $organization])
+              @include('_partials.displays.org-info', ['organization' => $organization])
               <div class="row">
                 <div class="col-md-6">
                   <div class="col-auto mb-sm-0">
                     <h4>Invoice To: </h4>
                   </div>
                   <div class="col-md-8">
-                    @include('_partials.customer-dropdown')
+                    @include('_partials.forms.fields.customers-dropdown')
                   </div>
                 </div>
                 <div class="col-md-6">
@@ -259,11 +259,11 @@
                   </div>
                 </div>
               </div>
-              @include('_partials.documents.admin-section.signatories-create-page')
+              @include('_partials.signatories.create-page')
             </div>
           </form>
         </div>
-        @include('_partials.private-notes')
+        @include('_partials.forms.fields.private-notes')
       </div>
     </div>
     <div class="col-3">
@@ -291,6 +291,7 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
+  @include('_partials.modals.customer-create')
 @endsection
 
 @section('vendor-scripts')
@@ -298,18 +299,18 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_particles.customer-select')
+  @include('_partials.modals.customer-create-js')
 @endsection
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
-@include('_partials.documents.admin-section.signatories-create-page-js', [
+@include('_partials.signatories.create-page-js', [
   'module' => 'service-invoices'
 ])
-@include('_partials.basic-ckeditor', ['field_id' => 'public-notes-editor'])
-@include('_partials.customer-dropdown-js')
-@include('_partials.format-currency-js')
+@include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
+@include('_partials.forms.fields.customers-dropdown-js')
+@include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".projectselect").select2({
     dropdownAutoWidth: true,

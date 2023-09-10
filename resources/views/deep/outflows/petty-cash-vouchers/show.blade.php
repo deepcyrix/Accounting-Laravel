@@ -49,14 +49,14 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $cv])
+            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $cv])
           </div>
         </div>
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
             <div class="row d-flex justify-content-between">
-              @include('_particles.org-info', ['organization' => $org])
+              @include('_partials.displays.org-info', ['organization' => $org])
               <div class="col-lg-6 col-md-4 col order-2 my-auto">
                 <div class="form-group row">
                   <label class="form-label col-3 ms-2">To:</label>
@@ -182,7 +182,7 @@
           ])
         @else
           @if($cv->status == 'uploaded' || $cv->status == 'approved')
-            @include('_particles.create-prf', [
+            @include('_partials.forms.prf-create', [
               'side' => 'deep',
               'ca' => $cv
             ])
@@ -190,7 +190,7 @@
         @endif
 
         @if($cv->status == 'submitted')
-          @include('_particles.upload-file', [
+          @include('_partials.forms.file-upload', [
             'entity' => 'Petty Cash Voucher',
             'url' => route('deep.petty-cash-vouchers.upload', $cipher)
           ])
@@ -198,11 +198,11 @@
 
         @if($cv->status == 'uploaded' && $cv->paymentRequest)
           @if($cv->creator_id == auser()->id)
-            @include('_particles.approve-entry', ['url' => route('deep.petty-cash-vouchers.approve', $cipher)])
+            @include('_partials.forms.approve-entry', ['url' => route('deep.petty-cash-vouchers.approve', $cipher)])
           @endif
         @endif
 
-        @include('_particles.multiple-uploads', [
+        @include('_partials.forms.multiple-uploads', [
           'folder' => 'Outflows',
           'model' => $cv
         ])
@@ -211,7 +211,7 @@
           @include('_particles.print-doc')
         @endif
 
-        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Petty Cash Voucher'])
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Petty Cash Voucher'])
       </div>
     </div>
   </div>

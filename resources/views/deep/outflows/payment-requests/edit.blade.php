@@ -22,7 +22,7 @@
           @method('PATCH')
         <div class="card card-lg">
           <div class="card-body p-3">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <section id="doc-title">
               <h1 class="text-center">PAYMENT REQUEST FORM</h1>
               <div id="doc-id" class="text-center mb-3"><strong>PRF No. <u>{{ $pr->code }}</u></strong></div>
@@ -411,7 +411,7 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_particles.payee-select')
+
 @endsection
 
 @section('page-scripts')

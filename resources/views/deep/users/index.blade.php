@@ -6,14 +6,14 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
-      <a data-bs-toggle="modal" href="#inviteUsers" role="button" 
+      @include('_partials.forms.search')
+      <a data-bs-toggle="modal" href="#inviteUsers" role="button"
         href="#" class="btn btn-primary">
           <i class="ti ti-user-plus icon"></i>
         Invite User
@@ -48,7 +48,7 @@
         </div>
       </div>
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -314,9 +314,9 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
 
 <script type="text/javascript">
   $(".orgselect").select2({

@@ -21,7 +21,7 @@
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <div class="row mb-3">
               <div class="col">
               </div>
@@ -41,7 +41,7 @@
                         <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <div class="position-relative">
-                            @include('_partials.customer-dropdown')
+                            @include('_partials.forms.fields.customers-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                               <div class="spinner-border" role="status"></div>
                             </div>
@@ -204,17 +204,21 @@
   </div>
 @endsection
 
+@section('modals')
+@include('_partials.modals.customer-create')
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
-  @include('_particles.customer-select')
+  @include('_partials.modals.customer-create-js')
 @endsection
 
 @section('page-scripts')
 @include('_partials.validation-js')
-@include('_partials.customer-dropdown-js')
-@include('_partials.format-currency-js')
+@include('_partials.forms.fields.customers-dropdown-js')
+@include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".projectselect").select2({
     dropdownAutoWidth: true,

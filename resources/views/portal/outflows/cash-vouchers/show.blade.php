@@ -40,13 +40,13 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            @include('_partials.activity-steps', ['steps' => $steps, 'model' => $cv])
+            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $cv])
           </div>
         </div>
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body scroll  p-3" id="form-printable">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <div class="row d-flex justify-content-between">
               <div class="col-lg-4 col-md-4 col-sm-12 col-4 ">
                 <div class="form-group row">
@@ -146,12 +146,6 @@
       </div>
 
       <div class="col-lg-3">
-        <!-- status CTA switcher -->
-        {{-- @switch($cv->status)
-          @case($cv->status)
-            @include('portal.outflows._particles.cv-'.$cv->status, ['cv' => $cv])
-            @break
-        @endswitch --}}
         @if($cv->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
             'ca' => $cv,
@@ -161,7 +155,7 @@
         @endif
 
         @if($cv->status == 'submitted')
-          @include('_particles.upload-file', [
+          @include('_partials.forms.file-upload', [
             'entity' => 'Cash Voucher',
             'url' => route('portal.cash-vouchers.upload', $cipher)
           ])
@@ -174,7 +168,7 @@
           ])
         @else
           @if($cv->status == 'uploaded')
-            @include('_particles.create-prf', [
+            @include('_partials.forms.prf-create', [
               'side' => 'portal',
               'ca' => $cv
             ])
@@ -183,11 +177,11 @@
 
         @if($cv->status == 'uploaded' && $cv->paymentRequest)
           @if($cv->creator_id == auser()->id)
-            @include('_particles.approve-entry', ['url' => route('portal.cash-vouchers.approve', $cipher)])
+            @include('_partials.forms.approve-entry', ['url' => route('portal.cash-vouchers.approve', $cipher)])
           @endif
         @endif
 
-        @include('_particles.multiple-uploads', [
+        @include('_partials.forms.multiple-uploads', [
           'folder' => 'Outflows',
           'model' => $cv
         ])
@@ -196,7 +190,7 @@
           @include('_particles.print-doc')
         @endif
 
-        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Voucher'])
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Cash Voucher'])
       </div>
     </div>
   </div>

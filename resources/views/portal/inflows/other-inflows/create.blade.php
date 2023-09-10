@@ -32,7 +32,7 @@
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <section id="doc-title">
               <h1 class="text-center">OTHER INFLOW FORM</h1>
               <div id="doc-id" class="text-center mb-3">
@@ -63,7 +63,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Customer Name:</td>
                         <td class="col-8 p-2">
-                          @include('_partials.customer-dropdown')
+                          @include('_partials.forms.fields.customers-dropdown')
                         </td>
                       </tr>
                       <tr>
@@ -204,18 +204,22 @@
   </div>
 @endsection
 
+@section('modals')
+@include('_partials.modals.customer-create')
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
-  @include('_particles.customer-select')
+  @include('_partials.modals.customer-create-js')
 @endsection
 
 @section('page-scripts')
-@include('_partials.customer-dropdown-js')
-@include('_partials.format-currency-js')
+@include('_partials.forms.fields.customers-dropdown-js')
+@include('_partials.jshelpers.currency-format-js')
 <script>
   $("#freq-type").select2({
     placeholder: "Select Frequency",

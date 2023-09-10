@@ -6,13 +6,13 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
+      @include('_partials.forms.search')
       @can('create bankaccounts')
         <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
@@ -54,28 +54,28 @@
               <option value="{{$bank->id}}">{{$bank->name}}</option>
             @endforeach
           </select>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select bank'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Number</label>
           <input type="number" min="10" maxlength="12" class="form-control" name="account_number" placeholder="Enter account number" id="account_number" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter account number'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Routing Number</label>
           <input type="number" min="9" maxlength="12" class="form-control" name="routing_number" placeholder="Enter routing number" id="routing_number">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter routing number'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label required">Account Label</label>
           <input type="text" class="form-control" maxlength="20" name="label" placeholder="Enter account label" id="account_label" required>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter account label'
           ])
         </div>
@@ -90,7 +90,7 @@
                 </option>
               @endforeach
             </select>
-            @include('_particles.validation', [
+            @include('_partials.validation', [
               'invalid' => 'select account type'
             ])
           </div>
@@ -106,7 +106,7 @@
                 </option>
               @endforeach
             </select>
-            @include('_particles.validation', [
+            @include('_partials.validation', [
               'invalid' => 'select currency'
             ])
           </div>
@@ -115,14 +115,14 @@
           <div class="mb-3">
             <label class="form-label">Balance Date</label>
             <input type="date" id="bb_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
-            @include('_particles.validation', [
+            @include('_partials.validation', [
               'invalid' => 'select balance date'
             ])
           </div>
           <div class="mb-3">
             <label class="form-label" id="bb-label">Balance</label>
             <input type="number" id="bb_balance" step="0.01" class="form-control" name="balance" placeholder="Balance" value="0.00">
-            @include('_particles.validation', [
+            @include('_partials.validation', [
               'invalid' => 'enter beginning balance'
             ])
           </div>
@@ -139,8 +139,8 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('portal.bank-accounts.batchDelete')])
-@include('_partials.delete-modal', ['entity' => 'Bank'])
+@include('_partials.modals.batch-delete', ['url' => route('portal.bank-accounts.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Bank'])
 @endsection
 
 @section('vendor-scripts')
@@ -149,10 +149,10 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
 
 <script>
   $(document).on('change', '#currency_id', function () {

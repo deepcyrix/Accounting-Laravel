@@ -22,7 +22,7 @@
             @csrf
             @method('PATCH')
             <div class="card-body">
-              @include('_particles.org-info', ['organization' => $org])
+              @include('_partials.displays.org-info', ['organization' => $org])
               <div class="row d-flex justify-content-between">
                 <div class="col-lg-4 col-sm-12 order-2 order-md-1">
                   <div class="form-group row">
@@ -60,7 +60,7 @@
                   <div class="form-group row">
                     <label class="form-label col-3">Address</label>
                     <div class="col">
-                      <input type="text" name="address" class="form-control form-control-sm" 
+                      <input type="text" name="address" class="form-control form-control-sm"
                       value="{{ $cashVoucher->address }}">
                     </div>
                   </div>
@@ -77,7 +77,7 @@
                   <div class="form-group row">
                     <label class="form-label col col-3">Date: </label>
                     <div class="col">
-                      <input type="date" name="request_date" class="form-control form-control-sm" 
+                      <input type="date" name="request_date" class="form-control form-control-sm"
                       id="datepicker-2" value="{{ $cashVoucher->request_date ?? date('Y-m-d') }}"/>
                     </div>
                   </div>

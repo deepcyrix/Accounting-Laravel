@@ -29,7 +29,7 @@
   <body data-framework="laravel">
     <div class="page content-tblr">
       <div class="overlay"></div>
-      <div  id="content" class="page-wrapper"{{--  style="background:#fff" --}}>
+      <div  id="content" class="page-wrapper">
 
         @include('_layouts.sections.menu.portal-menu')
 

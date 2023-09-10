@@ -21,7 +21,7 @@
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
-           @include('_particles.org-info', ['organization' => $org])
+           @include('_partials.displays.org-info', ['organization' => $org])
             {{-- <div class="row">
               <div class="col-3">
               </div>
@@ -383,7 +383,7 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_particles.payee-select')
+
 @endsection
 
 @section('page-scripts')

@@ -25,7 +25,7 @@
       <!-- /statuses -->
       <div id="outflows-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
-          @include('_particles.org-info', ['organization' => $org])
+          @include('_partials.displays.org-info', ['organization' => $org])
 
           <section id="doc-title">
             <h1 class="text-center">PAYMENT REQUEST FORM</h1>
@@ -426,57 +426,57 @@
                 @switch($pr->mop)
                   @case('cav')
                     @if($pr->cashVoucher)
-                      @include('_particles.span-check', ['log' => 'Related Cash Voucher exists'])
+                      @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher exists'])
                       @if($pr->cashVoucher->status == 'approved')
-                        @include('_particles.span-check', ['log' => 'Related Cash Voucher is closed'])
+                        @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
                       @else
-                        @include('_particles.span-x', ['log' => 'Related Cash Voucher is not closed'])
+                        @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher is not closed'])
                       @endif
                     @else
-                      @include('_particles.span-x', ['log' => 'Related Cash Voucher does not exist'])
+                      @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher does not exist'])
                     @endif
                     @break
                   @case('chv')
                     @if($pr->checkVoucher)
-                      @include('_particles.span-check', ['log' => 'Related Check Voucher exists'])
+                      @include('_partials.displays.span-check', ['log' => 'Related Check Voucher exists'])
                       @if($pr->checkVoucher->status != 'approved')
-                        @include('_particles.span-x', ['log' => 'Related Check Voucher is not closed'])
+                        @include('_partials.displays.span-x', ['log' => 'Related Check Voucher is not closed'])
                       @else
-                        @include('_particles.span-check', ['log' => 'Related Check Voucher is closed'])
+                        @include('_partials.displays.span-check', ['log' => 'Related Check Voucher is closed'])
                       @endif
                     @else
-                      @include('_particles.span-x', ['log' => 'Related Check Voucher does not exist'])
+                      @include('_partials.displays.span-x', ['log' => 'Related Check Voucher does not exist'])
                     @endif
                     @break
                   @case('pcv')
                     @if($pr->pettyCashVoucher)
-                      @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher exists'])
+                      @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher exists'])
                       @if($pr->pettyCashVoucher->status == 'closed')
-                        @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
+                        @include('_partials.displays.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
                       @else
-                        @include('_particles.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
+                        @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
                       @endif
                     @else
-                      @include('_particles.span-x', ['log' => 'Related Petty Cash Voucher does not exist'])
+                      @include('_partials.displays.span-x', ['log' => 'Related Petty Cash Voucher does not exist'])
                     @endif
                     @break
                   @case('txv')
                     @if($pr->telexVoucher)
-                      @include('_particles.span-check', ['log' => 'Related Telex Voucher exists'])
+                      @include('_partials.displays.span-check', ['log' => 'Related Telex Voucher exists'])
                       @if($pr->telexVoucher->status == 'closed')
-                        @include('_particles.span-x', ['log' => 'Related Telex Voucher is not closed'])
+                        @include('_partials.displays.span-x', ['log' => 'Related Telex Voucher is not closed'])
                       @else
-                        @include('_particles.span-check', ['log' => 'Related TelexVoucher is closed'])
+                        @include('_partials.displays.span-check', ['log' => 'Related TelexVoucher is closed'])
                       @endif
                     @else
-                      @include('_particles.span-x', ['log' => 'Related Telex Voucher does not exist'])
+                      @include('_partials.displays.span-x', ['log' => 'Related Telex Voucher does not exist'])
                     @endif
                     @break
                   @case('wt')
                     @if($pr->hasWtFile())
-                      @include('_particles.span-check', ['log' => 'Bank/Wire Transfer file exists'])
+                      @include('_partials.displays.span-check', ['log' => 'Bank/Wire Transfer file exists'])
                     @else
-                      @include('_particles.span-x', ['log' => 'Bank/Wire Transfer file not found'])
+                      @include('_partials.displays.span-x', ['log' => 'Bank/Wire Transfer file not found'])
                     @endif
                     @break
                 @endswitch
@@ -485,7 +485,7 @@
         @endif
 
         @if($pr->currentStatus()->name == 'Approved/Uploaded PDF' && $pr->hasApprovedVoucherFile())
-          @include('_particles.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
+          @include('_partials.forms.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
         @endif
 
         @switch($pr->mop)
@@ -498,7 +498,7 @@
               ])
             @else
               @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
-                @include('_particles.create-voucher', [
+                @include('_partials.forms.voucher-create', [
                   'entity' => 'Cash Voucher',
                   'url' => route('portal.cash-vouchers.create'),
                   'cipher' => $cipher
@@ -515,7 +515,7 @@
               ])
             @else
               @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
-                @include('_particles.create-voucher', [
+                @include('_partials.forms.voucher-create', [
                   'entity' => 'Check Voucher',
                   'url' => route('portal.check-vouchers.create'),
                   'cipher' => $cipher
@@ -532,7 +532,7 @@
               ])
             @else
               @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
-                @include('_particles.create-voucher', [
+                @include('_partials.forms.voucher-create', [
                   'entity' => 'Petty Cash Voucher',
                   'url' => route('portal.petty-cash-vouchers.create'),
                   'cipher' => $cipher
@@ -549,7 +549,7 @@
               ])
             @else
               @if($pr->currentStatus()->name == 'Approved/Uploaded PDF')
-                @include('_particles.create-voucher', [
+                @include('_partials.forms.voucher-create', [
                   'entity' => 'Telex Voucher',
                   'url' => route('portal.telex-vouchers.create'),
                   'cipher' => $cipher
@@ -559,20 +559,20 @@
             @break
           @case('wt')
             @if($pr->currentStatus()->name == 'WT File Uploaded' && $pr->hasWtFile())
-              @include('_particles.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
+              @include('_partials.forms.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
             @endif
             @break
         @endswitch
 
         @if($pr->mop == 'wt' && $pr->currentStatus()->name == 'Approved/Uploaded PDF' && !$pr->hasWtFile())
-          @include('_particles.upload-file', [
+          @include('_partials.forms.file-upload', [
             'url' => route('portal.payment-requests.uploadwt', $cipher),
             'entity' => 'Bank/Wire Transfer Document'
           ])
         @endif
 
         @if($pr->currentStatus()->name == 'For Printing')
-          @include('_particles.upload-file', [
+          @include('_partials.forms.file-upload', [
             'url' => route('portal.payment-requests.upload', $cipher),
             'entity' => 'Payment Request'
           ])
@@ -603,20 +603,20 @@
             <div class="card-body row m-1">
               <label class="form-label">For Doc Review Requirements</label>
               @if($pr->paymentBreakdown)
-                @include('_particles.span-check', ['log' => 'PRF VAT Breakdown exists'])
+                @include('_partials.displays.span-check', ['log' => 'PRF VAT Breakdown exists'])
                 @if($pr->paymentBreakdown->ewt_status == 'pending')
-                  @include('_particles.span-check', ['log' => 'PRF Tax Certificate is on-hand'])
+                  @include('_partials.displays.span-check', ['log' => 'PRF Tax Certificate is on-hand'])
                 @else
-                  @include('_particles.span-x', ['log' => 'PRF Tax Certificate is pending..'])
+                  @include('_partials.displays.span-x', ['log' => 'PRF Tax Certificate is pending..'])
                 @endif
               @else
-                @include('_particles.span-x', ['log' => 'PRF VAT Breakdown does not exists'])
+                @include('_partials.displays.span-x', ['log' => 'PRF VAT Breakdown does not exists'])
               @endif
             </div>
           </div>
         @endif
 
-        @include('_particles.multiple-uploads', [
+        @include('_partials.forms.multiple-uploads', [
           'folder' => 'Outflows',
           'model' => $pr
         ])
@@ -625,7 +625,7 @@
           @include('_particles.print-doc')
         @endif
 
-        @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
+        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Payment Request'])
       </div>
     </div>
   </div>

@@ -16,7 +16,6 @@
 @endsection
 
 @section('content')
-
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
@@ -24,7 +23,7 @@
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <section id="doc-title">
               <h1 class="text-center">BUDGET ALLOCATION FORM</h1>
               <div id="doc-id" class="text-center mb-3">
@@ -56,7 +55,7 @@
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 p-2">
                           <div class="position-relative">
-                            @include('_partials.vendor-dropdown', ['selectName' => 'payee'])
+                            @include('_partials.forms.fields.vendors-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                               <div class="spinner-border" role="status"></div>
                             </div>
@@ -236,20 +235,23 @@
   </div>
 @endsection
 
+@section('modals')
+@include('_partials.modals.vendor-create')
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
-  @include('_particles.payee-select')
-  @include('_particles.vendor-select')
+  @include('_partials.modals.vendor-create-js')
 
   @endsection
 
 @section('page-scripts')
-  @include('_partials.vendor-dropdown-js')
-  @include('_partials.format-currency-js')
+  @include('_partials.forms.fields.vendors-dropdown-js')
+  @include('_partials.jshelpers.currency-format-js')
 <script>
   $(".payeeselect").select2({
     dropdownAutoWidth: true,

@@ -46,7 +46,7 @@
           @method('PATCH')
         <div class="card" id="form-printable">
           <div class="card-body px-4">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
               <section id="doc-header" class="text-center pb-3">
                 <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
                 <div id=""><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>
@@ -84,7 +84,7 @@
         </div>
         </form>
       </div>
-      
+
       <div class="col-lg-3">
         <div class="card border-0 mb-3">
           <div class="card-body row m-1">
@@ -104,38 +104,12 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
-<script>
- (function () {
-   'use strict'
-   // Fetch all the forms we want to apply custom Bootstrap validation styles to
-   var forms = document.querySelectorAll('.needs-validation');
-   // Loop over them and prevent submission
-   Array.prototype.slice.call(forms)
-     .forEach(function (form) {
-       form.addEventListener('submit', function (event) {
-         if (!form.checkValidity()) {
-           event.preventDefault();
-           event.stopPropagation();
-         }
-
-         form.classList.add('was-validated')
-       }, false);
-     });
- })()
- </script>
+@include('_partials.validation-js')
 <script type="text/javascript">
-function formatCurrency(value) {
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
-    return formatter.format(value);
-}
-var AckModel = function() {
+  var AckModel = function() {
     var self = this;
     var serverData = @json($receipt);
 

@@ -7,13 +7,13 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
+      @include('_partials.forms.search')
       @can('create paymentrequests')
       <a href="{{ route('deep.payment-requests.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
@@ -32,7 +32,7 @@
       <a class="btn btn-outline-primary" data-bs-toggle="offcanvas" href="#filtercanvas" role="button" aria-controls="offcanvasEnd"><i class="ti ti-filter icon ms-1"></i>
       </a>
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -53,8 +53,8 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('deep.payment-requests.batchDelete')])
-@include('_partials.delete-modal', ['entity' => 'Payment Request'])
+@include('_partials.modals.batch-delete', ['url' => route('deep.payment-requests.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Payment Request'])
 @endsection
 
 @section('offcanvas')
@@ -95,9 +95,9 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
 @include('_partials.calendar-js')
 @endsection

@@ -26,10 +26,10 @@
       <!-- /statuses -->
       <div id="salesorder-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
-          @include('_particles.org-info', ['organization' => $org])
+          @include('_partials.displays.org-info', ['organization' => $org])
           <section id="doc-header">
             <div class="d-flex justify-content-between">
-              @include('_particles.customer-info', ['customer' => $so->customer])
+              @include('_partials.displays.customer-info', ['customer' => $so->customer])
               <div class="invoice-info px-4" style="margin-top:-6px;">
                 <span class="fw-bold form-title">JOB ORDER</span>
                 <p id="form-control-no" class="subtitle mb-2"><strong>SO#{{ $so->code }}</strong></p>
@@ -146,14 +146,14 @@
                   </div>
                 </div>
               @else
-                @include('_particles.upload-file', [
+                @include('_partials.forms.file-upload', [
                   'url' => route('portal.job-orders.upload', $cipher),
                   'entity' => 'Job Order'
                 ])
               @endif
               @break
             @case('Approved by client')
-              @include('_particles.create-invoice', [
+              @include('_partials.forms.invoice-create', [
                 'url' => route('portal.service-invoices.create'),
                 'entity' => 'Service Invoice',
                 'cipher' => $cipher
@@ -200,7 +200,7 @@
         </div>
 
         <div class="col-md-6 col-lg-12">
-          @include('_particles.multiple-uploads', [
+          @include('_partials.forms.multiple-uploads', [
             'folder' => 'Inflows',
             'model' => $so
           ])
@@ -209,7 +209,7 @@
             @include('_particles.print-doc')
           @endif
 
-          @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Job Order'])
+          @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Job Order'])
         </div>
       </div>
     </div>

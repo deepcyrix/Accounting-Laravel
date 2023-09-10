@@ -84,13 +84,12 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            {{-- @include('deep.outflows._partials.ca-steps', ['ca' => $projectCashAdvance]) --}}
           </div>
         </div>
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            @include('_particles.org-info', ['organization' => $organization])
+            @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row">
               <div class="col-3">
               </div>
@@ -441,7 +440,7 @@
         <h3>Document Activity</h3>
         <div class="card">
           <div class="card-body">
-            @include('_partials.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
+            @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Cash Advance'])
           </div>
         </div>
       </div>

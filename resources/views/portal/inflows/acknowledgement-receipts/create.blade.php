@@ -39,7 +39,7 @@
           @csrf
         <div class="card" id="form-printable">
           <div class="card-body px-4">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
               <p align="center" style="margin:0 50px; ">&nbsp;</p>
               {{-- <h1 align="center" style="margin:0 50px; ">
                 <b style="font-weight:800">ACKNOWLEDGEMENT RECEIPT</b>
@@ -103,7 +103,7 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
-@include('_partials.format-currency-js')
+@include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
 var AckModel = function() {
     var self = this;

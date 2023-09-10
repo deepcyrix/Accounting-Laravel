@@ -6,13 +6,13 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
+      @include('_partials.forms.search')
       @can('create fundaccounts')
       <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
@@ -56,7 +56,7 @@
               </option>
             @endforeach
           </select>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select custodian'
           ])
         </div>
@@ -67,21 +67,21 @@
             <option value="revolving">Revolving</option>
             <option value="petty-cash">Petty Cash</option>
           </select>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select category'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Label</label>
           <input type="text" class="form-control" name="label" placeholder="Enter Label" id="label">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter label'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Purpose</label>
           <textarea class="form-control" name="purpose" id="purpose" rows="2" placeholder="purpose" required></textarea>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter purpose'
           ])
         </div>
@@ -95,21 +95,21 @@
               </option>
             @endforeach
           </select>
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select currency'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label">Balance Date</label>
           <input type="date" id="bb_date" class="form-control" name="date" value="{{ date('Y-m-d') }}">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'select balance date'
           ])
         </div>
         <div class="mb-3">
           <label class="form-label" id="bb-label">Balance</label>
           <input type="number" id="bb_balance" step="0.1" class="form-control" name="balance" placeholder="Balance" value="0.00">
-          @include('_particles.validation', [
+          @include('_partials.validation', [
             'invalid' => 'enter beginning balance'
           ])
         </div>
@@ -125,8 +125,8 @@
 @endsection
 
 @section('modals')
-@include('_partials.batch-delete-modal', ['url' => route('portal.fund-accounts.batchDelete')])
-@include('_partials.delete-modal', ['entity' => 'Fund'])
+@include('_partials.modals.batch-delete', ['url' => route('portal.fund-accounts.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Fund'])
 @endsection
 
 @section('vendor-scripts')
@@ -136,10 +136,10 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
-@include('_partials.delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
+@include('_partials.modals.delete-js')
 
 <script>
   $(".basic").select2({

@@ -6,13 +6,13 @@
 @endsection
 
 @section('page-styles')
-  @include('_partials.table-header-dark')
+  @include('_partials.tables.styles.header-dark')
 @endsection
 
 @section('header-actions')
   <div class="col-auto ms-auto">
     <div class="btn-list">
-      @include('_partials.search-form')
+      @include('_partials.forms.search')
       <div class="dropdown">
         <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
           <i class="ti ti-command me-1"></i> Bulk Actions
@@ -27,7 +27,7 @@
         </div>
       </div>
     </div>
-  </div>     
+  </div>
 @endsection
 
 @section('content')
@@ -150,9 +150,9 @@
 @section('page-scripts')
 @include('_partials.validation-js')
 @include('_partials.checkbox-js')
-@include('_partials.ajax-table-js')
-@include('_partials.search-js')
-@include('_partials.batch-delete-js')
+@include('_partials.tables.ajax-table-js')
+@include('_partials.forms.search-js')
+@include('_partials.modals.batch-delete-js')
 
 <script type="text/javascript">
   $(function() {
@@ -163,8 +163,8 @@
 </script>
 <script type="text/javascript">
   $('.grid-cell-copyable').off('click').on('click', function (e) {
-    var content = $(this).data('content');                        
-    var $temp = $('<input>');                    
+    var content = $(this).data('content');
+    var $temp = $('<input>');
     $("body").append($temp);
     $temp.val(content).select();
     document.execCommand("copy");

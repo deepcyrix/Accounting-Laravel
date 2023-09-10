@@ -24,7 +24,7 @@
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
-            @include('_particles.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $org])
             <section id="doc-title">
               <h1 class="text-center">BUDGET ALLOCATION FORM</h1>
               <div id="doc-id" class="text-center mb-3">
@@ -263,11 +263,11 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
-  @include('_particles.payee-select')
+
 @endsection
 
 @section('page-scripts')
-@include('_partials.format-currency-js')
+@include('_partials.jshelpers.currency-format-js')
 <script>
   $(".payeeselect").select2({
     dropdownAutoWidth: true,
