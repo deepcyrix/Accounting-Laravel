@@ -256,6 +256,7 @@ class UserController extends Controller
     public function archives()
     {
         $users = User::onlyTrashed()->get();
+
         return view('core.users.archives', compact('users'));
     }
 

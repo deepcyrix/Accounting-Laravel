@@ -281,6 +281,7 @@ class CashPositionController extends Controller
             }
             $yearBalances[$formattedYearEnd] = $yearBalance;
         }
+
         return response()->json([
           'html' => view(userSide() . '.reports.cash-position.summary.yearly')
           ->with(compact(

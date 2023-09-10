@@ -679,7 +679,6 @@ class PaymentRequestController extends Controller
 
             return redirect()->route('portal.payment-requests.show', vaultin($pr->code))
             ->withSuccess('Successfully updated the Payment Request entry');
-
         } catch (\Exception $e) {
             DB::rollback();
 

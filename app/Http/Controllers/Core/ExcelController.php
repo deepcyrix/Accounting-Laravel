@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Vendor;
-use Carbon\Carbon;
 use Rap2hpoutre\FastExcel\FastExcel;
 
 class ExcelController extends Controller

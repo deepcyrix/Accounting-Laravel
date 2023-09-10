@@ -63,7 +63,7 @@ class RollingCashController extends Controller
             ->where('status', '=', 'confirmed')
             ->max('date');
         }
-        if($latestDate === null){
+        if ($latestDate === null) {
             $latestDate = date('Y-m-d');
         }
 

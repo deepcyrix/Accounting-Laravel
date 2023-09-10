@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\MediaFile;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Facades\Image;
 use Str;
@@ -115,6 +114,7 @@ class MediaController extends Controller
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
         if ($file->attachment != null) {
             $pathToFile = storage_path('app/' . $file->attachment);
+
             return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';

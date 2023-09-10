@@ -705,6 +705,7 @@ class ExcelController extends Controller
                 }
             }
         });
+
         return (new FastExcel(generatorModel($cashVouchers, $headers, $list)))
         ->download($org->code . '-cav-report.xlsx');
     }
@@ -806,6 +807,7 @@ class ExcelController extends Controller
                 }
             }
         });
+
         return (new FastExcel($list))->download($org->code . '-pcv-report.xlsx');
     }
 
@@ -957,7 +959,6 @@ class ExcelController extends Controller
         $bankTrans->where('bank_account_id', $bank_account_id);
         $bankTrans->whereYear('date', $xyear);
 
-
         $list = collect([]);
         $bankAccount = BankAccount::find($bank_account_id);
         $bankTrans->chunk(1000, function ($bankTrans) use (&$list) {
@@ -1054,6 +1055,7 @@ class ExcelController extends Controller
                 $list->push($recordx);
             }
         });
+
         return (new FastExcel($list))->download($org->code . '-bank-accounts-report.xlsx');
     }
 }

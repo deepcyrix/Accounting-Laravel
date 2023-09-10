@@ -134,6 +134,7 @@ class RoleController extends Controller
             array_push($entitiesx, $records['name']);
         }
         $entities = array_unique($entitiesx);
+
         return view('core.roles.edit', compact('role', 'rolePermissions', 'entities'));
     }
 

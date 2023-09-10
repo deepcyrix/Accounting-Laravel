@@ -4,8 +4,6 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Str;
 
 class CheckBladeViewsFromController extends Command
 {
@@ -40,10 +38,9 @@ class CheckBladeViewsFromController extends Command
                     $viewPath = str_replace('.', '/', $view);
 
                     if (File::exists(resource_path("views/{$viewPath}.blade.php"))) {
-                        if($optionValue != 1) {
+                        if ($optionValue != 1) {
                             $this->info("View referenced in {$file->getRelativePathname()}: {$viewPath}.blade.php");
                         }
-
                     } else {
                         $this->error("View referenced in {$file->getRelativePathname()}: {$viewPath}.blade.php not found");
                     }
@@ -51,5 +48,4 @@ class CheckBladeViewsFromController extends Command
             }
         }
     }
-
 }
