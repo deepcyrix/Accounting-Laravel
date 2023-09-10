@@ -36,6 +36,26 @@ class Organization extends Model
         return $this->belongsToMany(Platform::class);
     }
 
+    public function getPrimaryCurrency()
+    {
+        return $this->currency->iso_code;
+    }
+
+    public function getSecondaryCurrency()
+    {
+        return $this->secondary->iso_code;
+    }
+
+    public function currency()
+    {
+        return $this->belongsTo(Currency::class, 'currency_id');
+    }
+
+    public function secondary()
+    {
+        return $this->belongsTo(Currency::class, 'other_currency_id');
+    }
+
     public function addresses()
     {
         return $this->morphMany(Address::class, 'addressable');
@@ -64,6 +84,11 @@ class Organization extends Model
     public function industry()
     {
         return $this->belongsTo(Industry::class);
+    }
+
+    public function feedbacks()
+    {
+        return $this->hasMany(Feedback::class);
     }
 
     public static function boot()
