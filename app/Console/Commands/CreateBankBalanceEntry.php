@@ -39,7 +39,6 @@ class CreateBankBalanceEntry extends Command
             while($latestDate->lessThanOrEqualTo($currentDate)){
                 $latestDateFormatted = $latestDate->format('Y-m-d');
                 $latestTransaction = $account->balances()->where('date','<=',$latestDateFormatted)
-                ->orderBy('status','desc')
                 ->latest('date')->first();
                 $latestDatebalanceEntry = BankBalance::accountWide($account->id)
                     ->dateWide($latestDateFormatted)->get();
