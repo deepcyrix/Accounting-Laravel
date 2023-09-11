@@ -43,9 +43,9 @@
             @endforeach
           </td>
           <td>
-            @foreach($user->organizations as $org)
+            @foreach($user->organizations as $organization)
               <span class="badge bg-primary text-capitalize fw-normal fs-6 mb-2">
-                {{ $org->name }}
+                {{ $organization->name }}
               </span>
             @endforeach
           </td>
@@ -103,4 +103,4 @@
       {!! $users->render() !!}
     </div>
 </div>
-  
+

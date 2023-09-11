@@ -24,10 +24,10 @@ class CheckVoucherController extends Controller
     public function index(Request $request)
     {
         $this->authorize('view-any', CheckVoucher::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
-            ['name' => 'Check Vouchers for ' . $org->name],
+            ['name' => 'Check Vouchers for ' . $organization->name],
         ];
 
         $search = $request->get('search', '');
@@ -47,12 +47,12 @@ class CheckVoucherController extends Controller
     public function create(Request $request)
     {
         $this->authorize('create', CheckVoucher::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('portal.check-vouchers.index'), 'name'=>'Check Vouchers'],
-            ['name'=> 'Create Check Voucher Entry for ' . $org->name],
+            ['name'=> 'Create Check Voucher Entry for ' . $organization->name],
         ];
 
         $signatories = DefaultSignatory::organizationWide()
@@ -68,7 +68,7 @@ class CheckVoucherController extends Controller
 
         $banks = Bank::all();
 
-        return view(userSide() . '.outflows.check-vouchers.create', compact('banks', 'breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
+        return view(userSide() . '.outflows.check-vouchers.create', compact('banks', 'breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'signatories'));
     }
 
     public function store(CheckVoucherStoreRequest $request)
@@ -76,12 +76,12 @@ class CheckVoucherController extends Controller
         $this->authorize('create', CheckVoucher::class);
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $cv = new CheckVoucher();
 
             $cv->payment_request_id = $request->prid ?? null;
 
-            $cv->organization_id = $org->id;
+            $cv->organization_id = $organization->id;
             $cv->creator_id = auser()->id;
             $cv->date = $request->request_date;
             $cv->status = $request->status;
@@ -97,7 +97,7 @@ class CheckVoucherController extends Controller
             $count = count($request->cv_item_group);
             for ($i = 0; $i < $count; $i++) {
                 $ci = new CheckItem();
-                $ci->organization_id = $org->id;
+                $ci->organization_id = $organization->id;
                 $ci->check_voucher_id = $cv->id;
                 $ci->name = $request->cv_item_group[$i]['particular_item'];
                 $ci->amt = $request->cv_item_group[$i]['particular_amt'];
@@ -131,7 +131,7 @@ class CheckVoucherController extends Controller
 
     public function show($cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $cv = CheckVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
         $this->authorize('view', $cv, CheckVoucher::class);
 
@@ -164,7 +164,7 @@ class CheckVoucherController extends Controller
 
             return view(userSide() . '.outflows.check-vouchers.show', compact(
                 'breadcrumbs',
-                'org',
+                'organization',
                 'signatories',
                 'cv',
                 'cipher',
@@ -180,12 +180,12 @@ class CheckVoucherController extends Controller
 
     public function edit(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('portal.check-vouchers.index'), 'name'=>'Check Vouchers'],
-            ['name'=> 'Edit Check Voucher Entry for ' . $org->name],
+            ['name'=> 'Edit Check Voucher Entry for ' . $organization->name],
         ];
 
         $payees = Vendor::organizationWide()->get();
@@ -207,7 +207,7 @@ class CheckVoucherController extends Controller
         if ($checkVoucher && $checkVoucher->status == 'draft' && $checkVoucher->organization_id == auser()->active_organization_id) {
             return view(
                 'portal.outflows.check-vouchers.edit',
-                compact('banks', 'breadcrumbs', 'org', 'payees', 'prid', 'pr', 'checkVoucher')
+                compact('banks', 'breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'checkVoucher')
             );
         } else {
             return redirect()->back()
@@ -219,13 +219,13 @@ class CheckVoucherController extends Controller
     {
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $cv = CheckVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
             $this->authorize('update', $cv, CheckVoucher::class);
 
             $cv->payment_request_id = $request->prid ?? null;
 
-            $cv->organization_id = $org->id;
+            $cv->organization_id = $organization->id;
             $cv->creator_id = auser()->id;
             $cv->date = $request->request_date;
             $cv->status = $request->status;
@@ -250,7 +250,7 @@ class CheckVoucherController extends Controller
                 $ci = CheckItem::updateOrCreate(
                     ['id' => $request->cv_item_group[$i]['particular_id'] ?? ''],
                     [
-                        'organization_id' => $org->id,
+                        'organization_id' => $organization->id,
                         'check_voucher_id' => $cv->id,
                         'name' => $request->cv_item_group[$i]['particular_item'],
                         'amt' => $request->cv_item_group[$i]['particular_amt'],
@@ -373,12 +373,12 @@ class CheckVoucherController extends Controller
     public function archives(Request $request)
     {
         $this->authorize('archive', CheckVoucher::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('portal.check-vouchers.index'), 'name'=>'Check Vouchers'],
-            ['name'=>'Check Voucher Archives for ' . $org->name],
+            ['name'=>'Check Voucher Archives for ' . $organization->name],
         ];
         $search = $request->get('search', '');
 

@@ -21,7 +21,7 @@
           <form class="project-repeater" id="cv-form" action="{{ route('deep.cash-vouchers.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
-              @include('_partials.displays.org-info', ['organization' => $org])
+              @include('_partials.displays.org-info', ['organization' => $organization])
               <div class="row d-flex justify-content-between">
                 <div class="col-lg-4 col-sm-12 order-2 order-md-1">
                   <div class="form-group row">
@@ -61,7 +61,7 @@
                   </div>
                 </div>
                 {{-- <div class="col-lg-4 col-sm-12 text-center my-auto order-1 order-md-2">
-                  <img id="client_logo" src="{{ getDynamicFile($org->logo) }}">
+                  <img id="client_logo" src="{{ getDynamicFile($organization->logo) }}">
                   <h1>Cash Voucher</h1>
                 </div> --}}
                 <div class="col-lg-4 col-sm-12 order-last">
@@ -176,7 +176,7 @@
                 <label class="form-label">Select Taxcode</label>
                 <select id="approver-select" class="approverselect">
                   <option value="" disabled selected>--Select--</option>
-                  @foreach($org->users as $user)
+                  @foreach($organization->users as $user)
                     <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
                   @endforeach
                 </select>
@@ -186,7 +186,7 @@
                 <label class="form-label">Select Reviewer</label>
                 <select id="approver-select" class="approverselect">
                   <option value="" disabled selected>--Select--</option>
-                  @foreach($org->users as $user)
+                  @foreach($organization->users as $user)
                     <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
                   @endforeach
                 </select>

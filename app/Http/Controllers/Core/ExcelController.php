@@ -11,7 +11,7 @@ class ExcelController extends Controller
 {
     public function generateCustomers()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         $customers = Customer::query()->organizationWide();
 
@@ -69,12 +69,12 @@ class ExcelController extends Controller
             }
         });
 
-        return (new FastExcel($list))->download($org->code . '-customers-report.xlsx');
+        return (new FastExcel($list))->download($organization->code . '-customers-report.xlsx');
     }
 
     public function generateVendors()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $vendors = Vendor::query()->organizationWide();
         $list = collect([]);
 
@@ -130,6 +130,6 @@ class ExcelController extends Controller
             }
         });
 
-        return (new FastExcel($list))->download($org->code . '-vendors-report.xlsx');
+        return (new FastExcel($list))->download($organization->code . '-vendors-report.xlsx');
     }
 }

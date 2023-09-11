@@ -10,7 +10,7 @@
 
 @section('content')
 <div class="container-fluid">
-  @include('_partials.org-header-menu', ['org' => $org])
+  @include('_partials.org-header-menu', ['organization' => $organization])
 </div>
 @endsection
 

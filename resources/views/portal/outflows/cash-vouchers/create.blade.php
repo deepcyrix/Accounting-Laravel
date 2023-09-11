@@ -21,7 +21,7 @@
           <form class="project-repeater" id="cv-form" action="{{ route('portal.cash-vouchers.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
-              @include('_partials.displays.org-info', ['organization' => $org])
+              @include('_partials.displays.org-info', ['organization' => $organization])
               <div class="row d-flex justify-content-between">
                 <div class="col-lg-4 col-sm-12 order-2 order-md-1">
                   <div class="form-group row">
@@ -56,7 +56,7 @@
                   </div>
                 </div>
                 {{-- <div class="col-lg-4 col-sm-12 text-center my-auto order-1 order-md-2">
-                  <img id="client_logo" src="{{ getDynamicFile($org->logo) }}">
+                  <img id="client_logo" src="{{ getDynamicFile($organization->logo) }}">
                   <h1>Cash Voucher</h1>
                 </div> --}}
                 <div class="col-lg-4 col-sm-12 order-last">

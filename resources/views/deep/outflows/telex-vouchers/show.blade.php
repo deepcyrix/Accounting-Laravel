@@ -46,7 +46,7 @@
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body scroll  p-3" id="form-printable">
-            @include('_partials.displays.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row d-flex justify-content-between">
               <div class="col-lg-6 col-md-4 col-sm-12 col-4 ">
                 <div class="form-group row">
@@ -129,7 +129,7 @@
               <div class="col-7">
                 <p>
                     RECEIVED from
-                    <strong>{{ strtoupper($org->name) }}</strong>
+                    <strong>{{ strtoupper($organization->name) }}</strong>
                     the amount of
                     <strong>{{ strtoupper(wordify($cv->total_amt)) }} ONLY</strong>
                     (<strong>{{ monefy($cv->total_amt) }}</strong>)

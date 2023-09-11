@@ -23,10 +23,10 @@ class FundTransactionController extends Controller
     {
         $this->authorize('view-any', FundTransaction::class);
 
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
-            ['name' => $org->name],
+            ['name' => $organization->name],
             ['link' => '/portal/funds/fund-transactions', 'name' => 'Fund Accounts'],
             ['name' => 'Fund Transactions'],
         ];
@@ -56,7 +56,7 @@ class FundTransactionController extends Controller
 
         return view(
             'portal.funds.fund-transactions.index',
-            compact('breadcrumbs', 'org', 'fundAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year')
+            compact('breadcrumbs', 'organization', 'fundAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year')
         );
     }
 
@@ -65,7 +65,7 @@ class FundTransactionController extends Controller
         $this->authorize('create', FundTransaction::class);
 
         $validated = $request->validated();
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $fundAcctId = $request->fund_account_id;
 
         $beginningEntry = FundBalance::accountWide($fundAcctId)->whereStatus('beginning')->first();
@@ -98,7 +98,7 @@ class FundTransactionController extends Controller
             //case: craete first running entry when there is none
             if (!$runningEntry) {
                 FundBalance::create([
-                    'organization_id' => $org->id,
+                    'organization_id' => $organization->id,
                     'fund_account_id' => $fundAcctId,
                     'date' => $request->date,
                     'balance' => $request->balance,
@@ -145,7 +145,7 @@ class FundTransactionController extends Controller
                     Storage::disk('attachments')->delete($btsd->attachment);
                 }
 
-                $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
                 $path = $file->storeAs('attachments', $path);
                 $media = new MediaFile([
@@ -176,7 +176,7 @@ class FundTransactionController extends Controller
         $this->authorize('update', FundTransaction::class);
 
         $validated = $request->validated();
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $fundAcctId = $request->fund_account_id;
         $decipher = vaultout($cipher);
         $ft = FundTransaction::organizationWide()->where('code', $decipher)->first();
@@ -189,7 +189,7 @@ class FundTransactionController extends Controller
                 if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
                     Storage::disk('attachments')->delete($btsd->attachment);
                 }
-                $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
                 $path = $file->storeAs('attachments', $path);
                 $media = new MediaFile([

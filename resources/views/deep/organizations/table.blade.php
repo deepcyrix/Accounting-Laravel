@@ -17,27 +17,27 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($organizations as $org)
+        @forelse ($organizations as $organization)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $org->id }}">
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $organization->id }}">
           </td>
-          <td>{{ $org->code }}</td>
+          <td>{{ $organization->code }}</td>
           <td class="text-primary">
-            <a href="{{ route('deep.organizations.show', vaultin($org->code)) }}">{{ $org->name }}</a>
+            <a href="{{ route('deep.organizations.show', vaultin($organization->code)) }}">{{ $organization->name }}</a>
           </td>
           <td>
-            {{ ucfirst($org->type) }}
+            {{ ucfirst($organization->type) }}
           </td>
           <td>
-            {{ ucfirst($org->industry->name ?? '') }}
+            {{ ucfirst($organization->industry->name ?? '') }}
           </td>
           <td>
-            {{ ucfirst($org->status) }}
+            {{ ucfirst($organization->status) }}
           </td>
           <td class="text-center">
-            @if($org->uuid && $org->icon_logo)
+            @if($organization->uuid && $organization->icon_logo)
               <span class="avatar avatar" style="background-image: url(
-                {{ getDynamicFile($org->icon_logo) }})">
+                {{ getDynamicFile($organization->icon_logo) }})">
               </span>
             @else
               <span class="avatar avatar" style="background-image: url({{ asset('/doi/assets/branding/fw-logo-icon.png') }})">
@@ -45,19 +45,19 @@
             @endif
           </td>
           <td>
-            @foreach($org->platforms as $platform)
+            @foreach($organization->platforms as $platform)
               <span class="badge bg-primary text-capitalize fw-normal fs-6 mb-2">
                 {{ $platform->name }}
               </span>
             @endforeach
           </td>
-          <td class="text-center">{{ $org->users()->count() }}</td>
-          <td class="text-center">{{ $org->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $organization->users()->count() }}</td>
+          <td class="text-center">{{ $organization->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $org->id }}" data-bs-toggle="offcanvas" href="#add-org" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" data-id="{{ $organization->id }}" data-bs-toggle="offcanvas" href="#add-org" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.organizations.destroy', $org->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.organizations.destroy', $organization->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
             <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
@@ -65,7 +65,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('deep.organizations.show', $org->code) }}">
+                <a class="dropdown-item" href=" {{ route('deep.organizations.show', $organization->code) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
@@ -73,15 +73,15 @@
                 <hr class="dropdown-divider">
               </li>
               <li>
-                @if(!$org->profile)
-                <a class="dropdown-item profile-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-profile" data-id="{{ vaultin($org->code) }}">
+                @if(!$organization->profile)
+                <a class="dropdown-item profile-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-profile" data-id="{{ vaultin($organization->code) }}">
                   Org Profile
                 </a>
                 @else
                 <a class="dropdown-item profile-update-record" href="javascript:void(0);" data-bs-toggle="modal"
                 data-bs-target="#entity-profile"
-                data-cipher="{{ vaultin($org->code) }}"
-                data-id="{{ $org->profile->id }}">
+                data-cipher="{{ vaultin($organization->code) }}"
+                data-id="{{ $organization->profile->id }}">
                   Org Profile
                 </a>
                 @endif

@@ -56,7 +56,7 @@
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
             <div class="row d-flex justify-content-between">
-              @include('_partials.displays.org-info', ['organization' => $org])
+              @include('_partials.displays.org-info', ['organization' => $organization])
               <div class="col-lg-6 col-md-4 col order-2 my-auto">
                 <div class="form-group row">
                   <label class="form-label col-3 ms-2">To:</label>

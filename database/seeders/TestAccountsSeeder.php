@@ -13,7 +13,7 @@ class TestAccountsSeeder extends Seeder
 {
     public function run()
     {
-        $org = Organization::create([
+        $organization = Organization::create([
             'name' => 'Test DeepOffice Inc.',
             'type' => 'deep',
             'status' => 'active',
@@ -24,17 +24,17 @@ class TestAccountsSeeder extends Seeder
 
         // Reset cached roles and permissions
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
-        setPermissionsTeamId($org->id);
+        setPermissionsTeamId($organization->id);
 
         // create roles and assign created permissions
-        $admin = Role::create(['name' => 'Administrator', 'active_organization_id' => $org->id]);
+        $admin = Role::create(['name' => 'Administrator', 'active_organization_id' => $organization->id]);
         $admin->givePermissionTo(Permission::all());
 
-        $mgr = Role::create(['name' => 'Manager', 'active_organization_id' => $org->id]);
-        $user = Role::create(['name' => 'User', 'active_organization_id' => $org->id]);
+        $mgr = Role::create(['name' => 'Manager', 'active_organization_id' => $organization->id]);
+        $user = Role::create(['name' => 'User', 'active_organization_id' => $organization->id]);
 
         $verifiedAdmin = User::create([
-            'active_organization_id' => $org->id,
+            'active_organization_id' => $organization->id,
             'first_name' => 'Tessia',
             'last_name' => 'Erilith',
             'email' => 't.erilith@deepofficegroup.com',
@@ -46,7 +46,7 @@ class TestAccountsSeeder extends Seeder
         ])->assignRole('Administrator')->markEmailAsVerified();
 
         $unverifiedAdministrator = User::create([
-            'active_organization_id' => $org->id,
+            'active_organization_id' => $organization->id,
             'first_name' => 'John Robert',
             'last_name' => 'Catalan',
             'email' => 'j.catalan@deepofficegroup.com',
@@ -58,7 +58,7 @@ class TestAccountsSeeder extends Seeder
         ])->assignRole('Administrator');
 
         $verifiedMgr = User::create([
-            'active_organization_id' => $org->id,
+            'active_organization_id' => $organization->id,
             'first_name' => 'Dan',
             'last_name' => 'Tuason',
             'email' => 'd.tuason@deepofficegroup.com',
@@ -70,7 +70,7 @@ class TestAccountsSeeder extends Seeder
         ])->assignRole('Manager')->markEmailAsVerified();
 
         $unverifiedMgr = User::create([
-            'active_organization_id' => $org->id,
+            'active_organization_id' => $organization->id,
             'first_name' => 'Harley',
             'last_name' => 'Tecson',
             'email' => 'h.tecson@deepofficegroup.com',
@@ -82,7 +82,7 @@ class TestAccountsSeeder extends Seeder
         ])->assignRole('Manager');
 
         $verifiedUser = User::create([
-            'active_organization_id' => $org->id,
+            'active_organization_id' => $organization->id,
             'first_name' => 'Rovelyn',
             'last_name' => 'Magsayo',
             'email' => 'r.magsayo@deepofficegroup.com',
@@ -94,7 +94,7 @@ class TestAccountsSeeder extends Seeder
         ])->assignRole('User')->markEmailAsVerified();
 
         $unverifiedUser = User::create([
-            'active_organization_id' => $org->id,
+            'active_organization_id' => $organization->id,
             'first_name' => 'Charity',
             'last_name' => 'Prudente',
             'email' => 'c.prudente@deepofficegroup.com',

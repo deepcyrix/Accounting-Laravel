@@ -23,10 +23,10 @@ class PettyCashVoucherController extends Controller
     public function index(Request $request)
     {
         $this->authorize('view-any', PettyCashVoucher::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
-            ['name' => 'Petty Cash Vouchers for ' . $org->name],
+            ['name' => 'Petty Cash Vouchers for ' . $organization->name],
         ];
 
         $search = $request->get('search', '');
@@ -46,12 +46,12 @@ class PettyCashVoucherController extends Controller
     public function create(Request $request)
     {
         $this->authorize('create', PettyCashVoucher::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('portal.petty-cash-vouchers.index'), 'name'=>'Petty Cash Vouchers'],
-            ['name'=> 'Create Petty Cash Voucher Entry for ' . $org->name],
+            ['name'=> 'Create Petty Cash Voucher Entry for ' . $organization->name],
         ];
 
         $signatories = DefaultSignatory::organizationWide()
@@ -65,7 +65,7 @@ class PettyCashVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        return view(userSide() . '.outflows.petty-cash-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
+        return view(userSide() . '.outflows.petty-cash-vouchers.create', compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'signatories'));
     }
 
     public function store(PcvStoreRequest $request)
@@ -73,12 +73,12 @@ class PettyCashVoucherController extends Controller
         $this->authorize('create', PettyCashVoucher::class);
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $pcv = new PettyCashVoucher();
 
             $pcv->payment_request_id = $request->prid ?? null;
 
-            $pcv->organization_id = $org->id;
+            $pcv->organization_id = $organization->id;
             $pcv->creator_id = auser()->id;
             $pcv->date = $request->request_date;
             $pcv->payor = $request->payor;
@@ -91,7 +91,7 @@ class PettyCashVoucherController extends Controller
             $count = count($request->cv_item_group);
             for ($i = 0; $i < $count; $i++) {
                 $ci = new PettyCashItem();
-                $ci->organization_id = $org->id;
+                $ci->organization_id = $organization->id;
                 $ci->petty_cash_voucher_id = $pcv->id;
                 $ci->name = $request->cv_item_group[$i]['particular_item'];
                 $ci->amt = $request->cv_item_group[$i]['particular_amt'];
@@ -148,7 +148,7 @@ class PettyCashVoucherController extends Controller
 
     public function show($cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $cv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
         $this->authorize('view', $cv, PettyCashVoucher::class);
 
@@ -180,7 +180,7 @@ class PettyCashVoucherController extends Controller
             return view(userSide() . '.outflows.petty-cash-vouchers.show', compact(
                 'breadcrumbs',
                 'activities',
-                'org',
+                'organization',
                 'signatories',
                 'cv',
                 'cipher',
@@ -195,12 +195,12 @@ class PettyCashVoucherController extends Controller
 
     public function edit(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('portal.petty-cash-vouchers.index'), 'name'=>'Petty Cash Vouchers'],
-            ['name'=> 'Edit Petty Cash Voucher Entry for ' . $org->name],
+            ['name'=> 'Edit Petty Cash Voucher Entry for ' . $organization->name],
         ];
 
         $payees = Vendor::organizationWide()->get();
@@ -220,7 +220,7 @@ class PettyCashVoucherController extends Controller
         if ($pcv && $pcv->status == 'draft' && $pcv->organization_id == auser()->active_organization_id) {
             return view(
                 'portal.outflows.petty-cash-vouchers.edit',
-                compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'pcv')
+                compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'pcv')
             );
         } else {
             return redirect()->back()
@@ -232,13 +232,13 @@ class PettyCashVoucherController extends Controller
     {
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $pcv = PettyCashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
             $this->authorize('update', $pcv, PettyCashVoucher::class);
 
             $pcv->payment_request_id = $request->prid ?? null;
 
-            $pcv->organization_id = $org->id;
+            $pcv->organization_id = $organization->id;
             $pcv->creator_id = auser()->id;
             $pcv->date = $request->request_date;
             $pcv->payor = $request->payor;
@@ -260,7 +260,7 @@ class PettyCashVoucherController extends Controller
                 $ci = PettyCashItem::updateOrCreate(
                     ['id' => $request->cv_item_group[$i]['particular_id'] ?? ''],
                     [
-                        'organization_id' => $org->id,
+                        'organization_id' => $organization->id,
                         'petty_cash_voucher_id' => $pcv->id,
                         'name' => $request->cv_item_group[$i]['particular_item'],
                         'amt' => $request->cv_item_group[$i]['particular_amt'],
@@ -404,12 +404,12 @@ class PettyCashVoucherController extends Controller
     public function archives(Request $request)
     {
         $this->authorize('archive', PettyCashVoucher::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('portal.petty-cash-vouchers.index'), 'name'=>'Petty Cash Vouchers'],
-            ['name'=>'Petty Cash Voucher Archives for ' . $org->name],
+            ['name'=>'Petty Cash Voucher Archives for ' . $organization->name],
         ];
         $search = $request->get('search', '');
 

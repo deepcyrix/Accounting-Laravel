@@ -26,7 +26,7 @@ class ExcelController extends Controller
 {
     public function generateSalesOrders()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -81,13 +81,13 @@ class ExcelController extends Controller
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel($list))->download($org->code . '-' . session('category') . '-orders-report.xlsx');
+        return (new FastExcel($list))->download($organization->code . '-' . session('category') . '-orders-report.xlsx');
     }
 
     //Variant 2 is exporting of invoices under one sheet
     public function generateInvoicesVariantTwo()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -158,13 +158,13 @@ class ExcelController extends Controller
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel($list))->download($org->code . '-' . session('category') . '-invoices-report.xlsx');
+        return (new FastExcel($list))->download($organization->code . '-' . session('category') . '-invoices-report.xlsx');
     }
 
     //related models are seperate by sheets
     public function generateInvoices()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
             $enddate = session('enddate');
@@ -236,12 +236,12 @@ class ExcelController extends Controller
         ]);
 
         return (new FastExcel($sheets))
-                            ->download($org->code . '-invoices-report.xlsx');
+                            ->download($organization->code . '-invoices-report.xlsx');
     }
 
     public function generateReceipts()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -285,12 +285,12 @@ class ExcelController extends Controller
         $list->push($date);
 
         return (new FastExcel(generatorModel($receipts, $headers, $list)))
-        ->download($org->code . '-receipts-report.xlsx');
+        ->download($organization->code . '-receipts-report.xlsx');
     }
 
     public function generateOthers()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -325,12 +325,12 @@ class ExcelController extends Controller
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel($list))->download($org->code . '-other-inflows-report.xlsx');
+        return (new FastExcel($list))->download($organization->code . '-other-inflows-report.xlsx');
     }
 
     public function generateCashAdvances()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -399,12 +399,12 @@ class ExcelController extends Controller
             'Budget Breakdown' => $list2,
         ]);
 
-        return (new FastExcel($sheets))->download($org->code . '-calf-report.xlsx');
+        return (new FastExcel($sheets))->download($organization->code . '-calf-report.xlsx');
     }
 
     public function generateProjectCashAdvances()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -479,12 +479,12 @@ class ExcelController extends Controller
             'Budget Breakdown' => $list2,
         ]);
 
-        return (new FastExcel($sheets))->download($org->code . '-pcalf-report.xlsx');
+        return (new FastExcel($sheets))->download($organization->code . '-pcalf-report.xlsx');
     }
 
     public function generatePaymentRequests()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -515,7 +515,7 @@ class ExcelController extends Controller
             }
         });
 
-        return (new FastExcel($list))->download($org->code . '-prf-report.xlsx');
+        return (new FastExcel($list))->download($organization->code . '-prf-report.xlsx');
     }
 
     public function prAdvance($pr, $list)
@@ -634,7 +634,7 @@ class ExcelController extends Controller
 
     public function generateCashVouchers()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -707,12 +707,12 @@ class ExcelController extends Controller
         });
 
         return (new FastExcel(generatorModel($cashVouchers, $headers, $list)))
-        ->download($org->code . '-cav-report.xlsx');
+        ->download($organization->code . '-cav-report.xlsx');
     }
 
     public function generateCheckVouchers()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -759,12 +759,12 @@ class ExcelController extends Controller
             }
         });
 
-        return (new FastExcel($list))->download($org->code . '-chv-report.xlsx');
+        return (new FastExcel($list))->download($organization->code . '-chv-report.xlsx');
     }
 
     public function generatePettyCashVouchers()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -808,12 +808,12 @@ class ExcelController extends Controller
             }
         });
 
-        return (new FastExcel($list))->download($org->code . '-pcv-report.xlsx');
+        return (new FastExcel($list))->download($organization->code . '-pcv-report.xlsx');
     }
 
     public function generateBudgetAllocation()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -862,12 +862,12 @@ class ExcelController extends Controller
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
-        return (new FastExcel($list))->download($org->code . '-budget-report.xlsx');
+        return (new FastExcel($list))->download($organization->code . '-budget-report.xlsx');
     }
 
     public function generateLiquidation()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -951,7 +951,7 @@ class ExcelController extends Controller
 
     public function generateBankTrans()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $xyear = session('xyear');
         $bank_account_id = session('bank_account_id');
 
@@ -989,7 +989,7 @@ class ExcelController extends Controller
 
     public function generateFundTrans()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $xyear = session('xyear');
         $fund_account_id = session('fund_account_id');
 
@@ -1027,7 +1027,7 @@ class ExcelController extends Controller
 
     public function generateBankAccounts()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
 
         if (session('startdate') && session('enddate')) {
             $startdate = session('startdate');
@@ -1056,6 +1056,6 @@ class ExcelController extends Controller
             }
         });
 
-        return (new FastExcel($list))->download($org->code . '-bank-accounts-report.xlsx');
+        return (new FastExcel($list))->download($organization->code . '-bank-accounts-report.xlsx');
     }
 }

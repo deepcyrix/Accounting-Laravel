@@ -14,22 +14,22 @@ class ProfileController extends Controller
             'logo' => 'required|image|max:2048',
         ]);
 
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $uuid = Str::uuid();
-        if ($org->uuid) {
-            $uuid = $org->uuid;
+        if ($organization->uuid) {
+            $uuid = $organization->uuid;
         }
         if (request()->hasFile('logo')) {
-            if ($org->logo) {
-                deleteLocalFile($org->logo);
+            if ($organization->logo) {
+                deleteLocalFile($organization->logo);
             }
             $file = request()->file('logo');
             $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
             $path = $filename;
             $path = $file->storeAs('logos', $path, 'public');
-            $org->logo = $path;
+            $organization->logo = $path;
         }
-        $org->save();
+        $organization->save();
 
         return response()->json(['success' => true, 'message' => 'File uploaded successfully']);
     }
@@ -40,22 +40,22 @@ class ProfileController extends Controller
             'icon' => 'required|image|max:2048',
         ]);
 
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $uuid = Str::uuid();
-        if ($org->uuid) {
-            $uuid = $org->uuid;
+        if ($organization->uuid) {
+            $uuid = $organization->uuid;
         }
         if (request()->hasFile('icon')) {
-            if ($org->icon_logo) {
-                deleteLocalFile($org->icon_logo);
+            if ($organization->icon_logo) {
+                deleteLocalFile($organization->icon_logo);
             }
             $file = request()->file('icon');
             $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
             $path = $filename;
             $path = $file->storeAs('logos', $path, 'public');
-            $org->icon_logo = $path;
+            $organization->icon_logo = $path;
         }
-        $org->save();
+        $organization->save();
 
         return response()->json(['success' => true, 'message' => 'File uploaded successfully']);
     }

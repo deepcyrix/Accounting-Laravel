@@ -10,10 +10,10 @@
 
 @section('content')
 <div class="container-fluid">
-  @include('_partials.org-header-menu', ['org' => $org])
+  @include('_partials.org-header-menu', ['organization' => $organization])
 
   <div class="row row-cards">
-    @forelse($org->platforms as $platform)
+    @forelse($organization->platforms as $platform)
     <div class="col-md-6 col-xl-3">
       <div class="card">
         <div class="card-body text-center">

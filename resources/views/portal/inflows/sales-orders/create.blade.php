@@ -21,7 +21,7 @@
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
-            @include('_partials.displays.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row mb-3">
               <div class="col">
               </div>

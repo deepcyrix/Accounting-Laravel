@@ -17,4 +17,9 @@ class DefaultSignatory extends Model
     {
         return $query->where('organization_id', auser()->active_organization_id);
     }
+
+    public function scopeTypeWide($query, $type)
+    {
+        return $query->where('document_type', $type);
+    }
 }

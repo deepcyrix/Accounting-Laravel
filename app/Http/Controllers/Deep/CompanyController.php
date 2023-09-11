@@ -41,10 +41,10 @@ class CompanyController extends Controller
 
     public function retrieve($uuid)
     {
-        $org = Organization::whereUuid($uuid)->firstOrFail();
-        if ($org->logo) {
-            // return directAwsFile($org->logo);
-            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $org->logo;
+        $organization = Organization::whereUuid($uuid)->firstOrFail();
+        if ($organization->logo) {
+            // return directAwsFile($organization->logo);
+            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $organization->logo;
 
             return response()->download($pathToFile, null, [], null);
         } else {
@@ -56,10 +56,10 @@ class CompanyController extends Controller
 
     public function retrieveIcon($uuid)
     {
-        $org = Organization::whereUuid($uuid)->firstOrFail();
-        if ($org->icon_logo) {
-            // return directAwsFile($org->icon_logo);
-            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $org->icon_logo;
+        $organization = Organization::whereUuid($uuid)->firstOrFail();
+        if ($organization->icon_logo) {
+            // return directAwsFile($organization->icon_logo);
+            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $organization->icon_logo;
 
             return response()->download($pathToFile, null, [], null);
         } else {

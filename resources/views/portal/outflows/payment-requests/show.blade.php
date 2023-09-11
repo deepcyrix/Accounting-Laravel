@@ -25,7 +25,7 @@
       <!-- /statuses -->
       <div id="outflows-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
-          @include('_partials.displays.org-info', ['organization' => $org])
+          @include('_partials.displays.org-info', ['organization' => $organization])
 
           <section id="doc-title">
             <h1 class="text-center">PAYMENT REQUEST FORM</h1>
@@ -280,7 +280,7 @@
                   </tr>
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Project/Client Name:</label></td>
-                    <td class="col">{{ $pr->project->name }} /{{ $org->name }}</td>
+                    <td class="col">{{ $pr->project->name }} /{{ $organization->name }}</td>
                   </tr>
                 </tbody>
               </table>

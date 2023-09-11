@@ -21,7 +21,7 @@
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
-           @include('_partials.displays.org-info', ['organization' => $org])
+           @include('_partials.displays.org-info', ['organization' => $organization])
             <section id="doc-title">
               <h1 class="text-center">PAYMENT REQUEST FORM</h1>
               <div id="doc-id" class="text-center mb-3">
@@ -315,7 +315,7 @@
                               @enderror --}}
                             </div>
                             <div class="col" style="vertical-align: sub;">
-                              <strong> /{{ $org->name }}</strong>
+                              <strong> /{{ $organization->name }}</strong>
                             </div>
                           </div>
                         </td>
@@ -419,7 +419,7 @@
     switch (selectOption) {
       @foreach($projectCashAdvances as $pca)
         case "{{ $pca->id }}":
-          $('#project_readonly_span').html("{{ $pca->project->name }}/<strong>{{ $org->name }}</strong>");
+          $('#project_readonly_span').html("{{ $pca->project->name }}/<strong>{{ $organization->name }}</strong>");
           $('#requestor_readonly_span').text("{{ $pca->requestor }}");
           $('#purpose_readonly_span').text("{{ $pca->purpose }}");
           $('#budget-total-amt-double').text("{{ monefy($pca->budget_amt) }}");

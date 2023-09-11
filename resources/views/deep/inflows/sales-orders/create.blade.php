@@ -21,13 +21,13 @@
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
-            @include('_partials.displays.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $organization])
               {{-- <div class="row">
               <div class="col-4">
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="org_logo" src="{{ getDynamicFile($org->logo) }}">
+                <img id="org_logo" src="{{ getDynamicFile($organization->logo) }}">
               </div>
               </div> --}}
             <div class="row mb-3">

@@ -51,16 +51,16 @@ class OrganizationController extends Controller
     {
         $this->authorize('create', Organization::class);
 
-        $org = new Organization();
-        $org->name = $request->name;
-        $org->type = $request->type;
-        $org->industry_id = $request->industry_id;
-        $org->currency_id = $request->currency_id;
-        $org->other_currency_id = $request->other_currency_id;
-        $org->status = $request->status;
+        $organization = new Organization();
+        $organization->name = $request->name;
+        $organization->type = $request->type;
+        $organization->industry_id = $request->industry_id;
+        $organization->currency_id = $request->currency_id;
+        $organization->other_currency_id = $request->other_currency_id;
+        $organization->status = $request->status;
 
         $uuid = Str::uuid();
-        $org->uuid = $uuid;
+        $organization->uuid = $uuid;
         if (request()->hasFile('logo')) {
             $file = request()->file('logo');
             $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
@@ -75,11 +75,11 @@ class OrganizationController extends Controller
 
             if ($response->successful()) {
                 $filename = $response->json()['filename'];
-                $org->logo = $filename;
+                $organization->logo = $filename;
             } else {
                 // Handle the case where the upload failed
             }
-            // $org->logo = $path;
+            // $organization->logo = $path;
         }
 
         if (request()->hasFile('icon_logo')) {
@@ -87,12 +87,12 @@ class OrganizationController extends Controller
             $filename = str_replace(' ', '_', $uuid) . '_icon_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
             $path = $filename;
             $path = $file->storeAs('logos', $path, 's3');
-            $org->icon_logo = $path;
+            $organization->icon_logo = $path;
         }
-        $org->save();
+        $organization->save();
 
         foreach ($request->platforms as $platform) {
-            $org->platforms()->attach([$platform]);
+            $organization->platforms()->attach([$platform]);
         }
 
         return redirect()
@@ -102,25 +102,25 @@ class OrganizationController extends Controller
 
     public function show(Request $request, $cipher)
     {
-        $org = Organization::whereCode(vaultout($cipher))->first();
-        $this->authorize('view', $org);
+        $organization = Organization::whereCode(vaultout($cipher))->first();
+        $this->authorize('view', $organization);
 
-        return view('deep.organizations.show', compact('org', 'cipher'));
+        return view('deep.organizations.show', compact('organization', 'cipher'));
     }
 
     public function showSubOrgs(Request $request, $cipher)
     {
-        $org = Organization::with(['children.industry', 'children' => fn ($q) => $q->withCount('users')])->whereCode(vaultout($cipher))->first();
-        $this->authorize('view', $org);
+        $organization = Organization::with(['children.industry', 'children' => fn ($q) => $q->withCount('users')])->whereCode(vaultout($cipher))->first();
+        $this->authorize('view', $organization);
 
-        return view('deep.organizations.suborgs', compact('org', 'cipher'));
+        return view('deep.organizations.suborgs', compact('organization', 'cipher'));
     }
 
     public function showSubApps($cipher)
     {
-        $org = Organization::with('platforms')->whereCode(vaultout($cipher))->first();
+        $organization = Organization::with('platforms')->whereCode(vaultout($cipher))->first();
 
-        return view('deep.organizations.sub-apps', compact('org', 'cipher'));
+        return view('deep.organizations.sub-apps', compact('organization', 'cipher'));
     }
 
     public function edit($id)
@@ -133,19 +133,19 @@ class OrganizationController extends Controller
 
     public function update(OrganizationUpdateRequest $request, $id)
     {
-        $org = Organization::find($id);
-        $this->authorize('update', $org);
+        $organization = Organization::find($id);
+        $this->authorize('update', $organization);
 
-        $org->name = $request->name;
-        $org->type = $request->type;
-        $org->industry_id = $request->industry_id;
-        $org->currency_id = $request->currency_id;
-        $org->other_currency_id = $request->other_currency_id;
-        $org->status = $request->status;
+        $organization->name = $request->name;
+        $organization->type = $request->type;
+        $organization->industry_id = $request->industry_id;
+        $organization->currency_id = $request->currency_id;
+        $organization->other_currency_id = $request->other_currency_id;
+        $organization->status = $request->status;
 
         $uuid = Str::uuid();
-        $org->uuid = $uuid;
-        $org->save();
+        $organization->uuid = $uuid;
+        $organization->save();
 
         $client = new Client([
             'base_uri' => config('solarflow.primecc_url'),
@@ -185,9 +185,9 @@ class OrganizationController extends Controller
             ]);
         }
 
-        $org->platforms()->detach();
+        $organization->platforms()->detach();
         foreach ($request->platforms as $platform) {
-            $org->platforms()->attach([$platform]);
+            $organization->platforms()->attach([$platform]);
         }
 
         return redirect()
@@ -197,10 +197,10 @@ class OrganizationController extends Controller
 
     public function destroy(Request $request, $id)
     {
-        $org = Organization::find($id);
-        $this->authorize('delete', $org);
+        $organization = Organization::find($id);
+        $this->authorize('delete', $organization);
 
-        $org->delete();
+        $organization->delete();
 
         return redirect()
             ->route('deep.organizations.index')
@@ -224,9 +224,9 @@ class OrganizationController extends Controller
 
     public function retrieve($uuid)
     {
-        $org = Organization::whereUuid($uuid)->firstOrFail();
-        if ($org->logo) {
-            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $org->logo;
+        $organization = Organization::whereUuid($uuid)->firstOrFail();
+        if ($organization->logo) {
+            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $organization->logo;
 
             return response()->download($pathToFile, null, [], null);
         } else {
@@ -238,9 +238,9 @@ class OrganizationController extends Controller
 
     public function retrieveIcon($uuid)
     {
-        $org = Organization::whereUuid($uuid)->firstOrFail();
-        if ($org->icon_logo) {
-            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $org->icon_logo;
+        $organization = Organization::whereUuid($uuid)->firstOrFail();
+        if ($organization->icon_logo) {
+            $pathToFile = config('solarflow.primecc_url') . '/storage/' . $organization->icon_logo;
 
             return response()->download($pathToFile, null, [], null);
         } else {

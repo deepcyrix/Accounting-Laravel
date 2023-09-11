@@ -26,7 +26,7 @@
       <!-- /statuses -->
       <div id="salesorder-doc" class="doc-preview card border-0 mb-3">
         <div id="form-printable" class="card-body">
-          @include('_partials.displays.org-info', ['organization' => $org])
+          @include('_partials.displays.org-info', ['organization' => $organization])
           <section id="doc-header">
             <div class="d-flex justify-content-between">
               @include('_partials.displays.customer-info', ['customer' => $so->customer])

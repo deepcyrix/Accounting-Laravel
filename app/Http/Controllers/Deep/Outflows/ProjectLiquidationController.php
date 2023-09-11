@@ -21,7 +21,7 @@ class ProjectLiquidationController extends Controller
 
     public function store(LiquidationStoreRequest $request)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $ca = ProjectCashAdvance::organizationWide()->whereCode($request->ca_code)->first();
         $ca->actual_amt = floatval($request->ca_actual_amt);
         if ($ca->budget_amt > $request->ca_actual_amt) {
@@ -41,7 +41,7 @@ class ProjectLiquidationController extends Controller
             } else {
                 $lq = new ProjectLiquidation();
                 $lq->cash_advance_id = $ca->id;
-                $lq->organization_id = $org->id;
+                $lq->organization_id = $organization->id;
             }
             $budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
             $actual_amt = $request->lq_item_group[$i]['lq_actual_amt'];

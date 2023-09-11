@@ -53,7 +53,7 @@
             @method('PATCh')
             <div class="card-body">
               <div class="row d-flex justify-content-between">
-                @include('_partials.displays.org-info', ['organization' => $org])
+                @include('_partials.displays.org-info', ['organization' => $organization])
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1">
                   <div class="form-group my-auto">
                     <div class="row mb-2">

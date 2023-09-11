@@ -20,7 +20,7 @@
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
-            @include('_partials.displays.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row">
               <div class="col-3">
               </div>
@@ -208,7 +208,7 @@
                         <td class="col-4 trlabel ps-2">Project/Client Name:</td>
                         <td class="col-8 ps-2">
                           <input type="hidden" name="project" value="{{ $pca->project->id }}">
-                          {{ $pca->project->name }}/<strong>{{ $org->name }}</strong>
+                          {{ $pca->project->name }}/<strong>{{ $organization->name }}</strong>
                         </td>
                       </tr>
                       <input type="hidden" name="status" value="draft" id="prf_status">

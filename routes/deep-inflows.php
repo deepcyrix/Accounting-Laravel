@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\Core\InvoiceController;
 use App\Http\Controllers\Core\OrderController;
-use App\Http\Controllers\Deep\Inflows\AcknowledgementReceiptController;
+use App\Http\Controllers\Inflows\AcknowledgementReceiptController;
 use App\Http\Controllers\Deep\Inflows\CollectionHistoryController;
 use App\Http\Controllers\Deep\Inflows\JobOrderController;
 use App\Http\Controllers\Deep\Inflows\OtherInflowController;

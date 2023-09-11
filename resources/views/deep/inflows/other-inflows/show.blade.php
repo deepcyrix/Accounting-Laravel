@@ -22,7 +22,7 @@
       <div class="col-lg-9 mb-3">
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            @include('_partials.displays.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row">
               <div class="col-3">
               </div>

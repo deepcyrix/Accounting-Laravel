@@ -18,7 +18,7 @@ class OrganizationSeeder extends Seeder
         // Organization::factory()
         //     ->count(500)
         //     ->create();
-        $org = Organization::create([
+        $organization = Organization::create([
             'name' => 'DeepOffice Inc.',
             'type' => 'deep',
             'status' => 'active',

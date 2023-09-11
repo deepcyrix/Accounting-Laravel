@@ -14,7 +14,7 @@ class PerspectiveController extends Controller
 {
     public function index(Request $request)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Settings'],
@@ -23,12 +23,12 @@ class PerspectiveController extends Controller
 
         $perspectives = Perspective::with('categories')->get();
 
-        return view('deep.perspectives.index', compact('perspectives', 'org', 'breadcrumbs'));
+        return view('deep.perspectives.index', compact('perspectives', 'organization', 'breadcrumbs'));
     }
 
     public function create()
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Settings'],
@@ -57,7 +57,7 @@ class PerspectiveController extends Controller
                 'inflows',
                 'outflows',
                 'others',
-                'org',
+                'organization',
                 'breadcrumbs',
                 'treeData'
             )
@@ -86,7 +86,7 @@ class PerspectiveController extends Controller
 
     public function edit($id)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Settings'],
@@ -118,7 +118,7 @@ class PerspectiveController extends Controller
                 'inflows',
                 'outflows',
                 'others',
-                'org',
+                'organization',
                 'breadcrumbs',
                 'treeData'
             )

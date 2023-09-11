@@ -15,8 +15,8 @@
     <div class="container-fluid">
       <div class="d-flex justify-content-start">
         <h1 class="navbar-brand navbar-brand-autodark d-none-navbar-horizontal pe-0 pe-md-3">
-          <img src="{{ getDynamicFile($org->icon_logo) }}" height="35" alt="company-name" class="me-2">
-          {{ $org->name }} </a>
+          <img src="{{ getDynamicFile($organization->icon_logo) }}" height="35" alt="company-name" class="me-2">
+          {{ $organization->name }} </a>
         </h1>
         <div class="d-flex align-items-center">
          {{--  <button type="button" class="btn btn-primary" data-bs-toggle="tooltip" data-bs-placement="top" title="Tooltip on top">
@@ -28,7 +28,7 @@
           </div>
           {{-- Total Number of Users --}}
           <div class="me-3" data-bs-toggle="tooltip" data-bs-placement="top" title="Total Users">
-            <i class="ti ti-users fw-bold me-1"></i> {{ $org->users()->count() }}
+            <i class="ti ti-users fw-bold me-1"></i> {{ $organization->users()->count() }}
           </div>
         </div>
       </div>
@@ -36,12 +36,12 @@
         <div class="d-flex align-items-center">
 
           {{-- =============== !!! Organization Types !!! ===============--}}
-          @if($org->type == 'local')
+          @if($organization->type == 'local')
           <div class="badge bg-blue-lt d-inline-flex align-items-center me-2">
             <i class="ti ti-world-download icon me-2"></i>
             <span>Local</span>
           </div>
-          @elseif($org->type == 'foreign')
+          @elseif($organization->type == 'foreign')
           <div class="badge bg-primary-lt d-inline-flex align-items-center me-2">
             <i class="ti ti-world-upload icon me-2"></i>
             <span>Foreign</span>
@@ -56,22 +56,22 @@
 
 
           {{-- =============== !!! Organization Status !!! ===============--}}
-          @if($org->status == 'local')
+          @if($organization->status == 'local')
           <div class="badge bg-azure d-inline-flex align-items-center">
             <i class="ti ti-heart-handshake icon me-2"></i>
             <span>Onboarding</span>
           </div>
-          @elseif($org->status == 'active')
+          @elseif($organization->status == 'active')
           <div class="badge bg-green d-inline-flex align-items-center">
             <i class="ti ti-circle-check icon me-2"></i>
             <span>Active</span>
           </div>
-          @elseif($org->status == 'inactive')
+          @elseif($organization->status == 'inactive')
           <div class="badge bg-muted d-inline-flex align-items-center">
             <i class="ti ti-zzz icon me-2"></i>
             <span>Inactive</span>
           </div>
-          @elseif($org->status == 'deactivated')
+          @elseif($organization->status == 'deactivated')
           <div class="badge bg-red d-inline-flex align-items-center">
             <i class="ti ti-circle-off icon me-2"></i>
             <span>Deactivated</span>

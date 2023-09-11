@@ -23,10 +23,10 @@ class BankTransactionController extends Controller
     {
         $this->authorize('view-any', BankTransaction::class);
 
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
-            ['name' => $org->name],
+            ['name' => $organization->name],
             ['link' => '/portal/banking/bank-accounts', 'name' => 'Banks Accounts'],
             ['name' => 'Bank Transactions'],
         ];
@@ -56,14 +56,14 @@ class BankTransactionController extends Controller
 
         return view(
             'portal.banking.transactions.index',
-            compact('breadcrumbs', 'org', 'bankAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year')
+            compact('breadcrumbs', 'organization', 'bankAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year')
         );
     }
 
     public function store(BankTransactionStoreRequest $request)
     {
         $validated = $request->validated();
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $bankAcctId = $request->bank_account_id;
 
         $beginningEntry = BankBalance::accountWide($bankAcctId)->whereStatus('beginning')->first();
@@ -96,7 +96,7 @@ class BankTransactionController extends Controller
             //case: create first running entry when there is none
             if (!$runningEntry) {
                 BankBalance::create([
-                    'organization_id' => $org->id,
+                    'organization_id' => $organization->id,
                     'bank_account_id' => $bankAcctId,
                     'date' => $request->date,
                     'balance' => $request->balance,
@@ -143,7 +143,7 @@ class BankTransactionController extends Controller
                     Storage::disk('attachments')->delete($btsd->attachment);
                 }
 
-                $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
                 $path = $file->storeAs('attachments', $path);
                 $media = new MediaFile([
@@ -174,7 +174,7 @@ class BankTransactionController extends Controller
         $this->authorize('update', BankTransaction::class);
 
         $validated = $request->validated();
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $decipher = vaultout($cipher);
         $bt = BankTransaction::organizationWide()->where('code', $decipher)->first();
 
@@ -186,7 +186,7 @@ class BankTransactionController extends Controller
                 if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
                     Storage::disk('attachments')->delete($btsd->attachment);
                 }
-                $filename = $org->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
                 $path = $file->storeAs('attachments', $path);
                 $media = new MediaFile([

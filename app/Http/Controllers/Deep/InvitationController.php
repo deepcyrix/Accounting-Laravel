@@ -80,9 +80,9 @@ class InvitationController extends Controller
         dispatch(new SendInvitationEmail($details->email, $details));
 
         if (request()->has('cipher')) {
-            $org = Organization::find($request->organizations[0]);
+            $organization = Organization::find($request->organizations[0]);
 
-            return redirect()->route('deep.organizations.users', vaultin($org->code))->withSuccess('User has been invited to organization!');
+            return redirect()->route('deep.organizations.users', vaultin($organization->code))->withSuccess('User has been invited to organization!');
         } else {
             return redirect()->route('deep.users.index')
             ->withSuccess('New user has been invited!');
@@ -169,10 +169,10 @@ class InvitationController extends Controller
                 $organizations = explode(', ', $invitation->organizations);
 
                 if (count($organizations) > 1) {
-                    foreach ($organizations as $org) {
-                        $user->organizations()->attach($org);
+                    foreach ($organizations as $organization) {
+                        $user->organizations()->attach($organization);
                     }
-                    $user->active_organization_id = $org;
+                    $user->active_organization_id = $organization;
                     $user->save();
                 } else {
                     $user->organizations()->attach($organizations[0]);
@@ -183,10 +183,10 @@ class InvitationController extends Controller
                 setPermissionsTeamId($user->active_organization_id);
                 $rolex = explode(', ', $invitation->roles);
                 $roles = Role::wherein('id', $rolex)->pluck('name');
-                foreach ($user->organizations as $org) {
-                    setPermissionsTeamId($org->id);
+                foreach ($user->organizations as $organization) {
+                    setPermissionsTeamId($organization->id);
                     foreach ($roles as $roleName) {
-                        $role = \App\Models\Role::where('name', $roleName)->whereActiveOrganizationId($org->id)->first();
+                        $role = \App\Models\Role::where('name', $roleName)->whereActiveOrganizationId($organization->id)->first();
                         if ($role) {
                             $user->assignRole($role);
                         }

@@ -12,8 +12,7 @@ use Illuminate\Http\Request;
  */
 function setSessionDateRangePaginate(Request $request, $key, $model, $column_name)
 {
-    $request->session()->forget([$key, 'startdate', 'enddate', 'category']);
-
+    $request->session()->forget([$key, 'startdate', 'enddate']);
     if ($request->daterange) {
         $ranges = explode(' - ', $request->daterange);
         $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0])->startOfDay();

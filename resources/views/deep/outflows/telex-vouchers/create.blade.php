@@ -21,7 +21,7 @@
           <form class="project-repeater" id="cv-form" action="{{ route('deep.telex-vouchers.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
-              @include('_partials.displays.org-info', ['organization' => $org])
+              @include('_partials.displays.org-info', ['organization' => $organization])
               <div class="row d-flex justify-content-between">
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1">
                   <div class="form-group row">
@@ -172,7 +172,7 @@
                 <label class="form-label">Select Taxcode</label>
                 <select id="approver-select" class="approverselect">
                   <option value="" disabled selected>--Select--</option>
-                  @foreach($org->users as $user)
+                  @foreach($organization->users as $user)
                     <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
                   @endforeach
                 </select>
@@ -182,7 +182,7 @@
                 <label class="form-label">Select Reviewer</label>
                 <select id="approver-select" class="approverselect">
                   <option value="" disabled selected>--Select--</option>
-                  @foreach($org->users as $user)
+                  @foreach($organization->users as $user)
                     <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
                   @endforeach
                 </select>

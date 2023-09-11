@@ -21,11 +21,11 @@ class BankAccountController extends Controller
     {
         $this->authorize('view-any', BankAccount::class);
 
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Company'],
-            ['name' => $org->name],
+            ['name' => $organization->name],
             ['name'=> 'Bank Accounts'],
         ];
 
@@ -54,9 +54,9 @@ class BankAccountController extends Controller
     {
         $this->authorize('create', BankAccount::class);
 
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $ba = BankAccount::create([
-            'organization_id' => $org->id,
+            'organization_id' => $organization->id,
             'bank_id' => $request->bank_id,
             'account_number' => vaultin($request->account_number),
             'routing_number' => $request->routing_number,
@@ -69,7 +69,7 @@ class BankAccountController extends Controller
         BankBalance::accountWide($ba->id)
             ->whereRemarks('beginning balance')
             ->firstOrCreate([
-                'organization_id' => $org->id,
+                'organization_id' => $organization->id,
                 'bank_account_id' => $ba->id,
                 'date' => $request->date ?? date('Y-m-d'),
                 'balance' => $request->balance ?? 0,
@@ -85,10 +85,10 @@ class BankAccountController extends Controller
     {
         $this->authorize('update', BankAccount::class);
 
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $ba = BankAccount::find($id);
 
-        $ba->organization_id = $org->id;
+        $ba->organization_id = $organization->id;
         $ba->bank_id = $request->bank_id;
         $ba->account_number = vaultin($request->account_number);
         $ba->routing_number = $request->routing_number;

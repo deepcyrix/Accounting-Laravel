@@ -13,11 +13,11 @@ class CustodianController extends Controller
 {
     public function index(Request $request)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Company'],
-            ['name' => $org->name],
+            ['name' => $organization->name],
             ['name'=> 'Fund Accounts'],
         ];
 

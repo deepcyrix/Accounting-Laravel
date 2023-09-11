@@ -23,10 +23,10 @@ class TelexVoucherController extends Controller
     public function index(Request $request)
     {
         $this->authorize('view-any', TelexVoucher::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
-            ['name' => 'Telex Vouchers for ' . $org->name],
+            ['name' => 'Telex Vouchers for ' . $organization->name],
         ];
 
         $search = $request->get('search', '');
@@ -46,12 +46,12 @@ class TelexVoucherController extends Controller
     public function create(Request $request)
     {
         $this->authorize('create', TelexVoucher::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('portal.telex-vouchers.index'), 'name'=>'Telex Vouchers'],
-            ['name'=> 'Create Telex Voucher Entry for ' . $org->name],
+            ['name'=> 'Create Telex Voucher Entry for ' . $organization->name],
         ];
 
         $signatories = DefaultSignatory::organizationWide()
@@ -65,7 +65,7 @@ class TelexVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        return view(userSide() . '.outflows.telex-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
+        return view(userSide() . '.outflows.telex-vouchers.create', compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'signatories'));
     }
 
     public function store(TelexVoucherStoreRequest $request)
@@ -73,12 +73,12 @@ class TelexVoucherController extends Controller
         $this->authorize('create', TelexVoucher::class);
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $cv = new TelexVoucher();
 
             $cv->payment_request_id = $request->prid ?? null;
 
-            $cv->organization_id = $org->id;
+            $cv->organization_id = $organization->id;
             $cv->creator_id = auser()->id;
             $cv->date = $request->request_date;
             $cv->receiver = $request->receiver;
@@ -92,7 +92,7 @@ class TelexVoucherController extends Controller
             $count = count($request->cv_item_group);
             for ($i = 0; $i < $count; $i++) {
                 $ci = new TelexItem();
-                $ci->organization_id = $org->id;
+                $ci->organization_id = $organization->id;
                 $ci->telex_voucher_id = $cv->id;
                 $ci->name = $request->cv_item_group[$i]['particular_item'];
                 $ci->amt = $request->cv_item_group[$i]['particular_amt'];
@@ -125,12 +125,12 @@ class TelexVoucherController extends Controller
 
     public function edit(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('portal.telex-vouchers.index'), 'name'=>'Telex Vouchers'],
-            ['name'=> 'Edit Telex Voucher Entry for ' . $org->name],
+            ['name'=> 'Edit Telex Voucher Entry for ' . $organization->name],
         ];
 
         $payees = Vendor::organizationWide()->get();
@@ -150,7 +150,7 @@ class TelexVoucherController extends Controller
         if ($telexVoucher && $telexVoucher->status == 'draft' && $telexVoucher->organization_id == auser()->active_organization_id) {
             return view(
                 'portal.outflows.telex-vouchers.edit',
-                compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'telexVoucher')
+                compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'telexVoucher')
             );
         } else {
             return redirect()->back()
@@ -162,12 +162,12 @@ class TelexVoucherController extends Controller
     {
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $cv = TelexVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
             $this->authorize('update', $cv, TelexVoucher::class);
             $cv->payment_request_id = $request->prid ?? null;
 
-            $cv->organization_id = $org->id;
+            $cv->organization_id = $organization->id;
             $cv->creator_id = auser()->id;
             $cv->date = $request->request_date;
             $cv->receiver = $request->receiver;
@@ -191,7 +191,7 @@ class TelexVoucherController extends Controller
                 $ci = TelexItem::updateOrCreate(
                     ['id' => $request->cv_item_group[$i]['particular_id'] ?? ''],
                     [
-                        'organization_id' => $org->id,
+                        'organization_id' => $organization->id,
                         'telex_voucher_id' => $cv->id,
                         'name' => $request->cv_item_group[$i]['particular_item'],
                         'amt' => $request->cv_item_group[$i]['particular_amt'],
@@ -279,7 +279,7 @@ class TelexVoucherController extends Controller
 
     public function show($cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $cv = TelexVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
         $this->authorize('view', $cv, TelexVoucher::class);
 
@@ -314,7 +314,7 @@ class TelexVoucherController extends Controller
             return view('portal.outflows.telex-vouchers.show', compact(
                 'appStatuses',
                 'breadcrumbs',
-                'org',
+                'organization',
                 'signatories',
                 'cv',
                 'cipher',
@@ -364,12 +364,12 @@ class TelexVoucherController extends Controller
     public function archives(Request $request)
     {
         $this->authorize('archive', TelexVoucher::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('portal.telex-vouchers.index'), 'name'=>'Telex Vouchers'],
-            ['name'=>'Telex Voucher Archives for ' . $org->name],
+            ['name'=>'Telex Voucher Archives for ' . $organization->name],
         ];
         $search = $request->get('search', '');
 
