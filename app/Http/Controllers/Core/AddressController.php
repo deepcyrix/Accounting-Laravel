@@ -74,17 +74,23 @@ class AddressController extends Controller
                     )
                     ->withSuccess('Address added successfully!');
             } else {
-                return redirect()
-                    ->route(
-                        url()->previous() === route('core.addresses.index') ?
-                        'core.addresses.index' :
-                        'core.addresses.book',
-                        ['model'=> class_basename($sentry), 'id'=> vaultin($sentry->code)]
-                    )
-                    ->withDanger('No addressable entries!');
+                if($sentry){
+                    return redirect()
+                        ->route(
+                            url()->previous() === route('core.addresses.index') ?
+                            'core.addresses.index' :
+                            'core.addresses.book',
+                            ['model'=> class_basename($sentry), 'id'=> vaultin($sentry->code)]
+                        )
+                        ->withDanger('No addressable entries!');
+                }
+                else{
+                    return redirect()->back()->withDanger('No addressable entries!');
+                }
             }
         } else {
-            return redirect()
+            if($sentry){
+                return redirect()
                 ->route(
                     url()->previous() === route('core.addresses.index') ?
                     'core.addresses.index' :
@@ -92,6 +98,10 @@ class AddressController extends Controller
                     ['model'=> class_basename($sentry), 'id'=> vaultin($sentry->code)]
                 )
                 ->withDanger('Module is not valid!');
+            }
+            else{
+                return redirect()->back()->withDanger('Module is not valid!');
+            }
         }
     }
 
