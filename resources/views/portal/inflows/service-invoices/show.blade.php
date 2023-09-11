@@ -256,7 +256,7 @@
         @endif
 
         <div class="col-md-6 col-lg-12">
-          @include('_partials.forms.multiple-uploads', [
+          @include('_partials.multiple-uploads', [
             'folder' => 'Inflows',
             'model' => $invoice
           ])

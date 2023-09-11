@@ -298,7 +298,7 @@
           @endif
         @endif
 
-        @include('_partials.forms.multiple-uploads', [
+        @include('_partials.multiple-uploads', [
           'folder' => 'Outflows',
           'model' => $cv
         ])
