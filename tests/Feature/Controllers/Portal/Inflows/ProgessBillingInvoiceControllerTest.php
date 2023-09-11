@@ -2,11 +2,7 @@
 
 namespace Tests\Feature\Controllers\Portal\Inflows;
 
-
 use App\Models\Inflows\Invoice;
-use App\Models\Inflows\ServiceItem;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Testing\File;
 use Illuminate\Http\Testing\FileFactory;
 use Tests\TestCase;
@@ -34,7 +30,7 @@ class ProgessBillingInvoiceControllerTest extends TestCase
         $user = $this->signInClient();
         $invoices = Invoice::factory()
             ->count(5)
-            ->create(['collection_status'=> 'unpaid','category' => 'progress-billing','creator_id'=>$user->id]);
+            ->create(['collection_status'=> 'unpaid', 'category' => 'progress-billing', 'creator_id'=>$user->id]);
 
         $response = $this->get(route('portal.progress-billing-invoices.index')); //make sure the route is correct
 
@@ -56,16 +52,16 @@ class ProgessBillingInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'vat_type' => $this->faker->randomElement(['VATable', 'VAT Exempt', 'VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
-                'brk_qty' => $qty
-            ]]
+                'brk_qty' => $qty,
+            ]],
         ]];
         $downpayments = [[
             'dwn_desc' => 'description',
             'dwn_amt' => 200,
-            'dwn_percent' => 3
+            'dwn_percent' => 3,
         ]];
         $data = Invoice::factory()
             ->make([
@@ -76,7 +72,7 @@ class ProgessBillingInvoiceControllerTest extends TestCase
                 'vat' => $vat,
                 'totalDue' => $amount,
                 'downpayments' => json_encode($downpayments),
-                'subtotalSales' => $amount
+                'subtotalSales' => $amount,
             ])
             ->toArray();
 
@@ -84,8 +80,7 @@ class ProgessBillingInvoiceControllerTest extends TestCase
 
         $inv = Invoice::latest('id')->first();
         //assert that it gets the latest data first
-        $this->assertDatabaseHas('invoices',['code'=> $inv->code]);
-
+        $this->assertDatabaseHas('invoices', ['code'=> $inv->code]);
     }
 
     public function test_updates_the_progress_billing_invoice_draft()
@@ -101,16 +96,16 @@ class ProgessBillingInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'vat_type' => $this->faker->randomElement(['VATable', 'VAT Exempt', 'VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
-                'brk_qty' => $qty
-            ]]
+                'brk_qty' => $qty,
+            ]],
         ]];
         $downpayments = [[
             'dwn_desc' => 'description',
             'dwn_amt' => 200,
-            'dwn_percent' => 3
+            'dwn_percent' => 3,
         ]];
         $inv = Invoice::factory()->create(['creator_id'=>$user->id]);
         $data = [
@@ -128,7 +123,7 @@ class ProgessBillingInvoiceControllerTest extends TestCase
             'totalDue' => $amount,
             'downpayments' => json_encode($downpayments),
             'subtotal' => $amount,
-            'total' => $amount
+            'total' => $amount,
         ];
 
         $response = $this->patch(route('portal.progress-billing-invoices.update', $inv), $data);
@@ -152,16 +147,16 @@ class ProgessBillingInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'vat_type' => $this->faker->randomElement(['VATable', 'VAT Exempt', 'VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
-                'brk_qty' => $qty
-            ]]
+                'brk_qty' => $qty,
+            ]],
         ]];
         $downpayments = [[
             'dwn_desc' => 'description',
             'dwn_amt' => 200,
-            'dwn_percent' => 3
+            'dwn_percent' => 3,
         ]];
         $data = Invoice::factory()
             ->make([
@@ -172,7 +167,7 @@ class ProgessBillingInvoiceControllerTest extends TestCase
                 'vat' => $vat,
                 'totalDue' => $amount,
                 'downpayments' => json_encode($downpayments),
-                'subtotalSales' => $amount
+                'subtotalSales' => $amount,
             ])
             ->toArray();
 
@@ -180,9 +175,9 @@ class ProgessBillingInvoiceControllerTest extends TestCase
 
         $inv = Invoice::latest('id')->first();
         //assert that it gets the latest data first
-        $this->assertDatabaseHas('invoices',['code'=> $inv->code]);
-
+        $this->assertDatabaseHas('invoices', ['code'=> $inv->code]);
     }
+
     public function test_updates_the_progress_billing_invoice_submit()
     {
         $user = $this->signInClient();
@@ -196,16 +191,16 @@ class ProgessBillingInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'vat_type' => $this->faker->randomElement(['VATable', 'VAT Exempt', 'VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
-                'brk_qty' => $qty
-            ]]
+                'brk_qty' => $qty,
+            ]],
         ]];
         $downpayments = [[
             'dwn_desc' => 'description',
             'dwn_amt' => 200,
-            'dwn_percent' => 3
+            'dwn_percent' => 3,
         ]];
         $inv = Invoice::factory()->create(['creator_id' => $user->id]);
         $data = [
@@ -239,26 +234,26 @@ class ProgessBillingInvoiceControllerTest extends TestCase
     {
         $user = $this->signInClient();
         $so = Invoice::factory()
-            ->create(['category' => 'progress-billing','creator_id' => $user->id]);
+            ->create(['category' => 'progress-billing', 'creator_id' => $user->id]);
 
         $response = $this->delete(route('portal.progress-billing-invoices.destroy', $so));
 
         $response->assertRedirect(route('portal.progress-billing-invoices.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('invoices',['id'=>$so->id]);
+        $this->assertSoftDeleted('invoices', ['id'=>$so->id]);
     }
 
     public function test_restore_the_progress_billing_invoice()
     {
         $user = $this->signInClient();
         $so = Invoice::factory()
-            ->create(['category' => 'progress-billing','creator_id' => $user->id]);
+            ->create(['category' => 'progress-billing', 'creator_id' => $user->id]);
 
         $response = $this->delete(route('portal.progress-billing-invoices.destroy', $so));
 
         $response->assertRedirect(route('portal.progress-billing-invoices.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('invoices',['id'=>$so->id]);
+        $this->assertSoftDeleted('invoices', ['id'=>$so->id]);
 
         //Check if it can view the archives first
         $response = $this->get(route('portal.progress-billing-invoices.archives'));
@@ -266,24 +261,24 @@ class ProgessBillingInvoiceControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('portal.inflows.progress-billing-invoices.archives');
 
-        $response = $this->get(route('portal.progress-billing-invoices.restore',$so->id));
+        $response = $this->get(route('portal.progress-billing-invoices.restore', $so->id));
 
         $response->assertRedirect(route('portal.progress-billing-invoices.archives'));
         //This is for normal delete
-        $this->assertDatabaseHas('invoices',['id'=>$so->id, 'deleted_at'=>null]);
+        $this->assertDatabaseHas('invoices', ['id'=>$so->id, 'deleted_at'=>null]);
     }
 
     public function test_force_deletes_the_progress_billing_invoice()
     {
         $user = $this->signInClient();
         $so = Invoice::factory()
-            ->create(['category' => 'progress-billing','creator_id' => $user->id]);
+            ->create(['category' => 'progress-billing', 'creator_id' => $user->id]);
 
         $response = $this->delete(route('portal.progress-billing-invoices.destroy', $so));
 
         $response->assertRedirect(route('portal.progress-billing-invoices.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('invoices',['id'=>$so->id]);
+        $this->assertSoftDeleted('invoices', ['id'=>$so->id]);
 
         //Check if it can view the archives first
         $response = $this->get(route('portal.progress-billing-invoices.archives'));
@@ -291,7 +286,7 @@ class ProgessBillingInvoiceControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('portal.inflows.progress-billing-invoices.archives');
 
-        $response = $this->delete(route('portal.progress-billing-invoices.forceDelete',$so->id));
+        $response = $this->delete(route('portal.progress-billing-invoices.forceDelete', $so->id));
 
         $response->assertRedirect(route('portal.progress-billing-invoices.archives'));
         //This is for normal delete
@@ -304,7 +299,7 @@ class ProgessBillingInvoiceControllerTest extends TestCase
         //$file = File::create('test.pdf', 100, 'application/pdf');
         $user = $this->signInClient();
         $so = Invoice::factory()
-            ->create(['category' => 'progress-billing','creator_id' => $user->id]);
+            ->create(['category' => 'progress-billing', 'creator_id' => $user->id]);
 
         // Create a file upload object
         $fileFactory = new FileFactory();
@@ -312,11 +307,11 @@ class ProgessBillingInvoiceControllerTest extends TestCase
         $pdfFile = $fileFactory->create('test.pdf', 100, 'application/pdf');
 
         $data = [
-            'entity_upload_file' => $pdfFile
+            'entity_upload_file' => $pdfFile,
         ];
 
-        $response = $this->post(route('portal.progress-billing-invoices.upload',vaultin($so->code)), $data);
-        $this->assertFileExists(storage_path('app/invoices/'. $so->organization->code .'/'. $so->attachments()->first()->name));
+        $response = $this->post(route('portal.progress-billing-invoices.upload', vaultin($so->code)), $data);
+        $this->assertFileExists(storage_path('app/invoices/' . $so->organization->code . '/' . $so->attachments()->first()->name));
         //$response->assertRedirect(route('portal.progress-billing-orders.show',vaultin($so->code)));
     }
 }

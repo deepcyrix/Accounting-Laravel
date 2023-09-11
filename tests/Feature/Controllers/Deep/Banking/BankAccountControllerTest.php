@@ -3,12 +3,8 @@
 namespace Tests\Feature\Controllers\Deep\Banking;
 
 use App\Models\Banking\BankAccount;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Testing\File;
-use Illuminate\Http\Testing\FileFactory;
 use Tests\TestCase;
-
 
 class BankAccountControllerTest extends TestCase
 {
@@ -50,8 +46,7 @@ class BankAccountControllerTest extends TestCase
 
         $ba = BankAccount::latest('id')->first();
         //assert that it gets the latest data first
-        $this->assertDatabaseHas('bank_accounts',['account_number'=> $ba->account_number]);
-
+        $this->assertDatabaseHas('bank_accounts', ['account_number'=> $ba->account_number]);
     }
 
     public function test_updates_the_bank_accounts()

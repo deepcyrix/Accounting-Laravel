@@ -16,8 +16,9 @@ class LoginPage extends Page
     {
         return '/login';
     }
+
     /**
-     * Abstract the Login functionality
+     * Abstract the Login functionality.
      *
      * @param  \Laravel\Dusk\Browser  $browser
      * @param  string  $name

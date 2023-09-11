@@ -6,7 +6,7 @@ use Tests\TestCase;
 
 class CurrencyFunctionsTest extends TestCase
 {
-	public function testIsDecimal()
+    public function testIsDecimal()
     {
         $this->assertTrue(is_decimal(1.23));
         $this->assertTrue(is_decimal(0.5));

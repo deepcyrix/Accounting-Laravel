@@ -3,9 +3,6 @@
 namespace Tests\Feature\Controllers\Portal\Inflows;
 
 use App\Models\Inflows\Invoice;
-use App\Models\Inflows\ServiceItem;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Testing\File;
 use Illuminate\Http\Testing\FileFactory;
 use Tests\TestCase;
@@ -33,7 +30,7 @@ class SalesInvoiceControllerTest extends TestCase
         $user = $this->signInClient();
         $invoices = Invoice::factory()
             ->count(5)
-            ->create(['collection_status'=> 'unpaid','category' => 'sales','creator_id'=>$user->id]);
+            ->create(['collection_status'=> 'unpaid', 'category' => 'sales', 'creator_id'=>$user->id]);
 
         $response = $this->get(route('portal.sales-invoices.index')); //make sure the route is correct
 
@@ -55,11 +52,11 @@ class SalesInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'vat_type' => $this->faker->randomElement(['VATable', 'VAT Exempt', 'VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
-                'brk_qty' => $qty
-            ]]
+                'brk_qty' => $qty,
+            ]],
         ]];
         // $downpayments = [[
         //     'dwn_desc' => 'description',
@@ -75,7 +72,7 @@ class SalesInvoiceControllerTest extends TestCase
                 'vat' => $vat,
                 'totalDue' => $amount,
                 //'downpayments' => json_encode($downpayments),
-                'subtotalSales' => $amount
+                'subtotalSales' => $amount,
             ])
             ->toArray();
 
@@ -83,8 +80,7 @@ class SalesInvoiceControllerTest extends TestCase
 
         $inv = Invoice::latest('id')->first();
         //assert that it gets the latest data first
-        $this->assertDatabaseHas('invoices',['code'=> $inv->code]);
-
+        $this->assertDatabaseHas('invoices', ['code'=> $inv->code]);
     }
 
     public function test_updates_the_sales_invoice_draft()
@@ -100,11 +96,11 @@ class SalesInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'vat_type' => $this->faker->randomElement(['VATable', 'VAT Exempt', 'VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
-                'brk_qty' => $qty
-            ]]
+                'brk_qty' => $qty,
+            ]],
         ]];
         // $downpayments = [[
         //     'dwn_desc' => 'description',
@@ -112,7 +108,7 @@ class SalesInvoiceControllerTest extends TestCase
         //     'dwn_percent' => 3
         // ]];
         $inv = Invoice::factory()->create([
-            'creator_id'=> $user->id
+            'creator_id'=> $user->id,
         ]);
         $data = [
             'inv_date' => $this->faker->date,
@@ -153,11 +149,11 @@ class SalesInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'vat_type' => $this->faker->randomElement(['VATable', 'VAT Exempt', 'VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
-                'brk_qty' => $qty
-            ]]
+                'brk_qty' => $qty,
+            ]],
         ]];
         $data = Invoice::factory()
             ->make([
@@ -167,7 +163,7 @@ class SalesInvoiceControllerTest extends TestCase
                 'invLines' => json_encode($invLines),
                 'vat' => $vat,
                 'totalDue' => $amount,
-                'subtotalSales' => $amount
+                'subtotalSales' => $amount,
             ])
             ->toArray();
 
@@ -175,9 +171,9 @@ class SalesInvoiceControllerTest extends TestCase
 
         $inv = Invoice::latest('id')->first();
         //assert that it gets the latest data first
-        $this->assertDatabaseHas('invoices',['code'=> $inv->code]);
-
+        $this->assertDatabaseHas('invoices', ['code'=> $inv->code]);
     }
+
     public function test_updates_the_sales_invoice_Incvat()
     {
         $user = $this->signInClient();
@@ -191,14 +187,14 @@ class SalesInvoiceControllerTest extends TestCase
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
             'subtotal' => $amount,
-            'vat_type' => $this->faker->randomElement(['VATable','VAT Exempt','VAT Zero_Rated']),
+            'vat_type' => $this->faker->randomElement(['VATable', 'VAT Exempt', 'VAT Zero_Rated']),
             'breakdowns' => [[
                 'brk_desc' => 'Description',
-                'brk_qty' => $qty
-            ]]
+                'brk_qty' => $qty,
+            ]],
         ]];
         $inv = Invoice::factory()->create([
-            'creator_id' => $user->id
+            'creator_id' => $user->id,
         ]);
         $data = [
             'inv_date' => $this->faker->date,
@@ -231,14 +227,14 @@ class SalesInvoiceControllerTest extends TestCase
         $user = $this->signInClient();
         $so = Invoice::factory()->create([
             'creator_id' => $user->id,
-            'category' => 'sales'
+            'category' => 'sales',
         ]);
 
         $response = $this->delete(route('portal.sales-invoices.destroy', $so));
 
         $response->assertRedirect(route('portal.sales-invoices.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('invoices',['id'=>$so->id]);
+        $this->assertSoftDeleted('invoices', ['id'=>$so->id]);
     }
 
     public function test_restore_the_sales_invoice()
@@ -246,14 +242,14 @@ class SalesInvoiceControllerTest extends TestCase
         $user = $this->signInClient();
         $so = Invoice::factory()->create([
             'creator_id' => $user->id,
-            'category' => 'sales'
+            'category' => 'sales',
         ]);
 
         $response = $this->delete(route('portal.sales-invoices.destroy', $so));
 
         $response->assertRedirect(route('portal.sales-invoices.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('invoices',['id'=>$so->id]);
+        $this->assertSoftDeleted('invoices', ['id'=>$so->id]);
 
         //Check if it can view the archives first
         $response = $this->get(route('portal.sales-invoices.archives'));
@@ -261,11 +257,11 @@ class SalesInvoiceControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('portal.inflows.sales-invoices.archives');
 
-        $response = $this->get(route('portal.sales-invoices.restore',$so->id));
+        $response = $this->get(route('portal.sales-invoices.restore', $so->id));
 
         $response->assertRedirect(route('portal.sales-invoices.archives'));
         //This is for normal delete
-        $this->assertDatabaseHas('invoices',['id'=>$so->id, 'deleted_at'=>null]);
+        $this->assertDatabaseHas('invoices', ['id'=>$so->id, 'deleted_at'=>null]);
     }
 
     public function test_force_deletes_the_sales_invoice()
@@ -273,14 +269,14 @@ class SalesInvoiceControllerTest extends TestCase
         $user = $this->signInClient();
         $so = Invoice::factory()->create([
             'creator_id' => $user->id,
-            'category' => 'sales'
+            'category' => 'sales',
         ]);
 
         $response = $this->delete(route('portal.sales-invoices.destroy', $so));
 
         $response->assertRedirect(route('portal.sales-invoices.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('invoices',['id'=>$so->id]);
+        $this->assertSoftDeleted('invoices', ['id'=>$so->id]);
 
         //Check if it can view the archives first
         $response = $this->get(route('portal.sales-invoices.archives'));
@@ -288,7 +284,7 @@ class SalesInvoiceControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('portal.inflows.sales-invoices.archives');
 
-        $response = $this->delete(route('portal.sales-invoices.forceDelete',$so->id));
+        $response = $this->delete(route('portal.sales-invoices.forceDelete', $so->id));
 
         $response->assertRedirect(route('portal.sales-invoices.archives'));
         //This is for normal delete
@@ -302,7 +298,7 @@ class SalesInvoiceControllerTest extends TestCase
         $user = $this->signInClient();
         $so = Invoice::factory()->create([
             'creator_id' => $user->id,
-            'category' => 'sales'
+            'category' => 'sales',
         ]);
 
         // Create a file upload object
@@ -311,12 +307,11 @@ class SalesInvoiceControllerTest extends TestCase
         $pdfFile = $fileFactory->create('test.pdf', 100, 'application/pdf');
 
         $data = [
-            'entity_upload_file' => $pdfFile
+            'entity_upload_file' => $pdfFile,
         ];
 
-        $response = $this->post(route('portal.sales-invoices.upload',vaultin($so->code)), $data);
-        $this->assertFileExists(storage_path('app/invoices/'. $so->organization->code .'/'. $so->attachments()->first()->name));
+        $response = $this->post(route('portal.sales-invoices.upload', vaultin($so->code)), $data);
+        $this->assertFileExists(storage_path('app/invoices/' . $so->organization->code . '/' . $so->attachments()->first()->name));
         //$response->assertRedirect(route('portal.sales-orders.show',vaultin($so->code)));
     }
-
 }

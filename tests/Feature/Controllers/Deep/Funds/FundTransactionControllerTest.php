@@ -3,10 +3,6 @@
 namespace Tests\Feature\Controllers\Deep\Funds;
 
 use App\Models\Funds\FundTransaction;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
-use Illuminate\Http\Testing\File;
-use Illuminate\Http\Testing\FileFactory;
 use Tests\TestCase;
 
 class FundTransactionControllerTest extends TestCase
@@ -40,7 +36,7 @@ class FundTransactionControllerTest extends TestCase
             ->make([
                 //'txntype' => $this->faker->randomElement(['withdrawal','deposit']),
                 'txntype' => 'deposit',
-                'date' => \Carbon\Carbon::now()
+                'date' => \Carbon\Carbon::now(),
                 ])
             ->toArray();
 
@@ -48,8 +44,7 @@ class FundTransactionControllerTest extends TestCase
 
         $ba = FundTransaction::latest('id')->first();
         //assert that it gets the latest data first
-        $this->assertDatabaseHas('fund_transactions',['code'=> $ba->code]);
-
+        $this->assertDatabaseHas('fund_transactions', ['code'=> $ba->code]);
     }
 
     public function test_validation_the_fund_transaction_withdraw_zero_beginning_balance()
@@ -58,7 +53,7 @@ class FundTransactionControllerTest extends TestCase
             ->make([
                 //'txntype' => $this->faker->randomElement(['withdrawal','deposit']),
                 'txntype' => 'withdrawal',
-                'date' => \Carbon\Carbon::now()
+                'date' => \Carbon\Carbon::now(),
                 ])
             ->toArray();
 
@@ -67,14 +62,13 @@ class FundTransactionControllerTest extends TestCase
         //$response->assertRedirect()->assertSessionHasErrors('message');
         //assert that it gets the latest data first
         $response->assertSessionHas('danger', 'Cannot create withdraw entry when ending balance has 0.00.');
-
     }
 
     public function test_updates_the_fund_transaction()
     {
         $ba = FundTransaction::factory()->create();
         $data = FundTransaction::factory()
-        ->make(['txntype' => $this->faker->randomElement(['withdrawal','deposit'])])
+        ->make(['txntype' => $this->faker->randomElement(['withdrawal', 'deposit'])])
         ->toArray();
 
         $response = $this->put(route('deep.fund-transactions.update', vaultin($ba->code)), $data);
@@ -97,5 +91,4 @@ class FundTransactionControllerTest extends TestCase
 
         $this->assertModelMissing($ba);
     }
-
 }

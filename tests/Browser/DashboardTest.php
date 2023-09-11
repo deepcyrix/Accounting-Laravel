@@ -2,8 +2,6 @@
 
 namespace Tests\Browser;
 
-use Illuminate\Foundation\Testing\DatabaseMigrations;
-use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 class DashboardTest extends DuskTestCase
@@ -18,8 +16,7 @@ class DashboardTest extends DuskTestCase
         $user = User::find(1);
         $this->browse(function ($browser) use ($user) {
             $browser->loginAs($user)
-                ->visit('/deep/home')
-                ;
+                ->visit('/deep/home');
         });
     }
 }

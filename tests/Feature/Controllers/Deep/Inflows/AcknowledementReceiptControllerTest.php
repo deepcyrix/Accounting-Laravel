@@ -3,10 +3,7 @@
 namespace Tests\Feature\Controllers\Deep\Inflows;
 
 use App\Models\Inflows\AcknowledgementReceipt;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Testing\File;
-use Illuminate\Http\Testing\FileFactory;
 use Tests\TestCase;
 
 class AcknowledementReceiptControllerTest extends TestCase
@@ -52,8 +49,7 @@ class AcknowledementReceiptControllerTest extends TestCase
 
         $receipt = AcknowledgementReceipt::latest('id')->first();
         //assert that it gets the latest data first
-        $this->assertDatabaseHas('acknowledgement_receipts',['received_from'=> $receipt->received_from]);
-
+        $this->assertDatabaseHas('acknowledgement_receipts', ['received_from'=> $receipt->received_from]);
     }
 
     public function test_updates_the_acknowledgement_receipt()
@@ -81,7 +77,7 @@ class AcknowledementReceiptControllerTest extends TestCase
 
         $response->assertRedirect(route('deep.acknowledgement-receipts.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('acknowledgement_receipts',['id'=>$receipt->id]);
+        $this->assertSoftDeleted('acknowledgement_receipts', ['id'=>$receipt->id]);
     }
 
     public function test_restore_the_acknowledgement_receipt()
@@ -92,7 +88,7 @@ class AcknowledementReceiptControllerTest extends TestCase
 
         $response->assertRedirect(route('deep.acknowledgement-receipts.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('acknowledgement_receipts',['id'=>$receipt->id]);
+        $this->assertSoftDeleted('acknowledgement_receipts', ['id'=>$receipt->id]);
 
         //Check if it can view the archives first
         $response = $this->get(route('deep.acknowledgement-receipts.archives'));
@@ -100,11 +96,11 @@ class AcknowledementReceiptControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('deep.inflows.acknowledgement-receipts.archives');
 
-        $response = $this->get(route('deep.acknowledgement-receipts.restore',$receipt->id));
+        $response = $this->get(route('deep.acknowledgement-receipts.restore', $receipt->id));
 
         $response->assertRedirect(route('deep.acknowledgement-receipts.archives'));
         //This is for normal delete
-        $this->assertDatabaseHas('acknowledgement_receipts',['id'=>$receipt->id, 'deleted_at'=>null]);
+        $this->assertDatabaseHas('acknowledgement_receipts', ['id'=>$receipt->id, 'deleted_at'=>null]);
     }
 
     public function test_force_deletes_the_acknowledgement_receipt()
@@ -115,7 +111,7 @@ class AcknowledementReceiptControllerTest extends TestCase
 
         $response->assertRedirect(route('deep.acknowledgement-receipts.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('acknowledgement_receipts',['id'=>$receipt->id]);
+        $this->assertSoftDeleted('acknowledgement_receipts', ['id'=>$receipt->id]);
 
         //Check if it can view the archives first
         $response = $this->get(route('deep.acknowledgement-receipts.archives'));
@@ -123,7 +119,7 @@ class AcknowledementReceiptControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('deep.inflows.acknowledgement-receipts.archives');
 
-        $response = $this->delete(route('deep.acknowledgement-receipts.forceDelete',$receipt->id));
+        $response = $this->delete(route('deep.acknowledgement-receipts.forceDelete', $receipt->id));
 
         $response->assertRedirect(route('deep.acknowledgement-receipts.archives'));
         //This is for normal delete

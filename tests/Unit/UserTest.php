@@ -5,17 +5,15 @@ namespace Tests\Unit;
 // use PHPUnit\Framework\TestCase;
 
 use App\Models\User;
-use test\Factory;
-use Tests\TestCase;
-use Tests\Unit\DateTime;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
-use Illuminate\Testing\Fluent\AssertableJson;
 use Illuminate\Validation\ValidationException;
+use Tests\TestCase;
 
 class UserTest extends TestCase
 {
     use RefreshDatabase, WithFaker;
+
     /**
      * A basic unit test example.
      *
@@ -37,7 +35,7 @@ class UserTest extends TestCase
 
         $user = $this->signIn();
         $attributes = [
-            'email' => $otherUser->email
+            'email' => $otherUser->email,
         ];
 
         $response = $this->json('put', 'user/profile-information', $attributes);

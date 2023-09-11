@@ -4,10 +4,6 @@ namespace Tests\Feature\Controllers\Portal\Banking;
 
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankTransaction;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
-use Illuminate\Http\Testing\File;
-use Illuminate\Http\Testing\FileFactory;
 use Tests\TestCase;
 
 class BankTransactionControllerTest extends TestCase
@@ -44,7 +40,7 @@ class BankTransactionControllerTest extends TestCase
             ->make([
                 //'txntype' => $this->faker->randomElement(['withdrawal','deposit']),
                 'txntype' => 'deposit',
-                'date' => \Carbon\Carbon::now()
+                'date' => \Carbon\Carbon::now(),
                 ])
             ->toArray();
 
@@ -52,8 +48,7 @@ class BankTransactionControllerTest extends TestCase
 
         $ba = BankTransaction::latest('id')->first();
         //assert that it gets the latest data first
-        $this->assertDatabaseHas('bank_transactions',['code'=> $ba->code]);
-
+        $this->assertDatabaseHas('bank_transactions', ['code'=> $ba->code]);
     }
 
     public function test_stores_the_bank_transaction_withdraw_zero_beginning_balance()
@@ -62,7 +57,7 @@ class BankTransactionControllerTest extends TestCase
             ->make([
                 //'txntype' => $this->faker->randomElement(['withdrawal','deposit']),
                 'txntype' => 'withdrawal',
-                'date' => \Carbon\Carbon::now()
+                'date' => \Carbon\Carbon::now(),
                 ])
             ->toArray();
 
@@ -71,14 +66,13 @@ class BankTransactionControllerTest extends TestCase
         //$response->assertRedirect()->assertSessionHasErrors('message');
         //assert that it gets the latest data first
         $response->assertSessionHas('danger', 'Cannot create withdraw entry when ending balance has 0.00.');
-
     }
 
     public function test_updates_the_bank_transaction()
     {
         $ba = BankTransaction::factory()->create();
         $data = BankTransaction::factory()
-        ->make(['txntype' => $this->faker->randomElement(['withdrawal','deposit'])])
+        ->make(['txntype' => $this->faker->randomElement(['withdrawal', 'deposit'])])
         ->toArray();
 
         $response = $this->put(route('portal.bank-transactions.update', vaultin($ba->code)), $data);

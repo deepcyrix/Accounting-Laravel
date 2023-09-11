@@ -2,8 +2,6 @@
 
 namespace Tests\Feature\Controllers\Portal\Outflows;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class CashAdvanceControllerTest extends TestCase

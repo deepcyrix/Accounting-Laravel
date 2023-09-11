@@ -25,19 +25,18 @@ class FundAccount extends AbstractWidget
         $primaryCurrency = FundsFundAccount::organizationWide()
             ->whereCurrencyId(auser()->organization->currency->id)
             ->get()
-            ->sum(fn (FundsFundAccount $account) => $account->getLatestEntryAttribute()->balance );
+            ->sum(fn (FundsFundAccount $account) => $account->getLatestEntryAttribute()->balance);
 
         $secondaryCurrency = FundsFundAccount::organizationWide()
             ->whereCurrencyId(auser()->organization->secondary->id)
             ->get()
-            ->sum(fn (FundsFundAccount $account) => $account->getLatestEntryAttribute()->balance );
+            ->sum(fn (FundsFundAccount $account) => $account->getLatestEntryAttribute()->balance);
 
-
-        return view('widgets.fund_account',[
+        return view('widgets.fund_account', [
             'config' => $this->config,
             'total' => $total,
             'primary' => $primaryCurrency,
-            'secondary' => $secondaryCurrency
+            'secondary' => $secondaryCurrency,
         ]);
     }
 }

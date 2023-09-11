@@ -35,7 +35,7 @@ class KairosFunctionsTest extends TestCase
         }
     }
 
-    function testGetQuarterlyRecurrences()
+    public function testGetQuarterlyRecurrences()
     {
         $startDate = '2023-01-27';
         $endDate = '2023-12-12';
@@ -83,7 +83,7 @@ class KairosFunctionsTest extends TestCase
         $recurrences = getQuarterlyRecurrences($startDate, $endDate, $expectedDate);
         assert(count($recurrences) === 0);
 
-        echo "All test cases passed successfully!";
+        echo 'All test cases passed successfully!';
     }
 
     public function testGetCycleCount()
@@ -239,7 +239,7 @@ class KairosFunctionsTest extends TestCase
                 $expectedDates[] = $date;
                 $daysCount++;
             }
-            $date = date('Y-m-d', strtotime("-1 day", strtotime($date))); // Move to the previous day
+            $date = date('Y-m-d', strtotime('-1 day', strtotime($date))); // Move to the previous day
         }
 
         // Convert dates to string format for accurate comparison
@@ -283,7 +283,7 @@ class KairosFunctionsTest extends TestCase
             date('Y-m-d', strtotime('2 weeks ago Friday')),
             date('Y-m-d', strtotime('3 weeks ago Friday')),
             date('Y-m-d', strtotime('4 weeks ago Friday')),
-            date('Y-m-d', strtotime('5 weeks ago Friday'))
+            date('Y-m-d', strtotime('5 weeks ago Friday')),
         ];
         $actual = $this->weeksBefore($numFridays);
         $this->assertEquals($expected, $actual);
@@ -293,7 +293,7 @@ class KairosFunctionsTest extends TestCase
         $expected = [
             date('Y-m-d', strtotime('last Friday')),
             date('Y-m-d', strtotime('2 weeks ago Friday')),
-            date('Y-m-d', strtotime('3 weeks ago Friday'))
+            date('Y-m-d', strtotime('3 weeks ago Friday')),
         ];
         $actual = weeksBefore($numFridays);
         $this->assertEquals($expected, $actual);
@@ -307,7 +307,7 @@ class KairosFunctionsTest extends TestCase
             date('Y-m-d', strtotime('next Friday +1 week')),
             date('Y-m-d', strtotime('next Friday +2 weeks')),
             date('Y-m-d', strtotime('next Friday +3 weeks')),
-            date('Y-m-d', strtotime('next Friday +4 weeks'))
+            date('Y-m-d', strtotime('next Friday +4 weeks')),
         ];
         $this->assertEquals($expectedResult, weeksFromNow(5));
 

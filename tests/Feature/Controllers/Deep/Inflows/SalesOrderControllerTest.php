@@ -3,15 +3,12 @@
 namespace Tests\Feature\Controllers\Deep\Inflows;
 
 use App\Models\Inflows\SalesOrder;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Testing\File;
 use Illuminate\Http\Testing\FileFactory;
 use Tests\TestCase;
 
 class SalesOrderControllerTest extends TestCase
 {
-
     protected function setUp(): void
     {
         parent::setUp();
@@ -31,7 +28,6 @@ class SalesOrderControllerTest extends TestCase
         $salesOrders = SalesOrder::factory()
             ->count(5)
             ->create(['category' => 'sales']);
-
 
         $response = $this->get(route('deep.sales-orders.index')); //make sure the route is correct
 
@@ -53,7 +49,7 @@ class SalesOrderControllerTest extends TestCase
             'description' => $this->faker->text(10),
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
-            'subtotal' => $amount
+            'subtotal' => $amount,
         ]];
 
         $data = SalesOrder::factory()
@@ -61,7 +57,7 @@ class SalesOrderControllerTest extends TestCase
                 'category' => 'sales',
                 'total_amount' => $amount,
                 'so_lines' => json_encode($so_lines),
-                'status'=> $this->faker->randomElement(['draft','sent'])
+                'status'=> $this->faker->randomElement(['draft', 'sent']),
             ])
             ->toArray();
 
@@ -69,8 +65,7 @@ class SalesOrderControllerTest extends TestCase
 
         $so = SalesOrder::latest('id')->first();
         //assert that it gets the latest data first
-        $this->assertDatabaseHas('sales_orders',['code'=> $so->code]);
-
+        $this->assertDatabaseHas('sales_orders', ['code'=> $so->code]);
     }
 
     public function test_updates_the_sales_order()
@@ -85,7 +80,7 @@ class SalesOrderControllerTest extends TestCase
             'description' => $this->faker->text(10),
             'quantity' => $qty,
             'unit_cost' => $unit_cost,
-            'subtotal' => $amount
+            'subtotal' => $amount,
         ]];
 
         $data = [
@@ -93,8 +88,8 @@ class SalesOrderControllerTest extends TestCase
             'total_amount' => $amount,
             'customer_id' => $this->faker->numberBetween(1, 5),
             'so_lines' => json_encode($so_lines),
-            'status'=> $this->faker->randomElement(['draft','sent']),
-            'category' => 'sales'
+            'status'=> $this->faker->randomElement(['draft', 'sent']),
+            'category' => 'sales',
         ];
 
         $response = $this->put(route('deep.sales-orders.update', vaultin($so->code)), $data);
@@ -105,30 +100,30 @@ class SalesOrderControllerTest extends TestCase
 
         $response
             ->assertRedirect();
-        
+
         $response->assertSessionHas('success', 'Sales Order entry updated!');
     }
 
     public function test_soft_deletes_the_sales_order()
     {
-        $so = SalesOrder::factory()->create(['category' => 'sales',]);
+        $so = SalesOrder::factory()->create(['category' => 'sales']);
 
         $response = $this->delete(route('deep.sales-orders.destroy', $so));
 
         $response->assertRedirect(route('deep.sales-orders.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('sales_orders',['id'=>$so->id]);
+        $this->assertSoftDeleted('sales_orders', ['id'=>$so->id]);
     }
 
     public function test_restore_the_sales_order()
     {
-        $so = SalesOrder::factory()->create(['category' => 'sales',]);
+        $so = SalesOrder::factory()->create(['category' => 'sales']);
 
         $response = $this->delete(route('deep.sales-orders.destroy', $so));
 
         $response->assertRedirect(route('deep.sales-orders.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('sales_orders',['id'=>$so->id]);
+        $this->assertSoftDeleted('sales_orders', ['id'=>$so->id]);
 
         //Check if it can view the archives first
         $response = $this->get(route('deep.sales-orders.archives'));
@@ -136,22 +131,22 @@ class SalesOrderControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('deep.inflows.sales-orders.archives');
 
-        $response = $this->get(route('deep.sales-orders.restore',$so->id));
+        $response = $this->get(route('deep.sales-orders.restore', $so->id));
 
         $response->assertRedirect(route('deep.sales-orders.archives'));
         //This is for normal delete
-        $this->assertDatabaseHas('sales_orders',['id'=>$so->id, 'deleted_at'=>null]);
+        $this->assertDatabaseHas('sales_orders', ['id'=>$so->id, 'deleted_at'=>null]);
     }
 
     public function test_force_deletes_the_sales_order()
     {
-        $so = SalesOrder::factory()->create(['category' => 'sales',]);
+        $so = SalesOrder::factory()->create(['category' => 'sales']);
 
         $response = $this->delete(route('deep.sales-orders.destroy', $so));
 
         $response->assertRedirect(route('deep.sales-orders.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('sales_orders',['id'=>$so->id]);
+        $this->assertSoftDeleted('sales_orders', ['id'=>$so->id]);
 
         //Check if it can view the archives first
         $response = $this->get(route('deep.sales-orders.archives'));
@@ -159,7 +154,7 @@ class SalesOrderControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('deep.inflows.sales-orders.archives');
 
-        $response = $this->delete(route('deep.sales-orders.forceDelete',$so->id));
+        $response = $this->delete(route('deep.sales-orders.forceDelete', $so->id));
 
         $response->assertRedirect(route('deep.sales-orders.archives'));
         //This is for normal delete
@@ -179,12 +174,11 @@ class SalesOrderControllerTest extends TestCase
         $pdfFile = $fileFactory->create('test.pdf', 100, 'application/pdf');
 
         $data = [
-            'entity_upload_file' => $pdfFile
+            'entity_upload_file' => $pdfFile,
         ];
 
-        $response = $this->post(route('deep.sales-orders.upload',vaultin($so->code)), $data);
-        $this->assertFileExists(storage_path('app/sales-orders/'. $so->organization->code .'/'. $so->attachments()->first()->name));
+        $response = $this->post(route('deep.sales-orders.upload', vaultin($so->code)), $data);
+        $this->assertFileExists(storage_path('app/sales-orders/' . $so->organization->code . '/' . $so->attachments()->first()->name));
         //$response->assertRedirect(route('deep.sales-orders.show',vaultin($so->code)));
     }
-
 }
