@@ -3,31 +3,59 @@
 namespace Tests\Feature\Controllers\Portal\Inflows;
 
 use App\Models\Inflows\AcknowledgementReceipt;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
-use Illuminate\Http\Testing\File;
-use Illuminate\Http\Testing\FileFactory;
 use Tests\TestCase;
 
-class AcknowledementReceiptControllerTest extends TestCase
+class AcknowledgementReceiptControllerTest extends TestCase
 {
     protected function setUp(): void
     {
         parent::setUp();
 
-        // $this->actingAs(
-        //     so::factory()->create(['email' => 'admin@admin.com'])
-        // );
-
         $this->signInClient();
         $this->seed(\Database\Seeders\ProjectSeeder::class);
         $this->seed(\Database\Seeders\CustomerSeeder::class);
         $this->seed(\Database\Seeders\SolarFlowSeeder::class);
-        $this->seed(\Database\Seeders\ServiceItemsTableSeeder::class);
-        $this->seed(\Database\Seeders\InvoicePeriodsTableSeeder::class);
 
         $this->withoutExceptionHandling();
     }
+
+    protected function mockPolicy($ability, $model, $result)
+    {
+        \Gate::define($ability, function ($user, $model) use ($result) {
+            return $result;
+        });
+    }
+
+    // public function test_displays_index_view_with_acknowledgement_receipt()
+    // {
+    //     // You may need to set up your test environment and user here
+
+    //     // Mock a user and organization
+    //     $user = factory(\App\User::class)->create();
+    //     $organization = factory(\App\Organization::class)->create();
+    //     $user->organization()->associate($organization);
+    //     $user->save();
+
+    //     // Mock the Request
+    //     $request = new Request();
+
+    //     // Mock the authorization check
+    //     $this->actingAs($user);
+    //     $this->mockPolicy('view-any', AcknowledgementReceipt::class, true);
+
+    //     // Call the controller method
+    //     $controller = new YourController(); // Replace with the actual namespace of your controller
+    //     $response = $controller->index($request);
+
+    //     // Assertions
+    //     $response->assertViewIs('portal.inflows.acknowledgement-receipts.index');
+    //     $response->assertViewHas('breadcrumbs');
+    //     $response->assertViewHas('org');
+    //     $response->assertViewHas('receipts');
+    //     $response->assertViewHas('banks');
+
+    //     // You can add more specific assertions as needed
+    // }
 
     public function test_displays_index_view_with_acknowledgement_receipt()
     {
@@ -35,11 +63,11 @@ class AcknowledementReceiptControllerTest extends TestCase
             ->count(5)
             ->create();
 
-        $response = $this->get(route('portal.acknowledgement-receipts.index')); //make sure the route is correct
+        $response = $this->get(route('portal.acknowledgement-receipts.index'));
 
         $response
             ->assertOk()
-            ->assertViewIs('portal.inflows.acknowledgement-receipts.index') //Make sure the file is located correctly
+            ->assertViewIs('portal.inflows.acknowledgement-receipts.index')
             ->assertViewHas('receipts');
     }
 

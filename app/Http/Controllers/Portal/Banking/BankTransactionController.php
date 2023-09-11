@@ -218,19 +218,19 @@ class BankTransactionController extends Controller
         $confirmedEntry = BankBalance::accountWide($bt->bankAccount->id)
             ->dateWide($bt->date) //get runing entry by date
             ->whereStatus('confirmed')->latest()->first();
-        if($confirmedEntry){
+        if ($confirmedEntry) {
             return redirect()->route('portal.bank-transactions.index')->with('warning', 'Cannot Delete Transaction when confirmed');
         }
         $runningEntry = BankBalance::accountWide($bt->bankAccount->id)
             ->dateWide($bt->date) //get runing entry by date
             ->whereStatus('running')->latest()->first();
         $bt->delete();
-        
-        $replaceBalance = BankTransaction::where('date',$bt->date)
-            ->where('bank_account_id',$bt->bank_account_id)
+
+        $replaceBalance = BankTransaction::where('date', $bt->date)
+            ->where('bank_account_id', $bt->bank_account_id)
             ->latest()
             ->first();
-        
+
         $runningEntry->balance = $replaceBalance->balance ?? 0;
         $runningEntry->save();
 
@@ -545,8 +545,8 @@ class BankTransactionController extends Controller
                     $bankTransaction->withdrawal = intval($line['Withdrawal']) ?? null;
                     $bankTransaction->deposit = intval($line['Deposit']) ?? null;
                     $bankTransaction->balance = $line['Balance'];
-                    $bankTransaction->vat_input =  $line['VAT Input'] != null ? $line['VAT Input'] : null;
-                    $bankTransaction->vat_output =  $line['VAT Output'] != null ? $line['VAT Output'] : null;
+                    $bankTransaction->vat_input = $line['VAT Input'] != null ? $line['VAT Input'] : null;
+                    $bankTransaction->vat_output = $line['VAT Output'] != null ? $line['VAT Output'] : null;
                     $bankTransaction->remarks = $line['Remarks'];
                     $bankTransaction->reference = $line['Reference'];
                     $bankTransaction->bank_account_id = $bankTransaction->bank_account_id;
@@ -588,7 +588,7 @@ class BankTransactionController extends Controller
                     ]);
                     $bankTransaction->attachments()->save($media);
                 }
-                if($bankTransaction){
+                if ($bankTransaction) {
                     $beginningEntry = BankBalance::accountWide($bankAccount->id)->whereStatus('beginning')->first();
                     $runningEntry = BankBalance::accountWide($bankAccount->id)
                         ->dateWide($request->date) //get runing entry by date
@@ -597,7 +597,6 @@ class BankTransactionController extends Controller
                         ->dateWide($request->date) //get runing entry by date
                         ->whereStatus('confirmed')->latest()->first();
 
-                    
                     if ($confirmedEntry) {
                         //case: balance for date has been confirmed, abort new transaction entry for this date
                         return redirect()->back()
@@ -619,18 +618,19 @@ class BankTransactionController extends Controller
                         //case: create first running entry when there is none
                         if (!$runningEntry) {
                             BankBalance::updateOrCreate(
-                            [
-                                'date' => $requestDate->toDateString() ?? '',
-                                'status' => 'running' ?? ''
-                            ],
-                            [
-                                'organization_id' => $bankTransaction->organization_id,
-                                'bank_account_id' => $bankAccount->id,
-                                'date' => $requestDate->toDateString(),
-                                'balance' => $line['Balance'],
-                                'status' => 'running',
-                                'remarks' => 'Running Balance',
-                            ]);
+                                [
+                                    'date' => $requestDate->toDateString() ?? '',
+                                    'status' => 'running' ?? '',
+                                ],
+                                [
+                                    'organization_id' => $bankTransaction->organization_id,
+                                    'bank_account_id' => $bankAccount->id,
+                                    'date' => $requestDate->toDateString(),
+                                    'balance' => $line['Balance'],
+                                    'status' => 'running',
+                                    'remarks' => 'Running Balance',
+                                ]
+                            );
                         }
 
                         if ($runningEntry) {
@@ -652,15 +652,15 @@ class BankTransactionController extends Controller
                     // Increment the successful uploads count
                     $successfulUploadsCount++;
                 }
+
                 return $bankTransaction;
             });
-            if($successfulUploadsCount > 0){
+            if ($successfulUploadsCount > 0) {
                 session()->flash('success', 'Bank Transaction data has been imported! Existing entries were updated!');
-            }
-            else{
+            } else {
                 session()->flash('warning', 'No Data has been uploaded');
             }
-            
+
             return redirect()->route('portal.bank-transactions.index', $request->bank_account_id);
         }
     }

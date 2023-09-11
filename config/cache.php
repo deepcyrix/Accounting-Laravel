@@ -37,6 +37,10 @@ return [
             'driver' => 'apc',
         ],
 
+        'sqlite_testing' => [
+            'driver' => 'array',
+        ],
+
         'array' => [
             'driver' => 'array',
             'serialize' => false,

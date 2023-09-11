@@ -142,7 +142,7 @@
                   </tbody>
               </table>
             </div>
-        
+
       </div>
     </div>
   </div>
@@ -321,7 +321,7 @@ message="Do you really want to delete the selected entries? This can never be un
   <form id="bulk-delete-form" action="{{ route('core.users.bulkDelete') }}" method="POST" enctype="multipart/form-data">
     @csrf
 </x-modal.bulk-action>
-  
+
 
 {{-- modal for softdelete --}}
 <x-modal.delete id="delete-user" form="delete-user-form">
@@ -581,7 +581,7 @@ message="Do you really want to delete the selected entries? This can never be un
         <h3 class="mt-3">Are you sure?</h3>
         </div>
         <div class="text-muted text-center">Do you really want to <span class="userStatus"></span> this user account?</div>
-        
+
       </div>
       <div class="modal-footer">
         <div class="w-100">
@@ -607,7 +607,7 @@ message="Do you really want to delete the selected entries? This can never be un
 @section('vendor-scripts')
 
 <script src="{{ asset('libs/litepicker/dist/litepicker.js') }}"></script>
-  
+
 @endsection
 
 @section('page-scripts')
@@ -649,12 +649,8 @@ message="Do you really want to delete the selected entries? This can never be un
             "order":[[1,"asc"]],
             "ajax": {
                     "url":"{{ route('core.users.fetch') }}",
-                    // "datatype":"json",
                     "type":"POST",
                     "data": { _token:"{{ csrf_token() }}" },
-                    // "success":function (response) {
-                    //     console.log(response.data);
-                    // },
                 },
             "columns": [
                 {"data":"check"},

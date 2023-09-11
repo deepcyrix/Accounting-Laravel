@@ -93,8 +93,6 @@ class CashPositionController extends Controller
             $weekBalances[$formattedWeekEnd] = $weekBalance;
         }
 
-        //dd($dateRange,$endDate);
-
         $uniqueYears = [];
         $yearCounts = [];
         foreach ($dateRange as $date) {
@@ -157,7 +155,7 @@ class CashPositionController extends Controller
             }
             $monthBalances[$formattedMonthEnd] = $monthBalance;
         }
-        //dd($totalBalances,$monthBalances);
+
         $uniqueYears = [];
         $yearCounts = [];
         foreach ($dateRange as $date) {
@@ -208,7 +206,6 @@ class CashPositionController extends Controller
                 if (!isset($previousQuarterBalances[$ba->id])) {
                     $previousQuarterBalances[$ba->id] = $latestBalance ? $latestBalance->balance : 0;
                 }
-                //$totalBalances[$formattedQuarterEnd] = ($totalBalances[$formattedQuarterEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : $previousQuarterBalances[$ba->id]);
                 $totalBalances[$formattedQuarterEnd] = ($totalBalances[$formattedQuarterEnd] ?? 0) + ($latestBalance ? $latestBalance->balance : 0);
                 $previousQuarterBalances[$ba->id] = $totalBalances[$formattedQuarterEnd]; // Update previous quarter balance
 
@@ -284,7 +281,7 @@ class CashPositionController extends Controller
             }
             $yearBalances[$formattedYearEnd] = $yearBalance;
         }
-        //dd($yearBalances);
+
         return response()->json([
           'html' => view(userSide() . '.reports.cash-position.summary.yearly')
           ->with(compact(

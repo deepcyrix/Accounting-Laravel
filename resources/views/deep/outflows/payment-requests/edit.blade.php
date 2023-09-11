@@ -62,7 +62,6 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Requested By:</td>
                         <td class="col-8 ps-2" id="ca_requestor_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="requestor_hidden" id="requestor_readonly"> --}}
                           <span id="requestor_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_requestor_required">
@@ -152,7 +151,6 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Purpose of Request:</td>
                         <td class="col-8 ps-2" id="ca_purpose_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="purpose_hidden" id="purpose_readonly"> --}}
                           <span id="purpose_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_purpose_required">
@@ -207,49 +205,13 @@
                             <div class="col-2 fw-bold text-end">Amount</div>
                           </div>
                           <hr class="m-0 mt-0">
-                          {{-- @if($pr->cashAdvance)
-                            @foreach($pr->cashAdvance->liquidations as $lq)
-                            <div class="row">
-                              <div class="col-5">{{ $lq->budget_item }}</div>
-                              <div class="col-5">SD{{ $lq->purpose }}</div>
-                              <div class="col-2 text-end">{{ monefy($lq->budget_amt) }}</div>
-                            </div>
-                            @endforeach
-
-                            <hr class="m-0 mt-0">
-                            <div class="row">
-                              <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
-                              <div class="col-3 text-end" id="budget-total-amt-double" style="border-bottom-style: double;">
-                                {{ monefy($pr->cashAdvance->budget_amt) }}
-                              </div>
-                            </div>
-                            @else --}}
                             <div class="row" id="liquid-breakdown"></div>
                             <hr class="m-0 mt-0">
                             <div class="row">
-                              {{-- <div class="col-6"></div> --}}
                               <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                               <div class="col-3 text-end" id="budget-total-amt-double" style="border-bottom-style: double;">
                               </div>
                             </div>
-                          {{-- @endif --}}
-                          {{-- @if($pr->projectCashAdvance)
-                            @foreach($pr->projectCashAdvance->liquidations as $lq)
-                            <div class="row">
-                              <div class="col-5">{{ $lq->budget_item }}</div>
-                              <div class="col-5">SD{{ $lq->purpose }}</div>
-                              <div class="col-2 text-end">{{ monefy($lq->budget_amt) }}</div>
-                            </div>
-                            @endforeach
-
-                            <hr class="m-0 mt-0">
-                            <div class="row">
-                              <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
-                              <div class="col-3 text-end" style="border-bottom-style: double;">
-                                {{ monefy($pr->projectCashAdvance->budget_amt) }}
-                              </div>
-                            </div>
-                          @endif --}}
                         </td>
                       </tr>
 
@@ -347,7 +309,6 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Project/Client Name:</td>
                         <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="project_hidden" id="project_readonly"> --}}
                           <span id="project_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_project_required">
@@ -358,12 +319,6 @@
                                   <option value="{{ $project->id }}">{{ $project->name }}</option>
                                 @endforeach
                               </select>
-                              {{-- <input type="text" class="form-control @error('project') is-invalid @enderror" name="project" value="{{ old('project') }}" size="40" placeholder="Enter project name.." required>
-                              @error('project')
-                              <span class="invalid-feedback" role="alert">
-                                <strong>{{ $message }}</strong>
-                              </span>
-                              @enderror --}}
                             </div>
                             <div class="col" style="vertical-align: sub;">
                               <strong> /{{ $org->name }}</strong>
@@ -425,12 +380,9 @@
 <script type="text/javascript">
   function clearform($flag){
     if($flag){
-      // $('#project_readonly').val('');
       $('#project_readonly_span').text('');
     }
-    // $('#requestor_readonly').val('');
     $('#requestor_readonly_span').text('');
-    // $('#purpose_readonly').val('');
     $('#purpose_readonly_span').text('');
     $('#budget-total-amt-double').text('');
     $('#liquid-breakdown').html('');
@@ -454,7 +406,6 @@
           $('#budget-total-amt-double').text("{{ monefy($ca->budget_amt) }}");
 
           var mapLiquidations = {!! $ca->liquidations->toJson() !!};
-          // console.log(mapLiquidations);
           var msx = '';
           mapLiquidations.forEach(function(lq) {
             msx = msx + `<div class="col-5">` + lq.budget_item + `</div><div class="col-5">SD` + lq.purpose + `</div><div class="col-2 text-end">` + formatter.format(lq.budget_amt) + `</div>`;
@@ -481,7 +432,6 @@
       style: 'currency',
       currency: 'PHP',
     });
-    console.log(selectOption);
     switch (selectOption) {
       @foreach($projectCashAdvances as $pca)
         case "{{ $pca->id }}":
@@ -562,17 +512,14 @@
   });
 
   $("#atc_conf input:radio").click(() => {
-    // console.log("clicked");
     if(document.getElementById('birform_yes').checked) {
       document.getElementById('taxcode-selector').disabled = false;
     }else if(document.getElementById('birform_no').checked) {
       document.getElementById('taxcode-selector').disabled = true;
-      // document.getElementById('taxcode-selector').value = null;
       $('#taxcode-selector').val(null);
       $('#taxcode-selector').trigger('change');
     }
   });
-  //$("#atc_conf input:radio:first").prop("checked", true).trigger("click");
 
 </script>
 <script type="text/javascript">
@@ -622,11 +569,9 @@
 
       $('#budget-portion').hide();
       $('#expense-portion').show();
-      // $('#expense-portion').prop('disabled', false);
       $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
     }
   });
-  //$("#rtype_conf input:radio:eq(1)").prop("checked", true).trigger("click")
 </script>
   <script type="text/javascript">
     if ($(".pritem-repeater").length) {
@@ -676,7 +621,6 @@
        });
       totalinp.val(parseFloat(total));
       totalText.text(formatter.format(total));
-      // compareMsg()
     });
   </script>
   <script type="text/javascript" defer>

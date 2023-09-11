@@ -21,8 +21,6 @@ class CategoryController extends Controller
         ];
 
         $search = $request->get('search', '');
-        // $categories = Category::all();
-        // dd($categories);//with('descendants')
         $allCategories = Category::all();
         $categories = Category::search($search)
             ->latest()

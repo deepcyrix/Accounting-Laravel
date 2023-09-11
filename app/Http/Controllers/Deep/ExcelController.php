@@ -292,9 +292,6 @@ class ExcelController extends Controller
 
         return (new FastExcel(generatorModel($receipts, $headers, $list)))
         ->download($org->code . '-receipts-report.xlsx');
-
-        //dd($list);
-        //return (new FastExcel($list))->download($org->code . '-receipts-report.xlsx');
     }
 
     public function generateOthers()
@@ -334,7 +331,6 @@ class ExcelController extends Controller
         $date = ['Period', date('m/d/Y', strtotime($startdate)), date('m/d/Y', strtotime($enddate))];
         $list->push($date);
 
-        //dd($list);
         return (new FastExcel($list))->download($org->code . '-other-inflows-report.xlsx');
     }
 
@@ -397,7 +393,7 @@ class ExcelController extends Controller
                         'Item Purpose'=> $lq->purpose ?? '-',
                         'Attachment'=> $lq->uuid ? route('deep.liquidations.retrieve', $lq->uuid) : '-',
                     ];
-                    // dd($records);
+
                     $list2->push($records);
                 }
             }
@@ -478,7 +474,6 @@ class ExcelController extends Controller
                         'Item Purpose'=> $lq->purpose ?? '-',
                         'Attachment'=> $lq->uuid ? route('deep.liquidations.retrieve', $lq->uuid) : '-',
                     ];
-                    // dd($records);
                     $list2->push($records);
                 }
             }
@@ -513,7 +508,6 @@ class ExcelController extends Controller
 
         $paymentRequests->chunk(1000, function ($paymentRequests) use (&$list) {
             foreach ($paymentRequests as $pr) {
-                //dd($pr->paymentBreakdown);
                 switch($pr->type) {
                     case 'ca':
                         $list = $this->prAdvance($pr, $list);

@@ -64,18 +64,6 @@ class FundAccountController extends Controller
         $fa->creator_id = auser()->id;
         $fa->save();
 
-        // $bbf = FundBalance::accountWide($fa->id)
-        //     ->whereRemarks('beginning balance')->first();
-        // if (!$bbf) {
-        //     $bb = FundBalance::create([
-        //         'organization_id' => $org->id,
-        //         'fund_account_id' => $fa->id,
-        //         'date' => date('Y-m-d'),
-        //         'balance' => 0,
-        //         'remarks' => 'beginning balance',
-        //     ]);
-        // }
-
         FundBalance::accountWide($fa->id)
             ->whereRemarks('beginning balance')
             ->firstOrCreate([
@@ -87,8 +75,6 @@ class FundAccountController extends Controller
                 'remarks' => 'beginning balance',
             ]);
 
-        // return redirect()->route('portal.fund-accounts.index')
-        //     ->withSuccess('Successfully Created Fund Account');
         return redirect()->route('portal.fund-transactions.index')
             ->withSuccess('Successfully Created Fund Account');
     }
@@ -211,7 +197,6 @@ class FundAccountController extends Controller
     public function fetchBalance($id)
     {
         $ba = FundAccount::find($id);
-        //$bb = BankBalance::accountWide($ba->id)->todate()->confirmed()->latest()->first() ?? ['balance'=> 0.00];
         $bb = $ba->current_balance ?? '0.00';
         $currency = $ba->currency;
 

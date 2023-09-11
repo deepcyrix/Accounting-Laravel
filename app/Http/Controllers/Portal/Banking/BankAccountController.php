@@ -284,8 +284,8 @@ class BankAccountController extends Controller
         ]);
 
         $bb = BankBalance::accountWide(vaultout($request->bank_account_id))
-            ->where('date',$request->date)
-            ->orderBy('status','desc')->first();
+            ->where('date', $request->date)
+            ->orderBy('status', 'desc')->first();
 
         if ($bb) {
             $bb->balance = $request->balance;

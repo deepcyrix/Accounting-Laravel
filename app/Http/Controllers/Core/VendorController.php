@@ -180,7 +180,7 @@ class VendorController extends Controller
 
         $cus = Vendor::find($request->vendor_edit_id);
 
-        abort_if(! $cus, 404, ['message' => 'Vendor not found']);
+        abort_if(!$cus, 404, ['message' => 'Vendor not found']);
 
         $cus->organization_id = auser()->active_organization_id;
         $cus->company_name = $request->company_name;
@@ -192,7 +192,7 @@ class VendorController extends Controller
         $cus->contact_num = $request->contact_num;
         $cus->save();
 
-        if($cus->primaryAddress()) {
+        if ($cus->primaryAddress()) {
             $address = $cus->primaryAddress();
         } else {
             $address = new Address();
@@ -204,13 +204,12 @@ class VendorController extends Controller
         $address->country = $request->country;
         $address->zip = $request->zip;
         $address->save();
-        if(!$cus->primaryAddress()) {
+        if (!$cus->primaryAddress()) {
             $cus->addresses()->save($address);
         }
 
         return response()->json(['message' => 'Customer created successfully']);
     }
-
 
     public function fetch(Request $request)
     {

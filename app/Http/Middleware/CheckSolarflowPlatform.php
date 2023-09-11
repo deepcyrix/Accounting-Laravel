@@ -14,7 +14,6 @@ class CheckSolarflowPlatform
 
             if (!$user->organization) {
                 abort(403, 'Unauthorized action.');
-                // return redirect()->route('unauthorized');
             }
 
             $allowed = false;
@@ -24,8 +23,6 @@ class CheckSolarflowPlatform
                     $allowed = true;
                     break;
                 }
-                //dd($allowed,$platform);
-                // if($platform->alias != "solarflow")
             }
 
             if (!$allowed) {
@@ -47,7 +44,6 @@ class CheckSolarflowPlatform
             }
 
             if (!$allowed) {
-                // return redirect()->route('unauthorized');
                 abort(403, 'Unauthorized action.');
             }
         }

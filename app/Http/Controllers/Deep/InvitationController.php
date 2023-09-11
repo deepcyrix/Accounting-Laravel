@@ -182,7 +182,6 @@ class InvitationController extends Controller
 
                 setPermissionsTeamId($user->active_organization_id);
                 $rolex = explode(', ', $invitation->roles);
-                //dd($rolex);
                 $roles = Role::wherein('id', $rolex)->pluck('name');
                 foreach ($user->organizations as $org) {
                     setPermissionsTeamId($org->id);

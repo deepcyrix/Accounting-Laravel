@@ -342,8 +342,6 @@
   if (approxDateRow.style.display !== 'none') {
     approxDateInput.addEventListener('change', function() {
       var selectedDate = this.value;
-      console.log("Approximate Date changed to: " + selectedDate);
-      // Perform additional actions or logic based on the selected date
     });
   }
 </script>
@@ -366,7 +364,6 @@
           return {
             inflow_item: line.inflow_item(),
             expected_amt: line.expected_amt(),
-            //subtotal: line.subtotal()
           }
         });
         self.soItems(JSON.stringify(dataToSave));

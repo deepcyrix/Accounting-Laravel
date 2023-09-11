@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
-use App\Models\Signatory;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
 
@@ -47,10 +46,11 @@ class InterfaceController extends Controller
     {
         $vendor = Vendor::find($id);
         $address = $vendor->primaryAddress() ? $vendor->primaryAddress()->entry_display : null;
+
         return response()->json([
             'vendor' => $vendor,
             'address' => $address,
-            'formAddress' => $vendor->primaryAddress() ?? null
+            'formAddress' => $vendor->primaryAddress() ?? null,
         ]);
     }
 
@@ -58,12 +58,12 @@ class InterfaceController extends Controller
     {
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', $type)->get()->sortBy('level');
+
         return response()->json($signatories);
     }
 
     public function saveSignatories(Request $request)
     {
-
         // $vendor = Vendor::find($id);
         // $address = $vendor->primaryAddress() ? $vendor->primaryAddress()->entry_display : null;
         // return response()->json([

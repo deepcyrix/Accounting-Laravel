@@ -8,9 +8,7 @@ use App\Models\MediaFile;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use App\Notifications\StatusChangedNotification;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Notification;
-use Intervention\Image\Facades\Image;
 use Str;
 
 class LiquidationController extends Controller
@@ -32,7 +30,6 @@ class LiquidationController extends Controller
         }
         $ca->variance_value = floatval($ca->budget_amt) - floatval($request->ca_actual_amt);
         $ca->status = 'liquidated';
-        // $ca->liquidated_date = now();
         $ca->save();
 
         $count = count($request->lq_item_group);
@@ -68,13 +65,6 @@ class LiquidationController extends Controller
             $strFile = 'lq_item_group.' . $i . '.lq_attachment';
             if ($request->has($strFile)) {
                 if ($request->hasFile($strFile)) {
-                    // Remove image only file type
-                    // if (!getimagesize($path = request()->file($strFile)->path())) {
-                    //     // Invalid image file, handle the error
-                    //     File::delete($path);
-
-                    //     return response()->json(['error' => 'Invalid image file.']);
-                    // }
                     foreach ($lq->attachments()->whereType('sf') as $lqsf) {
                         if (Storage::disk('attachments')->exists($lqsf->attachment)) {
                             Storage::disk('attachments')->delete($lqsf->attachment);

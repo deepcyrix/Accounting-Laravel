@@ -21,7 +21,7 @@
       endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss")
     },
     function(start, end, label) {
-      console.log('New date range selected: ' + start.format('YYYY-MM-DD') + ' to ' + end.format('YYYY-MM-DD') + ' (predefined range: ' + label + ')');
+      // add functions here to retrieve start and end dates
     });
   });
 </script>

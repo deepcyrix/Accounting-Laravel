@@ -426,7 +426,6 @@
           $('#budget-total-amt-double').text("{{ monefy($ca->budget_amt) }}");
 
           var mapLiquidations = {!! $ca->liquidations->toJson() !!};
-          // console.log(mapLiquidations);
           var msx = '';
           mapLiquidations.forEach(function(lq) {
             msx = msx + `<div class="col-5">` + lq.budget_item + `</div><div class="col-5">SD` + lq.purpose + `</div><div class="col-2 text-end">` + formatter.format(lq.budget_amt) + `</div>`;
@@ -503,12 +502,10 @@
 </script>
 <script type="text/javascript">
   $("#atc_conf input:radio").click(() => {
-    // console.log("clicked");
     if(document.getElementById('birform_yes').checked) {
       document.getElementById('taxcode-selector').disabled = false;
     }else if(document.getElementById('birform_no').checked) {
       document.getElementById('taxcode-selector').disabled = true;
-      // document.getElementById('taxcode-selector').value = null;
       $('#taxcode-selector').val(null);
       $('#taxcode-selector').trigger('change');
     }
@@ -591,7 +588,6 @@
             if (result.value) {
               deleteElement();
               $( ".expense_item_amt" ).trigger( "change" );
-              // $(this).slideUp(deleteElement);
             } else if (result.dismiss === "cancel") {
             }
         });
@@ -603,7 +599,6 @@
     var totalText = $('#total_amt_breakdown');
     var totalinp = $('#total_amt_breakdown_inp');
     var repeater = $(".pritem-repeater");
-    //Iterate through each repeater Textbox and add change event handler
     repeater.on("change", ".expense_item_amt", function () {
       var total = 0;
       var formatter = new Intl.NumberFormat('en-US', {
@@ -617,7 +612,6 @@
        });
       totalinp.val(parseFloat(total));
       totalText.text(formatter.format(total));
-      // compareMsg()
     });
   </script>
   <script type="text/javascript" defer>

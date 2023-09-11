@@ -44,8 +44,6 @@ class ProfileController extends Controller
             'avatar' => 'required|image|max:2048',
         ]);
 
-        // dd($request);
-
         $user = auser();
         $uuid = Str::uuid();
         if ($user->uuid) {

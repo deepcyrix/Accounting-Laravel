@@ -156,17 +156,6 @@ class OtherInflowController extends Controller
                         ->with('danger', 'Expected date should be within the range date.');
                 }
             }
-            // $project = Project::firstOrNew(['name' => $request->project]);
-            // if (!$project->exists) {
-            //     $project->save();
-            //     tracelog($project, 'created');
-            // }
-
-            // $customer = Customer::firstOrNew(['name' => $request->customer]);
-            // if (!$customer->exists) {
-            //     $customer->save();
-            //     tracelog($customer, 'created');
-            // }
             switch($request->frequency) {
                 case 'onetime':
                     $this->storeInflows($request, $request->expected_date);
@@ -381,8 +370,6 @@ class OtherInflowController extends Controller
 
             return redirect()->route('portal.other-inflows.show', vaultin($ot->code))
                 ->with('success', 'Other Inflow entry Updated!');
-            // return redirect()->route('portal.other-inflows.index')
-            //         ->with('success', 'Other Inflow entry saved!');
         } catch (\Exception $e) {
             DB::rollback();
 

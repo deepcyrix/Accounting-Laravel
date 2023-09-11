@@ -52,7 +52,6 @@
 @endsection
 
 @section("page-scripts")
-  {{-- <script src="{{ asset('doi/js/scripts/functions/show-pass.js') }}"></script> --}}
   <script>
   const $inp = $(".passInput");
 
@@ -82,7 +81,6 @@
     $("input[name='pass']").each(function() {
         types.push($(this).val());
     });
-    //console.log(types); // array
 
     var num = types.map(str => { return Number(str);});
     var otp = (num = []) => {
@@ -99,7 +97,7 @@
   }
 
   $(function() {
-    $('#otpBtn').click(onClick); // submit button
+    $('#otpBtn').click(onClick);
   });
 </script>
 @endsection

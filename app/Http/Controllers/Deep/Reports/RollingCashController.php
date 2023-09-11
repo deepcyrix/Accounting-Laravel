@@ -79,7 +79,6 @@ class RollingCashController extends Controller
             ->orderBy('date', 'asc')
             ->get();
 
-        //$balanceSum += $account->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance;
         $balanceSum = 0;
         foreach ($bankAccounts as $account) {
             $latestBalance = $account->balances()
@@ -94,13 +93,6 @@ class RollingCashController extends Controller
         }
 
         $lastBankBalanceTotal = $balanceSum;
-        // $lastBankBalanceTotal = $bankBalances->first()->balance;
-        // dd($lastBankBalance, $latestDate);
-        // // $lastBankBalanceTotal = 0;
-        // if($lastBankBalance){
-        //     $lastBankBalanceTotal = $lastBankBalance->balance;
-        // }
-        // dd($latestDate, $lastBankBalance);
         $invoices = Invoice::organizationWide()
             ->whereIn('due_date', generateDateRange($reportDate, end($rangeFromNow)))
             ->whereIn('collection_status', ['unpaid', 'partial'])
@@ -125,7 +117,6 @@ class RollingCashController extends Controller
         $otherInflows = OtherInflow::organizationWide()
         ->where('status', 'active')
         ->where(function ($query) use ($rangeFromNow) {
-            // $query->whereBetween('expected_date', [$rangeFromNow[0], end($rangeFromNow)]);
             $query->whereIn('expected_date', generateDateRange($reportDate, end($rangeFromNow)));
         })
         ->get();
@@ -139,9 +130,6 @@ class RollingCashController extends Controller
             }
             $otherInflowsForDueDate = $otherInflowsByDueDate
                                         ->whereIn('expected_date', generateDateRange($date, $dueDate));
-            // if($index == 0){
-            //     dd(generateDateRange($date,$dueDate),$date,$dueDate,$rangeFromNow);
-            // }
 
             if ($otherInflowsForDueDate) {
                 $otherInflowTotals[$dueDate] = $otherInflowsForDueDate->sum('total_expected_amt');

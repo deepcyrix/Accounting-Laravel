@@ -183,7 +183,6 @@
       // == WITH BEGINNING BAL
       // ==
       // ======================================================================== -->
-    {{-- @if($latestAcct->hasBeginningEntry()) --}}
     <div class="dip-link col-md-6 mb-3 d-flex align-items-stretch">
       <div class="card dip-item w-100">
         <div class="card-body d-flex flex-column">
@@ -209,7 +208,6 @@
         </div>
       </div>
     </div>
-    {{-- @endif --}}
     <!-- ========================================================================
       // == END
       // ======================================================================== -->
@@ -246,7 +244,6 @@
                 <th style="background: #fff; color: #206bc4;">Source <br/ >Docs</th>
                 <th style="background: #fff; color: #206bc4;">VAT Input</th>
                 <th style="background: #fff; color: #206bc4;">VAT Output</th>
-                {{-- <th style="background: #fff; color: #206bc4;">Tags</th> --}}
                 <th style="background: #fff; color: #206bc4;">Created At</th>
                 <th style="background: #fff; color: #206bc4;"></th>
               </tr>
@@ -324,12 +321,6 @@
         <label class="form-label">VAT Output</label>
         <input type="number" step="0.01" class="form-control" name="vat_output" placeholder="VAT Output">
       </div>
-      {{-- <div class="mb-5">
-        <label class="form-check form-switch">
-          <input class="form-check-input" type="checkbox">
-          <span class="form-check-label">Set as Ending Balance</span>
-        </label>
-      </div> --}}
     </div>
     <div class="d-flex align-items-end my-3">
         <button type="submit" class="btn btn-primary me-2">
@@ -789,7 +780,6 @@ function getMonthName(month) {
 }
 
 function load_table(xbank_account_id, xyear) {
-  // $('[data-toggle="tooltip"]').tooltip();
   var table = $('#dt-bank-trans').removeAttr('width').DataTable( {
     ajax: {
       url:"{{ route('portal.bank-transactions.fetch') }}",
@@ -1114,7 +1104,6 @@ $(document).on('change', '#sel_year', function() {
 <script type="text/javascript">
   function fetchActiveBalance(acct_id){
     $.get(route('portal.bank-accounts.fetchBalance', acct_id), function (data) {
-      console.log(data,acct_id);
       var formatter = new Intl.NumberFormat('en-US', {
         style: 'currency',
         currency: data[1].iso_code,
@@ -1168,8 +1157,6 @@ $(document).on('change', '#sel_year', function() {
       modal = $(this);
       modal.find('#beb_datex').val(bebdate);
       modal.find('#bank_account_idxx').val($('#rec_bank_account').val());
-      console.log(bebdate + ' ' + $('#rec_bank_account').val());
-    // $('#modal-confirm-beb-form').attr('action', url);
   });
 </script>
 
@@ -1268,8 +1255,6 @@ $(document).on('change', '#sel_year', function() {
         $('#addBankTransLabel').text('Edit Deposit Transaction');
         $('input[name="withdrawal"]').val('');
       }
-      // $('#bank_account_id').val([data.bank_account_id]);
-      // $('#bank_account_id').trigger('change');
     });
   });
 </script>
@@ -1422,7 +1407,6 @@ $(document).on('change', '#sel_year', function() {
         $('#loader').show();
         $('#balance-history-list')[0].innerHTML = '';
       },
-      //<span>` + item.date + `:</span>
       success: function (response) {
         if(response.grouped.length != 0){
           for (var key in response.grouped) {
@@ -1481,15 +1465,10 @@ $(document).on('change', '#sel_year', function() {
       success: function (response) {
         if(response.grouped.length != 0){
           for (var key in response.grouped) {
-            // output the key
-            //console.log(key);
             htmlList += `<div class="group group-start">
                           <h4>`+ key +`</h4>
                         </div>`
-            // loop through the nested array
             response.grouped[key].forEach(function(item) {
-              // output the filename property
-              //console.log(item.filename);
               url = route('portal.media-files.retrieve', item.uuid);
               htmlList += `<div class="mb-2">
                             <a href="`+ url +`" id="bs-file-item" target="_blank">

@@ -23,9 +23,6 @@ class UserController extends Controller
     {
         $this->authorize('read-users');
         $users = User::all();
-        // $role = auth()->user()->roles->first()->name;
-        // dd($users->roles()->first()->name);
-        // dd($role);
         $roles = Role::all();
 
         return view('core.users.index', compact('users', 'roles'));
@@ -95,8 +92,6 @@ class UserController extends Controller
             $user->removeRole($exrole);
             $user->assignRole($request->role);
         }
-        // dd($user);
-        // dd($user->getRoleNames()->first());
         session()->flash('success', 'Selected user has been updated!');
 
         return redirect()->route('core.users.index');
@@ -261,15 +256,13 @@ class UserController extends Controller
     public function archives()
     {
         $users = User::onlyTrashed()->get();
-        // dd($users);
+
         return view('core.users.archives', compact('users'));
     }
 
     public function restore(Request $request, $id)
     {
-        // dd($id);
         $user = User::where('id', '=', $id)->restore();
-        // $user->restore();
         session()->flash('success', 'User has been restored successfully!');
 
         return redirect()->route('core.users.archives');
@@ -313,7 +306,6 @@ class UserController extends Controller
 
             return redirect()->route('core.users.archives');
         }
-        dd($request->bulkids);
     }
 
     public function bulkForceDelete(Request $request)

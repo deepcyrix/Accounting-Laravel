@@ -55,13 +55,6 @@ class PermissionController extends Controller
     {
         $this->authorize('create permissions');
         Permission::create(['name' => $request->name]);
-        // Permission::create(['name' => 'create-'.$request->name]);
-        // Permission::create(['name' => 'read-'.$request->name]);
-        // Permission::create(['name' => 'update-'.$request->name]);
-        // Permission::create(['name' => 'delete-'.$request->name]);
-        // Permission::create(['name' => 'export-'.$request->name]);
-        // Permission::create(['name' => 'import-'.$request->name]);
-        // Permission::create(['name' => 'bulk-delete-'.$request->name]);
 
         session()->flash('success', 'Permission has been added!');
 

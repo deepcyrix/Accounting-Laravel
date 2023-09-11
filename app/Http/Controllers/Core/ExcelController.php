@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Vendor;
-use Carbon\Carbon;
 use Rap2hpoutre\FastExcel\FastExcel;
 
 class ExcelController extends Controller
@@ -63,18 +62,12 @@ class ExcelController extends Controller
                         'Country' => $customer->activeAddress()->country ?? null,
                         'Zip' => $customer->activeAddress()->zip ?? null,
                         'Default' => 'no',
-                        // 'Address' => $record->activeAddress()->entry ?? null,
                         'Organization' => $customer->organization->name ?? null,
                     ];
                     $list->push($record1);
                 }
             }
         });
-        // $sheets = new SheetCollection([
-        //     'Customers' => $list,
-        //     'Addresses' => $list2,
-        // ]);
-        // return (new FastExcel($sheets))->download($org->code . '-customers-report.xlsx');
 
         return (new FastExcel($list))->download($org->code . '-customers-report.xlsx');
     }
@@ -82,17 +75,7 @@ class ExcelController extends Controller
     public function generateVendors()
     {
         $org = auser()->organization;
-
-        // if (session('startdate') && session('enddate')) {
-        //     $startdate = session('startdate');
-        //     $enddate = session('enddate');
-        // } else {
-        //     $startdate = Carbon::now()->startOfMonth('m-d-Y');
-        //     $enddate = Carbon::now()->endOfMonth('m-d-Y');
-        // }
-
         $vendors = Vendor::query()->organizationWide();
-
         $list = collect([]);
 
         $vendors->chunk(1000, function ($vendors) use (&$list) {
@@ -117,7 +100,6 @@ class ExcelController extends Controller
                             'Country' => $record->country ?? null,
                             'Zip' => $record->zip ?? null,
                             'Default' => $record->is_active == 1 ? 'yes' : 'no',
-                            // 'Address' => $record->activeAddress()->entry ?? null,
                             'Organization' => $vendor->organization->name ?? null,
                         ];
                         $list->push($record1);
@@ -141,15 +123,12 @@ class ExcelController extends Controller
                         'Country' => $vendor->activeAddress()->country ?? null,
                         'Zip' => $vendor->activeAddress()->zip ?? null,
                         'Default' => 'no',
-                        // 'Address' => $record->activeAddress()->entry ?? null,
                         'Organization' => $vendor->organization->name ?? null,
                     ];
                     $list->push($record1);
                 }
             }
         });
-        // $date = ['Period', date('m-d-Y', strtotime($startdate)), date('m-d-Y', strtotime($enddate))];
-        // $list->push($date);
 
         return (new FastExcel($list))->download($org->code . '-vendors-report.xlsx');
     }
