@@ -31,18 +31,23 @@ class CreateBankBalanceEntry extends Command
     public function handle()
     {
         $accounts = BankAccount::all();
-        foreach ($accounts as $account) {
-            $latestTransaction = $account->latest_transaction_entry;
-            $latestDate = Carbon::parse($latestTransaction->date);
+        foreach($accounts as $account){
+            $startTransaction = $account->beginning_entry;
+            $latestDate = Carbon::parse($startTransaction->date);
             $currentDate = Carbon::now();
-            $latestDateFormatted = $latestDate->format('Y-m-d');
 
-            while ($latestDate->lessThanOrEqualTo($currentDate)) {
+            while($latestDate->lessThanOrEqualTo($currentDate)){
+                $latestDateFormatted = $latestDate->format('Y-m-d');
+                $latestTransaction = $account->balances()->where('date','<=',$latestDateFormatted)
+                ->latest('date')->first();
                 $latestDatebalanceEntry = BankBalance::accountWide($account->id)
-                    ->dateWide($latestDateFormatted)->first();
-                if ($latestDatebalanceEntry) {
-                    if ($latestDatebalanceEntry->status == 'running') {
-                        $latestDatebalanceEntry->delete();
+                    ->dateWide($latestDateFormatted)->get();
+                if ($latestDatebalanceEntry->where('status','running')->count() > 1) {
+                    foreach($latestDatebalanceEntry as $entry){
+                        $entry->delete();
+                    }
+                }
+                if ($latestDatebalanceEntry->count() == 0) {
                         $bb = BankBalance::create([
                             'organization_id' => $account->organization_id,
                             'bank_account_id' => $account->id,
@@ -50,12 +55,9 @@ class CreateBankBalanceEntry extends Command
                             'balance' => $latestTransaction->balance,
                             'status' => 'running',
                         ]);
-                        tracelog($bb, 'Bank balance history created for bank account ' . $account->bank_filter . ' on ' . $latestDate);
-                    } else {
-                        //Don't do anything because it's already confirmed
-                    }
+                        $this->info('Bank balance history created for bank account ' . $account->bank_filter . ' on ' . $latestDate .' status is '. $bb->status);
                 }
-                $latestDate->addDay(); //add day for next iteration
+                $latestDate->addDays(1);
             }
         }
     }
