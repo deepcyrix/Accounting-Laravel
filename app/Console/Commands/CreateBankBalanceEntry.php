@@ -33,13 +33,14 @@ class CreateBankBalanceEntry extends Command
         $accounts = BankAccount::all();
         foreach($accounts as $account){
             $startTransaction = $account->beginning_entry;
-            $latestTransaction = $account->latest_entry;
             $latestDate = Carbon::parse($startTransaction->date);
             $currentDate = Carbon::now();
 
             while($latestDate->lessThanOrEqualTo($currentDate)){
                 $latestDateFormatted = $latestDate->format('Y-m-d');
-
+                $latestTransaction = $account->balances()->where('date','<=',$latestDateFormatted)
+                ->orderBy('status','desc')
+                ->latest('date')->first();
                 $latestDatebalanceEntry = BankBalance::accountWide($account->id)
                     ->dateWide($latestDateFormatted)->get();
                 if ($latestDatebalanceEntry->where('status','running')->count() > 1) {
@@ -48,45 +49,17 @@ class CreateBankBalanceEntry extends Command
                     }
                 }
                 if ($latestDatebalanceEntry->count() == 0) {
-                    $bb = BankBalance::create([
+                        $bb = BankBalance::create([
                             'organization_id' => $account->organization_id,
                             'bank_account_id' => $account->id,
                             'date' => $latestDateFormatted,
                             'balance' => $latestTransaction->balance,
-                            'status' => 'confirmed',
+                            'status' => 'running',
                         ]);
-                    $this->info('Bank balance history created for bank account ' . $account->bank_filter . ' on ' . $latestDate .' status is '. $bb->status);
+                        $this->info('Bank balance history created for bank account ' . $account->bank_filter . ' on ' . $latestDate .' status is '. $bb->status);
                 }
                 $latestDate->addDays(1);
             }
         }
-        // $accounts = BankAccount::all();
-        // foreach ($accounts as $account) {
-        //     $latestTransaction = $account->latest_transaction_entry;
-        //     $latestDate = Carbon::parse($latestTransaction->date);
-        //     $currentDate = Carbon::now();
-        //     $latestDateFormatted = $latestDate->format('Y-m-d');
-
-        //     while ($latestDate->lessThanOrEqualTo($currentDate)) {
-        //         $latestDatebalanceEntry = BankBalance::accountWide($account->id)
-        //             ->dateWide($latestDateFormatted)->first();
-        //         if ($latestDatebalanceEntry) {
-        //             if ($latestDatebalanceEntry->status == 'running') {
-        //                 $latestDatebalanceEntry->delete();
-        //                 $bb = BankBalance::create([
-        //                     'organization_id' => $account->organization_id,
-        //                     'bank_account_id' => $account->id,
-        //                     'date' => $latestDateFormatted,
-        //                     'balance' => $latestTransaction->balance,
-        //                     'status' => 'running',
-        //                 ]);
-        //                 tracelog($bb, 'Bank balance history created for bank account ' . $account->bank_filter . ' on ' . $latestDate);
-        //             } else {
-        //                 //Don't do anything because it's already confirmed
-        //             }
-        //         }
-        //         $latestDate->addDay(); //add day for next iteration
-        //     }
-        // }
     }
 }
