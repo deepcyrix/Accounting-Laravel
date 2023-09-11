@@ -58,6 +58,7 @@
     @yield('vendor-scripts')
 
     @stack('scripts')
+    @include('_layouts.structure.sidemenu-js')
     @yield('page-scripts')
   </body>
 </html>

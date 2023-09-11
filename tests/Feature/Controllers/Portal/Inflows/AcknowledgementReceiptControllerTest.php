@@ -50,7 +50,7 @@ class AcknowledgementReceiptControllerTest extends TestCase
     //     // Assertions
     //     $response->assertViewIs('portal.inflows.acknowledgement-receipts.index');
     //     $response->assertViewHas('breadcrumbs');
-    //     $response->assertViewHas('org');
+    //     $response->assertViewHas('organization');
     //     $response->assertViewHas('receipts');
     //     $response->assertViewHas('banks');
 

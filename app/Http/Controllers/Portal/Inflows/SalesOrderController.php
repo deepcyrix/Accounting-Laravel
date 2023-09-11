@@ -26,11 +26,11 @@ class SalesOrderController extends OrderController
     public function index(Request $request)
     {
         $this->authorize('view-any', SalesOrder::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['name'=>'Sales Orders for ' . $org->name],
+            ['name'=>'Sales Orders for ' . $organization->name],
         ];
 
         $listedStatus = [
@@ -63,19 +63,19 @@ class SalesOrderController extends OrderController
     public function create()
     {
         $this->authorize('create', SalesOrder::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route(userSide() . '.sales-orders.index'), 'name'=>'Sales Orders'],
-            ['name'=> 'Create Sales Order Entry for ' . $org->name],
+            ['name'=> 'Create Sales Order Entry for ' . $organization->name],
         ];
 
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'sales-orders')->get()->sortBy('level');
         $projects = Project::organizationWide()->get();
 
-        return view(userSide() . '.inflows.sales-orders.create', compact('breadcrumbs', 'org', 'projects', 'signatories'));
+        return view(userSide() . '.inflows.sales-orders.create', compact('breadcrumbs', 'organization', 'projects', 'signatories'));
     }
 
     public function store(SalesOrderStoreRequest $request)
@@ -121,7 +121,7 @@ class SalesOrderController extends OrderController
 
     public function edit($cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $so = SalesOrder::with('salesOrderItems.itemBreakdowns')
             ->whereCode(vaultout($cipher))
             ->lockForUpdate()->first();
@@ -130,13 +130,13 @@ class SalesOrderController extends OrderController
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route(userSide() . '.sales-orders.index'), 'name'=>'Sales Orders'],
-            ['name'=> 'Edit Sales Order Entry for ' . $org->name . ' #' . $so->code],
+            ['name'=> 'Edit Sales Order Entry for ' . $organization->name . ' #' . $so->code],
         ];
 
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
-        return view(userSide() . '.inflows.sales-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers', 'projects'));
+        return view(userSide() . '.inflows.sales-orders.edit', compact('breadcrumbs', 'organization', 'so', 'customers', 'projects'));
     }
 
     public function update(SalesOrderUpdateRequest $request, $cipher)
@@ -167,7 +167,7 @@ class SalesOrderController extends OrderController
 
     public function show(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $decipher = vaultout($cipher);
         $so = SalesOrder::whereCode($decipher)->with('statusFlags')->first();
 
@@ -191,7 +191,7 @@ class SalesOrderController extends OrderController
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view(userSide() . '.inflows.sales-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities', 'signatories'));
+            return view(userSide() . '.inflows.sales-orders.show', compact('breadcrumbs', 'organization', 'so', 'cipher', 'statuses', 'activities', 'signatories'));
         } else {
             return redirect()->route(userSide() . '.sales-invoices.index')
                 ->with('danger', 'Invalid Sales Order entry..');
@@ -350,12 +350,12 @@ class SalesOrderController extends OrderController
     public function archives(Request $request)
     {
         $this->authorize('archive', SalesOrder::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route(userSide() . '.sales-orders.index'), 'name'=>'Sales Orders'],
-            ['name'=>'Sales Orders Archives for ' . $org->name],
+            ['name'=>'Sales Orders Archives for ' . $organization->name],
         ];
         $search = $request->get('search', '');
 
@@ -398,7 +398,7 @@ class SalesOrderController extends OrderController
 
             $order = (new FastExcel())->sheet(1)->import($file, function ($line) {
                 $order = SalesOrder::where('code', '=', $line['SOID'])->first();
-                $org = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
+                $organization = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
                 $project = Project::where('name', 'LIKE', "%{$line['Project']}%")->first();
                 $customer = Customer::where(function ($query) use ($line) {
                     $query->where('company_name', 'LIKE', "%{$line['Customer']}%")
@@ -415,7 +415,7 @@ class SalesOrderController extends OrderController
                 })->first();
                 if ($order) {
                     $order->code = $line['SOID'];
-                    $order->organization_id = $org->id;
+                    $order->organization_id = $organization->id;
                     $order->creator_id = auser()->id;
                     $order->date = $line['Date'];
                     $order->amount = $line['Amount'];
@@ -431,7 +431,7 @@ class SalesOrderController extends OrderController
                             'customer_id' => $customer->id,
                             'project_id' => $project->id,
                             'creator_id' => auser()->id,
-                            'organization_id' => $org->id ?? '',
+                            'organization_id' => $organization->id ?? '',
                         ]
                     );
                     $order->saveQuietly();

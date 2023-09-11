@@ -53,7 +53,7 @@
             @csrf
             <div class="card-body">
               <div class="row d-flex justify-content-between">
-                @include('_partials.displays.org-info', ['organization' => $org])
+                @include('_partials.displays.org-info', ['organization' => $organization])
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1 mt-4">
                   <div class="form-group row">
                     <label class="form-label col-3">TO</label>

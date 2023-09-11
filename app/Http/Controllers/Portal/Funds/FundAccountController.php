@@ -19,11 +19,11 @@ class FundAccountController extends Controller
     {
         $this->authorize('view-any', FundAccount::class);
 
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Company'],
-            ['name' => $org->name],
+            ['name' => $organization->name],
             ['name'=> 'Fund Accounts'],
         ];
 
@@ -52,7 +52,7 @@ class FundAccountController extends Controller
     {
         $this->authorize('create', FundAccount::class);
 
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $fa = new FundAccount();
 
         $fa->organization_id = auser()->active_organization_id;
@@ -67,7 +67,7 @@ class FundAccountController extends Controller
         FundBalance::accountWide($fa->id)
             ->whereRemarks('beginning balance')
             ->firstOrCreate([
-                'organization_id' => $org->id,
+                'organization_id' => $organization->id,
                 'fund_account_id' => $fa->id,
                 'date' => $request->date ?? date('Y-m-d'),
                 'balance' => $request->balance ?? 0,

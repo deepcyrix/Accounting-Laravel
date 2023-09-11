@@ -25,7 +25,7 @@
               </div>
               <div class="col-5"></div>
               <div class="col-3">
-                <img id="org_logo" src="{{ getDynamicFile($org->logo) }}">
+                <img id="org_logo" src="{{ getDynamicFile($organization->logo) }}">
               </div>
             </div>
             <div class="row">
@@ -386,7 +386,7 @@
                               @enderror --}}
                             </div>
                             <div class="col" style="vertical-align: sub;">
-                              <strong> /{{ $org->name }}</strong>
+                              <strong> /{{ $organization->name }}</strong>
                             </div>
                           </div>
                         </td>
@@ -503,7 +503,7 @@
     switch (selectOption) {
       @foreach($projectCashAdvances as $pca)
         case "{{ $pca->id }}":
-          $('#project_readonly_span').html("{{ $pca->project->name }}/<strong>{{ $org->name }}</strong>");
+          $('#project_readonly_span').html("{{ $pca->project->name }}/<strong>{{ $organization->name }}</strong>");
           $('#requestor_readonly_span').text("{{ $pca->requestor }}");
           $('#purpose_readonly_span').text("{{ $pca->purpose }}");
           $('#budget-total-amt-double').text("{{ monefy($pca->budget_amt) }}");

@@ -27,7 +27,7 @@
 
 @section('content')
 <div class="container-fluid">
-  @include('_partials.org-header-menu', ['org' => $org])
+  @include('_partials.org-header-menu', ['organization' => $organization])
 
   <div id="queries-stat-totals" class="d-flex justify-content-center row px-5 mb-2">
     <div class="col-sm-6 col-lg-2">
@@ -36,13 +36,13 @@
           <div class="row align-items-center">
             <div class="col text-center">
               <div class="subheader">Total Users</div>
-              <div class="fw-bold fs-2">{{ $org->users()->count() }}</div>
+              <div class="fw-bold fs-2">{{ $organization->users()->count() }}</div>
             </div>
           </div>
         </div>
       </a>
     </div>
-    @foreach($org->platforms as $platform)
+    @foreach($organization->platforms as $platform)
     <div class="col-sm-6 col-lg-2">
       <a href="#" class="card card-sm border-0 p-0">
         <div class="card-body p-2">
@@ -150,13 +150,13 @@
                   </div>
                 </div>
               </div>
-              {{-- <input type="hidden" name="organization" value="{{ $org->id }}"> --}}
+              {{-- <input type="hidden" name="organization" value="{{ $organization->id }}"> --}}
               <div class="col-6 mt-1 mb-3">
                 <label class="form-label required">Current Organization</label>
-                <input type="hidden" name="organizations[]" value="{{ $org->id }}">
+                <input type="hidden" name="organizations[]" value="{{ $organization->id }}">
                 <input type="hidden" name="cipher" value="{{ $cipher }}">
                 <select id="org-select" class="orgselect" name="organizations-display" disabled required>
-                  <option value="{{ $org->id }}" selected>{{ $org->name }}</option>
+                  <option value="{{ $organization->id }}" selected>{{ $organization->name }}</option>
                 </select>
                 <div class="valid-feedback">
                   Looks good!

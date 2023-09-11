@@ -25,11 +25,11 @@ class ProjectCashAdvanceController extends Controller
     public function index(Request $request)
     {
         $this->authorize('view-any', ProjectCashAdvance::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['name' => 'Project Cash Advances for ' . $org->name],
+            ['name' => 'Project Cash Advances for ' . $organization->name],
         ];
 
         $search = $request->get('search', '');
@@ -50,36 +50,36 @@ class ProjectCashAdvanceController extends Controller
     public function create()
     {
         $this->authorize('create', ProjectCashAdvance::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('deep.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
-            ['name'=> 'Create Project Cash Advance Entry for ' . $org->name],
+            ['name'=> 'Create Project Cash Advance Entry for ' . $organization->name],
         ];
 
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'project-cash-advances')->get()->sortBy('level');
         $projects = Project::all();
 
-        return view(userSide() . '.outflows.project-cash-advances.create', compact('breadcrumbs', 'org', 'projects', 'signatories'));
+        return view(userSide() . '.outflows.project-cash-advances.create', compact('breadcrumbs', 'organization', 'projects', 'signatories'));
     }
 
     public function quickCreate()
     {
         $this->authorize('create', ProjectCashAdvance::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('deep.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
-            ['name'=> 'Create project Cash Advance Entry for ' . $org->name],
+            ['name'=> 'Create project Cash Advance Entry for ' . $organization->name],
         ];
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'project-cash-advances')->get()->sortBy('level');
         $projects = Project::all();
 
-        return view(userSide() . '.outflows.project-cash-advances.quick-create', compact('breadcrumbs', 'org', 'projects', 'signatories'));
+        return view(userSide() . '.outflows.project-cash-advances.quick-create', compact('breadcrumbs', 'organization', 'projects', 'signatories'));
     }
 
     public function quickStore(PcaQuickStoreRequest $request)
@@ -99,9 +99,9 @@ class ProjectCashAdvanceController extends Controller
                 ]);
             }
 
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $ca = new ProjectCashAdvance();
-            $ca->organization_id = $org->id;
+            $ca->organization_id = $organization->id;
             $ca->creator_id = auser()->id;
             $ca->project_id = $project->id;
             $ca->request_date = $request->request_date;
@@ -153,9 +153,9 @@ class ProjectCashAdvanceController extends Controller
                 ]);
             }
 
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $ca = new ProjectCashAdvance();
-            $ca->organization_id = $org->id;
+            $ca->organization_id = $organization->id;
             $ca->creator_id = auser()->id;
             $ca->request_date = $request->request_date;
             $ca->requestor = $request->requestor;
@@ -169,7 +169,7 @@ class ProjectCashAdvanceController extends Controller
             $count = count($request->lq_item_group);
             for ($i = 0; $i < $count; $i++) {
                 $lq = new ProjectLiquidation();
-                $lq->organization_id = $org->id;
+                $lq->organization_id = $organization->id;
                 $lq->project_cash_advance_id = $ca->id;
                 $lq->budget_item = $request->lq_item_group[$i]['lq_budget_item'];
                 $lq->budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
@@ -204,7 +204,7 @@ class ProjectCashAdvanceController extends Controller
 
     public function show(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $pca = ProjectCashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
         $this->authorize('view', $pca, ProjectCashAdvance::class);
 
@@ -238,7 +238,7 @@ class ProjectCashAdvanceController extends Controller
 
             return view(userSide() . '.outflows.project-cash-advances.show', compact(
                 'breadcrumbs',
-                'org',
+                'organization',
                 'signatories',
                 'pca',
                 'cipher',
@@ -479,12 +479,12 @@ class ProjectCashAdvanceController extends Controller
     public function archives(Request $request)
     {
         $this->authorize('archive', ProjectCashAdvance::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('deep.project-cash-advances.index'), 'name'=>'Cash Advances'],
-            ['name'=>'Project Cash Advance Archives for ' . $org->name],
+            ['name'=>'Project Cash Advance Archives for ' . $organization->name],
         ];
         $search = $request->get('search', '');
 

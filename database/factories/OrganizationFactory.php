@@ -37,8 +37,8 @@ class OrganizationFactory extends Factory
 
     public function configure()
     {
-        return $this->afterCreating(function (Organization $org) {
-            $org->platforms()->attach(rand(1, 4));
+        return $this->afterCreating(function (Organization $organization) {
+            $organization->platforms()->attach(rand(1, 4));
         });
     }
 }

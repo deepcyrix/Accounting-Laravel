@@ -13,17 +13,17 @@ class OrganizationProfileController extends Controller
 {
     public function store(OrganizationProfileStoreRequest $request, $cipher)
     {
-        $org = Organization::whereCode(vaultout($cipher))->first();
+        $organization = Organization::whereCode(vaultout($cipher))->first();
 
         $profile = OrgProfile::create([
             'tin' => $request->tin,
             'website'=> $request->website,
             'email'=> $request->email,
             'telephone'=> $request->telephone,
-            'organization_id'=> $org->id,
+            'organization_id'=> $organization->id,
         ]);
 
-        return redirect()->route('deep.organizations.show', vaultin($org->code))
+        return redirect()->route('deep.organizations.show', vaultin($organization->code))
                 ->with('success', 'Profile Completed successfully!');
     }
 
@@ -43,7 +43,7 @@ class OrganizationProfileController extends Controller
             'telephone' => 'nullable',
         ]);
 
-        $org = Organization::whereCode(vaultout($cipher))->first();
+        $organization = Organization::whereCode(vaultout($cipher))->first();
 
         $profile = OrgProfile::find($id)
             ->update([
@@ -53,7 +53,7 @@ class OrganizationProfileController extends Controller
                 'telephone'=> $request->telephone,
             ]);
 
-        return redirect()->route('deep.organizations.show', vaultin($org->code))
+        return redirect()->route('deep.organizations.show', vaultin($organization->code))
             ->with('success', 'Profile successfully Updated!');
     }
 

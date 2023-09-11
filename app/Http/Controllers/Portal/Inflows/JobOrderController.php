@@ -22,11 +22,11 @@ class JobOrderController extends OrderController
     public function index(Request $request)
     {
         $this->authorize('view-any', SalesOrder::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['name'=>'Job Orders for ' . $org->name],
+            ['name'=>'Job Orders for ' . $organization->name],
         ];
         $listedStatus = [
             'Draft',
@@ -58,19 +58,19 @@ class JobOrderController extends OrderController
     public function create()
     {
         $this->authorize('create', SalesOrder::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route(userSide() . '.job-orders.index'), 'name'=>'Job Orders'],
-            ['name'=> 'Create Job Order Entry for ' . $org->name],
+            ['name'=> 'Create Job Order Entry for ' . $organization->name],
         ];
 
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'job-orders')->get()->sortBy('level');
         $projects = Project::organizationWide()->get();
 
-        return view(userSide() . '.inflows.job-orders.create', compact('breadcrumbs', 'org', 'projects', 'signatories'));
+        return view(userSide() . '.inflows.job-orders.create', compact('breadcrumbs', 'organization', 'projects', 'signatories'));
     }
 
     public function store(SalesOrderStoreRequest $request)
@@ -116,7 +116,7 @@ class JobOrderController extends OrderController
 
     public function edit($cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $so = SalesOrder::with('salesOrderItems.itemBreakdowns')
             ->whereCode(vaultout($cipher))
             ->lockForUpdate()->first();
@@ -125,13 +125,13 @@ class JobOrderController extends OrderController
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route(userSide() . '.job-orders.index'), 'name'=>'Job Orders'],
-            ['name'=> 'Edit Job Order Entry for ' . $org->name . ' #' . $so->code],
+            ['name'=> 'Edit Job Order Entry for ' . $organization->name . ' #' . $so->code],
         ];
 
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
-        return view(userSide() . '.inflows.job-orders.edit', compact('breadcrumbs', 'org', 'so', 'customers', 'projects'));
+        return view(userSide() . '.inflows.job-orders.edit', compact('breadcrumbs', 'organization', 'so', 'customers', 'projects'));
     }
 
     public function update(SalesOrderUpdateRequest $request, $cipher)
@@ -162,7 +162,7 @@ class JobOrderController extends OrderController
 
     public function show(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $decipher = vaultout($cipher);
         $so = SalesOrder::whereCode($decipher)->first();
         $this->authorize('view', $so, SalesOrder::class);
@@ -185,7 +185,7 @@ class JobOrderController extends OrderController
                 ->where('subject_id', $so->id)
                 ->get();
 
-            return view(userSide() . '.inflows.job-orders.show', compact('breadcrumbs', 'org', 'so', 'cipher', 'statuses', 'activities', 'signatories'));
+            return view(userSide() . '.inflows.job-orders.show', compact('breadcrumbs', 'organization', 'so', 'cipher', 'statuses', 'activities', 'signatories'));
         } else {
             return redirect()->route(userSide() . '.service-invoices.index')
                 ->with('danger', 'Invalid Job Order entry..');
@@ -345,12 +345,12 @@ class JobOrderController extends OrderController
     public function archives(Request $request)
     {
         $this->authorize('archive', SalesOrder::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route(userSide() . '.job-orders.index'), 'name'=>'Job Orders'],
-            ['name'=>'Job Orders Archives for ' . $org->name],
+            ['name'=>'Job Orders Archives for ' . $organization->name],
         ];
         $search = $request->get('search', '');
 

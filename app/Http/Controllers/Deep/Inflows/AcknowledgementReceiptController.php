@@ -17,11 +17,11 @@ class AcknowledgementReceiptController extends Controller
     public function index(Request $request)
     {
         $this->authorize('view-any', AcknowledgementReceipt::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['name'=>'Acknowledgement Receipts for ' . $org->name],
+            ['name'=>'Acknowledgement Receipts for ' . $organization->name],
         ];
 
         $search = $request->get('search', '');
@@ -37,33 +37,33 @@ class AcknowledgementReceiptController extends Controller
             return view('deep.inflows.acknowledgement-receipts.table', compact('receipts'));
         }
 
-        return view('deep.inflows.acknowledgement-receipts.index', compact('breadcrumbs', 'org', 'receipts', 'banks'));
+        return view('deep.inflows.acknowledgement-receipts.index', compact('breadcrumbs', 'organization', 'receipts', 'banks'));
     }
 
     public function create()
     {
         $this->authorize('create', AcknowledgementReceipt::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('deep.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
-            ['name'=> 'Create Acknowledgement Receipt Entry for ' . $org->name],
+            ['name'=> 'Create Acknowledgement Receipt Entry for ' . $organization->name],
         ];
 
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'acknowledgement-receipts')->get()->sortBy('level');
         $banks = Bank::all();
 
-        return view('deep.inflows.acknowledgement-receipts.create', compact('breadcrumbs', 'org', 'banks', 'signatories'));
+        return view('deep.inflows.acknowledgement-receipts.create', compact('breadcrumbs', 'organization', 'banks', 'signatories'));
     }
 
     public function store(AckReceiptStoreRequest $request)
     {
         $this->authorize('create', AcknowledgementReceipt::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $ack = AcknowledgementReceipt::create([
-            'organization_id' => $org->id,
+            'organization_id' => $organization->id,
             'received_from' => $request->received_from,
             'amount' => $request->amount,
             'bank_id' => $request->bank_id,
@@ -83,7 +83,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function show(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $decipher = vaultout($cipher);
         $receipt = AcknowledgementReceipt::where('code', $decipher)->first();
         $this->authorize('view', $receipt, AcknowledgementReceipt::class);
@@ -105,7 +105,7 @@ class AcknowledgementReceiptController extends Controller
                 ->where('subject_id', $receipt->id)
                 ->get();
 
-            return view('deep.inflows.acknowledgement-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities', 'signatories'));
+            return view('deep.inflows.acknowledgement-receipts.show', compact('breadcrumbs', 'organization', 'receipt', 'activities', 'signatories'));
         } else {
             return redirect()->route('deep.acknowledgement-receipts.index')
                 ->with('danger', 'Invalid Acknowledgement Receipt entry..');
@@ -114,21 +114,21 @@ class AcknowledgementReceiptController extends Controller
 
     public function edit($cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->first();
         $this->authorize('update', $receipt, AcknowledgementReceipt::class);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('deep.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
-            ['name'=> 'Edit Receipt Entry for ' . $org->name . ' #' . $receipt->code],
+            ['name'=> 'Edit Receipt Entry for ' . $organization->name . ' #' . $receipt->code],
         ];
 
         $banks = Bank::all();
 
         return view(
             'deep.inflows.acknowledgement-receipts.edit',
-            compact('breadcrumbs', 'org', 'receipt', 'banks')
+            compact('breadcrumbs', 'organization', 'receipt', 'banks')
         );
     }
 
@@ -229,12 +229,12 @@ class AcknowledgementReceiptController extends Controller
     public function archives(Request $request)
     {
         $this->authorize('archive', AcknowledgementReceipt::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('deep.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
-            ['name'=>'Acknowledgement Receipt Archives for ' . $org->name],
+            ['name'=>'Acknowledgement Receipt Archives for ' . $organization->name],
         ];
         $search = $request->get('search', '');
 

@@ -46,7 +46,7 @@
         <!-- /statuses -->
         <div class="card card-lg">
           <div class="card-body p-3" id="form-printable">
-            @include('_partials.displays.org-info', ['organization' => $org])
+            @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row">
               <div class="col-8 my-auto">
                 <div class="form-group my-auto">
@@ -60,7 +60,7 @@
               </div>
               <div class="col-4">
                 {{-- <div class="text-center">
-                  <img id="client_logo" src="{{ getDynamicFile($org->logo) }}" height="30px">
+                  <img id="client_logo" src="{{ getDynamicFile($organization->logo) }}" height="30px">
                 </div> --}}
                 <h2 class="text-center text-uppercase">Check Voucher</h2>
                 <div class="form-group row">

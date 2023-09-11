@@ -167,8 +167,8 @@
               <div class="col-6 mt-1 mb-3">
                 <label class="form-label required">Organizations <i>(can select multiple)</i></label>
                 <select id="org-select" class="orgselect" name="organizations[]" multiple required>
-                  @foreach($organizations as $org)
-                    <option value="{{ $org->id }}" @selected($user->organizations->contains('name', $org->name))>{{ $org->name }}</option>
+                  @foreach($organizations as $organization)
+                    <option value="{{ $organization->id }}" @selected($user->organizations->contains('name', $organization->name))>{{ $organization->name }}</option>
                   @endforeach
                 </select>
                 <div class="valid-feedback">

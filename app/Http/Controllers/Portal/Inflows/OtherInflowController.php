@@ -27,11 +27,11 @@ class OtherInflowController extends Controller
     public function index(Request $request)
     {
         $this->authorize('view-any', OtherInflow::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['name'=>'Other Inflows for ' . $org->name],
+            ['name'=>'Other Inflows for ' . $organization->name],
         ];
         $search = $request->get('search', '');
         $customers = Customer::organizationWide()->get();
@@ -77,18 +77,18 @@ class OtherInflowController extends Controller
     public function create()
     {
         $this->authorize('create', OtherInflow::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('portal.other-inflows.index'), 'name'=>'Other Inflows'],
-            ['name'=> 'Create Other Inflows Entry for ' . $org->name],
+            ['name'=> 'Create Other Inflows Entry for ' . $organization->name],
         ];
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'other-inflows')->get()->sortBy('level');
         $projects = Project::organizationWide()->get();
 
-        return view('portal.inflows.other-inflows.create', compact('breadcrumbs', 'org', 'projects', 'signatories'));
+        return view('portal.inflows.other-inflows.create', compact('breadcrumbs', 'organization', 'projects', 'signatories'));
     }
 
     public function storeInflows($request, $expectedDate, $startDate = null, $endDate = null)
@@ -234,7 +234,7 @@ class OtherInflowController extends Controller
      */
     public function show(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $decipher = vaultout($cipher);
         $ot = OtherInflow::where('code', $decipher)->first();
         $this->authorize('view', $ot, OtherInflow::class);
@@ -259,7 +259,7 @@ class OtherInflowController extends Controller
 
             return view(
                 'portal.inflows.other-inflows.show',
-                compact('breadcrumbs', 'org', 'ot', 'activities', 'projects', 'signatories')
+                compact('breadcrumbs', 'organization', 'ot', 'activities', 'projects', 'signatories')
             );
         } else {
             return redirect()->route('portal.other-inflows.index')
@@ -275,7 +275,7 @@ class OtherInflowController extends Controller
      */
     public function edit($cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $ot = OtherInflow::with('items')
             ->whereCode(vaultout($cipher))
             ->lockForUpdate()->first();
@@ -285,7 +285,7 @@ class OtherInflowController extends Controller
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('portal.other-inflows.index'), 'name'=>'Other Inflow'],
-            ['name'=> 'Edit Other Inflow Entry for ' . $org->name . ' #' . $ot->code],
+            ['name'=> 'Edit Other Inflow Entry for ' . $organization->name . ' #' . $ot->code],
         ];
 
         $customers = Customer::organizationWide()->get();
@@ -293,7 +293,7 @@ class OtherInflowController extends Controller
 
         return view(
             'portal.inflows.other-inflows.edit',
-            compact('breadcrumbs', 'org', 'projects', 'ot', 'customers')
+            compact('breadcrumbs', 'organization', 'projects', 'ot', 'customers')
         );
     }
 
@@ -314,10 +314,10 @@ class OtherInflowController extends Controller
 
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $ot = OtherInflow::where('code', vaultout($cipher))->first();
             $this->authorize('update', $ot, OtherInflow::class);
-            $ot->organization_id = $org->id;
+            $ot->organization_id = $organization->id;
             $ot->description = $request->description;
 
             $ot->total_expected_amt = $request->total_amt_breakdown_inp;
@@ -355,7 +355,7 @@ class OtherInflowController extends Controller
                             'other_inflow_id' => $ot->id,
                             'inflow_item' => $item->inflow_item,
                             'expected_amt' => $item->expected_amt,
-                            'organization_id' => $org->id,
+                            'organization_id' => $organization->id,
                         ]
                     );
                     $existingIds[] = $soi->id;
@@ -463,12 +463,12 @@ class OtherInflowController extends Controller
     public function archives(Request $request)
     {
         $this->authorize('archive', OtherInflow::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('portal.other-inflows.index'), 'name'=>'Other Inflows'],
-            ['name'=>'Other Inflow Archives for ' . $org->name],
+            ['name'=>'Other Inflow Archives for ' . $organization->name],
         ];
         $search = $request->get('search', '');
 

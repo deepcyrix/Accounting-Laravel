@@ -91,8 +91,8 @@
         <div class="mb-3" id="org-div" style="display: none;">
           <label class="form-label required">Organizations <i>(can select multiple)</i></label>
           <select class="org-select" id="orgselect" name="selentries[]" multiple>
-            @foreach($organizations as $org)
-              <option value="{{ $org->id }}">{{ $org->name }}</option>
+            @foreach($organizations as $organization)
+              <option value="{{ $organization->id }}">{{ $organization->name }}</option>
             @endforeach
           </select>
           <div class="valid-feedback">

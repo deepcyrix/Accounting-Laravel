@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Portal\Inflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Portal\AckReceiptStoreRequest;
-use  App\Models\Activity;
+use App\Models\Activity;
 use App\Models\Bank;
 use App\Models\DefaultSignatory;
 use App\Models\Inflows\AcknowledgementReceipt;
@@ -14,14 +14,36 @@ use Str;
 
 class AcknowledgementReceiptController extends Controller
 {
+    private $moduleClass = AcknowledgementReceipt::class;
+    private $kbModulePlural = 'acknowledgement-receipts'; //kebab-case
+    private $ucModulePlural; //upper-case words plural form
+    private $ucModuleSingle; //upper-case words singular form
+
+    public function __construct() {
+        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
+        $this->ucModuleSingle = singularize($this->ucModulePlural);
+    }
+
+    private function getReturnPath($redirect, $isRoute = true)
+    {
+        $userSide = userSide();
+        $moduleGroup = $isRoute ? $this->kbModulePlural : "inflows.$this->kbModulePlural";
+        return "$userSide.$moduleGroup.$redirect";
+    }
+
+    private function getOrganization()
+    {
+        return auser()->organization;
+    }
+
     public function index(Request $request)
     {
-        $this->authorize('view-any', AcknowledgementReceipt::class);
-        $org = auser()->organization;
+        $this->authorize('view-any', $this->moduleClass);
+        $organization = $this->getOrganization();
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
-            ['name'=>'Acknowledgement Receipts for ' . $org->name],
+            ['name'=> $this->ucModulePlural . ' for ' . $organization->name],
         ];
 
         $search = $request->get('search', '');
@@ -32,38 +54,40 @@ class AcknowledgementReceiptController extends Controller
             ->latest();
 
         $receipts = setSessionDateRangePaginate($request, 'receipts', $receipts, 'received_date');
-
         if ($request->ajax()) {
-            return view('portal.inflows.acknowledgement-receipts.table', compact('receipts'));
+            return view($this->getReturnPath('table', 0), compact('receipts'));
         }
 
-        return view('portal.inflows.acknowledgement-receipts.index', compact('breadcrumbs', 'org', 'receipts', 'banks'));
+        return view($this->getReturnPath('index', 0),
+            compact('breadcrumbs', 'organization', 'receipts', 'banks'));
     }
 
     public function create()
     {
-        $this->authorize('create', AcknowledgementReceipt::class);
-        $org = auser()->organization;
+        $this->authorize('create', $this->moduleClass);
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
-            ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
-            ['name'=> 'Create Acknowledgement Receipt Entry for ' . $org->name],
+            ['link' => '/', 'name' => "Home"],
+            ['name' => "Documents"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Create $this->ucModuleSingle Entry for " . $organization->name],
         ];
 
         $signatories = DefaultSignatory::organizationWide()
-                ->where('document_type', 'acknowledgement-receipts')->get()->sortBy('level');
+            ->typeWide($this->kbModulePlural)
+            ->get()->sortBy('level');
         $banks = Bank::all();
 
-        return view('portal.inflows.acknowledgement-receipts.create', compact('breadcrumbs', 'org', 'banks', 'signatories'));
+        return view($this->getReturnPath('create', 0),
+            compact('breadcrumbs', 'organization', 'banks', 'signatories'));
     }
 
     public function store(AckReceiptStoreRequest $request)
     {
-        $this->authorize('create', AcknowledgementReceipt::class);
-        $org = auser()->organization;
+        $this->authorize('create', $this->moduleClass);
+        $organization = $this->getOrganization();
         $ack = AcknowledgementReceipt::create([
-            'organization_id' => $org->id,
+            'organization_id' => $organization->id,
             'received_from' => $request->received_from,
             'amount' => $request->amount,
             'bank_id' => $request->bank_id,
@@ -78,58 +102,61 @@ class AcknowledgementReceiptController extends Controller
         ]);
         createSignatories($ack, $request);
 
-        return redirect()->route('portal.acknowledgement-receipts.show', vaultin($ack->code))->with('success', 'Acknowledgement Receipt saved!');
+        return redirect()
+            ->route($this->getReturnPath('show'), vaultin($ack->code))
+            ->with('success', "$this->ucModuleSingle saved!");
     }
 
     public function show(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = $this->getOrganization();
         $decipher = vaultout($cipher);
         $receipt = AcknowledgementReceipt::where('code', $decipher)->first();
-        $this->authorize('view', $receipt, AcknowledgementReceipt::class);
+        $this->authorize('view', $receipt, $this->moduleClass);
         if ($receipt && $receipt->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> '/', 'name'=>'Home'],
-                ['name'=> 'Documents'],
-                ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
-                ['name'=>   'Acknowledgement Receipt Entry details'],
+                ['link' => "/", 'name' => "Home"],
+                ['name' => "Documents"],
+                ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+                ['name' => "$this->ucModuleSingle Entry details"],
             ];
 
             if ($receipt->signatories->count() > 0) {
                 $signatories = $receipt->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()
-                ->where('document_type', 'acknowledgement-receipts')->get()->sortBy('level');
+                ->typeWide($this->kbModulePlural)
+                ->get()->sortBy('level');
             }
-            $activities = Activity::where('subject_type', AcknowledgementReceipt::class)
+            $activities = Activity::where('subject_type', $this->moduleClass)
                 ->where('subject_id', $receipt->id)
                 ->get();
 
-            return view('portal.inflows.acknowledgement-receipts.show', compact('breadcrumbs', 'org', 'receipt', 'activities', 'signatories'));
+            return view($this->getReturnPath('show', 0),
+                compact('breadcrumbs', 'organization', 'receipt', 'activities', 'signatories'));
         } else {
-            return redirect()->route('portal.acknowledgement-receipts.index')
-                ->with('danger', 'Invalid Acknowledgement Receipt entry..');
+            return redirect()->route($this->getReturnPath('index'))
+                ->withDanger("Invalid $this->ucModuleSingle entry..");
         }
     }
 
     public function edit($cipher)
     {
-        $org = auser()->organization;
+        $organization = $this->getOrganization();
         $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))
             ->lockForUpdate()->first();
-        $this->authorize('update', $receipt, AcknowledgementReceipt::class);
+        $this->authorize('update', $receipt, $this->moduleClass);
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
-            ['name'=> 'Edit Receipt Entry for ' . $org->name . ' #' . $receipt->code],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name #$receipt->code"],
         ];
 
         $banks = Bank::all();
 
-        return view(
-            'portal.inflows.acknowledgement-receipts.edit',
-            compact('breadcrumbs', 'org', 'receipt', 'banks')
+        return view($this->getReturnPath('edit', 0),
+            compact('breadcrumbs', 'organization', 'receipt', 'banks')
         );
     }
 
@@ -137,7 +164,7 @@ class AcknowledgementReceiptController extends Controller
     {
         $decipher = vaultout($cipher);
         $receipt = AcknowledgementReceipt::where('code', $decipher)->first();
-        $this->authorize('update', $receipt, AcknowledgementReceipt::class);
+        $this->authorize('update', $receipt, $this->moduleClass);
         $ack = AcknowledgementReceipt::organizationWide()
             ->where('code', $decipher)
             ->update([
@@ -155,32 +182,34 @@ class AcknowledgementReceiptController extends Controller
             ]);
         $receipt = AcknowledgementReceipt::organizationWide()
             ->where('code', $decipher)->first();
-
         tracelog($receipt, 'updated');
 
-        return redirect()->route('portal.acknowledgement-receipts.show', $cipher)->with('success', 'Acknowledgement Receipt updated!');
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle updated!");
     }
 
     public function destroy($id)
     {
         $receipt = AcknowledgementReceipt::find($id);
-        $this->authorize('delete', $receipt, AcknowledgementReceipt::class);
+        $this->authorize('delete', $receipt, $this->moduleClass);
         $receipt->delete();
-
         tracelog($receipt, 'deleted');
 
-        return redirect()->route('portal.acknowledgement-receipts.index')
-                ->with('success', 'Receipt entry deleted!');
+        return redirect()->route($this->getReturnPath('index'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
     public function batchDelete(Request $request)
     {
-        $this->authorize('delete-any', AcknowledgementReceipt::class);
+        $this->authorize('delete-any', $this->moduleClass);
         $request->validate([
             'bulkids' => 'required',
         ], [
             'bulkids.required' => 'No selected entries to delete.',
         ]);
+
+        dd($request->bulkids);
 
         $bulkids = explode(',', $request->bulkids);
         $receipts = AcknowledgementReceipt::find($bulkids);
@@ -189,8 +218,8 @@ class AcknowledgementReceiptController extends Controller
             tracelog($ack, 'deleted');
         }
 
-        return redirect()->route('portal.acknowledgement-receipts.index')
-            ->with('success', 'Selected entries have been deleted!');
+        return redirect()->route($this->getReturnPath('index'))
+            ->withSuccess("Selected entries have been deleted!");
     }
 
     public function upload(Request $request, $cipher)
@@ -224,18 +253,20 @@ class AcknowledgementReceiptController extends Controller
             $receipt->uploaded();
         }
 
-        return redirect()->route('portal.acknowledgement-receipts.show', $cipher)->withSuccess('Receipt offline file has been uploaded.');
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle offline file has been uploaded.");
     }
 
     public function archives(Request $request)
     {
-        $this->authorize('archive', AcknowledgementReceipt::class);
-        $org = auser()->organization;
+        $this->authorize('archive', $this->moduleClass);
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
-            ['link'=> route('portal.acknowledgement-receipts.index'), 'name'=>'Acknowledgement Receipts'],
-            ['name'=>'Acknowledgement Receipt Archives for ' . $org->name],
+            ['link'=>'/', 'name' => "Home"],
+            ['name'=> "Documents"],
+            ['link'=> route($this->getReturnPath('index')), 'name'=> $this->ucModulePlural],
+            ['name'=> "$this->ucModulePlural Archives for $organization->name"],
         ];
         $search = $request->get('search', '');
 
@@ -248,10 +279,11 @@ class AcknowledgementReceiptController extends Controller
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view('portal.inflows.acknowledgement-receipts.table', compact('receipts'));
+            return view($this->getReturnPath('table', 0), compact('receipts'));
         }
 
-        return view('portal.inflows.acknowledgement-receipts.archives', compact('breadcrumbs', 'receipts'));
+        return view($this->getReturnPath('archives', 0),
+            compact('breadcrumbs', 'receipts'));
     }
 
     public function forceDelete($id)
@@ -259,17 +291,18 @@ class AcknowledgementReceiptController extends Controller
         $receipt = AcknowledgementReceipt::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('delete', $receipt, AcknowledgementReceipt::class);
+        $this->authorize('delete', $receipt, $this->moduleClass);
 
         $receipt->forceDelete();
 
-        return redirect()->route('portal.acknowledgement-receipts.archives')
-                ->with('success', 'Acknowledgement Receipt entry deleted!');
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
     public function batchForceDelete(Request $request)
     {
-        $this->authorize('delete-any', AcknowledgementReceipt::class);
+        $this->authorize('delete-any', $this->moduleClass);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -282,24 +315,26 @@ class AcknowledgementReceiptController extends Controller
             $re->forceDelete();
         }
 
-        return redirect()->route('portal.acknowledgement-receipts.archives')
-            ->with('success', 'Selected entries have been deleted!');
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("Selected entries have been deleted!");
     }
 
     public function restore($id)
     {
-        $ack = AcknowledgementReceipt::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore', $ack, AcknowledgementReceipt::class);
+        $ack = AcknowledgementReceipt::organizationWide()
+            ->withTrashed()->find($id);
+        $this->authorize('restore', $ack, $this->moduleClass);
         $ack->restore();
 
-        session()->flash('success', 'Acknowledgement Receipt entry has been restored successfully!');
-
-        return redirect()->route('portal.acknowledgement-receipts.archives');
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry has been restored successfully!");
     }
 
     public function batchRestore(Request $request)
     {
-        $this->authorize('restore-any', AcknowledgementReceipt::class);
+        $this->authorize('restore-any', $this->moduleClass);
         $request->validate([
             'bulkids' => 'required',
         ], [
@@ -312,7 +347,7 @@ class AcknowledgementReceiptController extends Controller
             $re->restore();
         }
 
-        return redirect()->route('portal.acknowledgement-receipts.archives')
-            ->with('success', 'Selected entries have been restored!');
+        return redirect()->route($this->getReturnPath('archives'))
+            ->withSuccess("Selected entries have been restored!");
     }
 }

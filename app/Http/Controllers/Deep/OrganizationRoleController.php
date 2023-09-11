@@ -11,11 +11,11 @@ class OrganizationRoleController extends Controller
 {
     public function index(Request $request, $cipher)
     {
-        $org = Organization::whereCode(vaultout($cipher))->first();
-        $this->authorize('view', $org);
+        $organization = Organization::whereCode(vaultout($cipher))->first();
+        $this->authorize('view', $organization);
 
         $search = $request->get('search', '');
-        $roles = Role::withCount('users')->where('name', 'LIKE', '%' . $search . '%')->where('active_organization_id', $org->id)
+        $roles = Role::withCount('users')->where('name', 'LIKE', '%' . $search . '%')->where('active_organization_id', $organization->id)
             ->orderBy('id', 'ASC')
             ->paginate(10)
             ->withQueryString();
@@ -24,16 +24,16 @@ class OrganizationRoleController extends Controller
             return view('deep.organizations.roles.table', compact('roles'));
         }
 
-        return view('deep.organizations.roles.index', compact('roles', 'org', 'cipher'));
+        return view('deep.organizations.roles.index', compact('roles', 'organization', 'cipher'));
     }
 
     public function create(Request $request, $cipher)
     {
-        $org = Organization::whereCode(vaultout($cipher))->first();
-        $this->authorize('view', $org);
+        $organization = Organization::whereCode(vaultout($cipher))->first();
+        $this->authorize('view', $organization);
 
         $search = $request->get('search', '');
-        $roles = Role::withCount('users')->where('name', 'LIKE', '%' . $search . '%')->where('active_organization_id', $org->id)
+        $roles = Role::withCount('users')->where('name', 'LIKE', '%' . $search . '%')->where('active_organization_id', $organization->id)
             ->orderBy('id', 'ASC')
             ->paginate(10)
             ->withQueryString();
@@ -42,6 +42,6 @@ class OrganizationRoleController extends Controller
             return view('deep.organizations.roles.table', compact('roles'));
         }
 
-        return view('deep.organizations.roles.index', compact('roles', 'org', 'cipher'));
+        return view('deep.organizations.roles.index', compact('roles', 'organization', 'cipher'));
     }
 }

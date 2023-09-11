@@ -26,14 +26,14 @@ class CheckSolarflowPlatform
             }
 
             if (!$allowed) {
-                foreach ($user->organizations as $org) {
-                    foreach ($org->platforms as $platform) {
+                foreach ($user->organizations as $organization) {
+                    foreach ($organization->platforms as $platform) {
                         if ($platform->alias == 'solarflow') {
-                            if ($user->active_organization_id != $org->id) {
-                                $user->active_organization_id = $org->id;
+                            if ($user->active_organization_id != $organization->id) {
+                                $user->active_organization_id = $organization->id;
                                 $user->save();
-                                session()->flash('info', 'Organization has been set automatically to ' . $org->name);
-                                setPermissionsTeamId($org->id);
+                                session()->flash('info', 'Organization has been set automatically to ' . $organization->name);
+                                setPermissionsTeamId($organization->id);
                             }
 
                             $allowed = true;

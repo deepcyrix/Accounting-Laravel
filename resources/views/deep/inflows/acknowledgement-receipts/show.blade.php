@@ -33,7 +33,7 @@
     <div class="col-md-12 col-lg-9">
       <div id="ack-report-preview" class="card border-0 mb-3">
         <div class="card-body" id="form-printable">
-          @include('_partials.displays.org-info', ['organization' => $org])
+          @include('_partials.displays.org-info', ['organization' => $organization])
           <section id="doc-header" class="text-center pb-3">
             <h1 class="doc-title">ACKNOWLEDGEMENT RECEIPT</h1>
             <div id="ack-code"><strong>AR No. <u>{{ $receipt->code }}</u></strong></div>

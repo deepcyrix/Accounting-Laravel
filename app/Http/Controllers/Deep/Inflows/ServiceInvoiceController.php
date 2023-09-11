@@ -24,11 +24,11 @@ class ServiceInvoiceController extends InvoiceController
     public function index(Request $request)
     {
         $this->authorize('view-any', Invoice::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Documents'],
-            ['name' => 'Service Invoices for ' . $org->name],
+            ['name' => 'Service Invoices for ' . $organization->name],
         ];
 
         $listedStatus = [
@@ -56,7 +56,7 @@ class ServiceInvoiceController extends InvoiceController
             return view('deep.inflows.service-invoices.table', compact('invoices'));
         }
 
-        return view('deep.inflows.service-invoices.index', compact('breadcrumbs', 'org', 'invoices', 'customers', 'listedStatus'));
+        return view('deep.inflows.service-invoices.index', compact('breadcrumbs', 'organization', 'invoices', 'customers', 'listedStatus'));
     }
 
     public function create(Request $request)
@@ -312,12 +312,12 @@ class ServiceInvoiceController extends InvoiceController
     public function archives(Request $request)
     {
         $this->authorize('archive', Invoice::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('deep.service-invoices.index'), 'name'=>'Invoices'],
-            ['name'=>'Service Invoices Archives for ' . $org->name],
+            ['name'=>'Service Invoices Archives for ' . $organization->name],
         ];
         $search = $request->get('search', '');
 

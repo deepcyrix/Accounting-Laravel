@@ -36,10 +36,10 @@ class PaymentRequestController extends Controller
     {
         // Artisan::call('cache:forget spatie.permission.cache');
         $this->authorize('view-any', PaymentRequest::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
-            ['name' => 'Payment Requests for ' . $org->name],
+            ['name' => 'Payment Requests for ' . $organization->name],
         ];
 
         $search = $request->get('search', '');
@@ -59,12 +59,12 @@ class PaymentRequestController extends Controller
     public function create(Request $request)
     {
         $this->authorize('create', PaymentRequest::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link' => route('deep.payment-requests.index'), 'name'=>'Payment Requests'],
-            ['name'=>'Create PRF for ' . $org->name],
+            ['name'=>'Create PRF for ' . $organization->name],
         ];
 
         $signatories = DefaultSignatory::organizationWide()
@@ -87,35 +87,35 @@ class PaymentRequestController extends Controller
                 if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
                     $caid = $request->caid;
 
-                    return view(userSide() . '.outflows.payment-requests.wca', compact('breadcrumbs', 'payees', 'caid', 'ca', 'org', 'projects', 'signatories'));
+                    return view(userSide() . '.outflows.payment-requests.wca', compact('breadcrumbs', 'payees', 'caid', 'ca', 'organization', 'projects', 'signatories'));
                 }
             }
             if ($pca && $pca->payment_request_id == null) {
                 if ($pca->status == 'submitted' || $pca->status == 'uploaded') {
                     $pcaid = $request->caid;
 
-                    return view(userSide() . '.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'org', 'projects', 'signatories'));
+                    return view(userSide() . '.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'organization', 'projects', 'signatories'));
                 }
             }
             if ($cv && $cv->payment_request_id == null) {
                 if ($cv->status == 'submitted' || $cv->status == 'uploaded') {
                     $cvid = $request->caid;
 
-                    return view(userSide() . '.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
+                    return view(userSide() . '.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'organization', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
                 }
             }
             if ($chv && $chv->payment_request_id == null) {
                 if ($chv->status == 'submitted' || $chv->status == 'uploaded') {
                     $chvid = $request->caid;
 
-                    return view(userSide() . '.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
+                    return view(userSide() . '.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'organization', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
                 }
             }
             if ($pcv && $pcv->payment_request_id == null) {
                 if ($pcv->status == 'submitted' || $pcv->status == 'uploaded') {
                     $pcvid = $request->caid;
 
-                    return view(userSide() . '.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
+                    return view(userSide() . '.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'organization', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
                 }
             }
             if ($txv && $txv->payment_request_id == null) {
@@ -123,24 +123,24 @@ class PaymentRequestController extends Controller
                     $txvid = $request->caid;
                 }
 
-                return view(userSide() . '.outflows.payment-requests.wtv', compact('breadcrumbs', 'txvid', 'payees', 'txv', 'org', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
+                return view(userSide() . '.outflows.payment-requests.wtv', compact('breadcrumbs', 'txvid', 'payees', 'txv', 'organization', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
             }
             if (!$pca && !$ca && !$cv && !$chv && !$pcv && !$txv) {
                 return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this entry.');
             }
         }
 
-        return view(userSide() . '.outflows.payment-requests.create', compact('breadcrumbs', 'org', 'payees', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects', 'signatories'));
+        return view(userSide() . '.outflows.payment-requests.create', compact('breadcrumbs', 'organization', 'payees', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects', 'signatories'));
     }
 
     public function store(PrfStoreRequest $request)
     {
         $this->authorize('create', PaymentRequest::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         DB::beginTransaction();
         try {
             $pr = new PaymentRequest();
-            $pr->organization_id = $org->id;
+            $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
             $pr->request_date = $request->request_date;
             $pr->mop = $request->mop;
@@ -248,7 +248,7 @@ class PaymentRequestController extends Controller
                     $count = count($request->pr_item_group);
                     for ($i = 0; $i < $count; $i++) {
                         $pri = new PaymentRequestItem();
-                        $pri->organization_id = $org->id;
+                        $pri->organization_id = $organization->id;
                         $pri->payment_request_id = $pr->id;
                         $pri->name = $request->pr_item_group[$i]['expense_item'];
                         $pri->amt = $request->pr_item_group[$i]['expense_item_amt'];
@@ -305,7 +305,7 @@ class PaymentRequestController extends Controller
 
     public function show(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
         $this->authorize('view', $pr, PaymentRequest::class);
 
@@ -334,7 +334,7 @@ class PaymentRequestController extends Controller
 
             return view(userSide() . '.outflows.payment-requests.show', compact(
                 'breadcrumbs',
-                'org',
+                'organization',
                 'signatories',
                 'pr',
                 'cipher',
@@ -353,12 +353,12 @@ class PaymentRequestController extends Controller
 
     public function edit(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('deep.payment-requests.index'), 'name'=>'Payment Requests'],
-            ['name'=> 'Edit Payment Request Entry for ' . $org->name],
+            ['name'=> 'Edit Payment Request Entry for ' . $organization->name],
         ];
 
         $payees = Vendor::organizationWide()->get();
@@ -372,7 +372,7 @@ class PaymentRequestController extends Controller
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
             return view(
                 'deep.outflows.payment-requests.edit',
-                compact('breadcrumbs', 'org', 'pr', 'payees', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
+                compact('breadcrumbs', 'organization', 'pr', 'payees', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
             );
         } else {
             return redirect()->back()
@@ -385,12 +385,12 @@ class PaymentRequestController extends Controller
     //////////////////////////////////////
     public function editx(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('deep.payment-requests.index'), 'name'=>'Payment Requests'],
-            ['name'=> 'Edit Payment Request Entry for ' . $org->name],
+            ['name'=> 'Edit Payment Request Entry for ' . $organization->name],
         ];
 
         $payees = Vendor::organizationWide()->get();
@@ -404,7 +404,7 @@ class PaymentRequestController extends Controller
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
             return view(
                 'deep.outflows.payment-requests.editx',
-                compact('breadcrumbs', 'org', 'pr', 'payees', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
+                compact('breadcrumbs', 'organization', 'pr', 'payees', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
             );
         } else {
             return redirect()->back()
@@ -416,10 +416,10 @@ class PaymentRequestController extends Controller
     {
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $pr = PaymentRequest::organizationWide()->where('code', vaultout($cipher))->first();
             $this->authorize('update', $pr, PaymentRequest::class);
-            $pr->organization_id = $org->id;
+            $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
             $pr->request_date = $request->request_date;
             $pr->mop = $request->mop;
@@ -499,7 +499,7 @@ class PaymentRequestController extends Controller
                         $pri = PaymentRequestItem::updateOrCreate(
                             ['id' => $request->pr_item_group[$i]['particular_id'] ?? ''],
                             [
-                                'organization_id' => $org->id,
+                                'organization_id' => $organization->id,
                                 'payment_request_id' => $pr->id,
                                 'name' => $request->pr_item_group[$i]['expense_item'],
                                 'amt' => $request->pr_item_group[$i]['expense_item_amt'],
@@ -628,10 +628,10 @@ class PaymentRequestController extends Controller
     {
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $pr = PaymentRequest::organizationWide()->where('code', vaultout($cipher))->first();
             $this->authorize('update', $pr, PaymentRequest::class);
-            $pr->organization_id = $org->id;
+            $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
             $pr->request_date = $request->request_date;
             $pr->mop = $request->mop;
@@ -711,7 +711,7 @@ class PaymentRequestController extends Controller
                         $pri = PaymentRequestItem::updateOrCreate(
                             ['id' => $request->pr_item_group[$i]['particular_id'] ?? ''],
                             [
-                                'organization_id' => $org->id,
+                                'organization_id' => $organization->id,
                                 'payment_request_id' => $pr->id,
                                 'name' => $request->pr_item_group[$i]['expense_item'],
                                 'amt' => $request->pr_item_group[$i]['expense_item_amt'],
@@ -1066,12 +1066,12 @@ class PaymentRequestController extends Controller
     public function archives(Request $request)
     {
         $this->authorize('archive', PaymentRequest::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('deep.payment-requests.index'), 'name'=>'Payment Requests'],
-            ['name'=>'Payment Request Archives for ' . $org->name],
+            ['name'=>'Payment Request Archives for ' . $organization->name],
         ];
         $search = $request->get('search', '');
 

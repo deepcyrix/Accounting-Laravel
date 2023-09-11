@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\Core\InvoiceController;
 use App\Http\Controllers\Core\OrderController;
-use App\Http\Controllers\Portal\Inflows\AcknowledgementReceiptController;
+use App\Http\Controllers\Inflows\AcknowledgementReceiptController;
 use App\Http\Controllers\Portal\Inflows\CollectionHistoryController;
 use App\Http\Controllers\Portal\Inflows\JobOrderController;
 use App\Http\Controllers\Portal\Inflows\OtherInflowController;
@@ -12,7 +12,7 @@ use App\Http\Controllers\Portal\Inflows\SalesOrderController;
 use App\Http\Controllers\Portal\Inflows\ServiceInvoiceController;
 use Illuminate\Support\Facades\Route;
 
-Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['type:clientend',
+Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
     Route::controller(OrderController::class)->prefix('orders')
         ->name('orders.')->group(function () {

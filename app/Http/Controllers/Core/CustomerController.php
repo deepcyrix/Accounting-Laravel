@@ -218,7 +218,7 @@ class CustomerController extends Controller
             }
             $customer = (new FastExcel())->sheet(1)->import($file, function ($line) {
                 $customer = Customer::where('code', '=', $line['Code'])->first();
-                $org = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
+                $organization = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
                 if ($customer) {
                     $customer->code = $line['Code'];
                     $customer->company_name = $line['Company'];
@@ -227,7 +227,7 @@ class CustomerController extends Controller
                     $customer->last_name = $line['Last Name'];
                     $customer->email = $line['Email'];
                     $customer->tin = $line['TIN'];
-                    $customer->organization_id = $org->id ?? '';
+                    $customer->organization_id = $organization->id ?? '';
                     $customer->contact_num = $line['Contact Num'];
                     $customer->save();
                 } else {
@@ -241,7 +241,7 @@ class CustomerController extends Controller
                             'email' => $line['Email'],
                             'tin' => $line['TIN'],
                             'contact_num' => $line['Contact Num'],
-                            'organization_id' => $org->id ?? '',
+                            'organization_id' => $organization->id ?? '',
                         ]
                     );
                 }

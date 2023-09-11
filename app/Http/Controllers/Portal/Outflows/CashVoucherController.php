@@ -23,10 +23,10 @@ class CashVoucherController extends Controller
     public function index(Request $request)
     {
         $this->authorize('view-any', CashVoucher::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
-            ['name' => 'Cash Vouchers for ' . $org->name],
+            ['name' => 'Cash Vouchers for ' . $organization->name],
         ];
 
         $search = $request->get('search', '');
@@ -46,12 +46,12 @@ class CashVoucherController extends Controller
     public function create(Request $request)
     {
         $this->authorize('create', CashVoucher::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('portal.cash-vouchers.index'), 'name'=>'Cash Vouchers'],
-            ['name'=> 'Create Cash Voucher Entry for ' . $org->name],
+            ['name'=> 'Create Cash Voucher Entry for ' . $organization->name],
         ];
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'cash-vouchers')->get()->sortBy('level');
@@ -64,7 +64,7 @@ class CashVoucherController extends Controller
             $prid = $pr->id;
         }
 
-        return view(userSide() . '.outflows.cash-vouchers.create', compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'signatories'));
+        return view(userSide() . '.outflows.cash-vouchers.create', compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'signatories'));
     }
 
     public function store(CashVoucherStoreRequest $request)
@@ -72,12 +72,12 @@ class CashVoucherController extends Controller
         $this->authorize('create', CashVoucher::class);
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $cv = new CashVoucher();
 
             $cv->payment_request_id = $request->prid ?? null;
 
-            $cv->organization_id = $org->id;
+            $cv->organization_id = $organization->id;
             $cv->creator_id = auser()->id;
             $cv->date = $request->request_date;
             $cv->receiver = $request->receiver;
@@ -91,7 +91,7 @@ class CashVoucherController extends Controller
             $count = count($request->cv_item_group);
             for ($i = 0; $i < $count; $i++) {
                 $ci = new CashItem();
-                $ci->organization_id = $org->id;
+                $ci->organization_id = $organization->id;
                 $ci->cash_voucher_id = $cv->id;
                 $ci->name = $request->cv_item_group[$i]['particular_item'];
                 $ci->amt = $request->cv_item_group[$i]['particular_amt'];
@@ -124,12 +124,12 @@ class CashVoucherController extends Controller
 
     public function edit(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('portal.cash-vouchers.index'), 'name'=>'Cash Vouchers'],
-            ['name'=> 'Edit Cash Voucher Entry for ' . $org->name],
+            ['name'=> 'Edit Cash Voucher Entry for ' . $organization->name],
         ];
 
         $payees = Vendor::organizationWide()->get();
@@ -149,7 +149,7 @@ class CashVoucherController extends Controller
         if ($cashVoucher && $cashVoucher->status == 'draft' && $cashVoucher->organization_id == auser()->active_organization_id) {
             return view(
                 'portal.outflows.cash-vouchers.edit',
-                compact('breadcrumbs', 'org', 'payees', 'prid', 'pr', 'cashVoucher')
+                compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'cashVoucher')
             );
         } else {
             return redirect()->back()
@@ -161,12 +161,12 @@ class CashVoucherController extends Controller
     {
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $cv = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
             $this->authorize('update', $cv, CashVoucher::class);
             $cv->payment_request_id = $request->prid ?? null;
 
-            $cv->organization_id = $org->id;
+            $cv->organization_id = $organization->id;
             $cv->creator_id = auser()->id;
             $cv->date = $request->request_date;
             $cv->receiver = $request->receiver;
@@ -190,7 +190,7 @@ class CashVoucherController extends Controller
                 $ci = CashItem::updateOrCreate(
                     ['id' => $request->cv_item_group[$i]['particular_id'] ?? ''],
                     [
-                        'organization_id' => $org->id,
+                        'organization_id' => $organization->id,
                         'cash_voucher_id' => $cv->id,
                         'name' => $request->cv_item_group[$i]['particular_item'],
                         'amt' => $request->cv_item_group[$i]['particular_amt'],
@@ -278,7 +278,7 @@ class CashVoucherController extends Controller
 
     public function show($cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $cv = CashVoucher::organizationWide()->whereCode(vaultout($cipher))->first();
         $this->authorize('view', $cv, CashVoucher::class);
 
@@ -313,7 +313,7 @@ class CashVoucherController extends Controller
             return view(userSide() . '.outflows.cash-vouchers.show', compact(
                 'appStatuses',
                 'breadcrumbs',
-                'org',
+                'organization',
                 'signatories',
                 'cv',
                 'cipher',
@@ -363,12 +363,12 @@ class CashVoucherController extends Controller
     public function archives(Request $request)
     {
         $this->authorize('archive', CashVoucher::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('portal.cash-vouchers.index'), 'name'=>'Cash Vouchers'],
-            ['name'=>'Cash Voucher Archives for ' . $org->name],
+            ['name'=>'Cash Voucher Archives for ' . $organization->name],
         ];
         $search = $request->get('search', '');
 

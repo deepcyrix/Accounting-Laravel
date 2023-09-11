@@ -25,7 +25,7 @@ class PortalOrganizationUpdateRequest extends FormRequest
      */
     public function rules()
     {
-        $org = Organization::find(vaultout($this->org_id));
+        $organization = Organization::find(vaultout($this->org_id));
         $rules = [
             'organization_name' => ['required', 'max:255'],
             'tin' => ['required', 'string', 'max:40'],
@@ -39,8 +39,8 @@ class PortalOrganizationUpdateRequest extends FormRequest
             'zip' => ['required'],
         ];
 
-        if ($org->profile) {
-            $rules['email'] = ['required', 'email', Rule::unique('mysql2.org_profiles', 'email')->ignore($org->profile->id)];
+        if ($organization->profile) {
+            $rules['email'] = ['required', 'email', Rule::unique('mysql2.org_profiles', 'email')->ignore($organization->profile->id)];
         }
 
         return $rules;

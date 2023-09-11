@@ -15,11 +15,11 @@ class CustodianController extends Controller
     {
         $this->authorize('view-any', Custodian::class);
 
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Company'],
-            ['name' => $org->name],
+            ['name' => $organization->name],
             ['name'=> 'Fund Accounts'],
         ];
 

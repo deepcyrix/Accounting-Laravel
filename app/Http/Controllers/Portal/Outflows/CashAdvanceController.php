@@ -24,11 +24,11 @@ class CashAdvanceController extends Controller
     public function index(Request $request)
     {
         $this->authorize('view-any', CashAdvance::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['name' => 'Cash Advances for ' . $org->name],
+            ['name' => 'Cash Advances for ' . $organization->name],
         ];
 
         $search = $request->get('search', '');
@@ -49,34 +49,34 @@ class CashAdvanceController extends Controller
     public function create()
     {
         $this->authorize('create', CashAdvance::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
-            ['name'=> 'Create Cash Advance Entry for ' . $org->name],
+            ['name'=> 'Create Cash Advance Entry for ' . $organization->name],
         ];
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'cash-advances')->get()->sortBy('level');
 
-        return view(userSide() . '.outflows.cash-advances.create', compact('breadcrumbs', 'org', 'signatories'));
+        return view(userSide() . '.outflows.cash-advances.create', compact('breadcrumbs', 'organization', 'signatories'));
     }
 
     public function quickCreate()
     {
         $this->authorize('create', CashAdvance::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
-            ['name'=> 'Create Cash Advance Entry for ' . $org->name],
+            ['name'=> 'Create Cash Advance Entry for ' . $organization->name],
         ];
 
         $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', 'cash-advances')->get()->sortBy('level');
 
-        return view('portal.outflows.cash-advances.quick-create', compact('breadcrumbs', 'org', 'signatories'));
+        return view('portal.outflows.cash-advances.quick-create', compact('breadcrumbs', 'organization', 'signatories'));
     }
 
     public function quickStore(CaQuickStoreRequest $request)
@@ -84,9 +84,9 @@ class CashAdvanceController extends Controller
         $this->authorize('create', CashAdvance::class);
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $ca = new CashAdvance();
-            $ca->organization_id = $org->id;
+            $ca->organization_id = $organization->id;
             $ca->creator_id = auser()->id;
             $ca->request_date = $request->request_date;
             $ca->requestor = $request->requestor;
@@ -125,9 +125,9 @@ class CashAdvanceController extends Controller
         $this->authorize('create', CashAdvance::class);
         DB::beginTransaction();
         try {
-            $org = auser()->organization;
+            $organization = auser()->organization;
             $ca = new CashAdvance();
-            $ca->organization_id = $org->id;
+            $ca->organization_id = $organization->id;
             $ca->creator_id = auser()->id;
             $ca->request_date = $request->request_date;
             $ca->requestor = $request->requestor;
@@ -140,7 +140,7 @@ class CashAdvanceController extends Controller
             $count = count($request->lq_item_group);
             for ($i = 0; $i < $count; $i++) {
                 $lq = new Liquidation();
-                $lq->organization_id = $org->id;
+                $lq->organization_id = $organization->id;
                 $lq->cash_advance_id = $ca->id;
                 $lq->budget_item = $request->lq_item_group[$i]['lq_budget_item'];
                 $lq->budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
@@ -465,12 +465,12 @@ class CashAdvanceController extends Controller
     public function archives(Request $request)
     {
         $this->authorize('archive', CashAdvance::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('portal.cash-advances.index'), 'name'=>'Cash Advances'],
-            ['name'=>'Cash Advance Archives for ' . $org->name],
+            ['name'=>'Cash Advance Archives for ' . $organization->name],
         ];
         $search = $request->get('search', '');
 

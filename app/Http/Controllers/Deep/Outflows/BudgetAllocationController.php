@@ -25,11 +25,11 @@ class BudgetAllocationController extends Controller
     public function index(Request $request)
     {
         $this->authorize('view-any', BudgetAllocation::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
-            ['name' => 'Budget Allocations for ' . $org->name],
+            ['name' => 'Budget Allocations for ' . $organization->name],
         ];
 
         $search = $request->get('search', '');
@@ -50,12 +50,12 @@ class BudgetAllocationController extends Controller
     public function create()
     {
         $this->authorize('create', BudgetAllocation::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=> '/', 'name'=>'Home'],
             ['name'=> 'Documents'],
             ['link'=> route('deep.budget-allocations.index'), 'name'=>'Budget Allocations'],
-            ['name'=> 'Create Budget Allocation Entry for ' . $org->name],
+            ['name'=> 'Create Budget Allocation Entry for ' . $organization->name],
         ];
 
         $signatories = DefaultSignatory::organizationWide()
@@ -63,7 +63,7 @@ class BudgetAllocationController extends Controller
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
 
-        return view(userSide() . '.outflows.budget-allocations.create', compact('breadcrumbs', 'org', 'payees', 'projects', 'signatories'));
+        return view(userSide() . '.outflows.budget-allocations.create', compact('breadcrumbs', 'organization', 'payees', 'projects', 'signatories'));
     }
 
     public function storeAllocation($request, $approxDate, $startDate = null, $endDate = null)
@@ -246,7 +246,7 @@ class BudgetAllocationController extends Controller
 
     public function show(Request $request, $cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $allocation = BudgetAllocation::organizationWide()->whereCode(vaultout($cipher))->first();
         $this->authorize('view', $allocation, BudgetAllocation::class);
         $breadcrumbs = [
@@ -266,7 +266,7 @@ class BudgetAllocationController extends Controller
 
         return view(userSide() . '.outflows.budget-allocations.show', compact(
             'breadcrumbs',
-            'org',
+            'organization',
             'signatories',
             'allocation',
             'activities',
@@ -353,12 +353,12 @@ class BudgetAllocationController extends Controller
     public function archives(Request $request)
     {
         $this->authorize('archive', BudgetAllocation::class);
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $breadcrumbs = [
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('deep.budget-allocations.index'), 'name'=>'Budget Allocation'],
-            ['name'=>'Budget Allocation Archives for ' . $org->name],
+            ['name'=>'Budget Allocation Archives for ' . $organization->name],
         ];
         $search = $request->get('search', '');
 
@@ -442,7 +442,7 @@ class BudgetAllocationController extends Controller
 
     public function edit($cipher)
     {
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $ba = BudgetAllocation::with('allocationItems')->whereCode(vaultout($cipher))->first();
         $this->authorize('update', $ba, BudgetAllocation::class);
 
@@ -450,7 +450,7 @@ class BudgetAllocationController extends Controller
             ['link'=>'/', 'name'=>'Home'],
             ['name'=>'Documents'],
             ['link'=> route('deep.budget-allocations.index'), 'name'=>'Budget Allocation'],
-            ['name'=> 'Edit Budget Allocation Entry for ' . $org->name . ' #' . $ba->code],
+            ['name'=> 'Edit Budget Allocation Entry for ' . $organization->name . ' #' . $ba->code],
         ];
 
         $payees = Vendor::organizationWide()->get();
@@ -458,7 +458,7 @@ class BudgetAllocationController extends Controller
 
         return view(
             'deep.outflows.budget-allocations.edit',
-            compact('breadcrumbs', 'org', 'projects', 'ba', 'payees')
+            compact('breadcrumbs', 'organization', 'projects', 'ba', 'payees')
         );
     }
 
@@ -470,7 +470,7 @@ class BudgetAllocationController extends Controller
                 ->with('danger', 'Budget allocations items contain invalid format.');
         }
 
-        $org = auser()->organization;
+        $organization = auser()->organization;
         $validated = $request->validated();
         DB::beginTransaction();
         try {
@@ -489,7 +489,7 @@ class BudgetAllocationController extends Controller
             $ba = BudgetAllocation::organizationWide()
                 ->whereCode($decipher)->first();
             $this->authorize('update', $ba, BudgetAllocation::class);
-            $ba->organization_id = $org->id;
+            $ba->organization_id = $organization->id;
             $ba->requestor = $request->requestor;
             $ba->purpose = $request->purpose;
             $ba->request_date = $request->request_date;
@@ -526,7 +526,7 @@ class BudgetAllocationController extends Controller
                             'budget_allocation_id' => $ba->id,
                             'allocation_item' => $item->budget_item,
                             'approx_amt' => $item->budget_amt,
-                            'organization_id' => $org->id,
+                            'organization_id' => $organization->id,
                         ]
                     );
                 }

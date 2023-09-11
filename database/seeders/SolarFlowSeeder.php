@@ -70,8 +70,8 @@ class SolarFlowSeeder extends Seeder
         $permissions[] = 'list users';
         $mgr->syncPermissions($permissions);
 
-        $org = Organization::find(1);
-        $org->platforms()->attach(5);
+        $organization = Organization::find(1);
+        $organization->platforms()->attach(5);
 
         $user = User::find(2);
         // Check if the user is not already attached to the organization

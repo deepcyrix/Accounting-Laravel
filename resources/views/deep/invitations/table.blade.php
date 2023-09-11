@@ -45,9 +45,9 @@
               $organizations = \App\Models\Organization::wherein('id', $orgs)->pluck('name');
             @endphp
 
-            @foreach($organizations as $org)
+            @foreach($organizations as $organization)
             <span class="badge bg-primary text-capitalize fw-normal fs-6 mb-2">
-              {{ $org }}
+              {{ $organization }}
             </span>
             @endforeach
           </td>

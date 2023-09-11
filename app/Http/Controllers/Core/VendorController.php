@@ -276,7 +276,7 @@ class VendorController extends Controller
             $vendor = (new FastExcel())->sheet(1)->import($file, function ($line) {
                 $vendor = Vendor::where('code', '=', $line['Vendor Code'])->first();
                 //$address = Address::find($line['Address ID']);
-                $org = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
+                $organization = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
                 if ($vendor) {
                     $vendor->code = $line['Vendor Code'];
                     $vendor->company_name = $line['Company'];
@@ -286,7 +286,7 @@ class VendorController extends Controller
                     $vendor->email = $line['Email'];
                     $vendor->tin = $line['TIN'];
                     $vendor->contact_num = $line['Contact Num'];
-                    $vendor->organization_id = $org->id ?? '';
+                    $vendor->organization_id = $organization->id ?? '';
                     $vendor->save();
                 } else {
                     $vendor = Vendor::create(
@@ -299,7 +299,7 @@ class VendorController extends Controller
                             'email' => $line['Email'],
                             'tin' => $line['TIN'],
                             'contact_num' => $line['Contact Num'],
-                            'organization_id' => $org->id ?? '',
+                            'organization_id' => $organization->id ?? '',
                         ]
                     );
                 }
