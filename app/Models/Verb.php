@@ -11,7 +11,6 @@ class Verb extends Model
     use HasFactory;
     use Searchable;
 
-    protected $connection = 'mysql2';
     protected $fillable = ['name'];
     protected $searchableFields = ['*'];
     protected $table = 'verbs';

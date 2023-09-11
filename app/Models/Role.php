@@ -2,12 +2,18 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Models\Organization;
+use App\Models\Scopes\Searchable;
 use Spatie\Permission\Models\Role as SpatieRole;
 
 class Role extends SpatieRole
 {
-    use HasFactory;
-    protected $connection = 'mysql2';
-    protected $fillable = ['name', 'guard', 'active_organization_id'];
+    use Searchable;
+
+    protected $searchableFields = ['*'];
+
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class, 'active_organization_id', 'id');
+    }
 }

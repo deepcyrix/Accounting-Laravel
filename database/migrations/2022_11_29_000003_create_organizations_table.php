@@ -15,11 +15,13 @@ return new class extends Migration {
         if (!Schema::connection('mysql2')->hasTable('organizations')) {
             Schema::connection('mysql2')->create('organizations', function (Blueprint $table) {
                 $table->bigIncrements('id');
+            $table->unsignedBigInteger('industry_id')->nullable();
+            $table->unsignedBigInteger('currency_id')->nullable();
+            $table->unsignedBigInteger('other_currency_id')->nullable();
                 $table->string('code')->unique();
                 $table->string('name')->index();
                 $table->uuid('uuid')->nullable();
                 $table->string('logo')->nullable();
-                $table->uuid('icon_uuid')->nullable();
                 $table->string('icon_logo')->nullable();
                 $table->unsignedBigInteger('parent_id')->nullable();
                 $table->enum('type', [

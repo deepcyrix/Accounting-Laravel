@@ -12,15 +12,13 @@ return new class extends Migration {
      */
     public function up()
     {
-        if (!Schema::connection('mysql2')->hasTable('module_verb')) {
-            Schema::connection('mysql2')->create('module_verb', function (Blueprint $table) {
+        Schema::create('module_verb', function (Blueprint $table) {
                 $table->id();
                 $table->unsignedBigInteger('module_id');
                 $table->unsignedBigInteger('verb_id');
                 $table->timestamps();
             });
         }
-    }
 
     /**
      * Reverse the migrations.

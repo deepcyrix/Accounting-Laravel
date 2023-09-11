@@ -12,15 +12,13 @@ return new class extends Migration {
      */
     public function up()
     {
-        if (!Schema::connection('mysql2')->hasTable('modules')) {
-            Schema::connection('mysql2')->create('modules', function (Blueprint $table) {
+        Schema::create('modules', function (Blueprint $table) {
                 $table->bigIncrements('id');
                 $table->string('name');
-                $table->enum('type', ['inflows', 'outflows'])->nullable();
+            $table->string('type')->nullable(); //'inflows', 'outflows'
                 $table->timestamps();
             });
         }
-    }
 
     /**
      * Reverse the migrations.

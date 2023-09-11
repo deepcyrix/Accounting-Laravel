@@ -103,13 +103,13 @@ class Organization extends Model
         // here assign this organization to a global user with global default role
         self::created(function ($model) {
             // get session organization_id for restore it later
-            $session_organization_id = getPermissionsTeamId();
+            // $session_organization_id = getPermissionsTeamId();
             // set actual new organization_id to package instance
-            setPermissionsTeamId($model->id);
+            // setPermissionsTeamId($model->id);
             // get the admin user and assign roles/permissions on new organization model
-            $user = User::find(1)->assignRole('Administrator');
+            // $user = User::find(1)->assignRole('Administrator');
             // restore session organization_id to package instance
-            setPermissionsTeamId($session_organization_id);
+            // setPermissionsTeamId($session_organization_id);
         });
     }
 }

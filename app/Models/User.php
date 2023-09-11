@@ -34,6 +34,7 @@ class User extends Authenticatable implements MustVerifyEmail
     use TwoFactorAuthenticatable;
 
     protected $connection = 'mysql2';
+    protected $guard_name = 'spatie';
     protected $fillable = [
         'active_organization_id',
         'first_name',

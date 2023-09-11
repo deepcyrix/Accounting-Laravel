@@ -23,6 +23,8 @@ return new class extends Migration {
                 $table->string('suffix', 5)->nullable();
                 $table->string('email')->unique();
                 $table->timestamp('email_verified_at')->nullable();
+            $table->timestamp('last_email_update_at')->nullable();
+            $table->integer('email_updates_count')->default(0);
                 $table->string('password');
                 $table->timestamp('password_changed_at')->nullable();
                 $table->string('remember_token', 100)->nullable();

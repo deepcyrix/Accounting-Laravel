@@ -4,13 +4,16 @@ namespace Database\Seeders;
 
 use App\Models\Module;
 use App\Models\Verb;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
-use Str;
+use App\Models\Permission;
+use App\Models\Role;
+use App\Models\User;
 
 class RolesAndPermissionsSeeder extends Seeder
 {
+    use WithoutModelEvents;
+
     /**
      * Run the database seeds.
      *
@@ -26,7 +29,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         foreach ($entities as $entity) {
             foreach ($verbs as $verb) {
-                Permission::create(['name' => $verb . ' ' . strtolower(Str::studly($entity))]);
+                Permission::create(['name' => $verb . ' ' . pluralize($entity)]);
             }
         }
 
@@ -41,9 +44,10 @@ class RolesAndPermissionsSeeder extends Seeder
         setPermissionsTeamId(1);
         $admin->givePermissionTo(Permission::all());
 
+        // $user = User::find(1);
+        // $user->assignRole('Administrator');
+
         $mgr = Role::create(['name' => 'Manager', 'active_organization_id' => 1]);
-        Permission::create(['name' => 'list cashadvances']);
-        $mgr->givePermissionTo(['list cashadvances']);
         $user = Role::create(['name' => 'User', 'active_organization_id' => 1]);
     }
 }

@@ -29,9 +29,8 @@ class AddTeamsFields extends Migration
             throw new \Exception('Error: team_foreign_key on config/permission.php not loaded. Run [php artisan config:clear] and try again.');
         }
 
-        if (!Schema::connection('mysql2')->hasTable($tableNames['roles'])) {
-            if (!Schema::connection('mysql2')->hasColumn($tableNames['roles'], $columnNames['team_foreign_key'])) {
-                Schema::connection('mysql2')->table($tableNames['roles'], function (Blueprint $table) use ($columnNames) {
+        if (!Schema::hasColumn($tableNames['roles'], $columnNames['team_foreign_key'])) {
+            Schema::table($tableNames['roles'], function (Blueprint $table) use ($columnNames) {
                     $table->unsignedBigInteger($columnNames['team_foreign_key'])->nullable()->after('id');
                     $table->index($columnNames['team_foreign_key'], 'roles_team_foreign_key_index');
 
@@ -39,11 +38,9 @@ class AddTeamsFields extends Migration
                     $table->unique([$columnNames['team_foreign_key'], 'name', 'guard_name']);
                 });
             }
-        }
 
-        if (!Schema::connection('mysql2')->hasTable($tableNames['model_has_permissions'])) {
-            if (!Schema::connection('mysql2')->hasColumn($tableNames['model_has_permissions'], $columnNames['team_foreign_key'])) {
-                Schema::connection('mysql2')->table($tableNames['model_has_permissions'], function (Blueprint $table) use ($tableNames, $columnNames) {
+        if (!Schema::hasColumn($tableNames['model_has_permissions'], $columnNames['team_foreign_key'])) {
+            Schema::table($tableNames['model_has_permissions'], function (Blueprint $table) use ($tableNames, $columnNames) {
                     $table->unsignedBigInteger($columnNames['team_foreign_key'])->default('1');
                     $table->index($columnNames['team_foreign_key'], 'model_has_permissions_team_foreign_key_index');
 
@@ -62,11 +59,9 @@ class AddTeamsFields extends Migration
                     }
                 });
             }
-        }
 
-        if (!Schema::connection('mysql2')->hasTable($tableNames['model_has_roles'])) {
-            if (!Schema::connection('mysql2')->hasColumn($tableNames['model_has_roles'], $columnNames['team_foreign_key'])) {
-                Schema::connection('mysql2')->table($tableNames['model_has_roles'], function (Blueprint $table) use ($tableNames, $columnNames) {
+        if (!Schema::hasColumn($tableNames['model_has_roles'], $columnNames['team_foreign_key'])) {
+            Schema::table($tableNames['model_has_roles'], function (Blueprint $table) use ($tableNames, $columnNames) {
                     $table->unsignedBigInteger($columnNames['team_foreign_key'])->default('1');
                     $table->index($columnNames['team_foreign_key'], 'model_has_roles_team_foreign_key_index');
 
@@ -85,7 +80,6 @@ class AddTeamsFields extends Migration
                     }
                 });
             }
-        }
 
         app('cache')
             ->store(config('permission.cache.store') != 'default' ? config('permission.cache.store') : null)
