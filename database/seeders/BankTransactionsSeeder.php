@@ -54,7 +54,7 @@ class BankTransactionsSeeder extends Seeder
                                             ->where('date', $date->toDateString())
                                             ->latest('date')
                                             ->orderBy('id', 'desc')
-                                            ->first()->balance;
+                                            ->first()?->balance ?? 0;
                     }
 
                     $withdrawal = null;

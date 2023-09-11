@@ -14,16 +14,26 @@ use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Passport\Passport;
 use Str;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\Notification;
 
 abstract class TestCase extends BaseTestCase
 {
-    use CreatesApplication, WithFaker, RefreshDatabase;
+    use CreatesApplication, WithFaker, DatabaseTransactions;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->withoutExceptionHandling();
-        $this->artisan('passport:install');
+        // $this->artisan('migrate:fresh --seed');
+        // $this->artisan('passport:install');
+        // Create a Passport client for testing
+        // $clientRepository = app(ClientRepository::class);
+        // $client = $clientRepository->createPasswordClient(null, 'Your Testing Client', 'http://localhost');
+
+        // Authenticate as the Passport client
+        // Passport::actingAsClient($client);
+        Notification::fake();
     }
 
     public function signInAPI($user = null)
@@ -66,13 +76,11 @@ abstract class TestCase extends BaseTestCase
     public function userRolePermit($entity)
     {
         $user = $this->signIn();
-        // $value = $action.'-'.$entity;
         Permission::create(['name' => 'create '.$entity]);
         Permission::create(['name' => 'list '.$entity]);
         Permission::create(['name' => 'view '.$entity]);
         Permission::create(['name' => 'update '.$entity]);
         Permission::create(['name' => 'delete '.$entity]);
-        //$permission = Permission::create(['name'=> $value]);
         $user->givePermissionTo('create '.$entity,'list '.$entity,'view '.$entity,
         'update '.$entity,'delete '.$entity);
 
@@ -104,6 +112,7 @@ abstract class TestCase extends BaseTestCase
         $project= Project::all();
         return $project;
     }
+
     public function BankStore($bank = null){
         $user = $this->signIn();
         $organization = Organization::factory()->create();
