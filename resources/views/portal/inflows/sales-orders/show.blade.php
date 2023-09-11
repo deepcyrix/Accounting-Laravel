@@ -200,7 +200,7 @@
               </x-cardBorder.done>
             @endif
 
-            @include('_partials.forms.multiple-uploads', [
+            @include('_partials.multiple-uploads', [
               'folder' => 'Inflows',
               'model' => $so
             ])

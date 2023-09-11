@@ -17,16 +17,18 @@ use App\Models\Vendor;
 function createSignatories($model, $request)
 {
     $model->signatories()->delete();
-    $count = count($request->signatories);
-    for ($i = 1; $i < $count; $i++) {
-        $signatory = new Signatory([
-            'organization_id' => auser()->active_organization_id,
-            'title' => $request->signatories[$i]['sign_title'],
-            'name' => $request->signatories[$i]['sign_name'],
-            'position' => $request->signatories[$i]['sign_position'],
-            'level' => $i,
-        ]);
-        $model->signatories()->save($signatory);
+    if (is_array($request->signatories) && is_countable($request->signatories)) {
+        $count = count($request->signatories);
+        for ($i = 1; $i < $count; $i++) {
+            $signatory = new Signatory([
+                'organization_id' => auser()->active_organization_id,
+                'title' => $request->signatories[$i]['sign_title'],
+                'name' => $request->signatories[$i]['sign_name'],
+                'position' => $request->signatories[$i]['sign_position'],
+                'level' => $i,
+            ]);
+            $model->signatories()->save($signatory);
+        }
     }
 }
 
