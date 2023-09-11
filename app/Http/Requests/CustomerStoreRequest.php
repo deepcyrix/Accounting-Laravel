@@ -31,8 +31,8 @@ class CustomerStoreRequest extends FormRequest
             'middle_name' => 'nullable|string|max:50',
             'last_name' => 'nullable|required_without:company_name|string|max:50',
             'email' => 'required|email|max:50',
-            'tin' => 'required|alpha_num|max:12',
-            'contact_num' => 'nullable|alpha_num',
+            'tin' => 'required|regex:/^[\-0-9]+$/|min:9|max:12',
+            'contact_num' => 'nullable|regex:/^[\+\-]?[0-9]+$/|min:10',
 
             'line' => ['required', 'max:255', 'string'],
             'city' => ['required', 'max:255', 'string'],
