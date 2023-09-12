@@ -42,16 +42,16 @@ class CustomerController extends Controller
 
     public function store(CustomerStoreRequest $request)
     {
-        $cus = new Customer();
-        $cus->organization_id = $request->organization_id;
-        $cus->company_name = $request->company_name;
-        $cus->first_name = $request->first_name;
-        $cus->middle_name = $request->middle_name;
-        $cus->last_name = $request->last_name;
-        $cus->email = $request->email;
-        $cus->tin = $request->tin;
-        $cus->contact_num = $request->contact_num;
-        $cus->save();
+        $customer = new Customer();
+        $customer->organization_id = $request->organization_id;
+        $customer->company_name = $request->company_name;
+        $customer->first_name = $request->first_name;
+        $customer->middle_name = $request->middle_name;
+        $customer->last_name = $request->last_name;
+        $customer->email = $request->email;
+        $customer->tin = $request->tin;
+        $customer->contact_num = $request->contact_num;
+        $customer->save();
 
         return redirect()->route('core.customers.index')->with('success', 'Successfully created customer');
     }
@@ -78,32 +78,32 @@ class CustomerController extends Controller
      */
     public function update(CustomerUpdateRequest $request, $id)
     {
-        $cus = Customer::find($id);
-        $cus->organization_id = auser()->active_organization_id;
-        $cus->company_name = $request->company_name;
-        $cus->first_name = $request->first_name;
-        $cus->middle_name = $request->middle_name;
-        $cus->last_name = $request->last_name;
-        $cus->email = $request->email;
-        $cus->tin = $request->tin;
-        $cus->contact_num = $request->contact_num;
-        $cus->save();
+        $customer = Customer::find($id);
+        $customer->organization_id = auser()->active_organization_id;
+        $customer->company_name = $request->company_name;
+        $customer->first_name = $request->first_name;
+        $customer->middle_name = $request->middle_name;
+        $customer->last_name = $request->last_name;
+        $customer->email = $request->email;
+        $customer->tin = $request->tin;
+        $customer->contact_num = $request->contact_num;
+        $customer->save();
 
         return redirect()->route('core.customers.index')->with('success', 'Successfully Updated Customer');
     }
 
     public function ajaxStore(CustomerStoreRequest $request)
     {
-        $cus = new Customer();
-        $cus->organization_id = auser()->active_organization_id;
-        $cus->company_name = $request->company_name;
-        $cus->first_name = $request->first_name;
-        $cus->middle_name = $request->middle_name;
-        $cus->last_name = $request->last_name;
-        $cus->email = $request->email;
-        $cus->tin = $request->tin;
-        $cus->contact_num = $request->contact_num;
-        $cus->save();
+        $customer = new Customer();
+        $customer->organization_id = auser()->active_organization_id;
+        $customer->company_name = $request->company_name;
+        $customer->first_name = $request->first_name;
+        $customer->middle_name = $request->middle_name;
+        $customer->last_name = $request->last_name;
+        $customer->email = $request->email;
+        $customer->tin = $request->tin;
+        $customer->contact_num = $request->contact_num;
+        $customer->save();
 
         $address = new Address();
         $address->type = 'primary';
@@ -113,27 +113,27 @@ class CustomerController extends Controller
         $address->country = $request->country;
         $address->zip = $request->zip;
         $address->save();
-        $cus->addresses()->save($address);
+        $customer->addresses()->save($address);
 
         return response()->json(['message' => 'Customer created successfully']);
     }
 
     public function ajaxUpdate(CustomerStoreRequest $request)
     {
-        $cus = Customer::find($request->customer_edit_id);
-        if ($cus) {
-            $cus->organization_id = auser()->active_organization_id;
-            $cus->company_name = $request->company_name;
-            $cus->first_name = $request->first_name;
-            $cus->middle_name = $request->middle_name;
-            $cus->last_name = $request->last_name;
-            $cus->email = $request->email;
-            $cus->tin = $request->tin;
-            $cus->contact_num = $request->contact_num;
-            $cus->save();
+        $customer = Customer::find($request->customer_edit_id);
+        if ($customer) {
+            $customer->organization_id = auser()->active_organization_id;
+            $customer->company_name = $request->company_name;
+            $customer->first_name = $request->first_name;
+            $customer->middle_name = $request->middle_name;
+            $customer->last_name = $request->last_name;
+            $customer->email = $request->email;
+            $customer->tin = $request->tin;
+            $customer->contact_num = $request->contact_num;
+            $customer->save();
 
-            if ($cus->primaryAddress()) {
-                $address = $cus->primaryAddress();
+            if ($customer->primaryAddress()) {
+                $address = $customer->primaryAddress();
             } else {
                 $address = new Address();
                 $address->type = 'primary';
@@ -144,13 +144,13 @@ class CustomerController extends Controller
             $address->country = $request->country;
             $address->zip = $request->zip;
             $address->save();
-            if (!$cus->primaryAddress()) {
-                $cus->addresses()->save($address);
+            if (!$customer->primaryAddress()) {
+                $customer->addresses()->save($address);
             }
 
             return response()->json([
                 'message' => 'Customer updated successfully',
-                'customer_id' => $cus->id
+                'customer_id' => $customer->id
             ]);
         } else {
             return response()->json(['message' => 'Customer not found..']);

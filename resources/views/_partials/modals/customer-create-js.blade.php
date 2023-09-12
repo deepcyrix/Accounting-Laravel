@@ -19,7 +19,7 @@
 
 <script>
   function validateInputx(event) {
-    const allowedChars = /[0-9]/;
+    const allowedChars = /^[+.*0-9]+$/;
     const input = event.key;
 
     if (!allowedChars.test(input)) {
@@ -49,33 +49,6 @@
 </script>
 
 <script type="text/javascript">
-  function rePopulate() {
-    $.ajax({
-      url: '{{ route('core.customers.fetch') }}',
-      type: 'GET',
-      beforeSend: function ()
-      {
-        $('#select-loader').removeClass('d-none');
-        $('#customer-select').prop('disabled', true);
-      },
-      success: function(data) {
-        // Populate the select element with the options data
-        var select = $('#customer-select');
-        select.empty(); // Clear previous options
-
-        select.append($('<option></option>').val('').text('--Select--').prop('disabled', true).prop('selected', true))
-        // Add the new options
-        $.each(data, function(index, option) {
-          select.append($('<option></option>').val(option.id).text(option.entry));
-        });
-      },
-      complete: function ()
-      {
-        $('#select-loader').addClass('d-none');
-        $('#customer-select').prop('disabled', false);
-      },
-    });
-  };
   $(document).ready(function() {
     $('#create-customer-form').submit(function(event) {
       event.preventDefault();
@@ -118,13 +91,6 @@
                 }
               });
               select2Element.trigger(event);
-
-              // select2Element.trigger({
-              //     type: 'select2:select',
-              //     params: {
-              //         data: .customer.id
-              //     }
-              // });
           });
 
           $('#create-customer-form')[0].reset();
