@@ -237,17 +237,10 @@ class BaseInvoiceController extends Controller
         $breadcrumbs = [
             ['link' => '/', 'name' => 'Home'],
             ['name' => 'Documents'],
-            ['name' => "$this->ucModuleSingle for $organization->name"],
+            ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
-        $listedStatus = [
-            'Draft',
-            'Sent to client',
-            'Partially collected',
-            'Fully collected',
-            'Tax Certificate On-hand',
-        ];
-
+        $listedStatus = listModuleStatuses($this->kbModulePlural);
         $customers = Customer::organizationWide()->get();
         $search = $request->get('search', '');
         $status = $request->get('status', '');
@@ -535,7 +528,7 @@ class BaseInvoiceController extends Controller
         $request->validate([
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
         ]);
-        $this->uploadForm($cipher, 0, 'EWT 2307 Tax certificate file');
+        $this->uploadForm($cipher, 0, "EWT 2307 Tax certificate file");
 
         $invoice = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
         if ($invoice) {
@@ -545,12 +538,12 @@ class BaseInvoiceController extends Controller
             ]);
             $invoice->statusFlags()->save($status);
             Notification::send($invoice->creator, new StatusChangedNotification($invoice));
-            tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
+            tracelog($invoice, "uploaded EWT 2307 Tax certificate file");
         }
 
         return redirect()
             ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
+            ->withSuccess("EWT 2307 Tax certificate file has been uploaded.");
     }
 
     public function archives(Request $request)
