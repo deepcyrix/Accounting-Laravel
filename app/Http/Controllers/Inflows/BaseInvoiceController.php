@@ -652,4 +652,29 @@ class BaseInvoiceController extends Controller
             ->route($this->getReturnPath('archives'))
             ->withSuccess('Selected entries have been restored!');
     }
+
+    public function removeItem($id)
+    {
+        $item = InvoiceItem::find($id);
+        $item->itemBreakdowns()->delete();
+        $item->delete();
+
+        return response()->json('success');
+    }
+
+    public function removeBreak($id)
+    {
+        $item = ItemBreakdown::find($id);
+        $item->delete();
+
+        return response()->json('success');
+    }
+
+    public function removeDown($id)
+    {
+        $item = Downpayment::find($id);
+        $item->delete();
+
+        return response()->json('success');
+    }
 }
