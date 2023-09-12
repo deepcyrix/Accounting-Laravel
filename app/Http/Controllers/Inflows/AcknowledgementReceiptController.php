@@ -48,7 +48,7 @@ class AcknowledgementReceiptController extends Controller
 
         $search = $request->get('search', '');
         $banks = Bank::all();
-        $receipts = AcknowledgementReceipt::organizationWide()
+        $receipts = $this->moduleClass::organizationWide()
             ->search($search)
             ->sortable()
             ->latest();
@@ -86,7 +86,7 @@ class AcknowledgementReceiptController extends Controller
     {
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
-        $receipt = AcknowledgementReceipt::create([
+        $receipt = $this->moduleClass::create([
             'organization_id' => $organization->id,
             'received_from' => $request->received_from,
             'amount' => $request->amount,
@@ -111,7 +111,7 @@ class AcknowledgementReceiptController extends Controller
     {
         $organization = $this->getOrganization();
         $decipher = vaultout($cipher);
-        $receipt = AcknowledgementReceipt::where('code', $decipher)->first();
+        $receipt = $this->moduleClass::where('code', $decipher)->first();
         $this->authorize('view', $receipt, $this->moduleClass);
         if ($receipt && $receipt->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
@@ -143,7 +143,7 @@ class AcknowledgementReceiptController extends Controller
     public function edit($cipher)
     {
         $organization = $this->getOrganization();
-        $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))
+        $receipt = $this->moduleClass::whereCode(vaultout($cipher))
             ->lockForUpdate()->first();
         $this->authorize('update', $receipt, $this->moduleClass);
         $breadcrumbs = [
@@ -163,7 +163,7 @@ class AcknowledgementReceiptController extends Controller
     public function update(AckReceiptStoreRequest $request, $cipher)
     {
         $decipher = vaultout($cipher);
-        $receipt = AcknowledgementReceipt::organizationWide()
+        $receipt = $this->moduleClass::organizationWide()
             ->where('code', $decipher)->first();
         $this->authorize('update', $receipt, $this->moduleClass);
         $receipt->update([
@@ -192,7 +192,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function destroy($id)
     {
-        $receipt = AcknowledgementReceipt::find($id);
+        $receipt = $this->moduleClass::find($id);
         $this->authorize('delete', $receipt, $this->moduleClass);
         $receipt->delete();
         tracelog($receipt, 'deleted');
@@ -213,7 +213,7 @@ class AcknowledgementReceiptController extends Controller
         dd($request->bulkids);
 
         $bulkids = explode(',', $request->bulkids);
-        $receipts = AcknowledgementReceipt::find($bulkids);
+        $receipts = $this->moduleClass::find($bulkids);
         foreach ($receipts as $receipt) {
             $receipt->delete();
             tracelog($receipt, 'deleted');
@@ -229,7 +229,7 @@ class AcknowledgementReceiptController extends Controller
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
         ]);
 
-        $receipt = AcknowledgementReceipt::whereCode(vaultout($cipher))->firstOrFail();
+        $receipt = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
         if ($receipt) {
             $receipt->uploaded_date = date('Y-m-d H:i:s');
 
@@ -271,7 +271,7 @@ class AcknowledgementReceiptController extends Controller
         ];
         $search = $request->get('search', '');
 
-        $receipts = AcknowledgementReceipt::organizationWide()
+        $receipts = $this->moduleClass::organizationWide()
             ->onlyTrashed()
             ->search($search)
             ->sortable()
@@ -289,7 +289,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function forceDelete($id)
     {
-        $receipt = AcknowledgementReceipt::organizationWide()
+        $receipt = $this->moduleClass::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
         $this->authorize('delete', $receipt, $this->moduleClass);
@@ -311,7 +311,7 @@ class AcknowledgementReceiptController extends Controller
         ]);
 
         $bulkids = explode(',', $request->bulkids);
-        $receipts = AcknowledgementReceipt::withTrashed()->find($bulkids);
+        $receipts = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($receipts as $re) {
             $re->forceDelete();
         }
@@ -323,7 +323,7 @@ class AcknowledgementReceiptController extends Controller
 
     public function restore($id)
     {
-        $receipt = AcknowledgementReceipt::organizationWide()
+        $receipt = $this->moduleClass::organizationWide()
             ->withTrashed()->find($id);
         $this->authorize('restore', $receipt, $this->moduleClass);
         $receipt->restore();
@@ -343,7 +343,7 @@ class AcknowledgementReceiptController extends Controller
         ]);
 
         $bulkids = explode(',', $request->bulkids);
-        $receipts = AcknowledgementReceipt::withTrashed()->find($bulkids);
+        $receipts = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($receipts as $re) {
             $re->restore();
         }
