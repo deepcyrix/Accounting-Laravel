@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
+use App\Models\Signatory;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
+use DB;
 
 class InterfaceController extends Controller
 {
@@ -57,8 +59,50 @@ class InterfaceController extends Controller
     public function getSignatories($type)
     {
         $signatories = DefaultSignatory::organizationWide()
-                ->where('document_type', $type)->get()->sortBy('level');
+                ->typeWide($type)->get()->sortBy('level');
 
+        return response()->json($signatories);
+    }
+
+    public function getEntrySignatories($type, $entry)
+    {
+        $inflows = [
+            'acknowledgement-receipts',
+            'sales-invoices',
+            'service-invoices',
+            'progress-billing-invoices',
+            'sales-orders',
+            'job-orders',
+            'other-inflows'
+        ];
+
+        $outflows = [
+            'cash-advances',
+            'project-cash-advances',
+            'payment-requests',
+            'cash-vouchers',
+            'check-vouchers',
+            'petty-cash-vouchers',
+            'telex-vouchers',
+            'budget-allocations'
+        ];
+
+        $className = kebabToPascal($type);
+        if (in_array($type, $inflows)) {
+            $modelClass = "\\App\\Models\\Inflows\\$className";
+        } elseif (in_array($type, $outflows)) {
+            $modelClass = "\\App\\Models\\Outflows\\$className";
+        } else {
+            return response()->json('No class found..');
+        }
+
+        $entry = $modelClass::findOrFail($entry);
+        if($entry && $entry->signatories->count() > 0) {
+            $signatories = $entry->signatories;
+        } else {
+            $signatories = DefaultSignatory::organizationWide()
+                ->typeWide($type)->get()->sortBy('level');
+        }
         return response()->json($signatories);
     }
 

@@ -1,6 +1,8 @@
+{{-- @if($isAdmin ?? false) --}}
 <div class="admin-section no-print">
   <span>Admin Section</span>
 </div>
+{{-- @endif --}}
 
 <div id="btn-edit" class="d-flex no-print">
   <div class="ms-auto">

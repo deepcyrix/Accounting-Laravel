@@ -38,6 +38,8 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
     Route::get('/get-signatories/{type}', [InterfaceController::class, 'getSignatories'])
         ->name('signatories.fetch');
 
+    Route::get('/get-module-signatories/{type}/{entry}', [InterfaceController::class, 'getEntrySignatories'])->name('signatories.entryFetch');
+
     Route::get('/save-signatories/{type}', [InterfaceController::class, 'saveSignatories'])
         ->name('signatories.store');
 });
@@ -142,8 +144,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated
 
     Route::get('/vendors/fetch', [VendorController::class, 'fetch'])->name('vendors.fetch');
     Route::post('/vendors/ajaxStore', [VendorController::class, 'ajaxStore'])->name('vendors.ajaxStore');
-    Route::post('/vendors/ajaxStore-withAddress', [VendorController::class, 'ajaxStoreWithAddress'])->name('vendors.ajaxStoreWithAddress');
-    Route::post('/vendors/ajaxUpdate-withAddress', [VendorController::class, 'ajaxUpdateWithAddress'])->name('vendors.ajaxUpdateWithAddress');
+    Route::post('/vendors/ajaxUpdate', [VendorController::class, 'ajaxUpdate'])->name('vendors.ajaxUpdate');
 
     Route::get('/customers/fetch', [CustomerController::class, 'fetch'])->name('customers.fetch');
     Route::post('/customers/ajaxStore', [CustomerController::class, 'ajaxStore'])->name('customers.ajaxStore');

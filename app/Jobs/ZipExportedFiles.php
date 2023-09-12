@@ -65,7 +65,7 @@ class ZipExportedFiles implements ShouldQueue
             $this->exportRequest->end_time = now();
             $this->exportRequest->status = 'failed';
             $this->exportRequest->save();
-            $this->exportRequest->user->notify(new JobExceptionNotification($e));
+            $this->exportRequest->user->notify(new JobExceptionNotification($e, auser()));
         }
     }
 }

@@ -19,7 +19,7 @@
 
 <script>
   function validateInputx(event) {
-    const allowedChars = /[0-9]/;
+    const allowedChars = /^[+.*0-9]+$/;
     const input = event.key;
 
     if (!allowedChars.test(input)) {
@@ -49,33 +49,6 @@
 </script>
 
 <script type="text/javascript">
-  function rePopulate() {
-    $.ajax({
-      url: '{{ route('core.vendors.fetch') }}',
-      type: 'GET',
-      beforeSend: function ()
-      {
-        $('#select-loader').removeClass('d-none');
-        $('#vendor-select').prop('disabled', true);
-      },
-      success: function(data) {
-        // Populate the select element with the options data
-        var select = $('#vendor-select');
-        select.empty(); // Clear previous options
-
-        select.append($('<option></option>').val('').text('--Select--').prop('disabled', true).prop('selected', true))
-        // Add the new options
-        $.each(data, function(index, option) {
-          select.append($('<option></option>').val(option.id).text(option.entry));
-        });
-      },
-      complete: function ()
-      {
-        $('#select-loader').addClass('d-none');
-        $('#vendor-select').prop('disabled', false);
-      },
-    });
-  };
   $(document).ready(function() {
     $('#create-vendor-form').submit(function(event) {
       event.preventDefault();
@@ -92,14 +65,36 @@
           $('#form-submit-btn').prop('disabled', true);
         },
         success: function(response) {
-          toastr.success(''+response.message, 'Success!', { "progressBar": true });
           $('#modal-vendor-create').modal('hide');
-          const vendor_id = $('#vendor_edit_id').val();
+          const vendor_id = response.vendor_id;
+
+          var select2Element = $('#vendor-select');
+          select2Element.select2({
+            dropdownAutoWidth: true,
+            width: '100%',
+            ajax: {
+              url: '/get-vendors',
+            }
+          });
+
+          $.ajax({
+              type: 'GET',
+              url: '/get-vendor-details/' + vendor_id,
+          }).then(function (data) {
+              var option = new Option(data.vendor.entry, data.vendor.id, true, true);
+              select2Element.append(option).trigger('change');
+              var event = $.Event('select2:select', {
+                params: {
+                  data: {
+                    id: vendor_id
+                  }
+                }
+              });
+              select2Element.trigger(event);
+          });
+
           $('#create-vendor-form')[0].reset();
-          //rePopulate();
-          if(vendor_id) {
-            $('#vendor-select').val(vendor_id).triggger('change');
-          }
+          toastr.success(''+response.message, 'Success!', { "progressBar": true });
         },
         complete: function ()
         {

@@ -14,7 +14,7 @@
   });
 
   $(document).on('click', '.store-vendor', function () {
-    var url = route('core.vendors.ajaxStoreWithAddress');
+    var url = route('core.vendors.ajaxStore');
     var modal = $('#modal-vendor-create');
     var form = $('#create-vendor-form');
     form[0].reset();
@@ -32,7 +32,7 @@
   });
 
   $(document).on('click', '.update-vendor', function () {
-    var url = route('core.vendors.ajaxUpdateWithAddress');
+    var url = route('core.vendors.ajaxUpdate');
     var vendor_id = $('#vendor-select').val();
     var form = $('#create-vendor-form');
     form[0].reset();
@@ -97,18 +97,18 @@
         toggleCustomerInfo('#span-contact', 'Contact Number', response.vendor.contact_num, 'yellow');
         if(response.vendor.tin && response.vendor.email && response.address) {
           $('#submit-btn').prop('disabled', false);
-          toastr.success('Customer info updated!', 'Notice!', { "progressBar": true });
+          toastr.success('Vendor info updated!', 'Notice!', { "progressBar": true });
         } else {
           $('#submit-btn').prop('disabled', true);
           let errorMessage = 'Please update required information:';
           if (!response.vendor || !response.vendor.tin) {
-            errorMessage += ' <br>Customer TIN is missing.';
+            errorMessage += ' <br>Vendor TIN is missing.';
           }
           if (!response.vendor || !response.vendor.email) {
-            errorMessage += ' <br>Customer email is missing.';
+            errorMessage += ' <br>Vendor email is missing.';
           }
           if (!response.address) {
-            errorMessage += ' <br>Customer Address is missing.';
+            errorMessage += ' <br>Vendor Address is missing.';
           }
           toastr.options.allowHtml = true;
           toastr.error(errorMessage, 'Notice!', { "progressBar": true });

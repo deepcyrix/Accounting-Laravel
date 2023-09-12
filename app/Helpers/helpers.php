@@ -289,6 +289,10 @@ function singularize($entity)
     return ucfirst($singular);
 }
 
+function kebabToPascal($kebab) {
+    return singularize(str_replace('-', '', ucwords($kebab, '-')));
+}
+
 /**
  * @param string $val
  * @return string

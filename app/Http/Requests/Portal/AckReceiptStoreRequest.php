@@ -34,9 +34,11 @@ class AckReceiptStoreRequest extends FormRequest
             'receiver' => 'required|max:255|string',
             'receiver_position' => 'nullable|max:255|string',
             'received_date' => 'required|date',
-            'sign_title_*' => 'nullable',
-            'sign_name_*' => 'required_with:sign_title_*|nullable',
-            'sign_position_*' => 'required_with:sign_title_*|nullable',
+
+            'signatories' => 'nullable|array|min:1',
+            'signatories.*.sign_title' => 'nullable|string',
+            'signatories.*.sign_name' => 'required_with:signatories.*.sign_title|nullable|string',
+            'signatories.*.sign_position' => 'required_with:signatories.*.sign_title|nullable|string',
         ];
     }
 
@@ -44,8 +46,8 @@ class AckReceiptStoreRequest extends FormRequest
     {
         return [
             'amount.regex' => 'Amount invalid format. (use $XX.XX format)',
-            'sign_name_*.required_with' => 'Signatory name missing.',
-            'sign_position_*.required_with' => 'Signatory position missing.',
+            'signatories.*.sign_name.required_with' => 'Signatory name missing.',
+            'signatories.*.sign_position.required_with' => 'Signatory position missing.',
         ];
     }
 }

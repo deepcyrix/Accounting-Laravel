@@ -19,7 +19,7 @@
 
 <script>
   function validateInputx(event) {
-    const allowedChars = /[0-9]/;
+    const allowedChars = /^[+.*0-9]+$/;
     const input = event.key;
 
     if (!allowedChars.test(input)) {
@@ -49,33 +49,6 @@
 </script>
 
 <script type="text/javascript">
-  function rePopulate() {
-    // $.ajax({
-    //   url: '{{ route('core.customers.fetch') }}',
-    //   type: 'GET',
-    //   beforeSend: function ()
-    //   {
-    //     $('#select-loader').removeClass('d-none');
-    //     $('#customer-select').prop('disabled', true);
-    //   },
-    //   // success: function(data) {
-    //   //   // Populate the select element with the options data
-    //   //   var select = $('#customer-select');
-    //   //   select.empty(); // Clear previous options
-
-    //   //   select.append($('<option></option>').val('').text('--Select--').prop('disabled', true).prop('selected', true))
-    //   //   // Add the new options
-    //   //   $.each(data, function(index, option) {
-    //   //     select.append($('<option></option>').val(option.id).text(option.entry));
-    //   //   });
-    //   // },
-    //   complete: function ()
-    //   {
-    //     $('#select-loader').addClass('d-none');
-    //     $('#customer-select').prop('disabled', false);
-    //   },
-    // });
-  };
   $(document).ready(function() {
     $('#create-customer-form').submit(function(event) {
       event.preventDefault();
@@ -92,14 +65,36 @@
           $('#form-submit-btn').prop('disabled', true);
         },
         success: function(response) {
-          toastr.success(''+response.message, 'Success!', { "progressBar": true });
           $('#modal-create').modal('hide');
-          const cust_id = $('#customer_edit_id').val();
+          const cust_id = response.customer_id;
+
+          var select2Element = $('#customer-select');
+          select2Element.select2({
+            dropdownAutoWidth: true,
+            width: '100%',
+            ajax: {
+              url: '/get-customers',
+            }
+          });
+
+          $.ajax({
+              type: 'GET',
+              url: '/get-customer-details/' + cust_id,
+          }).then(function (data) {
+              var option = new Option(data.customer.entry, data.customer.id, true, true);
+              select2Element.append(option).trigger('change');
+              var event = $.Event('select2:select', {
+                params: {
+                  data: {
+                    id: cust_id
+                  }
+                }
+              });
+              select2Element.trigger(event);
+          });
+
           $('#create-customer-form')[0].reset();
-          //rePopulate();
-          if(cust_id) {
-            $('#customer-select').val(cust_id).triggger('change');
-          }
+          toastr.success(''+response.message, 'Success!', { "progressBar": true });
         },
         complete: function ()
         {
