@@ -54,9 +54,20 @@ class BankTransactionController extends Controller
 
         $bankAccounts = BankAccount::organizationWide()->active()->get();
 
+        $transactions = BankAccount::query()
+            ->findOrFail($bankAcctId)
+            ->transactions()
+            ->paginate($request->get('perpage', 20))
+            ->withQueryString();
+        $transactions->setCollection($transactions->groupBy('viewDate'));
+
+        if($request->ajax()) {
+            return view('portal.banking.transactions.table', ['transactions' => $transactions]);
+        }
+
         return view(
             'portal.banking.transactions.index',
-            compact('breadcrumbs', 'organization', 'bankAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year')
+            compact('breadcrumbs', 'organization', 'bankAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year', 'transactions')
         );
     }
 
