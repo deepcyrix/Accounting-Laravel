@@ -644,7 +644,7 @@ function generateDateRange($startDate, $endDate)
 function tracelog($model, $log, $group = null, $event = null)
 {
     $inflows = ['sales_orders', 'invoices', 'acknowledgement_receipts', 'other_inflows'];
-    $outflows = ['cash_advances', 'project_cash_advances', 'payment_requests', 'cash_vouchers', 'petty_cash_vouchers', 'check_vouchers', 'budget_allocations'];
+    $outflows = ['cash_advances', 'project_cash_advances', 'payment_requests', 'cash_vouchers', 'petty_cash_vouchers', 'check_vouchers', 'telex_vouchers', 'budget_allocations'];
     $funds = ['custodians', 'fund_accounts', 'fund_balances', 'fund_transactions'];
     $banks = ['bank_accounts', 'bank_balances', 'bank_statements', 'bank_transactions'];
     $databases = ['projects', 'vendors', 'customers'];

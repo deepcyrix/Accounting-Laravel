@@ -24,10 +24,10 @@ class AcknowledgementReceiptController extends Controller
         $this->ucModuleSingle = singularize($this->ucModulePlural);
     }
 
-    private function getReturnPath($redirect, $isRoute = true)
+    private function getReturnPath($redirect, $isView = false)
     {
         $userSide = userSide();
-        $moduleGroup = $isRoute ? $this->kbModulePlural : "inflows.$this->kbModulePlural";
+        $moduleGroup = $isView ? "inflows.$this->kbModulePlural" : $this->kbModulePlural;
         return "$userSide.$moduleGroup.$redirect";
     }
 
@@ -55,10 +55,10 @@ class AcknowledgementReceiptController extends Controller
 
         $receipts = setSessionDateRangePaginate($request, 'receipts', $receipts, 'received_date');
         if ($request->ajax()) {
-            return view($this->getReturnPath('table', 0), compact('receipts'));
+            return view($this->getReturnPath('table', 1), compact('receipts'));
         }
 
-        return view($this->getReturnPath('index', 0),
+        return view($this->getReturnPath('index', 1),
             compact('breadcrumbs', 'organization', 'receipts', 'banks'));
     }
 
@@ -78,7 +78,7 @@ class AcknowledgementReceiptController extends Controller
             ->get()->sortBy('level');
         $banks = Bank::all();
 
-        return view($this->getReturnPath('create', 0),
+        return view($this->getReturnPath('create', 1),
             compact('breadcrumbs', 'organization', 'banks', 'signatories'));
     }
 
@@ -86,7 +86,7 @@ class AcknowledgementReceiptController extends Controller
     {
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
-        $ack = AcknowledgementReceipt::create([
+        $receipt = AcknowledgementReceipt::create([
             'organization_id' => $organization->id,
             'received_from' => $request->received_from,
             'amount' => $request->amount,
@@ -100,10 +100,10 @@ class AcknowledgementReceiptController extends Controller
             'received_date' => $request->received_date ?? date('Y-m-d'),
             'creator_id' => auser()->id,
         ]);
-        createSignatories($ack, $request);
+        createSignatories($receipt, $request);
 
         return redirect()
-            ->route($this->getReturnPath('show'), vaultin($ack->code))
+            ->route($this->getReturnPath('show'), vaultin($receipt->code))
             ->with('success', "$this->ucModuleSingle saved!");
     }
 
@@ -132,7 +132,7 @@ class AcknowledgementReceiptController extends Controller
                 ->where('subject_id', $receipt->id)
                 ->get();
 
-            return view($this->getReturnPath('show', 0),
+            return view($this->getReturnPath('show', 1),
                 compact('breadcrumbs', 'organization', 'receipt', 'activities', 'signatories'));
         } else {
             return redirect()->route($this->getReturnPath('index'))
@@ -155,7 +155,7 @@ class AcknowledgementReceiptController extends Controller
 
         $banks = Bank::all();
 
-        return view($this->getReturnPath('edit', 0),
+        return view($this->getReturnPath('edit', 1),
             compact('breadcrumbs', 'organization', 'receipt', 'banks')
         );
     }
@@ -163,25 +163,26 @@ class AcknowledgementReceiptController extends Controller
     public function update(AckReceiptStoreRequest $request, $cipher)
     {
         $decipher = vaultout($cipher);
-        $receipt = AcknowledgementReceipt::where('code', $decipher)->first();
-        $this->authorize('update', $receipt, $this->moduleClass);
-        $ack = AcknowledgementReceipt::organizationWide()
-            ->where('code', $decipher)
-            ->update([
-                'organization_id' => auser()->active_organization_id,
-                'received_from' => $request->received_from,
-                'amount' => $request->amount,
-                'bank_id' => $request->bank_id,
-                'branch' => $request->branch,
-                'reference' => $request->reference,
-                'terms' => $request->terms,
-                'purpose' => $request->purpose,
-                'receiver' => $request->receiver,
-                'receiver_position' => $request->receiver_position,
-                'received_date' => $request->received_date ?? date('Y-m-d'),
-            ]);
         $receipt = AcknowledgementReceipt::organizationWide()
             ->where('code', $decipher)->first();
+        $this->authorize('update', $receipt, $this->moduleClass);
+        $receipt->update([
+            'organization_id' => auser()->active_organization_id,
+            'received_from' => $request->received_from,
+            'amount' => $request->amount,
+            'bank_id' => $request->bank_id,
+            'branch' => $request->branch,
+            'reference' => $request->reference,
+            'terms' => $request->terms,
+            'purpose' => $request->purpose,
+            'receiver' => $request->receiver,
+            'receiver_position' => $request->receiver_position,
+            'received_date' => $request->received_date ?? date('Y-m-d'),
+        ]);
+
+        if($request->signatories && count($request->signatories) > 0) {
+            createSignatories($receipt, $request);
+        }
         tracelog($receipt, 'updated');
 
         return redirect()
@@ -213,9 +214,9 @@ class AcknowledgementReceiptController extends Controller
 
         $bulkids = explode(',', $request->bulkids);
         $receipts = AcknowledgementReceipt::find($bulkids);
-        foreach ($receipts as $ack) {
-            $ack->delete();
-            tracelog($ack, 'deleted');
+        foreach ($receipts as $receipt) {
+            $receipt->delete();
+            tracelog($receipt, 'deleted');
         }
 
         return redirect()->route($this->getReturnPath('index'))
@@ -279,10 +280,10 @@ class AcknowledgementReceiptController extends Controller
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view($this->getReturnPath('table', 0), compact('receipts'));
+            return view($this->getReturnPath('table', 1), compact('receipts'));
         }
 
-        return view($this->getReturnPath('archives', 0),
+        return view($this->getReturnPath('archives', 1),
             compact('breadcrumbs', 'receipts'));
     }
 
@@ -322,10 +323,10 @@ class AcknowledgementReceiptController extends Controller
 
     public function restore($id)
     {
-        $ack = AcknowledgementReceipt::organizationWide()
+        $receipt = AcknowledgementReceipt::organizationWide()
             ->withTrashed()->find($id);
-        $this->authorize('restore', $ack, $this->moduleClass);
-        $ack->restore();
+        $this->authorize('restore', $receipt, $this->moduleClass);
+        $receipt->restore();
 
         return redirect()
             ->route($this->getReturnPath('archives'))

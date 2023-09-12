@@ -78,8 +78,10 @@
       $('#signatories-output-div').html(outputSignatories);
     }
 
-
     var confirmExit = false;
+    $("#signatories-input-settings").hide();
+    $("#btn-edit-sign").show();
+    $(".signatories-output").show();
 
     $("#btn-edit-sign").click(function() {
       $(this).hide();

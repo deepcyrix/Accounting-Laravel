@@ -105,7 +105,7 @@ class ExportModuleToExcel implements ShouldQueue
             $this->excelFilePath = $excelFilePath;
         } catch (\Exception $e) {
             \Log::error('Error during export: ' . $e->getMessage());
-            $this->exportRequest->user->notify(new JobExceptionNotification($e));
+            $this->exportRequest->user->notify(new JobExceptionNotification($e, auser()));
         }
     }
 
