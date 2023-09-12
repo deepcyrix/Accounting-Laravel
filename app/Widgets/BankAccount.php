@@ -15,12 +15,12 @@ class BankAccount extends AbstractWidget
         $active = BankingBankAccount::organizationWide()->active()->count();
 
         $primaryCurrency = BankingBankAccount::organizationWide()
-            ->whereCurrencyId(auser()->organization->currency->id)
+            ->whereCurrencyId(auser()->organization->currency?->id)
             ->get()
             ->sum(fn (BankingBankAccount $account) => $account->getLatestEntryAttribute()->balance);
 
         $secondaryCurrency = BankingBankAccount::organizationWide()
-            ->whereCurrencyId(auser()->organization->secondary->id)
+            ->whereCurrencyId(auser()->organization->secondary?->id)
             ->get()
             ->sum(fn (BankingBankAccount $account) => $account->getLatestEntryAttribute()->balance);
 
