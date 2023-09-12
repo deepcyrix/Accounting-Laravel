@@ -148,7 +148,10 @@ class CustomerController extends Controller
                 $cus->addresses()->save($address);
             }
 
-            return response()->json(['message' => 'Customer updated successfully']);
+            return response()->json([
+                'message' => 'Customer updated successfully',
+                'customer_id' => $cus->id
+            ]);
         } else {
             return response()->json(['message' => 'Customer not found..']);
         }
