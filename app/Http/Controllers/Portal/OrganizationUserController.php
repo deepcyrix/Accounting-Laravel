@@ -10,7 +10,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Models\Verb;
 use Illuminate\Http\Request;
-use Str;
+use Illuminate\Support\Str;
 
 class OrganizationUserController extends Controller
 {

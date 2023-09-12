@@ -9,7 +9,7 @@ use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use App\Notifications\StatusChangedNotification;
 use Illuminate\Support\Facades\Notification;
-use Str;
+use Illuminate\Support\Str;
 
 class LiquidationController extends Controller
 {

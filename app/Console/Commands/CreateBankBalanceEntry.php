@@ -31,31 +31,31 @@ class CreateBankBalanceEntry extends Command
     public function handle()
     {
         $accounts = BankAccount::all();
-        foreach($accounts as $account){
+        foreach ($accounts as $account) {
             $startTransaction = $account->beginning_entry;
             $latestDate = Carbon::parse($startTransaction->date);
             $currentDate = Carbon::now();
 
-            while($latestDate->lessThanOrEqualTo($currentDate)){
+            while ($latestDate->lessThanOrEqualTo($currentDate)) {
                 $latestDateFormatted = $latestDate->format('Y-m-d');
-                $latestTransaction = $account->balances()->where('date','<=',$latestDateFormatted)
+                $latestTransaction = $account->balances()->where('date', '<=', $latestDateFormatted)
                 ->latest('date')->first();
                 $latestDatebalanceEntry = BankBalance::accountWide($account->id)
                     ->dateWide($latestDateFormatted)->get();
-                if ($latestDatebalanceEntry->where('status','running')->count() > 1) {
-                    foreach($latestDatebalanceEntry as $entry){
+                if ($latestDatebalanceEntry->where('status', 'running')->count() > 1) {
+                    foreach ($latestDatebalanceEntry as $entry) {
                         $entry->delete();
                     }
                 }
                 if ($latestDatebalanceEntry->count() == 0) {
-                        $bb = BankBalance::create([
-                            'organization_id' => $account->organization_id,
-                            'bank_account_id' => $account->id,
-                            'date' => $latestDateFormatted,
-                            'balance' => $latestTransaction->balance,
-                            'status' => 'running',
-                        ]);
-                        $this->info('Bank balance history created for bank account ' . $account->bank_filter . ' on ' . $latestDate .' status is '. $bb->status);
+                    $bb = BankBalance::create([
+                        'organization_id' => $account->organization_id,
+                        'bank_account_id' => $account->id,
+                        'date' => $latestDateFormatted,
+                        'balance' => $latestTransaction->balance,
+                        'status' => 'running',
+                    ]);
+                    $this->info('Bank balance history created for bank account ' . $account->bank_filter . ' on ' . $latestDate . ' status is ' . $bb->status);
                 }
                 $latestDate->addDays(1);
             }

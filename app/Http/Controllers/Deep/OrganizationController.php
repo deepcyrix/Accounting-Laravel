@@ -10,7 +10,7 @@ use App\Models\Industry;
 use App\Models\Organization;
 use App\Models\Platform;
 use Illuminate\Http\Request;
-use Str;
+use Illuminate\Support\Str;
 
 class OrganizationController extends Controller
 {

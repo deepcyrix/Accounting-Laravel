@@ -15,7 +15,7 @@ return [
         'web',
         'auth',
         'type:deepend',
-        'verified'
+        'verified',
     ],
 
     /*
@@ -96,7 +96,7 @@ return [
             'sync:avatars',
             'sync:logos',
             'user:create',
-            'user:permanent-delete'
+            'user:permanent-delete',
         ],
         // 'laravel' => [
         //     'clear-compiled',
@@ -189,8 +189,8 @@ return [
         ],
         'view' => [
             'view:cache',
-            'view:clear'
-        ]
-    ]
+            'view:clear',
+        ],
+    ],
 
 ];

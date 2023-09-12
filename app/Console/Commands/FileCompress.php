@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Facades\Compressor;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
-use Str;
+use Illuminate\Support\Str;
 
 class FileCompress extends Command
 {

@@ -257,7 +257,7 @@ return [
         'View' => Illuminate\Support\Facades\View::class,
         'PDF' => Barryvdh\DomPDF\Facade::class,
         'FastExcel' => Rap2hpoutre\FastExcel\Facades\FastExcel::class,
-        'Compressor' => \App\Facades\Compressor::class
+        'Compressor' => \App\Facades\Compressor::class,
     ],
 
 ];

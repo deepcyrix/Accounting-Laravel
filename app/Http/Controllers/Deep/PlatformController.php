@@ -7,7 +7,7 @@ use App\Http\Requests\PlatformStoreRequest;
 use App\Http\Requests\PlatformUpdateRequest;
 use App\Models\Platform;
 use Illuminate\Http\Request;
-use Str;
+use Illuminate\Support\Str;
 
 class PlatformController extends Controller
 {

@@ -14,10 +14,10 @@ use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Models\TaxCode;
 use App\Notifications\StatusChangedNotification;
-use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Str;
+use Illuminate\Support\Str;
 
 class ProgressInvoiceController extends InvoiceController
 {

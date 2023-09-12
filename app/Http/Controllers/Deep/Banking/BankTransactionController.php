@@ -11,11 +11,11 @@ use App\Models\Banking\BankStatement;
 use App\Models\Banking\BankTransaction;
 use App\Models\MediaFile;
 use Carbon\Carbon;
-use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Storage;
-use Str;
 
 class BankTransactionController extends Controller
 {

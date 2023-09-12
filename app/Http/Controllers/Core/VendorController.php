@@ -156,7 +156,7 @@ class VendorController extends Controller
 
             return response()->json([
                 'message' => 'Vendor updated successfully',
-                'vendor_id' => $vendor->id
+                'vendor_id' => $vendor->id,
             ]);
         } else {
             return response()->json(['message' => 'Vendor not found..']);

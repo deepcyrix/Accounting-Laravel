@@ -150,7 +150,7 @@ class CustomerController extends Controller
 
             return response()->json([
                 'message' => 'Customer updated successfully',
-                'customer_id' => $customer->id
+                'customer_id' => $customer->id,
             ]);
         } else {
             return response()->json(['message' => 'Customer not found..']);

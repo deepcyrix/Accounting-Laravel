@@ -3,13 +3,13 @@
 use App\Http\Controllers\Core\InvoiceController;
 use App\Http\Controllers\Core\OrderController;
 use App\Http\Controllers\Inflows\AcknowledgementReceiptController;
+use App\Http\Controllers\Inflows\ProgressInvoiceController;
+use App\Http\Controllers\Inflows\SalesInvoiceController;
+use App\Http\Controllers\Inflows\ServiceInvoiceController;
 use App\Http\Controllers\Portal\Inflows\CollectionHistoryController;
 use App\Http\Controllers\Portal\Inflows\JobOrderController;
 use App\Http\Controllers\Portal\Inflows\OtherInflowController;
-use App\Http\Controllers\Portal\Inflows\ProgressInvoiceController;
-use App\Http\Controllers\Portal\Inflows\SalesInvoiceController;
 use App\Http\Controllers\Portal\Inflows\SalesOrderController;
-use App\Http\Controllers\Portal\Inflows\ServiceInvoiceController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend',

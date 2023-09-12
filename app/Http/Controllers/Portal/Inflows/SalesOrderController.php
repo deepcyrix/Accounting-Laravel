@@ -15,11 +15,11 @@ use App\Models\Organization;
 use App\Models\Project;
 use App\Models\StatusFlag;
 use App\Notifications\StatusChangedNotification;
-use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Rap2hpoutre\FastExcel\FastExcel;
-use Str;
 
 class SalesOrderController extends OrderController
 {

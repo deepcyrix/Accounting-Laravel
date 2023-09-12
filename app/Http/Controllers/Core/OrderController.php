@@ -8,7 +8,7 @@ use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\SalesOrderItem;
 use App\Models\MediaFile;
 use App\Models\StatusFlag;
-use Str;
+use Illuminate\Support\Str;
 
 class OrderController extends Controller
 {

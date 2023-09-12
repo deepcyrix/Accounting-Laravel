@@ -1,0 +1,655 @@
+<?php
+
+namespace App\Http\Controllers\Inflows;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Portal\InvoiceStoreRequest;
+use App\Http\Requests\Portal\InvoiceUpdateRequest;
+use App\Models\Activity;
+use App\Models\Customer;
+use App\Models\DefaultSignatory;
+use App\Models\Inflows\Downpayment;
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\InvoiceItem;
+use App\Models\Inflows\ItemBreakdown;
+use App\Models\Inflows\SalesOrder;
+use App\Models\MediaFile;
+use App\Models\Project;
+use App\Models\StatusFlag;
+use App\Models\TaxCode;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
+
+class BaseInvoiceController extends Controller
+{
+    protected $moduleClass = Invoice::class;
+    protected $kbModulePlural;
+    protected $ucModulePlural;
+    protected $ucModuleSingle;
+
+    public function __construct($kbModulePlural)
+    {
+        $this->kbModulePlural = $kbModulePlural;
+        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
+        $this->ucModuleSingle = singularize($this->ucModulePlural);
+    }
+
+    private function getReturnPath($redirect, $isView = false)
+    {
+        $userSide = userSide();
+        $moduleGroup = $isView ? "inflows.$this->kbModulePlural" : $this->kbModulePlural;
+
+        return "$userSide.$moduleGroup.$redirect";
+    }
+
+    private function getOrganization()
+    {
+        return auser()->organization;
+    }
+
+    private function getCategory()
+    {
+        return moduleCategory($this->kbModulePlural);
+    }
+
+    private function storeInvoice($invoice, $request)
+    {
+        $decipher = isset($request->sales_order_id) ? vaultout($request->sales_order_id) : null;
+        $order = SalesOrder::where('code', $decipher)->first();
+        if ($order) {
+            $invoice->sales_order_id = $order->id;
+            $status = new StatusFlag([
+                'name' => "With $this->ucModuleSingle",
+                'remarks' => "Sales Order has been marked with $this->ucModuleSingle created",
+            ]);
+            $order->statusFlags()->save($status);
+            tracelog($order, "marked with $this->ucModuleSingle created");
+            Notification::send($order->creator, new StatusChangedNotification($order));
+        }
+        $invoice->organization_id = auser()->active_organization_id;
+        $invoice->inv_date = $request->inv_date;
+        $invoice->due_date = $request->due_date;
+        $invoice->customer_id = $request->customer_id;
+
+        $project = Project::find($request->project_id);
+        if ($project) {
+            $invoice->project_id = $project->id;
+        } else {
+            $project = Project::create(['name' => $request->project_id]);
+            $invoice->project_id = $project->id;
+        }
+
+        $invoice->tax_code_id = $request->tax_code_id;
+        $invoice->creator_id = auser()->id;
+
+        $invoice->subtotal = $request->subtotal;
+        $invoice->subtotal_sales = $request->subtotalSales;
+
+        if ($request->tax_code_id) {
+            $invoice->ewt = $request->ewt;
+            $invoice->total_lewt = $request->totalDue;
+        }
+
+        $invoice->vatable = $request->vatable;
+        $invoice->vatx = $request->vatx;
+        $invoice->vatz = $request->vatz;
+        $invoice->vat = $request->vat;
+        $invoice->total = $request->total;
+        $invoice->balance = $request->totalDue;
+
+        $invoice->private_notes = $request->private_notes;
+        $invoice->public_notes = $request->public_notes;
+        $invoice->save();
+    }
+
+    private function setFlags($invoice, $request, $action)
+    {
+        if ($request->invStatus == 'draft') {
+            $status = new StatusFlag([
+                'name' => 'Draft',
+                'remarks' => "$this->ucModuleSingle draft $action",
+            ]);
+            $invoice->statusFlags()->save($status);
+            tracelog($invoice, "draft $action");
+        } else {
+            $status = new StatusFlag([
+                'name' => 'Sent to client',
+                'remarks' => "$this->ucModuleSingle sent to client for review",
+            ]);
+            $invoice->statusFlags()->save($status);
+            tracelog($invoice, 'sent to client for review');
+        }
+    }
+
+    private function storeItemsAndBreakdowns($invoice, $request)
+    {
+        $invItems = json_decode($request->invLines);
+        $count = $invItems ? count($invItems) : 0;
+        if ($count > 0) {
+            foreach ($invItems as $invs) {
+                $invi = new InvoiceItem();
+                $invi->invoice_id = $invoice->id;
+                $invi->item = $invs->item;
+                $invi->description = $invs->description;
+                $invi->qty = $invs->quantity;
+                $invi->unit_cost = $invs->unit_cost;
+                $invi->subtotal = $invs->subtotal;
+                $invi->vat_type = $invs->vat_type;
+                $invi->save();
+                $countBrk = count($invs->breakdowns);
+                if ($countBrk > 0) {
+                    foreach ($invs->breakdowns as $brk) {
+                        if (isset($brk->brk_desc, $brk->brk_qty)) {
+                            $bri = new ItemBreakdown();
+                            $bri->invoice_item_id = $invi->id;
+                            $bri->description = $brk->brk_desc;
+                            $bri->qty = $brk->brk_qty;
+                            $bri->save();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private function updateItemsAndBreakdowns($invoice, $request)
+    {
+        $invItems = json_decode($request->invLines);
+        $count = count($invItems);
+        if ($count > 0) {
+            foreach ($invItems as $invs) {
+                $invi = InvoiceItem::updateOrCreate(
+                    ['id' => $invs->id ?? ''],
+                    [
+                        'invoice_id' => $invoice->id,
+                        'item' => $invs->item,
+                        'description' => $invs->description,
+                        'qty' => $invs->quantity,
+                        'unit_cost' => $invs->unit_cost,
+                        'subtotal' => $invs->subtotal,
+                        'vat_type' => $invs->vat_type,
+                    ]
+                );
+                foreach ($invs->breakdowns as $brk) {
+                    $bri = ItemBreakdown::updateOrCreate(
+                        ['id' => $brk->id ?? ''],
+                        [
+                            'invoice_item_id' => $invi->id,
+                            'description' => $brk->brk_desc,
+                            'qty' => $brk->brk_qty,
+                        ]
+                    );
+                }
+            }
+        }
+    }
+
+    private function storeDownpayments($invoice, $request)
+    {
+        $downitems = json_decode($request->downpayments);
+        $count = $downitems ? count($downitems) : 0;
+        if ($count > 0) {
+            $totalDown = 0;
+            foreach ($downitems as $di) {
+                $dwn = new Downpayment();
+                $dwn->invoice_id = $invoice->id;
+                $dwn->description = $di->dwn_desc;
+                $dwn->amount = $di->dwn_amt;
+                $dwn->amt_percentage = $di->dwn_percent;
+                $dwn->save();
+                $totalDown += $di->dwn_amt;
+            }
+            $invoice->ptd = $totalDown;
+            $invoice->save();
+        }
+    }
+
+    private function updateDownpayments($invoice, $request)
+    {
+        $downitems = json_decode($request->downpayments);
+        $count = $downitems ? count($downitems) : 0;
+        if ($count > 0) {
+            $totalDown = 0;
+            foreach ($downitems as $di) {
+                $dwn = Downpayment::updateOrCreate(
+                    ['id' => $di->id ?? ''],
+                    [
+                        'invoice_id' => $invoice->id,
+                        'description' => $di->dwn_desc,
+                        'amount' => $di->dwn_amt,
+                        'amt_percentage' => $di->dwn_percent,
+                    ]
+                );
+                $totalDown += $di->dwn_amt;
+            }
+            $invoice->ptd = $totalDown;
+            $invoice->save();
+        }
+    }
+
+    public function index(Request $request)
+    {
+        $this->authorize('view-any', $this->moduleClass);
+        $organization = $this->getOrganization();
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['name' => "$this->ucModuleSingle for $organization->name"],
+        ];
+
+        $listedStatus = [
+            'Draft',
+            'Sent to client',
+            'Partially collected',
+            'Fully collected',
+            'Tax Certificate On-hand',
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $search = $request->get('search', '');
+        $status = $request->get('status', '');
+
+        $invoices = $this->moduleClass::organizationWide()
+            ->whereCategory($this->getCategory())
+            ->statusSort($status, $listedStatus)
+            ->search($search)
+            ->sortable()
+            ->latest();
+
+        $invoices = setSessionDateRangePaginate($request, 'invoices', $invoices, 'inv_date');
+        $request->session()->put('category', $this->getCategory());
+
+        if ($request->ajax()) {
+            return view($this->getReturnPath('table', 1), compact('invoices'));
+        }
+
+        return view(
+            $this->getReturnPath('index', 1),
+            compact('breadcrumbs', 'organization', 'invoices', 'customers', 'listedStatus')
+        );
+    }
+
+    public function create(Request $request)
+    {
+        $this->authorize('create', $this->moduleClass);
+        $organization = $this->getOrganization();
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Create $this->ucModuleSingle for $organization->name"],
+        ];
+
+        $projects = Project::organizationWide()->get();
+        $orders = SalesOrder::organizationWide()->get();
+        $taxcodes = Taxcode::all();
+        $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
+
+        if ($request->has('soid')) {
+            $soid_cipher = $request->soid;
+            $order = SalesOrder::whereCode(vaultout($soid_cipher))->first();
+            $invoice = $this->moduleClass::where('sales_order_id', $order->id)->first();
+
+            if ($invoice) {
+                return redirect()->route($this->getReturnPath('show'), $soid_cipher)
+                    ->withDanger("Cannot create $this->ucModuleSingle for this sales order entry.");
+            } else {
+                if ($order->currentStatus()->name == 'Approved by client') {
+                    return view(
+                        $this->getReturnPath('create-wso', 1),
+                        compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'projects')
+                    );
+                } else {
+                    return redirect()
+                        ->back()
+                        ->withDanger("Cannot create $this->ucModuleSingle for this sales order entry.");
+                }
+            }
+        }
+
+        return view(
+            $this->getReturnPath('create', 1),
+            compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'projects')
+        );
+    }
+
+    public function store(InvoiceStoreRequest $request)
+    {
+        $this->authorize('create', $this->moduleClass);
+        $isValidJson = Str::isJson($request->invLines);
+        if (!$isValidJson) {
+            return redirect()
+                ->back()
+                ->withDanger("$this->ucModuleSingle items contain invalid format.");
+        }
+
+        DB::beginTransaction();
+        try {
+            $invoice = new $this->moduleClass();
+            $invoice->category = $this->getCategory();
+            $this->storeInvoice($invoice, $request);
+            createSignatories($invoice, $request);
+            $this->setFlags($invoice, $request, 'created');
+            $this->storeItemsAndBreakdowns($invoice, $request);
+            $this->storeDownpayments($invoice, $request);
+            DB::commit();
+
+            return redirect()
+                ->route($this->getReturnPath('show'), vaultin($invoice->code))
+                ->withSuccess("$this->ucModuleSingle saved!");
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()->route($this->getReturnPath('index'))
+                ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
+        }
+    }
+
+    public function edit($cipher)
+    {
+        $organization = $this->getOrganization();
+        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
+        $this->authorize('update', $invoice, $this->moduleClass);
+
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Update $this->ucModuleSingle for $organization->name"],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
+        $orders = SalesOrder::organizationWide()->get();
+        $taxcodes = Taxcode::all();
+        $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
+
+        return view(
+            $this->getReturnPath('edit', 1),
+            compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'invoice')
+        );
+    }
+
+    public function update(InvoiceUpdateRequest $request, $cipher)
+    {
+        $isValidJson = Str::isJson($request->invLines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->withDanger("$this->ucModuleSingle items contain invalid format.");
+        }
+
+        DB::beginTransaction();
+        try {
+            $invoice = $this->moduleClass::whereCode(vaultout($cipher))->first();
+            $this->authorize('update', $invoice, $this->moduleClass);
+
+            $this->storeInvoice($invoice, $request);
+            createSignatories($invoice, $request);
+            $this->setFlags($invoice, $request, 'updated');
+            $this->updateItemsAndBreakdowns($invoice, $request);
+            $this->updateDownpayments($invoice, $request);
+            DB::commit();
+
+            return redirect()
+                ->route($this->getReturnPath('show'), vaultin($invoice->code))
+                ->withSuccess("$this->ucModuleSingle saved!");
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
+        }
+    }
+
+    public function show(Request $request, $cipher)
+    {
+        $organization = $this->getOrganization();
+        $decipher = vaultout($cipher);
+        $invoice = $this->moduleClass::where('code', $decipher)->first();
+        $this->authorize('view', $invoice, $this->moduleClass);
+
+        if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
+            $breadcrumbs = [
+                ['link' => '/', 'name' => 'Home'],
+                ['name' => 'Documents'],
+                ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+                ['name' => "$this->ucModuleSingle Entry details"],
+            ];
+
+            if ($invoice->signatories->count() > 0) {
+                $signatories = $invoice->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                ->typeWide($this->kbModulePlural)
+                ->get()->sortBy('level');
+            }
+
+            $statuses = listStatuses($this->kbModulePlural, $invoice);
+            $activities = Activity::where('subject_type', $this->moduleClass)
+                ->where('subject_id', $invoice->id)
+                ->get();
+
+            return view(
+                $this->getReturnPath('show', 1),
+                compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories')
+            );
+        } else {
+            return redirect()->route($this->getReturnPath('index'))
+                ->withDanger("Invalid $this->ucModuleSingle entry..");
+        }
+    }
+
+    public function destroy($id)
+    {
+        $invoice = $this->moduleClass::organizationWide()
+            ->findOrFail($id);
+        $this->authorize('delete', $invoice, $this->moduleClass);
+        $invoice->delete();
+
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
+    }
+
+    public function batchDelete(Request $request)
+    {
+        $this->authorize('delete-any', $this->moduleClass);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $invoices = $this->moduleClass::find($bulkids);
+        foreach ($invoices as $invoice) {
+            $invoice->delete();
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function submit($cipher)
+    {
+        $invoice = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        if ($invoice) {
+            $status = new StatusFlag([
+                'name' => 'Sent to client',
+                'remarks' => "$this->ucModuleSingle sent to client for review",
+            ]);
+            $invoice->statusFlags()->save($status);
+            Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+            tracelog($invoice, 'sent to client for review');
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle has been marked as sent to client.");
+    }
+
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
+        ]);
+        $this->uploadForm($cipher);
+
+        return redirect()->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle form file has been uploaded.");
+    }
+
+    protected function uploadForm($cipher, $isForm = true, $remarks = null)
+    {
+        $invoice = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        if ($invoice) {
+            $uuid = Str::uuid();
+            if (request()->hasFile('entity_upload_file')) {
+                $file = request()->file('entity_upload_file');
+                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs($this->kbModulePlural . '/' . $invoice->organization->code, $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => $isForm ? 'ff' : 'sf',
+                    'remarks' => $remarks,
+                    'creator_id' => auser()->id,
+                ]);
+                $invoice->attachments()->save($media);
+            }
+            tracelog($invoice, 'uploaded with form file');
+        }
+    }
+
+    public function uploadCert(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
+        ]);
+        $this->uploadForm($cipher, 0, 'EWT 2307 Tax certificate file');
+
+        $invoice = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        if ($invoice) {
+            $status = new StatusFlag([
+                'name' => 'Tax certificate on-hand',
+                'remarks' => 'EWT 2307 Tax certificate file has been uploaded to invoice',
+            ]);
+            $invoice->statusFlags()->save($status);
+            Notification::send($invoice->creator, new StatusChangedNotification($invoice));
+            tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
+    }
+
+    public function archives(Request $request)
+    {
+        $this->authorize('archive', $this->moduleClass);
+        $organization = $this->getOrganization();
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => '$this->ucModuleSingle Archives for ' . $organization->name],
+        ];
+        $search = $request->get('search', '');
+
+        $invoices = $this->moduleClass::organizationWide()
+            ->onlyTrashed()
+            ->whereCategory($this->getCategory())
+            ->search($search)
+            ->sortable()
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view($this->getReturnPath('table', 1), compact('invoices'));
+        }
+
+        return view(
+            $this->getReturnPath('archives', 1),
+            compact('breadcrumbs', 'invoices')
+        );
+    }
+
+    public function forceDelete($id)
+    {
+        $invoice = $this->moduleClass::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        $this->authorize('force-delete', $invoice, $this->moduleClass);
+        foreach ($invoice->downpayments() as $dw) {
+            $dw->delete();
+        }
+
+        $invoice->forceDelete();
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
+    }
+
+    public function batchForceDelete(Request $request)
+    {
+        $this->authorize('force-delete-any', $this->moduleClass);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $invoices = $this->moduleClass::withTrashed()->find($bulkids);
+        foreach ($invoices as $invoice) {
+            $invoice->downpayments()->delete();
+            $invoice->forceDelete();
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        $invoice = $this->moduleClass::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore', $invoice, $this->moduleClass);
+        $invoice->restore();
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry has been restored successfully!");
+    }
+
+    public function batchRestore(Request $request)
+    {
+        $this->authorize('restore-any', $this->moduleClass);
+        $request->validate([
+            'bulkids' => 'required',
+        ], [
+            'bulkids.required' => 'No selected entries to delete.',
+        ]);
+
+        $bulkids = explode(',', $request->bulkids);
+        $invoices = $this->moduleClass::withTrashed()->find($bulkids);
+        foreach ($invoices as $invoice) {
+            $invoice->restore();
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess('Selected entries have been restored!');
+    }
+}

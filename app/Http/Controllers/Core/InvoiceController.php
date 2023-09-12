@@ -10,7 +10,7 @@ use App\Models\Inflows\ItemBreakdown;
 use App\Models\MediaFile;
 use App\Models\Project;
 use App\Models\StatusFlag;
-use Str;
+use Illuminate\Support\Str;
 
 class InvoiceController extends Controller
 {

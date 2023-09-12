@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Str;
+use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {

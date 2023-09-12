@@ -2,14 +2,14 @@
 
 use App\Http\Controllers\Core\InvoiceController;
 use App\Http\Controllers\Core\OrderController;
-use App\Http\Controllers\Inflows\AcknowledgementReceiptController;
 use App\Http\Controllers\Deep\Inflows\CollectionHistoryController;
 use App\Http\Controllers\Deep\Inflows\JobOrderController;
 use App\Http\Controllers\Deep\Inflows\OtherInflowController;
-use App\Http\Controllers\Deep\Inflows\ProgressInvoiceController;
-use App\Http\Controllers\Deep\Inflows\SalesInvoiceController;
 use App\Http\Controllers\Deep\Inflows\SalesOrderController;
-use App\Http\Controllers\Deep\Inflows\ServiceInvoiceController;
+use App\Http\Controllers\Inflows\AcknowledgementReceiptController;
+use App\Http\Controllers\Inflows\ProgressInvoiceController;
+use App\Http\Controllers\Inflows\SalesInvoiceController;
+use App\Http\Controllers\Inflows\ServiceInvoiceController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'deep/inflows', 'middleware'=> ['type:deepend',
