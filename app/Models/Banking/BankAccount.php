@@ -42,7 +42,7 @@ class BankAccount extends Model
 
     public function getAccountCodeAttribute()
     {
-        return $this->bank ? $this->bank->alias : '' . substr(vaultout($this->account_number), -4) . $this->iso_code . str_pad($this->id, 7, '0', STR_PAD_LEFT);
+        return $this->bank ? optional($this->bank)->alias : '' . substr(vaultout($this->account_number), -4) . $this->iso_code . str_pad($this->id, 7, '0', STR_PAD_LEFT);
     }
 
     public function getBankFilterAttribute()
@@ -52,7 +52,10 @@ class BankAccount extends Model
 
     public function hasBeginningEntry()
     {
-        return $this->balances()->where('status', 'beginning')->latest('date')->first() ? true : false;
+        return $this->balances()
+            ->where('status', 'beginning')
+            ->latest('date')
+            ->first() ? true : false;
     }
 
     public function getBeginningEntryAttribute()
@@ -62,23 +65,22 @@ class BankAccount extends Model
 
     public function getCurrentBalanceAttribute()
     {
-        return $this->balances()->confirmed()->first() ? $this->balances()->confirmed()->first()->balance : ($this->balances()->running()->first() ? $this->balances()->running()->first()->balance : $this->balances()->beginning()->first()->balance);
+        return $this->balances()->confirmed()->first() ?
+            optional($this->balances()->confirmed()->first())->balance :
+            ($this->balances()->running()->first() ?
+            $this->balances()->running()->first()->balance :
+            optional($this->balances()->beginning()->first())->balance);
     }
 
     public function getCurrencySymbolAttribute()
     {
-        return $this->currency->iso_code;
+        return optional($this->currency)->iso_code;
     }
 
     public function hasConfirmedEntry()
     {
         return $this->balances()->confirmed()->first();
     }
-
-    // public function getLatestEntryAttribute()
-    // {
-    //     return $this->balances()->latest('date')->first();
-    // }
 
     public function getLatestEntryAttribute()
     {

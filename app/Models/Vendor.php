@@ -52,6 +52,31 @@ class Vendor extends Model
         }
     }
 
+    public function getLineAttribute()
+    {
+        return optional($this->primaryAddress())->line;
+    }
+
+    public function getCityAttribute()
+    {
+        return optional($this->primaryAddress())->city;
+    }
+
+    public function getRegionAttribute()
+    {
+        return optional($this->primaryAddress())->region;
+    }
+
+    public function getCountryAttribute()
+    {
+        return optional($this->primaryAddress())->country;
+    }
+
+    public function getZipAttribute()
+    {
+        return optional($this->primaryAddress())->zip;
+    }
+
     public function addresses()
     {
         return $this->morphMany(Address::class, 'addressable');

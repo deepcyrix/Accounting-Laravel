@@ -61,14 +61,16 @@ class FundTransaction extends Model
 
     public function hasFundStatement()
     {
-        $bx = FundStatement::accountWide($this->fund_account_id)->dateWide($this->date)->count();
+        $bx = FundStatement::accountWide($this->fund_account_id)
+            ->dateWide($this->date)->count();
 
         return $bx > 0 ? true : false;
     }
 
     public function hasFundStatementFile()
     {
-        $bs = FundStatement::accountWide($this->fund_account_id)->dateWide($this->date)->first();
+        $bs = FundStatement::accountWide($this->fund_account_id)
+            ->dateWide($this->date)->first();
         if ($bs && $bs->attachments()->exists()) {
             return $bs->attachments()->first();
         }
@@ -78,7 +80,9 @@ class FundTransaction extends Model
 
     public function confirmedBeb()
     {
-        $bx = FundBalance::accountWide($this->fund_account_id)->where('date', $this->date)->whereStatus('confirmed')->count();
+        $bx = FundBalance::accountWide($this->fund_account_id)
+            ->where('date', $this->date)
+            ->whereStatus('confirmed')->count();
 
         return $bx > 0 ? true : false;
     }
@@ -90,7 +94,7 @@ class FundTransaction extends Model
 
     public function getUuidAttribute()
     {
-        return $this->attachments()->whereType('ff')->first()->uuid;
+        return optional($this->attachments()->whereType('ff')->first())->uuid;
     }
 
     public function organization()

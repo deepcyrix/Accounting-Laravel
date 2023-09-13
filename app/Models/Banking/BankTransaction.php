@@ -72,21 +72,26 @@ class BankTransaction extends Model
 
     public function hasBankStatement()
     {
-        $bx = BankStatement::accountWide($this->bank_account_id)->dateWide($this->date)->count();
+        $bx = BankStatement::accountWide($this->bank_account_id)
+            ->dateWide($this->date)->count();
 
         return $bx > 0 ? true : false;
     }
 
     public function confirmedBeb()
     {
-        $bx = BankBalance::accountWide($this->bank_account_id)->where('date', $this->date)->orderBy('status', 'desc')->latest()->first();
+        $bx = BankBalance::accountWide($this->bank_account_id)
+            ->where('date', $this->date)
+            ->orderBy('status', 'desc')
+            ->latest()->first();
 
         return $bx ? ($bx->status == 'confirmed' ? true : false) : false;
     }
 
     public function hasBankStatementFile()
     {
-        $bs = BankStatement::accountWide($this->bank_account_id)->dateWide($this->date)->first();
+        $bs = BankStatement::accountWide($this->bank_account_id)
+            ->dateWide($this->date)->first();
         if ($bs && $bs->attachments()->exists()) {
             return $bs->attachments()->first();
         }
@@ -165,7 +170,7 @@ class BankTransaction extends Model
         static::creating(function ($model) {
             $model->organization_id = auser()->active_organization_id ?? 1;
             $num = self::where('bank_account_id', $model->bank_account_id)->count() + 1;
-            $model->code = $model->bankAccount->bank->alias . substr(vaultout($model->bankAccount->account_number), -4) . $model->bankAccount->currency->iso_code . str_pad($num, 7, '0', STR_PAD_LEFT);
+            $model->code = optional($model->bankAccount->bank)->alias . substr(vaultout(optional($model->bankAccount)->account_number), -4) . optional($model->bankAccount->currency)->iso_code . str_pad($num, 7, '0', STR_PAD_LEFT);
         });
     }
 }

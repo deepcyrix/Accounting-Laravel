@@ -66,7 +66,7 @@ class SalesOrder extends Model
 
     public function getFfUuidAttribute()
     {
-        return $this->attachments()->whereType('ff')->first()->uuid;
+        return optional($this->attachments()->whereType('ff')->first())->uuid;
     }
 
     public function scopeOrganizationWide($query)

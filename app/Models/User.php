@@ -96,7 +96,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function isVerifiedClient()
     {
-        return auth()->user() && auth()->user()->hasRole('Client') && auth()->user()->hasVerifiedEmail();
+        return $this->hasRole('Client') && $this->hasVerifiedEmail();
     }
 
     public function getFullNameLong()
@@ -194,11 +194,6 @@ class User extends Authenticatable implements MustVerifyEmail
     public function frole()
     {
         return $this->getRoleNames()->first();
-    }
-
-    public function isClient()
-    {
-        return $this->hasRole('Owner') ? true : false;
     }
 
     public function initialName()

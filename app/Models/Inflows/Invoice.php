@@ -99,17 +99,19 @@ class Invoice extends Model
 
     public function getFfUuidAttribute()
     {
-        return $this->attachments()->whereType('ff')->first()->uuid;
+        return optional($this->attachments()->whereType('ff')->first())->uuid;
     }
 
     public function hasEwtFile()
     {
-        return $this->attachments()->where('remarks', 'LIKE', '%Tax certificate%')->first() ? true : false;
+        return $this->attachments()
+            ->where('remarks', 'LIKE', '%Tax certificate%')->first() ? true : false;
     }
 
     public function getEwtUuidAttribute()
     {
-        return $this->attachments()->where('remarks', 'LIKE', '%Tax certificate%')->first()->uuid;
+        return optional($this->attachments()
+            ->where('remarks', 'LIKE', '%Tax certificate%')->first())->uuid;
     }
 
     public function organization()
