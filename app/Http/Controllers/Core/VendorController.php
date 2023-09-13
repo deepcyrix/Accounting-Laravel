@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\VendorStoreRequest;
 use App\Http\Requests\VendorUpdateRequest;
 use App\Models\Address;
@@ -185,14 +186,8 @@ class VendorController extends Controller
         return redirect()->route('core.vendors.index')->with('success', 'Successfully deleted vendor');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to approve.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $vendors = Vendor::find($bulkids);
 

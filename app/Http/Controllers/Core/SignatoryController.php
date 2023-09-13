@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BatchDeleteRequest;
+use App\Http\Requests\BulkActionsRequest;
 use App\Models\Signatory;
 use Illuminate\Http\Request;
 
@@ -207,7 +207,7 @@ class SignatoryController extends Controller
         }
     }
 
-    public function batchDelete(BatchDeleteRequest $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
         $bulkids = explode(',', $request->bulkids);
         Signatory::whereIn('id', $bulkids)->delete();

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\FilterUserRequest;
 use App\Http\Requests\UserStoreRequest;
 use App\Http\Requests\UserUpdateRequest;
@@ -276,52 +277,28 @@ class UserController extends Controller
         return redirect()->route('core.users.archives');
     }
 
-    public function bulkDelete(Request $request)
+    public function bulkDelete(BulkActionsRequest $request)
     {
-        if ($request->bulkids) {
-            $bulkids = explode(',', $request->bulkids);
-            User::wherein('id', $bulkids)->delete();
-
-            session()->flash('success', 'Selected entries have been deleted!');
-
-            return redirect()->route('core.users.index');
-        } else {
-            session()->flash('danger', 'No selected entries to delete.');
-
-            return redirect()->route('core.users.index');
-        }
+        $bulkids = explode(',', $request->bulkids);
+        User::wherein('id', $bulkids)->delete();
+        session()->flash('success', 'Selected entries have been deleted!');
+        return redirect()->route('core.users.index');
     }
 
-    public function bulkRestore(Request $request)
+    public function bulkRestore(BulkActionsRequest $request)
     {
-        if ($request->bulkids) {
-            $bulkids = explode(',', $request->bulkids);
-            User::wherein('id', $bulkids)->restore();
-
-            session()->flash('success', 'Selected entries have been restored!');
-
-            return redirect()->route('core.users.archives');
-        } else {
-            session()->flash('success', 'No selected entries to delete.');
-
-            return redirect()->route('core.users.archives');
-        }
+        $bulkids = explode(',', $request->bulkids);
+        User::wherein('id', $bulkids)->restore();
+        session()->flash('success', 'Selected entries have been restored!');
+        return redirect()->route('core.users.archives');
     }
 
-    public function bulkForceDelete(Request $request)
+    public function bulkForceDelete(BulkActionsRequest $request)
     {
-        if ($request->bulkids) {
-            $bulkids = explode(',', $request->bulkids);
-            User::wherein('id', $bulkids)->forceDelete();
-
-            session()->flash('success', 'Selected entries have been deleted!');
-
-            return redirect()->route('core.users.archives');
-        } else {
-            session()->flash('success', 'No selected entries to delete.');
-
-            return redirect()->route('core.users.archives');
-        }
+        $bulkids = explode(',', $request->bulkids);
+        User::wherein('id', $bulkids)->forceDelete();
+        session()->flash('success', 'Selected entries have been deleted!');
+        return redirect()->route('core.users.archives');
     }
 
     public function bulkExport(Request $request)

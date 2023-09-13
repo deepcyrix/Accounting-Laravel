@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Deep\Banking;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Deep\BankTransactionStoreRequest;
 use App\Http\Requests\Deep\BankTransactionUpdateRequest;
 use App\Models\Banking\BankAccount;

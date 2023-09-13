@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\AddressStoreRequest;
 use App\Http\Requests\AddressUpdateRequest;
-use App\Http\Requests\BatchDeleteRequest;
+use App\Http\Requests\BulkActionsRequest;
 use App\Models\Address;
 use App\Models\Customer;
 use App\Models\Organization;
@@ -154,7 +154,7 @@ class AddressController extends Controller
         }
     }
 
-    public function batchDelete(BatchDeleteRequest $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
         $bulkids = explode(',', $request->bulkids);
         Address::whereIn('id', $bulkids)->delete();

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BatchDeleteRequest;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\CurrencyStoreRequest;
 use App\Http\Requests\CurrencyUpdateRequest;
 use App\Models\Currency;
@@ -99,7 +99,7 @@ class CurrencyController extends Controller
             ->withSuccess('Currency deleted successfully!');
     }
 
-    public function batchDelete(BatchDeleteRequest $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
         $bulkids = explode(',', $request->bulkids);
         Currency::whereIn('id', $bulkids)->delete();

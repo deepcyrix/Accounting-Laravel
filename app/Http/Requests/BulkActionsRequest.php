@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class BatchDeleteRequest extends FormRequest
+class BulkActionsRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -31,7 +31,7 @@ class BatchDeleteRequest extends FormRequest
     public function messages()
     {
         return [
-            'bulkids.required' => 'No selected entries to delete.',
+            'bulkids.required' => "No selected entries..",
         ];
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Deep\Banking;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Deep\BankAccountStoreRequest;
 use App\Http\Requests\Deep\BankAccountUpdateRequest;
 use App\Models\Bank;
@@ -227,16 +228,9 @@ class BankAccountController extends Controller
         return response()->json($bs);
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
         $this->authorize('delete-any', BankAccount::class);
-
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         BankAccount::whereIn('id', $bulkids)->delete();
 
