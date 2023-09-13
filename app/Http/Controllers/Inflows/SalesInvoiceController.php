@@ -6,6 +6,6 @@ class SalesInvoiceController extends BaseInvoiceController
 {
     public function __construct()
     {
-        parent::__construct('sales-invoices');
+        $this->setModuleName('sales-invoices');
     }
 }

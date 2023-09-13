@@ -1,20 +1,20 @@
 <?php
 
 use App\Http\Controllers\Inflows\BaseInvoiceController;
-use App\Http\Controllers\Core\OrderController;
+use App\Http\Controllers\Inflows\BaseOrderController;
 use App\Http\Controllers\Inflows\AcknowledgementReceiptController;
 use App\Http\Controllers\Inflows\ProgressInvoiceController;
 use App\Http\Controllers\Inflows\SalesInvoiceController;
 use App\Http\Controllers\Inflows\ServiceInvoiceController;
 use App\Http\Controllers\Portal\Inflows\CollectionHistoryController;
-use App\Http\Controllers\Portal\Inflows\JobOrderController;
+use App\Http\Controllers\Inflows\JobOrderController;
 use App\Http\Controllers\Portal\Inflows\OtherInflowController;
-use App\Http\Controllers\Portal\Inflows\SalesOrderController;
+use App\Http\Controllers\Inflows\SalesOrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
-    Route::controller(OrderController::class)->prefix('orders')
+    Route::controller(BaseOrderController::class)->prefix('orders')
         ->name('orders.')->group(function () {
             Route::delete('remove-item/{item}', 'removeItem')->name('removeItem');
         });

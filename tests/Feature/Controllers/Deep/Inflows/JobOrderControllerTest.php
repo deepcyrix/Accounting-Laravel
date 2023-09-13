@@ -25,7 +25,7 @@ class JobOrderControllerTest extends TestCase
 
     public function test_displays_index_view_with_jon_orders()
     {
-        $jobOrders = SalesOrder::factory()
+        $orders = SalesOrder::factory()
             ->count(5)
             ->create(['category' => 'service']);
 
@@ -34,7 +34,7 @@ class JobOrderControllerTest extends TestCase
         $response
             ->assertOk()
             ->assertViewIs('deep.inflows.job-orders.index') //Make sure the file is located correctly
-            ->assertViewHas('jobOrders');
+            ->assertViewHas('orders');
     }
 
     public function test_stores_the_job_orders()

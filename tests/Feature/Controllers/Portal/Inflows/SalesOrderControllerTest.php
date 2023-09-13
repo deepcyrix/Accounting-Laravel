@@ -26,7 +26,7 @@ class SalesOrderControllerTest extends TestCase
 
     public function test_displays_index_view_with_sales_orders()
     {
-        $salesOrders = SalesOrder::factory()
+        $orders = SalesOrder::factory()
             ->count(5)
             ->create(['category' => 'sales']);
 
@@ -35,7 +35,7 @@ class SalesOrderControllerTest extends TestCase
         $response
             ->assertOk()
             ->assertViewIs('portal.inflows.sales-orders.index') //Make sure the file is located correctly
-            ->assertViewHas('salesOrders');
+            ->assertViewHas('orders');
     }
 
     public function test_stores_the_sales_orders()

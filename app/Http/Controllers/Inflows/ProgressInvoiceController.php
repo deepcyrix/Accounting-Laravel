@@ -6,6 +6,6 @@ class ProgressInvoiceController extends BaseInvoiceController
 {
     public function __construct()
     {
-        parent::__construct('progress-billing-invoices');
+        $this->setModuleName('progress-billing-invoices');
     }
 }
