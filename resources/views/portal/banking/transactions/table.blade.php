@@ -25,12 +25,18 @@
       <td colspan="14" style="background-color: rgb(217, 231, 243); left: 0px; position: sticky;" class="dtfc-fixed-left">
         <div class="d-flex fw-bolder">
           <div>{{ $date }}</div>
+          @if($items->first()->hasBankStatementFile())
+          <a href="{{ route('portal.media-files.retrieve', $items->first()->hasBankStatementFile()->uuid) }}" id="view-bs" target="_blank" class="ms-auto">
+            <i class="ti ti-file-invoice"></i>  View Bank Statement
+          </a>
+          @else
           <label id="upload-bs" class="ms-auto">
             <input id="input-upload-bs" type="file" style="display:none">
             <a data-id="{{ $items->first()->bank_account_id }}" data-group="{{ $items->first()->formattedDate }}" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadBank">
               <i class="ti ti-upload"></i>  Upload Bank Statement
             </a>
           </label>
+          @endif
           @dump($items->first()->confirmedBeb())
           @if ($items->first()->confirmedBeb())
           <div class="mx-3">
