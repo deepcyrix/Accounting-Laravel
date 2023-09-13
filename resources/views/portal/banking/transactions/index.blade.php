@@ -113,7 +113,7 @@
                   <select class="form-select filter-select" name="bank_account_id" id="sel_bank_account" aria-label="Select Bank Account">
                     <option value="" selected disabled>--</option>
                     @foreach($bankAccounts as $bankAcct)
-                    <option data-filter="{{$bankAcct->bank_filter}}" value="{{ $bankAcct->id }}" {{ $latestAcct->id == $bankAcct->id? 'selected':'' }}>{{ $bankAcct->bank_filter }}</option>
+                    <option data-filter="{{$bankAcct->bank_filter}}" value="{{ vaultin($bankAcct->id) }}" {{ $latestAcct->id == $bankAcct->id? 'selected':'' }}>{{ $bankAcct->bank_filter }}</option>
                     @endforeach
                   </select>
                   <label for="sel_bank_account">Bank Account</label>
@@ -231,10 +231,6 @@
         </div>
       </div>
     </div>
-
-
-
-
     <div class="col-sm-12 mb-3">
       <div class="card">
         <div class="card-body">
@@ -242,12 +238,12 @@
             <div class="col">
               <div class="d-flex">
                 <div class="dropdown mx-1">
-                  <a href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Per page</a>
+                  <a name="perPage" href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Per page {{ request('perPage', '20') }}</a>
                   <div class="dropdown-menu">
-                    <a class="dropdown-item" href="#">10</a>
-                    <a class="dropdown-item" href="#">20</a>
-                    <a class="dropdown-item" href="#">50</a>
-                    <a class="dropdown-item" href="#">100</a>
+                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.index', ['perPage' => 10]) }}">10</a>
+                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.index', ['perPage' => 20]) }}">20</a>
+                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.index', ['perPage' => 50]) }}">50</a>
+                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.index', ['perPage' => 100]) }}">100</a>
                   </div>
                 </div>
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
@@ -841,6 +837,12 @@ $(document).ready(function(){
   $('#dt-bank-trans').DataTable().destroy();
   load_table(xbank_account_id, xyear);
 });
+
+$('#sel_bank_account').on('change', function (data) {
+  var id = $('#sel_bank_account').find(":selected").val();
+  $('#selform').attr('action', route('portal.bank-transactions.show', id))
+  $('#selform').submit()
+})
 
 function formatDate(dateString) {
   const dateParts = dateString.split('-');

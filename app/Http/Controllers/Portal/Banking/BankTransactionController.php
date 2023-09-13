@@ -19,7 +19,14 @@ use Str;
 
 class BankTransactionController extends Controller
 {
-    public function index(Request $request)
+    public function index()
+    {
+        $this->authorize('view-any', BankTransaction::class);
+
+        return redirect()->route('portal.bank-transactions.show', vaultin(BankAccount::organizationWide()->active()->latest()->first()->id));
+    }
+
+    public function show(Request $request, $id)
     {
         $this->authorize('view-any', BankTransaction::class);
 
@@ -31,14 +38,11 @@ class BankTransactionController extends Controller
             ['name' => 'Bank Transactions'],
         ];
 
-        $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
+        $latestAcct = BankAccount::organizationWide()->whereId(vaultout($id))->first();
+
         if (!$latestAcct) {
             return redirect()->route('portal.bank-accounts.index')
             ->with('info', 'Please create Bank Account first..');
-        }
-
-        if ($request->has('bank_account_id')) {
-            $latestAcct = BankAccount::find(vaultout($request->bank_account_id));
         }
 
         if ($latestAcct->balances && $latestAcct->balances->count() > 1) {
@@ -60,9 +64,10 @@ class BankTransactionController extends Controller
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
             ->search($search)
+            ->orderBy('date')
             ->paginate($perPage)
             ->withQueryString();
-        $transactions->setCollection($transactions->groupBy('viewDate'));
+            $transactions->setCollection($transactions->groupBy('viewDate'));
 
         if($request->ajax()) {
             return view('portal.banking.transactions.table', ['transactions' => $transactions]);
@@ -168,6 +173,7 @@ class BankTransactionController extends Controller
                     'creator_id' => auser()->id,
                 ]);
                 $bt->source_doc = $path;
+                $bt->save();
                 $bt->attachments()->save($media);
             }
         }

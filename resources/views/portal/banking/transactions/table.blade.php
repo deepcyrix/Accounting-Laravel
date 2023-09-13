@@ -37,7 +37,6 @@
             </a>
           </label>
           @endif
-          @dump($items->first()->confirmedBeb())
           @if ($items->first()->confirmedBeb())
           <div class="mx-3">
             <a href="#" data-beb_date="{{ $items->first()->formattedDate }}" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">
@@ -66,7 +65,11 @@
         <td>{{ $item->balance }}</td>
         <td>{{ $item->remarks }}</td>
         <td>{{ $item->reference }} </td>
-        <td>{{ $item->source_doc ?? 'None' }}</td>
+        @if($item->hasSourceDoc())
+        <td><a href="{{ route('core.media-files.retrieve', $item->getUuidAttribute()) }}" target="_blank">View</a></td>
+        @else
+        <td> None </td>
+        @endif
         <td>{{ $item->vat_input }}</td>
         <td>{{ $item->vat_output }}</td>
         <td>{{ $item->created_at->diffForHumans() }}</td>
