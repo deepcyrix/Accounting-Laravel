@@ -41,7 +41,6 @@ class CashVoucher extends Model
     protected $table = 'cash_vouchers';
 
     protected $casts = [
-        // 'date' => 'date',
         'drafted_date' => 'datetime',
         'submitted_date' => 'datetime',
         'uploaded_date' => 'datetime',
