@@ -9,8 +9,6 @@
 <link rel="stylesheet" href="https://unpkg.com/@tabler/core@1.0.0-beta10/dist/css/tabler-flags.min.css">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/vendors/dropzone/dropzone.min.css')}}">
 <link rel="stylesheet" href="{{ asset('doi/css/styles/interface/plugins/sweetalert2.min.css')}}">
-<link rel="stylesheet" href="extensions/fixed-columns/bootstrap-table-fixed-columns.css">
-<script src="extensions/fixed-columns/bootstrap-table-fixed-columns.js"></script>
 @endsection
 
 @section('page-styles')
@@ -235,15 +233,15 @@
       <div class="card">
         <div class="card-body">
           <div class="row">
-            <div class="col">
-              <div class="d-flex">
-                <div class="dropdown mx-1">
+            <div class="col-lg-6">
+              <div class="d-flex mb-1">
+                <div class="dropdown me-1">
                   <a name="perPage" href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Per page {{ request('perPage', '20') }}</a>
                   <div class="dropdown-menu">
-                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.index', ['perPage' => 10]) }}">10</a>
-                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.index', ['perPage' => 20]) }}">20</a>
-                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.index', ['perPage' => 50]) }}">50</a>
-                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.index', ['perPage' => 100]) }}">100</a>
+                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.show', [vaultin($latestAcct->id), 'perPage' => 10]) }}">10</a>
+                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.show', [vaultin($latestAcct->id), 'perPage' => 20]) }}">20</a>
+                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.show', [vaultin($latestAcct->id), 'perPage' => 50]) }}">50</a>
+                    <a class="dropdown-item" href="{{ route('portal.bank-transactions.show', [vaultin($latestAcct->id), 'perPage' => 100]) }}">100</a>
                   </div>
                 </div>
                 <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
@@ -263,9 +261,25 @@
               </div>
             </div>
             <div class="col">
-              <div class="d-flex flex-row-reverse">
+              <div class="d-flex justify-content-lg-end mb-1">
+                @include('_partials.forms.search')
+                @can('create banktransactions')
+                <div class="dropdown mx-1">
+                  <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+                    <i class="ti ti-plus me-1"></i> Create Entry
+                  </button>
+                  <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item store-record  " data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleDeposit()" role="button" aria-controls="#addBankTrans">
+                      <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
+                    </a>
+                    <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addBankTrans" id="withdrawal-link">
+                      <i class="ti ti-chart-arrows me-2"></i> Withdrawal
+                    </a>
+                  </div>
+                </div>
+                @endcan
                 @canany(['export banktransactions', 'batch-delete banktransactions'])
-                <div class="dropdown">
+                <div class="dropdown mx-1">
                   <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
                     <i class="ti ti-command me-1"></i> Bulk Actions
                   </button>
@@ -301,22 +315,6 @@
                   </div>
                 </div>
                 @endcan
-                @can('create banktransactions')
-                <div class="dropdown mx-1">
-                  <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-                    <i class="ti ti-plus me-1"></i> Create Entry
-                  </button>
-                  <div class="dropdown-menu dropdown-menu-end">
-                    <a class="dropdown-item store-record  " data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleDeposit()" role="button" aria-controls="#addBankTrans">
-                      <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
-                    </a>
-                    <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addBankTrans" id="withdrawal-link">
-                      <i class="ti ti-chart-arrows me-2"></i> Withdrawal
-                    </a>
-                  </div>
-                </div>
-                @endcan
-                @include('_partials.forms.search')
               </div>
             </div>
           </div>
@@ -802,9 +800,7 @@
 <script src="https://cdn.datatables.net/1.11.4/js/dataTables.bootstrap5.min.js"></script>
 <script src="https://cdn.datatables.net/rowgroup/1.0.2/js/dataTables.rowGroup.min.js"></script>
 <script src="https://cdn.datatables.net/plug-ins/1.12.1/sorting/natural.js"></script>
-<script src="https://cdn.datatables.net/fixedcolumns/4.2.1/js/dataTables.fixedColumns.min.js"></script>
 <script src="{{asset('doi/js/vendors/dropzone/dropzone.min.js')}}"></script>
-<script src="extensions/fixed-columns/bootstrap-table-fixed-columns.js"></script>
 @endsection
 
 @section('page-scripts')
@@ -834,8 +830,6 @@
 $(document).ready(function(){
   xbank_account_id = $('#rec_bank_account').val();
   xyear = $('#sel_year').val();
-  $('#dt-bank-trans').DataTable().destroy();
-  load_table(xbank_account_id, xyear);
 });
 
 $('#sel_bank_account').on('change', function (data) {
@@ -844,302 +838,6 @@ $('#sel_bank_account').on('change', function (data) {
   $('#selform').submit()
 })
 
-function formatDate(dateString) {
-  const dateParts = dateString.split('-');
-  const year = dateParts[0].slice(-2);
-  const month = getMonthName(parseInt(dateParts[1]));
-  const day = dateParts[2];
-  return `${day}-${month}-${year}`;
-}
-
-function getMonthName(month) {
-  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return monthNames[month - 1];
-}
-
-function load_table(xbank_account_id, xyear) {
-  var table = $('#dt-bank-trans').removeAttr('width').DataTable( {
-    ajax: {
-      url:"{{ route('portal.bank-transactions.fetch') }}",
-      type:"POST",
-      data:{
-        _token:"{{ csrf_token() }}",
-        xbank_account_id: xbank_account_id,
-        xyear: xyear,
-      },
-      dataType: "json",
-      },
-      order: [[2, 'asc'], [1, 'asc']],
-      columns: [
-        { "data": "id" },
-        { "data": "code" },
-        { "data": "date" },
-        { "data": "desc" },
-        { "data": "withdrawal" },
-        { "data": "deposit" },
-        { "data": "balance" },
-        { "data": "remarks" },
-        { "data": "reference" },
-        { "data": "source_doc" },
-        { "data": "vat_input" },
-        { "data": "vat_output" },
-        { "data": "created_at" },
-        { "data": "id" },
-      ],
-      scrollX: true,
-      fixedColumns: {
-        left: 4
-      },
-      // autoWidth: false,
-      rowGroup: {
-        startRender: function (rows, group) {
-          var bankStatementAttached = false;
-          var confirmedBEB = false;
-          var bankAcctId = $('#sel_bank_account').val();
-          var that_data = null;
-          rows.every(function () {
-            var data = this.data();
-            that_data = data;
-            if(data.with_bank_statement){
-              bankStatementAttached = true;
-            }
-
-            if (data.confirmed_beb) {
-              confirmedBEB = true;
-            }
-            return true;
-          });
-
-          var beforeConfirm = '<div class="mx-3">' +
-                          '<a data-beb_date="' + group + '" id="confirm-beb" class="text-yellow" data-bs-toggle="modal" data-bs-target="#modal-confirm-beb">' +
-                            '<i class="ti ti-circle-dashed"></i>  Confirm BEB' +
-                          '</a>' +
-                        '</div>';
-
-          var afterConfirm = '<div class="mx-3">' +
-                        '<a href="#" data-beb_date="' + group + '" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
-                          '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
-                        '</a>' +
-                      '</div>';
-          var formattedDate = formatDate(group);
-          var html = '<tr><td colspan="14" style="background-color:#d9e7f3">' +
-                      '<div class="d-flex">' +
-                        '<div>' + formattedDate + '</div>';
-
-          if (bankStatementAttached) {
-            html += '<div class="ms-auto">' +
-                  '<a href="'+ route('portal.media-files.retrieve', that_data.bank_statement_file.uuid) +'" id="view-bs" target="_blank">' +
-                    '<i class="ti ti-file-invoice"></i>  View Bank Statement' +
-                  '</a>' +
-                '</div>';
-
-            if (confirmedBEB) {
-              html += afterConfirm;
-            } else {
-              html += beforeConfirm;
-            }
-          } else {
-            html += '<label id="upload-bs" class="ms-auto">' +
-                      '<input id="input-upload-bs" type="file" style="display:none" />' +
-                      '<a data-id="'+ bankAcctId +'" data-group="' + group + '" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadBank">' +
-                        '<i class="ti ti-upload"></i>  Upload Bank Statement' +
-                      '</a></label>';
-              if (confirmedBEB) {
-                html += afterConfirm;
-              } else {
-                html += beforeConfirm;
-              }
-          }
-          html += '</div>';
-          html += '</td></tr>';
-          return $(html).get(0);
-        },
-        dataSrc: 'date',
-        sort: true,
-        endRender: false,
-      },
-      dom: '<"row"<"col-12 col-md-4 d-flex justify-content-start"l<"ms-1 filtre">><"col-12 col-md-2"><"col-12 col-md-6 d-flex justify-content-end"<"me-1"f><"toolbar">>>t<"row"<"col-12 col-md-6"i><"col-12 col-md-6"p>>',
-      pageLength: 50,
-      columnDefs: [
-        // { width: 100, targets: 3 },
-        {
-          targets: 0,
-          orderable: false,
-          searchable: false,
-          checkboxes: true,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" value="'+ data +'">';
-          },
-          checkboxes: {
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
-        {
-          targets: 1,
-          render: function (data, type, full, meta) {
-            return '<a href="#">' + data + '</a>';
-          }
-        },
-        {
-          targets: 6,
-          render: function(data, type, full, meta) {
-            // if(ending_bal != null) {
-              return '<td style="background-color:#a5d2f8;">' + data + '</td>';
-            // }
-          }
-        },
-        {
-          targets: 9,
-          render: function(data, type, full, meta) {
-            if(data == 'None'){
-              return '-';
-            }
-              return `<td class="text-center">
-                <a href="`+ route('portal.media-files.retrieve', data.uuid) +`" class="file-attach" target="_blank">
-                  <i class="ti ti-file" data-bs-toggle="tooltip" data-bs-placement="top" title="`  + data + `"></i>
-                </a>
-              </td>`;
-          }
-        },
-        { orderable: false, targets: [3,4,5,6,7,8] },
-        { className: 'dt-body-right bordered', targets: [4,5,6,10,11] },
-        { className: 'bordered text-wrap', targets: [3] },
-        { className: 'text-center', targets: [9] },
-        {
-          // Actions
-          targets: -1,
-          searchable: false,
-          title: 'Actions',
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return (
-              `
-              @can('update banktransactions')
-              <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addBankTrans"
-               data-id="` + full['vaultInCode'] + `"><i class="ti ti-edit"></i></a>
-              @endcan
-              @can('delete banktransactions')
-              <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('portal.bank-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
-              @endcan
-              `
-            );
-          }
-        }
-      ],
-      language: {
-        sLengthMenu: '_MENU_',
-        search: '',
-        searchPlaceholder: 'Search..',
-        emptyTable:
-          `<div class="empty">
-              <div class="mb-4">
-                <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
-              </div>
-              <p class="empty-title">No data found</p>
-              <p class="empty-subtitle text-muted">
-                Click on <span class="text-primary"><i class="ti ti-plus"></i> Create Entry</span> button to add Bank Transactions.
-              </p>
-            </div>`,
-      },
-      lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]]
-  });
-
-
-    var filtre = `
-    <ul class="list-inline mb-0">
-      <li class="list-inline-item mx-0">
-          <button type="button" class="btn btn-outline-primary" id="filter-btn">
-            <i class="ti ti-filter icon me-0"></i>
-          </button>
-      </li>
-      @can('export banktransactions')
-      <li class="list-inline-item mx-0">
-        <a class="btn btn-outline-primary" href="`+ route('portal.reports.transactions-xlsx') +`">
-          <i class="ti ti-database-export me-1"></i> Export
-        </a>
-      </li>
-      @endcan
-      @can('import banktransactions')
-      <li class="list-inline-item mx-0">
-        <a data-bs-toggle="modal" data-bs-target="#entity-import" class="btn btn-outline-primary">
-          <i class="ti ti-database-import me-1"></i> Import
-        </a>
-      </li>
-      @endcan
-    </ul>
-    `;
-    var bankAcctId = $('#sel_bank_account').val();
-    var currentBalance = $('#current_bal').text();
-    var tool = `
-    <ul class="list-inline mb-0">
-      @can('export banktransactions')
-        <li class="list-inline-item mx-0">
-          <div class="dropdown">
-            <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-              <i class="ti ti-plus me-1"></i> Create Entry
-            </button>
-            <div class="dropdown-menu dropdown-menu-end">
-              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleDeposit()" role="button" aria-controls="#addBankTrans">
-                <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
-              </a>
-              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addBankTrans" id="withdrawal-link">
-                <i class="ti ti-chart-arrows me-2"></i> Withdrawal
-              </a>
-            </div>
-          </div>
-        </li>
-      @endcan
-      @canany(['export banktransactions', 'batch-delete banktransactions'])
-        <li class="list-inline-item mx-0">
-          <div class="dropdown">
-            <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-              <i class="ti ti-command me-1"></i> Bulk Actions
-            </button>
-            <div class="dropdown-menu dropdown-menu-end">
-              <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
-                <i class="ti ti-trash me-2"></i> Delete Selected
-              </a>
-              <a
-                class="dropdown-item"
-                data-bs-target="#datePeriod"
-                data-bs-toggle="modal"
-                data-id="`+ bankAcctId +`"
-                id="datePeriod_btn"
-                >
-                <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
-              </a>
-              <a
-                class="dropdown-item"
-                data-bs-target="#bulk-export"
-                data-bs-toggle="modal"
-                id="export_btn"
-                >
-                <i class="ti ti-file-export me-2"></i> Export as xlxs
-              </a>
-              <a
-                class="dropdown-item"
-                data-bs-target="#bulk-export-to-pdf"
-                data-bs-toggle="modal"
-                id="export_to_pdf_btn"
-                >
-                <i class="ti ti-file-export me-2"></i> Export as PDF
-              </a>
-            </div>
-          </div>
-        </li>
-        @endcan
-      </ul>`;
-      // Check if the current balance is 0.00
-      if (currentBalance == 0.00) {
-        // Disable the withdrawal link
-        $('#withdrawal-link').prop('disabled');
-      }
-      $("div.toolbar").html(tool);
-      $("div.filtre").html(filtre);
-      $('div.dataTables_filter input').removeClass('form-control-sm');
-      $('div.dataTables_length select').removeClass('form-control-sm form-select-sm');
-      $('div.dataTables_filter').addClass('dtables-length');
-};
 </script>
 <script type="text/javascript">
 $(document).on('change', '#sel_bank_account', function() {
@@ -1147,8 +845,6 @@ $(document).on('change', '#sel_bank_account', function() {
     xbank_account_id = $('#rec_bank_account').val();
     xyear = $('#sel_year').val();
 
-    $('#dt-bank-trans').DataTable().destroy();
-    load_table(xbank_account_id, xyear);
     $('input[name=bank_account_id]').val($('#sel_bank_account').val());
 
     //Change Bank Filter in create
@@ -1164,8 +860,6 @@ $(document).on('change', '#sel_year', function() {
     xbank_account_id = $('#rec_bank_account').val();
     xyear = $('#sel_year').val();
 
-    $('#dt-bank-trans').DataTable().destroy();
-    load_table(xbank_account_id, xyear);
 
     // hidden input in form
     $('input[name=bank_account_id]').val($('#sel_bank_account').val());
@@ -1268,8 +962,6 @@ $(document).on('change', '#sel_year', function() {
         $('#modal-confirm-beb').modal('hide');
         if(response.type == 'success') {
           toastr.success(response.msg, 'Success!', { "progressBar": true });
-          $('#dt-bank-trans').DataTable().destroy();
-          load_table($('#rec_bank_account').val(), $('#sel_year').val());
         } else {
           toastr.error(response.msg, 'Error!', { "progressBar": false });
         }
@@ -1294,8 +986,6 @@ $(document).on('change', '#sel_year', function() {
       success: function(response) {
         $('#modal-unconfirm-beb').modal('hide');
         toastr.success(response.msg, 'Success!', { "progressBar": true });
-        $('#dt-bank-trans').DataTable().destroy();
-        load_table($('#rec_bank_account').val(), $('#sel_year').val());
       },
       error: function(jqXHR, textStatus, errorThrown) {
         toastr.error('Error with removing bank ending balance..', 'Error!', { "progressBar": true });
@@ -1456,8 +1146,6 @@ $(document).on('change', '#sel_year', function() {
         xbank_account_id = $('#rec_bank_account').val();
         xyear = $('#sel_year').val();
 
-        $('#dt-bank-trans').DataTable().destroy();
-        load_table(xbank_account_id, xyear);
       });
     }
   };
