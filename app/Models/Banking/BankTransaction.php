@@ -53,11 +53,16 @@ class BankTransaction extends Model
         'date' => 'date',
     ];
 
-    protected $appends = ['formattedDate', 'vaultInCode'];
+    protected $appends = ['formattedDate', 'vaultInCode', 'viewDate'];
 
     public function getFormattedDateAttribute()
     {
         return date('Y-m-d', strtotime($this->date));
+    }
+
+    public function getViewDateAttribute()
+    {
+        return date('d-M-Y', strtotime($this->date));
     }
 
     public function getVaultInCodeAttribute()
