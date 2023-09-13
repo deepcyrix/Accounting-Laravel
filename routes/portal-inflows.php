@@ -8,7 +8,7 @@ use App\Http\Controllers\Inflows\SalesInvoiceController;
 use App\Http\Controllers\Inflows\ServiceInvoiceController;
 use App\Http\Controllers\Inflows\CollectionHistoryController;
 use App\Http\Controllers\Inflows\JobOrderController;
-use App\Http\Controllers\Portal\Inflows\OtherInflowController;
+use App\Http\Controllers\Inflows\OtherInflowController;
 use App\Http\Controllers\Inflows\SalesOrderController;
 use Illuminate\Support\Facades\Route;
 
