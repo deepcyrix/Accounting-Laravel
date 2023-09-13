@@ -6,7 +6,7 @@ use App\Http\Controllers\Inflows\AcknowledgementReceiptController;
 use App\Http\Controllers\Inflows\ProgressInvoiceController;
 use App\Http\Controllers\Inflows\SalesInvoiceController;
 use App\Http\Controllers\Inflows\ServiceInvoiceController;
-use App\Http\Controllers\Portal\Inflows\CollectionHistoryController;
+use App\Http\Controllers\Inflows\CollectionHistoryController;
 use App\Http\Controllers\Inflows\JobOrderController;
 use App\Http\Controllers\Portal\Inflows\OtherInflowController;
 use App\Http\Controllers\Inflows\SalesOrderController;
