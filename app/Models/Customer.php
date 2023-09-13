@@ -61,27 +61,27 @@ class Customer extends Model
 
     public function getLineAttribute()
     {
-        return $this->primaryAddress() ? $this->primaryAddress()->line : null;
+        return optional($this->primaryAddress())->line;
     }
 
     public function getCityAttribute()
     {
-        return $this->primaryAddress() ? $this->primaryAddress()->city : null;
+        return optional($this->primaryAddress())->city;
     }
 
     public function getRegionAttribute()
     {
-        return $this->primaryAddress() ? $this->primaryAddress()->region : null;
+        return optional($this->primaryAddress())->region;
     }
 
     public function getCountryAttribute()
     {
-        return $this->primaryAddress() ? $this->primaryAddress()->country : null;
+        return optional($this->primaryAddress())->country;
     }
 
     public function getZipAttribute()
     {
-        return $this->primaryAddress() ? $this->primaryAddress()->zip : null;
+        return optional($this->primaryAddress())->zip;
     }
 
     public function addresses()

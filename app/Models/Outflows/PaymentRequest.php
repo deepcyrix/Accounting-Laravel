@@ -56,7 +56,10 @@ class PaymentRequest extends Model
     public function hasVoucherFile()
     {
         $voucherFlag = false;
-        if ($this->cashVoucher || $this->checkVoucher || $this->pettyCashVoucher || $this->hasWtFile()) {
+        if ($this->cashVoucher ||
+            $this->checkVoucher ||
+            $this->pettyCashVoucher ||
+            $this->hasWtFile()) {
             $voucherFlag = true;
         }
 
@@ -66,9 +69,11 @@ class PaymentRequest extends Model
     public function hasApprovedVoucherFile()
     {
         $voucherFlag = false;
-        if ($this->cashVoucher && $this->cashVoucher->status == 'approved' || $this->checkVoucher && $this->checkVoucher->status == 'approved' || $this->pettyCashVoucher && $this->pettyCashVoucher->status == 'approved' ||
-        $this->telexVoucher && $this->telexVoucher->status == 'approved' ||
-        $this->hasWtFile()) {
+        if (optional($this->cashVoucher)->status == 'approved' ||
+            optional($this->checkVoucher)->status == 'approved' ||
+            optional($this->pettyCashVoucher)->status == 'approved' ||
+            optional($this->telexVoucher)->status == 'approved' ||
+            $this->hasWtFile()) {
             $voucherFlag = true;
         }
 
@@ -77,12 +82,12 @@ class PaymentRequest extends Model
 
     public function getStatusAttribute()
     {
-        return $this->currentStatus()->name;
+        return optional($this->currentStatus())->name;
     }
 
     public function getFfUuidAttribute()
     {
-        return $this->attachments()->whereType('ff')->first()->uuid;
+        return optional($this->attachments()->whereType('ff')->first())->uuid;
     }
 
     public function hasWtFile()
@@ -97,7 +102,7 @@ class PaymentRequest extends Model
 
     public function getWtUuidAttribute()
     {
-        return $this->attachments()->whereRemarks('wt_doc')->first()->uuid;
+        return optional($this->attachments()->whereRemarks('wt_doc')->first())->uuid;
     }
 
     public function hasEWtFile()
@@ -112,7 +117,7 @@ class PaymentRequest extends Model
 
     public function getEwtUuidAttribute()
     {
-        return $this->attachments()->whereRemarks('ewt_doc')->first()->uuid;
+        return optional($this->attachments()->whereRemarks('ewt_doc')->first())->uuid;
     }
 
     public function scopeOrganizationWide($query)

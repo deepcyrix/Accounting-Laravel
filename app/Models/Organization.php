@@ -38,12 +38,12 @@ class Organization extends Model
 
     public function getPrimaryCurrency()
     {
-        return $this->currency->iso_code;
+        return optional($this->currency)->iso_code;
     }
 
     public function getSecondaryCurrency()
     {
-        return $this->secondary->iso_code;
+        return optional($this->secondary)->iso_code;
     }
 
     public function currency()

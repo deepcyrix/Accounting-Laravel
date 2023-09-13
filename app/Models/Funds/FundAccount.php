@@ -41,7 +41,7 @@ class FundAccount extends Model
 
     public function getCurrentBalanceAttribute()
     {
-        return $this->balances()->confirmed()->first() ? $this->balances()->confirmed()->first()->balance : ($this->balances()->running()->first() ? $this->balances()->running()->first()->balance : $this->balances()->beginning()->first()->balance);
+        return $this->balances()->confirmed()->first() ? optional($this->balances()->confirmed()->first())->balance : ($this->balances()->running()->first() ? $this->balances()->running()->first()->balance : optional($this->balances()->beginning()->first())->balance);
     }
 
     public function getLatestEntryAttribute()

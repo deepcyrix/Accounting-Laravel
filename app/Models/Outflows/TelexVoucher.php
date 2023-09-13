@@ -54,17 +54,17 @@ class TelexVoucher extends Model
 
     public function getFfUuidAttribute()
     {
-        return $this->attachments()->whereType('ff')->first()->uuid;
+        return optional($this->attachments()->whereType('ff')->first())->uuid;
     }
 
     public function getVoucherEntryAttribute()
     {
-        return $this->code . '<' . $this->payee->entry . '>: ' . monefy($this->total_amt);
+        return $this->code . '<' . optional($this->payee)->entry . '>: ' . monefy($this->total_amt);
     }
 
     public function getVoucherDetailAttribute()
     {
-        return '<' . $this->payee->entry . '>: ' . monefy($this->total_amt);
+        return '<' . optional($this->payee->entry) . '>: ' . monefy($this->total_amt);
     }
 
     public function scopeOrganizationWide($query)
