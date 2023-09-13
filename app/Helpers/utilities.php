@@ -194,3 +194,50 @@ function listStatuses($model, $entry)
 
     return $statuses;
 }
+
+function listModuleStatuses($model)
+{
+    switch($model) {
+        case 'sales-orders':
+            $statuses = [
+                'Draft',
+                'Sent to client',
+                'Approved by client',
+                'With sales invoice',
+                'Fulfilled',
+            ];
+            break;
+        case 'job-orders':
+            $statuses = [
+                'Draft',
+                'Sent to client',
+                'Approved by client',
+                'With service invoice',
+                'Served',
+            ];
+            break;
+        case 'prf':
+            $statuses = [
+                'Draft',
+                'For Printing',
+                'Approved/Uploaded PDF',
+                'Closed',
+                'WT File Uploaded',
+                'Document Reviewed',
+                'EWT File Uploaded'
+            ];
+            break;
+
+        default:
+            $statuses = [
+                'Draft',
+                'Sent to client',
+                'Partially collected',
+                'Fully collected',
+                'Tax certificate on-hand'
+            ];
+            break;
+    }
+
+    return $statuses;
+}

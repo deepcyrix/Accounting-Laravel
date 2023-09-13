@@ -1,20 +1,20 @@
 <?php
 
-use App\Http\Controllers\Core\InvoiceController;
-use App\Http\Controllers\Core\OrderController;
+use App\Http\Controllers\Inflows\BaseInvoiceController;
+use App\Http\Controllers\Inflows\BaseOrderController;
 use App\Http\Controllers\Inflows\AcknowledgementReceiptController;
+use App\Http\Controllers\Inflows\ProgressInvoiceController;
+use App\Http\Controllers\Inflows\SalesInvoiceController;
+use App\Http\Controllers\Inflows\ServiceInvoiceController;
 use App\Http\Controllers\Portal\Inflows\CollectionHistoryController;
-use App\Http\Controllers\Portal\Inflows\JobOrderController;
+use App\Http\Controllers\Inflows\JobOrderController;
 use App\Http\Controllers\Portal\Inflows\OtherInflowController;
-use App\Http\Controllers\Portal\Inflows\ProgressInvoiceController;
-use App\Http\Controllers\Portal\Inflows\SalesInvoiceController;
-use App\Http\Controllers\Portal\Inflows\SalesOrderController;
-use App\Http\Controllers\Portal\Inflows\ServiceInvoiceController;
+use App\Http\Controllers\Inflows\SalesOrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
-    Route::controller(OrderController::class)->prefix('orders')
+    Route::controller(BaseOrderController::class)->prefix('orders')
         ->name('orders.')->group(function () {
             Route::delete('remove-item/{item}', 'removeItem')->name('removeItem');
         });
@@ -70,9 +70,9 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
             Route::post('/{cipher}/uploadCert', [SalesInvoiceController::class, 'uploadCert'])->name('uploadCert');
 
             //AJAX Invoice
-            Route::delete('/vat-exclusive/removeItem/{id}', [InvoiceController::class, 'removeItem'])->name('removeItem');
-            Route::delete('/vat-exclusive/removeBreak/{id}', [InvoiceController::class, 'removeBreak'])->name('removeBreak');
-            Route::delete('/vat-exclusive/removeDown/{id}', [InvoiceController::class, 'removeDown'])->name('removeDown');
+            Route::delete('/vat-exclusive/removeItem/{id}', [BaseInvoiceController::class, 'removeItem'])->name('removeItem');
+            Route::delete('/vat-exclusive/removeBreak/{id}', [BaseInvoiceController::class, 'removeBreak'])->name('removeBreak');
+            Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
 
             //on sales_invoice implemented yet for checking
             Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
@@ -94,9 +94,9 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
         Route::post('/{cipher}/uploadCert', 'uploadCert')->name('uploadCert');
 
         //AJAX Invoice
-        Route::delete('/vat-exclusive/removeItem/{id}', [InvoiceController::class, 'removeItem'])->name('removeItem');
-        Route::delete('/vat-exclusive/removeBreak/{id}', [InvoiceController::class, 'removeBreak'])->name('removeBreak');
-        Route::delete('/vat-exclusive/removeDown/{id}', [InvoiceController::class, 'removeDown'])->name('removeDown');
+        Route::delete('/vat-exclusive/removeItem/{id}', [BaseInvoiceController::class, 'removeItem'])->name('removeItem');
+        Route::delete('/vat-exclusive/removeBreak/{id}', [BaseInvoiceController::class, 'removeBreak'])->name('removeBreak');
+        Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
     });
     Route::resource('service-invoices', ServiceInvoiceController::class);
 
@@ -115,14 +115,13 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
             Route::post('/{cipher}/uploadCert', 'uploadCert')->name('uploadCert');
 
             //AJAX Invoice
-            Route::delete('/vat-exclusive/removeItem/{id}', [InvoiceController::class, 'removeItem'])->name('removeItem');
-            Route::delete('/vat-exclusive/removeBreak/{id}', [InvoiceController::class, 'removeBreak'])->name('removeBreak');
-            Route::delete('/vat-exclusive/removeDown/{id}', [InvoiceController::class, 'removeDown'])->name('removeDown');
+            Route::delete('/vat-exclusive/removeItem/{id}', [BaseInvoiceController::class, 'removeItem'])->name('removeItem');
+            Route::delete('/vat-exclusive/removeBreak/{id}', [BaseInvoiceController::class, 'removeBreak'])->name('removeBreak');
+            Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
         });
     Route::resource('progress-billing-invoices', ProgressInvoiceController::class);
 
     Route::post('/acknowledgement-receipts/batch-delete', [AcknowledgementReceiptController::class, 'batchDelete'])->name('acknowledgement-receipts.batchDelete');
-    // Route::post('/acknowledgement-receipts/{cipher}/submit', [AcknowledgementReceiptController::class, 'submit'])->name('acknowledgement-receipts.submit');
     Route::post('/acknowledgement-receipts/{cipher}/upload', [AcknowledgementReceiptController::class, 'upload'])->name('acknowledgement-receipts.upload');
     //Archive Receipt
     Route::get('/acknowledgement-receipts/archives', [AcknowledgementReceiptController::class, 'archives'])->name('acknowledgement-receipts.archives');

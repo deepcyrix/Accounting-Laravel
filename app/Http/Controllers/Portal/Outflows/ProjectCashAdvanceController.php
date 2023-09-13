@@ -14,11 +14,11 @@ use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Project;
 use App\Notifications\StatusChangedNotification;
-use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Storage;
-use Str;
 
 class ProjectCashAdvanceController extends Controller
 {

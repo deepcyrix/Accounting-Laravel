@@ -36,16 +36,16 @@ class ExcelController extends Controller
             $enddate = '2022-12-01';
         }
 
-        $salesOrders = SalesOrder::query()
+        $orders = SalesOrder::query()
             ->organizationWide()
             ->with('salesOrderItems')
             ->where('category', session('category'));
-        $salesOrders = dateRangeSession($salesOrders, 'date');
+        $orders = dateRangeSession($orders, 'date');
 
         $list = collect([]);
 
-        $salesOrders->chunk(1000, function ($salesOrders) use (&$list, &$options) {
-            foreach ($salesOrders as $so) {
+        $orders->chunk(1000, function ($orders) use (&$list, &$options) {
+            foreach ($orders as $so) {
                 foreach ($so->salesOrderItems as $item) {
                     $records = [
                         'SOID' => $so->code,

@@ -13,9 +13,9 @@ use App\Models\Inflows\OtherInflowItem;
 use App\Models\MediaFile;
 use App\Models\Project;
 use Carbon\Carbon;
-use DB;
 use Illuminate\Http\Request;
-use Str;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class OtherInflowController extends Controller
 {

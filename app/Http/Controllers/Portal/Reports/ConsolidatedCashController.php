@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Portal\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
-use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ConsolidatedCashController extends Controller
 {

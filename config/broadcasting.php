@@ -40,7 +40,7 @@ return [
                 'encrypted' => false, //In deployment turn this to true
                 'host' => env('APP_URL', 'http://localhost'),
                 'port' => 6001,
-                'scheme' => 'http' //In deployment turn this to https
+                'scheme' => 'http', //In deployment turn this to https
             ],
         ],
 

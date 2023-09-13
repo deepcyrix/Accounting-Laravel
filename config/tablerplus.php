@@ -1,4 +1,5 @@
 <?php
+
 // custom.php file return default configuration setting of layouts
 return [
     'custom' => [
@@ -17,5 +18,5 @@ return [
         'isScrollTop' => true, // Option: true and false (Hide Scroll To Top)
         'defaultLanguage' => 'en', //set your default language Options: en(default),pt,fr,de
         'direction' => env('MIX_CONTENT_DIRECTION', 'ltr'), // Page direction
-    ]
+    ],
 ];

@@ -15,7 +15,7 @@ return [
     | Laravel Conditional Obfuscate
     |--------------------------------------------------------------------------
     |
-    | Setting to enable/disable conditional obfuscation in the Laravel application. 
+    | Setting to enable/disable conditional obfuscation in the Laravel application.
     | If the environment variable 'LARAVEL_OBFUSCATE_CONDITIONAL' is not set, it defaults to 'false'.
     | Obfuscation is a technique used to make the code more difficult to understand by altering its structure while preserving its functionality.
     | When set to 'false', the obfuscation process will not be applied regardless of other settings.
@@ -24,7 +24,6 @@ return [
     |
     */
     'laravel_obfuscate_conditional' => env('LARAVEL_OBFUSCATE_CONDITIONAL', false),
-
 
     /*
     |--------------------------------------------------------------------------
@@ -42,5 +41,5 @@ return [
         //   "*/user"
     ],
 
-    'laravel_obfuscate_secure_key' => env('LARAVEL_OBFUSCATE_SECURE_KEY', 'ruangapp.com')
+    'laravel_obfuscate_secure_key' => env('LARAVEL_OBFUSCATE_SECURE_KEY', 'ruangapp.com'),
 ];

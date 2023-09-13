@@ -6,8 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
 use App\Policies\CashPositionPolicy;
 use Carbon\Carbon;
-use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CashPositionController extends Controller
 {

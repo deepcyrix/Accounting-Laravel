@@ -289,7 +289,8 @@ function singularize($entity)
     return ucfirst($singular);
 }
 
-function kebabToPascal($kebab) {
+function kebabToPascal($kebab)
+{
     return singularize(str_replace('-', '', ucwords($kebab, '-')));
 }
 
@@ -307,6 +308,19 @@ function prTypeStr($val)
     ];
 
     return $arr[$val];
+}
+
+function moduleCategory($module)
+{
+    $modules = [
+        'sales-invoices' => 'sales',
+        'service-invoices' => 'service',
+        'progress-billing-invoices' => 'progress-billing',
+        'sales-orders' => 'sales',
+        'job-orders' => 'service',
+    ];
+
+    return $modules[$module];
 }
 
 /**

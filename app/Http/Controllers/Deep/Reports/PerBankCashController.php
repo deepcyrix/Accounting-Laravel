@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Deep\Reports;
 use App\Http\Controllers\Controller;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
-use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PerBankCashController extends Controller
 {

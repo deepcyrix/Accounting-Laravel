@@ -5,9 +5,9 @@ namespace Database\Seeders;
 use App\Models\Module;
 use App\Models\Verb;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
-use Str;
 
 class RolesAndPermissionsSeeder extends Seeder
 {

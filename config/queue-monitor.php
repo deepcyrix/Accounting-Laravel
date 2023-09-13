@@ -35,19 +35,19 @@ return [
          */
         'show_custom_data' => false,
 
-        /**
+        /*
          * Allow the deletion of single monitor items.
          */
         'allow_deletion' => true,
 
-        /**
+        /*
          * Allow purging all monitor entries.
          */
         'allow_purge' => true,
 
         'show_metrics' => true,
 
-        /**
+        /*
          * Time frame used to calculate metrics values (in days).
          */
         'metrics_time_frame' => 14,

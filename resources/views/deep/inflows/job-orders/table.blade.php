@@ -14,7 +14,7 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($jobOrders as $jo)
+        @forelse ($orders as $jo)
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $jo->id }}">
           </td>
@@ -115,6 +115,6 @@
     </table>
     </div>
     <div class="px-3">
-      {!! $jobOrders->render() !!}
+      {!! $orders->render() !!}
     </div>
 </div>

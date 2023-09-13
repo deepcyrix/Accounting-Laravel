@@ -179,7 +179,7 @@
           @include('_partials.signatories.show-page')
         </div>
       </div>
-      @include('_partials.forms.fields.private-notes')
+      @include('_partials.displays.private-notes')
     </div>
 
     <div class="col-md-12 col-lg-3">

@@ -11,11 +11,11 @@ use App\Models\Funds\FundStatement;
 use App\Models\Funds\FundTransaction;
 use App\Models\MediaFile;
 use Carbon\Carbon;
-use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Storage;
-use Str;
 
 class FundTransactionController extends Controller
 {

@@ -14,11 +14,11 @@ use App\Models\Project;
 use App\Models\Vendor;
 use App\Notifications\StatusChangedNotification;
 use Carbon\Carbon;
-use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Storage;
-use Str;
 
 class BudgetAllocationController extends Controller
 {

@@ -13,11 +13,11 @@ use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\PaymentRequest;
 use App\Notifications\StatusChangedNotification;
-use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Storage;
-use Str;
 
 class CashAdvanceController extends Controller
 {

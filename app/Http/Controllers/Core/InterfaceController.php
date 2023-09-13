@@ -5,10 +5,8 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
-use App\Models\Signatory;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
-use DB;
 
 class InterfaceController extends Controller
 {
@@ -73,7 +71,7 @@ class InterfaceController extends Controller
             'progress-billing-invoices',
             'sales-orders',
             'job-orders',
-            'other-inflows'
+            'other-inflows',
         ];
 
         $outflows = [
@@ -84,7 +82,7 @@ class InterfaceController extends Controller
             'check-vouchers',
             'petty-cash-vouchers',
             'telex-vouchers',
-            'budget-allocations'
+            'budget-allocations',
         ];
 
         $className = kebabToPascal($type);
@@ -97,12 +95,13 @@ class InterfaceController extends Controller
         }
 
         $entry = $modelClass::findOrFail($entry);
-        if($entry && $entry->signatories->count() > 0) {
+        if ($entry && $entry->signatories->count() > 0) {
             $signatories = $entry->signatories;
         } else {
             $signatories = DefaultSignatory::organizationWide()
                 ->typeWide($type)->get()->sortBy('level');
         }
+
         return response()->json($signatories);
     }
 
