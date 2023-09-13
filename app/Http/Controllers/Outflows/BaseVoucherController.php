@@ -190,13 +190,12 @@ class BaseVoucherController extends Controller
         $this->authorize('update', $voucher, $this->moduleClass);
 
         if ($voucher && $voucher->status == 'draft' && $voucher->organization_id == auser()->active_organization_id) {
-            return view(
-                'portal.outflows.cash-vouchers.edit',
+            return view($this->getReturnPath('edit', 1),
                 compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'voucher')
             );
         } else {
             return redirect()->back()
-                ->withDanger('Invalid action..');
+                ->withDanger("Invalid action..");
         }
     }
 
@@ -220,13 +219,14 @@ class BaseVoucherController extends Controller
             $voucher->status = $request->status;
             $voucher->save();
 
+            $voucherField = $this->getVoucherField();
             $count = count($request->cv_item_group);
 
             // Get the IDs of the CashItems that are included in the request
             $particularIds = collect($request->cv_item_group)->pluck('particular_id')->filter();
 
             // Delete the CashItems that are not in the request
-            $this->subModuleClass::where('cash_voucher_id', $voucher->id)
+            $this->subModuleClass::where($voucherField, $voucher->id)
                 ->whereNotIn('id', $particularIds)
                 ->delete();
 
@@ -235,7 +235,7 @@ class BaseVoucherController extends Controller
                     ['id' => $request->cv_item_group[$i]['particular_id'] ?? ''],
                     [
                         'organization_id' => $organization->id,
-                        'cash_voucher_id' => $voucher->id,
+                        $voucherField => $voucher->id,
                         'name' => $request->cv_item_group[$i]['particular_item'],
                         'amt' => $request->cv_item_group[$i]['particular_amt'],
                     ]

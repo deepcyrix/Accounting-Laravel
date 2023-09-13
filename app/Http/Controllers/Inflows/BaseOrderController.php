@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Portal\SalesOrderStoreRequest;
 use App\Http\Requests\Portal\SalesOrderUpdateRequest;
 use App\Models\Activity;
@@ -229,15 +230,9 @@ class BaseOrderController extends Controller
         }
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
         $this->authorize('delete-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $orders = $this->moduleClass::find($bulkids);
         foreach ($orders as $so) {
@@ -263,15 +258,9 @@ class BaseOrderController extends Controller
                 ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BulkActionsRequest $request)
     {
         $this->authorize('forece-delete-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $orders = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($orders as $so) {
@@ -297,15 +286,9 @@ class BaseOrderController extends Controller
             ->withSuccess("$this->ucModuleSingle entry has been restored successfully!");
     }
 
-    public function batchRestore(Request $request)
+    public function batchRestore(BulkActionsRequest $request)
     {
         $this->authorize('restore-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $orders = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($orders as $so) {

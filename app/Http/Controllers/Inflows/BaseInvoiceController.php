@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Portal\InvoiceStoreRequest;
 use App\Http\Requests\Portal\InvoiceUpdateRequest;
 use App\Models\Activity;
@@ -275,15 +276,9 @@ class BaseInvoiceController extends Controller
             ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
         $this->authorize('delete-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $invoices = $this->moduleClass::find($bulkids);
         foreach ($invoices as $invoice) {
@@ -292,7 +287,7 @@ class BaseInvoiceController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('index'))
-            ->withSuccess('Selected entries have been deleted!');
+            ->withSuccess("Selected entries have been deleted!");
     }
 
     public function submit($cipher)
@@ -358,8 +353,8 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
         if ($invoice) {
             $status = new StatusFlag([
-                'name' => 'Tax certificate on-hand',
-                'remarks' => 'EWT 2307 Tax certificate file has been uploaded to invoice',
+                'name' => "Tax certificate on-hand",
+                'remarks' => "EWT 2307 Tax certificate file has been uploaded to invoice",
             ]);
             $invoice->statusFlags()->save($status);
             Notification::send($invoice->creator, new StatusChangedNotification($invoice));
@@ -379,7 +374,7 @@ class BaseInvoiceController extends Controller
             ['link' => "/", 'name' => "Home"],
             ['name' => "Documents"],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name' => '$this->ucModuleSingle Archives for ' . $organization->name],
+            ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
         $search = $request->get('search', '');
 
@@ -419,15 +414,9 @@ class BaseInvoiceController extends Controller
             ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BulkActionsRequest $request)
     {
         $this->authorize('force-delete-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $invoices = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($invoices as $invoice) {
@@ -451,15 +440,9 @@ class BaseInvoiceController extends Controller
             ->withSuccess("$this->ucModuleSingle entry has been restored successfully!");
     }
 
-    public function batchRestore(Request $request)
+    public function batchRestore(BulkActionsRequest $request)
     {
         $this->authorize('restore-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $invoices = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($invoices as $invoice) {
@@ -468,7 +451,7 @@ class BaseInvoiceController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess('Selected entries have been restored!');
+            ->withSuccess("Selected entries have been restored!");
     }
 
     private function storeInvoice($invoice, $request)
