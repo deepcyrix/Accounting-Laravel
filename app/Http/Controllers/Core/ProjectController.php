@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Deep\ProjectStoreRequest;
 use App\Http\Requests\Deep\ProjectUpdateRequest;
 use App\Models\Organization;
@@ -109,14 +110,8 @@ class ProjectController extends Controller
         return redirect()->route('core.projects.index')->with('success', 'Successfully Deleted Project');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to approve.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $projects = Project::find($bulkids);
 

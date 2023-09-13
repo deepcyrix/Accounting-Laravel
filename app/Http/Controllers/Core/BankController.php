@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BankStoreRequest;
 use App\Http\Requests\BankUpdateRequest;
-use App\Http\Requests\BatchDeleteRequest;
+use App\Http\Requests\BulkActionsRequest;
 use App\Models\Bank;
 use Illuminate\Http\Request;
 
@@ -81,7 +81,7 @@ class BankController extends Controller
             ->withSuccess('Bank deleted successfully!');
     }
 
-    public function batchDelete(BatchDeleteRequest $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
         $bulkids = explode(',', $request->bulkids);
         Bank::whereIn('id', $bulkids)->delete();

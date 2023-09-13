@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\PerspectiveStoreRequest;
 use App\Http\Requests\PerspectiveUpdateRequest;
 use App\Models\Category;
@@ -87,14 +88,8 @@ class PerspectiveController extends Controller
             ->withSuccess('Perspective deleted successfully!');
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         Perspective::whereIn('id', $bulkids)->delete();
 

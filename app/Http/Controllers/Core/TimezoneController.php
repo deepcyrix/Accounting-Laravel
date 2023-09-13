@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BatchDeleteRequest;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\TimezoneStoreRequest;
 use App\Http\Requests\TimezoneUpdateRequest;
 use App\Models\Timezone;
@@ -85,7 +85,7 @@ class TimezoneController extends Controller
             ->withSuccess('Timezone deleted successfully!');
     }
 
-    public function batchDelete(BatchDeleteRequest $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
         $bulkids = explode(',', $request->bulkids);
         Timezone::whereIn('id', $bulkids)->delete();

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BatchDeleteRequest;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\PermissionStoreRequest;
 use Illuminate\Http\Request;
 use Spatie\Permission\Models\Permission;
@@ -121,7 +121,7 @@ class PermissionController extends Controller
         return redirect()->route('core.permissions.index');
     }
 
-    public function batchDelete(BatchDeleteRequest $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
         $bulkids = explode(',', $request->bulkids);
         Permission::whereIn('id', $bulkids)->delete();
