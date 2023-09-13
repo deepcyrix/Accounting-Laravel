@@ -232,118 +232,98 @@
       </div>
     </div>
 
-    <div class="row">
-      <div class="col">
-        <div class="d-flex">
-          <div class="dropdown mx-1">
-            <a href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Per page</a>
-            <div class="dropdown-menu">
-              <a class="dropdown-item" href="#">20</a>
-              <a class="dropdown-item" href="#">50</a>
-              <a class="dropdown-item" href="#">100</a>
-            </div>
-          </div>
-          <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
-            <i class="ti ti-filter icon me-0"></i>
-          </button>
-          @can('export banktransactions')
-            <a class="btn btn-outline-primary mx-1" href="{{ route('portal.reports.transactions-xlsx') }}">
-              <i class="ti ti-database-export me-1"></i> Export
-            </a>
-          @endcan
-          @can('import banktransactions')
-            <a data-bs-toggle="modal" data-bs-target="#entity-import" class="btn btn-outline-primary mx-1">
-              <i class="ti ti-database-import me-1"></i> Import
-            </a>
-          @endcan
-          @can('export banktransactions')
-          <div class="dropdown mx-1">
-            <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-              <i class="ti ti-plus me-1"></i> Create Entry
-            </button>
-            <div class="dropdown-menu dropdown-menu-end">
-              <a class="dropdown-item store-record  " data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleDeposit()" role="button" aria-controls="#addBankTrans">
-                <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
-              </a>
-              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addBankTrans" id="withdrawal-link">
-                <i class="ti ti-chart-arrows me-2"></i> Withdrawal
-              </a>
-            </div>
-          </div>
-          @endcan
-        </div>
-      </div>
-      <div class="col">
-        <div class="d-flex flex-row-reverse">
-          @canany(['export banktransactions', 'batch-delete banktransactions'])
-          <div class="dropdown">
-            <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-              <i class="ti ti-command me-1"></i> Bulk Actions
-            </button>
-            <div class="dropdown-menu dropdown-menu-end">
-              <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
-                <i class="ti ti-trash me-2"></i> Delete Selected
-              </a>
-              <a
-                class="dropdown-item"
-                data-bs-target="#datePeriod"
-                data-bs-toggle="modal"
-                data-id="`+ bankAcctId +`"
-                id="datePeriod_btn"
-                >
-                <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
-              </a>
-              <a
-                class="dropdown-item"
-                data-bs-target="#bulk-export"
-                data-bs-toggle="modal"
-                id="export_btn"
-                >
-                <i class="ti ti-file-export me-2"></i> Export as xlxs
-              </a>
-              <a
-                class="dropdown-item"
-                data-bs-target="#bulk-export-to-pdf"
-                data-bs-toggle="modal"
-                id="export_to_pdf_btn"
-                >
-                <i class="ti ti-file-export me-2"></i> Export as PDF
-              </a>
-            </div>
-          </div>
-          @endcan
-        </div>
-      </div>
-    </div>
+
 
 
     <div class="col-sm-12 mb-3">
       <div class="card">
         <div class="card-body">
-          {{-- <table id="dt-bank-trans" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
-            <thead>
-              <tr>
-                <th id="checksort-rem" class="w-1" style="background: #fff; color: #206bc4;">
-                  <input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record">
-                </th>
-                <th style="background: #fff; color: #206bc4;">Bank Code</th>
-                <th style="background: #fff; color: #206bc4;">Trans Date</th>
-                <th style="background: #fff; color: #206bc4;">Description</th>
-                <th style="background: #fff; color: #206bc4;">Withdrawal</th>
-                <th style="background: #fff; color: #206bc4;">Deposit</th>
-                <th style="background: #fff; color: #206bc4;">Balance</th>
-                <th style="background: #fff; color: #206bc4;">Remarks</th>
-                <th style="background: #fff; color: #206bc4;">Reference ID</th>
-                <th style="background: #fff; color: #206bc4;">Source <br/ >Docs</th>
-                <th style="background: #fff; color: #206bc4;">VAT Input</th>
-                <th style="background: #fff; color: #206bc4;">VAT Output</th>
-                <th style="background: #fff; color: #206bc4;">Created At</th>
-                <th style="background: #fff; color: #206bc4;"></th>
-              </tr>
-            </thead>
-            <tbody id="entitybody">
-            </tbody>
-          </table> --}}
+          <div class="row">
+            <div class="col">
+              <div class="d-flex">
+                <div class="dropdown mx-1">
+                  <a href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Per page</a>
+                  <div class="dropdown-menu">
+                    <a class="dropdown-item" href="#">10</a>
+                    <a class="dropdown-item" href="#">20</a>
+                    <a class="dropdown-item" href="#">50</a>
+                    <a class="dropdown-item" href="#">100</a>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
+                  <i class="ti ti-filter icon me-0"></i>
+                </button>
+                @can('export banktransactions')
+                  <a class="btn btn-outline-primary mx-1" href="{{ route('portal.reports.transactions-xlsx') }}">
+                    <i class="ti ti-database-export me-1"></i> Export
+                  </a>
+                @endcan
+                @can('import banktransactions')
+                  <a data-bs-toggle="modal" data-bs-target="#entity-import" class="btn btn-outline-primary mx-1">
+                    <i class="ti ti-database-import me-1"></i> Import
+                  </a>
+                @endcan
+
+              </div>
+            </div>
+            <div class="col">
+              <div class="d-flex flex-row-reverse">
+                @canany(['export banktransactions', 'batch-delete banktransactions'])
+                <div class="dropdown">
+                  <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+                    <i class="ti ti-command me-1"></i> Bulk Actions
+                  </button>
+                  <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
+                      <i class="ti ti-trash me-2"></i> Delete Selected
+                    </a>
+                    <a
+                      class="dropdown-item"
+                      data-bs-target="#datePeriod"
+                      data-bs-toggle="modal"
+                      data-id="`+ bankAcctId +`"
+                      id="datePeriod_btn"
+                      >
+                      <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
+                    </a>
+                    <a
+                      class="dropdown-item"
+                      data-bs-target="#bulk-export"
+                      data-bs-toggle="modal"
+                      id="export_btn"
+                      >
+                      <i class="ti ti-file-export me-2"></i> Export as xlxs
+                    </a>
+                    <a
+                      class="dropdown-item"
+                      data-bs-target="#bulk-export-to-pdf"
+                      data-bs-toggle="modal"
+                      id="export_to_pdf_btn"
+                      >
+                      <i class="ti ti-file-export me-2"></i> Export as PDF
+                    </a>
+                  </div>
+                </div>
+                @endcan
+                @can('create banktransactions')
+                <div class="dropdown mx-1">
+                  <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+                    <i class="ti ti-plus me-1"></i> Create Entry
+                  </button>
+                  <div class="dropdown-menu dropdown-menu-end">
+                    <a class="dropdown-item store-record  " data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleDeposit()" role="button" aria-controls="#addBankTrans">
+                      <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
+                    </a>
+                    <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addBankTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addBankTrans" id="withdrawal-link">
+                      <i class="ti ti-chart-arrows me-2"></i> Withdrawal
+                    </a>
+                  </div>
+                </div>
+                @endcan
+                @include('_partials.forms.search')
+              </div>
+            </div>
+          </div>
           @include('portal.banking.transactions.table')
         </div>
       </div>
@@ -838,6 +818,7 @@
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
 @include('_partials.jshelpers.currency-format-js')
+@include('_partials.forms.search-js')
 <script>
   $(".banksel").select2({
     placeholder: "Select Bank",

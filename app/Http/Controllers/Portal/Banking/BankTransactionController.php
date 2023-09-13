@@ -54,10 +54,13 @@ class BankTransactionController extends Controller
 
         $bankAccounts = BankAccount::organizationWide()->active()->get();
 
-        $transactions = BankAccount::query()
-            ->findOrFail($bankAcctId)
-            ->transactions()
-            ->paginate($request->get('perpage', 20))
+        $search = $request->get('search', '');
+        $perPage = $request->get('perPage', 20);
+        $transactions = BankTransaction::query()
+            ->organizationWide()
+            ->whereBankAccountId($bankAcctId)
+            ->search($search)
+            ->paginate($perPage)
             ->withQueryString();
         $transactions->setCollection($transactions->groupBy('viewDate'));
 

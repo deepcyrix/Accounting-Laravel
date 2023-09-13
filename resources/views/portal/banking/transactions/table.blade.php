@@ -27,12 +27,24 @@
           <div>{{ $date }}</div>
           <label id="upload-bs" class="ms-auto">
             <input id="input-upload-bs" type="file" style="display:none">
-            <a data-id="10" data-group="2023-03-09" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadBank">
+            <a data-id="{{ $items->first()->bank_account_id }}" data-group="{{ $items->first()->formattedDate }}" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadBank">
               <i class="ti ti-upload"></i>  Upload Bank Statement
             </a>
           </label>
-          <div class="mx-3"><a href="#" data-beb_date="2023-03-09" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb"><i class="ti ti-circle-check"></i>  Confirmed BEB</a>
+          @dump($items->first()->confirmedBeb())
+          @if ($items->first()->confirmedBeb())
+          <div class="mx-3">
+            <a href="#" data-beb_date="{{ $items->first()->formattedDate }}" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">
+            <i class="ti ti-circle-check"></i> Confirmed BEB
+          </a>
           </div>
+          @else
+          <div>
+            <a data-beb_date="{{ $items->first()->formattedDate }}" id="confirm-beb" class="text-yellow" data-bs-toggle="modal" data-bs-target="#modal-confirm-beb">
+              <i class="ti ti-circle-dashed"></i>  Confirm BEB
+            </a>
+          </div>
+          @endif
         </div>
       </td>
       @foreach ($items as $item)
@@ -51,7 +63,7 @@
         <td>{{ $item->source_doc ?? 'None' }}</td>
         <td>{{ $item->vat_input }}</td>
         <td>{{ $item->vat_output }}</td>
-        <td>{{ $item->created_at }}</td>
+        <td>{{ $item->created_at->diffForHumans() }}</td>
         <td>
           @can('update banktransactions')
           <span class="text-nowrap">
