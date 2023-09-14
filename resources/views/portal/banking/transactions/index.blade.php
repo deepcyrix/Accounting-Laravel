@@ -827,10 +827,6 @@
   });
 </script>
 <script>
-$(document).ready(function(){
-  xbank_account_id = $('#rec_bank_account').val();
-  xyear = $('#sel_year').val();
-});
 
 $('#sel_bank_account').on('change', function (data) {
   var id = $('#sel_bank_account').find(":selected").val();
@@ -838,52 +834,14 @@ $('#sel_bank_account').on('change', function (data) {
   $('#selform').submit()
 })
 
-</script>
-<script type="text/javascript">
-$(document).on('change', '#sel_bank_account', function() {
-    $('#rec_bank_account').val($('#sel_bank_account').val());
-    xbank_account_id = $('#rec_bank_account').val();
-    xyear = $('#sel_year').val();
+$('#sel_year').on('change', function (data) {
+  var id = $('#sel_bank_account').find(":selected").val();
+  var year = $('#sel_year').find(":selected").val();
+  var actionUrl = route('portal.bank-transactions.show', id) + '?year=' + year;
 
-    $('input[name=bank_account_id]').val($('#sel_bank_account').val());
-
-    //Change Bank Filter in create
-    var dropdown = document.getElementById("sel_bank_account");
-    var selectedOption = dropdown.options[dropdown.selectedIndex];
-    var customAttributeValue = selectedOption.dataset.filter;
-    $('.bank_filter').html(customAttributeValue);
-
-    fetchActiveBalance(xbank_account_id);
-});
-$(document).on('change', '#sel_year', function() {
-    $('#rec_bank_account').val($('#sel_bank_account').val());
-    xbank_account_id = $('#rec_bank_account').val();
-    xyear = $('#sel_year').val();
-
-
-    // hidden input in form
-    $('input[name=bank_account_id]').val($('#sel_bank_account').val());
-
-    //Change Bank Filter in create
-    var dropdown = document.getElementById("sel_bank_account");
-    var selectedOption = dropdown.options[dropdown.selectedIndex];
-    var customAttributeValue = selectedOption.dataset.filter;
-    $('.bank_filter').html(customAttributeValue);
-
-    fetchActiveBalance(xbank_account_id);
-});
-</script>
-<script type="text/javascript">
-  function fetchActiveBalance(acct_id){
-    $.get(route('portal.bank-accounts.fetchBalance', acct_id), function (data) {
-      var formatter = new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: data[1].iso_code,
-      });
-      $('#modal-bb-balance').val(data[0]);
-      $('#beg_bal').text(formatter.format(data[0]));
-    });
-  }
+  $('#selform').attr('action', actionUrl)
+  $('#selform').submit()
+})
 </script>
 <script type="text/javascript">
   $(function(){
@@ -961,6 +919,7 @@ $(document).on('change', '#sel_year', function() {
       success: function(response) {
         $('#modal-confirm-beb').modal('hide');
         if(response.type == 'success') {
+          window.location.reload();
           toastr.success(response.msg, 'Success!', { "progressBar": true });
         } else {
           toastr.error(response.msg, 'Error!', { "progressBar": false });
@@ -985,6 +944,7 @@ $(document).on('change', '#sel_year', function() {
       },
       success: function(response) {
         $('#modal-unconfirm-beb').modal('hide');
+        window.location.reload();
         toastr.success(response.msg, 'Success!', { "progressBar": true });
       },
       error: function(jqXHR, textStatus, errorThrown) {

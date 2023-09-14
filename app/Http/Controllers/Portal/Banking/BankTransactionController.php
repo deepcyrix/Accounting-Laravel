@@ -55,7 +55,7 @@ class BankTransactionController extends Controller
         }
 
         $bankAcctId = $latestAcct->id;
-        $year = date('Y');
+        $year = $request->query('year') ?? date('Y');
 
         $bankAccounts = BankAccount::organizationWide()->active()->get();
 
@@ -64,8 +64,9 @@ class BankTransactionController extends Controller
         $transactions = BankTransaction::query()
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
+            ->whereYear('date',$year)
             ->search($search)
-            ->orderBy('date')
+            ->orderBy('date','desc')
             ->paginate($perPage)
             ->withQueryString();
             $transactions->setCollection($transactions->groupBy('viewDate'));
@@ -282,80 +283,6 @@ class BankTransactionController extends Controller
             'transactions'=>$transactions,
             'currency' => $transactions[0]->bankAccount->currency_symbol,
         ]);
-    }
-
-    public function fetch(Request $request)
-    {
-        $limit = $request->input('length');
-        $start = $request->input('start');
-        $search = $request->input('search.value');
-        $recordTotal = BankTransaction::all()->count();
-        $totalFiltered = $recordTotal;
-        $bank_account_id = $request->input('xbank_account_id');
-        $xyear = $request->input('xyear');
-
-        $bankTrans = BankTransaction::query();
-        if (empty($search)) {
-            $bankTrans->limit($limit);
-        } else {
-            $bankTrans->search($search)
-                      ->offset($start)
-                      ->limit($limit);
-        }
-
-        $bankAccount = BankAccount::find($bank_account_id);
-        if ($bank_account_id) {
-            $bankTrans->where('bank_account_id', $bank_account_id);
-            $request->session()->put('bank_account_id', $bank_account_id);
-        }
-        if ($xyear) {
-            $bankTrans->whereYear('date', $xyear);
-            $request->session()->put('xyear', $xyear);
-        }
-        $bankTrans = $bankTrans->get();
-
-        $data = [];
-        if (!empty($bankTrans)) {
-            foreach ($bankTrans as $bankTran) {
-                $dataItem['id'] = $bankTran->id;
-                $dataItem['code'] = $bankTran->code;
-                $dataItem['date'] = date('Y-m-d', strtotime($bankTran->date));
-                $dataItem['desc'] = $bankTran->desc;
-                $dataItem['withdrawal'] = emptyFlag($bankTran->withdrawal) ? null : format2Dec($bankTran->withdrawal);
-                $dataItem['deposit'] = emptyFlag($bankTran->deposit) ? null : format2Dec($bankTran->deposit);
-                $dataItem['balance'] = format2Dec($bankTran->balance);
-                $dataItem['remarks'] = $bankTran->remarks;
-                $dataItem['reference'] = $bankTran->reference;
-                $dataItem['bank_account_id'] = $bankTran->bank_account_id;
-                $dataItem['source_doc'] = $bankTran->attachments()->first() ?? 'None';
-                $dataItem['vat_input'] = format2Dec($bankTran->vat_input);
-                $dataItem['vat_output'] = format2Dec($bankTran->vat_output);
-                $dataItem['confirmed_beb'] = $bankTran->confirmedBeb();
-                $dataItem['with_bank_statement'] = $bankTran->hasBankStatement();
-                $dataItem['bank_statement_file'] = $bankTran->hasBankStatementFile();
-                $dataItem['created_at'] = $bankTran->created_at->diffForHumans();
-                $dataItem['vaultInCode'] = $bankTran->vaultInCode;
-                $data[] = $dataItem;
-            }
-        }
-
-        if ($data) {
-            return response()->json([
-            'draw' => intval($request->input('draw')),
-            'recordsTotal' => intval($recordTotal),
-            'recordsFiltered' => intval($totalFiltered),
-            'code' => 200,
-            'data' => $data,
-            ]);
-        } else {
-            return response()->json([
-            'message' => 'Empty records received..',
-            'recordsTotal' => intval(0),
-            'recordsFiltered' => intval(0),
-            'code' => 500,
-            'data' => [],
-            ]);
-        }
     }
 
     public function uploadStatement(Request $request, $id)
