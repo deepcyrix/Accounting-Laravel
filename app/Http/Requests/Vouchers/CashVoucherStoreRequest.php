@@ -32,6 +32,7 @@ class CashVoucherStoreRequest extends FormRequest
             'total_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'receiver' => 'required|max:255|string',
             'tax_code_id' => 'nullable|exists:tax_codes,id',
+
             'cv_item_group' => 'required|array|min:1',
             'cv_item_group.*.particular_item' => 'required|string',
             'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
@@ -48,12 +49,13 @@ class CashVoucherStoreRequest extends FormRequest
         return [
             'vendor_id.required' => 'Payee field is required.',
             'total_amt.required' => 'Total Amount field is required.',
-            'approver_id.required_if' => 'Approver field is required when submitting for approval.',
             'total_amt.regex' => 'Received payment format is not valid',
             'receiver.required' => 'Receiver is required.',
+
             'cv_item_group.*.particular_item.required' => 'All particular item field must be filled',
             'cv_item_group.*.particular_amt.required' => 'All particular amount field must be filled',
             'cv_item_group.*.particular_amt.regex' => 'Particular amount field is invalid. (use $XX.XX format)',
+
             'signatories.*.sign_name.required_with' => 'Signatory name missing.',
             'signatories.*.sign_position.required_with' => 'Signatory position missing.',
         ];

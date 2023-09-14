@@ -40,7 +40,7 @@
   .table-hover>tbody>tr:hover>*{
     --tblr-table-accent-bg: none;
   }
-  
+
 </style>
 @endsection
 
@@ -49,7 +49,7 @@
     <div class="row mb-3">
       <div class="col-9">
         <div class="card">
-          <form class="project-repeater" id="cv-form" action="{{ route('portal.petty-cash-vouchers.update',vaultin($pcv->code)) }}" method="POST" enctype="multipart/form-data">
+          <form class="project-repeater" id="cv-form" action="{{ route('portal.petty-cash-vouchers.update',vaultin($voucher->code)) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PATCH')
             <div class="card-body">
@@ -58,11 +58,11 @@
                   <div class="form-group row">
                     <label class="form-label col-3">TO</label>
                     <div class="col">
-                      <select class="form-control payeeselect" name="payee" id="payee-select">
+                      <select class="form-control payeeselect" name="vendor_id" id="payee-select">
                           <option selected disabled>Select Payee</option>
                           @foreach($payees as $payee)
                             <option id="{{ $payee->code }}" value="{{ $payee->id }}"
-                              {{ $pcv->payee_id == $payee->id ? 'selected':''}}>
+                              {{ $voucher->payee_id == $payee->id ? 'selected':''}}>
                               {{ $payee->entry }}
                             </option>
                           @endforeach
@@ -75,14 +75,14 @@
                   <div class="form-group row">
                     <label class="form-label col-3">PCV No.</label>
                     <div class="col">
-                      <strong><u>{{ $pcv->code }}</u></strong>
+                      <strong><u>{{ $voucher->code }}</u></strong>
                     </div>
                   </div>
                   <div class="form-group row">
                     <label class="form-label col col-3">Date: </label>
                     <div class="col">
                       <input type="date" name="request_date" class="form-control form-control-sm"
-                       id="datepicker-2" value="{{ $pcv->request_date ?? date('Y-m-d') }}"/>
+                       id="datepicker-2" value="{{ $voucher->request_date ?? date('Y-m-d') }}"/>
                     </div>
                   </div>
                 </div>
@@ -101,7 +101,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @foreach($pcv->pettyCashItems as $item)
+                    @foreach($voucher->pettyCashItems as $item)
                     <tr data-repeater-item>
                       <input type="hidden" aria-label="Particular Item" name="particular_id" value="{{ $item->id }}">
                       <td>
@@ -142,8 +142,8 @@
                         TOTAL:
                       </td>
                       <td>
-                        <input type="hidden" name="total_amt" id="total_amt" value="{{ $pcv->total_amt }}">
-                        <span id="total_amt_breakdown">&#x20B1;<strong class="text-success"> {{ $pcv->total_amt }} </strong></span>
+                        <input type="hidden" name="total_amt" id="total_amt" value="{{ $voucher->total_amt }}">
+                        <span id="total_amt_breakdown">&#x20B1;<strong class="text-success"> {{ $voucher->total_amt }} </strong></span>
                         <input type="hidden" name="status" value="draft" id="cv_status">
                         <input type="hidden" name="reviewer_id" id="reviewer_inp">
                         @if($pr)
@@ -166,7 +166,7 @@
                 <div class="col-lg-4 col-sm-12">
                   <div class="mb-3">
                     <label class="form-label">Paid By: </label>
-                    <input type="text" name="payor" class="form-control" value="{{ $pcv->payor }}">
+                    <input type="text" name="payor" class="form-control" value="{{ $voucher->payor }}">
                   </div>
                 </div>
                 <div class="col-lg-4 col-sm-12">
@@ -219,7 +219,7 @@
         show: function () {
           $(this).slideDown();
         },
-        hide: function(deleteElement) {      
+        hide: function(deleteElement) {
         Swal.fire({
             title: "Are you sure to delete this item?",
             text: "You will not able to revert this",
@@ -234,7 +234,7 @@
               $( ".particular_amt" ).trigger( "change" );
             } else if (result.dismiss === "cancel") {
             }
-        });                                                  
+        });
         }
       });
     }
@@ -324,9 +324,9 @@
     $(document).on('click', '.upload-btn', function() {
       var label = $(this);
       var fileInput = label.next('input[type="file"]');
-      
+
       var uniqueId = 'file_' + Date.now(); // Generate a unique ID for the file input
-      
+
       label.attr('for', uniqueId); // Update the 'for' attribute of the label
       fileInput.attr('id', uniqueId); // Update the 'id' attribute of the file input
     });

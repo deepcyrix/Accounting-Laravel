@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Outflows;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Models\Activity;
+use App\Models\Bank;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\PaymentRequest;
@@ -101,8 +102,13 @@ class BaseVoucherController extends Controller
             $prid = $pr->id;
         }
 
+        $banks = null;
+        if($this->kbModulePlural == 'check-vouchers') {
+            $banks = Bank::all();
+        }
+
         return view($this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'signatories'));
+            compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'signatories'));
     }
 
     public function store(Request $request)
@@ -119,9 +125,27 @@ class BaseVoucherController extends Controller
             $voucher->organization_id = $organization->id;
             $voucher->creator_id = auser()->id;
             $voucher->date = $request->request_date;
-            $voucher->receiver = $request->receiver;
-            $voucher->address = $request->address;
+
+            if($request->payor) {
+                $voucher->payor = $request->payor;
+            }
+
+            if($request->address) {
+                $voucher->receiver = $request->receiver;
+            }
+
+            if($request->address) {
+                $voucher->address = $request->address;
+            }
+
             $voucher->payee_id = $request->vendor_id;
+
+            if($this->kbModulePlural == 'check-vouchers') {
+                $voucher->bank_id = $request->bank_id;
+                $voucher->check_num = $request->check_num;
+                $voucher->check_date = $request->check_date;
+            }
+
             $voucher->total_amt = $request->total_amt;
             $voucher->status = $request->status;
             $voucher->save();
@@ -136,6 +160,35 @@ class BaseVoucherController extends Controller
                 $ci->name = $request->cv_item_group[$i]['particular_item'];
                 $ci->amt = $request->cv_item_group[$i]['particular_amt'];
                 $ci->save();
+
+                if($this->kbModulePlural == 'petty-cash-vouchers') {
+                    $strFile = 'cv_item_group.' . $i . '.attachment';
+                    if ($request->has($strFile)) {
+                        $uuid = Str::uuid();
+                        if ($request->hasFile($strFile)) {
+                            foreach ($ci->attachments()->whereType('sf') as $cisf) {
+                                if (Storage::disk('attachments')->exists($cisf->attachment)) {
+                                    Storage::disk('attachments')->delete($cisf->attachment);
+                                }
+                            }
+
+                            $file = $request->file($strFile);
+                            $filename = $organization->code . "/$this->kbModulePlural/sf/" .
+                                str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' .
+                                $file->getClientOriginalExtension();
+                            $path = $filename;
+                            $path = $file->storeAs('attachments', $path);
+                            $media = new MediaFile([
+                                'name' => $filename,
+                                'uuid' => $uuid,
+                                'attachment' => $path,
+                                'type' => 'sf',
+                                'creator_id' => auser()->id,
+                            ]);
+                            $ci->attachments()->save($media);
+                        }
+                    }
+                }
             }
 
             if ($voucher->status == 'draft') {
@@ -184,6 +237,11 @@ class BaseVoucherController extends Controller
             $prid = $pr->id;
         }
 
+        $banks = null;
+        if($this->kbModulePlural == 'check-vouchers') {
+            $banks = Bank::all();
+        }
+
         $voucher = $this->moduleClass::organizationWide()
             ->whereCode(vaultout($cipher))
             ->lockForUpdate()->first();
@@ -191,7 +249,7 @@ class BaseVoucherController extends Controller
 
         if ($voucher && $voucher->status == 'draft' && $voucher->organization_id == auser()->active_organization_id) {
             return view($this->getReturnPath('edit', 1),
-                compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'voucher')
+                compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'voucher')
             );
         } else {
             return redirect()->back()
@@ -201,6 +259,7 @@ class BaseVoucherController extends Controller
 
     public function update(Request $request, $cipher)
     {
+        $request->validate((new $this->moduleRequestClass())->rules());
         DB::beginTransaction();
         try {
             $organization = $this->getOrganization();
@@ -212,9 +271,26 @@ class BaseVoucherController extends Controller
             $voucher->organization_id = $organization->id;
             $voucher->creator_id = auser()->id;
             $voucher->date = $request->request_date;
-            $voucher->receiver = $request->receiver;
-            $voucher->address = $request->address;
-            $voucher->payee_id = getPayee($request->payee);
+
+            if($request->payor) {
+                $voucher->payor = $request->payor;
+            }
+
+            if($request->address) {
+                $voucher->receiver = $request->receiver;
+            }
+
+            if($request->address) {
+                $voucher->address = $request->address;
+            }
+            $voucher->payee_id = $request->vendor_id;
+
+            if($this->kbModulePlural == 'check-vouchers') {
+                $voucher->bank_id = $request->bank_id;
+                $voucher->check_num = $request->check_num;
+                $voucher->check_date = $request->check_date;
+            }
+
             $voucher->total_amt = $request->total_amt;
             $voucher->status = $request->status;
             $voucher->save();
@@ -240,6 +316,32 @@ class BaseVoucherController extends Controller
                         'amt' => $request->cv_item_group[$i]['particular_amt'],
                     ]
                 );
+                if($this->kbModulePlural == 'petty-cash-vouchers') {
+                    $strFile = 'cv_item_group.' . $i . '.attachment';
+                    if ($request->has($strFile)) {
+                        $uuid = Str::uuid();
+                        if ($request->hasFile($strFile)) {
+                            foreach ($ci->attachments()->whereType('sf') as $cisf) {
+                                if (Storage::disk('attachments')->exists($cisf->attachment)) {
+                                    Storage::disk('attachments')->delete($cisf->attachment);
+                                }
+                            }
+
+                            $file = $request->file($strFile);
+                            $filename = $voucher->organization->code . "/$this->kbModulePlural/sf/" . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                            $path = $filename;
+                            $path = $file->storeAs('attachments', $path);
+                            $media = new MediaFile([
+                                'name' => $filename,
+                                'uuid' => $uuid,
+                                'attachment' => $path,
+                                'type' => 'sf',
+                                'creator_id' => auser()->id,
+                            ]);
+                            $ci->attachments()->save($media);
+                        }
+                    }
+                }
             }
 
             if ($voucher->status == 'draft') {
@@ -337,7 +439,8 @@ class BaseVoucherController extends Controller
             $voucher->uploaded_date = date('Y-m-d H:i:s');
 
             $uuid = Str::uuid();
-            $voucher->uuid = $uuid;
+            $voucher->save();
+            // $voucher->uuid = $uuid;
             if (request()->hasFile('entity_upload_file')) {
                 $cvff = $voucher->attachments()->whereType('ff')->first();
                 if ($cvff && Storage::disk('attachments')->exists($cvff->attachment)) {
@@ -360,7 +463,7 @@ class BaseVoucherController extends Controller
                 ]);
                 $voucher->attachments()->save($media);
             }
-            $voucher->save();
+
             tracelog($voucher, "uploaded");
             Notification::send($voucher->creator, new StatusChangedNotification($voucher));
         }
