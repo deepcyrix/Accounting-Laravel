@@ -17,7 +17,7 @@
       <th style="background: #fff; color: #206bc4;">VAT Input</th>
       <th style="background: #fff; color: #206bc4;">VAT Output</th>
       <th style="background: #fff; color: #206bc4;">Created At</th>
-      <th style="background: #fff; color: #206bc4;"></th>
+      <th style="background: #fff; color: #206bc4;">Action</th>
     </tr>
   </thead>
   <tbody id="entitybody">
@@ -44,7 +44,7 @@
           </a>
           </div>
           @else
-          <div>
+          <div class="mx-3">
             <a data-beb_date="{{ $items->first()->formattedDate }}" id="confirm-beb" class="text-yellow" data-bs-toggle="modal" data-bs-target="#modal-confirm-beb">
               <i class="ti ti-circle-dashed"></i>  Confirm BEB
             </a>
