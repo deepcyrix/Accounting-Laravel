@@ -384,8 +384,8 @@ var DownLine = function(rootViewModel){
   self.dwn_percent = ko.observable(1);
   self.restrictToRange = function (data, event) {
         var value = parseFloat(self.dwn_percent());
-
-        if(rootViewModel.percentTotal() >= 100){
+        console.log(rootViewModel.percentTotal());
+        if(rootViewModel.percentTotal() > 100){
           toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
           self.dwn_percent(1);
         }
@@ -394,8 +394,8 @@ var DownLine = function(rootViewModel){
             self.dwn_percent(1);
         }
         // Check if the value is greater than 100, set it to 100
-        else if (value > 100) {
-            self.dwn_percent(100);
+        else if (value >= 100) {
+            self.dwn_percent(1);
         }
     };
   self.dwn_amt = ko.pureComputed(function (){
