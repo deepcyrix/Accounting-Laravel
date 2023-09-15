@@ -31,7 +31,7 @@
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
-          <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.progress-billing-invoices.update', vaultin($inv->code)) }}" method="POST" enctype="multipart/form-data">
+          <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.progress-billing-invoices.update', vaultin($invoice->code)) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PATCH')
             <div class="card-body">
@@ -46,7 +46,7 @@
                       <select id="customer-select" class="customerselect" name="customer_id" required>
                         <option value="" disabled selected>--Select--</option>
                         @foreach($customers as $customer)
-                          <option value="{{ $customer->id }}" {{ $customer->id == $inv->customer_id? 'selected':'' }}>{{ $customer->entry }}</option>
+                          <option value="{{ $customer->id }}" {{ $customer->id == $invoice->customer_id? 'selected':'' }}>{{ $customer->entry }}</option>
                         @endforeach
                       </select>
                       <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
@@ -65,7 +65,7 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-px-150">
-                        <strong>{{ $inv->code }}</strong>
+                        <strong>{{ $invoice->code }}</strong>
                       </div>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
@@ -92,7 +92,7 @@
                         <option selected disabled></option>
                         @foreach($projects as $project)
                           <option value="{{ $project->id }}"
-                            {{ $project->id == $inv->project_id? 'selected':'' }}>
+                            {{ $project->id == $invoice->project_id? 'selected':'' }}>
                             {{ $project->name }}
                           </option>
                         @endforeach
@@ -219,7 +219,7 @@
                   <div class="mb-3">
                     <label class="form-label fw-semibold">Private Notes:</label>
                     <textarea class="form-control" name="private_notes" rows="4"
-                    id="note" placeholder="Invoice private notes..">{{$inv->private_notes}}</textarea>
+                    id="note" placeholder="Invoice private notes..">{{$invoice->private_notes}}</textarea>
                   </div>
                   {{-- <input type="text" class="form-control" id="invoiceMsg" placeholder="Thanks for your business" /> --}}
                 </div>
@@ -285,10 +285,10 @@
                       <div class="d-flex justify-content-end mb-2">
                         <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
                         <div class="input-group" style="width:30%">
-                          <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' max="100" maxlength="3" placeholder="%" step="0.1" />
+                          <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown",event: { keyup: restrictToRange }' max="100" maxlength="3" placeholder="%" step="0.1" />
                           <span class="me-1">%</span>
                         </div>
-                        <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" />
+                        <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" readonly/>
                         <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
                       </div>
                     </div>
@@ -300,6 +300,11 @@
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
+
+                    <div class="d-flex justify-content-between">
+                      <span class="w-px-100"><strong>Total Amount of Downpayment</strong></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDownTotal())'></span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -310,7 +315,7 @@
                 <div class="col-12">
                   <div class="mb-3">
                     <label for="public_notes" class="form-label fw-semibold">Public Notes:</label>
-                    <textarea class="form-control" name="public_notes" rows="2" id="note" placeholder="Invoice public notes..">{{$inv->public_notes}}</textarea>
+                    <textarea class="form-control" name="public_notes" rows="2" id="note" placeholder="Invoice public notes..">{{$invoice->public_notes}}</textarea>
                   </div>
                 </div>
               </div>
@@ -413,13 +418,39 @@ var ItemBreakdown = function(item){
   self.errors = ko.validation.group(self);
 }
 
-var DownLine = function(item){
+var DownLine = function(rootViewModel,item){
   var self = this;
 
   self.id = ko.observable(item ? item.id : '');
   self.dwn_desc = ko.observable(item ? item.description : '');
-  self.dwn_percent = ko.observable( item ? item.amt_percentage : parseFloat(0));
-  self.dwn_amt = ko.observable( item ? item.amount : parseFloat(0));
+  self.dwn_percent = ko.observable( item ? item.amt_percentage : parseFloat(1));
+  self.restrictToRange = function (data, event) {
+        var value = parseFloat(self.dwn_percent());
+
+        if(rootViewModel.percentTotal() >= 100){
+          toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+          self.dwn_percent(1);
+        }
+        // Check if the value is less than 1, set it to 1
+        if (value < 1) {
+            self.dwn_percent(1);
+        }
+        // Check if the value is greater than 100, set it to 100
+        else if (value > 100) {
+            self.dwn_percent(100);
+        }
+    };
+    self.dwn_amt = ko.pureComputed(function (){
+      var rtn = rootViewModel.grandTotal();
+      num = self.dwn_percent();
+      if(num){
+        less = rtn * num /100;
+      }
+      else{
+        less = 0;
+      }
+      return less;
+    });
 }
 
 var ItemLine = function(invItem) {
@@ -500,10 +531,10 @@ var taxcodes = @json($taxcodes);
 var ItemTotal = function() {
   var self = this;
 
-  var inv_items = @json($inv->invoiceItems);
-  var inv_downs = @json($inv->downpayments);
+  var inv_items = @json($invoice->invoiceItems);
+  var inv_downs = @json($invoice->downpayments);
   var mappedLine = $.map(inv_items, function(item) { return new ItemLine(item) });
-  var mappedDown = $.map(inv_downs, function(item) { return new DownLine(item) });
+  var mappedDown = $.map(inv_downs, function(item) { return new DownLine(self,item) });
   var taxcodes = @json($taxcodes);
   self.taxcodesx = ko.observableArray(taxcodes);
 
@@ -511,7 +542,7 @@ var ItemTotal = function() {
   self.invStatus = ko.observable();
   self.invDowns = ko.observable();
   self.approver = ko.observable();
-  self.atcPercent = ko.observable({{$inv->tax_code_id}});
+  self.atcPercent = ko.observable({{$invoice->tax_code_id}});
   self.downlines = ko.observableArray(mappedDown);
   self.lines = ko.observableArray(mappedLine);
   self.grandSubtotal = ko.pureComputed(function() {
@@ -612,6 +643,19 @@ var ItemTotal = function() {
     }
   });
 
+  self.amtDownTotal = ko.pureComputed(function() {
+    var total = 0;
+    $.each(self.downlines(), function() {
+      total += parseFloat(this.dwn_amt());
+    });
+    if(total > 0){
+      var rtn = parseFloat(total);
+      return rtn.toFixed(2);
+    } else {
+      return 0;
+    }
+  });
+
   self.percentTotal = ko.pureComputed(function() {
     var total = 0; //var chs = 0;
     $.each(self.downlines(), function() {
@@ -622,9 +666,9 @@ var ItemTotal = function() {
 
   self.addDownline = function() {
     if(self.percentTotal() >= 100){
-      toastr.error('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+      toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
     } else {
-      self.downlines.push(new DownLine())
+      self.downlines.push(new DownLine(self))
     }
   };
 
@@ -748,6 +792,7 @@ var ItemTotal = function() {
             if (result.value) {
               var downs = $.map(self.downlines(), function(down) {
                 return {
+                  id: down.id(),
                   dwn_desc: down.dwn_desc(),
                   dwn_percent: down.dwn_percent(),
                   dwn_amt: down.dwn_amt(),
@@ -787,6 +832,7 @@ var ItemTotal = function() {
             if (result.value) {
               var downs = $.map(self.downlines(), function(down) {
                 return {
+                  id: down.id(),
                   dwn_desc: down.dwn_desc(),
                   dwn_percent: down.dwn_percent(),
                   dwn_amt: down.dwn_amt(),

@@ -250,10 +250,10 @@
                       <div class="d-flex justify-content-end mb-2">
                         <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
                         <div class="input-group" style="width:30%">
-                          <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown"' max="100" maxlength="3" placeholder="%" step="0.1" />
+                          <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown",event: { keyup: restrictToRange }' max="100" maxlength="3" placeholder="%" step="0.1" />
                           <span class="me-1">%</span>
                         </div>
-                        <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" />
+                        <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" readonly/>
                         <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
                       </div>
                     </div>
@@ -261,9 +261,13 @@
 
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: decimaly(amtDueTotal())' required>
+                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                      <span class="w-px-100"><strong>Total Amount of Downpayment</strong></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDownTotal())'></span>
                     </div>
                   </div>
                 </div>
@@ -374,11 +378,38 @@ var ItemBreakdown = function(){
   self.errors = ko.validation.group(self);
 }
 
-var DownLine = function(){
+var DownLine = function(rootViewModel){
   var self = this;
   self.dwn_desc = ko.observable();
-  self.dwn_percent = ko.observable(parseFloat(0));
-  self.dwn_amt = ko.observable(parseFloat(0));
+  self.dwn_percent = ko.observable(1);
+  self.restrictToRange = function (data, event) {
+        var value = parseFloat(self.dwn_percent());
+
+        if(rootViewModel.percentTotal() >= 100){
+          toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+          self.dwn_percent(1);
+        }
+        // Check if the value is less than 1, set it to 1
+        if (value < 1) {
+            self.dwn_percent(1);
+        }
+        // Check if the value is greater than 100, set it to 100
+        else if (value > 100) {
+            self.dwn_percent(100);
+        }
+    };
+  self.dwn_amt = ko.pureComputed(function (){
+    var rtn = rootViewModel.grandTotal();
+    num = self.dwn_percent();
+    if(num){
+      less = rtn * num /100;
+    }
+    else{
+      less = 0;
+    }
+    return less;
+  });
+  //self.dwn_amt = ko.observable(parseFloat(0));
 }
 
 var ItemLine = function() {
@@ -453,7 +484,7 @@ var ItemTotal = function() {
   self.invDowns = ko.observable();
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable();
-  self.downlines = ko.observableArray([new DownLine()]);
+  self.downlines = ko.observableArray();
   self.lines = ko.observableArray([new ItemLine()]);
   self.grandSubtotal = ko.pureComputed(function() {
         var total = 0;
@@ -536,6 +567,19 @@ var ItemTotal = function() {
     }
   });
 
+  self.amtDownTotal = ko.pureComputed(function() {
+    var total = 0;
+    $.each(self.downlines(), function() {
+      total += parseFloat(this.dwn_amt());
+    });
+    if(total > 0){
+      var rtn = parseFloat(total);
+      return rtn.toFixed(2);
+    } else {
+      return 0;
+    }
+  });
+
   self.percentTotal = ko.pureComputed(function() {
     var total = 0; //var chs = 0;
     $.each(self.downlines(), function() {
@@ -546,9 +590,9 @@ var ItemTotal = function() {
 
   self.addDownline = function() {
     if(self.percentTotal() >= 100){
-      toastr.error('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+      toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
     } else {
-      self.downlines.push(new DownLine())
+      self.downlines.push(new DownLine(self))
     }
   };
 

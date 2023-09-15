@@ -70,42 +70,29 @@
                   @foreach($invoice->invoiceItems as $invi)
                     <tr>
                       <td>{{ $invi->item }}</td>
-                      <td>{{ $invi->description }}</td>
-                      <td class="text-center">{{ numerify($invi->qty) }}</td>
-                      <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
-                      <td class="text-end">{{ monefy($invi->subtotal) }}</td>
-                    </tr>
-                    @if($invi->itemBreakdowns()->count() > 0)
-                      @foreach($invi->itemBreakdowns as $bd)
                       @if($invi->itemBreakdowns()->count() > 0)
-                      <tr>
-                        <td class="fw-bold">{{ $invi->item }}</td>
                         <td>
                           <div class="main-item fw-bold">{{ $invi->description }}</div>
                           @foreach($invi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->description }}</div>
                           @endforeach
                         </td>
+                      @else
+                        <td>{{ $invi->description }}</td>
+                      @endif
+                      @if($invi->itemBreakdowns()->count() > 0)
                         <td class="text-center">
                           <div class="main-item">{{ $invi->qty }} {{ $invi->unit_type }}</div>
                           @foreach($invi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->qty }}</div>
                           @endforeach
                         </td>
-                        <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
-                        <td class="text-end">{{ monefy($invi->amount) }}</td>
-                      </tr>
                       @else
-                      <tr>
-                          <td class="fw-bold">{{ $invi->item }}</td>
-                          <td>{{ $invi->description ?? '-' }}</td>
-                          <td class="text-center">{{ $invi->qty }} {{ $invi->unit_type }}</td>
-                          <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
-                          <td class="text-end">{{ monefy($invi->amount) }}</td>
-                      </tr>
+                        <td>{{ $invi->qty }}</td>
                       @endif
-                      @endforeach
-                    @endif
+                      <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                      <td class="text-end">{{ monefy($invi->subtotal) }}</td>
+                    </tr>
                   @endforeach
                 </tbody>
               </table>
