@@ -67,6 +67,7 @@
         {
           $('#project-submit-btn').prop('disabled', false);
           var select2Element = $('#project-select');
+          select2Element.val(null).trigger('change');
           select2Element.select2({
             dropdownAutoWidth: true,
             width: '100%',
