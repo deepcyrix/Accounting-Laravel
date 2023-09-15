@@ -52,12 +52,7 @@
                         <td class="col-3 trlabel no-bb ps-2">Project:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <div class="position-relative">
-                            <select id="project-select" class="projectselect" name="project_id" required>
-                              <option value="" disabled selected>--Select--</option>
-                              @foreach($projects as $project)
-                                <option value="{{ $project->id }}">{{ $project->name }}</option>
-                              @endforeach
-                            </select>
+                              @include('_partials.forms.fields.projects-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                               <div class="spinner-border" role="status"></div>
                             </div>
@@ -206,6 +201,7 @@
 
 @section('modals')
 @include('_partials.modals.customer-create')
+@include('_partials.modals.project-create')
 @endsection
 
 @section('vendor-scripts')
@@ -213,6 +209,7 @@
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   @include('_partials.modals.customer-create-js')
+  @include('_partials.modals.project-create-js')
 @endsection
 
 @section('page-scripts')
