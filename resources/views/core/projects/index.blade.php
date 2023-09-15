@@ -126,6 +126,7 @@
 @include('_partials.forms.search-js')
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
+@include('_partials.modals.project-create-js')
 
 <script type="text/javascript">
   $(".orgselect").select2({

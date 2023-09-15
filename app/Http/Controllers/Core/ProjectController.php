@@ -122,4 +122,31 @@ class ProjectController extends Controller
         return redirect()->route('core.projects.index')
             ->with('success', 'Selected entries have been deleted!');
     }
+
+    public function ajaxStore(ProjectStoreRequest $request)
+    {
+        $project = new Project();
+        $project->name = $request->name;
+        $project->organization_id = $request->organization_id;
+        $project->start = $request->start;
+        $project->due = $request->due;
+        $project->remarks = $request->remarks;
+        $project->organization_id = $request->organization_id;
+        $project->save();
+
+        return response()->json(['message' => 'Successfully Created Project']);
+    }
+
+    public function ajaxUpdate(ProjectUpdateRequest $request)
+    {
+        $project = Project::findOrFail($request->project_id);
+        $project->name = $request->name;
+        $project->organization_id = $request->organization_id;
+        $project->start = $request->start;
+        $project->due = $request->due;
+        $project->remarks = $request->remarks;
+        $project->save();
+
+        return response()->json(['message' => 'Successfully Updated Project']);
+    }
 }

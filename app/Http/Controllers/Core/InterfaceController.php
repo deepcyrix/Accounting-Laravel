@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
+use App\Models\Project;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
 
@@ -114,5 +115,19 @@ class InterfaceController extends Controller
         //     'address' => $address,
         //     'formAddress' => $vendor->primaryAddress() ?? null
         // ]);
+    }
+
+    public function getProjects()
+    {
+        return response()->json(['results' =>
+            Project::organizationWide()
+            ->get()
+            ->map(fn ($project) => ['id' => $project->id, 'text' => $project->name])
+        ]);
+    }
+
+    public function getProject($id)
+    {
+        return response()->json(Project::query()->findOrFail($id));
     }
 }

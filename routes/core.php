@@ -42,6 +42,10 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
 
     Route::get('/save-signatories/{type}', [InterfaceController::class, 'saveSignatories'])
         ->name('signatories.store');
+
+    Route::get('/get-projects', [InterfaceController::class, 'getProjects']);
+
+    Route::get('/get-project-details/{id}', [InterfaceController::class, 'getProject']);
 });
 
 //ADMIN GROUP
@@ -149,4 +153,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated
     Route::get('/customers/fetch', [CustomerController::class, 'fetch'])->name('customers.fetch');
     Route::post('/customers/ajaxStore', [CustomerController::class, 'ajaxStore'])->name('customers.ajaxStore');
     Route::post('/customers/ajaxUpdate', [CustomerController::class, 'ajaxUpdate'])->name('customers.ajaxUpdate');
+
+    Route::post('projects/ajaxStore', [ProjectController::class, 'ajaxStore'])->name('projects.ajaxStore');
+    Route::post('projects/ajaxUpdate', [ProjectController::class, 'ajaxUpdate'])->name('projects.ajaxUpdate');
 });
