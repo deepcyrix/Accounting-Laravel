@@ -54,6 +54,10 @@
               </select>
             </div>
             <div class="col-12 mb-3">
+              <label class="form-label">Amount <span class="text-small">(Optional)</span></label>
+					    <input type="number" name="amount" id="amount" placeholder="Enter Total amount of the Project" class="form-control">
+            </div>
+            <div class="col-12 mb-3">
               <label class="form-label">Remarks <span class="text-small">(Optional)</span></label>
 					    <textarea id="remarks" class="form-control" name="remarks" rows="4" placeholder="Enter Remarks"></textarea>
             </div>

@@ -54,6 +54,7 @@ class ProjectController extends Controller
         $project->organization_id = $request->organization_id;
         $project->start = $request->start;
         $project->due = $request->due;
+        $project->amount = $request->amount;
         $project->remarks = $request->remarks;
         $project->save();
         $project->organization_id = $request->organization_id;
@@ -91,6 +92,7 @@ class ProjectController extends Controller
         $project->organization_id = $request->organization_id;
         $project->start = $request->start;
         $project->due = $request->due;
+        $project->amount = $request->amount;
         $project->remarks = $request->remarks;
         $project->save();
 
@@ -130,6 +132,7 @@ class ProjectController extends Controller
         $project->organization_id = $request->organization_id;
         $project->start = $request->start;
         $project->due = $request->due;
+        $project->amount = $request->amount;
         $project->remarks = $request->remarks;
         $project->organization_id = $request->organization_id;
         $project->save();
@@ -144,6 +147,7 @@ class ProjectController extends Controller
         $project->organization_id = $request->organization_id;
         $project->start = $request->start;
         $project->due = $request->due;
+        $project->amount = $request->amount;
         $project->remarks = $request->remarks;
         $project->save();
 

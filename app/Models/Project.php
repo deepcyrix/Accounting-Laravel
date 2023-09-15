@@ -45,6 +45,16 @@ class Project extends Model
         return date('Y-m-d', strtotime($this->due));
     }
 
+    public function statusFlags()
+    {
+        return $this->morphMany(StatusFlag::class, 'flaggable');
+    }
+
+    public function currentStatus()
+    {
+        return $this->statusFlags()->latest('id')->first();
+    }
+
     public function organization()
     {
         return $this->belongsTo(Organization::class);

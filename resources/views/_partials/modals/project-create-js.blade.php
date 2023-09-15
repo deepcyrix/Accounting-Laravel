@@ -20,6 +20,7 @@
         $('#project-name').val(data.name)
         $('#project-start-date').val(data.formattedStart)
         $('#project-due-date').val(data.formattedDue)
+        $('#amount').val(data.amount)
         $('#remarks').val(data.remarks)
       })
       $('#project-submit-btn').html('Update Project')

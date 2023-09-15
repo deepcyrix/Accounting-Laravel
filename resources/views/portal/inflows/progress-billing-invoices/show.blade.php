@@ -248,6 +248,21 @@
           @endswitch
         </div>
 
+        @if($invoice->currentStatus()->name != 'Draft')
+          <div class="col-md-6 col-lg-12">
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <a href="{{ route('portal.progress-billing-invoices.createDuplicate', $cipher) }}" class="btn btn-primary">
+                  Create Progress billing
+                </a>
+                <p class="text-muted form-text">
+                  Create here another invoice for the next phase of the progress billing
+                </p>
+              </div>
+            </div>
+          </div>
+        @endif
+
         <div class="col-md-6 col-lg-12">
           @include('_partials.multiple-uploads', [
             'folder' => 'Inflows',
