@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Portal\OtherInflowStoreRequest;
 use App\Http\Requests\Portal\OtherInflowUpdateRequest;
 use App\Models\Activity;
@@ -474,15 +475,9 @@ class OtherInflowController extends Controller
             ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
         $this->authorize('delete-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => "No selected entries to delete.",
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $ots = $this->moduleClass::find($bulkids);
         foreach ($ots as $ot) {
@@ -535,15 +530,9 @@ class OtherInflowController extends Controller
                 ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BulkActionsRequest $request)
     {
         $this->authorize('force-delete-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => "No selected entries to delete.",
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $otherinflows = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($otherinflows as $so) {
@@ -566,15 +555,9 @@ class OtherInflowController extends Controller
             ->withSuccess("$this->ucModuleSingle entry has been restored successfully!");
     }
 
-    public function batchRestore(Request $request)
+    public function batchRestore(BulkActionsRequest $request)
     {
         $this->authorize('restore-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => "No selected entries to delete.",
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $otherinflows = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($otherinflows as $so) {

@@ -30,20 +30,25 @@ class AllocationUpdateRequest extends FormRequest
             'project' => 'required|string',
             'total_amt_breakdown_inp' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'request_date' => 'required|date',
-            'payee' => 'required|string',
+            'vendor_id' => 'required|exists:vendors,id|different:id',
             'notes' => 'nullable|string',
             'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
             'approx_date' => 'required_if:frequency,onetime|date',
             'range_date' => 'required_if:frequency,!=onetime|string',
-            'pr_item_group.*.budget_item' => 'required|string',
-            'pr_item_group.*.budget_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
+
+            'signatories' => 'nullable|array|min:1',
+            'signatories.*.sign_title' => 'nullable|string',
+            'signatories.*.sign_name' => 'required_with:signatories.*.sign_title|nullable|string',
+            'signatories.*.sign_position' => 'required_with:signatories.*.sign_title|nullable|string',
         ];
     }
 
     public function messages()
     {
         return [
-            'pr_item_group.*.budget_amt.regex' => 'Budget amount invalid format. (use $XX.XX format)',
+            'total_amt_breakdown_inp.regex' => 'Budget amount invalid format. (use $XX.XX format)',
+            'signatories.*.sign_name.required_with' => 'Signatory name missing.',
+            'signatories.*.sign_position.required_with' => 'Signatory position missing.',
         ];
     }
 }

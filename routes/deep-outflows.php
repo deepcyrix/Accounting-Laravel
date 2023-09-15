@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Deep\ExcelController;
-use App\Http\Controllers\Deep\Outflows\BudgetAllocationController;
+use App\Http\Controllers\Outflows\BudgetAllocationController;
 use App\Http\Controllers\Deep\Outflows\CashAdvanceController;
 use App\Http\Controllers\Deep\Outflows\CashReturnController;
 use App\Http\Controllers\Outflows\CashVoucherController;

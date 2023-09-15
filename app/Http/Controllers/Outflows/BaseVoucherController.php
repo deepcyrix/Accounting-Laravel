@@ -610,6 +610,6 @@ class BaseVoucherController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess('Selected entries have been restored!');
+            ->withSuccess("Selected entries have been restored!");
     }
 }

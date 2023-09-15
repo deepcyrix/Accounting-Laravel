@@ -1,0 +1,599 @@
+<?php
+
+namespace App\Http\Controllers\Outflows;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
+use App\Http\Requests\Portal\AllocationStoreRequest;
+use App\Http\Requests\Portal\AllocationUpdateRequest;
+use App\Models\Activity;
+use App\Models\DefaultSignatory;
+use App\Models\MediaFile;
+use App\Models\Outflows\AllocationItem;
+use App\Models\Outflows\BudgetAllocation;
+use App\Models\Project;
+use App\Models\Vendor;
+use App\Notifications\StatusChangedNotification;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
+
+class BudgetAllocationController extends Controller
+{
+    private $moduleClass = BudgetAllocation::class;
+    private $kbModulePlural = 'budget-allocations';
+    private $ucModulePlural;
+    private $ucModuleSingle;
+
+    public function __construct()
+    {
+        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
+        $this->ucModuleSingle = singularize($this->ucModulePlural);
+    }
+
+    private function getReturnPath($redirect, $isView = false)
+    {
+        $userSide = userSide();
+        $moduleGroup = $isView ? "outflows.$this->kbModulePlural" : $this->kbModulePlural;
+
+        return "$userSide.$moduleGroup.$redirect";
+    }
+
+    private function getOrganization()
+    {
+        return auser()->organization;
+    }
+
+    public function index(Request $request)
+    {
+        $this->authorize('view-any', $this->moduleClass);
+        $organization = $this->getOrganization();
+        $breadcrumbs = [
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
+            ['name' => "$this->ucModulePlural for $organization->name"],
+        ];
+
+        $search = $request->get('search', '');
+        $allocations = $this->moduleClass::organizationWide()
+            ->sortable()
+            ->search($search)
+            ->latest();
+
+        $allocations = setSessionDateRangePaginate($request, 'allocations', $allocations, 'request_date');
+
+        if ($request->ajax()) {
+            return view($this->getReturnPath('table', 1), compact('allocations'));
+        }
+
+        return view($this->getReturnPath('index', 1),
+            compact('breadcrumbs', 'allocations', 'search'));
+    }
+
+    public function create()
+    {
+        $this->authorize('create', $this->moduleClass);
+        $organization = $this->getOrganization();
+        $breadcrumbs = [
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
+            ['link' =>  route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
+        ];
+
+        $signatories = DefaultSignatory::organizationWide()
+                ->typeWide($this->kbModulePlural)
+                ->get()->sortBy('level');
+        $payees = Vendor::organizationWide()->get();
+        $projects = Project::all();
+
+        return view($this->getReturnPath('create', 1),
+            compact('breadcrumbs', 'organization', 'payees', 'projects', 'signatories'));
+    }
+
+    public function storeAllocation($request, $approxDate, $startDate = null, $endDate = null)
+    {
+        if (is_numeric($request->project)) {
+            $project = Project::find($request->project);
+            if (!$project) {
+                return redirect()->route($this->getReturnPath('index'))
+                    ->withDanger("Invalid Project ID received");
+            }
+        } else {
+            $project = Project::create([
+                'name' => $request->project,
+            ]);
+        }
+
+        $ba = new BudgetAllocation();
+        $ba->organization_id = auser()->active_organization_id;
+        $ba->creator_id = auser()->id;
+        $ba->project_id = $project->id;
+        $ba->payee_id = $request->vendor_id;
+
+        $ba->requestor = $request->requestor;
+        $ba->purpose = $request->purpose;
+        $ba->request_date = $request->request_date;
+
+        $ba->frequency = $request->frequency;
+
+        $ba->approx_date = $approxDate;
+        $ba->start_date = $startDate;
+        $ba->end_date = $endDate;
+
+        $ba->total_amt = $request->total_amt_breakdown_inp;
+        $ba->status = 'active';
+        $ba->notes = $request->notes;
+        $ba->save();
+        tracelog($ba, "created");
+        createSignatories($ba, $request);
+
+        $items = json_decode($request->so_lines);
+        $count = count($items);
+        if ($count > 0) {
+            foreach ($items as $item) {
+                $soi = new AllocationItem();
+                $soi->budget_allocation_id = $ba->id;
+                $soi->allocation_item = $item->budget_item;
+                $soi->approx_amt = $item->budget_amt;
+                $soi->organization_id = auser()->active_organization_id;
+                $soi->save();
+                tracelog($soi, "created");
+            }
+        }
+    }
+
+    public function store(AllocationStoreRequest $request)
+    {
+        $this->authorize('create', $this->moduleClass);
+        $isValidJson = Str::isJson($request->so_lines);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->withDanger("$this->ucModuleSingle items contain invalid format");
+        }
+
+        DB::beginTransaction();
+        try {
+            // Check if approx_date is within range_date if provided
+            $startDate = null;
+            $endDate = null;
+            if (!empty($request->approx_date) && !empty($request->range_date)) {
+                $rangeParts = getRangePeriod($request->range_date);
+                $startDate = Carbon::parse($rangeParts[0]);
+                $endDate = Carbon::parse($rangeParts[1]);
+                $approxDate = Carbon::parse($request->approx_date);
+
+                if (!$approxDate->between($startDate, $endDate)) {
+                    return redirect()->back()
+                        ->withDanger("Expected date should be within the range date");
+                }
+            }
+            switch($request->frequency) {
+                case 'onetime':
+                    $this->storeAllocation($request, $request->approx_date);
+                    break;
+                case 'daily':
+                    $interval = $startDate->diffInDays($endDate);
+                    $entriesCount = $interval + 1;
+
+                    for ($i = 0; $i < $entriesCount; $i++) {
+                        $currentDate = $startDate->copy()->addDays($i);
+                        $this->storeAllocation($request, $currentDate, $startDate, $endDate);
+                    }
+                    break;
+                case 'weekly':
+                    $currentDate = $startDate->copy();
+                    $selectedWeekday = $request->weekday;
+                    $x = $currentDate->addDay();
+
+                    while ($currentDate->lte($endDate)) {
+                        if ($currentDate->format('N') == $selectedWeekday) {
+                            $this->storeAllocation($request, $currentDate, $startDate, $endDate);
+                        }
+                        $currentDate->addDay();
+                    }
+                    break;
+                case 'monthly':
+                    $currentDate = Carbon::parse($request->approx_date)->copy();
+                    $selectedDay = $currentDate->day;
+
+                    while ($currentDate->lte($endDate)) {
+                        if ($currentDate->day === $selectedDay) {
+                            $this->storeAllocation($request, $currentDate, $startDate, $endDate);
+                        }
+                        $currentDate->addMonth();
+                    }
+                    break;
+                case 'quarterly':
+                    $approxDate = Carbon::parse($request->approx_date);
+                    $recurrences = getQuarterlyRecurrences($startDate, $endDate, $approxDate);
+                    foreach ($recurrences as $recurrence) {
+                        $this->storeAllocation($request, $recurrence, $startDate, $endDate);
+                    }
+                    break;
+                case 'yearly':
+                    $startYear = Carbon::parse($startDate)->year;
+                    $endYear = Carbon::parse($endDate)->year;
+                    $approxDate = Carbon::parse($request->approx_date)->copy();
+                    $currentDate = Carbon::parse($approxDate)->setYear($startYear);
+
+                    while ($currentDate->year <= $endYear) {
+                        $this->storeAllocation($request, $currentDate, $startDate, $endDate);
+                        $currentDate->addYear();
+                    }
+                    break;
+                default:
+                    break;
+            }
+            DB::commit();
+
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withSuccess("$this->ucModuleSingle entries created!");
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+        }
+    }
+
+    public function destroy($id)
+    {
+        $allocation = $this->moduleClass::organizationWide()
+            ->where('id', $id)->first();
+        $this->authorize('delete', $allocation, $this->moduleClass);
+        $allocation->delete();
+        tracelog($allocation, "deleted");
+
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
+    }
+
+    public function batchDelete(BulkActionsRequest $request)
+    {
+        $this->authorize('delete-any', $this->moduleClass);
+        $bulkids = explode(',', $request->bulkids);
+        $allocations = $this->moduleClass::find($bulkids);
+        foreach ($allocations as $ba) {
+            $ba->delete();
+            tracelog($ba, "deleted");
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withSuccess("Selected entries have been deleted!");
+    }
+
+    public function show(Request $request, $cipher)
+    {
+        $organization = $this->getOrganization();
+        $allocation = $this->moduleClass::organizationWide()
+            ->whereCode(vaultout($cipher))->first();
+        $this->authorize('view', $allocation, $this->moduleClass);
+        $breadcrumbs = [
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
+            [
+                'link' => route($this->getReturnPath('index')),
+                'name' => $this->ucModulePlural
+            ],
+            ['name' => "$this->ucModuleSingle details"],
+        ];
+
+        if ($allocation->signatories->count() > 0) {
+            $signatories = $allocation->signatories->sortBy('level');
+        } else {
+            $signatories = DefaultSignatory::organizationWide()
+                ->typeWide($this->kbModulePlural)->get()->sortBy('level');
+        }
+        $activities = Activity::where('subject_type', $this->moduleClass)
+            ->where('subject_id', $allocation->id)->get();
+
+        return view($this->getReturnPath('show', 1),
+            compact('breadcrumbs', 'organization', 'signatories',
+                'allocation', 'activities', 'cipher'));
+    }
+
+    public function submit($cipher)
+    {
+        $ba = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        if ($ba && $ba->creator_id == auser()->id) {
+            $ba->status = 'submitted';
+            $ba->submitted_date = date('Y-m-d H:i:s');
+            $ba->save();
+            tracelog($ba, "submitted");
+            Notification::send($ba->creator, new StatusChangedNotification($ba));
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
+    }
+
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $ba = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+            if ($ba && $ba->creator_id == auser()->id) {
+                $ba->status = 'processed';
+                $ba->processed_date = date('Y-m-d H:i:s');
+
+                $uuid = Str::uuid();
+                if (request()->hasFile('entity_upload_file')) {
+                    $baff = $ba->attachments()->whereType('ff')->first();
+                    if ($baff && Storage::disk('attachments')->exists($baff->attachment)) {
+                        Storage::disk('attachments')->delete($baff->attachment);
+                    }
+                    $file = request()->file('entity_upload_file');
+                    $filename = $ba->organization->code . "/$this->kbModulePlural/ff/" . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $path = $filename;
+                    $path = $file->storeAs('attachments', $path);
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $path,
+                        'type' => 'ff',
+                        'creator_id' => auser()->id,
+                    ]);
+                    $ba->attachments()->save($media);
+                }
+                $ba->save();
+                DB::commit();
+                tracelog($ba, "uploaded");
+                Notification::send($ba->creator, new StatusChangedNotification($ba));
+            }
+
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withSuccess("$this->ucModuleSingle form file has been uploaded.");
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+        }
+    }
+
+    public function approve($cipher)
+    {
+        $ba = BudgetAllocAtion::whereCode(vaultout($cipher))->firstOrFail();
+        if ($ba && $ba->creator_id == auser()->id) {
+            $ba->status = 'approved';
+            $ba->approved_date = date('Y-m-d H:i:s');
+            $ba->save();
+            tracelog($ba, "locked and closed for modification");
+            Notification::send($ba->creator, new StatusChangedNotification($ba));
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle Entry has been locked and closed for modification.");
+    }
+
+    public function archives(Request $request)
+    {
+        $this->authorize('archive', $this->moduleClass);
+        $organization = $this->getOrganization();
+        $breadcrumbs = [
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
+            [
+                'link' =>  route($this->getReturnPath('index')),
+                'name' => $this->ucModulePlural
+            ],
+            ['name' => "$this->ucModuleSingle Archives for $organization->name"],
+        ];
+        $search = $request->get('search', '');
+
+        $allocations = $this->moduleClass::organizationWide()
+            ->onlyTrashed()
+            ->sortable()
+            ->search($search)
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view($this->getReturnPath('table', 1), compact('allocations'));
+        }
+
+        return view($this->getReturnPath('archives', 1),
+            compact('breadcrumbs', 'allocations'));
+    }
+
+    public function forceDelete($id)
+    {
+        $allocation = $this->moduleClass::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        $this->authorize('force-delete', $allocation, $this->moduleClass);
+        $allocation->forceDelete();
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
+    }
+
+    public function batchForceDelete(BulkActionsRequest $request)
+    {
+        $this->authorize('force-delete-any', $this->moduleClass);
+        $bulkids = explode(',', $request->bulkids);
+        $allocations = $this->moduleClass::withTrashed()->find($bulkids);
+        foreach ($allocations as $so) {
+            $so->forceDelete();
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("Selected entries have been deleted!");
+    }
+
+    public function restore($id)
+    {
+        $ba = $this->moduleClass::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore', $ba, $this->moduleClass);
+        $ba->restore();
+        tracelog($ba, "restored");
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry has been restored successfully!");
+    }
+
+    public function batchRestore(BulkActionsRequest $request)
+    {
+        $this->authorize('restore-any', $this->moduleClass);
+        $bulkids = explode(',', $request->bulkids);
+        $allocations = $this->moduleClass::withTrashed()->find($bulkids);
+        foreach ($allocations as $ba) {
+            $ba->restore();
+            tracelog($ba, "restored");
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("Selected entries have been restored!");
+    }
+
+    public function edit($cipher)
+    {
+        $organization = $this->getOrganization();
+        $ba = $this->moduleClass::with('allocationItems')
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
+        $this->authorize('update', $ba, $this->moduleClass);
+
+        $breadcrumbs = [
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
+            [
+                'link' =>  route($this->getReturnPath('index')),
+                'name' => $this->ucModulePlural
+            ],
+            ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$ba->code"],
+        ];
+
+        $payees = Vendor::organizationWide()->get();
+        $projects = Project::all();
+
+        return view($this->getReturnPath('edit', 1),
+            compact('breadcrumbs', 'organization', 'projects', 'ba', 'payees')
+        );
+    }
+
+    public function update(AllocationUpdateRequest $request, $cipher)
+    {
+        $isValidJson = Str::isJson($request->item_group);
+        if (!$isValidJson) {
+            return redirect()->back()
+                ->withDanger("Budget allocations items contain invalid format.");
+        }
+
+        $organization = $this->getOrganization();
+        $validated = $request->validated();
+        DB::beginTransaction();
+        try {
+            if (is_numeric($request->project)) {
+                $project = Project::find($request->project);
+                if (!$project) {
+                    return redirect()
+                        ->route($this->getReturnPath('index'))
+                        ->withDanger("Invalid Project ID received");
+                }
+            } else {
+                $project = Project::create([
+                    'name' => $request->project,
+                ]);
+            }
+            $decipher = vaultout($cipher);
+            $ba = $this->moduleClass::organizationWide()
+                ->whereCode($decipher)->first();
+            $this->authorize('update', $ba, $this->moduleClass);
+            $ba->organization_id = $organization->id;
+            $ba->requestor = $request->requestor;
+            $ba->purpose = $request->purpose;
+            $ba->request_date = $request->request_date;
+
+            // $ba->payee_id = getPayee($request->payee);
+            $ba->payee_id = $request->vendor_id;
+            $ba->frequency = $request->frequency;
+
+            if ($request->frequency == 'onetime') {
+                $ba->approx_date = $request->approx_date;
+            } else {
+                $ranges = explode(' - ', $request->range_date);
+                $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+                $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+
+                $ba->start_date = $startdate;
+                $ba->end_date = $enddate;
+            }
+
+            $ba->total_amt = $request->total_amt_breakdown_inp;
+            $ba->project_id = $project->id;
+            $ba->creator_id = auser()->id;
+            $ba->notes = $request->notes;
+            // $ba->status = $request->status;
+            $ba->status = 'active';
+            $ba->save();
+
+            $items = json_decode($request->item_group);
+            $count = count($items);
+            if ($count > 0) {
+                foreach ($items as $item) {
+                    $soi = AllocationItem::updateOrCreate(
+                        ['id' => $item->id],
+                        [
+                            'budget_allocation_id' => $ba->id,
+                            'allocation_item' => $item->budget_item,
+                            'approx_amt' => $item->budget_amt,
+                            'organization_id' => $organization->id,
+                        ]
+                    );
+                }
+            }
+            DB::commit();
+
+            if ($ba->status == 'draft') {
+                tracelog($ba, "drafted");
+            } else {
+                tracelog($ba, "submitted");
+            }
+
+            $status_msg = [
+                'draft' => "$this->ucModuleSingle form saved as draft!",
+                'submitted' => "$this->ucModuleSingle form saved for printing!",
+            ];
+
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withSuccess($status_msg[$request->status]);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+        }
+    }
+
+    public function removeItem($id)
+    {
+        $item = AllocationItem::find($id);
+        $item->delete();
+
+        return response()->json('success');
+    }
+}
