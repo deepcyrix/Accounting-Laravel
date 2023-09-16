@@ -114,6 +114,9 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
             Route::post('/{cipher}/upload', 'upload')->name('upload');
             Route::post('/{cipher}/uploadCert', 'uploadCert')->name('uploadCert');
 
+            //Duplicate
+            Route::get('{cipher}/duplicate', 'createDuplicate')->name('createDuplicate');
+
             //AJAX Invoice
             Route::delete('/vat-exclusive/removeItem/{id}', [BaseInvoiceController::class, 'removeItem'])->name('removeItem');
             Route::delete('/vat-exclusive/removeBreak/{id}', [BaseInvoiceController::class, 'removeBreak'])->name('removeBreak');

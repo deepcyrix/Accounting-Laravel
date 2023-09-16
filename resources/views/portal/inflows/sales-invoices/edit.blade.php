@@ -34,7 +34,7 @@
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
-          <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.sales-invoices.update', vaultin($inv->code)) }}" method="POST" enctype="multipart/form-data">
+          <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.sales-invoices.update', vaultin($invoice->code)) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PATCH')
             <div class="card-body">
@@ -49,7 +49,7 @@
                       <select id="customer-select" class="customerselect" name="customer_id" required>
                         <option value="" disabled selected>--Select--</option>
                         @foreach($customers as $customer)
-                          <option value="{{ $customer->id }}" {{ $customer->id == $inv->customer_id? 'selected':'' }}>{{ $customer->entry }}</option>
+                          <option value="{{ $customer->id }}" {{ $customer->id == $invoice->customer_id? 'selected':'' }}>{{ $customer->entry }}</option>
                         @endforeach
                       </select>
                       <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
@@ -71,7 +71,7 @@
                       </dt>
                       <dd class="col-sm-6 d-flex justify-content-md-end">
                         <div class="w-px-150">
-                          <strong>{{ $inv->code }}</strong>
+                          <strong>{{ $invoice->code }}</strong>
                         </div>
                       </dd>
                       <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
@@ -98,7 +98,7 @@
                           <option selected disabled></option>
                           @foreach($projects as $project)
                             <option value="{{ $project->id }}"
-                              {{ $project->id == $inv->project_id? 'selected':'' }}>
+                              {{ $project->id == $invoice->project_id? 'selected':'' }}>
                               {{ $project->name }}
                             </option>
                           @endforeach
@@ -213,7 +213,7 @@
                     <div class="mb-3">
                       <label class="form-label fw-semibold">Private Notes:</label>
                       <textarea class="form-control" name="private_notes" rows="4"
-                      id="note" placeholder="Invoice private notes..">{{$inv->private_notes}}</textarea>
+                      id="note" placeholder="Invoice private notes..">{{$invoice->private_notes}}</textarea>
                     </div>
                   </div>
                   <div class="col-md-6 d-flex justify-content-end">
@@ -288,7 +288,7 @@
                   <div class="col-12">
                     <div class="mb-3">
                       <label for="public_notes" class="form-label fw-semibold">Public Notes:</label>
-                      <textarea class="form-control" name="public_notes" rows="2" id="note" placeholder="Invoice public notes..">{{$inv->public_notes}}</textarea>
+                      <textarea class="form-control" name="public_notes" rows="2" id="note" placeholder="Invoice public notes..">{{$invoice->public_notes}}</textarea>
                     </div>
                   </div>
                 </div>
@@ -476,8 +476,8 @@ var ItemLine = function(invItem) {
 var ItemTotal = function() {
   var self = this;
 
-  var inv_items = @json($inv->invoiceItems);
-  var inv_downs = @json($inv->downpayments);
+  var inv_items = @json($invoice->invoiceItems);
+  var inv_downs = @json($invoice->downpayments);
   var mappedLine = $.map(inv_items, function(item) { return new ItemLine(item) });
   var mappedDown = $.map(inv_downs, function(item) { return new DownLine(item) });
   var taxcodes = @json($taxcodes);
@@ -486,7 +486,7 @@ var ItemTotal = function() {
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
   self.approver = ko.observable();
-  self.atcPercent = ko.observable({{$inv->tax_code_id}});
+  self.atcPercent = ko.observable({{$invoice->tax_code_id}});
   self.downlines = ko.observableArray([new DownLine()]);
   self.lines = ko.observableArray(mappedLine);
   self.grandSubtotal = ko.pureComputed(function() {

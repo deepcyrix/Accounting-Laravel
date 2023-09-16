@@ -121,6 +121,7 @@ class InterfaceController extends Controller
     {
         return response()->json(['results' =>
             Project::organizationWide()
+            ->where('status','active')
             ->get()
             ->map(fn ($project) => ['id' => $project->id, 'text' => $project->name])
         ]);

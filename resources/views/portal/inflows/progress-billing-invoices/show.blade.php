@@ -70,42 +70,29 @@
                   @foreach($invoice->invoiceItems as $invi)
                     <tr>
                       <td>{{ $invi->item }}</td>
-                      <td>{{ $invi->description }}</td>
-                      <td class="text-center">{{ numerify($invi->qty) }}</td>
-                      <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
-                      <td class="text-end">{{ monefy($invi->subtotal) }}</td>
-                    </tr>
-                    @if($invi->itemBreakdowns()->count() > 0)
-                      @foreach($invi->itemBreakdowns as $bd)
                       @if($invi->itemBreakdowns()->count() > 0)
-                      <tr>
-                        <td class="fw-bold">{{ $invi->item }}</td>
                         <td>
                           <div class="main-item fw-bold">{{ $invi->description }}</div>
                           @foreach($invi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->description }}</div>
                           @endforeach
                         </td>
+                      @else
+                        <td>{{ $invi->description }}</td>
+                      @endif
+                      @if($invi->itemBreakdowns()->count() > 0)
                         <td class="text-center">
                           <div class="main-item">{{ $invi->qty }} {{ $invi->unit_type }}</div>
                           @foreach($invi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->qty }}</div>
                           @endforeach
                         </td>
-                        <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
-                        <td class="text-end">{{ monefy($invi->amount) }}</td>
-                      </tr>
                       @else
-                      <tr>
-                          <td class="fw-bold">{{ $invi->item }}</td>
-                          <td>{{ $invi->description ?? '-' }}</td>
-                          <td class="text-center">{{ $invi->qty }} {{ $invi->unit_type }}</td>
-                          <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
-                          <td class="text-end">{{ monefy($invi->amount) }}</td>
-                      </tr>
+                        <td>{{ $invi->qty }}</td>
                       @endif
-                      @endforeach
-                    @endif
+                      <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                      <td class="text-end">{{ monefy($invi->subtotal) }}</td>
+                    </tr>
                   @endforeach
                 </tbody>
               </table>
@@ -260,6 +247,21 @@
             @break
           @endswitch
         </div>
+
+        @if($invoice->currentStatus()->name != 'Draft')
+          <div class="col-md-6 col-lg-12">
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <a href="{{ route('portal.progress-billing-invoices.createDuplicate', $cipher) }}" class="btn btn-primary">
+                  Create Progress billing
+                </a>
+                <p class="text-muted form-text">
+                  Create here another invoice for the next phase of the progress billing
+                </p>
+              </div>
+            </div>
+          </div>
+        @endif
 
         <div class="col-md-6 col-lg-12">
           @include('_partials.multiple-uploads', [

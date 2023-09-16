@@ -148,6 +148,7 @@ class BaseInvoiceController extends Controller
         try {
             $invoice = new $this->moduleClass();
             $invoice->category = $this->getCategory();
+            $invoice->remarks = $request->remarks;
             $this->storeInvoice($invoice, $request);
             createSignatories($invoice, $request);
             $this->setFlags($invoice, $request, 'created');
@@ -669,5 +670,32 @@ class BaseInvoiceController extends Controller
         $item->delete();
 
         return response()->json('success');
+    }
+
+    public function createDuplicate($cipher)
+    {
+        $organization = $this->getOrganization();
+        $invoice = $this->moduleClass::with('invoiceItems.itemBreakdowns')
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
+        $this->authorize('update', $invoice, $this->moduleClass);
+
+        $breadcrumbs = [
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Update $this->ucModuleSingle for $organization->name"],
+        ];
+
+        $customers = Customer::organizationWide()->get();
+        $projects = Project::organizationWide()->get();
+        $orders = SalesOrder::organizationWide()->get();
+        $taxcodes = Taxcode::all();
+        $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
+
+        return view(
+            $this->getReturnPath('duplicate', 1),
+            compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'invoice')
+        );
     }
 }
