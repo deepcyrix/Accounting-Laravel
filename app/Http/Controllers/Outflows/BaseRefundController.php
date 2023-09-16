@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Http\Controllers\Outflows;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use App\Models\Outflows\CashAdvance;
+use App\Models\Outflows\ProjectCashAdvance;
+
+class BaseRefundController extends Controller
+{
+    //cash advance types: cash-advances, project-cash-advances
+    protected $moduleClass; //CashReturn, Reimbursement
+    protected $subModuleClass; //ProjectCashReturn, ProjectReimbursement
+    protected $moduleRequestClass; //CashReturnStoreRequest, ReimbursementStoreRequest
+    protected $kbModulePlural;
+    protected $ucModulePlural;
+    protected $ucModuleSingle;
+
+    protected function setModuleName($kbModulePlural)
+    {
+        $classPrefix = 'App\Models\Outflows\\';
+        $requestClassPrefix = 'App\Http\Requests\Advances\\';
+        $this->kbModulePlural = $kbModulePlural;
+        $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
+        $this->subModuleClass = $classPrefix . 'Project' . kebabToSubModule($this->kbModulePlural);
+        $this->moduleRequestClass = $requestClassPrefix .
+            kebabToPascal($this->kbModulePlural) . 'StoreRequest';
+        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
+        $this->ucModuleSingle = singularize($this->ucModulePlural);
+    }
+
+    private function getCashAdvanceField($moduleType)
+    {
+        return ($moduleType == 'ca') ? 'cash_advance_id' : 'project_cash_advance_id';
+    }
+
+    private function getModuleType($moduleType)
+    {
+        return ($moduleType == 'ca') ? 'cash-advances' : 'project-cash-advances';
+    }
+
+    public function getAdvanceModuleEntry($moduleType, $moduleTypeId)
+    {
+        $advanceEntry = ($moduleType == 'ca') ?
+            CashAdvance::whereCode($moduleTypeId)->first() :
+            ProjectCashAdvance::whereCode($moduleTypeId)->first();
+
+        return $advanceEntry;
+    }
+
+    public function getModuleEntry($moduleType)
+    {
+        $entry = ($moduleType == 'ca') ?
+            new $this->moduleClass() :
+            new $this->subModuleClass();
+
+        return $entry;
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate((new $this->moduleRequestClass())->rules());
+        $moduleType = $request->type;
+        $advanceEntry = $this->getAdvanceModuleEntry($moduleType, $request->caid);
+        $entry =$this->getModuleEntry($moduleType);
+        $field = $this->getCashAdvanceField($moduleType);
+
+        if ($advanceEntry) {
+            $entry->$field = $advanceEntry->id;
+            if($this->kbModulePlural == 'cash-returns') {
+                $entry->cash_returned = $request->cash_returned;
+                $entry->received_by = $request->receiver;
+                $entry->returned_date = $request->returned_date;
+                $entry->variance = ($advanceEntry->variance_value > $entry->cash_returned) ?
+                    'under' : 'over';
+                $entry->variance_value = abs(floatval($advanceEntry->variance_value)) -
+                    abs(floatval($request->cash_returned));
+            } else {
+                $entry->cash_reimbursed = $request->cash_reimbursed;
+                $entry->reimbursed_by = $request->reimburser;
+                $entry->reimbursed_date = $request->reimbursed_date;
+                $entry->variance = ($advanceEntry->variance_value > $entry->cash_reimbursed) ?
+                    'under' : 'over';
+                $entry->variance_value = abs(floatval($advanceEntry->variance_value)) -
+                    abs(floatval($request->cash_reimbursed));
+            }
+
+            $entry->save();
+            tracelog($entry, "added");
+        }
+        tracelog($advanceEntry, "updated with cash return");
+
+        return redirect()
+            ->route(userSide() . $this->getModuleType($moduleType) . '.show',
+                vaultin($advanceEntry->code))
+            ->withSuccess("$this->ucModuleSingle entry saved!");
+    }
+}

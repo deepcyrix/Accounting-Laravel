@@ -3,15 +3,15 @@
 use App\Http\Controllers\Deep\ExcelController;
 use App\Http\Controllers\Outflows\BudgetAllocationController;
 use App\Http\Controllers\Outflows\CashAdvanceController;
-use App\Http\Controllers\Deep\Outflows\CashReturnController;
+use App\Http\Controllers\Outflows\CashReturnController;
 use App\Http\Controllers\Outflows\CashVoucherController;
 use App\Http\Controllers\Outflows\CheckVoucherController;
-use App\Http\Controllers\Deep\Outflows\LiquidationController;
-use App\Http\Controllers\Deep\Outflows\PaymentRequestController;
+use App\Http\Controllers\Outflows\LiquidationController;
+use App\Http\Controllers\Outflows\PaymentRequestController;
 use App\Http\Controllers\Outflows\PettyCashVoucherController;
 use App\Http\Controllers\Outflows\ProjectCashAdvanceController;
-use App\Http\Controllers\Deep\Outflows\ProjectLiquidationController;
-use App\Http\Controllers\Deep\Outflows\ReimbursementController;
+use App\Http\Controllers\Outflows\ProjectLiquidationController;
+use App\Http\Controllers\Outflows\ReimbursementController;
 use App\Http\Controllers\Outflows\TelexVoucherController;
 use Illuminate\Support\Facades\Route;
 

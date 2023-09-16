@@ -362,7 +362,7 @@
     tags: true
   });
 </script>
-@include('_partials.forms.fields.vendors-dropdown-js')
+@include('_partials.forms.fields.vendors-dropdown-js');
 <script type="text/javascript">
   function clearform($flag){
     if($flag){

@@ -1,4 +1,31 @@
 <script type="text/javascript">
+  @if(isset($pr))
+  const vendor_id = {{ $pr->vendor_id }};
+  var select2Element = $('#vendor-select');
+  select2Element.select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    ajax: {
+      url: '/get-vendors',
+    }
+  });
+
+  $.ajax({
+      type: 'GET',
+      url: '/get-vendor-details/' + vendor_id,
+  }).then(function (data) {
+      var option = new Option(data.vendor.entry, data.vendor.id, true, true);
+      select2Element.append(option).trigger('change');
+      var event = $.Event('select2:select', {
+        params: {
+          data: {
+            id: vendor_id
+          }
+        }
+      });
+      select2Element.trigger(event);
+  });
+  @else
   $(".vendorselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
@@ -12,6 +39,7 @@
       }
     }
   });
+  @endif
 
   $(document).on('click', '.store-vendor', function () {
     var url = route('core.vendors.ajaxStore');

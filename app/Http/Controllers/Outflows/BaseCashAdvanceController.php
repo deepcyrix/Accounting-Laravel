@@ -4,14 +4,12 @@ namespace App\Http\Controllers\Outflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
-use App\Http\Requests\Portal\CaQuickStoreRequest;
-use App\Http\Requests\Portal\CashAdvanceStoreRequest;
-use App\Http\Requests\Portal\CashAdvanceUpdateRequest;
+use App\Http\Requests\Advances\CashAdvanceQuickRequest;
+use App\Http\Requests\Advances\ProjectCashAdvanceQuickRequest;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Project;
-use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
 use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Outflows\PaymentRequest;
@@ -20,13 +18,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
-use Storage;
+use Illuminate\Support\Facades\Storage;
 
 class BaseCashAdvanceController extends Controller
 {
     protected $moduleClass;
     protected $subModuleClass;
     protected $moduleRequestClass;
+    protected $quickRequestClass;
     protected $kbModulePlural;
     protected $ucModulePlural;
     protected $ucModuleSingle;
@@ -38,11 +37,17 @@ class BaseCashAdvanceController extends Controller
             'project-cash-advances' => ProjectLiquidation::class,
         ];
 
+        $quickModuleMap = [
+            'cash-advances' => CashAdvanceQuickRequest::class,
+            'project-cash-advances' => ProjectCashAdvanceQuickRequest::class,
+        ];
+
         $classPrefix = 'App\Models\Outflows\\';
         $requestClassPrefix = 'App\Http\Requests\Advances\\';
         $this->kbModulePlural = $kbModulePlural;
         $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
         $this->subModuleClass = $subModuleMap[$this->kbModulePlural];
+        $this->quickRequestClass = $quickModuleMap[$this->kbModulePlural];
         $this->moduleRequestClass = $requestClassPrefix .
             kebabToPascal($this->kbModulePlural) . 'StoreRequest';
         $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
@@ -134,12 +139,30 @@ class BaseCashAdvanceController extends Controller
         $signatories = DefaultSignatory::organizationWide()
                 ->typeWide($this->kbModulePlural)->get()->sortBy('level');
 
-        return view($this->getReturnPath('create', 1),
+        return view($this->getReturnPath('quick-create', 1),
             compact('breadcrumbs', 'organization', 'signatories', 'projects'));
     }
 
-    public function quickStore(CaQuickStoreRequest $request)
+    public function processProject($project)
     {
+        if (is_numeric($project)) {
+            $project = Project::find($project);
+            if (!$project) {
+                return redirect()
+                    ->route($this->getReturnPath('index'))
+                    ->withDanger("Invalid Project ID received");
+            }
+        } else {
+            $project = Project::create([
+                'name' => $project,
+            ]);
+        }
+        return $project->id;
+    }
+
+    public function quickStore(Request $request)
+    {
+        $request->validate((new $this->quickRequestClass())->rules());
         $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
         try {
@@ -154,19 +177,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->purpose = $request->purpose;
 
             if($this->kbModulePlural == 'project-cash-advances') {
-                if (is_numeric($request->project)) {
-                    $project = Project::find($request->project);
-                    if (!$project) {
-                        return redirect()
-                            ->route('portal.payment-requests.index')
-                            ->withDanger("Invalid Project ID received");
-                    }
-                } else {
-                    $project = Project::create([
-                        'name' => $request->project,
-                    ]);
-                }
-                $advanceEntry->project_id = $project->id;
+                $advanceEntry->project_id = $this->processProject($request->project);
             }
             $advanceEntry->save();
             createSignatories($advanceEntry, $request);
@@ -214,19 +225,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->budget_amt = $request->budget_amt;
             $advanceEntry->purpose = $request->purpose;
             if($this->kbModulePlural == 'project-cash-advances') {
-                if (is_numeric($request->project)) {
-                    $project = Project::find($request->project);
-                    if (!$project) {
-                        return redirect()
-                            ->route('portal.payment-requests.index')
-                            ->withDanger("Invalid Project ID received");
-                    }
-                } else {
-                    $project = Project::create([
-                        'name' => $request->project,
-                    ]);
-                }
-                $advanceEntry->project_id = $project->id;
+                $advanceEntry->project_id = $this->processProject($request->project);
             }
             $advanceEntry->save();
             createSignatories($advanceEntry, $request);
@@ -358,19 +357,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->validated_by = $request->validated_by;
             $advanceEntry->liquidated_by = $request->liquidated_by;
             if($this->kbModulePlural == 'project-cash-advances') {
-                if (is_numeric($request->project)) {
-                    $project = Project::find($request->project);
-                    if (!$project) {
-                        return redirect()
-                            ->route('portal.payment-requests.index')
-                            ->withDanger("Invalid Project ID received");
-                    }
-                } else {
-                    $project = Project::create([
-                        'name' => $request->project,
-                    ]);
-                }
-                $advanceEntry->project_id = $project->id;
+                $advanceEntry->project_id = $this->processProject($request->project);
             }
             $advanceEntry->save();
 
@@ -505,12 +492,8 @@ class BaseCashAdvanceController extends Controller
             $activities = Activity::where('subject_type', $this->moduleClass)
                 ->where('subject_id', $advanceEntry->id)->get();
 
-            return view($this->getReturnPath('liquidize', 1), compact(
-                'breadcrumbs',
-                'activities',
-                'organization',
-                'advanceEntry'
-            ));
+            return view($this->getReturnPath('liquidize', 1),
+                compact('breadcrumbs', 'activities', 'organization', 'advanceEntry'));
         } else {
             return redirect()
                 ->route($this->getReturnPath('index'))
