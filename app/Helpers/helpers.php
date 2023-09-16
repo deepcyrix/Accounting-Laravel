@@ -297,11 +297,14 @@ function kebabToPascal($kebab)
 function kebabToSubModule($kebab)
 {
     $kebab = str_replace('-vouchers', '', $kebab);
+
     return singularize(str_replace('-', '', ucwords($kebab, '-')));
 }
 
-function kebabToSnake($kebab) {
+function kebabToSnake($kebab)
+{
     $snake = str_replace('-', '_', $kebab);
+
     return strtolower(singularize($snake));
 }
 

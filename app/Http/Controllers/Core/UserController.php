@@ -282,6 +282,7 @@ class UserController extends Controller
         $bulkids = explode(',', $request->bulkids);
         User::wherein('id', $bulkids)->delete();
         session()->flash('success', 'Selected entries have been deleted!');
+
         return redirect()->route('core.users.index');
     }
 
@@ -290,6 +291,7 @@ class UserController extends Controller
         $bulkids = explode(',', $request->bulkids);
         User::wherein('id', $bulkids)->restore();
         session()->flash('success', 'Selected entries have been restored!');
+
         return redirect()->route('core.users.archives');
     }
 
@@ -298,6 +300,7 @@ class UserController extends Controller
         $bulkids = explode(',', $request->bulkids);
         User::wherein('id', $bulkids)->forceDelete();
         session()->flash('success', 'Selected entries have been deleted!');
+
         return redirect()->route('core.users.archives');
     }
 

@@ -3,22 +3,22 @@
 namespace App\Http\Controllers\Outflows;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Advances\CashAdvanceQuickRequest;
 use App\Http\Requests\Advances\ProjectCashAdvanceQuickRequest;
+use App\Http\Requests\BulkActionsRequest;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
-use App\Models\Project;
 use App\Models\Outflows\Liquidation;
-use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\ProjectLiquidation;
+use App\Models\Project;
 use App\Notifications\StatusChangedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class BaseCashAdvanceController extends Controller
 {
@@ -77,8 +77,8 @@ class BaseCashAdvanceController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -94,8 +94,10 @@ class BaseCashAdvanceController extends Controller
             return view($this->getReturnPath('table', 1), compact('advances'));
         }
 
-        return view($this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'advances', 'search'));
+        return view(
+            $this->getReturnPath('index', 1),
+            compact('breadcrumbs', 'advances', 'search')
+        );
     }
 
     public function create()
@@ -103,8 +105,8 @@ class BaseCashAdvanceController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -112,12 +114,14 @@ class BaseCashAdvanceController extends Controller
             ->typeWide($this->kbModulePlural)
             ->get()->sortBy('level');
         $projects = null;
-        if($this->kbModulePlural == 'project-cash-advances'){
+        if ($this->kbModulePlural == 'project-cash-advances') {
             $projects = Project::all();
         }
 
-        return view($this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'signatories', 'projects'));
+        return view(
+            $this->getReturnPath('create', 1),
+            compact('breadcrumbs', 'organization', 'signatories', 'projects')
+        );
     }
 
     public function quickCreate()
@@ -125,22 +129,24 @@ class BaseCashAdvanceController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
 
         $projects = null;
-        if($this->kbModulePlural == 'project-cash-advances'){
+        if ($this->kbModulePlural == 'project-cash-advances') {
             $projects = Project::all();
         }
 
         $signatories = DefaultSignatory::organizationWide()
                 ->typeWide($this->kbModulePlural)->get()->sortBy('level');
 
-        return view($this->getReturnPath('quick-create', 1),
-            compact('breadcrumbs', 'organization', 'signatories', 'projects'));
+        return view(
+            $this->getReturnPath('quick-create', 1),
+            compact('breadcrumbs', 'organization', 'signatories', 'projects')
+        );
     }
 
     public function processProject($project)
@@ -150,13 +156,14 @@ class BaseCashAdvanceController extends Controller
             if (!$project) {
                 return redirect()
                     ->route($this->getReturnPath('index'))
-                    ->withDanger("Invalid Project ID received");
+                    ->withDanger('Invalid Project ID received');
             }
         } else {
             $project = Project::create([
                 'name' => $project,
             ]);
         }
+
         return $project->id;
     }
 
@@ -176,7 +183,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->budget_amt = $request->budget_amt;
             $advanceEntry->purpose = $request->purpose;
 
-            if($this->kbModulePlural == 'project-cash-advances') {
+            if ($this->kbModulePlural == 'project-cash-advances') {
                 $advanceEntry->project_id = $this->processProject($request->project);
             }
             $advanceEntry->save();
@@ -185,11 +192,11 @@ class BaseCashAdvanceController extends Controller
             if ($advanceEntry->status == 'draft') {
                 $advanceEntry->drafted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
-                tracelog($advanceEntry, "drafted without breakdown");
+                tracelog($advanceEntry, 'drafted without breakdown');
             } else {
                 $advanceEntry->submitted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
-                tracelog($advanceEntry, "saved for printing without breakdown");
+                tracelog($advanceEntry, 'saved for printing without breakdown');
             }
             DB::commit();
             $status_msg = [
@@ -205,7 +212,7 @@ class BaseCashAdvanceController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -224,7 +231,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->status = $request->status;
             $advanceEntry->budget_amt = $request->budget_amt;
             $advanceEntry->purpose = $request->purpose;
-            if($this->kbModulePlural == 'project-cash-advances') {
+            if ($this->kbModulePlural == 'project-cash-advances') {
                 $advanceEntry->project_id = $this->processProject($request->project);
             }
             $advanceEntry->save();
@@ -245,11 +252,11 @@ class BaseCashAdvanceController extends Controller
             if ($advanceEntry->status == 'draft') {
                 $advanceEntry->drafted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
-                tracelog($advanceEntry, "drafted");
+                tracelog($advanceEntry, 'drafted');
             } else {
                 $advanceEntry->submitted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
-                tracelog($advanceEntry, "saved for printing");
+                tracelog($advanceEntry, 'saved for printing');
             }
             DB::commit();
             $status_msg = [
@@ -275,8 +282,8 @@ class BaseCashAdvanceController extends Controller
 
         if ($advanceEntry && $advanceEntry->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link' => "/", 'name' => "Home"],
-                ['name' => "Documents"],
+                ['link' => '/', 'name' => 'Home'],
+                ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name' =>   "$this->ucModuleSingle Entry details"],
             ];
@@ -298,9 +305,19 @@ class BaseCashAdvanceController extends Controller
             $paymentRequests = PaymentRequest::organizationWide()->get();
             $activities = Activity::where('subject_type', $this->moduleClass)->where('subject_id', $advanceEntry->id)->get();
 
-            return view($this->getReturnPath('show', 1),
-                compact('breadcrumbs', 'activities', 'signatories', 'organization',
-                'advanceEntry', 'paymentRequests', 'steps', 'cipher'));
+            return view(
+                $this->getReturnPath('show', 1),
+                compact(
+                    'breadcrumbs',
+                    'activities',
+                    'signatories',
+                    'organization',
+                    'advanceEntry',
+                    'paymentRequests',
+                    'steps',
+                    'cipher'
+                )
+            );
         } else {
             return redirect()
                 ->route($this->getReturnPath('index'))
@@ -312,8 +329,8 @@ class BaseCashAdvanceController extends Controller
     {
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Edit $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -324,17 +341,19 @@ class BaseCashAdvanceController extends Controller
         $this->authorize('update', $advanceEntry, $this->moduleClass);
 
         $projects = null;
-        if($this->kbModulePlural == 'project-cash-advances'){
+        if ($this->kbModulePlural == 'project-cash-advances') {
             $projects = Project::all();
         }
 
         if ($advanceEntry && $advanceEntry->status == 'draft' && $advanceEntry->organization_id == auser()->active_organization_id) {
-            return view($this->getReturnPath('edit', 1),
-                compact('breadcrumbs', 'organization', 'advanceEntry', 'cipher', 'projects'));
+            return view(
+                $this->getReturnPath('edit', 1),
+                compact('breadcrumbs', 'organization', 'advanceEntry', 'cipher', 'projects')
+            );
         } else {
             return redirect()
                 ->back()
-                ->withDanger("Invalid action..");
+                ->withDanger('Invalid action..');
         }
     }
 
@@ -356,7 +375,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->released_by = $request->released_by;
             $advanceEntry->validated_by = $request->validated_by;
             $advanceEntry->liquidated_by = $request->liquidated_by;
-            if($this->kbModulePlural == 'project-cash-advances') {
+            if ($this->kbModulePlural == 'project-cash-advances') {
                 $advanceEntry->project_id = $this->processProject($request->project);
             }
             $advanceEntry->save();
@@ -379,11 +398,11 @@ class BaseCashAdvanceController extends Controller
             if ($advanceEntry->status == 'draft') {
                 $advanceEntry->drafted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
-                tracelog($advanceEntry, "drafted");
+                tracelog($advanceEntry, 'drafted');
             } else {
                 $advanceEntry->submitted_date = date('Y-m-d H:i:s');
                 $advanceEntry->save();
-                tracelog($advanceEntry, "submitted");
+                tracelog($advanceEntry, 'submitted');
             }
             DB::commit();
 
@@ -400,7 +419,7 @@ class BaseCashAdvanceController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -411,7 +430,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->status = 'submitted';
             $advanceEntry->submitted_date = date('Y-m-d H:i:s');
             $advanceEntry->save();
-            tracelog($advanceEntry, "submitted");
+            tracelog($advanceEntry, 'submitted');
             Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
         }
 
@@ -454,7 +473,7 @@ class BaseCashAdvanceController extends Controller
                 }
                 $advanceEntry->save();
                 DB::commit();
-                tracelog($advanceEntry, "uploaded");
+                tracelog($advanceEntry, 'uploaded');
                 Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
             }
 
@@ -466,7 +485,7 @@ class BaseCashAdvanceController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -482,8 +501,8 @@ class BaseCashAdvanceController extends Controller
                     ->withDanger("Invalid $this->ucModuleSingle access..");
             }
             $breadcrumbs = [
-                ['link' => "/", 'name' => "Home"],
-                ['name' => "Documents"],
+                ['link' => '/', 'name' => 'Home'],
+                ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['link' => route($this->getReturnPath('show'), $cipher), 'name' => "$this->ucModuleSingle Details"],
                 ['name' => "Attach Liquidation Form for $advanceEntry->code"],
@@ -492,8 +511,10 @@ class BaseCashAdvanceController extends Controller
             $activities = Activity::where('subject_type', $this->moduleClass)
                 ->where('subject_id', $advanceEntry->id)->get();
 
-            return view($this->getReturnPath('liquidize', 1),
-                compact('breadcrumbs', 'activities', 'organization', 'advanceEntry'));
+            return view(
+                $this->getReturnPath('liquidize', 1),
+                compact('breadcrumbs', 'activities', 'organization', 'advanceEntry')
+            );
         } else {
             return redirect()
                 ->route($this->getReturnPath('index'))
@@ -508,7 +529,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->status = 'approved';
             $advanceEntry->approved_date = date('Y-m-d H:i:s');
             $advanceEntry->save();
-            tracelog($advanceEntry, "locked and closed for modification");
+            tracelog($advanceEntry, 'locked and closed for modification');
             Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
         }
 
@@ -525,7 +546,7 @@ class BaseCashAdvanceController extends Controller
 
         foreach ($advanceEntry->liquidations() as $lq) {
             $lq->delete();
-            tracelog($advanceEntry, "deleted");
+            tracelog($advanceEntry, 'deleted');
         }
         $advanceEntry->delete();
 
@@ -544,12 +565,12 @@ class BaseCashAdvanceController extends Controller
                 $advanceEntry->liquidations()->delete();
             }
             $advanceEntry->delete();
-            tracelog($advanceEntry, "deleted");
+            tracelog($advanceEntry, 'deleted');
         }
 
         return redirect()
             ->route($this->getReturnPath('index'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function retrieve($uuid)
@@ -573,8 +594,8 @@ class BaseCashAdvanceController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=>"/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link'=>'/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
@@ -592,8 +613,10 @@ class BaseCashAdvanceController extends Controller
             return view($this->getReturnPath('table', 1), compact('advances'));
         }
 
-        return view($this->getReturnPath('archives', 1),
-            compact('breadcrumbs', 'advances'));
+        return view(
+            $this->getReturnPath('archives', 1),
+            compact('breadcrumbs', 'advances')
+        );
     }
 
     public function forceDelete($id)
@@ -624,7 +647,7 @@ class BaseCashAdvanceController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function restore($id)
@@ -660,6 +683,6 @@ class BaseCashAdvanceController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been restored!");
+            ->withSuccess('Selected entries have been restored!');
     }
 }

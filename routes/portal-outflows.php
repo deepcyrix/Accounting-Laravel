@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Outflows\BudgetAllocationController;
 use App\Http\Controllers\Outflows\CashAdvanceController;
 use App\Http\Controllers\Outflows\CashReturnController;
@@ -13,6 +12,7 @@ use App\Http\Controllers\Outflows\ProjectCashAdvanceController;
 use App\Http\Controllers\Outflows\ProjectLiquidationController;
 use App\Http\Controllers\Outflows\ReimbursementController;
 use App\Http\Controllers\Outflows\TelexVoucherController;
+use App\Http\Controllers\Portal\ExcelController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',

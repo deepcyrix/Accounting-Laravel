@@ -68,9 +68,9 @@ class BankTransactionController extends Controller
             ->orderBy('date')
             ->paginate($perPage)
             ->withQueryString();
-            $transactions->setCollection($transactions->groupBy('viewDate'));
+        $transactions->setCollection($transactions->groupBy('viewDate'));
 
-        if($request->ajax()) {
+        if ($request->ajax()) {
             return view('portal.banking.transactions.table', ['transactions' => $transactions]);
         }
 

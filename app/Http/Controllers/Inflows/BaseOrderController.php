@@ -60,8 +60,8 @@ class BaseOrderController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -82,8 +82,10 @@ class BaseOrderController extends Controller
             return view($this->getReturnPath('table', 1), compact('orders'));
         }
 
-        return view($this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'orders', 'listedStatus'));
+        return view(
+            $this->getReturnPath('index', 1),
+            compact('breadcrumbs', 'orders', 'listedStatus')
+        );
     }
 
     public function create()
@@ -91,8 +93,8 @@ class BaseOrderController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=> "/", 'name' => "Home"],
-            ['name'=> "Documents"],
+            ['link'=> '/', 'name' => 'Home'],
+            ['name'=> 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name'=> "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -101,8 +103,10 @@ class BaseOrderController extends Controller
                 ->typeWide($this->kbModulePlural)->get()->sortBy('level');
         $projects = Project::organizationWide()->get();
 
-        return view($this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'projects', 'signatories'));
+        return view(
+            $this->getReturnPath('create', 1),
+            compact('breadcrumbs', 'organization', 'projects', 'signatories')
+        );
     }
 
     public function store(SalesOrderStoreRequest $request)
@@ -128,7 +132,7 @@ class BaseOrderController extends Controller
             DB::rollback();
 
             return redirect()->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -154,8 +158,8 @@ class BaseOrderController extends Controller
             ->lockForUpdate()->first();
         $this->authorize('update', $so, $this->moduleClass);
         $breadcrumbs = [
-            ['link'=> "/", 'name' => "Home"],
-            ['name'=> "Documents"],
+            ['link'=> '/', 'name' => 'Home'],
+            ['name'=> 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name #$so->code"],
         ];
@@ -163,8 +167,10 @@ class BaseOrderController extends Controller
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
-        return view($this->getReturnPath('edit', 1),
-            compact('breadcrumbs', 'organization', 'so', 'customers', 'projects'));
+        return view(
+            $this->getReturnPath('edit', 1),
+            compact('breadcrumbs', 'organization', 'so', 'customers', 'projects')
+        );
     }
 
     public function update(SalesOrderUpdateRequest $request, $cipher)
@@ -192,7 +198,7 @@ class BaseOrderController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -205,8 +211,8 @@ class BaseOrderController extends Controller
         $this->authorize('view', $so, $this->moduleClass);
         if ($so && $so->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> "/", 'name' => "Home"],
-                ['name'=> "Documents"],
+                ['link'=> '/', 'name' => 'Home'],
+                ['name'=> 'Documents'],
                 ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name'=>   "$this->ucModuleSingle Entry details"],
             ];
@@ -241,7 +247,7 @@ class BaseOrderController extends Controller
         }
 
         return redirect()->route($this->getReturnPath('index'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function forceDelete($id)
@@ -270,7 +276,7 @@ class BaseOrderController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function restore($id)
@@ -298,7 +304,7 @@ class BaseOrderController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been restored!");
+            ->withSuccess('Selected entries have been restored!');
     }
 
     public function submit($cipher)
@@ -310,7 +316,7 @@ class BaseOrderController extends Controller
                 'remarks' => '$this->ucModuleSingle sent to client for review',
             ]);
             $order->statusFlags()->save($status);
-            tracelog($order, "sent to client for review");
+            tracelog($order, 'sent to client for review');
         }
 
         return redirect()
@@ -336,12 +342,12 @@ class BaseOrderController extends Controller
         $this->authorize('update', $order, $this->moduleClass);
         if ($order) {
             $status = new StatusFlag([
-                'name' => "Approved by client",
+                'name' => 'Approved by client',
                 'remarks' => "$this->ucModuleSingle has been marked approved by client",
             ]);
             $order->statusFlags()->save($status);
             Notification::send($order->creator, new StatusChangedNotification($order));
-            tracelog($order, "marked approved by client");
+            tracelog($order, 'marked approved by client');
 
             return redirect()
                 ->route($this->getReturnPath('show'), $cipher)
@@ -374,8 +380,8 @@ class BaseOrderController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModulePlural Archives for $organization->name"],
         ];
@@ -394,8 +400,10 @@ class BaseOrderController extends Controller
             return view($this->getReturnPath('table', 1), compact('orders'));
         }
 
-        return view($this->getReturnPath('archives', 1),
-            compact('breadcrumbs', 'orders'));
+        return view(
+            $this->getReturnPath('archives', 1),
+            compact('breadcrumbs', 'orders')
+        );
     }
 
     public function import(Request $request)
@@ -418,7 +426,7 @@ class BaseOrderController extends Controller
 
             if (count($missingHeaders) > 0) {
                 return redirect()->back()
-                    ->withDanger("Invalid file format. Missing headers: "
+                    ->withDanger('Invalid file format. Missing headers: '
                     . implode(', ', $missingHeaders));
             }
 
@@ -528,18 +536,18 @@ class BaseOrderController extends Controller
 
         if ($request->status == 'draft') {
             $status = new StatusFlag([
-                'name' => "Draft",
+                'name' => 'Draft',
                 'remarks' => "$this->ucModuleSingle draft created",
             ]);
             $order->statusFlags()->save($status);
-            tracelog($order, "drafted");
+            tracelog($order, 'drafted');
         } else {
             $status = new StatusFlag([
-                'name' => "Sent to client",
+                'name' => 'Sent to client',
                 'remarks' => "$this->ucModuleSingle sent to client for review",
             ]);
             $order->statusFlags()->save($status);
-            tracelog($order, "sent to client for review");
+            tracelog($order, 'sent to client for review');
         }
 
         $orderItems = json_decode($request->so_lines);
@@ -583,18 +591,18 @@ class BaseOrderController extends Controller
 
         if ($request->status == 'draft') {
             $status = new StatusFlag([
-                'name' => "Draft",
+                'name' => 'Draft',
                 'remarks' => "$this->ucModuleSingle draft updated",
             ]);
             $order->statusFlags()->save($status);
-            tracelog($order, "sent to client for review");
+            tracelog($order, 'sent to client for review');
         } else {
             $status = new StatusFlag([
-                'name' => "Sent to client",
+                'name' => 'Sent to client',
                 'remarks' => "$this->ucModuleSingle sent to client for review",
             ]);
             $order->statusFlags()->save($status);
-            tracelog($order, "sent to client for review");
+            tracelog($order, 'sent to client for review');
         }
 
         $orderItems = json_decode($request->so_lines);
@@ -650,7 +658,7 @@ class BaseOrderController extends Controller
                 ]);
                 $order->attachments()->save($media);
             }
-            tracelog($order, "uploaded with form file");
+            tracelog($order, 'uploaded with form file');
         }
     }
 

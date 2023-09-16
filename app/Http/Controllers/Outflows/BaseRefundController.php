@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Outflows;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\ProjectCashAdvance;
+use Illuminate\Http\Request;
 
 class BaseRefundController extends Controller
 {
@@ -63,12 +63,12 @@ class BaseRefundController extends Controller
         $request->validate((new $this->moduleRequestClass())->rules());
         $moduleType = $request->type;
         $advanceEntry = $this->getAdvanceModuleEntry($moduleType, $request->caid);
-        $entry =$this->getModuleEntry($moduleType);
+        $entry = $this->getModuleEntry($moduleType);
         $field = $this->getCashAdvanceField($moduleType);
 
         if ($advanceEntry) {
             $entry->$field = $advanceEntry->id;
-            if($this->kbModulePlural == 'cash-returns') {
+            if ($this->kbModulePlural == 'cash-returns') {
                 $entry->cash_returned = $request->cash_returned;
                 $entry->received_by = $request->receiver;
                 $entry->returned_date = $request->returned_date;
@@ -87,13 +87,15 @@ class BaseRefundController extends Controller
             }
 
             $entry->save();
-            tracelog($entry, "added");
+            tracelog($entry, 'added');
         }
-        tracelog($advanceEntry, "updated with cash return");
+        tracelog($advanceEntry, 'updated with cash return');
 
         return redirect()
-            ->route(userSide() . $this->getModuleType($moduleType) . '.show',
-                vaultin($advanceEntry->code))
+            ->route(
+                userSide() . $this->getModuleType($moduleType) . '.show',
+                vaultin($advanceEntry->code)
+            )
             ->withSuccess("$this->ucModuleSingle entry saved!");
     }
 }

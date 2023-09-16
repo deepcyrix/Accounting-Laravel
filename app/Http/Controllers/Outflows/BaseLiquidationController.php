@@ -8,8 +8,8 @@ use App\Models\MediaFile;
 use App\Models\Outflows\Liquidation;
 use App\Notifications\StatusChangedNotification;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class BaseLiquidationController extends Controller
 {
@@ -127,7 +127,7 @@ class BaseLiquidationController extends Controller
                 }
             }
         }
-        tracelog($advanceEntry, "attached with liquidations");
+        tracelog($advanceEntry, 'attached with liquidations');
         Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
 
         return redirect()

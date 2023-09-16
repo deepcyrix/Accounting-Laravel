@@ -18,8 +18,8 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class BudgetAllocationController extends Controller
 {
@@ -52,8 +52,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -69,8 +69,10 @@ class BudgetAllocationController extends Controller
             return view($this->getReturnPath('table', 1), compact('allocations'));
         }
 
-        return view($this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'allocations', 'search'));
+        return view(
+            $this->getReturnPath('index', 1),
+            compact('breadcrumbs', 'allocations', 'search')
+        );
     }
 
     public function create()
@@ -78,8 +80,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' =>  route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -90,8 +92,10 @@ class BudgetAllocationController extends Controller
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
 
-        return view($this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'payees', 'projects', 'signatories'));
+        return view(
+            $this->getReturnPath('create', 1),
+            compact('breadcrumbs', 'organization', 'payees', 'projects', 'signatories')
+        );
     }
 
     public function storeAllocation($request, $approxDate, $startDate = null, $endDate = null)
@@ -100,7 +104,7 @@ class BudgetAllocationController extends Controller
             $project = Project::find($request->project);
             if (!$project) {
                 return redirect()->route($this->getReturnPath('index'))
-                    ->withDanger("Invalid Project ID received");
+                    ->withDanger('Invalid Project ID received');
             }
         } else {
             $project = Project::create([
@@ -128,7 +132,7 @@ class BudgetAllocationController extends Controller
         $ba->status = 'active';
         $ba->notes = $request->notes;
         $ba->save();
-        tracelog($ba, "created");
+        tracelog($ba, 'created');
         createSignatories($ba, $request);
 
         $items = json_decode($request->so_lines);
@@ -141,7 +145,7 @@ class BudgetAllocationController extends Controller
                 $soi->approx_amt = $item->budget_amt;
                 $soi->organization_id = auser()->active_organization_id;
                 $soi->save();
-                tracelog($soi, "created");
+                tracelog($soi, 'created');
             }
         }
     }
@@ -168,7 +172,7 @@ class BudgetAllocationController extends Controller
 
                 if (!$approxDate->between($startDate, $endDate)) {
                     return redirect()->back()
-                        ->withDanger("Expected date should be within the range date");
+                        ->withDanger('Expected date should be within the range date');
                 }
             }
             switch($request->frequency) {
@@ -238,7 +242,7 @@ class BudgetAllocationController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -248,7 +252,7 @@ class BudgetAllocationController extends Controller
             ->where('id', $id)->first();
         $this->authorize('delete', $allocation, $this->moduleClass);
         $allocation->delete();
-        tracelog($allocation, "deleted");
+        tracelog($allocation, 'deleted');
 
         return redirect()
             ->route($this->getReturnPath('index'))
@@ -262,12 +266,12 @@ class BudgetAllocationController extends Controller
         $allocations = $this->moduleClass::find($bulkids);
         foreach ($allocations as $ba) {
             $ba->delete();
-            tracelog($ba, "deleted");
+            tracelog($ba, 'deleted');
         }
 
         return redirect()
             ->route($this->getReturnPath('index'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function show(Request $request, $cipher)
@@ -277,11 +281,11 @@ class BudgetAllocationController extends Controller
             ->whereCode(vaultout($cipher))->first();
         $this->authorize('view', $allocation, $this->moduleClass);
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             [
                 'link' => route($this->getReturnPath('index')),
-                'name' => $this->ucModulePlural
+                'name' => $this->ucModulePlural,
             ],
             ['name' => "$this->ucModuleSingle details"],
         ];
@@ -295,9 +299,17 @@ class BudgetAllocationController extends Controller
         $activities = Activity::where('subject_type', $this->moduleClass)
             ->where('subject_id', $allocation->id)->get();
 
-        return view($this->getReturnPath('show', 1),
-            compact('breadcrumbs', 'organization', 'signatories',
-                'allocation', 'activities', 'cipher'));
+        return view(
+            $this->getReturnPath('show', 1),
+            compact(
+                'breadcrumbs',
+                'organization',
+                'signatories',
+                'allocation',
+                'activities',
+                'cipher'
+            )
+        );
     }
 
     public function submit($cipher)
@@ -307,7 +319,7 @@ class BudgetAllocationController extends Controller
             $ba->status = 'submitted';
             $ba->submitted_date = date('Y-m-d H:i:s');
             $ba->save();
-            tracelog($ba, "submitted");
+            tracelog($ba, 'submitted');
             Notification::send($ba->creator, new StatusChangedNotification($ba));
         }
 
@@ -350,7 +362,7 @@ class BudgetAllocationController extends Controller
                 }
                 $ba->save();
                 DB::commit();
-                tracelog($ba, "uploaded");
+                tracelog($ba, 'uploaded');
                 Notification::send($ba->creator, new StatusChangedNotification($ba));
             }
 
@@ -362,7 +374,7 @@ class BudgetAllocationController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -373,7 +385,7 @@ class BudgetAllocationController extends Controller
             $ba->status = 'approved';
             $ba->approved_date = date('Y-m-d H:i:s');
             $ba->save();
-            tracelog($ba, "locked and closed for modification");
+            tracelog($ba, 'locked and closed for modification');
             Notification::send($ba->creator, new StatusChangedNotification($ba));
         }
 
@@ -387,11 +399,11 @@ class BudgetAllocationController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             [
                 'link' =>  route($this->getReturnPath('index')),
-                'name' => $this->ucModulePlural
+                'name' => $this->ucModulePlural,
             ],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
@@ -409,8 +421,10 @@ class BudgetAllocationController extends Controller
             return view($this->getReturnPath('table', 1), compact('allocations'));
         }
 
-        return view($this->getReturnPath('archives', 1),
-            compact('breadcrumbs', 'allocations'));
+        return view(
+            $this->getReturnPath('archives', 1),
+            compact('breadcrumbs', 'allocations')
+        );
     }
 
     public function forceDelete($id)
@@ -437,7 +451,7 @@ class BudgetAllocationController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function restore($id)
@@ -445,7 +459,7 @@ class BudgetAllocationController extends Controller
         $ba = $this->moduleClass::organizationWide()->withTrashed()->find($id);
         $this->authorize('restore', $ba, $this->moduleClass);
         $ba->restore();
-        tracelog($ba, "restored");
+        tracelog($ba, 'restored');
 
         return redirect()
             ->route($this->getReturnPath('archives'))
@@ -459,12 +473,12 @@ class BudgetAllocationController extends Controller
         $allocations = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($allocations as $ba) {
             $ba->restore();
-            tracelog($ba, "restored");
+            tracelog($ba, 'restored');
         }
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been restored!");
+            ->withSuccess('Selected entries have been restored!');
     }
 
     public function edit($cipher)
@@ -476,11 +490,11 @@ class BudgetAllocationController extends Controller
         $this->authorize('update', $ba, $this->moduleClass);
 
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             [
                 'link' =>  route($this->getReturnPath('index')),
-                'name' => $this->ucModulePlural
+                'name' => $this->ucModulePlural,
             ],
             ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$ba->code"],
         ];
@@ -488,7 +502,8 @@ class BudgetAllocationController extends Controller
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
 
-        return view($this->getReturnPath('edit', 1),
+        return view(
+            $this->getReturnPath('edit', 1),
             compact('breadcrumbs', 'organization', 'projects', 'ba', 'payees')
         );
     }
@@ -498,7 +513,7 @@ class BudgetAllocationController extends Controller
         $isValidJson = Str::isJson($request->item_group);
         if (!$isValidJson) {
             return redirect()->back()
-                ->withDanger("Budget allocations items contain invalid format.");
+                ->withDanger('Budget allocations items contain invalid format.');
         }
 
         $organization = $this->getOrganization();
@@ -510,7 +525,7 @@ class BudgetAllocationController extends Controller
                 if (!$project) {
                     return redirect()
                         ->route($this->getReturnPath('index'))
-                        ->withDanger("Invalid Project ID received");
+                        ->withDanger('Invalid Project ID received');
                 }
             } else {
                 $project = Project::create([
@@ -567,9 +582,9 @@ class BudgetAllocationController extends Controller
             DB::commit();
 
             if ($ba->status == 'draft') {
-                tracelog($ba, "drafted");
+                tracelog($ba, 'drafted');
             } else {
-                tracelog($ba, "submitted");
+                tracelog($ba, 'submitted');
             }
 
             $status_msg = [
@@ -585,7 +600,7 @@ class BudgetAllocationController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 

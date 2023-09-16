@@ -59,4 +59,3 @@ class TelexVoucherStoreRequest extends FormRequest
         ];
     }
 }
-

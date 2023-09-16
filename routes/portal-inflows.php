@@ -1,15 +1,15 @@
 <?php
 
+use App\Http\Controllers\Inflows\AcknowledgementReceiptController;
 use App\Http\Controllers\Inflows\BaseInvoiceController;
 use App\Http\Controllers\Inflows\BaseOrderController;
-use App\Http\Controllers\Inflows\AcknowledgementReceiptController;
-use App\Http\Controllers\Inflows\ProgressInvoiceController;
-use App\Http\Controllers\Inflows\SalesInvoiceController;
-use App\Http\Controllers\Inflows\ServiceInvoiceController;
 use App\Http\Controllers\Inflows\CollectionHistoryController;
 use App\Http\Controllers\Inflows\JobOrderController;
 use App\Http\Controllers\Inflows\OtherInflowController;
+use App\Http\Controllers\Inflows\ProgressInvoiceController;
+use App\Http\Controllers\Inflows\SalesInvoiceController;
 use App\Http\Controllers\Inflows\SalesOrderController;
+use App\Http\Controllers\Inflows\ServiceInvoiceController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend',
