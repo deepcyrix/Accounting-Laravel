@@ -100,26 +100,26 @@ class ProjectCashAdvanceController extends Controller
             }
 
             $organization = auser()->organization;
-            $ca = new ProjectCashAdvance();
-            $ca->organization_id = $organization->id;
-            $ca->creator_id = auser()->id;
-            $ca->project_id = $project->id;
-            $ca->request_date = $request->request_date;
-            $ca->requestor = $request->requestor;
-            $ca->status = $request->status;
-            $ca->budget_amt = $request->budget_amt;
-            $ca->purpose = $request->purpose;
-            $ca->save();
-            createSignatories($ca, $request);
+            $advanceEntry = new ProjectCashAdvance();
+            $advanceEntry->organization_id = $organization->id;
+            $advanceEntry->creator_id = auser()->id;
+            $advanceEntry->project_id = $project->id;
+            $advanceEntry->request_date = $request->request_date;
+            $advanceEntry->requestor = $request->requestor;
+            $advanceEntry->status = $request->status;
+            $advanceEntry->budget_amt = $request->budget_amt;
+            $advanceEntry->purpose = $request->purpose;
+            $advanceEntry->save();
+            createSignatories($advanceEntry, $request);
 
-            if ($ca->status == 'draft') {
-                $ca->drafted_date = date('Y-m-d H:i:s');
-                $ca->save();
-                tracelog($ca, 'drafted without breakdown');
+            if ($advanceEntry->status == 'draft') {
+                $advanceEntry->drafted_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                tracelog($advanceEntry, 'drafted without breakdown');
             } else {
-                $ca->submitted_date = date('Y-m-d H:i:s');
-                $ca->save();
-                tracelog($ca, 'saved for printing without breakdown');
+                $advanceEntry->submitted_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                tracelog($advanceEntry, 'saved for printing without breakdown');
             }
             DB::commit();
             $status_msg = [
@@ -127,7 +127,7 @@ class ProjectCashAdvanceController extends Controller
                 'submitted' => 'Project Cash Advance entry saved for printing!',
             ];
 
-            return redirect()->route('portal.project-cash-advances.show', vaultin($ca->code))->withSuccess($status_msg[$request->status]);
+            return redirect()->route('portal.project-cash-advances.show', vaultin($advanceEntry->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -154,37 +154,37 @@ class ProjectCashAdvanceController extends Controller
             }
 
             $organization = auser()->organization;
-            $ca = new ProjectCashAdvance();
-            $ca->organization_id = $organization->id;
-            $ca->creator_id = auser()->id;
-            $ca->request_date = $request->request_date;
-            $ca->requestor = $request->requestor;
-            $ca->status = $request->status;
-            $ca->budget_amt = $request->budget_amt;
-            $ca->purpose = $request->purpose;
-            $ca->project_id = $project->id;
-            $ca->save();
-            createSignatories($ca, $request);
+            $advanceEntry = new ProjectCashAdvance();
+            $advanceEntry->organization_id = $organization->id;
+            $advanceEntry->creator_id = auser()->id;
+            $advanceEntry->request_date = $request->request_date;
+            $advanceEntry->requestor = $request->requestor;
+            $advanceEntry->status = $request->status;
+            $advanceEntry->budget_amt = $request->budget_amt;
+            $advanceEntry->purpose = $request->purpose;
+            $advanceEntry->project_id = $project->id;
+            $advanceEntry->save();
+            createSignatories($advanceEntry, $request);
 
             $count = count($request->lq_item_group);
             for ($i = 0; $i < $count; $i++) {
                 $lq = new ProjectLiquidation();
                 $lq->organization_id = $organization->id;
-                $lq->project_cash_advance_id = $ca->id;
+                $lq->project_cash_advance_id = $advanceEntry->id;
                 $lq->budget_item = $request->lq_item_group[$i]['lq_budget_item'];
                 $lq->budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
                 $lq->purpose = $request->lq_item_group[$i]['lq_purpose'];
                 $lq->save();
             }
 
-            if ($ca->status == 'draft') {
-                $ca->drafted_date = date('Y-m-d H:i:s');
-                $ca->save();
-                tracelog($ca, 'drafted');
+            if ($advanceEntry->status == 'draft') {
+                $advanceEntry->drafted_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                tracelog($advanceEntry, 'drafted');
             } else {
-                $ca->submitted_date = date('Y-m-d H:i:s');
-                $ca->save();
-                tracelog($ca, 'saved for printing');
+                $advanceEntry->submitted_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                tracelog($advanceEntry, 'saved for printing');
             }
             DB::commit();
 
@@ -193,7 +193,7 @@ class ProjectCashAdvanceController extends Controller
                 'submitted' => 'Project Cash Advance entry saved for printing!',
             ];
 
-            return redirect()->route('portal.project-cash-advances.show', vaultin($ca->code))->withSuccess($status_msg[$request->status]);
+            return redirect()->route('portal.project-cash-advances.show', vaultin($advanceEntry->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
@@ -205,10 +205,10 @@ class ProjectCashAdvanceController extends Controller
     public function show(Request $request, $cipher)
     {
         $organization = auser()->organization;
-        $pca = ProjectCashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('view', $pca, ProjectCashAdvance::class);
+        $advanceEntry = ProjectCashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
+        $this->authorize('view', $advanceEntry, ProjectCashAdvance::class);
 
-        if ($pca && $pca->organization_id == auser()->active_organization_id) {
+        if ($advanceEntry && $advanceEntry->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name'=>'Home'],
                 ['name'=> 'Documents'],
@@ -219,21 +219,21 @@ class ProjectCashAdvanceController extends Controller
             $paymentRequests = PaymentRequest::organizationWide()->get();
 
             $steps = [
-                ['status' => 'draft', 'date' => humanify($pca->drafted_date), 'display' => 'Draft'],
-                ['status' => 'submitted', 'date' => humanify($pca->submitted_date), 'display' => 'For Printing'],
-                ['status' => 'uploaded', 'date' => humanify($pca->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
-                ['status' => 'liquidated', 'date' => humanify($pca->liquidated_date), 'display' => 'With Liquidations'],
-                ['status' => 'approved', 'date' => humanify($pca->approved_date), 'display' => 'Closed'],
+                ['status' => 'draft', 'date' => humanify($advanceEntry->drafted_date), 'display' => 'Draft'],
+                ['status' => 'submitted', 'date' => humanify($advanceEntry->submitted_date), 'display' => 'For Printing'],
+                ['status' => 'uploaded', 'date' => humanify($advanceEntry->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
+                ['status' => 'liquidated', 'date' => humanify($advanceEntry->liquidated_date), 'display' => 'With Liquidations'],
+                ['status' => 'approved', 'date' => humanify($advanceEntry->approved_date), 'display' => 'Closed'],
             ];
 
-            if ($pca->signatories->count() > 0) {
-                $signatories = $pca->signatories->sortBy('level');
+            if ($advanceEntry->signatories->count() > 0) {
+                $signatories = $advanceEntry->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()
                     ->where('document_type', 'project-cash-advances')->get()->sortBy('level');
             }
             $activities = Activity::where('subject_type', ProjectCashAdvance::class)
-                ->where('subject_id', $pca->id)
+                ->where('subject_id', $advanceEntry->id)
                 ->get();
 
             return view(userSide() . '.outflows.project-cash-advances.show', compact(
@@ -264,11 +264,11 @@ class ProjectCashAdvanceController extends Controller
 
         $projects = Project::all();
 
-        $projectCashAdvance = ProjectCashAdvance::organizationWide()
+        $advanceEntry = ProjectCashAdvance::organizationWide()
             ->whereCode(vaultout($cipher))
             ->lockForUpdate()->first();
-        $this->authorize('update', $projectCashAdvance, ProjectCashAdvance::class);
-        if ($projectCashAdvance && $projectCashAdvance->status == 'draft' && $projectCashAdvance->organization_id == auser()->active_organization_id) {
+        $this->authorize('update', $advanceEntry, ProjectCashAdvance::class);
+        if ($advanceEntry && $advanceEntry->status == 'draft' && $advanceEntry->organization_id == auser()->active_organization_id) {
             return view('portal.outflows.project-cash-advances.edit', compact('breadcrumbs', 'organization', 'projectCashAdvance', 'cipher', 'projects'));
         } else {
             return redirect()->back()
@@ -281,26 +281,26 @@ class ProjectCashAdvanceController extends Controller
         DB::beginTransaction();
         try {
             $organization = auser()->organization;
-            $ca = ProjectCashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
-            $this->authorize('update', $ca, ProjectCashAdvance::class);
-            $ca->request_date = $request->request_date;
-            $ca->requestor = $request->requestor;
-            $ca->status = $request->status;
-            $ca->budget_amt = $request->budget_amt;
-            $ca->purpose = $request->purpose;
-            $ca->approved_by = $request->approved_by;
-            $ca->released_by = $request->released_by;
-            $ca->validated_by = $request->validated_by;
-            $ca->liquidated_by = $request->liquidated_by;
-            $ca->save();
+            $advanceEntry = ProjectCashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
+            $this->authorize('update', $advanceEntry, ProjectCashAdvance::class);
+            $advanceEntry->request_date = $request->request_date;
+            $advanceEntry->requestor = $request->requestor;
+            $advanceEntry->status = $request->status;
+            $advanceEntry->budget_amt = $request->budget_amt;
+            $advanceEntry->purpose = $request->purpose;
+            $advanceEntry->approved_by = $request->approved_by;
+            $advanceEntry->released_by = $request->released_by;
+            $advanceEntry->validated_by = $request->validated_by;
+            $advanceEntry->liquidated_by = $request->liquidated_by;
+            $advanceEntry->save();
 
-            ProjectLiquidation::where('project_cash_advance_id', $ca->id)->delete();
+            ProjectLiquidation::where('project_cash_advance_id', $advanceEntry->id)->delete();
             if ($request->lq_item_group) {
                 $count = count($request->lq_item_group);
                 for ($i = 0; $i < $count; $i++) {
                     $lq = new ProjectLiquidation();
                     $lq->organization_id = $organization->id;
-                    $lq->cash_advance_id = $ca->id;
+                    $lq->cash_advance_id = $advanceEntry->id;
                     $lq->budget_item = $request->lq_item_group[$i]['lq_budget_item'];
                     $lq->budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
                     $lq->purpose = $request->lq_item_group[$i]['lq_purpose'];
@@ -308,14 +308,14 @@ class ProjectCashAdvanceController extends Controller
                 }
             }
 
-            if ($ca->status == 'draft') {
-                $ca->drafted_date = date('Y-m-d H:i:s');
-                $ca->save();
-                tracelog($ca, 'drafted');
+            if ($advanceEntry->status == 'draft') {
+                $advanceEntry->drafted_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                tracelog($advanceEntry, 'drafted');
             } else {
-                $ca->submitted_date = date('Y-m-d H:i:s');
-                $ca->save();
-                tracelog($ca, 'submitted');
+                $advanceEntry->submitted_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                tracelog($advanceEntry, 'submitted');
             }
             DB::commit();
 
@@ -336,13 +336,13 @@ class ProjectCashAdvanceController extends Controller
 
     public function submit($cipher)
     {
-        $ca = ProjectCashAdvance::whereCode(vaultout($cipher))->firstOrFail();
-        if ($ca && $ca->creator_id == auser()->id) {
-            $ca->status = 'submitted';
-            $ca->submitted_date = date('Y-m-d H:i:s');
-            $ca->save();
-            tracelog($ca, 'submitted');
-            Notification::send($ca->creator, new StatusChangedNotification($ca));
+        $advanceEntry = ProjectCashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+        if ($advanceEntry && $advanceEntry->creator_id == auser()->id) {
+            $advanceEntry->status = 'submitted';
+            $advanceEntry->submitted_date = date('Y-m-d H:i:s');
+            $advanceEntry->save();
+            tracelog($advanceEntry, 'submitted');
+            Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
         }
 
         return redirect()->route('portal.project-cash-advances.show', $cipher)->withSuccess('Project Cash Advance Entry has been submitted for printing.');
@@ -356,19 +356,19 @@ class ProjectCashAdvanceController extends Controller
 
         DB::beginTransaction();
         try {
-            $ca = ProjectCashAdvance::whereCode(vaultout($cipher))->firstOrFail();
-            if ($ca && $ca->creator_id == auser()->id) {
-                $ca->status = 'uploaded';
-                $ca->uploaded_date = date('Y-m-d H:i:s');
+            $advanceEntry = ProjectCashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+            if ($advanceEntry && $advanceEntry->creator_id == auser()->id) {
+                $advanceEntry->status = 'uploaded';
+                $advanceEntry->uploaded_date = date('Y-m-d H:i:s');
 
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
-                    $caff = $ca->attachments()->whereType('ff')->first();
+                    $caff = $advanceEntry->attachments()->whereType('ff')->first();
                     if ($caff && Storage::disk('attachments')->exists($caff->attachment)) {
                         Storage::disk('attachments')->delete($caff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
-                    $filename = $ca->organization->code . '/project-cash-advances/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $filename = $advanceEntry->organization->code . '/project-cash-advances/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
                     $path = $file->storeAs('attachments', $path);
                     $media = new MediaFile([
@@ -378,12 +378,12 @@ class ProjectCashAdvanceController extends Controller
                         'type' => 'ff',
                         'creator_id' => auser()->id,
                     ]);
-                    $ca->attachments()->save($media);
+                    $advanceEntry->attachments()->save($media);
                 }
-                $ca->save();
+                $advanceEntry->save();
                 DB::commit();
-                tracelog($ca, 'uploaded');
-                Notification::send($ca->creator, new StatusChangedNotification($ca));
+                tracelog($advanceEntry, 'uploaded');
+                Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
             }
 
             return redirect()->route('portal.project-cash-advances.show', $cipher)->withSuccess('Project Cash Advance form file has been uploaded.');
@@ -398,10 +398,10 @@ class ProjectCashAdvanceController extends Controller
     public function liquidize($cipher)
     {
         $organization = auser()->organization;
-        $projectCashAdvance = ProjectCashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+        $advanceEntry = ProjectCashAdvance::whereCode(vaultout($cipher))->firstOrFail();
 
-        if ($projectCashAdvance && $projectCashAdvance->organization_id == auser()->active_organization_id) {
-            if ($projectCashAdvance->status != 'uploaded') {
+        if ($advanceEntry && $advanceEntry->organization_id == auser()->active_organization_id) {
+            if ($advanceEntry->status != 'uploaded') {
                 return redirect()->route('portal.project-cash-advances.index')
                     ->with('danger', 'Invalid project cash advance access..');
             }
@@ -410,10 +410,10 @@ class ProjectCashAdvanceController extends Controller
                 ['name' => 'Documents'],
                 ['link' => route('portal.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
                 ['link' => route('portal.project-cash-advances.show', $cipher), 'name' => 'Project Cash Advance Details'],
-                ['name' => 'Attach Liquidation Form for ' . $projectCashAdvance->code],
+                ['name' => 'Attach Liquidation Form for ' . $advanceEntry->code],
             ];
 
-            $activities = Activity::where('subject_type', ProjectCashAdvance::class)->where('subject_id', $projectCashAdvance->id)->get();
+            $activities = Activity::where('subject_type', ProjectCashAdvance::class)->where('subject_id', $advanceEntry->id)->get();
 
             return view('portal.outflows.project-cash-advances.liquidize', compact(
                 'breadcrumbs',
@@ -429,13 +429,13 @@ class ProjectCashAdvanceController extends Controller
 
     public function approve($cipher)
     {
-        $ca = ProjectCashAdvance::whereCode(vaultout($cipher))->firstOrFail();
-        if ($ca && $ca->creator_id == auser()->id) {
-            $ca->status = 'approved';
-            $ca->approved_date = date('Y-m-d H:i:s');
-            $ca->save();
-            tracelog($ca, 'locked and closed for modification');
-            Notification::send($ca->creator, new StatusChangedNotification($ca));
+        $advanceEntry = ProjectCashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+        if ($advanceEntry && $advanceEntry->creator_id == auser()->id) {
+            $advanceEntry->status = 'approved';
+            $advanceEntry->approved_date = date('Y-m-d H:i:s');
+            $advanceEntry->save();
+            tracelog($advanceEntry, 'locked and closed for modification');
+            Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
         }
 
         return redirect()->route('portal.project-cash-advances.show', $cipher)
@@ -466,12 +466,12 @@ class ProjectCashAdvanceController extends Controller
 
         $bulkids = explode(',', $request->bulkids);
         $projectCashAdvances = ProjectCashAdvance::find($bulkids);
-        foreach ($projectCashAdvances as $ca) {
-            if ($ca->liquidations) {
-                $ca->liquidations()->delete();
+        foreach ($projectCashAdvances as $advanceEntry) {
+            if ($advanceEntry->liquidations) {
+                $advanceEntry->liquidations()->delete();
             }
-            $ca->delete();
-            tracelog($ca, 'deleted');
+            $advanceEntry->delete();
+            tracelog($advanceEntry, 'deleted');
         }
 
         return redirect()->route('portal.cash-advances.index')
@@ -507,14 +507,14 @@ class ProjectCashAdvanceController extends Controller
 
     public function forceDelete($id)
     {
-        $projectCashAdvance = ProjectCashAdvance::organizationWide()
+        $advanceEntry = ProjectCashAdvance::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('force-delete', $projectCashAdvance, ProjectCashAdvance::class);
-        foreach ($projectCashAdvance->liquidations() as $lq) {
+        $this->authorize('force-delete', $advanceEntry, ProjectCashAdvance::class);
+        foreach ($advanceEntry->liquidations() as $lq) {
             $lq->withTrashed()->forceDelete();
         }
-        $projectCashAdvance->forceDelete();
+        $advanceEntry->forceDelete();
 
         return redirect()->route('portal.project-cash-advances.archives')
                 ->with('success', 'Project Cash Advance entry deleted!');

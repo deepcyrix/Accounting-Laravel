@@ -14,28 +14,28 @@ class ReimbursementController extends Controller
     public function store(ReimbursementStoreRequest $request)
     {
         if ($request->type == 'ca') {
-            $ca = CashAdvance::whereCode($request->caid)->first();
+            $advanceEntry = CashAdvance::whereCode($request->caid)->first();
             $cr = new Reimbursement();
-            $cr->cash_advance_id = $ca->id;
+            $cr->cash_advance_id = $advanceEntry->id;
         } else {
-            $ca = ProjectCashAdvance::whereCode($request->caid)->first();
+            $advanceEntry = ProjectCashAdvance::whereCode($request->caid)->first();
             $cr = new ProjectReimbursement();
-            $cr->project_cash_advance_id = $ca->id;
+            $cr->project_cash_advance_id = $advanceEntry->id;
         }
-        tracelog($ca, 'updated with cash return');
+        tracelog($advanceEntry, 'updated with cash return');
 
-        if ($ca) {
+        if ($advanceEntry) {
             $cr->cash_reimbursed = $request->cash_reimbursed;
             $cr->reimbursed_by = $request->reimburser;
             $cr->reimbursed_date = $request->reimbursed_date;
-            $cr->variance = $ca->variance_value > $cr->cash_reimbursed ? 'under' : 'over';
-            $cr->variance_value = abs(floatval($ca->variance_value)) - abs(floatval($request->cash_reimbursed));
+            $cr->variance = $advanceEntry->variance_value > $cr->cash_reimbursed ? 'under' : 'over';
+            $cr->variance_value = abs(floatval($advanceEntry->variance_value)) - abs(floatval($request->cash_reimbursed));
             $cr->save();
             tracelog($cr, 'added');
         }
 
         $entity = $request->type == 'ca' ? 'cash-advances' : 'project-cash-advances';
 
-        return redirect()->route('portal.' . $entity . '.show', vaultin($ca->code))->withSuccess('Reimbursement entry saved!');
+        return redirect()->route('portal.' . $entity . '.show', vaultin($advanceEntry->code))->withSuccess('Reimbursement entry saved!');
     }
 }

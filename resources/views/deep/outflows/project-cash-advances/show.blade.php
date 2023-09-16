@@ -21,7 +21,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $pca])
+            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $advanceEntry])
           </div>
         </div>
         <!-- /statuses -->
@@ -43,7 +43,7 @@
               <div class="col-4">
               </div>
               <div class="col-4 text-right">
-                 <strong class="trlabel">PCALF No. {{ $pca->code }}</strong>
+                 <strong class="trlabel">PCALF No. {{ $advanceEntry->code }}</strong>
               </div>
             </div>
             <div class="row mb-3">
@@ -55,47 +55,47 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Project Name:</td>
                         <td class="col-8 p-1">
-                          {{ $pca->project->name }}
+                          {{ optional($advanceEntry->project)->name }}
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Requested By:</td>
                         <td class="col-8 p-1">
-                          {{ $pca->requestor }}
+                          {{ $advanceEntry->requestor }}
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Request Date:</td>
                         <td class="col-8 p-1">
-                          {{ date('M d, Y', strtotime($pca->request_date)) }}
+                          {{ date('M d, Y', strtotime($advanceEntry->request_date)) }}
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Purpose:</td>
                         <td class="col-8 p-1">
-                          {{ $pca->purpose }}
+                          {{ $advanceEntry->purpose }}
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Budget Amount:</td>
                         <td class="col-8 p-1">
-                          {{ monefy($pca->budget_amt) }}
+                          {{ monefy($advanceEntry->budget_amt) }}
                         </td>
                       </tr>
-                      @if($pca->actual_amt > 0)
+                      @if($advanceEntry->actual_amt > 0)
                         <tr>
                           <td class="col-4 trlabel ps-2">Actual Amount:</td>
                           <td class="col-8 p-1">
-                            {{ monefy($pca->actual_amt) }}
+                            {{ monefy($advanceEntry->actual_amt) }}
                           </td>
                         </tr>
                         <tr>
                           <td class="col-4 trlabel ps-2">(Over)/Under:</td>
                           <td class="col-8 p-1">
-                            @if($pca->variance_value < 0)
-                              <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($pca->variance_value)) }}) For Reimbursement</span>
-                            @elseif($pca->variance_value > 0)
-                              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($pca->variance_value)) }}) For Return</span>
+                            @if($advanceEntry->variance_value < 0)
+                              <span class="text-danger"><i class="ti ti-arrow-narrow-up me-1"></i>({{ monefy(abs($advanceEntry->variance_value)) }}) For Reimbursement</span>
+                            @elseif($advanceEntry->variance_value > 0)
+                              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>({{ monefy(abs($advanceEntry->variance_value)) }}) For Return</span>
                             @else
                               -
                             @endif
@@ -109,7 +109,7 @@
               <div class="col-1"></div>
             </div>
 
-            @if($pca->liquidations()->count() > 0 && $pca->actual_amt == null)
+            @if($advanceEntry->liquidations()->count() > 0 && $advanceEntry->actual_amt == null)
             <div id="liquidation-formx">
               <div class="row mt-3">
                 <div class="col-3">
@@ -134,7 +134,7 @@
                         </tr>
                       </thead>
                       <tbody>
-                        @foreach($pca->liquidations as $lq)
+                        @foreach($advanceEntry->liquidations as $lq)
                         <tr>
                           {{-- <td>{{ $lq->id }}</td> --}}
                           <td>{{ $lq->budget_item ?? '-' }}</td>
@@ -150,7 +150,7 @@
               </div>
             </div>
             @endif
-            @if($pca->actual_amt > 0)
+            @if($advanceEntry->actual_amt > 0)
             <div id="liquidation-form">
               <div class="row mt-3">
                 <div class="col-3">
@@ -179,7 +179,7 @@
                 <div class="col-10">
                   <div class="card-table table-responsive">
                     <ol>
-                      @foreach($pca->liquidations as $lq)
+                      @foreach($advanceEntry->liquidations as $lq)
                       <li>
                         <strong>Budget Item:</strong> {{ $lq->budget_item }}<br>
                         <strong>Purpose:</strong> {{ $lq->purpose }}<br>
@@ -211,7 +211,7 @@
                 </div>
                 <div class="col-1"></div>
               </div>
-                @if($pca->reimbursemnt || $pca->cashReturn)
+                @if($advanceEntry->reimbursemnt || $advanceEntry->cashReturn)
                 <div class="row mt-3 pagebreak">
                   <div class="col-3">
                   </div>
@@ -225,24 +225,24 @@
                   <div class="col-1"></div>
                   <div class="col-10">
                     <dl class="row mt-2">
-                      @if($pca->variance_value < 0)
+                      @if($advanceEntry->variance_value < 0)
                         <dt class="col-sm-4 trline">Cash Reimbursed</dt>
-                        <dd class="col-sm-8">{{ monefy($pca->reimbursement->cash_reimbursed) }}</dd>
+                        <dd class="col-sm-8">{{ monefy($advanceEntry->reimbursement->cash_reimbursed) }}</dd>
                         <dt class="col-sm-4 trline">Reimbursed By</dt>
-                        <dd class="col-sm-8">{{ $pca->reimbursement->reimbursed_by }}</dd>
+                        <dd class="col-sm-8">{{ $advanceEntry->reimbursement->reimbursed_by }}</dd>
                         <dt class="col-sm-4 trline">Reimbursed Date</dt>
-                        <dd class="col-sm-8">{{ date('M d, Y', strtotime($pca->reimbursement->reimbursed_date)) }}</dd>
+                        <dd class="col-sm-8">{{ date('M d, Y', strtotime($advanceEntry->reimbursement->reimbursed_date)) }}</dd>
                         <dt class="col-sm-4 trline">Variance</dt>
-                        <dd class="col-sm-8">{{ monefy(abs($pca->reimbursement->variance_value)) }}</dd>
+                        <dd class="col-sm-8">{{ monefy(abs($advanceEntry->reimbursement->variance_value)) }}</dd>
                       @else
                         <dt class="col-sm-4 trline">Cash Returned</dt>
-                        <dd class="col-sm-8">{{ monefy($pca->cashReturn->cash_returned) }}</dd>
+                        <dd class="col-sm-8">{{ monefy($advanceEntry->cashReturn->cash_returned) }}</dd>
                         <dt class="col-sm-4 trline">Received By</dt>
-                        <dd class="col-sm-8">{{ $pca->cashReturn->received_by }}</dd>
+                        <dd class="col-sm-8">{{ $advanceEntry->cashReturn->received_by }}</dd>
                         <dt class="col-sm-4 trline">Cash Returned Date</dt>
-                        <dd class="col-sm-8">{{ date('M d, Y', strtotime($pca->cashReturn->returned_date)) }}</dd>
+                        <dd class="col-sm-8">{{ date('M d, Y', strtotime($advanceEntry->cashReturn->returned_date)) }}</dd>
                         <dt class="col-sm-4 trline">Variance</dt>
-                        <dd class="col-sm-8">{{ monefy(abs($pca->cashReturn->variance_value)) }}</dd>
+                        <dd class="col-sm-8">{{ monefy(abs($advanceEntry->cashReturn->variance_value)) }}</dd>
                       @endif
                     </dl>
                   </div>
@@ -261,9 +261,9 @@
                 <div class="row mt-3 mb-3">
                   <div class="col-1"></div>
                   <div class="col-10">
-                  @foreach($pca->liquidations as $lq)
+                  @foreach($advanceEntry->liquidations as $lq)
                     @if(!is_null($lq->attachments()->count() > 0))
-                      <h3>CA{{ $pca->code }}.{{ $pca->liquidations()->count() > 0? 'LQ'.$pca->code:'' }}.SD{{ $lq->code }}</h3>
+                      <h3>CA{{ $advanceEntry->code }}.{{ $advanceEntry->liquidations()->count() > 0? 'LQ'.$advanceEntry->code:'' }}.SD{{ $lq->code }}</h3>
 
                       @foreach($lq->attachments as $atmt)
                         @php
@@ -306,7 +306,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Prepared By:</label>
-                            <strong>{{ $pca->creator->full_name }}</strong>
+                            <strong>{{ $advanceEntry->creator->full_name }}</strong>
                           </td>
                         </tr>
                       </table>
@@ -316,7 +316,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Approved By: </label>
-                            <strong>{{ $pca->approved_by ?? '' }}</strong>
+                            <strong>{{ $advanceEntry->approved_by ?? '' }}</strong>
                           </td>
                         </tr>
                       </table>
@@ -326,7 +326,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Released By: </label>
-                            <strong>{{ $pca->released_by ?? '' }}</strong>
+                            <strong>{{ $advanceEntry->released_by ?? '' }}</strong>
                           </td>
                         </tr>
                       </table>
@@ -336,7 +336,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Validated By: </label>
-                            <strong>{{ $pca->validated_by ?? '' }}</strong>
+                            <strong>{{ $advanceEntry->validated_by ?? '' }}</strong>
                           </td>
                         </tr>
                       </table>
@@ -346,7 +346,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Liquidated By: </label>
-                            <strong>{{ $pca->liquidated_by ?? '' }}</strong>
+                            <strong>{{ $advanceEntry->liquidated_by ?? '' }}</strong>
                           </td>
                         </tr>
                       </table>
@@ -362,16 +362,16 @@
       </div>
 
       <div class="col-lg-3">
-        @if($pca->status == 'draft')
+        @if($advanceEntry->status == 'draft')
           @include('_particles.outflows-cta.pca-draft', ['side' => 'deep'])
         @endif
 
-        @if($pca->status == 'liquidated')
+        @if($advanceEntry->status == 'liquidated')
           <div class="card border-0 mb-3">
             <div class="card-body row m-1">
               <label class="form-label">For CALF Closing Requirements</label>
               @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
-              @if($pca->reimbursement || $pca->cashReturn)
+              @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
                 @include('_partials.displays.span-check', ['log' => 'Cash Return/Reimbursement exists'])
               @else
                 @include('_partials.displays.span-x', ['log' => 'Cash Return/Reimbursement does not exist'])
@@ -380,25 +380,25 @@
           </div>
         @endif
 
-        @if($pca->status == 'liquidated' && $pca->paymentRequest && $pca->paymentRequest->status == 'Closed' && $pca->liquidations->whereNotNull('actual_amt')->count() > 0)
-          @if($pca->reimbursement || $pca->cashReturn)
+        @if($advanceEntry->status == 'liquidated' && $advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed' && $advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
+          @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
             @include('_partials.forms.approve-entry', [
               'url' => route('deep.project-cash-advances.approve', $cipher)
             ])
           @endif
         @else
-          @if($pca->status == 'uploaded')
+          @if($advanceEntry->status == 'uploaded')
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
                 <label class="form-label">For Liquidation Requirements</label>
-                @if($pca->paymentRequest)
+                @if($advanceEntry->paymentRequest)
                   @include('_partials.displays.span-check', ['log' => 'Payment Request exists'])
-                  @if($pca->paymentRequest->status != 'Closed')
+                  @if($advanceEntry->paymentRequest->status != 'Closed')
                     @include('_partials.displays.span-x', ['log' => 'Payment Request is not yet closed'])
-                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $pca])
+                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $advanceEntry])
                   @else
                     @include('_partials.displays.span-check', ['log' => 'Payment Request is closed'])
-                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $pca])
+                    @include('_particles.outflows-cta.ca-switcher', ['ca' => $advanceEntry])
                   @endif
                 @else
                   @include('_partials.displays.span-x', ['log' => 'Payment Request does not exist'])
@@ -408,41 +408,41 @@
           @endif
         @endif
 
-        @if($pca->payment_request_id)
+        @if($advanceEntry->payment_request_id)
           @include('_particles.related-prf', [
             'side' => 'deep',
-            'pr' => $pca->paymentRequest
+            'pr' => $advanceEntry->paymentRequest
           ])
         @else
-          @if($pca->status == 'uploaded')
-            @include('_partials.forms.prf-create', ['side' => 'deep','ca'=>$pca])
+          @if($advanceEntry->status == 'uploaded')
+            @include('_partials.forms.prf-create', ['side' => 'deep','ca'=>$advanceEntry])
           @endif
         @endif
 
-        @if($pca->status == 'submitted')
+        @if($advanceEntry->status == 'submitted')
           @include('_partials.forms.file-upload', [
             'url' => route('deep.project-cash-advances.upload', $cipher),
             'entity' => 'Project Cash Advance'
           ])
         @endif
 
-        @if($pca->status == 'liquidated')
-          {{-- @if($pca->reimbursement || $pca->cashReturn)
+        @if($advanceEntry->status == 'liquidated')
+          {{-- @if($advanceEntry->reimbursement || $advanceEntry->cashReturn)
             @include('_partials.forms.approve-entry', [
-              'url' => route('deep.project-cash-advances.approve', vaultin($pca->code))
+              'url' => route('deep.project-cash-advances.approve', vaultin($advanceEntry->code))
             ])
           @else
         @endif --}}
-          @include('_partials.forms.cash-end', ['ca' => $pca, 'side' => 'deep'])
+          @include('_partials.forms.cash-end', ['ca' => $advanceEntry, 'side' => 'deep'])
         @endif
 
-        @if($pca->status == 'uploaded')
-          @if($pca->creator_id == auser()->id)
+        @if($advanceEntry->status == 'uploaded')
+          @if($advanceEntry->creator_id == auser()->id)
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
                 <div class="d-grid gap-2">
-                  @if($pca->paymentRequest && $pca->paymentRequest->status == 'Closed')
-                  <a id="attach-liquidation-link" href="{{ route('deep.project-cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $pca->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
+                  @if($advanceEntry->paymentRequest && $advanceEntry->paymentRequest->status == 'Closed')
+                  <a id="attach-liquidation-link" href="{{ route('deep.project-cash-advances.liquidize', $cipher) }}" class="btn btn-outline-primary mb-1"><i class="ti ti-layout-grid-add icon"></i> <span>{{ $advanceEntry->status == 'liquidated'? 'Edit':'Attach' }} Liquidation</span>
                   </a>
                   @else
                   @endif
@@ -454,10 +454,10 @@
 
         @include('_partials.multiple-uploads', [
           'folder' => 'Outflows',
-          'model' => $pca
+          'model' => $advanceEntry
         ])
 
-        @if($pca->status != 'draft')
+        @if($advanceEntry->status != 'draft')
           @include('_particles.print-doc')
         @endif
 

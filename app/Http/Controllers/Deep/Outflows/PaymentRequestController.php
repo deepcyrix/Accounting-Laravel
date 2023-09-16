@@ -77,21 +77,21 @@ class PaymentRequestController extends Controller
         $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
 
         if ($request->has('caid')) {
-            $ca = CashAdvance::whereCode(vaultout($request->caid))->first();
-            $pca = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
+            $advanceEntry = CashAdvance::whereCode(vaultout($request->caid))->first();
+            $advanceEntry = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
             $cv = CashVoucher::whereCode(vaultout($request->caid))->first();
             $chv = CheckVoucher::whereCode(vaultout($request->caid))->first();
             $pcv = PettyCashVoucher::whereCode(vaultout($request->caid))->first();
             $txv = TelexVoucher::whereCode(vaultout($request->caid))->first();
-            if ($ca && $ca->payment_request_id == null) {
-                if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
+            if ($advanceEntry && $advanceEntry->payment_request_id == null) {
+                if ($advanceEntry->status == 'submitted' || $advanceEntry->status == 'uploaded') {
                     $caid = $request->caid;
 
                     return view(userSide() . '.outflows.payment-requests.wca', compact('breadcrumbs', 'payees', 'caid', 'ca', 'organization', 'projects', 'signatories'));
                 }
             }
-            if ($pca && $pca->payment_request_id == null) {
-                if ($pca->status == 'submitted' || $pca->status == 'uploaded') {
+            if ($advanceEntry && $advanceEntry->payment_request_id == null) {
+                if ($advanceEntry->status == 'submitted' || $advanceEntry->status == 'uploaded') {
                     $pcaid = $request->caid;
 
                     return view(userSide() . '.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'organization', 'projects', 'signatories'));
@@ -125,7 +125,7 @@ class PaymentRequestController extends Controller
 
                 return view(userSide() . '.outflows.payment-requests.wtv', compact('breadcrumbs', 'txvid', 'payees', 'txv', 'organization', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
             }
-            if (!$pca && !$ca && !$cv && !$chv && !$pcv && !$txv) {
+            if (!$advanceEntry && !$advanceEntry && !$cv && !$chv && !$pcv && !$txv) {
                 return redirect()->route('deep.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this entry.');
             }
         }
@@ -167,40 +167,40 @@ class PaymentRequestController extends Controller
 
             switch($request->request_type) {
                 case 'ca':
-                    $ca = CashAdvance::find($request->cash_advance_id);
-                    if ($ca->hasExistingRelatedToPaymentRequest()) {
+                    $advanceEntry = CashAdvance::find($request->cash_advance_id);
+                    if ($advanceEntry->hasExistingRelatedToPaymentRequest()) {
                         return redirect()->route('deep.payment-requests.index')
                             ->withDanger('Cash Advance already has payment request');
                     }
-                    $ca->payment_request_id = $pr->id;
-                    $ca->save();
+                    $advanceEntry->payment_request_id = $pr->id;
+                    $advanceEntry->save();
 
-                    $pr->total_amt = $ca->budget_amt;
-                    $pr->purpose = $ca->purpose;
-                    $pr->requestor = $ca->requestor;
+                    $pr->total_amt = $advanceEntry->budget_amt;
+                    $pr->purpose = $advanceEntry->purpose;
+                    $pr->requestor = $advanceEntry->requestor;
                     $pr->project_id = $project->id;
                     $pr->save();
 
                     tracelog($pr, 'created from cash advance');
-                    tracelog($ca, 'linked with payment request');
+                    tracelog($advanceEntry, 'linked with payment request');
                     break;
                 case 'pca':
-                    $pca = ProjectCashAdvance::find($request->project_cash_advance_id);
-                    if ($pca->hasExistingRelatedToPaymentRequest()) {
+                    $advanceEntry = ProjectCashAdvance::find($request->project_cash_advance_id);
+                    if ($advanceEntry->hasExistingRelatedToPaymentRequest()) {
                         return redirect()->route('deep.payment-requests.index')
                             ->withDanger('Project Cash Advance already has payment request');
                     }
-                    $pca->payment_request_id = $pr->id;
-                    $pca->save();
+                    $advanceEntry->payment_request_id = $pr->id;
+                    $advanceEntry->save();
 
-                    $pr->total_amt = $pca->budget_amt;
-                    $pr->purpose = $pca->purpose;
-                    $pr->requestor = $pca->requestor;
+                    $pr->total_amt = $advanceEntry->budget_amt;
+                    $pr->purpose = $advanceEntry->purpose;
+                    $pr->requestor = $advanceEntry->requestor;
                     $pr->project_id = $project->id;
                     $pr->save();
 
                     tracelog($pr, 'created from project cash advance');
-                    tracelog($pca, 'linked with payment request');
+                    tracelog($advanceEntry, 'linked with payment request');
                     break;
                 default:
                     if ($request->cash_voucher_id) {
@@ -445,32 +445,32 @@ class PaymentRequestController extends Controller
 
             switch($request->request_type) {
                 case 'ca':
-                    $ca = CashAdvance::find($request->cash_advance_id);
-                    $ca->payment_request_id = $pr->id;
-                    $ca->save();
+                    $advanceEntry = CashAdvance::find($request->cash_advance_id);
+                    $advanceEntry->payment_request_id = $pr->id;
+                    $advanceEntry->save();
 
-                    $pr->total_amt = $ca->budget_amt;
-                    $pr->purpose = $ca->purpose;
-                    $pr->requestor = $ca->requestor;
+                    $pr->total_amt = $advanceEntry->budget_amt;
+                    $pr->purpose = $advanceEntry->purpose;
+                    $pr->requestor = $advanceEntry->requestor;
                     $pr->project_id = $project->id;
                     $pr->save();
 
                     tracelog($pr, 'created from cash advance');
-                    tracelog($ca, 'linked with payment request');
+                    tracelog($advanceEntry, 'linked with payment request');
                     break;
                 case 'pca':
-                    $pca = ProjectCashAdvance::find($request->project_cash_advance_id);
-                    $pca->payment_request_id = $pr->id;
-                    $pca->save();
+                    $advanceEntry = ProjectCashAdvance::find($request->project_cash_advance_id);
+                    $advanceEntry->payment_request_id = $pr->id;
+                    $advanceEntry->save();
 
-                    $pr->total_amt = $pca->budget_amt;
-                    $pr->purpose = $pca->purpose;
-                    $pr->requestor = $pca->requestor;
+                    $pr->total_amt = $advanceEntry->budget_amt;
+                    $pr->purpose = $advanceEntry->purpose;
+                    $pr->requestor = $advanceEntry->requestor;
                     $pr->project_id = $project->id;
                     $pr->save();
 
                     tracelog($pr, 'created from project cash advance');
-                    tracelog($pca, 'linked with payment request');
+                    tracelog($advanceEntry, 'linked with payment request');
                     break;
                 default:
                     $pr->requestor = $request->requestor;
@@ -567,9 +567,9 @@ class PaymentRequestController extends Controller
         // $pr->save();
 
         // if ($request->cash_advance_id) {
-        //     $ca = CashAdvance::find($request->cash_advance_id);
-        //     $ca->payment_request_id = $pr->id;
-        //     $ca->save();
+        //     $advanceEntry = CashAdvance::find($request->cash_advance_id);
+        //     $advanceEntry->payment_request_id = $pr->id;
+        //     $advanceEntry->save();
         // } else {
         //     $pr->total_amt = $request->total_amt_breakdown_inp;
         //     $pr->save();
@@ -657,32 +657,32 @@ class PaymentRequestController extends Controller
 
             switch($request->request_type) {
                 case 'ca':
-                    $ca = CashAdvance::find($request->cash_advance_id);
-                    $ca->payment_request_id = $pr->id;
-                    $ca->save();
+                    $advanceEntry = CashAdvance::find($request->cash_advance_id);
+                    $advanceEntry->payment_request_id = $pr->id;
+                    $advanceEntry->save();
 
-                    $pr->total_amt = $ca->budget_amt;
-                    $pr->purpose = $ca->purpose;
-                    $pr->requestor = $ca->requestor;
+                    $pr->total_amt = $advanceEntry->budget_amt;
+                    $pr->purpose = $advanceEntry->purpose;
+                    $pr->requestor = $advanceEntry->requestor;
                     $pr->project_id = $project->id;
                     $pr->save();
 
                     tracelog($pr, 'created from cash advance');
-                    tracelog($ca, 'linked with payment request');
+                    tracelog($advanceEntry, 'linked with payment request');
                     break;
                 case 'pca':
-                    $pca = ProjectCashAdvance::find($request->project_cash_advance_id);
-                    $pca->payment_request_id = $pr->id;
-                    $pca->save();
+                    $advanceEntry = ProjectCashAdvance::find($request->project_cash_advance_id);
+                    $advanceEntry->payment_request_id = $pr->id;
+                    $advanceEntry->save();
 
-                    $pr->total_amt = $pca->budget_amt;
-                    $pr->purpose = $pca->purpose;
-                    $pr->requestor = $pca->requestor;
+                    $pr->total_amt = $advanceEntry->budget_amt;
+                    $pr->purpose = $advanceEntry->purpose;
+                    $pr->requestor = $advanceEntry->requestor;
                     $pr->project_id = $project->id;
                     $pr->save();
 
                     tracelog($pr, 'created from project cash advance');
-                    tracelog($pca, 'linked with payment request');
+                    tracelog($advanceEntry, 'linked with payment request');
                     break;
                 default:
                     $pr->requestor = $request->requestor;

@@ -58,9 +58,9 @@
                         <td class="col-8 p-1">
                           <select class="form-control calfselectx" name="cash_advance_id" id="ca-select">
                             <option selected disabled>Select</option>
-                            @foreach($cashAdvances as $ca)
-                              <option id="{{ $ca->code }}" value="{{ $ca->id }}"
-                                {{ isset($pr->cashAdvance->id) ? ($ca->id == $pr->cashAdvance->id ? 'selected' : '') : ''}}>{{ $ca->cash_advance_entry }}</option>
+                            @foreach($cashAdvances as $advanceEntry)
+                              <option id="{{ $advanceEntry->code }}" value="{{ $advanceEntry->id }}"
+                                {{ isset($pr->cashAdvance->id) ? ($advanceEntry->id == $pr->cashAdvance->id ? 'selected' : '') : ''}}>{{ $advanceEntry->cash_advance_entry }}</option>
                             @endforeach
                           </select>
                         </td>
@@ -70,10 +70,10 @@
                         <td class="col-8 p-1">
                           <select class="form-control calfselectx" name="project_cash_advance_id" id="pca-select">
                             <option selected disabled>Select</option>
-                            @foreach($projectCashAdvances as $pca)
-                              <option id="{{ $pca->code }}" value="{{ $pca->id }}"
-                                {{ isset($pr->projectCashAdvance->id) ? ($ca->id == $pr->projectCashAdvance->id ? 'selected' : '') : ''}}>
-                                {{ $pca->cash_advance_entry }}
+                            @foreach($projectCashAdvances as $advanceEntry)
+                              <option id="{{ $advanceEntry->code }}" value="{{ $advanceEntry->id }}"
+                                {{ isset($pr->projectCashAdvance->id) ? ($advanceEntry->id == $pr->projectCashAdvance->id ? 'selected' : '') : ''}}>
+                                {{ $advanceEntry->cash_advance_entry }}
                               </option>
                             @endforeach
                           </select>
@@ -467,13 +467,13 @@
     });
 
     switch (selectOption) {
-      @foreach($cashAdvances as $ca)
-        case "{{ $ca->id }}":
-          $('#requestor_readonly_span').text("{{ $ca->requestor }}");
-          $('#purpose_readonly_span').text("{{ $ca->purpose }}");
-          $('#budget-total-amt-double').text("{{ monefy($ca->budget_amt) }}");
+      @foreach($cashAdvances as $advanceEntry)
+        case "{{ $advanceEntry->id }}":
+          $('#requestor_readonly_span').text("{{ $advanceEntry->requestor }}");
+          $('#purpose_readonly_span').text("{{ $advanceEntry->purpose }}");
+          $('#budget-total-amt-double').text("{{ monefy($advanceEntry->budget_amt) }}");
 
-          var mapLiquidations = {!! $ca->liquidations->toJson() !!};
+          var mapLiquidations = {!! $advanceEntry->liquidations->toJson() !!};
           var msx = '';
           mapLiquidations.forEach(function(lq) {
             msx = msx + `<div class="col-5">` + lq.budget_item + `</div><div class="col-5">SD` + lq.purpose + `</div><div class="col-2 text-end">` + formatter.format(lq.budget_amt) + `</div>`;
@@ -501,14 +501,14 @@
       currency: 'PHP',
     });
     switch (selectOption) {
-      @foreach($projectCashAdvances as $pca)
-        case "{{ $pca->id }}":
-          $('#project_readonly_span').html("{{ $pca->project->name }}/<strong>{{ $organization->name }}</strong>");
-          $('#requestor_readonly_span').text("{{ $pca->requestor }}");
-          $('#purpose_readonly_span').text("{{ $pca->purpose }}");
-          $('#budget-total-amt-double').text("{{ monefy($pca->budget_amt) }}");
+      @foreach($projectCashAdvances as $advanceEntry)
+        case "{{ $advanceEntry->id }}":
+          $('#project_readonly_span').html("{{ optional($advanceEntry->project)->name }}/<strong>{{ $organization->name }}</strong>");
+          $('#requestor_readonly_span').text("{{ $advanceEntry->requestor }}");
+          $('#purpose_readonly_span').text("{{ $advanceEntry->purpose }}");
+          $('#budget-total-amt-double').text("{{ monefy($advanceEntry->budget_amt) }}");
 
-          var mapLiquidations = {!! $pca->liquidations->toJson() !!};
+          var mapLiquidations = {!! $advanceEntry->liquidations->toJson() !!};
           var msx = '';
           mapLiquidations.forEach(function(lq) {
             msx = msx + `<div class="col-5">` + lq.budget_item + `</div><div class="col-5">SD` + lq.purpose + `</div><div class="col-2 text-end">` + formatter.format(lq.budget_amt) + `</div>`;

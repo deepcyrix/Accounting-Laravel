@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Portal\CaQuickStoreRequest;
 use App\Http\Requests\Portal\CashAdvanceStoreRequest;
 use App\Http\Requests\Portal\CashAdvanceUpdateRequest;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
+use App\Models\Project;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\Liquidation;
+use App\Models\Outflows\ProjectLiquidation;
 use App\Models\Outflows\PaymentRequest;
 use App\Notifications\StatusChangedNotification;
 use Illuminate\Http\Request;
@@ -28,251 +31,357 @@ class BaseCashAdvanceController extends Controller
     protected $ucModulePlural;
     protected $ucModuleSingle;
 
+    protected function setModuleName($kbModulePlural)
+    {
+        $subModuleMap = [
+            'cash-advances' => Liquidation::class,
+            'project-cash-advances' => ProjectLiquidation::class,
+        ];
+
+        $classPrefix = 'App\Models\Outflows\\';
+        $requestClassPrefix = 'App\Http\Requests\Advances\\';
+        $this->kbModulePlural = $kbModulePlural;
+        $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
+        $this->subModuleClass = $subModuleMap[$this->kbModulePlural];
+        $this->moduleRequestClass = $requestClassPrefix .
+            kebabToPascal($this->kbModulePlural) . 'StoreRequest';
+        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
+        $this->ucModuleSingle = singularize($this->ucModulePlural);
+    }
+
+    private function getReturnPath($redirect, $isView = false)
+    {
+        $userSide = userSide();
+        $moduleGroup = $isView ? "outflows.$this->kbModulePlural" : $this->kbModulePlural;
+
+        return "$userSide.$moduleGroup.$redirect";
+    }
+
+    private function getOrganization()
+    {
+        return auser()->organization;
+    }
+
+    private function getCashAdvanceField()
+    {
+        return kebabToSnake($this->kbModulePlural) . '_id';
+    }
+
     public function index(Request $request)
     {
-        $this->authorize('view-any', CashAdvance::class);
-        $organization = auser()->organization;
+        $this->authorize('view-any', $this->moduleClass);
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => 'Home'],
-            ['name' => 'Documents'],
-            ['name' => 'Cash Advances for ' . $organization->name],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
+            ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
         $search = $request->get('search', '');
-        $cashAdvances = CashAdvance::organizationWide()
+        $advances = $this->moduleClass::organizationWide()
             ->sortable()
             ->search($search)
             ->latest();
 
-        $cashAdvances = setSessionDateRangePaginate($request, 'cashAdvances', $cashAdvances, 'request_date');
+        $advances = setSessionDateRangePaginate($request, 'advances', $advances, 'request_date');
 
         if ($request->ajax()) {
-            return view('portal.outflows.cash-advances.table', compact('cashAdvances'));
+            return view($this->getReturnPath('table', 1), compact('advances'));
         }
 
-        return view('portal.outflows.cash-advances.index', compact('breadcrumbs', 'cashAdvances', 'search'));
+        return view($this->getReturnPath('index', 1),
+            compact('breadcrumbs', 'advances', 'search'));
     }
 
     public function create()
     {
-        $this->authorize('create', CashAdvance::class);
-        $organization = auser()->organization;
+        $this->authorize('create', $this->moduleClass);
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=> "/", 'name' => 'Home'],
-            ['name' => 'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name' => $this->ucModulePlural],
-            ['name' => 'Create Cash Advance Entry for ' . $organization->name],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
         $signatories = DefaultSignatory::organizationWide()
-                ->where('document_type', 'cash-advances')->get()->sortBy('level');
+            ->typeWide($this->kbModulePlural)
+            ->get()->sortBy('level');
+        $projects = null;
+        if($this->kbModulePlural == 'project-cash-advances'){
+            $projects = Project::all();
+        }
 
-        return view(userSide() . '.outflows.cash-advances.create', compact('breadcrumbs', 'organization', 'signatories'));
+        return view($this->getReturnPath('create', 1),
+            compact('breadcrumbs', 'organization', 'signatories', 'projects'));
     }
 
     public function quickCreate()
     {
-        $this->authorize('create', CashAdvance::class);
-        $organization = auser()->organization;
+        $this->authorize('create', $this->moduleClass);
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=> "/", 'name' => 'Home'],
-            ['name' => 'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name' => $this->ucModulePlural],
-            ['name' => 'Create Cash Advance Entry for ' . $organization->name],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
 
-        $signatories = DefaultSignatory::organizationWide()
-                ->where('document_type', 'cash-advances')->get()->sortBy('level');
+        $projects = null;
+        if($this->kbModulePlural == 'project-cash-advances'){
+            $projects = Project::all();
+        }
 
-        return view('portal.outflows.cash-advances.quick-create', compact('breadcrumbs', 'organization', 'signatories'));
+        $signatories = DefaultSignatory::organizationWide()
+                ->typeWide($this->kbModulePlural)->get()->sortBy('level');
+
+        return view($this->getReturnPath('create', 1),
+            compact('breadcrumbs', 'organization', 'signatories', 'projects'));
     }
 
     public function quickStore(CaQuickStoreRequest $request)
     {
-        $this->authorize('create', CashAdvance::class);
+        $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
         try {
-            $organization = auser()->organization;
-            $ca = new CashAdvance();
-            $ca->organization_id = $organization->id;
-            $ca->creator_id = auser()->id;
-            $ca->request_date = $request->request_date;
-            $ca->requestor = $request->requestor;
-            $ca->status = $request->status;
-            $ca->budget_amt = $request->budget_amt;
-            $ca->purpose = $request->purpose;
-            $ca->save();
-            createSignatories($ca, $request);
+            $organization = $this->getOrganization();
+            $advanceEntry = new $this->moduleClass();
+            $advanceEntry->organization_id = $organization->id;
+            $advanceEntry->creator_id = auser()->id;
+            $advanceEntry->request_date = $request->request_date;
+            $advanceEntry->requestor = $request->requestor;
+            $advanceEntry->status = $request->status;
+            $advanceEntry->budget_amt = $request->budget_amt;
+            $advanceEntry->purpose = $request->purpose;
 
-            if ($ca->status == 'draft') {
-                $ca->drafted_date = date('Y-m-d H:i:s');
-                $ca->save();
-                tracelog($ca, 'drafted without breakdown');
+            if($this->kbModulePlural == 'project-cash-advances') {
+                if (is_numeric($request->project)) {
+                    $project = Project::find($request->project);
+                    if (!$project) {
+                        return redirect()
+                            ->route('portal.payment-requests.index')
+                            ->withDanger("Invalid Project ID received");
+                    }
+                } else {
+                    $project = Project::create([
+                        'name' => $request->project,
+                    ]);
+                }
+                $advanceEntry->project_id = $project->id;
+            }
+            $advanceEntry->save();
+            createSignatories($advanceEntry, $request);
+
+            if ($advanceEntry->status == 'draft') {
+                $advanceEntry->drafted_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                tracelog($advanceEntry, "drafted without breakdown");
             } else {
-                $ca->submitted_date = date('Y-m-d H:i:s');
-                $ca->save();
-                tracelog($ca, 'saved for printing without breakdown');
+                $advanceEntry->submitted_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                tracelog($advanceEntry, "saved for printing without breakdown");
             }
             DB::commit();
             $status_msg = [
-                'draft' => 'Cash Advance entry saved as draft!',
-                'submitted' => 'Cash Advance entry saved for printing!',
+                'draft' => "$this->ucModuleSingle entry saved as draft!",
+                'submitted' => "$this->ucModuleSingle entry saved for printing!",
             ];
 
-            return redirect()->route('portal.cash-advances.show', vaultin($ca->code))->withSuccess($status_msg[$request->status]);
+            return redirect()
+                ->route($this->getReturnPath('show'), vaultin($advanceEntry->code))
+                ->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.cash-advances.index')
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
-    public function store(CashAdvanceStoreRequest $request)
+    public function store(Request $request)
     {
-        $this->authorize('create', CashAdvance::class);
+        $request->validate((new $this->moduleRequestClass())->rules());
+        $this->authorize('create', $this->moduleClass);
         DB::beginTransaction();
         try {
-            $organization = auser()->organization;
-            $ca = new CashAdvance();
-            $ca->organization_id = $organization->id;
-            $ca->creator_id = auser()->id;
-            $ca->request_date = $request->request_date;
-            $ca->requestor = $request->requestor;
-            $ca->status = $request->status;
-            $ca->budget_amt = $request->budget_amt;
-            $ca->purpose = $request->purpose;
-            $ca->save();
-            createSignatories($ca, $request);
+            $organization = $this->getOrganization();
+            $advanceEntry = new $this->moduleClass();
+            $advanceEntry->organization_id = $organization->id;
+            $advanceEntry->creator_id = auser()->id;
+            $advanceEntry->request_date = $request->request_date;
+            $advanceEntry->requestor = $request->requestor;
+            $advanceEntry->status = $request->status;
+            $advanceEntry->budget_amt = $request->budget_amt;
+            $advanceEntry->purpose = $request->purpose;
+            if($this->kbModulePlural == 'project-cash-advances') {
+                if (is_numeric($request->project)) {
+                    $project = Project::find($request->project);
+                    if (!$project) {
+                        return redirect()
+                            ->route('portal.payment-requests.index')
+                            ->withDanger("Invalid Project ID received");
+                    }
+                } else {
+                    $project = Project::create([
+                        'name' => $request->project,
+                    ]);
+                }
+                $advanceEntry->project_id = $project->id;
+            }
+            $advanceEntry->save();
+            createSignatories($advanceEntry, $request);
 
+            $cashAdvanceField = $this->getCashAdvanceField();
             $count = count($request->lq_item_group);
             for ($i = 0; $i < $count; $i++) {
-                $lq = new Liquidation();
+                $lq = new $this->subModuleClass();
                 $lq->organization_id = $organization->id;
-                $lq->cash_advance_id = $ca->id;
+                $lq->$cashAdvanceField = $advanceEntry->id;
                 $lq->budget_item = $request->lq_item_group[$i]['lq_budget_item'];
                 $lq->budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
                 $lq->purpose = $request->lq_item_group[$i]['lq_purpose'];
                 $lq->save();
             }
 
-            if ($ca->status == 'draft') {
-                $ca->drafted_date = date('Y-m-d H:i:s');
-                $ca->save();
-                tracelog($ca, 'drafted');
+            if ($advanceEntry->status == 'draft') {
+                $advanceEntry->drafted_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                tracelog($advanceEntry, "drafted");
             } else {
-                $ca->submitted_date = date('Y-m-d H:i:s');
-                $ca->save();
-                tracelog($ca, 'saved for printing');
+                $advanceEntry->submitted_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                tracelog($advanceEntry, "saved for printing");
             }
             DB::commit();
             $status_msg = [
-                'draft' => 'Cash Advance entry saved as draft!',
-                'submitted' => 'Cash Advance entry saved for printing!',
+                'draft' => "$this->ucModuleSingle entry saved as draft!",
+                'submitted' => "$this->ucModuleSingle entry saved for printing!",
             ];
 
-            return redirect()->route('portal.cash-advances.show', vaultin($ca->code))->withSuccess($status_msg[$request->status]);
+            return redirect()->route($this->getReturnPath('show'), vaultin($advanceEntry->code))->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.cash-advances.index')
+            return redirect()->route($this->getReturnPath('index'))
                 ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
     public function show(Request $request, $cipher)
     {
-        $organization = auser()->organization;
-        $ca = CashAdvance::organizationWide()->where('code', vaultout($cipher))->first();
-        $this->authorize('view', $ca, CashAdvance::class);
+        $organization = $this->getOrganization();
+        $advanceEntry = $this->moduleClass::organizationWide()
+            ->where('code', vaultout($cipher))->first();
+        $this->authorize('view', $advanceEntry, $this->moduleClass);
 
-        if ($ca && $ca->organization_id == auser()->active_organization_id) {
+        if ($advanceEntry && $advanceEntry->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> "/", 'name' => 'Home'],
-                ['name' => 'Documents'],
-                ['link'=> route('portal.cash-advances.index'), 'name' => $this->ucModulePlural],
-                ['name'=>   'Cash Advance Entry details'],
+                ['link' => "/", 'name' => "Home"],
+                ['name' => "Documents"],
+                ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+                ['name' =>   "$this->ucModuleSingle Entry details"],
             ];
 
             $steps = [
-                ['status' => 'draft', 'date' => humanify($ca->drafted_date), 'display' => 'Draft'],
-                ['status' => 'submitted', 'date' => humanify($ca->submitted_date), 'display' => 'For Printing'],
-                ['status' => 'uploaded', 'date' => humanify($ca->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
-                ['status' => 'liquidated', 'date' => humanify($ca->liquidated_date), 'display' => 'With Liquidations'],
-                ['status' => 'approved', 'date' => humanify($ca->approved_date), 'display' => 'Closed'],
+                ['status' => 'draft', 'date' => humanify($advanceEntry->drafted_date), 'display' => 'Draft'],
+                ['status' => 'submitted', 'date' => humanify($advanceEntry->submitted_date), 'display' => 'For Printing'],
+                ['status' => 'uploaded', 'date' => humanify($advanceEntry->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
+                ['status' => 'liquidated', 'date' => humanify($advanceEntry->liquidated_date), 'display' => 'With Liquidations'],
+                ['status' => 'approved', 'date' => humanify($advanceEntry->approved_date), 'display' => 'Closed'],
             ];
 
-            if ($ca->signatories->count() > 0) {
-                $signatories = $ca->signatories->sortBy('level');
+            if ($advanceEntry->signatories->count() > 0) {
+                $signatories = $advanceEntry->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()
-                    ->where('document_type', 'cash-advances')->get()->sortBy('level');
+                    ->typeWide($this->kbModulePlural)->get()->sortBy('level');
             }
             $paymentRequests = PaymentRequest::organizationWide()->get();
-            $activities = Activity::where('subject_type', CashAdvance::class)->where('subject_id', $ca->id)->get();
+            $activities = Activity::where('subject_type', $this->moduleClass)->where('subject_id', $advanceEntry->id)->get();
 
-            return view(userSide() . '.outflows.cash-advances.show', compact(
-                'breadcrumbs',
-                'activities',
-                'signatories',
-                'organization',
-                'ca',
-                'paymentRequests',
-                'steps',
-                'cipher'
-            ));
+            return view($this->getReturnPath('show', 1),
+                compact('breadcrumbs', 'activities', 'signatories', 'organization',
+                'advanceEntry', 'paymentRequests', 'steps', 'cipher'));
         } else {
-            return redirect()->route('portal.cash-advances.index')
-                ->withDanger('Invalid cash advance entry..');
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Invalid $this->ucModuleSingle entry..");
         }
     }
 
     public function edit($cipher)
     {
-        $organization = auser()->organization;
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=> "/", 'name' => 'Home'],
-            ['name' => 'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name' => $this->ucModulePlural],
-            ['name' => 'Edit Cash Advance Entry for ' . $organization->name],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Edit $this->ucModuleSingle Entry for $organization->name"],
         ];
 
-        $cashAdvance = CashAdvance::organizationWide()
+        $advanceEntry = $this->moduleClass::organizationWide()
             ->whereCode(vaultout($cipher))
             ->lockForUpdate()->first();
-        $this->authorize('update', $cashAdvance, CashAdvance::class);
-        if ($cashAdvance && $cashAdvance->status == 'draft' && $cashAdvance->organization_id == auser()->active_organization_id) {
-            return view('portal.outflows.cash-advances.edit', compact('breadcrumbs', 'organization', 'cashAdvance', 'cipher'));
+        $this->authorize('update', $advanceEntry, $this->moduleClass);
+
+        $projects = null;
+        if($this->kbModulePlural == 'project-cash-advances'){
+            $projects = Project::all();
+        }
+
+        if ($advanceEntry && $advanceEntry->status == 'draft' && $advanceEntry->organization_id == auser()->active_organization_id) {
+            return view($this->getReturnPath('edit', 1),
+                compact('breadcrumbs', 'organization', 'advanceEntry', 'cipher', 'projects'));
         } else {
-            return redirect()->back()
-                ->withDanger('Invalid action..');
+            return redirect()
+                ->back()
+                ->withDanger("Invalid action..");
         }
     }
 
-    public function update(CashAdvanceUpdateRequest $request, $cipher)
+    public function update(Request $request, $cipher)
     {
+        $request->validate((new $this->moduleRequestClass())->rules());
         DB::beginTransaction();
         try {
-            $organization = auser()->organization;
-            $ca = CashAdvance::organizationWide()->whereCode(vaultout($cipher))->first();
-            $this->authorize('update', $ca, CashAdvance::class);
-            $ca->request_date = $request->request_date;
-            $ca->requestor = $request->requestor;
-            $ca->status = $request->status;
-            $ca->budget_amt = $request->budget_amt;
-            $ca->purpose = $request->purpose;
-            $ca->approved_by = $request->approved_by;
-            $ca->released_by = $request->released_by;
-            $ca->validated_by = $request->validated_by;
-            $ca->liquidated_by = $request->liquidated_by;
-            $ca->save();
+            $organization = $this->getOrganization();
+            $advanceEntry = $this->moduleClass::organizationWide()
+                ->whereCode(vaultout($cipher))->first();
+            $this->authorize('update', $advanceEntry, $this->moduleClass);
+            $advanceEntry->request_date = $request->request_date;
+            $advanceEntry->requestor = $request->requestor;
+            $advanceEntry->status = $request->status;
+            $advanceEntry->budget_amt = $request->budget_amt;
+            $advanceEntry->purpose = $request->purpose;
+            $advanceEntry->approved_by = $request->approved_by;
+            $advanceEntry->released_by = $request->released_by;
+            $advanceEntry->validated_by = $request->validated_by;
+            $advanceEntry->liquidated_by = $request->liquidated_by;
+            if($this->kbModulePlural == 'project-cash-advances') {
+                if (is_numeric($request->project)) {
+                    $project = Project::find($request->project);
+                    if (!$project) {
+                        return redirect()
+                            ->route('portal.payment-requests.index')
+                            ->withDanger("Invalid Project ID received");
+                    }
+                } else {
+                    $project = Project::create([
+                        'name' => $request->project,
+                    ]);
+                }
+                $advanceEntry->project_id = $project->id;
+            }
+            $advanceEntry->save();
 
-            Liquidation::where('cash_advance_id', $ca->id)->delete();
+            $cashAdvanceField = $this->getCashAdvanceField();
+            $this->subModuleClass::where($cashAdvanceField, $advanceEntry->id)->delete();
             if ($request->lq_item_group) {
                 $count = count($request->lq_item_group);
                 for ($i = 0; $i < $count; $i++) {
-                    $lq = new Liquidation();
+                    $lq = new $this->subModuleClass();
                     $lq->organization_id = $organization->id;
-                    $lq->cash_advance_id = $ca->id;
+                    $lq->$cashAdvanceField = $advanceEntry->id;
                     $lq->budget_item = $request->lq_item_group[$i]['lq_budget_item'];
                     $lq->budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
                     $lq->purpose = $request->lq_item_group[$i]['lq_purpose'];
@@ -280,44 +389,48 @@ class BaseCashAdvanceController extends Controller
                 }
             }
 
-            if ($ca->status == 'draft') {
-                $ca->drafted_date = date('Y-m-d H:i:s');
-                $ca->save();
-                tracelog($ca, 'drafted');
+            if ($advanceEntry->status == 'draft') {
+                $advanceEntry->drafted_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                tracelog($advanceEntry, "drafted");
             } else {
-                $ca->submitted_date = date('Y-m-d H:i:s');
-                $ca->save();
-                tracelog($ca, 'submitted');
+                $advanceEntry->submitted_date = date('Y-m-d H:i:s');
+                $advanceEntry->save();
+                tracelog($advanceEntry, "submitted");
             }
             DB::commit();
 
             $status_msg = [
-                'draft' => 'Cash Advance entry saved as draft!',
-                'submitted' => 'Cash Advance entry submitted for approval!',
+                'draft' => "$this->ucModuleSingle entry saved as draft!",
+                'submitted' => "$this->ucModuleSingle entry submitted for approval!",
             ];
 
-            return redirect()->route('portal.cash-advances.show', $cipher)
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
                 ->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.cash-advances.index')
-                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
     public function submit($cipher)
     {
-        $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
-        if ($ca && $ca->creator_id == auser()->id) {
-            $ca->status = 'submitted';
-            $ca->submitted_date = date('Y-m-d H:i:s');
-            $ca->save();
-            tracelog($ca, 'submitted');
-            Notification::send($ca->creator, new StatusChangedNotification($ca));
+        $advanceEntry = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        if ($advanceEntry && $advanceEntry->creator_id == auser()->id) {
+            $advanceEntry->status = 'submitted';
+            $advanceEntry->submitted_date = date('Y-m-d H:i:s');
+            $advanceEntry->save();
+            tracelog($advanceEntry, "submitted");
+            Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
         }
 
-        return redirect()->route('portal.cash-advances.show', vaultin($ca->code))->withSuccess('Cash Advance Entry has been submitted for printing.');
+        return redirect()
+            ->route($this->getReturnPath('show'), vaultin($advanceEntry->code))
+            ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
     }
 
     public function upload(Request $request, $cipher)
@@ -328,19 +441,19 @@ class BaseCashAdvanceController extends Controller
 
         DB::beginTransaction();
         try {
-            $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
-            if ($ca && $ca->creator_id == auser()->id) {
-                $ca->status = 'uploaded';
-                $ca->uploaded_date = date('Y-m-d H:i:s');
+            $advanceEntry = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+            if ($advanceEntry && $advanceEntry->creator_id == auser()->id) {
+                $advanceEntry->status = 'uploaded';
+                $advanceEntry->uploaded_date = date('Y-m-d H:i:s');
 
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
-                    $caff = $ca->attachments()->whereType('ff')->first();
+                    $caff = $advanceEntry->attachments()->whereType('ff')->first();
                     if ($caff && Storage::disk('attachments')->exists($caff->attachment)) {
                         Storage::disk('attachments')->delete($caff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
-                    $filename = $ca->organization->code . '/cash-advances/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $filename = $advanceEntry->organization->code . "/$this->kbModulePlural/ff/" . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
                     $path = $file->storeAs('attachments', $path);
                     $media = new MediaFile([
@@ -350,114 +463,117 @@ class BaseCashAdvanceController extends Controller
                         'type' => 'ff',
                         'creator_id' => auser()->id,
                     ]);
-                    $ca->attachments()->save($media);
+                    $advanceEntry->attachments()->save($media);
                 }
-                $ca->save();
+                $advanceEntry->save();
                 DB::commit();
-                tracelog($ca, 'uploaded');
-                Notification::send($ca->creator, new StatusChangedNotification($ca));
+                tracelog($advanceEntry, "uploaded");
+                Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
             }
 
-            return redirect()->route('portal.cash-advances.show', $cipher)->withSuccess('Cash Advance form file has been uploaded.');
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withSuccess("$this->ucModuleSingle form file has been uploaded.");
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.cash-advances.index')
-                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
     public function liquidize($cipher)
     {
-        $organization = auser()->organization;
-        $cashAdvance = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
+        $organization = $this->getOrganization();
+        $advanceEntry = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
 
-        if ($cashAdvance && $cashAdvance->organization_id == auser()->active_organization_id) {
-            if ($cashAdvance->status != 'uploaded') {
-                return redirect()->route('portal.cash-advances.index')
-                    ->with('danger', 'Invalid cash advance access..');
+        if ($advanceEntry && $advanceEntry->organization_id == auser()->active_organization_id) {
+            if ($advanceEntry->status != 'uploaded') {
+                return redirect()
+                    ->route($this->getReturnPath('index'))
+                    ->withDanger("Invalid $this->ucModuleSingle access..");
             }
             $breadcrumbs = [
-                ['link' => "/", 'name' => 'Home'],
-                ['name' => 'Documents'],
-                ['link' => route('portal.cash-advances.index'), 'name' => $this->ucModulePlural],
-                ['link' => route('portal.cash-advances.show', $cipher), 'name' => 'Cash Advance Details'],
-                ['name' => 'Attach Liquidation Form for ' . $cashAdvance->code],
+                ['link' => "/", 'name' => "Home"],
+                ['name' => "Documents"],
+                ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+                ['link' => route($this->getReturnPath('show'), $cipher), 'name' => "$this->ucModuleSingle Details"],
+                ['name' => "Attach Liquidation Form for $advanceEntry->code"],
             ];
 
-            $activities = Activity::where('subject_type', CashAdvance::class)->where('subject_id', $cashAdvance->id)->get();
+            $activities = Activity::where('subject_type', $this->moduleClass)
+                ->where('subject_id', $advanceEntry->id)->get();
 
-            return view('portal.outflows.cash-advances.liquidize', compact(
+            return view($this->getReturnPath('liquidize', 1), compact(
                 'breadcrumbs',
                 'activities',
                 'organization',
-                'cashAdvance'
+                'advanceEntry'
             ));
         } else {
-            return redirect()->route('portal.cash-advances.index')
-                ->with('danger', 'Invalid cash advance entry..');
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Invalid $this->ucModuleSingle entry..");
         }
     }
 
     public function approve($cipher)
     {
-        $ca = CashAdvance::whereCode(vaultout($cipher))->firstOrFail();
-        if ($ca && $ca->creator_id == auser()->id) {
-            $ca->status = 'approved';
-            $ca->approved_date = date('Y-m-d H:i:s');
-            $ca->save();
-            tracelog($ca, 'locked and closed for modification');
-            Notification::send($ca->creator, new StatusChangedNotification($ca));
+        $advanceEntry = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        if ($advanceEntry && $advanceEntry->creator_id == auser()->id) {
+            $advanceEntry->status = 'approved';
+            $advanceEntry->approved_date = date('Y-m-d H:i:s');
+            $advanceEntry->save();
+            tracelog($advanceEntry, "locked and closed for modification");
+            Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
         }
 
-        return redirect()->route('portal.cash-advances.show', $cipher)
-            ->withSuccess('Cash Advance Entry has been locked and closed for modification.');
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle Entry has been locked and closed for modification.");
     }
 
     public function destroy($id)
     {
-        $cashAdvance = CashAdvance::organizationWide()
+        $advanceEntry = $this->moduleClass::organizationWide()
             ->where('id', $id)->first();
-        $this->authorize('delete', $cashAdvance, CashAdvance::class);
+        $this->authorize('delete', $advanceEntry, $this->moduleClass);
 
-        foreach ($cashAdvance->liquidations() as $lq) {
+        foreach ($advanceEntry->liquidations() as $lq) {
             $lq->delete();
-            tracelog($ca, 'deleted');
+            tracelog($advanceEntry, "deleted");
         }
-        $cashAdvance->delete();
+        $advanceEntry->delete();
 
-        return redirect()->route('portal.cash-advances.index')
-                ->withSuccess('Cash Advance entry deleted!');
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
-        $this->authorize('delete-any', CashAdvance::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
+        $this->authorize('delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $cashAdvances = CashAdvance::find($bulkids);
-        foreach ($cashAdvances as $ca) {
-            if ($ca->liquidations) {
-                $ca->liquidations()->delete();
+        $advances = $this->moduleClass::find($bulkids);
+        foreach ($advances as $advanceEntry) {
+            if ($advanceEntry->liquidations) {
+                $advanceEntry->liquidations()->delete();
             }
-            $ca->delete();
-            tracelog($ca, 'deleted');
+            $advanceEntry->delete();
+            tracelog($advanceEntry, "deleted");
         }
 
-        return redirect()->route('portal.cash-advances.index')
-            ->withSuccess('Selected entries have been deleted!');
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withSuccess("Selected entries have been deleted!");
     }
 
     public function retrieve($uuid)
     {
-        $ca = CashAdvance::whereUuid($uuid)->firstOrFail();
-        if ($ca->attachment != null) {
-            $pathToFile = storage_path('app/' . $ca->attachment);
+        $advanceEntry = $this->moduleClass::whereUuid($uuid)->firstOrFail();
+        if ($advanceEntry->attachment != null) {
+            $pathToFile = storage_path('app/' . $advanceEntry->attachment);
 
             return response()->file($pathToFile, [
                 'Content-Type' => 'application/pdf',
@@ -471,17 +587,17 @@ class BaseCashAdvanceController extends Controller
 
     public function archives(Request $request)
     {
-        $this->authorize('archive', CashAdvance::class);
-        $organization = auser()->organization;
+        $this->authorize('archive', $this->moduleClass);
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=>"/", 'name' => 'Home'],
-            ['name' => 'Documents'],
-            ['link'=> route('portal.cash-advances.index'), 'name' => $this->ucModulePlural],
-            ['name' => 'Cash Advance Archives for ' . $organization->name],
+            ['link'=>"/", 'name' => "Home"],
+            ['name' => "Documents"],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
         $search = $request->get('search', '');
 
-        $cashAdvances = CashAdvance::organizationWide()
+        $advances = $this->moduleClass::organizationWide()
             ->onlyTrashed()
             ->search($search)
             ->sortable()
@@ -490,82 +606,77 @@ class BaseCashAdvanceController extends Controller
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view('portal.outflows.cash-advances.table', compact('cashAdvances'));
+            return view($this->getReturnPath('table', 1), compact('advances'));
         }
 
-        return view('portal.outflows.cash-advances.archives', compact('breadcrumbs', 'cashAdvances'));
+        return view($this->getReturnPath('archives', 1),
+            compact('breadcrumbs', 'advances'));
     }
 
     public function forceDelete($id)
     {
-        $cashAdvance = CashAdvance::organizationWide()
+        $advanceEntry = $this->moduleClass::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('force-delete', $cashAdvance, CashAdvance::class);
-        foreach ($cashAdvance->liquidations() as $lq) {
+        $this->authorize('force-delete', $advanceEntry, $this->moduleClass);
+        foreach ($advanceEntry->liquidations() as $lq) {
             $lq->withTrashed()->forceDelete();
         }
-        $cashAdvance->forceDelete();
+        $advanceEntry->forceDelete();
 
-        return redirect()->route('portal.cash-advances.archives')
-                ->withSuccess('Project Cash Advance entry deleted!');
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess('Project $this->ucModuleSingle entry deleted!');
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BulkActionsRequest $request)
     {
-        $this->authorize('force-delete-any', CashAdvance::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
+        $this->authorize('force-delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $cashAdvances = CashAdvance::withTrashed()->find($bulkids);
-        foreach ($cashAdvances as $lq) {
+        $advances = $this->moduleClass::withTrashed()->find($bulkids);
+        foreach ($advances as $lq) {
             $lq->liquidations()->forceDelete();
             $lq->forceDelete();
         }
 
-        return redirect()->route('portal.cash-advances.archives')
-            ->withSuccess('Selected entries have been deleted!');
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("Selected entries have been deleted!");
     }
 
     public function restore($id)
     {
-        $cv = CashAdvance::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore', $cv, CashAdvance::class);
+        $cv = $this->moduleClass::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore', $cv, $this->moduleClass);
         if ($cv->hasExistingRelatedToPaymentRequest()) {
-            return redirect()->route('portal.cash-advances.archives')
-                ->with('warning', 'Cash Advance entry cannot be restored!');
+            return redirect()
+                ->route($this->getReturnPath('archives'))
+                ->withWarning("$this->ucModuleSingle entry cannot be restored!");
         }
         $cv->restore();
 
-        return redirect()->route('portal.cash-advances.archives')
-            ->withSuccess('Project Cash Advance entry has been restored successfully!');
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry has been restored successfully!");
     }
 
-    public function batchRestore(Request $request)
+    public function batchRestore(BulkActionsRequest $request)
     {
-        $this->authorize('restore-any', CashAdvance::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
+        $this->authorize('restore-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $cashAdvances = CashAdvance::withTrashed()->find($bulkids);
-        foreach ($cashAdvances as $lq) {
+        $advances = $this->moduleClass::withTrashed()->find($bulkids);
+        foreach ($advances as $lq) {
             if ($lq->hasExistingRelatedToPaymentRequest()) {
-                return redirect()->route('portal.cash-advances.archives')
-                    ->with('warning', 'Cash Advance Voucher entry ' . $lq->code . ' cannot be restored!');
+                return redirect()
+                    ->route($this->getReturnPath('archives'))
+                    ->withWarning("$this->ucModuleSingle entry " . $lq->code . ' cannot be restored!');
             }
             $lq->liquidations()->restore();
             $lq->restore();
         }
 
-        return redirect()->route('portal.cash-advances.archives')
-            ->withSuccess('Selected entries have been restored!');
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("Selected entries have been restored!");
     }
 }

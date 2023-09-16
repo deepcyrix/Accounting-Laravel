@@ -21,16 +21,16 @@ class LiquidationController extends Controller
     public function store(LiquidationStoreRequest $request)
     {
         $organization = auser()->organization;
-        $ca = CashAdvance::organizationWide()->whereCode($request->ca_code)->first();
-        $ca->actual_amt = floatval($request->ca_actual_amt);
-        if ($ca->budget_amt > $request->ca_actual_amt) {
-            $ca->variance = 'under';
+        $advanceEntry = CashAdvance::organizationWide()->whereCode($request->ca_code)->first();
+        $advanceEntry->actual_amt = floatval($request->ca_actual_amt);
+        if ($advanceEntry->budget_amt > $request->ca_actual_amt) {
+            $advanceEntry->variance = 'under';
         } else {
-            $ca->variance = 'over';
+            $advanceEntry->variance = 'over';
         }
-        $ca->variance_value = floatval($ca->budget_amt) - floatval($request->ca_actual_amt);
-        $ca->status = 'liquidated';
-        $ca->save();
+        $advanceEntry->variance_value = floatval($advanceEntry->budget_amt) - floatval($request->ca_actual_amt);
+        $advanceEntry->status = 'liquidated';
+        $advanceEntry->save();
 
         $count = count($request->lq_item_group);
         for ($i = 1; $i < $count; $i++) {
@@ -39,7 +39,7 @@ class LiquidationController extends Controller
                 $lq = Liquidation::find($lq_id);
             } else {
                 $lq = new Liquidation();
-                $lq->cash_advance_id = $ca->id;
+                $lq->cash_advance_id = $advanceEntry->id;
                 $lq->organization_id = $organization->id;
             }
             $budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
@@ -71,7 +71,7 @@ class LiquidationController extends Controller
                         }
                     }
                     $file = request()->file($strFile);
-                    $filename = $ca->organization->code . '/liquidations/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $filename = $advanceEntry->organization->code . '/liquidations/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
                     $path = $file->storeAs('attachments', $path);
 
@@ -86,8 +86,8 @@ class LiquidationController extends Controller
                 }
             }
         }
-        tracelog($ca, 'attached with liquidations');
-        Notification::send($ca->creator, new StatusChangedNotification($ca));
+        tracelog($advanceEntry, 'attached with liquidations');
+        Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
 
         return redirect()->route('portal.cash-advances.show', vaultin($request->ca_code))
             ->withSuccess('Liquidation form successfully associated.');

@@ -1,20 +1,20 @@
-@if(!$ca->cashReturn && !$ca->reimbursement)
-  @if($ca->liquidations->whereNotNull('actual_amt')->count() > 0)
+@if(!$advanceEntry->cashReturn && !$advanceEntry->reimbursement)
+  @if($advanceEntry->liquidations->whereNotNull('actual_amt')->count() > 0)
   <div class="card border-0 mb-3">
     <div class="card-body row m-1">
-        @if($ca->variance_value < 0)
+        @if($advanceEntry->variance_value < 0)
           <!-- reimbursement form here -->
           <!-- code, caid, type, cash reimbursed, reimbursed by, reimbursed date, variance, variance value -->
           <form class="mt-1" action="{{ route($side .'.reimbursements.store') }}" method="POST">
             @csrf
-            <input type="hidden" name="caid" value="{{ $ca->code }}">
+            <input type="hidden" name="caid" value="{{ $advanceEntry->code }}">
             <input type="hidden" name="type" value="ca" readonly>
             <label class="form-label">Cash Reimbursed <x-req /></label>
             <div class="input-icon mb-1">
               <span class="input-icon-addon" style="width:10px">
                 &#x20B1;
               </span>
-              <input type="number" name="cash_reimbursed" class="form-control @error('cash_reimbursed') is-invalid @enderror" placeholder="Cash Reimbursed" value="{{ abs($ca->variance_value) }}" step="0.1" autocomplete="off" required>
+              <input type="number" name="cash_reimbursed" class="form-control @error('cash_reimbursed') is-invalid @enderror" placeholder="Cash Reimbursed" value="{{ abs($advanceEntry->variance_value) }}" step="0.1" autocomplete="off" required>
               @error('cash_reimbursed')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
@@ -42,17 +42,17 @@
               <button type="submit" id="cash-rei-btn" class="btn btn-primary mb-1"><i class="ti ti-send icon"></i> <span>Submit Reimbursement</span></button>
             </div>
           </form>
-        @elseif($ca->variance_value > 0)
+        @elseif($advanceEntry->variance_value > 0)
           <form class="mt-1" action="{{ route($side .'.cash-returns.store') }}" method="POST">
             @csrf
-            <input type="hidden" name="caid" value="{{ $ca->code }}">
+            <input type="hidden" name="caid" value="{{ $advanceEntry->code }}">
             <input type="hidden" name="type" value="ca" readonly>
             <label class="form-label">Cash Returned <x-req /></label>
             <div class="input-icon mb-1">
               <span class="input-icon-addon" style="width:10px">
                 &#x20B1;
               </span>
-              <input type="number" name="cash_returned" class="form-control @error('cash_returned') is-invalid @enderror" placeholder="Cash Returned" value="{{ abs($ca->variance_value) }}" step="0.1" autocomplete="off" required>
+              <input type="number" name="cash_returned" class="form-control @error('cash_returned') is-invalid @enderror" placeholder="Cash Returned" value="{{ abs($advanceEntry->variance_value) }}" step="0.1" autocomplete="off" required>
               @error('cash_returned')
                 <span class="invalid-feedback" role="alert">
                   <strong>{{ $message }}</strong>
