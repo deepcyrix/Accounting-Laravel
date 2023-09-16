@@ -224,7 +224,7 @@ function listModuleStatuses($model)
                 'Closed',
                 'WT File Uploaded',
                 'Document Reviewed',
-                'EWT File Uploaded'
+                'EWT File Uploaded',
             ];
             break;
 
@@ -234,7 +234,7 @@ function listModuleStatuses($model)
                 'Sent to client',
                 'Partially collected',
                 'Fully collected',
-                'Tax certificate on-hand'
+                'Tax certificate on-hand',
             ];
             break;
     }

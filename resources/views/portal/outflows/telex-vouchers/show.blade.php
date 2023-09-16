@@ -40,7 +40,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $cv])
+            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $voucher])
           </div>
         </div>
         <!-- /statuses -->
@@ -70,13 +70,13 @@
                 <div class="form-group row">
                   <label class="form-label col-4">Paid to:</label>
                   <div class="col">
-                    <strong>{{ strtoupper($cv->payee->entry) }}</strong>
+                    <strong>{{ strtoupper($voucher->payee->entry) }}</strong>
                   </div>
                 </div>
                 <div class="form-group row">
                   <label class="form-label col-4">Address:</label>
                   <div class="col">
-                    <strong>{{ $cv->address }}</strong>
+                    <strong>{{ $voucher->address }}</strong>
                   </div>
                 </div>
               </div>
@@ -85,13 +85,13 @@
                 <div class="form-group row">
                   <label class="form-label col-3 ms-2">No.</label>
                   <div class="col">
-                    <b>CAV{{ $cv->code }}</b>
+                    <b>CAV{{ $voucher->code }}</b>
                   </div>
                 </div>
                 <div class="form-group row">
                   <label class="form-label col-3 ms-2">Date: </label>
                   <div class="col">
-                    <strong>{{ date('M d, Y', strtotime($cv->date)) }}</strong>
+                    <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>
                   </div>
                 </div>
               </div>
@@ -104,7 +104,7 @@
                 </tr>
               </thead>
               <tbody>
-                @foreach($cv->telexItems as $telexItem)
+                @foreach($voucher->telexItems as $telexItem)
                 <tr>
                   <td class="p-2">{{ $telexItem->name }}</td>
                   <td class="p-2"><span style="float:right;">{{ monefy($telexItem->amt) }}</span></td>
@@ -114,7 +114,7 @@
               <tfoot>
                 <tr>
                   <td class="text-end fw-bold p-2">TOTAL:</th>
-                  <td class="p-2"><span style="float:right;"><strong>{{ monefy($cv->total_amt) }}</strong></span></td>
+                  <td class="p-2"><span style="float:right;"><strong>{{ monefy($voucher->total_amt) }}</strong></span></td>
                 </tr>
               </tfoot>
             </table>
@@ -131,11 +131,11 @@
                     RECEIVED from
                     <strong>{{ strtoupper($organization->name) }}</strong>
                     the amount of
-                    <strong>{{ strtoupper(wordify($cv->total_amt)) }} ONLY</strong>
-                    (<strong>{{ monefy($cv->total_amt) }}</strong>)
+                    <strong>{{ strtoupper(wordify($voucher->total_amt)) }} ONLY</strong>
+                    (<strong>{{ monefy($voucher->total_amt) }}</strong>)
                     in full payment of amount describe above.
                     <br>
-                    By: <strong>{{ $cv->receiver }}</strong>
+                    By: <strong>{{ $voucher->receiver }}</strong>
                 </p>
               </div>
             </div>
@@ -145,47 +145,47 @@
       </div>
 
       <div class="col-lg-3">
-        @if($cv->status == 'draft')
+        @if($voucher->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
-            'ca' => $cv,
+            'ca' => $voucher,
             'edit_url' => route('portal.telex-vouchers.edit',$cipher),
             'submit_url'=> route('portal.telex-vouchers.submit',$cipher)
           ])
         @endif
 
-        @if($cv->status == 'submitted')
+        @if($voucher->status == 'submitted')
           @include('_partials.forms.file-upload', [
             'entity' => 'Telex Voucher',
             'url' => route('portal.telex-vouchers.upload', $cipher)
           ])
         @endif
 
-        @if($cv->payment_request_id)
+        @if($voucher->payment_request_id)
           @include('_particles.related-prf', [
             'side' => 'portal',
-            'pr' => $cv->paymentRequest
+            'pr' => $voucher->paymentRequest
           ])
         @else
-          @if($cv->status == 'uploaded')
+          @if($voucher->status == 'uploaded')
             @include('_partials.forms.prf-create', [
               'side' => 'portal',
-              'ca' => $cv
+              'ca' => $voucher
             ])
           @endif
         @endif
 
-        @if($cv->status == 'uploaded' && $cv->paymentRequest)
-          @if($cv->creator_id == auser()->id)
+        @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
+          @if($voucher->creator_id == auser()->id)
             @include('_partials.forms.approve-entry', ['url' => route('portal.telex-vouchers.approve', $cipher)])
           @endif
         @endif
 
         @include('_partials.multiple-uploads', [
           'folder' => 'Outflows',
-          'model' => $cv
+          'model' => $voucher
         ])
 
-        @if($cv->status != 'draft')
+        @if($voucher->status != 'draft')
           @include('_particles.print-doc')
         @endif
 

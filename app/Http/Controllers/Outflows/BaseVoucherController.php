@@ -1,0 +1,632 @@
+<?php
+
+namespace App\Http\Controllers\Outflows;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
+use App\Models\Activity;
+use App\Models\Bank;
+use App\Models\DefaultSignatory;
+use App\Models\MediaFile;
+use App\Models\Outflows\PaymentRequest;
+use App\Models\Vendor;
+use App\Notifications\StatusChangedNotification;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class BaseVoucherController extends Controller
+{
+    protected $moduleClass;
+    protected $subModuleClass;
+    protected $moduleRequestClass;
+    protected $kbModulePlural;
+    protected $ucModulePlural;
+    protected $ucModuleSingle;
+
+    protected function setModuleName($kbModulePlural)
+    {
+        $classPrefix = 'App\Models\Outflows\\';
+        $requestClassPrefix = 'App\Http\Requests\Vouchers\\';
+        $this->kbModulePlural = $kbModulePlural;
+        $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
+        $this->subModuleClass = $classPrefix . kebabToSubModule($this->kbModulePlural) . 'Item';
+        $this->moduleRequestClass = $requestClassPrefix .
+            kebabToPascal($this->kbModulePlural) . 'StoreRequest';
+        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
+        $this->ucModuleSingle = singularize($this->ucModulePlural);
+    }
+
+    private function getReturnPath($redirect, $isView = false)
+    {
+        $userSide = userSide();
+        $moduleGroup = $isView ? "outflows.$this->kbModulePlural" : $this->kbModulePlural;
+
+        return "$userSide.$moduleGroup.$redirect";
+    }
+
+    private function getOrganization()
+    {
+        return auser()->organization;
+    }
+
+    private function getVoucherField()
+    {
+        return kebabToSnake($this->kbModulePlural) . '_id';
+    }
+
+    public function index(Request $request)
+    {
+        $organization = $this->getOrganization();
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => "$this->ucModulePlural for $organization->name"],
+        ];
+
+        $search = $request->get('search', '');
+        $vouchers = $this->moduleClass::organizationWide()
+            ->search($search)
+            ->latest();
+
+        $vouchers = setSessionDateRangePaginate($request, 'vouchers', $vouchers, 'date');
+
+        if ($request->ajax()) {
+            return view($this->getReturnPath('table', 1), compact('vouchers'));
+        }
+
+        return view(
+            $this->getReturnPath('index', 1),
+            compact('breadcrumbs', 'vouchers', 'search')
+        );
+    }
+
+    public function create(Request $request)
+    {
+        $this->authorize('create', $this->moduleClass);
+        $organization = $this->getOrganization();
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
+        ];
+        $signatories = DefaultSignatory::organizationWide()
+                ->typeWide($this->kbModulePlural)
+                ->get()->sortBy('level');
+        $payees = Vendor::organizationWide()->get();
+
+        $pr = null;
+        $prid = null;
+        if ($request->prid) {
+            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
+            $prid = $pr->id;
+        }
+
+        $banks = null;
+        if ($this->kbModulePlural == 'check-vouchers') {
+            $banks = Bank::all();
+        }
+
+        return view(
+            $this->getReturnPath('create', 1),
+            compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'signatories')
+        );
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate((new $this->moduleRequestClass())->rules());
+        $this->authorize('create', $this->moduleClass);
+        DB::beginTransaction();
+        try {
+            $organization = $this->getOrganization();
+            $voucher = new $this->moduleClass();
+
+            $voucher->payment_request_id = $request->prid ?? null;
+
+            $voucher->organization_id = $organization->id;
+            $voucher->creator_id = auser()->id;
+            $voucher->date = $request->request_date;
+
+            if ($request->payor) {
+                $voucher->payor = $request->payor;
+            }
+
+            if ($request->address) {
+                $voucher->receiver = $request->receiver;
+            }
+
+            if ($request->address) {
+                $voucher->address = $request->address;
+            }
+
+            $voucher->payee_id = $request->vendor_id;
+
+            if ($this->kbModulePlural == 'check-vouchers') {
+                $voucher->bank_id = $request->bank_id;
+                $voucher->check_num = $request->check_num;
+                $voucher->check_date = $request->check_date;
+            }
+
+            $voucher->total_amt = $request->total_amt;
+            $voucher->status = $request->status;
+            $voucher->save();
+            createSignatories($voucher, $request);
+
+            $voucherField = $this->getVoucherField();
+            $count = count($request->cv_item_group);
+            for ($i = 0; $i < $count; $i++) {
+                $ci = new $this->subModuleClass();
+                $ci->organization_id = $organization->id;
+                $ci->$voucherField = $voucher->id;
+                $ci->name = $request->cv_item_group[$i]['particular_item'];
+                $ci->amt = $request->cv_item_group[$i]['particular_amt'];
+                $ci->save();
+
+                if ($this->kbModulePlural == 'petty-cash-vouchers') {
+                    $strFile = 'cv_item_group.' . $i . '.attachment';
+                    if ($request->has($strFile)) {
+                        $uuid = Str::uuid();
+                        if ($request->hasFile($strFile)) {
+                            foreach ($ci->attachments()->whereType('sf') as $cisf) {
+                                if (Storage::disk('attachments')->exists($cisf->attachment)) {
+                                    Storage::disk('attachments')->delete($cisf->attachment);
+                                }
+                            }
+
+                            $file = $request->file($strFile);
+                            $filename = $organization->code . "/$this->kbModulePlural/sf/" .
+                                str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' .
+                                $file->getClientOriginalExtension();
+                            $path = $filename;
+                            $path = $file->storeAs('attachments', $path);
+                            $media = new MediaFile([
+                                'name' => $filename,
+                                'uuid' => $uuid,
+                                'attachment' => $path,
+                                'type' => 'sf',
+                                'creator_id' => auser()->id,
+                            ]);
+                            $ci->attachments()->save($media);
+                        }
+                    }
+                }
+            }
+
+            if ($voucher->status == 'draft') {
+                $voucher->drafted_date = date('Y-m-d H:i:s');
+                $voucher->save();
+                tracelog($voucher, 'drafted');
+            } else {
+                $voucher->submitted_date = date('Y-m-d H:i:s');
+                $voucher->save();
+                tracelog($voucher, 'submitted');
+            }
+            DB::commit();
+            $status_msg = [
+                'draft' => "$this->ucModuleSingle entry saved as draft!",
+                'submitted' => "$this->ucModuleSingle entry saved and is saved for printing!",
+            ];
+
+            return redirect()
+                ->route($this->getReturnPath('show'), vaultin($voucher->code))
+                ->withSuccess($status_msg[$request->status]);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function edit(Request $request, $cipher)
+    {
+        $organization = $this->getOrganization();
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Edit $this->ucModuleSingle Entry for $organization->name"],
+        ];
+
+        $payees = Vendor::organizationWide()->get();
+
+        $pr = null;
+        $prid = null;
+        if ($request->prid) {
+            $pr = PaymentRequest::whereCode(vaultout($request->prid))->first();
+            $prid = $pr->id;
+        }
+
+        $banks = null;
+        if ($this->kbModulePlural == 'check-vouchers') {
+            $banks = Bank::all();
+        }
+
+        $voucher = $this->moduleClass::organizationWide()
+            ->whereCode(vaultout($cipher))
+            ->lockForUpdate()->first();
+        $this->authorize('update', $voucher, $this->moduleClass);
+
+        if ($voucher && $voucher->status == 'draft' && $voucher->organization_id == auser()->active_organization_id) {
+            return view(
+                $this->getReturnPath('edit', 1),
+                compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'voucher')
+            );
+        } else {
+            return redirect()->back()
+                ->withDanger('Invalid action..');
+        }
+    }
+
+    public function update(Request $request, $cipher)
+    {
+        $request->validate((new $this->moduleRequestClass())->rules());
+        DB::beginTransaction();
+        try {
+            $organization = $this->getOrganization();
+            $voucher = $this->moduleClass::organizationWide()
+                ->whereCode(vaultout($cipher))->first();
+            $this->authorize('update', $voucher, $this->moduleClass);
+            $voucher->payment_request_id = $request->prid ?? null;
+
+            $voucher->organization_id = $organization->id;
+            $voucher->creator_id = auser()->id;
+            $voucher->date = $request->request_date;
+
+            if ($request->payor) {
+                $voucher->payor = $request->payor;
+            }
+
+            if ($request->address) {
+                $voucher->receiver = $request->receiver;
+            }
+
+            if ($request->address) {
+                $voucher->address = $request->address;
+            }
+            $voucher->payee_id = $request->vendor_id;
+
+            if ($this->kbModulePlural == 'check-vouchers') {
+                $voucher->bank_id = $request->bank_id;
+                $voucher->check_num = $request->check_num;
+                $voucher->check_date = $request->check_date;
+            }
+
+            $voucher->total_amt = $request->total_amt;
+            $voucher->status = $request->status;
+            $voucher->save();
+
+            $voucherField = $this->getVoucherField();
+            $count = count($request->cv_item_group);
+
+            // Get the IDs of the CashItems that are included in the request
+            $particularIds = collect($request->cv_item_group)->pluck('particular_id')->filter();
+
+            // Delete the CashItems that are not in the request
+            $this->subModuleClass::where($voucherField, $voucher->id)
+                ->whereNotIn('id', $particularIds)
+                ->delete();
+
+            for ($i = 0; $i < $count; $i++) {
+                $ci = $this->subModuleClass::updateOrCreate(
+                    ['id' => $request->cv_item_group[$i]['particular_id'] ?? ''],
+                    [
+                        'organization_id' => $organization->id,
+                        $voucherField => $voucher->id,
+                        'name' => $request->cv_item_group[$i]['particular_item'],
+                        'amt' => $request->cv_item_group[$i]['particular_amt'],
+                    ]
+                );
+                if ($this->kbModulePlural == 'petty-cash-vouchers') {
+                    $strFile = 'cv_item_group.' . $i . '.attachment';
+                    if ($request->has($strFile)) {
+                        $uuid = Str::uuid();
+                        if ($request->hasFile($strFile)) {
+                            foreach ($ci->attachments()->whereType('sf') as $cisf) {
+                                if (Storage::disk('attachments')->exists($cisf->attachment)) {
+                                    Storage::disk('attachments')->delete($cisf->attachment);
+                                }
+                            }
+
+                            $file = $request->file($strFile);
+                            $filename = $voucher->organization->code . "/$this->kbModulePlural/sf/" . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                            $path = $filename;
+                            $path = $file->storeAs('attachments', $path);
+                            $media = new MediaFile([
+                                'name' => $filename,
+                                'uuid' => $uuid,
+                                'attachment' => $path,
+                                'type' => 'sf',
+                                'creator_id' => auser()->id,
+                            ]);
+                            $ci->attachments()->save($media);
+                        }
+                    }
+                }
+            }
+
+            if ($voucher->status == 'draft') {
+                $voucher->drafted_date = date('Y-m-d H:i:s');
+                $voucher->save();
+                tracelog($voucher, 'drafted');
+            } else {
+                $voucher->submitted_date = date('Y-m-d H:i:s');
+                $voucher->save();
+                tracelog($voucher, 'submitted');
+            }
+            DB::commit();
+            $status_msg = [
+                'draft' => "$this->ucModuleSingle entry updated as draft!",
+                'submitted' => "$this->ucModuleSingle entry updated and is saved for printing!",
+            ];
+
+            return redirect()
+                ->route($this->getReturnPath('show'), vaultin($voucher->code))
+                ->withSuccess($status_msg[$request->status]);
+        } catch (\Exception $e) {
+            DB::rollback();
+
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+        }
+    }
+
+    public function show($cipher)
+    {
+        $organization = $this->getOrganization();
+        $voucher = $this->moduleClass::organizationWide()
+            ->whereCode(vaultout($cipher))->first();
+        $this->authorize('view', $voucher, $this->moduleClass);
+
+        if ($voucher && $voucher->organization_id == auser()->active_organization_id) {
+            $breadcrumbs = [
+                ['link' => '/', 'name' => 'Home'],
+                ['name' => 'Documents'],
+                ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+                ['name' => "$this->ucModuleSingle Entry details"],
+            ];
+
+            $paymentRequests = PaymentRequest::organizationWide()->get();
+            if ($voucher->signatories->count() > 0) {
+                $signatories = $voucher->signatories->sortBy('level');
+            } else {
+                $signatories = DefaultSignatory::organizationWide()
+                    ->typeWide($this->kbModulePlural)
+                    ->get()->sortBy('level');
+            }
+            $activities = Activity::where('subject_type', $this->moduleClass)
+                ->where('subject_id', $voucher->id)
+                ->get();
+
+            $model = $voucher;
+            $steps = [
+                ['status' => 'draft', 'date' => humanify($model->drafted_date), 'display' => 'Draft'],
+                ['status' => 'submitted', 'date' => humanify($model->submitted_date), 'display' => 'For Printing'],
+                ['status' => 'uploaded', 'date' => humanify($model->uploaded_date), 'display' => 'Approved/Uploaded PDF'],
+                ['status' => 'approved', 'date' => humanify($model->approved_date), 'display' => 'Closed'],
+            ];
+
+            return view(
+                $this->getReturnPath('show', 1),
+                compact(
+                    'breadcrumbs',
+                    'organization',
+                    'signatories',
+                    'voucher',
+                    'cipher',
+                    'steps',
+                    'paymentRequests',
+                    'activities'
+                )
+            );
+        } else {
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Invalid $this->ucModuleSingle entry..");
+        }
+    }
+
+    public function destroy($id)
+    {
+        $voucher = $this->moduleClass::findOrFail($id);
+        $this->authorize('delete', $voucher, $this->moduleClass);
+        $voucher->delete();
+
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
+    }
+
+    public function upload(Request $request, $cipher)
+    {
+        $request->validate([
+            'entity_upload_file' => 'required|file|max:5120|mimes:pdf',
+        ]);
+
+        $voucher = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        if ($voucher && $voucher->creator_id == auser()->id) {
+            $voucher->status = 'uploaded';
+            $voucher->uploaded_date = date('Y-m-d H:i:s');
+
+            $uuid = Str::uuid();
+            $voucher->save();
+            // $voucher->uuid = $uuid;
+            if (request()->hasFile('entity_upload_file')) {
+                $cvff = $voucher->attachments()->whereType('ff')->first();
+                if ($cvff && Storage::disk('attachments')->exists($cvff->attachment)) {
+                    Storage::disk('attachments')->delete($cvff->attachment);
+                }
+
+                $file = request()->file('entity_upload_file');
+                $filename = $voucher->organization->code . '/' .
+                    $this->kbModulePlural . '/ff/' .
+                    str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' .
+                    $file->getClientOriginalExtension();
+                $path = $filename;
+                $path = $file->storeAs('attachments', $path);
+                $media = new MediaFile([
+                    'name' => $filename,
+                    'uuid' => $uuid,
+                    'attachment' => $path,
+                    'type' => 'ff',
+                    'creator_id' => auser()->id,
+                ]);
+                $voucher->attachments()->save($media);
+            }
+
+            tracelog($voucher, 'uploaded');
+            Notification::send($voucher->creator, new StatusChangedNotification($voucher));
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle form file has been uploaded.");
+    }
+
+    public function approve($cipher)
+    {
+        $voucher = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        if ($voucher && $voucher->creator_id == auser()->id) {
+            $voucher->status = 'approved';
+            $voucher->approved_date = date('Y-m-d H:i:s');
+            $voucher->save();
+            tracelog($voucher, 'approved');
+            Notification::send($voucher->creator, new StatusChangedNotification($voucher));
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle entry has been approved.");
+    }
+
+    public function submit($cipher)
+    {
+        $voucher = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
+        if ($voucher && $voucher->creator_id == auser()->id) {
+            $voucher->status = 'submitted';
+            $voucher->submitted_date = date('Y-m-d H:i:s');
+            $voucher->save();
+            tracelog($voucher, 'submitted');
+            Notification::send($voucher->creator, new StatusChangedNotification($voucher));
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('show'), vaultin($voucher->code))
+            ->withSuccess("$this->ucModuleSingle entry has been submitted for printing.");
+    }
+
+    public function batchDelete(BulkActionsRequest $request)
+    {
+        $this->authorize('delete-any', $this->moduleClass);
+        $bulkids = explode(',', $request->bulkids);
+        $entries = $this->moduleClass::find($bulkids);
+        foreach ($entries as $voucher) {
+            if ($voucher->cashItems) {
+                $voucher->cashItems()->delete();
+            }
+            $voucher->delete();
+            tracelog($voucher, 'deleted');
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function archives(Request $request)
+    {
+        $this->authorize('archive', $this->moduleClass);
+        $organization = $this->getOrganization();
+        $breadcrumbs = [
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "$this->ucModuleSingle Archives for $organization->name"],
+        ];
+        $search = $request->get('search', '');
+
+        $vouchers = $this->moduleClass::organizationWide()
+            ->onlyTrashed()
+            ->search($search)
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
+
+        if ($request->ajax()) {
+            return view($this->getReturnPath('table', 1), compact('vouchers'));
+        }
+
+        return view(
+            $this->getReturnPath('archives', 1),
+            compact('breadcrumbs', 'vouchers')
+        );
+    }
+
+    public function forceDelete($id)
+    {
+        $voucher = $this->moduleClass::organizationWide()
+            ->withTrashed()
+            ->where('id', $id)->first();
+        $this->authorize('force-delete', $voucher, $this->moduleClass);
+
+        $voucher->forceDelete();
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
+    }
+
+    public function batchForceDelete(BulkActionsRequest $request)
+    {
+        $this->authorize('force-delete-any', $this->moduleClass);
+        $bulkids = explode(',', $request->bulkids);
+        $vouchers = $this->moduleClass::withTrashed()->find($bulkids);
+        foreach ($vouchers as $lq) {
+            $lq->forceDelete();
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess('Selected entries have been deleted!');
+    }
+
+    public function restore($id)
+    {
+        $voucher = $this->moduleClass::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore', $voucher, $this->moduleClass);
+        if ($voucher->hasExistingRelatedToPaymentRequest()) {
+            return redirect()
+                ->route($this->getReturnPath('archives'))
+                ->withWarning("$this->ucModuleSingle entry cannot be restored!");
+        }
+        $voucher->restore();
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry has been restored successfully!");
+    }
+
+    public function batchRestore(BulkActionsRequest $request)
+    {
+        $this->authorize('restore-any', $this->moduleClass);
+        $bulkids = explode(',', $request->bulkids);
+        $vouchers = $this->moduleClass::withTrashed()->find($bulkids);
+        foreach ($vouchers as $lq) {
+            if ($lq->hasExistingRelatedToPaymentRequest()) {
+                return redirect()
+                    ->route($this->getReturnPath('archives'))
+                    ->withWarning("$this->ucModuleSingle entry $lq->code cannot be restored!");
+            }
+            $lq->restore();
+        }
+
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess('Selected entries have been restored!');
+    }
+}

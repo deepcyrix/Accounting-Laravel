@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Controllers\Portal\Outflows;
+namespace App\Http\Controllers\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Portal\AllocationStoreRequest;
 use App\Http\Requests\Portal\AllocationUpdateRequest;
 use App\Models\Activity;
@@ -17,23 +18,47 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Storage;
 
 class BudgetAllocationController extends Controller
 {
+    private $moduleClass = BudgetAllocation::class;
+    private $kbModulePlural = 'budget-allocations';
+    private $ucModulePlural;
+    private $ucModuleSingle;
+
+    public function __construct()
+    {
+        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
+        $this->ucModuleSingle = singularize($this->ucModulePlural);
+    }
+
+    private function getReturnPath($redirect, $isView = false)
+    {
+        $userSide = userSide();
+        $moduleGroup = $isView ? "outflows.$this->kbModulePlural" : $this->kbModulePlural;
+
+        return "$userSide.$moduleGroup.$redirect";
+    }
+
+    private function getOrganization()
+    {
+        return auser()->organization;
+    }
+
     public function index(Request $request)
     {
-        $this->authorize('view-any', BudgetAllocation::class);
-        $organization = auser()->organization;
+        $this->authorize('view-any', $this->moduleClass);
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
-            ['name' => 'Budget Allocations for ' . $organization->name],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
         $search = $request->get('search', '');
-        $allocations = BudgetAllocation::organizationWide()
+        $allocations = $this->moduleClass::organizationWide()
             ->sortable()
             ->search($search)
             ->latest();
@@ -41,29 +66,36 @@ class BudgetAllocationController extends Controller
         $allocations = setSessionDateRangePaginate($request, 'allocations', $allocations, 'request_date');
 
         if ($request->ajax()) {
-            return view('portal.outflows.budget-allocations.table', compact('allocations'));
+            return view($this->getReturnPath('table', 1), compact('allocations'));
         }
 
-        return view('portal.outflows.budget-allocations.index', compact('breadcrumbs', 'allocations', 'search'));
+        return view(
+            $this->getReturnPath('index', 1),
+            compact('breadcrumbs', 'allocations', 'search')
+        );
     }
 
     public function create()
     {
-        $this->authorize('create', BudgetAllocation::class);
-        $organization = auser()->organization;
+        $this->authorize('create', $this->moduleClass);
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
-            ['link'=> route('portal.budget-allocations.index'), 'name'=>'Budget Allocations'],
-            ['name'=> 'Create Budget Allocation Entry for ' . $organization->name],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' =>  route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
 
         $signatories = DefaultSignatory::organizationWide()
-                ->where('document_type', 'budget-allocations')->get()->sortBy('level');
+                ->typeWide($this->kbModulePlural)
+                ->get()->sortBy('level');
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
 
-        return view(userSide() . '.outflows.budget-allocations.create', compact('breadcrumbs', 'organization', 'payees', 'projects', 'signatories'));
+        return view(
+            $this->getReturnPath('create', 1),
+            compact('breadcrumbs', 'organization', 'payees', 'projects', 'signatories')
+        );
     }
 
     public function storeAllocation($request, $approxDate, $startDate = null, $endDate = null)
@@ -71,7 +103,7 @@ class BudgetAllocationController extends Controller
         if (is_numeric($request->project)) {
             $project = Project::find($request->project);
             if (!$project) {
-                return redirect()->route('portal.budget-allocations.index')
+                return redirect()->route($this->getReturnPath('index'))
                     ->withDanger('Invalid Project ID received');
             }
         } else {
@@ -84,7 +116,7 @@ class BudgetAllocationController extends Controller
         $ba->organization_id = auser()->active_organization_id;
         $ba->creator_id = auser()->id;
         $ba->project_id = $project->id;
-        $ba->payee_id = getPayee($request->payee);
+        $ba->payee_id = $request->vendor_id;
 
         $ba->requestor = $request->requestor;
         $ba->purpose = $request->purpose;
@@ -120,11 +152,11 @@ class BudgetAllocationController extends Controller
 
     public function store(AllocationStoreRequest $request)
     {
-        $this->authorize('create', BudgetAllocation::class);
+        $this->authorize('create', $this->moduleClass);
         $isValidJson = Str::isJson($request->so_lines);
         if (!$isValidJson) {
             return redirect()->back()
-                ->with('danger', 'Budget Allocation items contain invalid format.');
+                ->withDanger("$this->ucModuleSingle items contain invalid format");
         }
 
         DB::beginTransaction();
@@ -140,7 +172,7 @@ class BudgetAllocationController extends Controller
 
                 if (!$approxDate->between($startDate, $endDate)) {
                     return redirect()->back()
-                        ->with('danger', 'Expected date should be within the range date.');
+                        ->withDanger('Expected date should be within the range date');
                 }
             }
             switch($request->frequency) {
@@ -202,81 +234,87 @@ class BudgetAllocationController extends Controller
             }
             DB::commit();
 
-            return redirect()->route('portal.budget-allocations.index')
-                ->with('success', 'Budget Allocation entries created!');
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withSuccess("$this->ucModuleSingle entries created!");
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.budget-allocations.index')
+            return redirect()
+                ->route($this->getReturnPath('index'))
                 ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
     public function destroy($id)
     {
-        $allocation = BudgetAllocation::organizationWide()
+        $allocation = $this->moduleClass::organizationWide()
             ->where('id', $id)->first();
-        $this->authorize('delete', $allocation, BudgetAllocation::class);
+        $this->authorize('delete', $allocation, $this->moduleClass);
         $allocation->delete();
         tracelog($allocation, 'deleted');
 
-        return redirect()->route('portal.budget-allocations.index')
-                ->with('success', 'Budget Allocation entry deleted!');
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
-        $this->authorize('delete-any', BudgetAllocation::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
+        $this->authorize('delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $allocations = BudgetAllocation::find($bulkids);
+        $allocations = $this->moduleClass::find($bulkids);
         foreach ($allocations as $ba) {
             $ba->delete();
             tracelog($ba, 'deleted');
         }
 
-        return redirect()->route('portal.budget-allocations.index')
-            ->with('success', 'Selected entries have been deleted!');
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function show(Request $request, $cipher)
     {
-        $organization = auser()->organization;
-        $allocation = BudgetAllocation::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('view', $allocation, BudgetAllocation::class);
+        $organization = $this->getOrganization();
+        $allocation = $this->moduleClass::organizationWide()
+            ->whereCode(vaultout($cipher))->first();
+        $this->authorize('view', $allocation, $this->moduleClass);
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
-            ['link'=> route('portal.budget-allocations.index'), 'name'=>'Budget Allocation Forms'],
-            ['name'=>   'Budget Allocation Form details'],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            [
+                'link' => route($this->getReturnPath('index')),
+                'name' => $this->ucModulePlural,
+            ],
+            ['name' => "$this->ucModuleSingle details"],
         ];
 
         if ($allocation->signatories->count() > 0) {
             $signatories = $allocation->signatories->sortBy('level');
         } else {
             $signatories = DefaultSignatory::organizationWide()
-                ->where('document_type', 'budget-allocations')->get()->sortBy('level');
+                ->typeWide($this->kbModulePlural)->get()->sortBy('level');
         }
-        $activities = Activity::where('subject_type', BudgetAllocation::class)->where('subject_id', $allocation->id)->get();
+        $activities = Activity::where('subject_type', $this->moduleClass)
+            ->where('subject_id', $allocation->id)->get();
 
-        return view(userSide() . '.outflows.budget-allocations.show', compact(
-            'breadcrumbs',
-            'organization',
-            'signatories',
-            'allocation',
-            'activities',
-            'cipher'
-        ));
+        return view(
+            $this->getReturnPath('show', 1),
+            compact(
+                'breadcrumbs',
+                'organization',
+                'signatories',
+                'allocation',
+                'activities',
+                'cipher'
+            )
+        );
     }
 
     public function submit($cipher)
     {
-        $ba = BudgetAllocation::whereCode(vaultout($cipher))->firstOrFail();
+        $ba = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
         if ($ba && $ba->creator_id == auser()->id) {
             $ba->status = 'submitted';
             $ba->submitted_date = date('Y-m-d H:i:s');
@@ -285,7 +323,9 @@ class BudgetAllocationController extends Controller
             Notification::send($ba->creator, new StatusChangedNotification($ba));
         }
 
-        return redirect()->route('portal.budget-allocations.show', $cipher)->withSuccess('Budget Allocation Entry has been submitted for printing.');
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
     }
 
     public function upload(Request $request, $cipher)
@@ -296,7 +336,7 @@ class BudgetAllocationController extends Controller
 
         DB::beginTransaction();
         try {
-            $ba = BudgetAllocation::whereCode(vaultout($cipher))->firstOrFail();
+            $ba = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
             if ($ba && $ba->creator_id == auser()->id) {
                 $ba->status = 'processed';
                 $ba->processed_date = date('Y-m-d H:i:s');
@@ -308,7 +348,7 @@ class BudgetAllocationController extends Controller
                         Storage::disk('attachments')->delete($baff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
-                    $filename = $ba->organization->code . '/budget-allocations/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $filename = $ba->organization->code . "/$this->kbModulePlural/ff/" . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
                     $path = $file->storeAs('attachments', $path);
                     $media = new MediaFile([
@@ -326,12 +366,15 @@ class BudgetAllocationController extends Controller
                 Notification::send($ba->creator, new StatusChangedNotification($ba));
             }
 
-            return redirect()->route('portal.budget-allocations.show', $cipher)->withSuccess('Budget Allocation form file has been uploaded.');
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withSuccess("$this->ucModuleSingle form file has been uploaded.");
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.budget-allocations.index')
-                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -346,23 +389,27 @@ class BudgetAllocationController extends Controller
             Notification::send($ba->creator, new StatusChangedNotification($ba));
         }
 
-        return redirect()->route('portal.budget-allocations.show', $cipher)
-            ->withSuccess('Budget Allocation Entry has been locked and closed for modification.');
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle Entry has been locked and closed for modification.");
     }
 
     public function archives(Request $request)
     {
-        $this->authorize('archive', BudgetAllocation::class);
-        $organization = auser()->organization;
+        $this->authorize('archive', $this->moduleClass);
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
-            ['link'=> route('portal.budget-allocations.index'), 'name'=>'Budget Allocation'],
-            ['name'=>'Budget Allocation Archives for ' . $organization->name],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            [
+                'link' =>  route($this->getReturnPath('index')),
+                'name' => $this->ucModulePlural,
+            ],
+            ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
         $search = $request->get('search', '');
 
-        $allocations = BudgetAllocation::organizationWide()
+        $allocations = $this->moduleClass::organizationWide()
             ->onlyTrashed()
             ->sortable()
             ->search($search)
@@ -371,95 +418,92 @@ class BudgetAllocationController extends Controller
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view('portal.outflows.budget-allocations.table', compact('allocations'));
+            return view($this->getReturnPath('table', 1), compact('allocations'));
         }
 
-        return view('portal.outflows.budget-allocations.archives', compact('breadcrumbs', 'allocations'));
+        return view(
+            $this->getReturnPath('archives', 1),
+            compact('breadcrumbs', 'allocations')
+        );
     }
 
     public function forceDelete($id)
     {
-        $allocation = BudgetAllocation::organizationWide()
+        $allocation = $this->moduleClass::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('force-delete', $allocation, BudgetAllocation::class);
+        $this->authorize('force-delete', $allocation, $this->moduleClass);
         $allocation->forceDelete();
 
-        return redirect()->route('portal.budget-allocations.archives')
-                ->with('success', 'Budget Allocation entry deleted!');
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BulkActionsRequest $request)
     {
-        $this->authorize('force-delete-any', BudgetAllocation::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
+        $this->authorize('force-delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $allocations = BudgetAllocation::withTrashed()->find($bulkids);
+        $allocations = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($allocations as $so) {
             $so->forceDelete();
         }
 
-        return redirect()->route('portal.budget-allocations.archives')
-            ->with('success', 'Selected entries have been deleted!');
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function restore($id)
     {
-        $ba = BudgetAllocation::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore', $ba, BudgetAllocation::class);
+        $ba = $this->moduleClass::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore', $ba, $this->moduleClass);
         $ba->restore();
         tracelog($ba, 'restored');
 
-        session()->flash('success', 'Budget Allocation entry has been restored successfully!');
-
-        return redirect()->route('portal.budget-allocations.archives');
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry has been restored successfully!");
     }
 
-    public function batchRestore(Request $request)
+    public function batchRestore(BulkActionsRequest $request)
     {
-        $this->authorize('restore-any', BudgetAllocation::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
+        $this->authorize('restore-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $allocations = BudgetAllocation::withTrashed()->find($bulkids);
+        $allocations = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($allocations as $ba) {
             $ba->restore();
             tracelog($ba, 'restored');
         }
 
-        return redirect()->route('portal.budget-allocations.archives')
-            ->with('success', 'Selected entries have been restored!');
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess('Selected entries have been restored!');
     }
 
     public function edit($cipher)
     {
-        $organization = auser()->organization;
-        $ba = BudgetAllocation::with('allocationItems')
+        $organization = $this->getOrganization();
+        $ba = $this->moduleClass::with('allocationItems')
             ->whereCode(vaultout($cipher))
             ->lockForUpdate()->first();
-        $this->authorize('update', $ba, BudgetAllocation::class);
+        $this->authorize('update', $ba, $this->moduleClass);
 
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
-            ['link'=> route('portal.budget-allocations.index'), 'name'=>'Budget Allocation'],
-            ['name'=> 'Edit Budget Allocation Entry for ' . $organization->name . ' #' . $ba->code],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            [
+                'link' =>  route($this->getReturnPath('index')),
+                'name' => $this->ucModulePlural,
+            ],
+            ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$ba->code"],
         ];
 
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
 
         return view(
-            'portal.outflows.budget-allocations.edit',
+            $this->getReturnPath('edit', 1),
             compact('breadcrumbs', 'organization', 'projects', 'ba', 'payees')
         );
     }
@@ -469,17 +513,18 @@ class BudgetAllocationController extends Controller
         $isValidJson = Str::isJson($request->item_group);
         if (!$isValidJson) {
             return redirect()->back()
-                ->with('danger', 'Budget allocations items contain invalid format.');
+                ->withDanger('Budget allocations items contain invalid format.');
         }
 
-        $organization = auser()->organization;
+        $organization = $this->getOrganization();
         $validated = $request->validated();
         DB::beginTransaction();
         try {
             if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
                 if (!$project) {
-                    return redirect()->route('portal.budget-allocations.index')
+                    return redirect()
+                        ->route($this->getReturnPath('index'))
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
@@ -488,15 +533,16 @@ class BudgetAllocationController extends Controller
                 ]);
             }
             $decipher = vaultout($cipher);
-            $ba = BudgetAllocation::organizationWide()
+            $ba = $this->moduleClass::organizationWide()
                 ->whereCode($decipher)->first();
-            $this->authorize('update', $ba, BudgetAllocation::class);
+            $this->authorize('update', $ba, $this->moduleClass);
             $ba->organization_id = $organization->id;
             $ba->requestor = $request->requestor;
             $ba->purpose = $request->purpose;
             $ba->request_date = $request->request_date;
 
-            $ba->payee_id = getPayee($request->payee);
+            // $ba->payee_id = getPayee($request->payee);
+            $ba->payee_id = $request->vendor_id;
             $ba->frequency = $request->frequency;
 
             if ($request->frequency == 'onetime') {
@@ -542,15 +588,19 @@ class BudgetAllocationController extends Controller
             }
 
             $status_msg = [
-                'draft' => 'Budget Allocation form saved as draft!',
-                'submitted' => 'Budget Allocation form saved for printing!',
+                'draft' => "$this->ucModuleSingle form saved as draft!",
+                'submitted' => "$this->ucModuleSingle form saved for printing!",
             ];
 
-            return redirect()->route('portal.budget-allocations.index')->withSuccess($status_msg[$request->status]);
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.budget-allocations.index')->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 

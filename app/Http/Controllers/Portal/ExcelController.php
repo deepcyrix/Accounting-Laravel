@@ -346,35 +346,35 @@ class ExcelController extends Controller
         $list = collect([]);
         $list2 = collect([]);
         $cashAdvances->chunk(1000, function ($cashAdvances) use (&$list, &$list2) {
-            foreach ($cashAdvances as $ca) {
+            foreach ($cashAdvances as $advanceEntry) {
                 $records = [
-                    'CAID' => $ca->code,
-                    'Status' => $ca->status,
-                    'CA Budget Amount' => $ca->budget_amt,
-                    'CA Actual Amount' => $ca->actual_amt ? $ca->actual_amt : '-',
-                    'Requestor'=> $ca->requestor ?? '-',
-                    'Purpose'=> $ca->purpose ?? '-',
-                    'Request Date'=> $ca->request_date ? date('m/d/Y', strtotime($ca->request_date)) : '-',
-                    'Variance'=> $ca->variance ?? '-',
-                    'Variance Value'=> $ca->variance_value ?? '-',
-                    'Payment Request'=> $ca->paymentRequest ? $ca->paymentRequest->code : '-',
-                    'Created At'=> $ca->created_at ?? '-',
+                    'CAID' => $advanceEntry->code,
+                    'Status' => $advanceEntry->status,
+                    'CA Budget Amount' => $advanceEntry->budget_amt,
+                    'CA Actual Amount' => $advanceEntry->actual_amt ? $advanceEntry->actual_amt : '-',
+                    'Requestor'=> $advanceEntry->requestor ?? '-',
+                    'Purpose'=> $advanceEntry->purpose ?? '-',
+                    'Request Date'=> $advanceEntry->request_date ? date('m/d/Y', strtotime($advanceEntry->request_date)) : '-',
+                    'Variance'=> $advanceEntry->variance ?? '-',
+                    'Variance Value'=> $advanceEntry->variance_value ?? '-',
+                    'Payment Request'=> $advanceEntry->paymentRequest ? $advanceEntry->paymentRequest->code : '-',
+                    'Created At'=> $advanceEntry->created_at ?? '-',
                 ];
                 $list->push($records);
 
-                foreach ($ca->liquidations as $lq) {
+                foreach ($advanceEntry->liquidations as $lq) {
                     $records = [
-                        'CAID' => $ca->code,
-                        'Status' => $ca->status,
-                        'CA Budget Amount' => $ca->budget_amt,
-                        'CA Actual Amount' => $ca->actual_amt ? $ca->actual_amt : '-',
-                        'Requestor'=> $ca->requestor ?? '-',
-                        'Purpose'=> $ca->purpose ?? '-',
-                        'Request Date'=> $ca->request_date ? date('m/d/Y', strtotime($ca->request_date)) : '-',
-                        'Variance'=> $ca->variance ?? '-',
-                        'Variance Value'=> $ca->variance_value ?? '-',
-                        'Payment Request'=> $ca->paymentRequest ? $ca->paymentRequest->code : '-',
-                        'Created At'=> $ca->created_at ? date('m/d/Y H:i A', strtotime($lq->created_at)) : '-',
+                        'CAID' => $advanceEntry->code,
+                        'Status' => $advanceEntry->status,
+                        'CA Budget Amount' => $advanceEntry->budget_amt,
+                        'CA Actual Amount' => $advanceEntry->actual_amt ? $advanceEntry->actual_amt : '-',
+                        'Requestor'=> $advanceEntry->requestor ?? '-',
+                        'Purpose'=> $advanceEntry->purpose ?? '-',
+                        'Request Date'=> $advanceEntry->request_date ? date('m/d/Y', strtotime($advanceEntry->request_date)) : '-',
+                        'Variance'=> $advanceEntry->variance ?? '-',
+                        'Variance Value'=> $advanceEntry->variance_value ?? '-',
+                        'Payment Request'=> $advanceEntry->paymentRequest ? $advanceEntry->paymentRequest->code : '-',
+                        'Created At'=> $advanceEntry->created_at ? date('m/d/Y H:i A', strtotime($lq->created_at)) : '-',
                         'SD ID'=> $lq->code ?? '-',
                         'Date'=> $lq->date ? date('m/d/Y', strtotime($lq->date)) : '-',
                         'Liquidation Item'=> $lq->budget_item ?? '-',
@@ -420,41 +420,41 @@ class ExcelController extends Controller
         $list = collect([]);
         $list2 = collect([]);
         $projectCashAdvances->chunk(1000, function ($projectCashAdvances) use (&$list, &$list2) {
-            foreach ($projectCashAdvances as $ca) {
+            foreach ($projectCashAdvances as $advanceEntry) {
                 $records = [
-                    'CAID' => $ca->code,
-                    'Company ID' => $ca->organization->code,
-                    'Company Name' => $ca->organization->name,
-                    'Status' => $ca->status,
-                    'CA Budget Amount' => $ca->budget_amt,
-                    'CA Actual Amount' => $ca->actual_amt ? $ca->actual_amt : '-',
-                    'Requestor'=> $ca->requestor ?? '-',
-                    'Project'=> $ca->project ?? '-',
-                    'Purpose'=> $ca->purpose ?? '-',
-                    'Payment Required Date'=> $ca->request_date ? date('m/d/Y', strtotime($ca->request_date)) : '-',
-                    'Variance'=> $ca->variance ?? '-',
-                    'Variance Value'=> $ca->variance_value ?? '-',
-                    'Payment Request'=> $ca->paymentRequest ? $ca->paymentRequest->code : '-',
-                    'Created At'=> $ca->created_at ?? '-',
+                    'CAID' => $advanceEntry->code,
+                    'Company ID' => $advanceEntry->organization->code,
+                    'Company Name' => $advanceEntry->organization->name,
+                    'Status' => $advanceEntry->status,
+                    'CA Budget Amount' => $advanceEntry->budget_amt,
+                    'CA Actual Amount' => $advanceEntry->actual_amt ? $advanceEntry->actual_amt : '-',
+                    'Requestor'=> $advanceEntry->requestor ?? '-',
+                    'Project'=> $advanceEntry->project ?? '-',
+                    'Purpose'=> $advanceEntry->purpose ?? '-',
+                    'Payment Required Date'=> $advanceEntry->request_date ? date('m/d/Y', strtotime($advanceEntry->request_date)) : '-',
+                    'Variance'=> $advanceEntry->variance ?? '-',
+                    'Variance Value'=> $advanceEntry->variance_value ?? '-',
+                    'Payment Request'=> $advanceEntry->paymentRequest ? $advanceEntry->paymentRequest->code : '-',
+                    'Created At'=> $advanceEntry->created_at ?? '-',
                 ];
                 $list->push($records);
 
-                foreach ($ca->liquidations as $lq) {
+                foreach ($advanceEntry->liquidations as $lq) {
                     $records = [
-                        'CAID' => $ca->code,
-                        'Company ID' => $ca->organization->code,
-                        'Company Name' => $ca->organization->name,
-                        'Status' => $ca->status,
-                        'CA Budget Amount' => $ca->budget_amt,
-                        'CA Actual Amount' => $ca->actual_amt ? $ca->actual_amt : '-',
-                        'Requestor'=> $ca->requestor ?? '-',
-                        'Project'=> $ca->project ?? '-',
-                        'Purpose'=> $ca->purpose ?? '-',
-                        'Payment Required Date'=> $ca->request_date ? date('m/d/Y', strtotime($ca->request_date)) : '-',
-                        'Variance'=> $ca->variance ?? '-',
-                        'Variance Value'=> $ca->variance_value ?? '-',
-                        'Payment Request'=> $ca->paymentRequest ? $ca->paymentRequest->code : '-',
-                        'Created At'=> $ca->created_at ? date('m/d/Y H:i A', strtotime($lq->created_at)) : '-',
+                        'CAID' => $advanceEntry->code,
+                        'Company ID' => $advanceEntry->organization->code,
+                        'Company Name' => $advanceEntry->organization->name,
+                        'Status' => $advanceEntry->status,
+                        'CA Budget Amount' => $advanceEntry->budget_amt,
+                        'CA Actual Amount' => $advanceEntry->actual_amt ? $advanceEntry->actual_amt : '-',
+                        'Requestor'=> $advanceEntry->requestor ?? '-',
+                        'Project'=> $advanceEntry->project ?? '-',
+                        'Purpose'=> $advanceEntry->purpose ?? '-',
+                        'Payment Required Date'=> $advanceEntry->request_date ? date('m/d/Y', strtotime($advanceEntry->request_date)) : '-',
+                        'Variance'=> $advanceEntry->variance ?? '-',
+                        'Variance Value'=> $advanceEntry->variance_value ?? '-',
+                        'Payment Request'=> $advanceEntry->paymentRequest ? $advanceEntry->paymentRequest->code : '-',
+                        'Created At'=> $advanceEntry->created_at ? date('m/d/Y H:i A', strtotime($lq->created_at)) : '-',
                         'SD ID'=> $lq->code ?? '-',
                         'Date'=> $lq->date ? date('m/d/Y', strtotime($lq->date)) : '-',
                         'Liquidation Item'=> $lq->budget_item ?? '-',
@@ -889,18 +889,18 @@ class ExcelController extends Controller
 
         $list = collect([]);
         foreach ($liquidations as $lq) {
-            $ca = $lq->cashAdvance;
+            $advanceEntry = $lq->cashAdvance;
             $records = [
-                'CAID' => $ca->code,
-                'Status' => $ca->status,
-                'Budget Amount' => $ca->budget_amt,
-                'Actual Amount' => $ca->actual_amt ? $ca->actual_amt : '-',
-                'Requestor'=> $ca->requestor ?? '-',
-                'Purpose'=> $ca->purpose ?? '-',
-                'Variance'=> $ca->variance ?? '-',
-                'Variance Value'=> $ca->variance_value ?? '-',
-                'Payment Request'=> $ca->paymentRequest ? $ca->paymentRequest->code : '-',
-                'Created At'=> $ca->created_at,
+                'CAID' => $advanceEntry->code,
+                'Status' => $advanceEntry->status,
+                'Budget Amount' => $advanceEntry->budget_amt,
+                'Actual Amount' => $advanceEntry->actual_amt ? $advanceEntry->actual_amt : '-',
+                'Requestor'=> $advanceEntry->requestor ?? '-',
+                'Purpose'=> $advanceEntry->purpose ?? '-',
+                'Variance'=> $advanceEntry->variance ?? '-',
+                'Variance Value'=> $advanceEntry->variance_value ?? '-',
+                'Payment Request'=> $advanceEntry->paymentRequest ? $advanceEntry->paymentRequest->code : '-',
+                'Created At'=> $advanceEntry->created_at,
                 'SD ID'=> $lq->id ?? '-',
                 'Liquidation Date'=> $lq->date ?? '-',
                 'Budget Item'=> $lq->budget_item ?? '-',

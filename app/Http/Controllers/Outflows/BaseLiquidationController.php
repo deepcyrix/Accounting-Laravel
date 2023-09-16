@@ -1,46 +1,86 @@
 <?php
 
-namespace App\Http\Controllers\Portal\Outflows;
+namespace App\Http\Controllers\Outflows;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Portal\LiquidationStoreRequest;
+use App\Http\Requests\Advances\LiquidationStoreRequest;
 use App\Models\MediaFile;
-use App\Models\Outflows\ProjectCashAdvance;
-use App\Models\Outflows\ProjectLiquidation;
+use App\Models\Outflows\Liquidation;
 use App\Notifications\StatusChangedNotification;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Storage;
 
-class ProjectLiquidationController extends Controller
+class BaseLiquidationController extends Controller
 {
+    protected $moduleClass;
+    protected $subModuleClass;
+    protected $kbModulePlural;
+    protected $ucModulePlural;
+    protected $ucModuleSingle;
+
+    protected function setModuleName($kbModulePlural)
+    {
+        $subModuleMap = [
+            'cash-advances' => Liquidation::class,
+            'project-cash-advances' => ProjectLiquidation::class,
+        ];
+
+        $classPrefix = 'App\Models\Outflows\\';
+        $this->kbModulePlural = $kbModulePlural;
+        $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
+        $this->subModuleClass = $subModuleMap[$this->kbModulePlural];
+        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
+        $this->ucModuleSingle = singularize($this->ucModulePlural);
+    }
+
+    private function getReturnPath($redirect, $isView = false)
+    {
+        $userSide = userSide();
+        $moduleGroup = $isView ? "outflows.$this->kbModulePlural" : $this->kbModulePlural;
+
+        return "$userSide.$moduleGroup.$redirect";
+    }
+
+    private function getOrganization()
+    {
+        return auser()->organization;
+    }
+
+    private function getCashAdvanceField()
+    {
+        return kebabToSnake($this->kbModulePlural) . '_id';
+    }
+
     public function index()
     {
-        return view('portal.outflows.liquidations.index');
+        return view($this->getReturnPath('index', 1));
     }
 
     public function store(LiquidationStoreRequest $request)
     {
-        $organization = auser()->organization;
-        $ca = ProjectCashAdvance::organizationWide()->whereCode($request->ca_code)->first();
-        $ca->actual_amt = floatval($request->ca_actual_amt);
-        if ($ca->budget_amt > $request->ca_actual_amt) {
-            $ca->variance = 'under';
+        $organization = $this->getOrganization();
+        $advanceEntry = $this->moduleClass::organizationWide()
+            ->whereCode($request->ca_code)->first();
+        $advanceEntry->actual_amt = floatval($request->ca_actual_amt);
+        if ($advanceEntry->budget_amt > $request->ca_actual_amt) {
+            $advanceEntry->variance = 'under';
         } else {
-            $ca->variance = 'over';
+            $advanceEntry->variance = 'over';
         }
-        $ca->variance_value = floatval($ca->budget_amt) - floatval($request->ca_actual_amt);
-        $ca->status = 'liquidated';
-        $ca->save();
+        $advanceEntry->variance_value = floatval($advanceEntry->budget_amt) - floatval($request->ca_actual_amt);
+        $advanceEntry->status = 'liquidated';
+        $advanceEntry->save();
 
+        $advanceField = $this->getCashAdvanceField();
         $count = count($request->lq_item_group);
         for ($i = 1; $i < $count; $i++) {
             if ($request->has('lq_item_group.' . $i . '.lq_id')) {
                 $lq_id = $request->lq_item_group[$i]['lq_id'];
-                $lq = ProjectLiquidation::find($lq_id);
+                $lq = $this->moduleClass::find($lq_id);
             } else {
-                $lq = new ProjectLiquidation();
-                $lq->cash_advance_id = $ca->id;
+                $lq = new $this->subModuleClass();
+                $lq->$advanceField = $advanceEntry->id;
                 $lq->organization_id = $organization->id;
             }
             $budget_amt = $request->lq_item_group[$i]['lq_budget_amt'];
@@ -72,7 +112,7 @@ class ProjectLiquidationController extends Controller
                         }
                     }
                     $file = request()->file($strFile);
-                    $filename = $ca->organization->code . '/liquidations/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $filename = $advanceEntry->organization->code . "/$this->kbModulePlural/sf/" . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                     $path = $filename;
                     $path = $file->storeAs('attachments', $path);
 
@@ -87,16 +127,17 @@ class ProjectLiquidationController extends Controller
                 }
             }
         }
-        tracelog($ca, 'attached with liquidations');
-        Notification::send($ca->creator, new StatusChangedNotification($ca));
+        tracelog($advanceEntry, 'attached with liquidations');
+        Notification::send($advanceEntry->creator, new StatusChangedNotification($advanceEntry));
 
-        return redirect()->route('portal.project-cash-advances.show', vaultin($request->ca_code))
-            ->withSuccess('Project Liquidation form successfully associated.');
+        return redirect()
+            ->route($this->getReturnPath('show'), vaultin($request->ca_code))
+            ->withSuccess("$this->ucModuleSingle form successfully associated.");
     }
 
     public function retrieve($uuid)
     {
-        $lq = ProjectLiquidation::whereUuid($uuid)->firstOrFail();
+        $lq = $this->moduleClass::whereUuid($uuid)->firstOrFail();
         if ($lq->attachment != null) {
             $pathToFile = storage_path('app/attachments' . $lq->attachment);
 

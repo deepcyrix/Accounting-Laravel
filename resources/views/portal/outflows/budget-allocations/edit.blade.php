@@ -135,7 +135,7 @@
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 p-2">
                           <div class="position-relative">
-                            <select class="form-control payeeselect" name="payee" id="payee-select">
+                            <select class="form-control payeeselect" name="vendor_id" id="payee-select">
                               <option selected disabled>Select Payee</option>
                               @foreach($payees as $payee)
                               <option id="{{ $payee->code }}"
@@ -210,7 +210,6 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Project/Client Name:</td>
                         <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="project_hidden" id="project_readonly"> --}}
                           <span id="project_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_project_required">
@@ -221,12 +220,6 @@
                                   <option value="{{ $project->id }}" {{ $ba->project_id == $project->id ? 'selected': '' }}>{{ $project->name }}</option>
                                 @endforeach
                               </select>
-                              {{-- <input type="text" class="form-control @error('project') is-invalid @enderror" name="project" value="{{ old('project') }}" size="40" placeholder="Enter project name.." required>
-                              @error('project')
-                              <span class="invalid-feedback" role="alert">
-                                <strong>{{ $message }}</strong>
-                              </span>
-                              @enderror --}}
                             </div>
                             <div class="col" style="vertical-align: sub;">
                               <strong> /{{ $organization->name }}</strong>
@@ -248,24 +241,11 @@
       </div>
 
       <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-flex bd-highlight mb-2">
-                <div class="bd-highlight">
-                  <button id="draft-btn" data-bind='click: draftForm' class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span></button>
-                </div>
-                <div class="ms-auto bd-highlight">
-                  <button id="submit-btn" data-bind='click: submitForm' class="btn btn-success"><i class="ti ti-printer icon"></i> Save For Printing</button>
-                </div>
-              </div>
-              <div class="d-grid gap-2">
-                <hr class="m-0">
-                <button id="reset-btn" data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_partials.form-group-buttons', [
+          'hasKnockout' => true,
+          'submitText' => 'Save for Printing',
+          'submitIcon' => 'printer'
+        ])
       </div>
     </div>
   </div>

@@ -1,18 +1,18 @@
 <?php
 
+use App\Http\Controllers\Outflows\BudgetAllocationController;
+use App\Http\Controllers\Outflows\CashAdvanceController;
+use App\Http\Controllers\Outflows\CashReturnController;
+use App\Http\Controllers\Outflows\CashVoucherController;
+use App\Http\Controllers\Outflows\CheckVoucherController;
+use App\Http\Controllers\Outflows\LiquidationController;
+use App\Http\Controllers\Outflows\PaymentRequestController;
+use App\Http\Controllers\Outflows\PettyCashVoucherController;
+use App\Http\Controllers\Outflows\ProjectCashAdvanceController;
+use App\Http\Controllers\Outflows\ProjectLiquidationController;
+use App\Http\Controllers\Outflows\ReimbursementController;
+use App\Http\Controllers\Outflows\TelexVoucherController;
 use App\Http\Controllers\Portal\ExcelController;
-use App\Http\Controllers\Portal\Outflows\BudgetAllocationController;
-use App\Http\Controllers\Portal\Outflows\CashAdvanceController;
-use App\Http\Controllers\Portal\Outflows\CashReturnController;
-use App\Http\Controllers\Portal\Outflows\CashVoucherController;
-use App\Http\Controllers\Portal\Outflows\CheckVoucherController;
-use App\Http\Controllers\Portal\Outflows\LiquidationController;
-use App\Http\Controllers\Portal\Outflows\PaymentRequestController;
-use App\Http\Controllers\Portal\Outflows\PettyCashVoucherController;
-use App\Http\Controllers\Portal\Outflows\ProjectCashAdvanceController;
-use App\Http\Controllers\Portal\Outflows\ProjectLiquidationController;
-use App\Http\Controllers\Portal\Outflows\ReimbursementController;
-use App\Http\Controllers\Portal\Outflows\TelexVoucherController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/outflows', 'middleware'=> ['type:clientend',

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Portal\AckReceiptStoreRequest;
 use App\Models\Activity;
 use App\Models\Bank;
@@ -43,9 +44,9 @@ class AcknowledgementReceiptController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
-            ['name'=> $this->ucModulePlural . ' for ' . $organization->name],
+            ['link'=>'/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['name' => $this->ucModulePlural . ' for ' . $organization->name],
         ];
 
         $search = $request->get('search', '');
@@ -110,7 +111,7 @@ class AcknowledgementReceiptController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('show'), vaultin($receipt->code))
-            ->with('success', "$this->ucModuleSingle saved!");
+            ->withSuccess("$this->ucModuleSingle saved!");
     }
 
     public function show(Request $request, $cipher)
@@ -143,7 +144,8 @@ class AcknowledgementReceiptController extends Controller
                 compact('breadcrumbs', 'organization', 'receipt', 'activities', 'signatories')
             );
         } else {
-            return redirect()->route($this->getReturnPath('index'))
+            return redirect()
+                ->route($this->getReturnPath('index'))
                 ->withDanger("Invalid $this->ucModuleSingle entry..");
         }
     }
@@ -155,10 +157,10 @@ class AcknowledgementReceiptController extends Controller
             ->lockForUpdate()->first();
         $this->authorize('update', $receipt, $this->moduleClass);
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name #$receipt->code"],
+            ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$receipt->code"],
         ];
 
         $banks = Bank::all();
@@ -206,21 +208,14 @@ class AcknowledgementReceiptController extends Controller
         $receipt->delete();
         tracelog($receipt, 'deleted');
 
-        return redirect()->route($this->getReturnPath('index'))
+        return redirect()
+            ->route($this->getReturnPath('index'))
             ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
         $this->authorize('delete-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
-        dd($request->bulkids);
-
         $bulkids = explode(',', $request->bulkids);
         $receipts = $this->moduleClass::find($bulkids);
         foreach ($receipts as $receipt) {
@@ -228,7 +223,8 @@ class AcknowledgementReceiptController extends Controller
             tracelog($receipt, 'deleted');
         }
 
-        return redirect()->route($this->getReturnPath('index'))
+        return redirect()
+            ->route($this->getReturnPath('index'))
             ->withSuccess('Selected entries have been deleted!');
     }
 
@@ -248,7 +244,8 @@ class AcknowledgementReceiptController extends Controller
                 $file = request()->file('entity_upload_file');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs('receipts/' . $receipt->organization->code, $path);
+                $path = $file->storeAs($this->kbModulePlural . '/' .
+                    $receipt->organization->code, $path);
                 $media = new MediaFile([
                     'name' => $filename,
                     'uuid' => $uuid,
@@ -274,9 +271,9 @@ class AcknowledgementReceiptController extends Controller
         $organization = $this->getOrganization();
         $breadcrumbs = [
             ['link'=>'/', 'name' => 'Home'],
-            ['name'=> 'Documents'],
-            ['link'=> route($this->getReturnPath('index')), 'name'=> $this->ucModulePlural],
-            ['name'=> "$this->ucModulePlural Archives for $organization->name"],
+            ['name' => 'Documents'],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "$this->ucModulePlural Archives for $organization->name"],
         ];
         $search = $request->get('search', '');
 
@@ -304,23 +301,16 @@ class AcknowledgementReceiptController extends Controller
             ->withTrashed()
             ->where('id', $id)->first();
         $this->authorize('delete', $receipt, $this->moduleClass);
-
         $receipt->forceDelete();
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("$this->ucModuleSingle entry deleted!");
+            ->withSuccess("$this->ucModuleSingle entry permanently deleted!");
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BulkActionsRequest $request)
     {
         $this->authorize('delete-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $receipts = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($receipts as $re) {
@@ -347,19 +337,14 @@ class AcknowledgementReceiptController extends Controller
     public function batchRestore(Request $request)
     {
         $this->authorize('restore-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $receipts = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($receipts as $re) {
             $re->restore();
         }
 
-        return redirect()->route($this->getReturnPath('archives'))
+        return redirect()
+            ->route($this->getReturnPath('archives'))
             ->withSuccess('Selected entries have been restored!');
     }
 }

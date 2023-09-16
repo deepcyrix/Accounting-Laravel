@@ -154,7 +154,7 @@
                         <tr>
                           <td>
                             <label class="form-label mb-4">Status: </label>
-                            {{-- @if($ca->approved_date) --}}
+                            {{-- @if($advanceEntry->approved_date) --}}
                             <strong>{{ $ot->status ?? '' }}</strong>
                             {{-- @endif --}}
                           </td>

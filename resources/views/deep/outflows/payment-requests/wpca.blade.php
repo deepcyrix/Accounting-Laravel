@@ -49,15 +49,15 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Related PCALF Entry:</td>
                         <td class="col-8 p-1">
-                          <input type="hidden" name="project_cash_advance_id" value="{{ $pca->id }}">
-                          <a href="{{ route('deep.project-cash-advances.show', vaultin($pca->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $pca->code }}</a>
+                          <input type="hidden" name="project_cash_advance_id" value="{{ $advanceEntry->id }}">
+                          <a href="{{ route('deep.project-cash-advances.show', vaultin($advanceEntry->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $advanceEntry->code }}</a>
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Requested By:</td>
                         <td class="col-8 ps-2">
-                          <input type="hidden" name="requestor" value="{{ $pca->requestor }}">
-                          {{ $pca->requestor }}
+                          <input type="hidden" name="requestor" value="{{ $advanceEntry->requestor }}">
+                          {{ $advanceEntry->requestor }}
                         </td>
                       </tr>
                       <tr>
@@ -138,8 +138,8 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Purpose of Request:</td>
                         <td class="col-8 ps-2">
-                          <input type="hidden" name="purpose" value="{{ $pca->purpose }}">
-                          {{ $pca->purpose }}
+                          <input type="hidden" name="purpose" value="{{ $advanceEntry->purpose }}">
+                          {{ $advanceEntry->purpose }}
                         </td>
                       </tr>
                       <tr>
@@ -181,7 +181,7 @@
                             <div class="col-2 fw-bold text-end">Amount</div>
                           </div>
                           <hr class="m-0 mt-0">
-                          @foreach($pca->liquidations as $lq)
+                          @foreach($advanceEntry->liquidations as $lq)
                           <div class="row">
                             <div class="col-5">{{ $lq->budget_item }}</div>
                             <div class="col-5">{{ $lq->purpose }}</div>
@@ -193,7 +193,7 @@
                             {{-- <div class="col-6"></div> --}}
                             <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                             <div class="col-3 text-end" style="border-bottom-style: double;">
-                              {{ monefy($pca->budget_amt) }}
+                              {{ monefy($advanceEntry->budget_amt) }}
                             </div>
                           </div>
                         </td>
@@ -207,8 +207,8 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Project/Client Name:</td>
                         <td class="col-8 ps-2">
-                          <input type="hidden" name="project" value="{{ $pca->project->id }}">
-                          {{ $pca->project->name }}/<strong>{{ $organization->name }}</strong>
+                          <input type="hidden" name="project" value="{{ optional($advanceEntry->project)->id }}">
+                          {{ optional($advanceEntry->project)->name }}/<strong>{{ $organization->name }}</strong>
                         </td>
                       </tr>
                       <input type="hidden" name="status" value="draft" id="prf_status">

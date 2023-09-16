@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Portal\OtherInflowStoreRequest;
 use App\Http\Requests\Portal\OtherInflowUpdateRequest;
 use App\Models\Activity;
@@ -42,6 +43,7 @@ class OtherInflowController extends Controller
     {
         return auser()->organization;
     }
+
     /**
      * Display a listing of the resource.
      *
@@ -52,8 +54,8 @@ class OtherInflowController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
         $search = $request->get('search', '');
@@ -89,8 +91,10 @@ class OtherInflowController extends Controller
         }
         $projects = Project::organizationWide()->get();
 
-        return view($this->getReturnPath('index', 1),
-            compact('breadcrumbs', 'otherinflows', 'projects', 'customers'));
+        return view(
+            $this->getReturnPath('index', 1),
+            compact('breadcrumbs', 'otherinflows', 'projects', 'customers')
+        );
     }
 
     /**
@@ -103,8 +107,8 @@ class OtherInflowController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name'=> "Create $this->ucModulePlural Entry for $organization->name"],
         ];
@@ -113,8 +117,10 @@ class OtherInflowController extends Controller
                 ->get()->sortBy('level');
         $projects = Project::organizationWide()->get();
 
-        return view($this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'projects', 'signatories'));
+        return view(
+            $this->getReturnPath('create', 1),
+            compact('breadcrumbs', 'organization', 'projects', 'signatories')
+        );
     }
 
     public function storeInflows($request, $expectedDate, $startDate = null, $endDate = null)
@@ -133,7 +139,7 @@ class OtherInflowController extends Controller
         $ot->status = 'active';
         $ot->creator_id = auser()->id;
         $ot->save();
-        tracelog($ot, "created");
+        tracelog($ot, 'created');
         createSignatories($ot, $request);
 
         $inflowItems = json_decode($request->brk_lines);
@@ -146,7 +152,7 @@ class OtherInflowController extends Controller
                 $oii->inflow_item = $oi->inflow_item;
                 $oii->expected_amt = $oi->expected_amt;
                 $oii->save();
-                tracelog($oii, "created");
+                tracelog($oii, 'created');
             }
         }
     }
@@ -179,7 +185,7 @@ class OtherInflowController extends Controller
 
                 if (!$expectedDate->between($startDate, $endDate)) {
                     return redirect()->back()
-                        ->withDanger("Expected date should be within the range date.");
+                        ->withDanger('Expected date should be within the range date.');
                 }
             }
             switch($request->frequency) {
@@ -250,7 +256,7 @@ class OtherInflowController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -269,8 +275,8 @@ class OtherInflowController extends Controller
 
         if ($ot && $ot->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> "/", 'name' => "Home"],
-                ['name'=> "Documents"],
+                ['link'=> '/', 'name' => 'Home'],
+                ['name'=> 'Documents'],
                 ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name'=> "$this->ucModuleSingle Entry details"],
             ];
@@ -286,8 +292,10 @@ class OtherInflowController extends Controller
                 ->where('subject_id', $ot->id)
                 ->get();
 
-            return view($this->getReturnPath('show', 1),
-                compact('breadcrumbs', 'organization', 'ot', 'activities', 'projects', 'signatories'));
+            return view(
+                $this->getReturnPath('show', 1),
+                compact('breadcrumbs', 'organization', 'ot', 'activities', 'projects', 'signatories')
+            );
         } else {
             return redirect()
                 ->route($this->getReturnPath('index'))
@@ -310,8 +318,8 @@ class OtherInflowController extends Controller
         $this->authorize('update', $ot, $this->moduleClass);
 
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name #$ot->code"],
         ];
@@ -319,7 +327,8 @@ class OtherInflowController extends Controller
         $customers = Customer::organizationWide()->get();
         $projects = Project::organizationWide()->get();
 
-        return view($this->getReturnPath('edit', 1),
+        return view(
+            $this->getReturnPath('edit', 1),
             compact('breadcrumbs', 'organization', 'projects', 'ot', 'customers')
         );
     }
@@ -393,7 +402,7 @@ class OtherInflowController extends Controller
             }
 
             DB::commit();
-            tracelog($ot, "updated");
+            tracelog($ot, 'updated');
 
             return redirect()
                 ->route($this->getReturnPath('show'), vaultin($ot->code))
@@ -403,7 +412,7 @@ class OtherInflowController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -474,15 +483,9 @@ class OtherInflowController extends Controller
             ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
         $this->authorize('delete-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => "No selected entries to delete.",
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $ots = $this->moduleClass::find($bulkids);
         foreach ($ots as $ot) {
@@ -491,7 +494,7 @@ class OtherInflowController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('index'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function archives(Request $request)
@@ -499,8 +502,8 @@ class OtherInflowController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
@@ -518,8 +521,10 @@ class OtherInflowController extends Controller
             return view($this->getReturnPath('table', 1), compact('otherinflows'));
         }
 
-        return view($this->getReturnPath('archives', 1),
-            compact('breadcrumbs', 'otherinflows'));
+        return view(
+            $this->getReturnPath('archives', 1),
+            compact('breadcrumbs', 'otherinflows')
+        );
     }
 
     public function forceDelete($id)
@@ -535,15 +540,9 @@ class OtherInflowController extends Controller
                 ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BulkActionsRequest $request)
     {
         $this->authorize('force-delete-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => "No selected entries to delete.",
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $otherinflows = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($otherinflows as $so) {
@@ -552,7 +551,7 @@ class OtherInflowController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function restore($id)
@@ -566,15 +565,9 @@ class OtherInflowController extends Controller
             ->withSuccess("$this->ucModuleSingle entry has been restored successfully!");
     }
 
-    public function batchRestore(Request $request)
+    public function batchRestore(BulkActionsRequest $request)
     {
         $this->authorize('restore-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => "No selected entries to delete.",
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $otherinflows = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($otherinflows as $so) {
@@ -583,6 +576,6 @@ class OtherInflowController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been restored!");
+            ->withSuccess('Selected entries have been restored!');
     }
 }

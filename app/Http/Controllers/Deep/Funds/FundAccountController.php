@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Deep\Funds;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Deep\FundAccountStoreRequest;
 use App\Http\Requests\Deep\FundAccountUpdateRequest;
 use App\Models\Currency;

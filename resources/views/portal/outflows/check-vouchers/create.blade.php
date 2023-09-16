@@ -178,26 +178,6 @@
                   </div>
                 </div>
               </div>
-              {{-- <div class="row">
-                <div class="col-lg-4 col-sm-12">
-                  <div class="mb-3">
-                    <label class="form-label">Prepared By:</label>
-                    <input type="text" class="form-control">
-                  </div>
-                </div>
-                <div class="col-lg-4 col-sm-12">
-                  <div class="mb-3">
-                    <label class="form-label">Certified Correct By: </label>
-                    <input type="text" class="form-control">
-                  </div>
-                </div>
-                <div class="col-lg-4 col-sm-12">
-                  <div class="mb-3">
-                    <label class="form-label">Approved By: </label>
-                    <input type="text" class="form-control">
-                  </div>
-                </div>
-              </div> --}}
               @include('_partials.signatories-form', ['signatories' => $signatories])
             </div>
           </form>
@@ -227,7 +207,6 @@
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
   @include('_partials.modals.vendor-create-js')
-
 @endsection
 
 @section('page-scripts')

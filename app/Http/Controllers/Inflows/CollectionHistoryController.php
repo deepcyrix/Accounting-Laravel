@@ -39,11 +39,11 @@ class CollectionHistoryController extends Controller
             $invoice->save();
 
             $status = new StatusFlag([
-                'name' => "Partially collected",
+                'name' => 'Partially collected',
                 'remarks' => "Invoice was set to partially collected with reference ID $ch->reference",
             ]);
             $invoice->statusFlags()->save($status);
-            tracelog($invoice, "set to partially collected");
+            tracelog($invoice, 'set to partially collected');
 
             if ($balanceLeft <= 0) {
                 $invoice->collection_status = 'paid';
@@ -51,11 +51,11 @@ class CollectionHistoryController extends Controller
                 $invoice->save();
 
                 $status = new StatusFlag([
-                    'name' => "Fully collected",
-                    'remarks' => "Invoice was set to fully collected",
+                    'name' => 'Fully collected',
+                    'remarks' => 'Invoice was set to fully collected',
                 ]);
                 $invoice->statusFlags()->save($status);
-                tracelog($invoice, "set to fully collected");
+                tracelog($invoice, 'set to fully collected');
                 Notification::send($invoice->creator, new StatusChangedNotification($invoice));
             }
 

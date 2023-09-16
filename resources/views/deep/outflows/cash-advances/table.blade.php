@@ -20,15 +20,15 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($cashAdvances as $ca)
+        @forelse ($cashAdvances as $advanceEntry)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $ca->id }}">
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $advanceEntry->id }}">
           </td>
           <td class="text-primary">
-            <a href="{{ route('deep.cash-advances.show', vaultin($ca->code)) }}">{{ $ca->code }}</a>
+            <a href="{{ route('deep.cash-advances.show', vaultin($advanceEntry->code)) }}">{{ $advanceEntry->code }}</a>
           </td>
           <td>
-            @switch($ca->status)
+            @switch($advanceEntry->status)
               @case('draft')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
@@ -49,56 +49,56 @@
             @endswitch
           </td>
           <td>
-            {{ ucwords($ca->requestor) }}
+            {{ ucwords($advanceEntry->requestor) }}
           </td>
           <td style="max-width: 300px;">
-            {{ substr($ca->purpose, 0, 20).'...' }}
-            {{-- {{$ca->purpose}} --}}
+            {{ substr($advanceEntry->purpose, 0, 20).'...' }}
+            {{-- {{$advanceEntry->purpose}} --}}
           </td>
           <td class="text-end">
-            {{ accting_format($ca->budget_amt) }}
+            {{ accting_format($advanceEntry->budget_amt) }}
           </td>
           <td class="text-end">
-            {{ accting_format($ca->actual_amt) }}
+            {{ accting_format($advanceEntry->actual_amt) }}
           </td>
           <td class="text-end">
-            @if($ca->variance_value < 0)
-              <span class="text-danger"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($ca->variance_value) }}</span>
-            @elseif($ca->variance_value > 0)
-              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($ca->variance_value) }}</span>
+            @if($advanceEntry->variance_value < 0)
+              <span class="text-danger"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($advanceEntry->variance_value) }}</span>
+            @elseif($advanceEntry->variance_value > 0)
+              <span class="text-success"><i class="ti ti-arrow-narrow-down me-1"></i>{{ accting_format($advanceEntry->variance_value) }}</span>
             @else
               -
             @endif
           </td>
           <td>
-            @if($ca->paymentRequest)
+            @if($advanceEntry->paymentRequest)
             <strong>
-              <a target="_blank" href="{{ route('deep.payment-requests.show', vaultin($ca->paymentRequest->code)) }}">{{ $ca->paymentRequest->code }}</a>
+              <a target="_blank" href="{{ route('deep.payment-requests.show', vaultin($advanceEntry->paymentRequest->code)) }}">{{ $advanceEntry->paymentRequest->code }}</a>
             </strong>
             @else
             -
             @endif
           </td>
           <td>
-            {{ date('M d, Y', strtotime($ca->request_date)) }}
+            {{ date('M d, Y', strtotime($advanceEntry->request_date)) }}
           </td>
           <td>
-            {{ $ca->paymentRequest? $ca->paymentRequest->project->name:'-' }}
+            {{ $advanceEntry->paymentRequest? $advanceEntry->paymentRequest->project->name:'-' }}
           </td>
-          <td class="text-center">{{ $ca->created_at->diffForHumans() }}</td>
-          <td class="text-center">{{ $ca->creator_id == auser()->id? 'You': $ca->creator->full_name }}</td>
+          <td class="text-center">{{ $advanceEntry->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator->full_name }}</td>
           <td class="text-end">
-            @if(!$ca->deleted_at)
+            @if(!$advanceEntry->deleted_at)
               <span class="text-nowrap">
-                @if($ca->status == 'draft')
+                @if($advanceEntry->status == 'draft')
                   @can('update cashadvances')
-                  <a href="{{ route('deep.cash-advances.edit', vaultin($ca->code)) }}" class="me-1">
+                  <a href="{{ route('deep.cash-advances.edit', vaultin($advanceEntry->code)) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
                 @endif
                 @can('delete cashadvances')
-                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.cash-advances.destroy', $ca->id) }}"><i class="ti ti-trash"></i>
+                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('deep.cash-advances.destroy', $advanceEntry->id) }}"><i class="ti ti-trash"></i>
                 </a>
                 @endcan
               </span>
@@ -108,7 +108,7 @@
               </a>
               <ul class="dropdown-menu dropdown-menu-end">
                 <li>
-                  <a class="dropdown-item" href=" {{ route('deep.cash-advances.show', vaultin($ca->code)) }}">
+                  <a class="dropdown-item" href=" {{ route('deep.cash-advances.show', vaultin($advanceEntry->code)) }}">
                     <i class="ti ti-eye me-1"></i>View Details
                   </a>
                 </li>
@@ -118,7 +118,7 @@
               <span class="text-nowrap">
                 @can('restore cashadvances')
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.cash-advances.restore', $ca->id) }}" 
+                  data-url="{{ route('deep.cash-advances.restore', $advanceEntry->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
@@ -126,7 +126,7 @@
                 @endcan
                 @can('permanent-delete cashadvances')
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.cash-advances.forceDelete', $ca->id) }}" 
+                  data-url="{{ route('deep.cash-advances.forceDelete', $advanceEntry->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>

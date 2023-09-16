@@ -52,7 +52,7 @@
                         <td class="col-9 p-1 no-bb">
                           <select id="dynamic-option" name="project" class="projselect form-control">
                             @foreach($projects as $project)
-                              <option value="{{ $project->id }}" {{ $projectCashAdvance->project->id == $project->id ? 'selected' : '' }}>{{ $project->name }}</option>
+                              <option value="{{ $project->id }}" {{ $advanceEntry->project->id == $project->id ? 'selected' : '' }}>{{ $project->name }}</option>
                             @endforeach
                           </select>
                         </td>
@@ -60,7 +60,7 @@
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ $projectCashAdvance->requestor ?? old('requestor') }}" size="40" placeholder="Enter requestor name.." required>
+                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ $advanceEntry->requestor ?? old('requestor') }}" size="40" placeholder="Enter requestor name.." required>
                           @error('requestor')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -71,7 +71,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="datetime" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ $projectCashAdvance->request_date ?? date('Y-m-d') }}">
+                          <input type="datetime" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ $advanceEntry->request_date ?? date('Y-m-d') }}">
                           @error('applied_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -82,7 +82,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Purpose:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ $projectCashAdvance->purpose ?? old('purpose') }}" size="40" placeholder="Enter purpose..">
+                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ $advanceEntry->purpose ?? old('purpose') }}" size="40" placeholder="Enter purpose..">
                           @error('purpose')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -94,7 +94,7 @@
                         <td class="col-3"></td>
                         <td class="col-9"></td>
                       </tr>
-                      @if(count($projectCashAdvance->liquidations) > 0)
+                      @if(count($advanceEntry->liquidations) > 0)
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Budget Breakdown:<x-req /><br><i class="trnorm">(as estimated)</i></td>
                         <td class="col-9 lqitem-repeater m-0 pb-0 pt-1 no-bb">
@@ -104,7 +104,7 @@
                                 <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Budget Item</button>
                               </div>
                             </div>
-                            @foreach($projectCashAdvance->liquidations as $lq)
+                            @foreach($advanceEntry->liquidations as $lq)
                             <div class="row mb-1" data-repeater-item>
                               <div class="col-md-11 col-11">
                                 <div class="row">
@@ -155,9 +155,9 @@
                             @endforeach
                           </div>
                           <div class="mt-2">
-                            <input type="hidden" name="budget_amt" id="budget_amt" value="{{ $projectCashAdvance->budget_amt }}">
+                            <input type="hidden" name="budget_amt" id="budget_amt" value="{{ $advanceEntry->budget_amt }}">
                               <strong>Total Budget Amount:</strong>
-                              <strong id="total_amt_breakdown"><span class="text-success me-1">{{ monefy($projectCashAdvance->budget_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
+                              <strong id="total_amt_breakdown"><span class="text-success me-1">{{ monefy($advanceEntry->budget_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
                             </div>
                         </td>
                         <input type="hidden" name="liquidation_flag" value="1" id="liquidation_flag">
@@ -171,7 +171,7 @@
                               ₱
                             </span>
                             <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror" size="40" placeholder="Budget Amount"
-                            value="{{ $projectCashAdvance->budget_amt }}" step="0.1">
+                            value="{{ $advanceEntry->budget_amt }}" step="0.1">
                             @error('budget_amt')
                               <span class="invalid-feedback" role="alert">
                                 <strong>{{ $message }}</strong>
@@ -200,19 +200,19 @@
             {{-- <div class="col-12"> --}}
               <div class="mb-2">
                 <label class="form-label">Approved By</label>
-                <input form="ca-form" type="text" class="form-control" name="approved_by" value="{{ $projectCashAdvance->approved_by }}" placeholder="Enter approved by..">
+                <input form="ca-form" type="text" class="form-control" name="approved_by" value="{{ $advanceEntry->approved_by }}" placeholder="Enter approved by..">
               </div>
               <div class="mb-2">
                 <label class="form-label">Released By</label>
-                <input form="ca-form" type="text" class="form-control" name="released_by" value="{{ $projectCashAdvance->released_by }}" placeholder="Enter released by..">
+                <input form="ca-form" type="text" class="form-control" name="released_by" value="{{ $advanceEntry->released_by }}" placeholder="Enter released by..">
               </div>
               <div class="mb-2">
                 <label class="form-label">Validated By</label>
-                <input form="ca-form" type="text" class="form-control" name="validated_by" value="{{ $projectCashAdvance->validated_by }}" placeholder="Enter validated by..">
+                <input form="ca-form" type="text" class="form-control" name="validated_by" value="{{ $advanceEntry->validated_by }}" placeholder="Enter validated by..">
               </div>
               <div class="mb-3">
                 <label class="form-label">Liquidated By</label>
-                <input form="ca-form" type="text" class="form-control" name="liquidated_by" value="{{ $projectCashAdvance->liquidated_by }}" placeholder="Enter liquidated by..">
+                <input form="ca-form" type="text" class="form-control" name="liquidated_by" value="{{ $advanceEntry->liquidated_by }}" placeholder="Enter liquidated by..">
               </div>
               <div class="d-flex bd-highlight mb-2">
                 <div class="bd-highlight">

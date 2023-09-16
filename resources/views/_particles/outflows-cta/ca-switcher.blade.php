@@ -1,8 +1,8 @@
-@switch($ca->paymentRequest->mop)
+@switch($advanceEntry->paymentRequest->mop)
   @case('cav')
-    @if($ca->paymentRequest->cashVoucher)
+    @if($advanceEntry->paymentRequest->cashVoucher)
       @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher exists'])
-      @if($ca->paymentRequest->cashVoucher->status == 'approved')
+      @if($advanceEntry->paymentRequest->cashVoucher->status == 'approved')
         @include('_partials.displays.span-check', ['log' => 'Related Cash Voucher is closed'])
       @else
         @include('_partials.displays.span-x', ['log' => 'Related Cash Voucher is not closed'])
@@ -12,9 +12,9 @@
     @endif
     @break
   @case('chv')
-    @if($ca->paymentRequest->checkVoucher)
+    @if($advanceEntry->paymentRequest->checkVoucher)
       @include('_partials.displays.span-check', ['log' => 'Related Check Voucher exists'])
-      @if($ca->paymentRequest->checkVoucher->status == 'approved')
+      @if($advanceEntry->paymentRequest->checkVoucher->status == 'approved')
         @include('_partials.displays.span-check', ['log' => 'Related Check Voucher is closed'])
       @else
         @include('_partials.displays.span-x', ['log' => 'Related Check Voucher is not closed'])
@@ -24,9 +24,9 @@
     @endif
     @break
   @case('pcv')
-    @if($ca->paymentRequest->pettyCashVoucher)
+    @if($advanceEntry->paymentRequest->pettyCashVoucher)
       @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher exists'])
-      @if($ca->paymentRequest->pettyCashVoucher->status == 'approved')
+      @if($advanceEntry->paymentRequest->pettyCashVoucher->status == 'approved')
         @include('_partials.displays.span-check', ['log' => 'Related Petty Cash Voucher is closed'])
       @else
         @include('_partials.displays.span-x', ['log' => 'Related Petty Cash Voucher is not closed'])
@@ -36,7 +36,7 @@
     @endif
     @break
   @case('wt')
-    @if($ca->paymentRequest->hasWtFile())
+    @if($advanceEntry->paymentRequest->hasWtFile())
       @include('_partials.displays.span-check', ['log' => 'Bank/Wire Transfer file exists'])
     @else
       @include('_partials.displays.span-x', ['log' => 'Bank/Wire Transfer file not found'])

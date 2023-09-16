@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Portal\Outflows;
+namespace App\Http\Controllers\Outflows;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Portal\PrfReviewRequest;
-use App\Http\Requests\Portal\PrfStoreRequest;
+use App\Http\Requests\BulkActionsRequest;
+use App\Http\Requests\PrfReviewRequest;
+use App\Http\Requests\PrfStoreRequest;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
@@ -27,95 +28,140 @@ use App\Notifications\StatusChangedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Storage;
 
 class PaymentRequestController extends Controller
 {
+    private $moduleClass = PaymentRequest::class;
+    private $kbModulePlural = 'payment-requests';
+    private $ucModulePlural;
+    private $ucModuleSingle;
+
+    public function __construct()
+    {
+        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
+        $this->ucModuleSingle = singularize($this->ucModulePlural);
+    }
+
+    private function getReturnPath($redirect, $isView = false)
+    {
+        $userSide = userSide();
+        $moduleGroup = $isView ? "outflows.$this->kbModulePlural" : $this->kbModulePlural;
+
+        return "$userSide.$moduleGroup.$redirect";
+    }
+
+    private function getOrganization()
+    {
+        return auser()->organization;
+    }
+
     public function index(Request $request)
     {
-        // Artisan::call('cache:forget spatie.permission.cache');
-        $this->authorize('view-any', PaymentRequest::class);
-        $organization = auser()->organization;
+        $this->authorize('view-any', $this->moduleClass);
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
-            ['name' => 'Payment Requests for ' . $organization->name],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
         $search = $request->get('search', '');
-        $paymentRequests = PaymentRequest::organizationWide()
+        $paymentRequests = $this->moduleClass::organizationWide()
             ->search($search)
             ->latest();
 
         $paymentRequests = setSessionDateRangePaginate($request, 'paymentRequests', $paymentRequests, 'request_date');
 
         if ($request->ajax()) {
-            return view('portal.outflows.payment-requests.table', compact('paymentRequests'));
+            return view($this->getReturnPath('table', 1), compact('paymentRequests'));
         }
 
-        return view('portal.outflows.payment-requests.index', compact('breadcrumbs', 'paymentRequests', 'search'));
+        return view(
+            $this->getReturnPath('index', 1),
+            compact('breadcrumbs', 'paymentRequests', 'search')
+        );
     }
 
     public function create(Request $request)
     {
-        $this->authorize('create', PaymentRequest::class);
-        $organization = auser()->organization;
+        $this->authorize('create', $this->moduleClass);
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
-            ['link' => route('portal.payment-requests.index'), 'name'=>'Payment Requests'],
-            ['name'=>'Create PRF for ' . $organization->name],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "Create PRF for $organization->name"],
         ];
 
         $signatories = DefaultSignatory::organizationWide()
-                ->where('document_type', 'payment-requests')->get()->sortBy('level');
+                ->typeWide($this->kbModulePlural)
+                ->get()->sortBy('level');
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
         $taxCodes = TaxCode::all();
-        $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')
-        ->where('payment_request_id', null)->get();
-        $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
+        $cashAdvances = CashAdvance::organizationWide()
+            ->whereStatus('uploaded')
+            ->where('payment_request_id', null)->get();
+        $projectCashAdvances = ProjectCashAdvance::organizationWide()
+            ->whereStatus('uploaded')->get();
 
         if ($request->has('caid')) {
-            $ca = CashAdvance::whereCode(vaultout($request->caid))->first();
-            $pca = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
+            $advanceEntry = CashAdvance::whereCode(vaultout($request->caid))->first();
+            $advanceEntry = ProjectCashAdvance::whereCode(vaultout($request->caid))->first();
             $cv = CashVoucher::whereCode(vaultout($request->caid))->first();
             $chv = CheckVoucher::whereCode(vaultout($request->caid))->first();
             $pcv = PettyCashVoucher::whereCode(vaultout($request->caid))->first();
             $txv = TelexVoucher::whereCode(vaultout($request->caid))->first();
-            if ($ca && $ca->payment_request_id == null) {
-                if ($ca->status == 'submitted' || $ca->status == 'uploaded') {
+            if ($advanceEntry && $advanceEntry->payment_request_id == null) {
+                if ($advanceEntry->status == 'submitted' ||
+                    $advanceEntry->status == 'uploaded') {
                     $caid = $request->caid;
 
-                    return view(userSide() . '.outflows.payment-requests.wca', compact('breadcrumbs', 'payees', 'caid', 'ca', 'organization', 'projects', 'signatories'));
+                    return view(
+                        $this->getReturnPath('wca', 1),
+                        compact('breadcrumbs', 'payees', 'caid', 'ca', 'organization', 'projects', 'signatories')
+                    );
                 }
             }
-            if ($pca && $pca->payment_request_id == null) {
-                if ($pca->status == 'submitted' || $pca->status == 'uploaded') {
+            if ($advanceEntry && $advanceEntry->payment_request_id == null) {
+                if ($advanceEntry->status == 'submitted' || $advanceEntry->status == 'uploaded') {
                     $pcaid = $request->caid;
 
-                    return view(userSide() . '.outflows.payment-requests.wpca', compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'organization', 'projects', 'signatories'));
+                    return view(
+                        $this->getReturnPath('wpca', 1),
+                        compact('breadcrumbs', 'pcaid', 'payees', 'pca', 'organization', 'projects', 'signatories')
+                    );
                 }
             }
             if ($cv && $cv->payment_request_id == null) {
                 if ($cv->status == 'submitted' || $cv->status == 'uploaded') {
                     $cvid = $request->caid;
 
-                    return view(userSide() . '.outflows.payment-requests.wcv', compact('breadcrumbs', 'cvid', 'payees', 'cv', 'organization', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
+                    return view(
+                        $this->getReturnPath('wcv', 1),
+                        compact('breadcrumbs', 'cvid', 'payees', 'cv', 'organization', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories')
+                    );
                 }
             }
             if ($chv && $chv->payment_request_id == null) {
                 if ($chv->status == 'submitted' || $chv->status == 'uploaded') {
                     $chvid = $request->caid;
 
-                    return view(userSide() . '.outflows.payment-requests.wchv', compact('breadcrumbs', 'chvid', 'payees', 'chv', 'organization', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
+                    return view(
+                        $this->getReturnPath('wchv', 1),
+                        compact('breadcrumbs', 'chvid', 'payees', 'chv', 'organization', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories')
+                    );
                 }
             }
             if ($pcv && $pcv->payment_request_id == null) {
                 if ($pcv->status == 'submitted' || $pcv->status == 'uploaded') {
                     $pcvid = $request->caid;
 
-                    return view(userSide() . '.outflows.payment-requests.wpcv', compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'organization', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
+                    return view(
+                        $this->getReturnPath('wpcv', 1),
+                        compact('breadcrumbs', 'pcvid', 'payees', 'pcv', 'organization', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories')
+                    );
                 }
             }
             if ($txv && $txv->payment_request_id == null) {
@@ -123,20 +169,26 @@ class PaymentRequestController extends Controller
                     $txvid = $request->caid;
                 }
 
-                return view(userSide() . '.outflows.payment-requests.wtv', compact('breadcrumbs', 'txvid', 'payees', 'txv', 'organization', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories'));
+                return view(
+                    $this->getReturnPath('wyv', 1),
+                    compact('breadcrumbs', 'txvid', 'payees', 'txv', 'organization', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'signatories')
+                );
             }
-            if (!$pca && !$ca && !$cv && !$chv && !$pcv && !$txv) {
-                return redirect()->route('portal.payment-requests.show', $request->caid)->withDanger('Cannot create payment request for this entry.');
+            if (!$advanceEntry && !$advanceEntry && !$cv && !$chv && !$pcv && !$txv) {
+                return redirect()->route($this->getReturnPath('show'), $request->caid)->withDanger('Cannot create payment request for this entry.');
             }
         }
 
-        return view(userSide() . '.outflows.payment-requests.create', compact('breadcrumbs', 'organization', 'payees', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects', 'signatories'));
+        return view(
+            $this->getReturnPath('create', 1),
+            compact('breadcrumbs', 'organization', 'payees', 'cashAdvances', 'projectCashAdvances', 'taxCodes', 'projects', 'signatories')
+        );
     }
 
     public function store(PrfStoreRequest $request)
     {
-        $this->authorize('create', PaymentRequest::class);
-        $organization = auser()->organization;
+        $this->authorize('create', $this->moduleClass);
+        $organization = $this->getOrganization();
         DB::beginTransaction();
         try {
             $pr = new PaymentRequest();
@@ -145,10 +197,9 @@ class PaymentRequestController extends Controller
             $pr->request_date = $request->request_date;
             $pr->mop = $request->mop;
             $pr->type = $request->request_type;
-            // $pr->status = $request->status;
             $pr->req_payment_date = $request->req_payment_date;
             $pr->instructions = $request->instructions;
-            $pr->payee_id = getPayee($request->payee);
+            $pr->payee_id = $request->vendor_id;
             $pr->tax_code_id = $request->tax_code_id;
             $pr->save();
             createSignatories($pr, $request);
@@ -156,7 +207,8 @@ class PaymentRequestController extends Controller
             if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
                 if (!$project) {
-                    return redirect()->route('portal.payment-requests.index')
+                    return redirect()
+                        ->route($this->getReturnPath('index'))
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
@@ -167,40 +219,42 @@ class PaymentRequestController extends Controller
 
             switch($request->request_type) {
                 case 'ca':
-                    $ca = CashAdvance::find($request->cash_advance_id);
-                    if ($ca->hasExistingRelatedToPaymentRequest()) {
-                        return redirect()->route('portal.payment-requests.index')
+                    $advanceEntry = CashAdvance::find($request->cash_advance_id);
+                    if ($advanceEntry->hasExistingRelatedToPaymentRequest()) {
+                        return redirect()
+                            ->route($this->getReturnPath('index'))
                             ->withDanger('Cash Advance already has payment request');
                     }
-                    $ca->payment_request_id = $pr->id;
-                    $ca->save();
+                    $advanceEntry->payment_request_id = $pr->id;
+                    $advanceEntry->save();
 
-                    $pr->total_amt = $ca->budget_amt;
-                    $pr->purpose = $ca->purpose;
-                    $pr->requestor = $ca->requestor;
+                    $pr->total_amt = $advanceEntry->budget_amt;
+                    $pr->purpose = $advanceEntry->purpose;
+                    $pr->requestor = $advanceEntry->requestor;
                     $pr->project_id = $project->id;
                     $pr->save();
 
                     tracelog($pr, 'created from cash advance');
-                    tracelog($ca, 'linked with payment request');
+                    tracelog($advanceEntry, 'linked with payment request');
                     break;
                 case 'pca':
-                    $pca = ProjectCashAdvance::find($request->project_cash_advance_id);
-                    if ($pca->hasExistingRelatedToPaymentRequest()) {
-                        return redirect()->route('portal.payment-requests.index')
+                    $advanceEntry = ProjectCashAdvance::find($request->project_cash_advance_id);
+                    if ($advanceEntry->hasExistingRelatedToPaymentRequest()) {
+                        return redirect()
+                            ->route($this->getReturnPath('index'))
                             ->withDanger('Project Cash Advance already has payment request');
                     }
-                    $pca->payment_request_id = $pr->id;
-                    $pca->save();
+                    $advanceEntry->payment_request_id = $pr->id;
+                    $advanceEntry->save();
 
-                    $pr->total_amt = $pca->budget_amt;
-                    $pr->purpose = $pca->purpose;
-                    $pr->requestor = $pca->requestor;
+                    $pr->total_amt = $advanceEntry->budget_amt;
+                    $pr->purpose = $advanceEntry->purpose;
+                    $pr->requestor = $advanceEntry->requestor;
                     $pr->project_id = $project->id;
                     $pr->save();
 
                     tracelog($pr, 'created from project cash advance');
-                    tracelog($pca, 'linked with payment request');
+                    tracelog($advanceEntry, 'linked with payment request');
                     break;
                 default:
                     if ($request->cash_voucher_id) {
@@ -278,53 +332,60 @@ class PaymentRequestController extends Controller
             if ($request->status == 'draft') {
                 $status = new StatusFlag([
                     'name' => 'Draft',
-                    'remarks' => 'Payment Request form saved as draft',
+                    'remarks' => "$this->ucModuleSingle form saved as draft",
                 ]);
                 $pr->statusFlags()->save($status);
                 DB::commit();
                 tracelog($pr, 'drafted');
 
-                return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
+                return redirect()
+                    ->route($this->getReturnPath('show'), vaultin($pr->code))
+                    ->withSuccess($status->remarks);
             } else {
                 $status = new StatusFlag([
                     'name' => 'For Printing',
-                    'remarks' => 'Payment Request form saved for printing',
+                    'remarks' => "$this->ucModuleSingle form saved for printing",
                 ]);
                 $pr->statusFlags()->save($status);
                 DB::commit();
                 tracelog($pr, 'saved for printing');
 
-                return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
+                return redirect()
+                    ->route($this->getReturnPath('show'), vaultin($pr->code))
+                    ->withSuccess($status->remarks);
             }
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.payment-requests.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
     public function show(Request $request, $cipher)
     {
-        $organization = auser()->organization;
-        $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('view', $pr, PaymentRequest::class);
+        $organization = $this->getOrganization();
+        $pr = $this->moduleClass::organizationWide()->whereCode(vaultout($cipher))->first();
+        $this->authorize('view', $pr, $this->moduleClass);
 
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> '/', 'name'=>'Home'],
+                ['link'=> '/', 'name' => 'Home'],
                 ['name'=> 'Documents'],
-                ['link'=> route('portal.payment-requests.index'), 'name'=>'Payment Request Forms'],
-                ['name'=>   'Payment Request Form details'],
+                ['link'=> route($this->getReturnPath('index')), 'name' => "$this->ucModuleSingle Forms"],
+                ['name'=>   "$this->ucModuleSingle Form details"],
             ];
 
             if ($pr->signatories->count() > 0) {
                 $signatories = $pr->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()
-                    ->where('document_type', 'payment-requests')->get()->sortBy('level');
+                    ->typeWide($this->kbModulePlural)->get()->sortBy('level');
             }
             $statuses = listStatuses('prf', $pr);
-            $activities = Activity::where('subject_type', PaymentRequest::class)->where('subject_id', $pr->id)->get();
+            $activities = Activity::where('subject_type', $this->moduleClass)
+                ->where('subject_id', $pr->id)->get();
 
             $model = $pr;
             $cashVouchers = CashVoucher::organizationWide()->whereStatus('approved')->get();
@@ -332,7 +393,7 @@ class PaymentRequestController extends Controller
             $pettyCashVouchers = PettyCashVoucher::organizationWide()->whereStatus('approved')->get();
             $telexVouchers = TelexVoucher::organizationWide()->whereStatus('approved')->get();
 
-            return view(userSide() . '.outflows.payment-requests.show', compact(
+            return view($this->getReturnPath('show', 1), compact(
                 'breadcrumbs',
                 'organization',
                 'signatories',
@@ -346,39 +407,41 @@ class PaymentRequestController extends Controller
                 'telexVouchers'
             ));
         } else {
-            return redirect()->route('portal.payment-requests.index')
-                ->with('danger', 'Invalid payment request entry..');
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger('Invalid payment request entry..');
         }
     }
 
     public function edit(Request $request, $cipher)
     {
-        $organization = auser()->organization;
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
+            ['link'=> '/', 'name' => 'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.payment-requests.index'), 'name'=>'Payment Requests'],
-            ['name'=> 'Edit Payment Request Entry for ' . $organization->name],
+            ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name"],
         ];
 
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
-        $pr = PaymentRequest::organizationWide()
+        $pr = $this->moduleClass::organizationWide()
             ->whereCode(vaultout($cipher))
             ->lockForUpdate()->first();
-        $this->authorize('update', $pr, PaymentRequest::class);
+        $this->authorize('update', $pr, $this->moduleClass);
 
         $taxCodes = TaxCode::all();
         $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
         $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
             return view(
-                'portal.outflows.payment-requests.edit',
+                $this->getReturnPath('edit', 1),
                 compact('breadcrumbs', 'organization', 'pr', 'payees', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
             );
         } else {
-            return redirect()->back()
-                ->with('danger', 'Invalid action..');
+            return redirect()
+                ->back()
+                ->withDanger('Invalid action..');
         }
     }
 
@@ -387,30 +450,33 @@ class PaymentRequestController extends Controller
     //////////////////////////////////////
     public function editx(Request $request, $cipher)
     {
-        $organization = auser()->organization;
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
+            ['link'=> '/', 'name' => 'Home'],
             ['name'=> 'Documents'],
-            ['link'=> route('portal.payment-requests.index'), 'name'=>'Payment Requests'],
-            ['name'=> 'Edit Payment Request Entry for ' . $organization->name],
+            ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name"],
         ];
 
         $payees = Vendor::organizationWide()->get();
         $projects = Project::all();
-        $pr = PaymentRequest::organizationWide()->whereCode(vaultout($cipher))->first();
-        $this->authorize('update', $pr, PaymentRequest::class);
+        $pr = $this->moduleClass::organizationWide()
+            ->whereCode(vaultout($cipher))->first();
+        $this->authorize('update', $pr, $this->moduleClass);
 
         $taxCodes = TaxCode::all();
-        $cashAdvances = CashAdvance::organizationWide()->whereStatus('uploaded')->get();
-        $projectCashAdvances = ProjectCashAdvance::organizationWide()->whereStatus('uploaded')->get();
+        $cashAdvances = CashAdvance::organizationWide()
+            ->whereStatus('uploaded')->get();
+        $projectCashAdvances = ProjectCashAdvance::organizationWide()
+            ->whereStatus('uploaded')->get();
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
             return view(
-                'portal.outflows.payment-requests.editx',
+                $this->getReturnPath('editx', 1),
                 compact('breadcrumbs', 'organization', 'pr', 'payees', 'projects', 'cashAdvances', 'projectCashAdvances', 'taxCodes')
             );
         } else {
             return redirect()->back()
-                ->with('danger', 'Invalid action..');
+                ->withDanger('Invalid action..');
         }
     }
 
@@ -418,9 +484,10 @@ class PaymentRequestController extends Controller
     {
         DB::beginTransaction();
         try {
-            $organization = auser()->organization;
-            $pr = PaymentRequest::organizationWide()->where('code', vaultout($cipher))->first();
-            $this->authorize('update', $pr, PaymentRequest::class);
+            $organization = $this->getOrganization();
+            $pr = $this->moduleClass::organizationWide()
+                ->where('code', vaultout($cipher))->first();
+            $this->authorize('update', $pr, $this->moduleClass);
             $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
             $pr->request_date = $request->request_date;
@@ -429,14 +496,15 @@ class PaymentRequestController extends Controller
             // $pr->status = $request->status;
             $pr->req_payment_date = $request->req_payment_date;
             $pr->instructions = $request->instructions;
-            $pr->payee_id = getPayee($request->payee);
+            $pr->payee_id = $request->vendor_id;
             $pr->tax_code_id = $request->tax_code_id;
             $pr->save();
 
             if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
                 if (!$project) {
-                    return redirect()->route('portal.payment-requests.index')
+                    return redirect()
+                        ->route($this->getReturnPath('index'))
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
@@ -447,32 +515,32 @@ class PaymentRequestController extends Controller
 
             switch($request->request_type) {
                 case 'ca':
-                    $ca = CashAdvance::find($request->cash_advance_id);
-                    $ca->payment_request_id = $pr->id;
-                    $ca->save();
+                    $advanceEntry = CashAdvance::find($request->cash_advance_id);
+                    $advanceEntry->payment_request_id = $pr->id;
+                    $advanceEntry->save();
 
-                    $pr->total_amt = $ca->budget_amt;
-                    $pr->purpose = $ca->purpose;
-                    $pr->requestor = $ca->requestor;
+                    $pr->total_amt = $advanceEntry->budget_amt;
+                    $pr->purpose = $advanceEntry->purpose;
+                    $pr->requestor = $advanceEntry->requestor;
                     $pr->project_id = $project->id;
                     $pr->save();
 
                     tracelog($pr, 'created from cash advance');
-                    tracelog($ca, 'linked with payment request');
+                    tracelog($advanceEntry, 'linked with payment request');
                     break;
                 case 'pca':
-                    $pca = ProjectCashAdvance::find($request->project_cash_advance_id);
-                    $pca->payment_request_id = $pr->id;
-                    $pca->save();
+                    $advanceEntry = ProjectCashAdvance::find($request->project_cash_advance_id);
+                    $advanceEntry->payment_request_id = $pr->id;
+                    $advanceEntry->save();
 
-                    $pr->total_amt = $pca->budget_amt;
-                    $pr->purpose = $pca->purpose;
-                    $pr->requestor = $pca->requestor;
+                    $pr->total_amt = $advanceEntry->budget_amt;
+                    $pr->purpose = $advanceEntry->purpose;
+                    $pr->requestor = $advanceEntry->requestor;
                     $pr->project_id = $project->id;
                     $pr->save();
 
                     tracelog($pr, 'created from project cash advance');
-                    tracelog($pca, 'linked with payment request');
+                    tracelog($advanceEntry, 'linked with payment request');
                     break;
                 default:
                     $pr->requestor = $request->requestor;
@@ -490,7 +558,9 @@ class PaymentRequestController extends Controller
                     }
 
                     // Get the IDs of the PaymentRequestItem that are included in the request
-                    $particularIds = collect($request->pr_item_group)->pluck('particular_id')->filter();
+                    $particularIds = collect($request->pr_item_group)
+                        ->pluck('particular_id')
+                        ->filter();
 
                     // Delete the PaymentRequestItem that are not in the request
                     PaymentRequestItem::where('payment_request_id', $pr->id)
@@ -533,28 +603,34 @@ class PaymentRequestController extends Controller
             if ($request->status == 'draft') {
                 $status = new StatusFlag([
                     'name' => 'Draft',
-                    'remarks' => 'Payment Request form saved as draft',
+                    'remarks' => "$this->ucModuleSingle form saved as draft",
                 ]);
                 $pr->statusFlags()->save($status);
                 DB::commit();
                 tracelog($pr, 'drafted');
 
-                return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
+                return redirect()
+                    ->route($this->getReturnPath('show'), vaultin($pr->code))
+                    ->withSuccess($status->remarks);
             } else {
                 $status = new StatusFlag([
                     'name' => 'For Printing',
-                    'remarks' => 'Payment Request form saved for printing',
+                    'remarks' => "$this->ucModuleSingle form saved for printing",
                 ]);
                 $pr->statusFlags()->save($status);
                 DB::commit();
                 tracelog($pr, 'saved for printing');
 
-                return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess($status->remarks);
+                return redirect()
+                    ->route($this->getReturnPath('show'), vaultin($pr->code))
+                    ->withSuccess($status->remarks);
             }
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.payment-requests.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -565,9 +641,10 @@ class PaymentRequestController extends Controller
     {
         DB::beginTransaction();
         try {
-            $organization = auser()->organization;
-            $pr = PaymentRequest::organizationWide()->where('code', vaultout($cipher))->first();
-            $this->authorize('update', $pr, PaymentRequest::class);
+            $organization = $this->getOrganization();
+            $pr = $this->moduleClass::organizationWide()
+                ->where('code', vaultout($cipher))->first();
+            $this->authorize('update', $pr, $this->moduleClass);
             $pr->organization_id = $organization->id;
             $pr->creator_id = auser()->id;
             $pr->request_date = $request->request_date;
@@ -582,7 +659,8 @@ class PaymentRequestController extends Controller
             if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
                 if (!$project) {
-                    return redirect()->route('portal.payment-requests.index')
+                    return redirect()
+                        ->route($this->getReturnPath('index'))
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
@@ -593,32 +671,32 @@ class PaymentRequestController extends Controller
 
             switch($request->request_type) {
                 case 'ca':
-                    $ca = CashAdvance::find($request->cash_advance_id);
-                    $ca->payment_request_id = $pr->id;
-                    $ca->save();
+                    $advanceEntry = CashAdvance::find($request->cash_advance_id);
+                    $advanceEntry->payment_request_id = $pr->id;
+                    $advanceEntry->save();
 
-                    $pr->total_amt = $ca->budget_amt;
-                    $pr->purpose = $ca->purpose;
-                    $pr->requestor = $ca->requestor;
+                    $pr->total_amt = $advanceEntry->budget_amt;
+                    $pr->purpose = $advanceEntry->purpose;
+                    $pr->requestor = $advanceEntry->requestor;
                     $pr->project_id = $project->id;
                     $pr->save();
 
                     tracelog($pr, 'created from cash advance');
-                    tracelog($ca, 'linked with payment request');
+                    tracelog($advanceEntry, 'linked with payment request');
                     break;
                 case 'pca':
-                    $pca = ProjectCashAdvance::find($request->project_cash_advance_id);
-                    $pca->payment_request_id = $pr->id;
-                    $pca->save();
+                    $advanceEntry = ProjectCashAdvance::find($request->project_cash_advance_id);
+                    $advanceEntry->payment_request_id = $pr->id;
+                    $advanceEntry->save();
 
-                    $pr->total_amt = $pca->budget_amt;
-                    $pr->purpose = $pca->purpose;
-                    $pr->requestor = $pca->requestor;
+                    $pr->total_amt = $advanceEntry->budget_amt;
+                    $pr->purpose = $advanceEntry->purpose;
+                    $pr->requestor = $advanceEntry->requestor;
                     $pr->project_id = $project->id;
                     $pr->save();
 
                     tracelog($pr, 'created from project cash advance');
-                    tracelog($pca, 'linked with payment request');
+                    tracelog($advanceEntry, 'linked with payment request');
                     break;
                 default:
                     $pr->requestor = $request->requestor;
@@ -636,7 +714,9 @@ class PaymentRequestController extends Controller
                     }
 
                     // Get the IDs of the PaymentRequestItem that are included in the request
-                    $particularIds = collect($request->pr_item_group)->pluck('particular_id')->filter();
+                    $particularIds = collect($request->pr_item_group)
+                        ->pluck('particular_id')
+                        ->filter();
 
                     // Delete the PaymentRequestItem that are not in the request
                     PaymentRequestItem::where('payment_request_id', $pr->id)
@@ -677,22 +757,25 @@ class PaymentRequestController extends Controller
             }
             DB::commit();
 
-            return redirect()->route('portal.payment-requests.show', vaultin($pr->code))
-            ->withSuccess('Successfully updated the Payment Request entry');
+            return redirect()
+                ->route($this->getReturnPath('show'), vaultin($pr->code))
+                ->withSuccess("Successfully updated the $this->ucModuleSingle entry");
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.payment-requests.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
     public function submit($cipher)
     {
-        $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+        $pr = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
         if ($pr && $pr->creator_id == auser()->id) {
             $status = new StatusFlag([
                 'name' => 'For Printing',
-                'remarks' => 'Payment Request form saved for printing',
+                'remarks' => "$this->ucModuleSingle form saved for printing",
             ]);
             $pr->statusFlags()->save($status);
             $pr->save();
@@ -700,7 +783,9 @@ class PaymentRequestController extends Controller
             Notification::send($pr->creator, new StatusChangedNotification($pr));
         }
 
-        return redirect()->route('portal.payment-requests.show', vaultin($pr->code))->withSuccess('Payment Request Entry has been submitted for printing.');
+        return redirect()
+            ->route($this->getReturnPath('show'), vaultin($pr->code))
+            ->withSuccess("$this->ucModuleSingle Entry has been submitted for printing.");
     }
 
     public function upload(Request $request, $cipher)
@@ -711,7 +796,7 @@ class PaymentRequestController extends Controller
 
         DB::beginTransaction();
         try {
-            $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+            $pr = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
@@ -744,12 +829,15 @@ class PaymentRequestController extends Controller
                 Notification::send($pr->creator, new StatusChangedNotification($pr));
             }
 
-            return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Payment Request form file has been uploaded.');
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withSuccess("$this->ucModuleSingle form file has been uploaded.");
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.payment-requests.index')
-                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -761,7 +849,7 @@ class PaymentRequestController extends Controller
 
         DB::beginTransaction();
         try {
-            $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+            $pr = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
@@ -794,12 +882,15 @@ class PaymentRequestController extends Controller
                 Notification::send($pr->creator, new StatusChangedNotification($pr));
             }
 
-            return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Bank/Wire Transfer file has been uploaded.');
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withSuccess('Bank/Wire Transfer file has been uploaded.');
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.payment-requests.index')
-                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -811,7 +902,7 @@ class PaymentRequestController extends Controller
 
         DB::beginTransaction();
         try {
-            $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+            $pr = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
             if ($pr && $pr->creator_id == auser()->id) {
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
@@ -844,18 +935,20 @@ class PaymentRequestController extends Controller
                 Notification::send($pr->creator, new StatusChangedNotification($pr));
             }
 
-            return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('EWT file has been uploaded.');
+            return redirect()
+                ->route($this->getReturnPath('show'), $cipher)
+                ->withSuccess('EWT file has been uploaded.');
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('portal.payment-requests.index')
-                ->with('danger', 'Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()->route($this->getReturnPath('index'))
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
     public function approve($cipher)
     {
-        $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+        $pr = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
         if ($pr) {
             $status = new StatusFlag([
                 'name' => 'Closed',
@@ -865,12 +958,14 @@ class PaymentRequestController extends Controller
             Notification::send($pr->creator, new StatusChangedNotification($pr));
         }
 
-        return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Payment Request entry has been approved.');
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle entry has been approved.");
     }
 
     public function review(PrfReviewRequest $request, $cipher)
     {
-        $pr = PaymentRequest::whereCode(vaultout($cipher))->firstOrFail();
+        $pr = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
         if ($pr) {
             $count = count($request->exp_item_group);
             switch($pr->type) {
@@ -938,33 +1033,29 @@ class PaymentRequestController extends Controller
             Notification::send($pr->creator, new StatusChangedNotification($pr));
         }
 
-        return redirect()->route('portal.payment-requests.show', $cipher)->withSuccess('Payment Request entry has been reviewed');
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
+            ->withSuccess("$this->ucModuleSingle entry has been reviewed");
     }
 
     public function destroy($id)
     {
-        //PaymentRequest::findOrFail($id)->delete();
-        $pr = PaymentRequest::organizationWide()
+        $pr = $this->moduleClass::organizationWide()
                 ->where('id', $id)->first();
-        $this->authorize('delete', $pr, PaymentRequest::class);
+        $this->authorize('delete', $pr, $this->moduleClass);
         $pr->delete();
         tracelog($pr, 'deleted');
 
-        return redirect()->route('portal.payment-requests.index')
-                ->withSuccess('Payment Request entry deleted!');
+        return redirect()
+            ->route($this->getReturnPath('index'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
-        $this->authorize('delete-any', PaymentRequest::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
+        $this->authorize('delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $paymentRequestss = PaymentRequest::find($bulkids);
+        $paymentRequestss = $this->moduleClass::find($bulkids);
         foreach ($paymentRequestss as $pri) {
             if ($pri->paymentRequestItems) {
                 $pri->paymentRequestItems()->delete();
@@ -973,23 +1064,23 @@ class PaymentRequestController extends Controller
             tracelog($pri, 'deleted');
         }
 
-        return redirect()->route('portal.payment-requests.index')
+        return redirect()
+            ->route($this->getReturnPath('index'))
             ->withSuccess('Selected entries have been deleted!');
     }
 
     public function archives(Request $request)
     {
-        $this->authorize('archive', PaymentRequest::class);
-        $organization = auser()->organization;
+        $this->authorize('archive', $this->moduleClass);
+        $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
-            ['link'=> route('portal.payment-requests.index'), 'name'=>'Payment Requests'],
-            ['name'=>'Payment Request Archives for ' . $organization->name],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
+            ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
+            ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
         $search = $request->get('search', '');
-
-        $paymentRequests = PaymentRequest::organizationWide()
+        $paymentRequests = $this->moduleClass::organizationWide()
             ->onlyTrashed()
             ->search($search)
             ->sortable()
@@ -998,75 +1089,70 @@ class PaymentRequestController extends Controller
             ->withQueryString();
 
         if ($request->ajax()) {
-            return view('portal.outflows.payment-requests.table', compact('paymentRequests'));
+            return view($this->getReturnPath('table', 1), compact('paymentRequests'));
         }
 
-        return view('portal.outflows.payment-requests.archives', compact('breadcrumbs', 'paymentRequests'));
+        return view(
+            $this->getReturnPath('archives', 1),
+            compact('breadcrumbs', 'paymentRequests')
+        );
     }
 
     public function forceDelete($id)
     {
-        $paymentRequest = PaymentRequest::organizationWide()
+        $paymentRequest = $this->moduleClass::organizationWide()
             ->withTrashed()
             ->where('id', $id)->first();
-        $this->authorize('force-delete', $paymentRequest, PaymentRequest::class);
+        $this->authorize('force-delete', $paymentRequest, $this->moduleClass);
         foreach ($paymentRequest->paymentRequestItems() as $pri) {
             $pri->withTrashed()->forceDelete();
         }
         $paymentRequest->forceDelete();
 
-        return redirect()->route('portal.payment-requests.archives')
-                ->withSuccess('Payment Request entry deleted!');
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BulkActionsRequest $request)
     {
-        $this->authorize('force-delete-any', PaymentRequest::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
+        $this->authorize('force-delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $paymentRequests = PaymentRequest::withTrashed()->find($bulkids);
+        $paymentRequests = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($paymentRequests as $pri) {
             $pri->paymentRequestItems()->forceDelete();
             $pri->forceDelete();
         }
 
-        return redirect()->route('portal.payment-requests.archives')
+        return redirect()
+            ->route($this->getReturnPath('archives'))
             ->withSuccess('Selected entries have been deleted!');
     }
 
     public function restore($id)
     {
-        $pr = PaymentRequest::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore', $pr, PaymentRequest::class);
+        $pr = $this->moduleClass::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore', $pr, $this->moduleClass);
         $pr->restore();
         tracelog($pr, 'restored');
 
-        return redirect()->route('portal.payment-requests.archives')
-            ->withSuccess('Payment Request entry has been restored successfully!');
+        return redirect()
+            ->route($this->getReturnPath('archives'))
+            ->withSuccess("$this->ucModuleSingle entry has been restored successfully!");
     }
 
-    public function batchRestore(Request $request)
+    public function batchRestore(BulkActionsRequest $request)
     {
-        $this->authorize('restore-any', $paymentRequest, PaymentRequest::class);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
+        $this->authorize('restore-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
-        $paymentRequests = PaymentRequest::withTrashed()->find($bulkids);
+        $paymentRequests = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($paymentRequests as $pri) {
             $pri->restore();
             tracelog($pri, 'restored');
         }
 
-        return redirect()->route('portal.payment-requests.archives')
+        return redirect()
+            ->route($this->getReturnPath('archives'))
             ->withSuccess('Selected entries have been restored!');
     }
 }

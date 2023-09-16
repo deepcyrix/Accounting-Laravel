@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\Portal\InvoiceStoreRequest;
 use App\Http\Requests\Portal\InvoiceUpdateRequest;
 use App\Models\Activity;
@@ -60,8 +61,8 @@ class BaseInvoiceController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -95,8 +96,8 @@ class BaseInvoiceController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle for $organization->name"],
         ];
@@ -176,8 +177,8 @@ class BaseInvoiceController extends Controller
         $this->authorize('update', $invoice, $this->moduleClass);
 
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Update $this->ucModuleSingle for $organization->name"],
         ];
@@ -235,8 +236,8 @@ class BaseInvoiceController extends Controller
 
         if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link' => "/", 'name' => "Home"],
-                ['name' => "Documents"],
+                ['link' => '/', 'name' => 'Home'],
+                ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name' => "$this->ucModuleSingle Entry details"],
             ];
@@ -276,15 +277,9 @@ class BaseInvoiceController extends Controller
             ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchDelete(Request $request)
+    public function batchDelete(BulkActionsRequest $request)
     {
         $this->authorize('delete-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $invoices = $this->moduleClass::find($bulkids);
         foreach ($invoices as $invoice) {
@@ -334,7 +329,7 @@ class BaseInvoiceController extends Controller
                 $file = request()->file('entity_upload_file');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs($this->kbModulePlural . "/" . $invoice->organization->code, $path);
+                $path = $file->storeAs($this->kbModulePlural . '/' . $invoice->organization->code, $path);
                 $media = new MediaFile([
                     'name' => $filename,
                     'uuid' => $uuid,
@@ -354,7 +349,7 @@ class BaseInvoiceController extends Controller
         $request->validate([
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
         ]);
-        $this->uploadForm($cipher, 0, "EWT 2307 Tax certificate file");
+        $this->uploadForm($cipher, 0, 'EWT 2307 Tax certificate file');
 
         $invoice = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
         if ($invoice) {
@@ -364,12 +359,12 @@ class BaseInvoiceController extends Controller
             ]);
             $invoice->statusFlags()->save($status);
             Notification::send($invoice->creator, new StatusChangedNotification($invoice));
-            tracelog($invoice, "uploaded EWT 2307 Tax certificate file");
+            tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
         }
 
         return redirect()
             ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess("EWT 2307 Tax certificate file has been uploaded.");
+            ->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
     }
 
     public function archives(Request $request)
@@ -377,10 +372,10 @@ class BaseInvoiceController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name' => '$this->ucModuleSingle Archives for ' . $organization->name],
+            ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
         $search = $request->get('search', '');
 
@@ -420,15 +415,9 @@ class BaseInvoiceController extends Controller
             ->withSuccess("$this->ucModuleSingle entry deleted!");
     }
 
-    public function batchForceDelete(Request $request)
+    public function batchForceDelete(BulkActionsRequest $request)
     {
         $this->authorize('force-delete-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $invoices = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($invoices as $invoice) {
@@ -452,15 +441,9 @@ class BaseInvoiceController extends Controller
             ->withSuccess("$this->ucModuleSingle entry has been restored successfully!");
     }
 
-    public function batchRestore(Request $request)
+    public function batchRestore(BulkActionsRequest $request)
     {
         $this->authorize('restore-any', $this->moduleClass);
-        $request->validate([
-            'bulkids' => 'required',
-        ], [
-            'bulkids.required' => 'No selected entries to delete.',
-        ]);
-
         $bulkids = explode(',', $request->bulkids);
         $invoices = $this->moduleClass::withTrashed()->find($bulkids);
         foreach ($invoices as $invoice) {

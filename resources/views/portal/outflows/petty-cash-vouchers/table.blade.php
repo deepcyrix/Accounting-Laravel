@@ -16,7 +16,7 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($pettyCashVouchers as $pcv)
+        @forelse ($vouchers as $pcv)
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $pcv->id }}">
           </td>
@@ -121,6 +121,6 @@
     </table>
     </div>
     <div class="px-3">
-      {!! $pettyCashVouchers->render() !!}
+      {!! $vouchers->render() !!}
     </div>
 </div>

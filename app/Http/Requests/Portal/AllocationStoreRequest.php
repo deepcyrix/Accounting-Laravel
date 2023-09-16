@@ -25,7 +25,7 @@ class AllocationStoreRequest extends FormRequest
     {
         return [
             'project' => 'required|string',
-            'payee' => 'required|string',
+            'vendor_id' => 'required|exists:vendors,id',
             'purpose' => 'required|string',
             'requestor' => 'required|string',
 
@@ -78,9 +78,11 @@ class AllocationStoreRequest extends FormRequest
             ],
             'processed_date' => 'nullable|date',
             'notes' => 'nullable|string',
-            'sign_title_*' => 'nullable',
-            'sign_name_*' => 'required_with:sign_title_*|nullable',
-            'sign_position_*' => 'required_with:sign_title_*|nullable',
+
+            'signatories' => 'nullable|array|min:1',
+            'signatories.*.sign_title' => 'nullable|string',
+            'signatories.*.sign_name' => 'required_with:signatories.*.sign_title|nullable|string',
+            'signatories.*.sign_position' => 'required_with:signatories.*.sign_title|nullable|string',
         ];
     }
 
@@ -88,8 +90,8 @@ class AllocationStoreRequest extends FormRequest
     {
         return [
             'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use $XX.XX format)',
-            'sign_name_*.required_with' => 'Signatory name missing.',
-            'sign_position_*.required_with' => 'Signatory position missing.',
+            'signatories.*.sign_name.required_with' => 'Signatory name missing.',
+            'signatories.*.sign_position.required_with' => 'Signatory position missing.',
         ];
     }
 }

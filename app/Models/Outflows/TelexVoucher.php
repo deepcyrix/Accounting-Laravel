@@ -64,7 +64,7 @@ class TelexVoucher extends Model
 
     public function getVoucherDetailAttribute()
     {
-        return '<' . optional($this->payee->entry) . '>: ' . monefy($this->total_amt);
+        return '<' . optional($this->payee)->entry . '>: ' . monefy($this->total_amt);
     }
 
     public function scopeOrganizationWide($query)

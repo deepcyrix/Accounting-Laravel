@@ -16,7 +16,7 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($telexVouchers as $cv)
+        @forelse ($vouchers as $cv)
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $cv->id }}">
           </td>
@@ -121,6 +121,6 @@
     </table>
     </div>
     <div class="px-3">
-      {!! $telexVouchers->render() !!}
+      {!! $vouchers->render() !!}
     </div>
 </div>

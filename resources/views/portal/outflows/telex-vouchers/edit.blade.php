@@ -18,7 +18,7 @@
     <div class="row mb-3">
       <div class="col-9">
         <div class="card">
-          <form class="project-repeater" id="cv-form" action="{{ route('portal.telex-vouchers.update', vaultin($telexVoucher->code)) }}" method="POST" enctype="multipart/form-data">
+          <form class="project-repeater" id="cv-form" action="{{ route('portal.telex-vouchers.update', vaultin($voucher->code)) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PATCH')
             <div class="card-body">
@@ -50,7 +50,7 @@
                           <option selected disabled>Select Payee</option>
                           @foreach($payees as $payee)
                             <option id="{{ $payee->code }}" value="{{ $payee->id }}"
-                              {{ $telexVoucher->payee_id == $payee->id ? 'selected':''}}>
+                              {{ $voucher->payee_id == $payee->id ? 'selected':''}}>
                               {{ $payee->entry }}
                             </option>
                           @endforeach
@@ -61,7 +61,7 @@
                     <label class="form-label col-3">Address</label>
                     <div class="col">
                       <input type="text" name="address" class="form-control form-control-sm"
-                      value="{{ $telexVoucher->address }}">
+                      value="{{ $voucher->address }}">
                     </div>
                   </div>
                 </div>
@@ -71,14 +71,14 @@
                     <label class="form-label col-3">TXV No.</label>
                     <div class="col">
                       {{-- <input type="text" class="form-control form-control-sm"> --}}
-                      <strong><u>{{ $telexVoucher->code }}</u></strong>
+                      <strong><u>{{ $voucher->code }}</u></strong>
                     </div>
                   </div>
                   <div class="form-group row">
                     <label class="form-label col col-3">Date: </label>
                     <div class="col">
                       <input type="date" name="request_date" class="form-control form-control-sm"
-                      id="datepicker-2" value="{{ $telexVoucher->request_date ?? date('Y-m-d') }}"/>
+                      id="datepicker-2" value="{{ $voucher->request_date ?? date('Y-m-d') }}"/>
                     </div>
                   </div>
                 </div>
@@ -96,7 +96,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @foreach($telexVoucher->telexItems as $item)
+                    @foreach($voucher->telexItems as $item)
                     <tr data-repeater-item>
                       <input type="hidden" aria-label="Particular Item" name="particular_id" value="{{ $item->id }}">
                       <td>
@@ -141,8 +141,8 @@
                         @if($pr)
                           <input type="hidden" name="prid" value="{{ $prid }}">
                         @endif
-                        <input type="hidden" name="total_amt" id="total_amt" value="{{ $telexVoucher->total_amt }}">
-                        <span id="total_amt_breakdown">&#x20B1;<strong class="text-success"> {{ $telexVoucher->total_amt }} </strong></span>
+                        <input type="hidden" name="total_amt" id="total_amt" value="{{ $voucher->total_amt }}">
+                        <span id="total_amt_breakdown">&#x20B1;<strong class="text-success"> {{ $voucher->total_amt }} </strong></span>
                         <input type="hidden" name="status" value="draft" id="cv_status">
                         {{-- <input type="hidden" name="reviewer_id" id="reviewer_inp"> --}}
                       </td>
@@ -162,7 +162,7 @@
                   <p>
                       RECEIVED from
                       <input type="text" name="receiver" class="form-control form-control-sm d-inline"
-                      style="width: 75%" value="{{ $telexVoucher->receiver }}">
+                      style="width: 75%" value="{{ $voucher->receiver }}">
                       in full payment of amount describe above.
                   </p>
                 </div>
