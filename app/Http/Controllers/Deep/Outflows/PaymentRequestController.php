@@ -1060,7 +1060,7 @@ class PaymentRequestController extends Controller
         }
 
         return redirect()->route('deep.payment-requests.index')
-            ->withSuccess('Selected entries have been deleted!');
+            ->withSuccess("Selected entries have been deleted!");
     }
 
     public function archives(Request $request)
@@ -1122,7 +1122,7 @@ class PaymentRequestController extends Controller
         }
 
         return redirect()->route('deep.payment-requests.archives')
-            ->withSuccess('Selected entries have been deleted!');
+            ->withSuccess("Selected entries have been deleted!");
     }
 
     public function restore($id)
@@ -1153,6 +1153,6 @@ class PaymentRequestController extends Controller
         }
 
         return redirect()->route('deep.payment-requests.archives')
-            ->withSuccess('Selected entries have been restored!');
+            ->withSuccess("Selected entries have been restored!");
     }
 }

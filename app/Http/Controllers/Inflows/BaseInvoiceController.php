@@ -61,8 +61,8 @@ class BaseInvoiceController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -96,8 +96,8 @@ class BaseInvoiceController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle for $organization->name"],
         ];
@@ -113,12 +113,18 @@ class BaseInvoiceController extends Controller
             $invoice = $this->moduleClass::where('sales_order_id', $order->id)->first();
 
             if ($invoice) {
-                return redirect()->route($this->getReturnPath('show'), $soid_cipher)
+                return redirect()
+                    ->route($this->getReturnPath('show'), $soid_cipher)
                     ->withDanger("Cannot create $this->ucModuleSingle for this sales order entry.");
             } else {
                 if ($order->currentStatus()->name == 'Approved by client') {
+                    $viewMap = [
+                        'sales' => 'create-wso',
+                        'service' => 'create-wjo',
+                    ];
+
                     return view(
-                        $this->getReturnPath('create-wso', 1),
+                        $this->getReturnPath($viewMap[$this->getCategory()], 1),
                         compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'projects')
                     );
                 } else {
@@ -177,8 +183,8 @@ class BaseInvoiceController extends Controller
         $this->authorize('update', $invoice, $this->moduleClass);
 
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Update $this->ucModuleSingle for $organization->name"],
         ];
@@ -223,7 +229,7 @@ class BaseInvoiceController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again. " . $e->getMessage());
         }
     }
 
@@ -236,8 +242,8 @@ class BaseInvoiceController extends Controller
 
         if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link' => '/', 'name' => 'Home'],
-                ['name' => 'Documents'],
+                ['link' => "/", 'name' => "Home"],
+                ['name' => "Documents"],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name' => "$this->ucModuleSingle Entry details"],
             ];
@@ -260,7 +266,8 @@ class BaseInvoiceController extends Controller
                 compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories')
             );
         } else {
-            return redirect()->route($this->getReturnPath('index'))
+            return redirect()
+                ->route($this->getReturnPath('index'))
                 ->withDanger("Invalid $this->ucModuleSingle entry..");
         }
     }
@@ -288,7 +295,7 @@ class BaseInvoiceController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('index'))
-            ->withSuccess('Selected entries have been deleted!');
+            ->withSuccess("Selected entries have been deleted!");
     }
 
     public function submit($cipher)
@@ -296,12 +303,12 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
         if ($invoice) {
             $status = new StatusFlag([
-                'name' => 'Sent to client',
+                'name' => "Sent to client",
                 'remarks' => "$this->ucModuleSingle sent to client for review",
             ]);
             $invoice->statusFlags()->save($status);
             Notification::send($invoice->creator, new StatusChangedNotification($invoice));
-            tracelog($invoice, 'sent to client for review');
+            tracelog($invoice, "sent to client for review");
         }
 
         return redirect()
@@ -316,7 +323,8 @@ class BaseInvoiceController extends Controller
         ]);
         $this->uploadForm($cipher);
 
-        return redirect()->route($this->getReturnPath('show'), $cipher)
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
             ->withSuccess("$this->ucModuleSingle form file has been uploaded.");
     }
 
@@ -329,7 +337,7 @@ class BaseInvoiceController extends Controller
                 $file = request()->file('entity_upload_file');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs($this->kbModulePlural . '/' . $invoice->organization->code, $path);
+                $path = $file->storeAs($this->kbModulePlural . "/" . $invoice->organization->code, $path);
                 $media = new MediaFile([
                     'name' => $filename,
                     'uuid' => $uuid,
@@ -340,7 +348,7 @@ class BaseInvoiceController extends Controller
                 ]);
                 $invoice->attachments()->save($media);
             }
-            tracelog($invoice, 'uploaded with form file');
+            tracelog($invoice, "uploaded with form file");
         }
     }
 
@@ -349,22 +357,22 @@ class BaseInvoiceController extends Controller
         $request->validate([
             'entity_upload_file' => 'required|file|max:5120|mimes:pdf,jpg,jpeg,png',
         ]);
-        $this->uploadForm($cipher, 0, 'EWT 2307 Tax certificate file');
+        $this->uploadForm($cipher, 0, "EWT 2307 Tax certificate file");
 
         $invoice = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
         if ($invoice) {
             $status = new StatusFlag([
-                'name' => 'Tax certificate on-hand',
-                'remarks' => 'EWT 2307 Tax certificate file has been uploaded to invoice',
+                'name' => "Tax certificate on-hand",
+                'remarks' => "EWT 2307 Tax certificate file has been uploaded to invoice",
             ]);
             $invoice->statusFlags()->save($status);
             Notification::send($invoice->creator, new StatusChangedNotification($invoice));
-            tracelog($invoice, 'uploaded EWT 2307 Tax certificate file');
+            tracelog($invoice, "uploaded EWT 2307 Tax certificate file");
         }
 
         return redirect()
             ->route($this->getReturnPath('show'), $cipher)
-            ->withSuccess('EWT 2307 Tax certificate file has been uploaded.');
+            ->withSuccess("EWT 2307 Tax certificate file has been uploaded.");
     }
 
     public function archives(Request $request)
@@ -372,8 +380,8 @@ class BaseInvoiceController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
@@ -394,7 +402,7 @@ class BaseInvoiceController extends Controller
 
         return view(
             $this->getReturnPath('archives', 1),
-            compact('breadcrumbs', 'invoices')
+                compact('breadcrumbs', 'invoices')
         );
     }
 
@@ -427,7 +435,7 @@ class BaseInvoiceController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess('Selected entries have been deleted!');
+            ->withSuccess("Selected entries have been deleted!");
     }
 
     public function restore($id)
@@ -452,7 +460,7 @@ class BaseInvoiceController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess('Selected entries have been restored!');
+            ->withSuccess("Selected entries have been restored!");
     }
 
     private function storeInvoice($invoice, $request)
@@ -509,18 +517,18 @@ class BaseInvoiceController extends Controller
     {
         if ($request->invStatus == 'draft') {
             $status = new StatusFlag([
-                'name' => 'Draft',
+                'name' => "Draft",
                 'remarks' => "$this->ucModuleSingle draft $action",
             ]);
             $invoice->statusFlags()->save($status);
             tracelog($invoice, "draft $action");
         } else {
             $status = new StatusFlag([
-                'name' => 'Sent to client',
+                'name' => "Sent to client",
                 'remarks' => "$this->ucModuleSingle sent to client for review",
             ]);
             $invoice->statusFlags()->save($status);
-            tracelog($invoice, 'sent to client for review');
+            tracelog($invoice, "sent to client for review");
         }
     }
 
@@ -678,7 +686,8 @@ class BaseInvoiceController extends Controller
 
         return view(
             $this->getReturnPath('duplicate', 1),
-            compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'invoice')
+                compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers',
+                    'projects', 'invoice')
         );
     }
 }

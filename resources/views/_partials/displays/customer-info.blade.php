@@ -1,5 +1,5 @@
 <div class="invoice-to px-4">
-  <p class="fw-bold fs-3 mb-1 subtitle">Customer:</p>
+  {{-- <p class="fw-bold fs-3 mb-1 subtitle">Customer:</p> --}}
   <p id="customer-name" class="fw-bold mb-1">{{ $customer->entry }}</p>
   <div class="mb-1">
     <span class="me-1">Address:</span>

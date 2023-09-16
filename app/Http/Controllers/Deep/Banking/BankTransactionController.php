@@ -230,7 +230,7 @@ class BankTransactionController extends Controller
         }
 
         return redirect()->route('deep.bank-transactions.index')
-            ->with('success', 'Selected entries have been deleted!');
+            ->with('success', "Selected entries have been deleted!");
     }
 
     public function fetch(Request $request)

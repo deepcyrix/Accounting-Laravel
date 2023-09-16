@@ -148,7 +148,7 @@ class FundAccountController extends Controller
         }//deleteQuietly disable deleted event
 
         return redirect()->route('deep.fund-accounts.index')
-            ->withSuccess('Selected entries have been deleted!');
+            ->withSuccess("Selected entries have been deleted!");
     }
 
     public function confirm(Request $request)

@@ -46,7 +46,6 @@
                     <span class="me-1">Status:</span>
                     <span class="fw-semibold">{{ $so->currentStatus()->name }}</span>
                   </div>
-
                 </div>
               </div>
             </section>
@@ -176,7 +175,6 @@
                 @break
             @endswitch
           </div>
-
 
           @if($so->invoice)
           <div class="col-md-6 col-lg-12">

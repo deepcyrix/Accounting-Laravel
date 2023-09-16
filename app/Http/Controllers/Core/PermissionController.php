@@ -127,7 +127,7 @@ class PermissionController extends Controller
         Permission::whereIn('id', $bulkids)->delete();
 
         return redirect()->route('core.permissions.index')
-            ->with('success', 'Selected entries have been deleted!');
+            ->with('success', "Selected entries have been deleted!");
     }
 
     public function refresh()

@@ -197,9 +197,7 @@
               message="Attach File">
             </x-cardBorder.done>
           @endif
-        </div>
 
-        <div class="col-md-6 col-lg-12">
           @include('_partials.multiple-uploads', [
             'folder' => 'Inflows',
             'model' => $so
@@ -214,7 +212,6 @@
       </div>
     </div>
   </div>
-</div>
 @endsection
 
 @section('vendor-scripts')

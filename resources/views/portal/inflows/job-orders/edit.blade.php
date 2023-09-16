@@ -10,6 +10,8 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -265,29 +267,39 @@
               <div class="col"></div>
             </div>
           </div>
+          <div class="row d-flex justify-content-center text-center px-5">
+          @include('_partials.signatories.create-page')
+          </div>
         </div>
         </form>
       </div>
 
       <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <button id="draft-btn" class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Update Draft</span></button>
-                <button id="submit-btn" class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
-                <button id="reset-btn" data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_partials.form-group-buttons', ['hasKnockout' => true])
       </div>
     </div>
   </div>
 @endsection
 
 @section('modals')
-@include('_partials.modals.customer-create')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create')
 @endsection
 
 @section('vendor-scripts')
@@ -299,7 +311,15 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
+@include('_partials.signatories.edit-page-js', [
+  'module' => 'sales-orders',
+  'entry' => $so->id,
+  'modelClass' => get_class($so)
+])
+@include('_partials.forms.fields.customers-dropdown-js')
+@include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".customerselect").select2({
     dropdownAutoWidth: true,
@@ -312,14 +332,6 @@
 </script>
 
 <script type="text/javascript">
-function formatCurrency(value) {
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
-    return formatter.format(value);
-}
-
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
   const input = event.key;
@@ -360,7 +372,6 @@ var ItemBreakdown = function(item){
 var ItemLine = function(soItem) {
   var self = this;
 
-  // self.url = route('portal.job-orders.removeItem',soItem.id);
   self.id = ko.observable(soItem? soItem.id : '');
   self.item = ko.observable(soItem? soItem.item:'');
   self.description = ko.observable(soItem? soItem.description:'');

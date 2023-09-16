@@ -112,6 +112,6 @@ class CustodianController extends Controller
         }//deleteQuietly disable deleted event
 
         return redirect()->route('portal.custodians.index')
-            ->withSuccess('Selected entries have been deleted!');
+            ->withSuccess("Selected entries have been deleted!");
     }
 }

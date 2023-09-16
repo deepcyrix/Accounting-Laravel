@@ -356,7 +356,7 @@ class TelexVoucherController extends Controller
         }
 
         return redirect()->route('deep.telex-vouchers.index')
-            ->with('success', 'Selected entries have been deleted!');
+            ->with('success', "Selected entries have been deleted!");
     }
 
     public function archives(Request $request)
@@ -414,7 +414,7 @@ class TelexVoucherController extends Controller
         }
 
         return redirect()->route('deep.telex-vouchers.archives')
-            ->withSuccess('Selected entries have been deleted!');
+            ->withSuccess("Selected entries have been deleted!");
     }
 
     public function restore($id)
@@ -451,7 +451,7 @@ class TelexVoucherController extends Controller
         }
 
         return redirect()->route('deep.telex-vouchers.archives')
-            ->withSuccess('Selected entries have been restored!');
+            ->withSuccess("Selected entries have been restored!");
     }
 
     public function submit($cipher)

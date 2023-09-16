@@ -84,6 +84,6 @@ class VerbController extends Controller
         Verb::whereIn('id', $bulkids)->delete();
 
         return redirect()->route('core.verbs.index')
-            ->with('success', 'Selected entries have been deleted!');
+            ->with('success', "Selected entries have been deleted!");
     }
 }

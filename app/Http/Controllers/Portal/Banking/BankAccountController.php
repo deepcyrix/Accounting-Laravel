@@ -244,7 +244,7 @@ class BankAccountController extends Controller
         BankAccount::whereIn('id', $bulkids)->delete();
 
         return redirect()->route('portal.bank-accounts.index')
-            ->withSuccess('Selected entries have been deleted!');
+            ->withSuccess("Selected entries have been deleted!");
     }
 
     public function updateBeginning(Request $request)

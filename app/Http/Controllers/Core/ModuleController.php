@@ -131,6 +131,6 @@ class ModuleController extends Controller
         Module::whereIn('id', $bulkids)->delete();
 
         return redirect()->route('core.modules.index')
-            ->with('success', 'Selected entries have been deleted!');
+            ->with('success', "Selected entries have been deleted!");
     }
 }

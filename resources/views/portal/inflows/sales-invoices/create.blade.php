@@ -277,9 +277,6 @@
     'submitBtnLabel' => 'Remove Signatory',
     'center' => false
   ])
-
-  @include('_partials.modals.project-create')
-
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-confirm',
     'modalTitle' => 'Your changes are not yet saved',
@@ -288,6 +285,7 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
+  @include('_partials.modals.project-create')
   @include('_partials.modals.customer-create')
 @endsection
 

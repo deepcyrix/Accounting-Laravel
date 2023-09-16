@@ -407,7 +407,7 @@ class PettyCashVoucherController extends Controller
         }
 
         return redirect()->route('deep.petty-cash-vouchers.index')
-            ->with('success', 'Selected entries have been deleted!');
+            ->with('success', "Selected entries have been deleted!");
     }
 
     public function archives(Request $request)
@@ -465,7 +465,7 @@ class PettyCashVoucherController extends Controller
         }
 
         return redirect()->route('deep.petty-cash-vouchers.archives')
-            ->withSuccess('Selected entries have been deleted!');
+            ->withSuccess("Selected entries have been deleted!");
     }
 
     public function restore($id)
@@ -502,7 +502,7 @@ class PettyCashVoucherController extends Controller
         }
 
         return redirect()->route('deep.petty-cash-vouchers.archives')
-            ->withSuccess('Selected entries have been restored!');
+            ->withSuccess("Selected entries have been restored!");
     }
 
     public function submit($cipher)

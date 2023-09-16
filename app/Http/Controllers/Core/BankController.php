@@ -87,6 +87,6 @@ class BankController extends Controller
         Bank::whereIn('id', $bulkids)->delete();
 
         return redirect()->route('core.banks.index')
-            ->with('success', 'Selected entries have been deleted!');
+            ->with('success', "Selected entries have been deleted!");
     }
 }
