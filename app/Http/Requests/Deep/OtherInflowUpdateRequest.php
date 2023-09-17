@@ -23,7 +23,7 @@ class OtherInflowUpdateRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'project_id' => 'required|numeric',
             'customer_id' => 'required|numeric',
             'description' => 'required|string',

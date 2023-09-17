@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -23,9 +23,9 @@ class AckReceiptStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'received_from' => 'required|max:255|string',
-            'amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'amount' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'bank_id' => 'nullable|exists:mysql2.banks,id',
             'branch' => 'nullable|max:255|string',
             'reference' => 'nullable|max:255|string',
@@ -34,20 +34,19 @@ class AckReceiptStoreRequest extends FormRequest
             'receiver' => 'required|max:255|string',
             'receiver_position' => 'nullable|max:255|string',
             'received_date' => 'required|date',
-
-            'signatories' => 'nullable|array|min:1',
-            'signatories.*.sign_title' => 'nullable|string',
-            'signatories.*.sign_name' => 'required_with:signatories.*.sign_title|nullable|string',
-            'signatories.*.sign_position' => 'required_with:signatories.*.sign_title|nullable|string',
         ];
+        $rules = array_merge($rules, getSignatoryRules());
+        return $rules;
     }
 
     public function messages()
     {
-        return [
-            'amount.regex' => 'Amount invalid format. (use $XX.XX format)',
+        $messages = [
+            'amount.regex' => 'Amount invalid format. (use XX.XX format)',
             'signatories.*.sign_name.required_with' => 'Signatory name missing.',
             'signatories.*.sign_position.required_with' => 'Signatory position missing.',
         ];
+        $messages = array_merge($messages, getSignatoryMessages());
+        return $messages;
     }
 }

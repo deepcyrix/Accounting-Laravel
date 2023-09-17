@@ -400,8 +400,8 @@ class BudgetAllocationController extends Controller
 
         $bulkids = explode(',', $request->bulkids);
         $allocations = BudgetAllocation::withTrashed()->find($bulkids);
-        foreach ($allocations as $so) {
-            $so->forceDelete();
+        foreach ($allocations as $order) {
+            $order->forceDelete();
         }
 
         return redirect()->route('deep.budget-allocations.archives')

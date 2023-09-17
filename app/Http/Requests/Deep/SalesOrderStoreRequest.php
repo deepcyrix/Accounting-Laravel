@@ -24,7 +24,7 @@ class SalesOrderStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'date' => 'required|date',
             'total_amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'status' => 'required|in:draft,sent',
@@ -39,7 +39,7 @@ class SalesOrderStoreRequest extends FormRequest
 
     public function messages()
     {
-        return [
+        $messages = [
             'sign_name_*.required_with' => 'Signatory name missing.',
             'sign_position_*.required_with' => 'Signatory position missing.',
         ];

@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Outflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AllocationStoreRequest;
+use App\Http\Requests\AllocationUpdateRequest;
 use App\Http\Requests\BulkActionsRequest;
-use App\Http\Requests\Portal\AllocationStoreRequest;
-use App\Http\Requests\Portal\AllocationUpdateRequest;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
@@ -445,8 +445,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('force-delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
         $allocations = $this->moduleClass::withTrashed()->find($bulkids);
-        foreach ($allocations as $so) {
-            $so->forceDelete();
+        foreach ($allocations as $order) {
+            $order->forceDelete();
         }
 
         return redirect()

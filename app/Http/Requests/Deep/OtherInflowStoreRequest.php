@@ -23,7 +23,7 @@ class OtherInflowStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'project_id' => 'required|numeric',
             'customer_id' => 'required|numeric',
             'description' => 'required|string',
@@ -85,8 +85,8 @@ class OtherInflowStoreRequest extends FormRequest
 
     public function messages()
     {
-        return [
-            'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use $XX.XX format)',
+        $messages = [
+            'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use XX.XX format)',
             'sign_name_*.required_with' => 'Signatory name missing.',
             'sign_position_*.required_with' => 'Signatory position missing.',
         ];

@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class OtherInflowUpdateRequest extends FormRequest
+class OtherInflowStoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -23,7 +23,7 @@ class OtherInflowUpdateRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'project_id' => 'required|numeric',
             'customer_id' => 'required|numeric',
             'description' => 'required|string',
@@ -78,5 +78,16 @@ class OtherInflowUpdateRequest extends FormRequest
             'received_date' => 'nullable|date',
             'notes' => 'nullable|string',
         ];
+        $rules = array_merge($rules, getSignatoryRules());
+        return $rules;
+    }
+
+    public function messages()
+    {
+        $messages = [
+            'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use XX.XX format)',
+        ];
+        $messages = array_merge($messages, getSignatoryMessages());
+        return $messages;
     }
 }

@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
-use App\Http\Requests\Portal\InvoiceStoreRequest;
-use App\Http\Requests\Portal\InvoiceUpdateRequest;
+use App\Http\Requests\Invoices\InvoiceStoreRequest;
+use App\Http\Requests\Invoices\InvoiceUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
@@ -113,12 +113,18 @@ class BaseInvoiceController extends Controller
             $invoice = $this->moduleClass::where('sales_order_id', $order->id)->first();
 
             if ($invoice) {
-                return redirect()->route($this->getReturnPath('show'), $soid_cipher)
+                return redirect()
+                    ->route($this->getReturnPath('show'), $soid_cipher)
                     ->withDanger("Cannot create $this->ucModuleSingle for this sales order entry.");
             } else {
                 if ($order->currentStatus()->name == 'Approved by client') {
+                    $viewMap = [
+                        'sales' => 'create-wso',
+                        'service' => 'create-wjo',
+                    ];
+
                     return view(
-                        $this->getReturnPath('create-wso', 1),
+                        $this->getReturnPath($viewMap[$this->getCategory()], 1),
                         compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'projects')
                     );
                 } else {
@@ -163,7 +169,8 @@ class BaseInvoiceController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route($this->getReturnPath('index'))
+            return redirect()
+                ->route($this->getReturnPath('index'))
                 ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
         }
     }
@@ -199,7 +206,8 @@ class BaseInvoiceController extends Controller
     {
         $isValidJson = Str::isJson($request->invLines);
         if (!$isValidJson) {
-            return redirect()->back()
+            return redirect()
+                ->back()
                 ->withDanger("$this->ucModuleSingle items contain invalid format.");
         }
 
@@ -260,7 +268,8 @@ class BaseInvoiceController extends Controller
                 compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories')
             );
         } else {
-            return redirect()->route($this->getReturnPath('index'))
+            return redirect()
+                ->route($this->getReturnPath('index'))
                 ->withDanger("Invalid $this->ucModuleSingle entry..");
         }
     }
@@ -316,7 +325,8 @@ class BaseInvoiceController extends Controller
         ]);
         $this->uploadForm($cipher);
 
-        return redirect()->route($this->getReturnPath('show'), $cipher)
+        return redirect()
+            ->route($this->getReturnPath('show'), $cipher)
             ->withSuccess("$this->ucModuleSingle form file has been uploaded.");
     }
 
@@ -664,8 +674,8 @@ class BaseInvoiceController extends Controller
         $this->authorize('update', $invoice, $this->moduleClass);
 
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Update $this->ucModuleSingle for $organization->name"],
         ];
@@ -678,7 +688,15 @@ class BaseInvoiceController extends Controller
 
         return view(
             $this->getReturnPath('duplicate', 1),
-            compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'customers', 'projects', 'invoice')
+            compact(
+                'breadcrumbs',
+                'organization',
+                'orders',
+                'taxcodes',
+                'customers',
+                'projects',
+                'invoice'
+            )
         );
     }
 }

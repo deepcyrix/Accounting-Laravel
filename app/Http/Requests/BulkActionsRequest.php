@@ -31,6 +31,7 @@ class BulkActionsRequest extends FormRequest
     public function messages()
     {
         return [
+
             'bulkids.required' => 'No selected entries..',
         ];
     }

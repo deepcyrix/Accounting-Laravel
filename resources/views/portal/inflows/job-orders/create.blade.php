@@ -10,6 +10,8 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -180,13 +182,11 @@
                       <td></td>
                     </tfoot>
                   </table>
-                  {{-- <button>Submit order</button> --}}
                 </div>
               </div>
               <div class="col"></div>
             </div>
-
-            @include('_partials.signatories-form', ['signatories' => $signatories])
+            @include('_partials.signatories.create-page')
           </div>
         </div>
         </form>
@@ -200,28 +200,43 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.customer-create')
-@include('_partials.modals.project-create')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create')
 @endsection
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
+  <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.modals.customer-create-js')
   @include('_partials.modals.project-create-js')
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'job-orders'
+])
 @include('_partials.forms.fields.customers-dropdown-js')
 @include('_partials.jshelpers.currency-format-js')
-<script type="text/javascript">
-  $(".projectselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;

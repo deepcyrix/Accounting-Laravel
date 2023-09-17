@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class FundTransactionUpdateRequest extends FormRequest
+class FundTransactionStoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -42,11 +42,11 @@ class FundTransactionUpdateRequest extends FormRequest
     public function messages()
     {
         return [
-            'withdrawal.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
-            'deposit.regex' => 'Deposit invalid format. (use $XX.XX format)',
-            'vat_output.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
-            'vat_input.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
-            'balance.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
+            'withdrawal.regex' => 'Withdrawal invalid format. (use XX.XX format)',
+            'deposit.regex' => 'Deposit invalid format. (use XX.XX format)',
+            'vat_output.regex' => 'Withdrawal invalid format. (use XX.XX format)',
+            'vat_input.regex' => 'Withdrawal invalid format. (use XX.XX format)',
+            'balance.regex' => 'Withdrawal invalid format. (use XX.XX format)',
         ];
     }
 }

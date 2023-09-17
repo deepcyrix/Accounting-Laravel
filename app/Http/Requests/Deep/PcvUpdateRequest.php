@@ -23,7 +23,7 @@ class PcvUpdateRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'date' => 'nullable|date',
             'total_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'status' => 'required|in:draft,submitted,approved',

@@ -24,7 +24,7 @@ class SalesOrderUpdateRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'date' => 'required|date',
             'total_amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'status' => 'required|in:draft,sent',

@@ -82,7 +82,7 @@
   <div class="container-xl">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="so-form" class="needs-validation" novalidate action="{{ route('deep.sales-orders.update', vaultin($so->code)) }}" method="POST" enctype="multipart/form-data">
+        <form id="so-form" class="needs-validation" novalidate action="{{ route('deep.sales-orders.update', vaultin($order->code)) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
         <div class="card card-lg">
@@ -110,7 +110,7 @@
                             <select id="customer-select" class="customerselect" name="customer_id" required>
                               <option value="" disabled selected>--Select--</option>
                               @foreach($customers as $customer)
-                                <option value="{{ $customer->id }}" {{ $customer->id == $so->customer_id? 'selected':'' }}>{{ $customer->entry }}</option>
+                                <option value="{{ $customer->id }}" {{ $customer->id == $order->customer_id? 'selected':'' }}>{{ $customer->entry }}</option>
                               @endforeach
                             </select>
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
@@ -129,7 +129,7 @@
                             <select id="project-select" class="projectselect" name="project_id" required>
                               <option value="" disabled selected>--Select--</option>
                               @foreach($projects as $project)
-                                <option value="{{ $project->id }}" {{ $project->id == $so->project_id? 'selected':'' }}>{{ $project->name }}</option>
+                                <option value="{{ $project->id }}" {{ $project->id == $order->project_id? 'selected':'' }}>{{ $project->name }}</option>
                               @endforeach
                             </select>
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
@@ -141,7 +141,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d', strtotime($so->date)) }}">
+                          <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d', strtotime($order->date)) }}">
                           @error('date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -149,7 +149,7 @@
                           @enderror
                         </td>
                       </tr>
-                      <input type="hidden" id="so-status" name="status" value="{{ $so->currentStatus()->name }}">
+                      <input type="hidden" id="so-status" name="status" value="{{ $order->currentStatus()->name }}">
                       <tr>
                         <td class="col-3"></td>
                         <td class="col-9"></td>
@@ -399,7 +399,7 @@ var ItemLine = function(soItem) {
 
 var ItemTotal = function() {
     var self = this;
-    var salesorders = @json($so->salesOrderItems);
+    var salesorders = @json($order->salesOrderItems);
     //will return constructor of Item Line
     var mappedOrders = $.map(salesorders, function(item) { return new ItemLine(item) });
 

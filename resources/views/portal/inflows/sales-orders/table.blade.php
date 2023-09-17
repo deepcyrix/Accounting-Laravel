@@ -14,15 +14,15 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($orders as $so)
+        @forelse ($orders as $order)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $so->id }}">
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $order->id }}">
           </td>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('portal.sales-orders.show', vaultin($so->code)) }}">{{ $so->code }}</a>
+            <a class="show-record" href="{{ route('portal.sales-orders.show', vaultin($order->code)) }}">{{ $order->code }}</a>
           </td>
           <td>
-            @switch($so->currentStatus()->name)
+            @switch($order->currentStatus()->name)
               @case('Draft')
                 <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
                 @break
@@ -43,27 +43,27 @@
             @endswitch
           </td>
           <td>
-            {{ $so->customer ? ucwords($so->customer->entry) : '-' }}
+            {{ $order->customer ? ucwords($order->customer->entry) : '-' }}
           </td>
           <td style="max-width: 300px;" class="text-end">
-            {{ accting_format($so->amount) }}
+            {{ accting_format($order->amount) }}
           </td>
           <td class="text-center">
-            {{  date('M d, Y', strtotime($so->date))  }}
+            {{  date('M d, Y', strtotime($order->date))  }}
           </td>
-          <td class="text-center">{{ $so->created_at->diffForHumans() }}</td>
+          <td class="text-center">{{ $order->created_at->diffForHumans() }}</td>
           <td class="text-center">
-            @if(!$so->deleted_at)
+            @if(!$order->deleted_at)
             <!-- Start of Index Actions -->
             <span class="text-nowrap">
-              @if($so->currentStatus()->name == 'Draft')
+              @if($order->currentStatus()->name == 'Draft')
                 @can('update salesorders')
-                <a class="me-1 update-record" data-id="{{ $so->id }}" href="{{route('portal.sales-orders.edit',vaultin($so->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+                <a class="me-1 update-record" data-id="{{ $order->id }}" href="{{route('portal.sales-orders.edit',vaultin($order->code))}}" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
                 </a>
                 @endcan
               @endif
               @can('delete salesorders')
-              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.sales-orders.destroy', $so->id) }}"><i class="ti ti-trash"></i>
+              <a class="me-1 delete-record" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.sales-orders.destroy', $order->id) }}"><i class="ti ti-trash"></i>
               </a>
               @endcan
             </span>
@@ -73,7 +73,7 @@
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
               <li>
-                <a class="dropdown-item" href=" {{ route('portal.sales-orders.show', vaultin($so->code)) }}">
+                <a class="dropdown-item" href=" {{ route('portal.sales-orders.show', vaultin($order->code)) }}">
                   <i class="ti ti-eye me-1"></i>View Details
                 </a>
               </li>
@@ -85,7 +85,7 @@
               <span class="text-nowrap">
                 @can('permanent-delete salesorders')
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.sales-orders.forceDelete', $so->id) }}"
+                  data-url="{{ route('portal.sales-orders.forceDelete', $order->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash icon"></i>
@@ -93,7 +93,7 @@
                 @endcan
                 @can('restore salesorders')
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('portal.sales-orders.restore', $so->id) }}"
+                  data-url="{{ route('portal.sales-orders.restore', $order->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat icon"></i>

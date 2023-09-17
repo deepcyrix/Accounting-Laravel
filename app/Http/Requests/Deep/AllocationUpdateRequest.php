@@ -23,7 +23,7 @@ class AllocationUpdateRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'status' => 'required|in:draft,submitted',
             'purpose' => 'required|string',
             'requestor' => 'required|string',
@@ -42,8 +42,8 @@ class AllocationUpdateRequest extends FormRequest
 
     public function messages()
     {
-        return [
-            'pr_item_group.*.budget_amt.regex' => 'Budget amount invalid format. (use $XX.XX format)',
+        $messages = [
+            'pr_item_group.*.budget_amt.regex' => 'Budget amount invalid format. (use XX.XX format)',
         ];
     }
 }

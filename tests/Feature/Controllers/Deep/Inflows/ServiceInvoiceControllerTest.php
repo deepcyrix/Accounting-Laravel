@@ -222,27 +222,27 @@ class ServiceInvoiceControllerTest extends TestCase
     public function test_soft_deletes_the_service_invoice()
     {
         $user = $this->signIn();
-        $so = Invoice::factory()
+        $order = Invoice::factory()
             ->create(['category' => 'service', 'creator_id' => $user->id]);
 
-        $response = $this->delete(route('deep.service-invoices.destroy', $so));
+        $response = $this->delete(route('deep.service-invoices.destroy', $order));
 
         $response->assertRedirect(route('deep.service-invoices.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('invoices', ['id'=>$so->id]);
+        $this->assertSoftDeleted('invoices', ['id'=>$order->id]);
     }
 
     public function test_restore_the_service_invoice()
     {
         $user = $this->signIn();
-        $so = Invoice::factory()
+        $order = Invoice::factory()
             ->create(['category' => 'service', 'creator_id' => $user->id]);
 
-        $response = $this->delete(route('deep.service-invoices.destroy', $so));
+        $response = $this->delete(route('deep.service-invoices.destroy', $order));
 
         $response->assertRedirect(route('deep.service-invoices.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('invoices', ['id'=>$so->id]);
+        $this->assertSoftDeleted('invoices', ['id'=>$order->id]);
 
         //Check if it can view the archives first
         $response = $this->get(route('deep.service-invoices.archives'));
@@ -250,24 +250,24 @@ class ServiceInvoiceControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('deep.inflows.service-invoices.archives');
 
-        $response = $this->get(route('deep.service-invoices.restore', $so->id));
+        $response = $this->get(route('deep.service-invoices.restore', $order->id));
 
         $response->assertRedirect(route('deep.service-invoices.archives'));
         //This is for normal delete
-        $this->assertDatabaseHas('invoices', ['id'=>$so->id, 'deleted_at'=>null]);
+        $this->assertDatabaseHas('invoices', ['id'=>$order->id, 'deleted_at'=>null]);
     }
 
     public function test_force_deletes_the_service_invoice()
     {
         $user = $this->signIn();
-        $so = Invoice::factory()
+        $order = Invoice::factory()
         ->create(['category' => 'service', 'creator_id' => $user->id]);
 
-        $response = $this->delete(route('deep.service-invoices.destroy', $so));
+        $response = $this->delete(route('deep.service-invoices.destroy', $order));
 
         $response->assertRedirect(route('deep.service-invoices.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('invoices', ['id'=>$so->id]);
+        $this->assertSoftDeleted('invoices', ['id'=>$order->id]);
 
         //Check if it can view the archives first
         $response = $this->get(route('deep.service-invoices.archives'));
@@ -275,11 +275,11 @@ class ServiceInvoiceControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('deep.inflows.service-invoices.archives');
 
-        $response = $this->delete(route('deep.service-invoices.forceDelete', $so->id));
+        $response = $this->delete(route('deep.service-invoices.forceDelete', $order->id));
 
         $response->assertRedirect(route('deep.service-invoices.archives'));
         //This is for normal delete
-        $this->assertModelMissing($so);
+        $this->assertModelMissing($order);
     }
 
     public function test_upload_main_file_on_service_invoices()
@@ -287,7 +287,7 @@ class ServiceInvoiceControllerTest extends TestCase
         // Create a test file
         //$file = File::create('test.pdf', 100, 'application/pdf');
         $user = $this->signIn();
-        $so = Invoice::factory()
+        $order = Invoice::factory()
             ->create(['category' => 'service', 'creator_id' => $user->id]);
 
         // Create a file upload object
@@ -299,8 +299,8 @@ class ServiceInvoiceControllerTest extends TestCase
             'entity_upload_file' => $pdfFile,
         ];
 
-        $response = $this->post(route('deep.service-invoices.upload', vaultin($so->code)), $data);
-        $this->assertFileExists(storage_path('app/invoices/' . $so->organization->code . '/' . $so->attachments()->first()->name));
-        //$response->assertRedirect(route('deep.service-orders.show',vaultin($so->code)));
+        $response = $this->post(route('deep.service-invoices.upload', vaultin($order->code)), $data);
+        $this->assertFileExists(storage_path('app/invoices/' . $order->organization->code . '/' . $order->attachments()->first()->name));
+        //$response->assertRedirect(route('deep.service-orders.show',vaultin($order->code)));
     }
 }

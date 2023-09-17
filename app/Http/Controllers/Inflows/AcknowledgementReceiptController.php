@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AckReceiptStoreRequest;
 use App\Http\Requests\BulkActionsRequest;
-use App\Http\Requests\Portal\AckReceiptStoreRequest;
 use App\Models\Activity;
 use App\Models\Bank;
 use App\Models\DefaultSignatory;
@@ -77,15 +77,11 @@ class AcknowledgementReceiptController extends Controller
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle Entry for " . $organization->name],
         ];
-
-        $signatories = DefaultSignatory::organizationWide()
-            ->typeWide($this->kbModulePlural)
-            ->get()->sortBy('level');
         $banks = Bank::all();
 
         return view(
             $this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'banks', 'signatories')
+            compact('breadcrumbs', 'organization', 'banks')
         );
     }
 

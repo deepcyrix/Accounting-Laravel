@@ -1,5 +1,6 @@
 <script type="text/javascript">
-  $(".customerselect").select2({
+  var select2Element = $('#customer-select');
+  select2Element.select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select Customer",
@@ -13,6 +14,52 @@
       }
     }
   });
+
+  @if(isset($order))
+    setDefaultCustomer({{ $order->customer_id }})
+  @endif
+
+  @if(isset($invoice))
+    setDefaultCustomer({{ $invoice->customer_id }})
+  @endif
+
+  @if(isset($ot))
+    setDefaultCustomer({{ $ot->customer_id }})
+  @endif
+
+  function setDefaultCustomer($id) {
+    const customer_id = $id;
+    $.ajax({
+      type: 'GET',
+      url: '/get-customer-details/' + customer_id,
+    }).then(function (response) {
+      var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
+      select2Element.append(selectedOption).trigger('change');
+
+      toggleCustomerInfo('#span-tin', 'TIN', response.customer.tin);
+      toggleCustomerInfo('#span-email', 'Email', response.customer.email);
+      toggleCustomerInfo('#span-address', 'Address', response.address);
+      toggleCustomerInfo('#span-contact', 'Contact Number', response.customer.contact_num, 'yellow');
+      if(response.customer.tin && response.customer.email && response.address) {
+        $('#submit-btn').prop('disabled', false);
+        // toastr.info('Customer info loaded', 'Notice!', { "progressBar": true });
+      } else {
+        $('#submit-btn').prop('disabled', true);
+        let errorMessage = 'Please update required information:';
+        if (!response.customer || !response.customer.tin) {
+          errorMessage += ' <br>Customer TIN is missing.';
+        }
+        if (!response.customer || !response.customer.email) {
+          errorMessage += ' <br>Customer email is missing.';
+        }
+        if (!response.address) {
+          errorMessage += ' <br>Customer Address is missing.';
+        }
+        toastr.options.allowHtml = true;
+        toastr.error(errorMessage, 'Notice!', { "progressBar": true });
+      }
+    });
+  }
 
   $(document).on('click', '.store-customer', function () {
     var url = route('core.customers.ajaxStore');

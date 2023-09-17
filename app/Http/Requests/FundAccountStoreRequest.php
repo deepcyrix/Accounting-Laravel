@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class PcvUpdateRequest extends FormRequest
+class FundAccountStoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,11 +24,11 @@ class PcvUpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'date' => 'nullable|date',
-            'total_amt' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
-            'status' => 'required|in:draft,submitted,approved',
-            'payer' => 'required|max:255|string',
-            'received_payment' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'custodian_id' => 'required|exists:custodians,id',
+            'currency_id' => 'required|exists:mysql2.currencies,id',
+            'category' => 'required|in:revolving,petty-cash',
+            'purpose' => 'required|max:255|string',
+            'label' => 'nullable|max:255|string',
         ];
     }
 }

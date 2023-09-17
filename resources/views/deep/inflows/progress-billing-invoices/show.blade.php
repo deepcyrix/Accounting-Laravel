@@ -45,7 +45,7 @@
               </div>
                 {{-- <div class="mb-2">
                   <span class="me-1">Status:</span>
-                  <span class="fw-semibold">{{ $so->currentStatus()->name }}</span>
+                  <span class="fw-semibold">{{ $order->currentStatus()->name }}</span>
                 </div> --}}
 
             </div>

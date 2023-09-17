@@ -23,7 +23,7 @@ class CustodianStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'name' => 'required|string|max:255',
             'position' => 'nullable|string|max:255',
             'email' => 'required|unique:custodians,email|email',

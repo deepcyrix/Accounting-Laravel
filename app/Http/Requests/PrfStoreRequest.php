@@ -23,7 +23,7 @@ class PrfStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'tax_code_id' => 'nullable|exists:mysql2.tax_codes,id',
             'cash_advance_id' => 'required_if:request_type,ca|exists:cash_advances,id',
             'project_cash_advance_id' => 'required_if:request_type,pca|exists:project_cash_advances,id',
@@ -47,17 +47,15 @@ class PrfStoreRequest extends FormRequest
 
             'instructions' => 'nullable|string',
             'approved_by' => 'nullable|string',
-
-            'signatories' => 'nullable|array|min:1',
-            'signatories.*.sign_title' => 'nullable|string',
-            'signatories.*.sign_name' => 'required_with:signatories.*.sign_title|nullable|string',
-            'signatories.*.sign_position' => 'required_with:signatories.*.sign_title|nullable|string',
         ];
+        $rules = array_merge($rules, getSignatoryRules());
+
+        return $rules;
     }
 
     public function messages()
     {
-        return [
+        $messages = [
             'project.required' => 'Project Name is required.',
             'mop.required' => 'Mode of Payment is required.',
             'mop.in' => 'Selected Mode of Payment is invalid.',
@@ -67,12 +65,12 @@ class PrfStoreRequest extends FormRequest
             'requestor.required' => 'Requested By is required.',
             'pr_item_group.*.expense_item.required' => 'Expense Item is required.',
             'pr_item_group.*.expense_item_amt.required' => 'Expense Amount is required.',
-            'pr_item_group.*.expense_item_amt.regex' => 'Expense Amount invalid format. (use $XX.XX format)',
+            'pr_item_group.*.expense_item_amt.regex' => 'Expense Amount invalid format. (use XX.XX format)',
             'pr_item_group.*.expense_item_file.required_if' => 'Expense file is required, when type of request is Invoice Payment or Reimbursement',
             'pr_item_group.*.expense_item_file.mimes' => 'The file must be a JPG, JPEG, PNG, PDF, DOC, or DOCX file.',
-
-            'signatories.*.sign_name.required_with' => 'Signatory name missing.',
-            'signatories.*.sign_position.required_with' => 'Signatory position missing.',
         ];
+        $messages = array_merge($messages, getSignatoryMessages());
+
+        return $messages;
     }
 }

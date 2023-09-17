@@ -1,12 +1,38 @@
 <script>
   $(document).ready(function() {
-    $('#project-select').select2({
+
+    var select2Project = $('#project-select');
+    select2Project.select2({
       dropdownAutoWidth: true,
       width: '100%',
+      placeholder: "Select Projects",
       ajax: {
         url: '/get-projects',
       }
-    })
+    });
+
+    @if(isset($order))
+      setDefaultProject({{ $order->project_id }});
+    @endif
+
+    @if(isset($invoice))
+      setDefaultProject({{ $invoice->project_id }});
+    @endif
+
+    @if(isset($ot))
+      setDefaultProject({{ $ot->project_id }});
+    @endif
+
+    function setDefaultProject($id) {
+      const project_id = $id;
+      $.ajax({
+          type: 'GET',
+          url: '/get-project-details/' + project_id,
+      }).then(function (data) {
+        var selectedOption = new Option(data.name, data.id, true, true);
+        select2Project.append(selectedOption).trigger('change');
+      });
+    }
 
     $('#project-select').on('change', function () {
       var id = $(this).find(':selected').val()
@@ -16,7 +42,6 @@
     $('#project-edit').on('click', function () {
       var id = $('#project-select').find(':selected').val()
       $.get(`/get-project-details/${id}`, function (data) {
-        console.log(data)
         $('#project-name').val(data.name)
         $('#project-start-date').val(data.formattedStart)
         $('#project-due-date').val(data.formattedDue)
@@ -63,20 +88,13 @@
           $('#project-create-modal').modal('hide');
           $('#project-create-form')[0].reset();
           toastr.success(''+response.message, 'Success!', { "progressBar": true });
+          var select2Project = $('#project-select');
+          var selectedOption = new Option(response.project.name, response.project.id, true, true);
+          select2Project.append(selectedOption).trigger('change');
         },
         complete: function ()
         {
           $('#project-submit-btn').prop('disabled', false);
-          var select2Element = $('#project-select');
-          select2Element.val(null).trigger('change');
-          select2Element.select2({
-            dropdownAutoWidth: true,
-            width: '100%',
-            ajax: {
-              url: '/get-projects',
-            }
-          });
-
           $('#project-submit-btn').html('Create Project')
           $('#project-title').html('Create Project')
         },

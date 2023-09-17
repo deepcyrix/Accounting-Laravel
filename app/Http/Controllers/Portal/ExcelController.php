@@ -45,16 +45,16 @@ class ExcelController extends Controller
         $list = collect([]);
 
         $orders->chunk(1000, function ($orders) use (&$list, &$options) {
-            foreach ($orders as $so) {
-                foreach ($so->salesOrderItems as $item) {
+            foreach ($orders as $order) {
+                foreach ($order->salesOrderItems as $item) {
                     $records = [
-                        'SOID' => $so->code,
-                        'Organization' => $so->organization->name,
-                        'Status' => $so->currentStatus()->name ?? '-',
-                        'Customer' => ucwords($so->customer->entry),
-                        'Amount' => monefy($so->amount),
-                        'Date'=>  date('m/d/Y', strtotime($so->date)),
-                        'Project' => $so->project->name,
+                        'SOID' => $order->code,
+                        'Organization' => $order->organization->name,
+                        'Status' => $order->currentStatus()->name ?? '-',
+                        'Customer' => ucwords($order->customer->entry),
+                        'Amount' => monefy($order->amount),
+                        'Date'=>  date('m/d/Y', strtotime($order->date)),
+                        'Project' => $order->project->name,
                         'Item ID' => $item->id ?? '',
                         'Item' => $item->item ?? '-',
                         'Description'=> $item->description ?? '-',
@@ -63,7 +63,7 @@ class ExcelController extends Controller
                         'SubTotal'=> $item->amount,
                         'Breakdown' => '',
                         'Breakdown Quantity'=> '',
-                        'Creator' => $so->creator->full_name,
+                        'Creator' => $order->creator->full_name,
                     ];
                     $list->push($records);
                     foreach ($item->itemBreakdowns as $ib) {

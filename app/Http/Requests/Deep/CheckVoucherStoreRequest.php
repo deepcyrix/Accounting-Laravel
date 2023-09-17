@@ -23,7 +23,7 @@ class CheckVoucherStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'prid' => 'nullable|exists:payment_requests,id',
             'request_date' => 'required|date',
             'payee' => 'required|max:255|string',
@@ -52,8 +52,8 @@ class CheckVoucherStoreRequest extends FormRequest
 
     public function messages()
     {
-        return [
-            'cv_item_group.*.particular_amt.regex' => 'Particular amount invalid format. (use $XX.XX format)',
+        $messages = [
+            'cv_item_group.*.particular_amt.regex' => 'Particular amount invalid format. (use XX.XX format)',
             'sign_name_*.required_with' => 'Signatory name missing.',
             'sign_position_*.required_with' => 'Signatory position missing.',
         ];

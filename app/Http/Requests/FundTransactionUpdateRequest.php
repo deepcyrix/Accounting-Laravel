@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class BankTransactionStoreRequest extends FormRequest
+class FundTransactionUpdateRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -19,7 +19,7 @@ class BankTransactionStoreRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array
+     * @return array<string, mixed>
      */
     public function rules()
     {
@@ -32,22 +32,21 @@ class BankTransactionStoreRequest extends FormRequest
             'vat_output' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'remarks' => ['nullable', 'max:255', 'string'],
-            'reference' => ['nullable', 'max:255', 'string'],
             'source_doc' => ['array', 'max:5'],
-            'source_doc.*' => ['nullable', 'file', 'mimes:jpeg,png,gif,pdf,doc,docx'],
+            'source_doc.*' => ['nullable', 'file'],
             'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
-            'bank_account_id' => ['required', 'exists:bank_accounts,id'],
+            'fund_account_id' => ['required', 'exists:fund_accounts,id'],
         ];
     }
 
     public function messages()
     {
         return [
-            'withdrawal.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
-            'deposit.regex' => 'Deposit invalid format. (use $XX.XX format)',
-            'vat_output.regex' => 'Vat output invalid format. (use $XX.XX format)',
-            'vat_input.regex' => 'Vat input invalid format. (use $XX.XX format)',
-            'balance.regex' => 'Balance invalid format. (use $XX.XX format)',
+            'withdrawal.regex' => 'Withdrawal invalid format. (use XX.XX format)',
+            'deposit.regex' => 'Deposit invalid format. (use XX.XX format)',
+            'vat_output.regex' => 'Withdrawal invalid format. (use XX.XX format)',
+            'vat_input.regex' => 'Withdrawal invalid format. (use XX.XX format)',
+            'balance.regex' => 'Withdrawal invalid format. (use XX.XX format)',
         ];
     }
 }

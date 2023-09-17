@@ -11,7 +11,7 @@
         method: 'GET',
         dataType: 'json',
         success: function (data) {
-
+          console.log(data);
           data.length < 2 ? $('#repeater-div').removeClass('justify-content-center') : $('#repeater-div').addClass('justify-content-center');
 
           $.each(data, function (index, signatory) {

@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
-use App\Http\Requests\Portal\SalesOrderStoreRequest;
-use App\Http\Requests\Portal\SalesOrderUpdateRequest;
+use App\Http\Requests\Orders\SalesOrderStoreRequest;
+use App\Http\Requests\Orders\SalesOrderUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
@@ -98,14 +98,11 @@ class BaseOrderController extends Controller
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name'=> "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
-
-        $signatories = DefaultSignatory::organizationWide()
-                ->typeWide($this->kbModulePlural)->get()->sortBy('level');
         $projects = Project::organizationWide()->get();
 
         return view(
             $this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'projects', 'signatories')
+            compact('breadcrumbs', 'organization', 'projects')
         );
     }
 
@@ -115,23 +112,26 @@ class BaseOrderController extends Controller
         $isValidJson = Str::isJson($request->so_lines);
 
         if (!$isValidJson) {
-            return redirect()->back()
+            return redirect()
+                ->back()
                 ->withDanger("$this->ucModuleSingle items contain invalid format.");
         }
 
         DB::beginTransaction();
         try {
-            $so = new SalesOrder();
-            $so->category = $this->getCategory();
-            $this->storeOrder($so, $request);
+            $order = new SalesOrder();
+            $order->category = $this->getCategory();
+            $this->storeOrder($order, $request);
             DB::commit();
 
-            return redirect()->route($this->getReturnPath('show'), vaultin($so->code))
+            return redirect()
+                ->route($this->getReturnPath('show'), vaultin($order->code))
                 ->withSuccess("$this->ucModuleSingle entry saved!");
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route($this->getReturnPath('index'))
+            return redirect()
+                ->route($this->getReturnPath('index'))
                 ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
@@ -141,8 +141,8 @@ class BaseOrderController extends Controller
         $salesOrder = $this->moduleClass::organizationWide()
             ->where('id', $id)->first();
         $this->authorize('delete', $salesOrder, $this->moduleClass);
-        foreach ($salesOrder->salesOrderItems() as $so) {
-            $so->delete();
+        foreach ($salesOrder->salesOrderItems() as $order) {
+            $order->delete();
         }
         $salesOrder->delete();
 
@@ -153,15 +153,15 @@ class BaseOrderController extends Controller
     public function edit($cipher)
     {
         $organization = $this->getOrganization();
-        $so = $this->moduleClass::with('salesOrderItems.itemBreakdowns')
+        $order = $this->moduleClass::with('salesOrderItems.itemBreakdowns')
             ->whereCode(vaultout($cipher))
             ->lockForUpdate()->first();
-        $this->authorize('update', $so, $this->moduleClass);
+        $this->authorize('update', $order, $this->moduleClass);
         $breadcrumbs = [
             ['link'=> '/', 'name' => 'Home'],
             ['name'=> 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
-            ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name #$so->code"],
+            ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name #$order->code"],
         ];
 
         $customers = Customer::organizationWide()->get();
@@ -169,7 +169,7 @@ class BaseOrderController extends Controller
 
         return view(
             $this->getReturnPath('edit', 1),
-            compact('breadcrumbs', 'organization', 'so', 'customers', 'projects')
+            compact('breadcrumbs', 'organization', 'order', 'customers', 'projects')
         );
     }
 
@@ -177,21 +177,22 @@ class BaseOrderController extends Controller
     {
         $isValidJson = Str::isJson($request->so_lines);
         if (!$isValidJson) {
-            return redirect()->back()
+            return redirect()
+                ->back()
                 ->withDanger("$this->ucModuleSingle items contain invalid format.");
         }
 
         DB::beginTransaction();
         try {
             $decipher = vaultout($cipher);
-            $so = $this->moduleClass::organizationWide()
+            $order = $this->moduleClass::organizationWide()
                 ->whereCode($decipher)->first();
-            $this->authorize('update', $so, $this->moduleClass);
-            $this->updateOrder($so, $request);
+            $this->authorize('update', $order, $this->moduleClass);
+            $this->updateOrder($order, $request);
             DB::commit();
 
             return redirect()
-                ->route($this->getReturnPath('show'), vaultin($so->code))
+                ->route($this->getReturnPath('show'), vaultin($order->code))
                 ->withSuccess("$this->ucModuleSingle entry updated!");
         } catch (\Exception $e) {
             DB::rollback();
@@ -206,10 +207,10 @@ class BaseOrderController extends Controller
     {
         $organization = $this->getOrganization();
         $decipher = vaultout($cipher);
-        $so = $this->moduleClass::whereCode($decipher)->with('statusFlags')->first();
+        $order = $this->moduleClass::whereCode($decipher)->with('statusFlags')->first();
 
-        $this->authorize('view', $so, $this->moduleClass);
-        if ($so && $so->organization_id == auser()->active_organization_id) {
+        $this->authorize('view', $order, $this->moduleClass);
+        if ($order && $order->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
                 ['link'=> '/', 'name' => 'Home'],
                 ['name'=> 'Documents'],
@@ -217,18 +218,21 @@ class BaseOrderController extends Controller
                 ['name'=>   "$this->ucModuleSingle Entry details"],
             ];
 
-            if ($so->signatories->count() > 0) {
-                $signatories = $so->signatories->sortBy('level');
+            if ($order->signatories->count() > 0) {
+                $signatories = $order->signatories->sortBy('level');
             } else {
                 $signatories = DefaultSignatory::organizationWide()
                 ->where('document_type', $this->kbModulePlural)->get()->sortBy('level');
             }
-            $statuses = listStatuses($this->kbModulePlural, $so);
+            $statuses = listStatuses($this->kbModulePlural, $order);
             $activities = Activity::where('subject_type', $this->moduleClass)
-                ->where('subject_id', $so->id)
+                ->where('subject_id', $order->id)
                 ->get();
 
-            return view($this->getReturnPath('show', 1), compact('breadcrumbs', 'organization', 'so', 'cipher', 'statuses', 'activities', 'signatories'));
+            return view(
+                $this->getReturnPath('show', 1),
+                compact('breadcrumbs', 'organization', 'order', 'cipher', 'statuses', 'activities', 'signatories')
+            );
         } else {
             return redirect()
                 ->route($this->getReturnPath('index'))
@@ -241,12 +245,13 @@ class BaseOrderController extends Controller
         $this->authorize('delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
         $orders = $this->moduleClass::find($bulkids);
-        foreach ($orders as $so) {
-            $so->salesOrderItems()->delete();
-            $so->delete();
+        foreach ($orders as $order) {
+            $order->salesOrderItems()->delete();
+            $order->delete();
         }
 
-        return redirect()->route($this->getReturnPath('index'))
+        return redirect()
+            ->route($this->getReturnPath('index'))
             ->withSuccess('Selected entries have been deleted!');
     }
 
@@ -255,8 +260,8 @@ class BaseOrderController extends Controller
         $salesOrder = $this->moduleClass::organizationWide()
             ->withTrashed()->where('id', $id)->first();
         $this->authorize('force-delete', $salesOrder, $this->moduleClass);
-        foreach ($salesOrder->salesOrderItems() as $so) {
-            $so->withTrashed()->forceDelete();
+        foreach ($salesOrder->salesOrderItems() as $order) {
+            $order->withTrashed()->forceDelete();
         }
         $salesOrder->forceDelete();
 
@@ -269,9 +274,9 @@ class BaseOrderController extends Controller
         $this->authorize('forece-delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
         $orders = $this->moduleClass::withTrashed()->find($bulkids);
-        foreach ($orders as $so) {
-            $so->salesOrderItems()->forceDelete();
-            $so->forceDelete();
+        foreach ($orders as $order) {
+            $order->salesOrderItems()->forceDelete();
+            $order->forceDelete();
         }
 
         return redirect()
@@ -281,10 +286,10 @@ class BaseOrderController extends Controller
 
     public function restore($id)
     {
-        $so = $this->moduleClass::organizationWide()->withTrashed()->find($id);
-        $this->authorize('restore', $so, $this->moduleClass);
-        $so->withoutEvents(function () use ($so) {
-            $so->restore();
+        $order = $this->moduleClass::organizationWide()->withTrashed()->find($id);
+        $this->authorize('restore', $order, $this->moduleClass);
+        $order->withoutEvents(function () use ($order) {
+            $order->restore();
         });
 
         return redirect()
@@ -297,9 +302,9 @@ class BaseOrderController extends Controller
         $this->authorize('restore-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
         $orders = $this->moduleClass::withTrashed()->find($bulkids);
-        foreach ($orders as $so) {
-            $so->salesOrderItems()->restore();
-            $so->restore();
+        foreach ($orders as $order) {
+            $order->salesOrderItems()->restore();
+            $order->restore();
         }
 
         return redirect()
@@ -313,7 +318,7 @@ class BaseOrderController extends Controller
         if ($order) {
             $status = new StatusFlag([
                 'name' => 'Sent to client',
-                'remarks' => '$this->ucModuleSingle sent to client for review',
+                'remarks' => "$this->ucModuleSingle sent to client for review",
             ]);
             $order->statusFlags()->save($status);
             tracelog($order, 'sent to client for review');

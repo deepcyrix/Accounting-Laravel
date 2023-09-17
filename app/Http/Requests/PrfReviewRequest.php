@@ -56,7 +56,7 @@ class PrfReviewRequest extends FormRequest
         return [
             'exp_item_group.*.input_tax_type.required' => 'Input tax type field is required',
             'exp_item_group.*.input_tax.required' => 'Input tax field is required',
-            'exp_item_group.*.input_tax.regex' => 'Input tax field is invalid. (use $XX.XX format)',
+            'exp_item_group.*.input_tax.regex' => 'Input tax field is invalid. (use XX.XX format)',
         ];
     }
 }

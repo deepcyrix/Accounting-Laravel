@@ -13,6 +13,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <style type="text/css">
+  /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
   input::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -57,7 +58,7 @@
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100">
                         <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
@@ -65,7 +66,7 @@
                       <span class="fw-normal">Due Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100}">
                         <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                       </div>
                     </dd>
@@ -185,7 +186,7 @@
                 <div class="col-md-6 mb-md-0 mb-1">
                   <div class="mb-3">
                     <label class="form-label fw-semibold">Public Notes:</label>
-                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice Public Notes"></textarea>
+                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice public notes.."></textarea>
                   </div>
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
@@ -218,7 +219,7 @@
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(subtotalSales())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
-                      <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
+                        <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
                       <span class="w-px-100">VAT</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandVatTotal())'></span>
                     </div>
@@ -247,7 +248,7 @@
                     </div>
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: decimaly(amtDueTotal())' required>
+                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
@@ -278,8 +279,6 @@
     'center' => false
   ])
 
-  @include('_partials.modals.project-create')
-
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-confirm',
     'modalTitle' => 'Your changes are not yet saved',
@@ -288,6 +287,7 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
+  @include('_partials.modals.project-create')
   @include('_partials.modals.customer-create')
 @endsection
 
@@ -310,19 +310,12 @@
 @include('_partials.forms.fields.customers-dropdown-js')
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
-  $(".projectselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Project",
-    tags: true
-  });
   $(".atcselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
   });
 </script>
-
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
@@ -436,7 +429,6 @@ var taxcodes = @json($taxcodes);
 var ItemTotal = function() {
   var self = this;
   self.invItems = ko.observable();
-  // self.invDowns = ko.observable();
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable();
   self.downlines = ko.observableArray([new DownLine()]);
@@ -501,7 +493,7 @@ var ItemTotal = function() {
     else{
       less = 0;
     }
-    return less;
+    return less.toFixed(2);
   });
 
   self.grandTotal = ko.pureComputed(function() {
@@ -523,7 +515,7 @@ var ItemTotal = function() {
   });
 
   self.percentTotal = ko.pureComputed(function() {
-    var total = 0; //var chs = 0;
+    var total = 0;
     $.each(self.downlines(), function() {
       total += parseFloat(this.dwn_percent());
     });
@@ -532,7 +524,7 @@ var ItemTotal = function() {
 
   self.addDownline = function() {
     if(self.percentTotal() >= 100){
-      toastr.error('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+      toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
     } else {
       self.downlines.push(new DownLine())
     }

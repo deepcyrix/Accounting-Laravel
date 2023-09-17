@@ -23,7 +23,7 @@ class AckReceiptStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'received_from' => 'required|max:255|string',
             'amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'bank_id' => 'nullable|exists:mysql2.banks,id',
@@ -42,8 +42,8 @@ class AckReceiptStoreRequest extends FormRequest
 
     public function messages()
     {
-        return [
-            'amount.regex' => 'Amount invalid format. (use $XX.XX format)',
+        $messages = [
+            'amount.regex' => 'Amount invalid format. (use XX.XX format)',
             'sign_name_*.required_with' => 'Signatory name missing.',
             'sign_position_*.required_with' => 'Signatory position missing.',
         ];

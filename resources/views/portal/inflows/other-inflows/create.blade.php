@@ -10,8 +10,10 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
 <style>
   #doc-title h1 {
@@ -34,7 +36,7 @@
           <div class="card-body p-3">
             @include('_partials.displays.org-info', ['organization' => $organization])
             <section id="doc-title">
-              <h1 class="text-center">OTHER INFLOW FORM</h1>
+              <h1 class="text-center">OTHER INFLOW</h1>
               <div id="doc-id" class="text-center mb-3">
                 <strong>OIFs No.
                   <span class="text-muted fs-4"><<<span> Auto <span>>></span>
@@ -53,11 +55,7 @@
                           <span id="project_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_project_required">
-                          <select id="dynamic-option" name="project_id" class="form-control projselect" required>
-                            @foreach($projects as $project)
-                              <option value="{{ $project->id }}">{{ $project->name }}</option>
-                            @endforeach
-                          </select>
+                          @include('_partials.forms.fields.projects-dropdown')
                         </td>
                       </tr>
                       <tr>
@@ -187,7 +185,7 @@
               <div class="col-1"></div>
             </div>
 
-            @include('_partials.signatories-form', ['signatories' => $signatories])
+            @include('_partials.signatories.create-page')
           </div>
         </div>
         </form>
@@ -205,7 +203,25 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.customer-create')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create')
 @endsection
 
 @section('vendor-scripts')
@@ -215,9 +231,15 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
   @include('_partials.modals.customer-create-js')
+  @include('_partials.modals.project-create-js')
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'other-inflows'
+])
 @include('_partials.forms.fields.customers-dropdown-js')
 @include('_partials.jshelpers.currency-format-js')
 <script>
@@ -225,13 +247,6 @@
     placeholder: "Select Frequency",
     dropdownAutoWidth: true,
     width: '100%'
-  });
-</script>
-<script type="text/javascript">
-  $(".projselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    tags: true
   });
 </script>
 <script type="text/javascript">

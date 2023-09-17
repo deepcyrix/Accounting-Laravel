@@ -1164,7 +1164,6 @@ $('#sel_year').on('change', function (data) {
         $('#loader').hide();
       },
       error: function(data) {
-        console.log('Error');
       }
     });
   });
@@ -1225,7 +1224,6 @@ $('#sel_year').on('change', function (data) {
         $('#loader2').hide();
       },
       error: function(data){
-        console.log('Error');
       }
     });
   });

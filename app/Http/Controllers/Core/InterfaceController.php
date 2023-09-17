@@ -5,13 +5,25 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
+use App\Models\Inflows\AcknowledgementReceipt;
+use App\Models\Inflows\Invoice;
+use App\Models\Inflows\OtherInflow;
+use App\Models\Inflows\SalesOrder;
+use App\Models\Outflows\BudgetAllocation;
+use App\Models\Outflows\CashAdvance;
+use App\Models\Outflows\CashVoucher;
+use App\Models\Outflows\CheckVoucher;
+use App\Models\Outflows\PaymentRequest;
+use App\Models\Outflows\PettyCashVoucher;
+use App\Models\Outflows\ProjectCashAdvance;
+use App\Models\Outflows\TelexVoucher;
 use App\Models\Project;
 use App\Models\Vendor;
 use Illuminate\Http\Request;
 
 class InterfaceController extends Controller
 {
-    public function getOptions()
+    public function getCustomers()
     {
         $options = Customer::organizationWide()
             ->get();
@@ -26,7 +38,7 @@ class InterfaceController extends Controller
         return response()->json($formattedOptions);
     }
 
-    public function getDetails($id)
+    public function getCustomer($id)
     {
         $customer = Customer::find($id);
         $address = $customer->primaryAddress() ? $customer->primaryAddress()->entry_display : null;
@@ -65,32 +77,26 @@ class InterfaceController extends Controller
 
     public function getEntrySignatories($type, $entry)
     {
-        $inflows = [
-            'acknowledgement-receipts',
-            'sales-invoices',
-            'service-invoices',
-            'progress-billing-invoices',
-            'sales-orders',
-            'job-orders',
-            'other-inflows',
+        $modules = [
+            'acknowledgement-receipts' => AcknowledgementReceipt::class,
+            'sales-invoices' => Invoice::class,
+            'service-invoices' => Invoice::class,
+            'progress-billing-invoices' => Invoice::class,
+            'sales-orders' => SalesOrder::class,
+            'job-orders' => SalesOrder::class,
+            'other-inflows' => OtherInflow::class,
+            'cash-advances' => CashAdvance::class,
+            'project-cash-advances' => ProjectCashAdvance::class,
+            'payment-requests' => PaymentRequest::class,
+            'cash-vouchers' => CashVoucher::class,
+            'check-vouchers' => CheckVoucher::class,
+            'petty-cash-vouchers' => PettyCashVoucher::class,
+            'telex-vouchers' => TelexVoucher::class,
+            'budget-allocations' => BudgetAllocation::class,
         ];
 
-        $outflows = [
-            'cash-advances',
-            'project-cash-advances',
-            'payment-requests',
-            'cash-vouchers',
-            'check-vouchers',
-            'petty-cash-vouchers',
-            'telex-vouchers',
-            'budget-allocations',
-        ];
-
-        $className = kebabToPascal($type);
-        if (in_array($type, $inflows)) {
-            $modelClass = "\\App\\Models\\Inflows\\$className";
-        } elseif (in_array($type, $outflows)) {
-            $modelClass = "\\App\\Models\\Outflows\\$className";
+        if (array_key_exists($type, $modules)) {
+            $modelClass = $modules[$type];
         } else {
             return response()->json('No class found..');
         }
@@ -119,16 +125,15 @@ class InterfaceController extends Controller
 
     public function getProjects()
     {
-        return response()->json(['results' =>
-            Project::organizationWide()
-            ->where('status','active')
+        return response()->json(['results' => Project::organizationWide()
+            ->where('status', 'active')
             ->get()
-            ->map(fn ($project) => ['id' => $project->id, 'text' => $project->name])
+            ->map(fn ($project) => ['id' => $project->id, 'text' => $project->name]),
         ]);
     }
 
     public function getProject($id)
     {
-        return response()->json(Project::query()->findOrFail($id));
+        return response()->json(Project::findOrFail($id));
     }
 }

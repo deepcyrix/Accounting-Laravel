@@ -23,7 +23,7 @@ class PrfReviewRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'cipher' => 'required|string',
             'has_tax_code' => 'required|in:1,0',
             'exp_item_group' => 'required|array|min:1',
@@ -53,10 +53,10 @@ class PrfReviewRequest extends FormRequest
 
     public function messages()
     {
-        return [
+        $messages = [
             'exp_item_group.*.input_tax_type.required' => 'Input tax type field is required',
             'exp_item_group.*.input_tax.required' => 'Input tax field is required',
-            'exp_item_group.*.input_tax.regex' => 'Input tax field is invalid. (use $XX.XX format)',
+            'exp_item_group.*.input_tax.regex' => 'Input tax field is invalid. (use XX.XX format)',
         ];
     }
 }

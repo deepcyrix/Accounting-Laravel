@@ -23,7 +23,7 @@ class ReimbursementStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'caid' => 'required|numeric',
             'type' => 'string|in:ca,pca',
             'cash_reimbursed' => 'required|regex:/^\d+(\.\d{1,2})?$/',
@@ -34,8 +34,8 @@ class ReimbursementStoreRequest extends FormRequest
 
     public function messages()
     {
-        return [
-            'cash_reimbursed.regex' => 'Cash reimbursed invalid format. (use $XX.XX)',
+        $messages = [
+            'cash_reimbursed.regex' => 'Cash reimbursed invalid format. (use XX.XX)',
         ];
     }
 }

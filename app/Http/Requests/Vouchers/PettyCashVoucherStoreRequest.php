@@ -23,7 +23,7 @@ class PettyCashVoucherStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'prid' => 'nullable|exists:payment_requests,id',
             'request_date' => 'required|date',
             'vendor_id' => 'required|exists:vendors,id',
@@ -34,25 +34,23 @@ class PettyCashVoucherStoreRequest extends FormRequest
             'cv_item_group.*.particular_item' => 'required|string',
             'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'cv_item_group.*.attachment' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
-
-            'signatories' => 'nullable|array|min:1',
-            'signatories.*.sign_title' => 'nullable|string',
-            'signatories.*.sign_name' => 'required_with:signatories.*.sign_title|nullable|string',
-            'signatories.*.sign_position' => 'required_with:signatories.*.sign_title|nullable|string',
         ];
+        $rules = array_merge($rules, getSignatoryRules());
+
+        return $rules;
     }
 
     public function messages()
     {
-        return [
+        $messages = [
             'cv_item_group.*.particular_item.required' => 'One of the particular item field is required',
             'cv_item_group.*.particular_item.string' => 'One of the particular item field must be a string',
             'cv_item_group.*.particular_amt.required' => 'One of the particular amount field is required',
-            'cv_item_group.*.particular_amt.regex' => 'One of the particular amount field is invalid. (use $XX.XX format) ',
+            'cv_item_group.*.particular_amt.regex' => 'One of the particular amount field is invalid. (use XX.XX format) ',
             'cv_item_group.*.attachment.mimes' => 'One of attachment is not a valid file. (use JPG, JPEG, PNG, PDF, DOC, DOCX, TXT)',
-
-            'signatories.*.sign_name.required_with' => 'Signatory name missing.',
-            'signatories.*.sign_position.required_with' => 'Signatory position missing.',
         ];
+        $messages = array_merge($messages, getSignatoryMessages());
+
+        return $messages;
     }
 }

@@ -23,7 +23,7 @@ class BankAccountStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'bank_id' => 'required|exists:mysql2.banks,id',
             'account_type_id' => 'required|exists:account_types,id',
             'currency_id' => 'required|exists:mysql2.currencies,id',
@@ -37,8 +37,8 @@ class BankAccountStoreRequest extends FormRequest
 
     public function messages()
     {
-        return [
-            'balance.regex' => 'Balance invalid format. (use $XX.XX format)',
+        $messages = [
+            'balance.regex' => 'Balance invalid format. (use XX.XX format)',
         ];
     }
 }

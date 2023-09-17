@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -23,7 +23,7 @@ class AllocationUpdateRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'status' => 'required|in:draft,submitted',
             'purpose' => 'required|string',
             'requestor' => 'required|string',
@@ -35,20 +35,19 @@ class AllocationUpdateRequest extends FormRequest
             'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
             'approx_date' => 'required_if:frequency,onetime|date',
             'range_date' => 'required_if:frequency,!=onetime|string',
-
-            'signatories' => 'nullable|array|min:1',
-            'signatories.*.sign_title' => 'nullable|string',
-            'signatories.*.sign_name' => 'required_with:signatories.*.sign_title|nullable|string',
-            'signatories.*.sign_position' => 'required_with:signatories.*.sign_title|nullable|string',
         ];
+        $rules = array_merge($rules, getSignatoryRules());
+
+        return $rules;
     }
 
     public function messages()
     {
-        return [
-            'total_amt_breakdown_inp.regex' => 'Budget amount invalid format. (use $XX.XX format)',
-            'signatories.*.sign_name.required_with' => 'Signatory name missing.',
-            'signatories.*.sign_position.required_with' => 'Signatory position missing.',
+        $messages = [
+            'total_amt_breakdown_inp.regex' => 'Budget amount invalid format. (use XX.XX format)',
         ];
+        $messages = array_merge($messages, getSignatoryMessages());
+
+        return $messages;
     }
 }

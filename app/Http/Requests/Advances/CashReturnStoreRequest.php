@@ -23,19 +23,23 @@ class CashReturnStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'caid' => 'required|numeric',
             'type' => 'string|in:ca,pca',
             'cash_returned' => 'required|regex:/^\d+(\.\d{1,2})?$/',
             'receiver' => 'required|string',
             'returned_date' => 'required|date',
         ];
+
+        return $rules;
     }
 
     public function messages()
     {
-        return [
-            'cash_returned.regex' => 'Cash return invalid format. (use $XX.XX format)',
+        $messages = [
+            'cash_returned.regex' => 'Cash return invalid format. (use XX.XX format)',
         ];
+
+        return $messages;
     }
 }

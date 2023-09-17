@@ -23,7 +23,7 @@ class FundAccountStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'custodian_id' => 'required|exists:custodians,id',
             'currency_id' => 'required|exists:mysql2.currencies,id',
             'category' => 'required|in:revolving,petty-cash',
