@@ -125,7 +125,7 @@ class BaseInvoiceController extends Controller
 
                     return view(
                         $this->getReturnPath($viewMap[$this->getCategory()], 1),
-                        compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'projects')
+                            compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'projects')
                     );
                 } else {
                     return redirect()
@@ -169,8 +169,9 @@ class BaseInvoiceController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
+            return redirect()
+                ->route($this->getReturnPath('index'))
+                ->withDanger("Something went wrong. Please try again. " . $e->getMessage());
         }
     }
 
@@ -205,7 +206,8 @@ class BaseInvoiceController extends Controller
     {
         $isValidJson = Str::isJson($request->invLines);
         if (!$isValidJson) {
-            return redirect()->back()
+            return redirect()
+                ->back()
                 ->withDanger("$this->ucModuleSingle items contain invalid format.");
         }
 

@@ -23,10 +23,10 @@ use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
-    Route::get('/get-customers', [InterfaceController::class, 'getOptions'])
-        ->name('customers.getOptions');
+    Route::get('/get-customers', [InterfaceController::class, 'getCustomers'])
+        ->name('customers.getCustomers');
 
-    Route::get('/get-customer-details/{id}', [InterfaceController::class, 'getDetails'])
+    Route::get('/get-customer-details/{id}', [InterfaceController::class, 'getCustomer'])
         ->name('customers.getDetails');
 
     Route::get('/get-vendors', [InterfaceController::class, 'getVendors'])

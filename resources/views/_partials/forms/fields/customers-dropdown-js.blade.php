@@ -1,5 +1,6 @@
 <script type="text/javascript">
-  $(".customerselect").select2({
+  var select2Element = $('#customer-select');
+  select2Element.select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select Customer",
@@ -13,6 +14,17 @@
       }
     }
   });
+
+  @if(isset($order))
+    const customer_id = {{ $order->customer_id }};
+    $.ajax({
+        type: 'GET',
+        url: '/get-customer-details/' + customer_id,
+    }).then(function (data) {
+      var selectedOption = new Option(data.customer.entry, data.customer.id, true, true);
+      select2Element.append(selectedOption).trigger('change');
+    });
+  @endif
 
   $(document).on('click', '.store-customer', function () {
     var url = route('core.customers.ajaxStore');

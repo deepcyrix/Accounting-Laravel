@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 
 class InterfaceController extends Controller
 {
-    public function getOptions()
+    public function getCustomers()
     {
         $options = Customer::organizationWide()
             ->get();
@@ -26,7 +26,7 @@ class InterfaceController extends Controller
         return response()->json($formattedOptions);
     }
 
-    public function getDetails($id)
+    public function getCustomer($id)
     {
         $customer = Customer::find($id);
         $address = $customer->primaryAddress() ? $customer->primaryAddress()->entry_display : null;
@@ -129,6 +129,6 @@ class InterfaceController extends Controller
 
     public function getProject($id)
     {
-        return response()->json(Project::query()->findOrFail($id));
+        return response()->json(Project::findOrFail($id));
     }
 }

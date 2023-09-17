@@ -74,12 +74,7 @@
                       <span class="fw-normal">Project:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <select name="project_id" class="projectselect form-control">
-                        <option selected disabled></option>
-                        @foreach($projects as $project)
-                          <option value="{{ $project->id }}">{{ $project->name }}</option>
-                        @endforeach
-                      </select>
+                      @include('_partials.forms.fields.projects-dropdown')
                     </dd>
                   </dl>
                 </div>
@@ -292,6 +287,7 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
+  @include('_partials.modals.project-create')
   @include('_partials.modals.customer-create')
 @endsection
 
@@ -300,6 +296,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+  @include('_partials.modals.project-create-js')
   @include('_partials.modals.customer-create-js')
 @endsection
 

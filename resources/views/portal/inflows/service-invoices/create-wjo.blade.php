@@ -58,7 +58,7 @@
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100">
                         <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
@@ -66,7 +66,7 @@
                       <span class="fw-normal">Due Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100}">
                         <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                       </div>
                     </dd>
@@ -74,12 +74,13 @@
                       <span class="fw-normal">Project:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <select name="project_id" class="projectselect form-control">
+                      @include('_partials.forms.fields.projects-dropdown')
+                      {{-- <select name="project_id" class="projectselect form-control">
                         <option selected disabled></option>
                         @foreach($projects as $project)
                           <option value="{{ $project->id }}">{{ $project->name }}</option>
                         @endforeach
-                      </select>
+                      </select> --}}
                     </dd>
                   </dl>
                 </div>
@@ -292,6 +293,7 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
+  @include('_partials.modals.project-create')
   @include('_partials.modals.customer-create')
 @endsection
 
@@ -300,6 +302,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+  @include('_partials.modals.project-create-js')
   @include('_partials.modals.customer-create-js')
 @endsection
 
@@ -600,7 +603,6 @@ var ItemTotal = function() {
                   dwn_amt: down.dwn_amt(),
                 }
               });
-              // self.invDowns(JSON.stringify(downs));
               self.invStatus('draft');
               $("#invoice-form")[0].submit();
             } else if (result.dismiss === "cancel") {

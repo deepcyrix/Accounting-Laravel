@@ -151,6 +151,9 @@ class ProjectController extends Controller
         $project->remarks = $request->remarks;
         $project->save();
 
-        return response()->json(['message' => 'Successfully Updated Project']);
+        return response()->json([
+            'message' => 'Project updated successfully',
+            'project' => $project,
+        ]);
     }
 }

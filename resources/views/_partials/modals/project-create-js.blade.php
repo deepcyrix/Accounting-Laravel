@@ -1,12 +1,26 @@
 <script>
   $(document).ready(function() {
-    $('#project-select').select2({
+
+    var select2Project = $('#project-select');
+    select2Project.select2({
       dropdownAutoWidth: true,
       width: '100%',
+      placeholder: "Select Projects",
       ajax: {
         url: '/get-projects',
       }
-    })
+    });
+
+    @if(isset($order))
+      const project_id = {{ $order->project_id }};
+      $.ajax({
+          type: 'GET',
+          url: '/get-project-details/' + project_id,
+      }).then(function (data) {
+        var selectedOption = new Option(data.name, data.id, true, true);
+        select2Project.append(selectedOption).trigger('change');
+      });
+    @endif
 
     $('#project-select').on('change', function () {
       var id = $(this).find(':selected').val()
@@ -63,20 +77,13 @@
           $('#project-create-modal').modal('hide');
           $('#project-create-form')[0].reset();
           toastr.success(''+response.message, 'Success!', { "progressBar": true });
+          var select2Project = $('#project-select');
+          var selectedOption = new Option(response.project.name, response.project.id, true, true);
+          select2Project.append(selectedOption).trigger('change');
         },
         complete: function ()
         {
           $('#project-submit-btn').prop('disabled', false);
-          var select2Element = $('#project-select');
-          select2Element.val(null).trigger('change');
-          select2Element.select2({
-            dropdownAutoWidth: true,
-            width: '100%',
-            ajax: {
-              url: '/get-projects',
-            }
-          });
-
           $('#project-submit-btn').html('Create Project')
           $('#project-title').html('Create Project')
         },
