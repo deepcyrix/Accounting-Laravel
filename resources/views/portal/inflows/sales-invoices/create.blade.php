@@ -429,7 +429,6 @@ var taxcodes = @json($taxcodes);
 var ItemTotal = function() {
   var self = this;
   self.invItems = ko.observable();
-  // self.invDowns = ko.observable();
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable();
   self.downlines = ko.observableArray([new DownLine()]);
@@ -494,7 +493,7 @@ var ItemTotal = function() {
     else{
       less = 0;
     }
-    return less;
+    return less.toFixed(2);
   });
 
   self.grandTotal = ko.pureComputed(function() {
@@ -516,7 +515,7 @@ var ItemTotal = function() {
   });
 
   self.percentTotal = ko.pureComputed(function() {
-    var total = 0; //var chs = 0;
+    var total = 0;
     $.each(self.downlines(), function() {
       total += parseFloat(this.dwn_percent());
     });
@@ -525,7 +524,7 @@ var ItemTotal = function() {
 
   self.addDownline = function() {
     if(self.percentTotal() >= 100){
-      toastr.error('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+      toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
     } else {
       self.downlines.push(new DownLine())
     }

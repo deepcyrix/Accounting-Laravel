@@ -13,6 +13,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <style type="text/css">
+  /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
   input::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -186,7 +187,7 @@
                 <div class="col-md-6 mb-md-0 mb-1">
                   <div class="mb-3">
                     <label class="form-label fw-semibold">Public Notes:</label>
-                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice Public Notes"></textarea>
+                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice public notes.."></textarea>
                   </div>
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
@@ -248,7 +249,7 @@
                     </div>
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: decimaly(amtDueTotal())' required>
+                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
@@ -295,9 +296,9 @@
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
-  <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_partials.modals.project-create-js')
+  <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.modals.customer-create-js')
+  @include('_partials.modals.project-create-js')
 @endsection
 
 @section('page-scripts')
@@ -310,19 +311,12 @@
 @include('_partials.forms.fields.customers-dropdown-js')
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
-  $(".projectselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Project",
-    tags: true
-  });
   $(".atcselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
   });
 </script>
-
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;

@@ -35,6 +35,8 @@ class AckReceiptStoreRequest extends FormRequest
             'receiver_position' => 'nullable|max:255|string',
             'received_date' => 'required|date',
         ];
+        $rules = array_merge($rules, getSignatoryRules());
+        return $rules;
     }
 
     public function messages()
@@ -44,5 +46,7 @@ class AckReceiptStoreRequest extends FormRequest
             'signatories.*.sign_name.required_with' => 'Signatory name missing.',
             'signatories.*.sign_position.required_with' => 'Signatory position missing.',
         ];
+        $messages = array_merge($messages, getSignatoryMessages());
+        return $messages;
     }
 }

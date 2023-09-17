@@ -43,7 +43,6 @@ class InvoiceStoreRequest extends FormRequest
             'totalDue' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
         ];
         $rules = array_merge($rules, getSignatoryRules());
-
         return $rules;
     }
 
@@ -57,7 +56,6 @@ class InvoiceStoreRequest extends FormRequest
             'ewt.regex' => 'Total invalid format. (use XX.XX format)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
-
         return $messages;
     }
 }

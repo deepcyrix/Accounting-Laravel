@@ -62,7 +62,7 @@
                       </dt>
                       <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100">
-                          <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
+                          <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d', strtotime($invoice->inv_date)) }}" />
                         </div>
                       </dd>
                       <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
@@ -70,7 +70,7 @@
                       </dt>
                       <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100}">
-                          <input type="date" name="due_date" value="{{ $invoice->due_date }}" class="form-control" />
+                          <input type="date" name="due_date" value="{{ date('Y-m-d', strtotime($invoice->due_date)) }}" class="form-control" />
                         </div>
                       </dd>
                       <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
@@ -219,7 +219,7 @@
                         <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(subtotalSales())'></span>
                       </div>
                       <div class="d-flex justify-content-between mb-2">
-                        <input type="hidden" name="vat" data-bind='value: decimaly(grandVatTotal())'>
+                        <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
                         <span class="w-px-100">VAT</span>
                         <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandVatTotal())'></span>
                       </div>
@@ -244,13 +244,13 @@
                       <div data-bind="foreach: downlines">
                         <div class="d-flex justify-content-end mb-2">
                           <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)<i><small><i class="ti ti-info-circle"></i> Based on Subtotal Sales</small></i></div>
-                      <input type="hidden" name="ewt" data-bind='value: decimaly($root.lessEwt())'>
+                      <input type="hidden" name="ewt" data-bind='value: $root.lessEwt()'>
                           <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
                         </div>
                       </div>
                       <hr class="mb-3 mt-3" />
                       <div class="d-flex justify-content-between">
-                        <input type="hidden" name="totalDue" data-bind='value: decimaly(amtDueTotal())' required>
+                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
                         <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                         <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                       </div>
@@ -517,7 +517,7 @@ var ItemTotal = function() {
     else{
       less = 0;
     }
-    return less;
+    return less.toFixed(2);
   });
 
   self.grandTotal = ko.pureComputed(function() {
@@ -548,7 +548,7 @@ var ItemTotal = function() {
 
   self.addDownline = function() {
     if(self.percentTotal() >= 100){
-      toastr.error('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+      toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
     } else {
       self.downlines.push(new DownLine())
     }
