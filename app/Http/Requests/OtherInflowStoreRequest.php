@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class AllocationStoreRequest extends FormRequest
+class OtherInflowStoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -23,17 +23,16 @@ class AllocationStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
-            'project' => 'required|string',
-            'vendor_id' => 'required|exists:vendors,id',
-            'purpose' => 'required|string',
-            'requestor' => 'required|string',
+        $rules = [
+            'project_id' => 'required|numeric',
+            'customer_id' => 'required|numeric',
+            'description' => 'required|string',
 
-            'so_lines' => 'required|json',
+            'brk_lines' => 'required|json',
             'total_amt_breakdown_inp' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
 
             'frequency' => 'required|string|in:onetime,daily,weekly,monthly,quarterly,yearly',
-            'approx_date' => 'nullable|required_if:frequency,!=weekly|date',
+            'expected_date' => 'nullable|required_if:frequency,!=weekly|date',
             'weekday' => 'nullable|required_if:frequency,weekly|in:1,2,3,4,5,6,7|numeric',
             'range_date' => [
                 'nullable',
@@ -76,22 +75,19 @@ class AllocationStoreRequest extends FormRequest
                     }
                 },
             ],
-            'processed_date' => 'nullable|date',
+            'received_date' => 'nullable|date',
             'notes' => 'nullable|string',
-
-            'signatories' => 'nullable|array|min:1',
-            'signatories.*.sign_title' => 'nullable|string',
-            'signatories.*.sign_name' => 'required_with:signatories.*.sign_title|nullable|string',
-            'signatories.*.sign_position' => 'required_with:signatories.*.sign_title|nullable|string',
         ];
+        $rules = array_merge($rules, getSignatoryRules());
+        return $rules;
     }
 
     public function messages()
     {
-        return [
-            'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use $XX.XX format)',
-            'signatories.*.sign_name.required_with' => 'Signatory name missing.',
-            'signatories.*.sign_position.required_with' => 'Signatory position missing.',
+        $messages = [
+            'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use XX.XX format)',
         ];
+        $messages = array_merge($messages, getSignatoryMessages());
+        return $messages;
     }
 }

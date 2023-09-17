@@ -1,3 +1,4 @@
+@if($invoice->private_notes)
 <div class="card mt-3">
 	<div class="card-body">
   	<div id="private-notes" class="row no-print">
@@ -10,3 +11,4 @@
     </div>
   </div>
 </div>
+@endif

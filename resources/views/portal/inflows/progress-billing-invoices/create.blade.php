@@ -57,7 +57,7 @@
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100">
                         <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
@@ -65,7 +65,7 @@
                       <span class="fw-normal">Due Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100}">
                         <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                       </div>
                     </dd>
@@ -265,7 +265,7 @@
 
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
+                      <input type="hidden" name="totalDue" data-bind='value: decimaly(amtDueTotal())' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
@@ -308,8 +308,8 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  @include('_partials.modals.customer-create')
   @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create')
 @endsection
 
 @section('vendor-scripts')
@@ -317,8 +317,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_partials.modals.customer-create-js')
   @include('_partials.modals.project-create-js')
+  @include('_partials.modals.customer-create-js')
 @endsection
 
 @section('page-scripts')
@@ -377,7 +377,6 @@ var ItemBreakdown = function(){
   self.brk_qty = ko.observable().extend({
     required: {message:'Quantity Breakdown is required '},
   });
-
 
   self.errors = ko.validation.group(self);
 }

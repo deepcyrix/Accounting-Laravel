@@ -23,7 +23,7 @@ class FundTransactionUpdateRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'txntype' => ['required', 'in:withdrawal,deposit'],
             'date' => ['required', 'date'],
             'desc' => ['required', 'max:255', 'string'],
@@ -41,12 +41,12 @@ class FundTransactionUpdateRequest extends FormRequest
 
     public function messages()
     {
-        return [
-            'withdrawal.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
-            'deposit.regex' => 'Deposit invalid format. (use $XX.XX format)',
-            'vat_output.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
-            'vat_input.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
-            'balance.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
+        $messages = [
+            'withdrawal.regex' => 'Withdrawal invalid format. (use XX.XX format)',
+            'deposit.regex' => 'Deposit invalid format. (use XX.XX format)',
+            'vat_output.regex' => 'Withdrawal invalid format. (use XX.XX format)',
+            'vat_input.regex' => 'Withdrawal invalid format. (use XX.XX format)',
+            'balance.regex' => 'Withdrawal invalid format. (use XX.XX format)',
         ];
     }
 }

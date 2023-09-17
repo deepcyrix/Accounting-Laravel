@@ -23,7 +23,7 @@ class LiquidationStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'ca_code' => 'required|numeric',
             'ca_actual_amt' => 'required|numeric',
             'lq_item_group' => 'required|array|min:1',
@@ -40,15 +40,15 @@ class LiquidationStoreRequest extends FormRequest
 
     public function messages()
     {
-        return [
+        $messages = [
             'ca_actual_amt.required' => 'Total Actual Amount is required.',
             'lq_item_group.*.lq_attachment.mimes' => 'The file must be a JPG, JPEG, PDF or PNG file.',
             'lq_item_group.*.lq_id.numeric' => 'Liquidation id must be a number',
             'lq_item_group.*.lq_budget_item.string' => 'Liquidation budget item must be a string',
             'lq_item_group.*.lq_supplier.string' => 'Liquidation supplier must be a string',
             'lq_item_group.*.lq_date.date' => 'Liquidation date is not a valid date',
-            'lq_item_group.*.lq_budget_amt.regex' => 'Liquidation budget amount invalid format. (use $XX.XX format)',
-            'lq_item_group.*.lq_actual_amt.regex' => 'Liquidation budget amount invalid format. (use $XX.XX format)',
+            'lq_item_group.*.lq_budget_amt.regex' => 'Liquidation budget amount invalid format. (use XX.XX format)',
+            'lq_item_group.*.lq_actual_amt.regex' => 'Liquidation budget amount invalid format. (use XX.XX format)',
             'lq_item_group.*.lq_purpose.numeric' => 'Liquidation purpose must be a string',
         ];
     }

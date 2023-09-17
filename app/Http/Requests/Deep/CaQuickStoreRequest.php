@@ -23,7 +23,7 @@ class CaQuickStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'requestor' => 'required|max:255|string',
             'status' => 'required|in:draft,submitted',
             'budget_amt' => 'required|numeric',
@@ -37,7 +37,7 @@ class CaQuickStoreRequest extends FormRequest
 
     public function messages()
     {
-        return [
+        $messages = [
             'purpose.required' => 'Purpose field is required.',
             'budget_amt.required' => 'Budget Amount field is required.',
             'requestor.required' => 'Requestor is required.',

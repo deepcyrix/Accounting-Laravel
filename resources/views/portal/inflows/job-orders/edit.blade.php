@@ -12,79 +12,14 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
-<style type="text/css">
-  /* Chrome, Safari, Edge, Opera */
-  input::-webkit-outer-spin-button,
-  input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  /* Firefox */
-  input[type=number] {
-    -moz-appearance: textfield;
-  }
-  /*input{}*/
-  input {
-    height:40px;
-    /*padding: 0;*/
-    margin-bottom: 2px;
-    /*outline: 0;*/
-    border-width: 1px;
-    border-color: gray;
-  }
-  input:focus {
-    border-color: #1ea1f1;
-    border-width: 1px;
-  }
-  /*input {height:30px;border:0;outline:0;}
-  input:focus {outline:none!important;}*/
-  textarea {
-    width: 314px;
-    height: 100px;
-  }
-  .trlabel {
-    text-align: left;
-    font-weight: 800;
-    font-size: 16px;
-  }
-  .trstrong {
-    text-align: left;
-    font-weight: 500;
-    font-size: 15px;
-  }
-  .trline {
-    text-align: left;
-    font-weight: 500;
-    font-size: 16px;
-  }
-  .trnorm {
-    line-height: -10px;
-    font-weight: 400;
-  }
-  .trhead {
-    text-align: center;
-    font-weight: 600;
-    font-size: 16px;
-  }
-  .cb-custom{
-    width: 18px !important;
-    height: 18px !important;
-    background-size: 18px !important;
-    border-width: 4px !important;
-    border-radius: 0px !important;
-  }
-  .no-bb{
-    border-bottom-width:0px !important;;
-  }
-</style>
+@include('_partials.solarform-style')
 @endsection
 
 @section('content')
   <div class="container-xl">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="so-form" class="needs-validation" novalidate action="{{ route('portal.job-orders.update', vaultin($so->code)) }}" method="POST" enctype="multipart/form-data">
+        <form id="so-form" class="needs-validation" novalidate action="{{ route('portal.job-orders.update', vaultin($order->code)) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
         <div class="card card-lg">
@@ -109,31 +44,18 @@
                         <td class="col-3 trlabel no-bb ps-2">Customer:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <div class="position-relative">
-                            <select id="customer-select" class="customerselect" name="customer_id" required>
-                              <option value="" disabled selected>--Select--</option>
-                              @foreach($customers as $customer)
-                                <option value="{{ $customer->id }}" {{ $customer->id == $so->customer_id? 'selected':'' }}>{{ $customer->entry }}</option>
-                              @endforeach
-                            </select>
+                            @include('_partials.forms.fields.customers-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                               <div class="spinner-border" role="status"></div>
                             </div>
                           </div>
-                          <p class="text-muted form-text">
-                            can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
-                          </p>
                         </td>
                       </tr>
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Project:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
                           <div class="position-relative">
-                            <select id="project-select" class="projectselect" name="project_id" required>
-                              <option value="" disabled selected>--Select--</option>
-                              @foreach($projects as $project)
-                                <option value="{{ $project->id }}" {{ $project->id == $so->project_id? 'selected':'' }}>{{ $project->name }}</option>
-                              @endforeach
-                            </select>
+                              @include('_partials.forms.fields.projects-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                               <div class="spinner-border" role="status"></div>
                             </div>
@@ -143,7 +65,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d', strtotime($so->date)) }}">
+                          <input type="date" class="form-control @error('date') is-invalid @enderror" name="date" required value="{{ date('Y-m-d', strtotime($order->date)) }}">
                           @error('date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -151,7 +73,7 @@
                           @enderror
                         </td>
                       </tr>
-                      <input type="hidden" id="so-status" name="status" value="{{ $so->currentStatus()->name }}">
+                      <input type="hidden" id="so-status" name="status" value="{{ $order->currentStatus()->name }}">
                       <tr>
                         <td class="col-3"></td>
                         <td class="col-9"></td>
@@ -261,7 +183,6 @@
                       <td></td>
                     </tfoot>
                   </table>
-                  {{-- <button>Submit order</button> --}}
                 </div>
               </div>
               <div class="col"></div>
@@ -305,9 +226,10 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
-  <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
+  <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.modals.customer-create-js')
+  @include('_partials.modals.project-create-js')
 @endsection
 
 @section('page-scripts')
@@ -315,22 +237,11 @@
 @include('_partials.validation-js')
 @include('_partials.signatories.edit-page-js', [
   'module' => 'sales-orders',
-  'entry' => $so->id,
-  'modelClass' => get_class($so)
+  'entry' => $order->id,
+  'modelClass' => get_class($order)
 ])
 @include('_partials.forms.fields.customers-dropdown-js')
 @include('_partials.jshelpers.currency-format-js')
-<script type="text/javascript">
-  $(".customerselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  $(".projectselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
-
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
@@ -411,7 +322,7 @@ var ItemLine = function(soItem) {
 
 var ItemTotal = function() {
     var self = this;
-    var salesorders = @json($so->salesOrderItems);
+    var salesorders = @json($order->salesOrderItems);
     //will return constructor of Item Line
     var mappedOrders = $.map(salesorders, function(item) { return new ItemLine(item) });
 

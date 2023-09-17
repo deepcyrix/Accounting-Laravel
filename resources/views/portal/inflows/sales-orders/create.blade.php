@@ -182,7 +182,6 @@
                       <td></td>
                     </tfoot>
                   </table>
-                  {{-- <button>Submit order</button> --}}
                 </div>
               </div>
               <div class="col"></div>
@@ -238,12 +237,6 @@
 ])
 @include('_partials.forms.fields.customers-dropdown-js')
 @include('_partials.jshelpers.currency-format-js')
-<script type="text/javascript">
-  $(".projectselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-</script>
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;

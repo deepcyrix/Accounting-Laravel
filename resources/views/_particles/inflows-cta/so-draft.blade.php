@@ -1,4 +1,4 @@
-@if($so->creator_id == auser()->id)
+@if($order->creator_id == auser()->id)
 <div class="card border-0 mb-3">
   <div class="card-body row m-1">
     <div class="col-12">

@@ -23,7 +23,7 @@ class CashVoucherStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'prid' => 'nullable|exists:payment_requests,id',
             'request_date' => 'required|date',
             'payee' => 'required|max:255|string',
@@ -43,7 +43,7 @@ class CashVoucherStoreRequest extends FormRequest
 
     public function messages()
     {
-        return [
+        $messages = [
             'payee.required' => 'Purpose field is required.',
             'total_amt.required' => 'Budget Amount field is required.',
             'approver_id.required_if' => 'Approver field is required when submitting for approval.',
@@ -51,7 +51,7 @@ class CashVoucherStoreRequest extends FormRequest
             'receiver.required' => 'Requestor is required.',
             'cv_item_group.*.lq_budget_amt.required_if' => 'Atleast 1 Budget Amount is required if liquidation form added.',
             'lq_item_group.*.lq_budget_item.required_if' => 'Atleast 1 Budget Item is required.',
-            'lq_item_group.*.lq_budget_item.regex' => 'Budget item invalid format. (use $XX.XX format)',
+            'lq_item_group.*.lq_budget_item.regex' => 'Budget item invalid format. (use XX.XX format)',
             'sign_name_*.required_with' => 'Signatory name missing.',
             'sign_position_*.required_with' => 'Signatory position missing.',
         ];

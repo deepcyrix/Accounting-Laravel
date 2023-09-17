@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
-use App\Http\Requests\Portal\InvoiceStoreRequest;
-use App\Http\Requests\Portal\InvoiceUpdateRequest;
+use App\Http\Requests\Invoices\InvoiceStoreRequest;
+use App\Http\Requests\Invoices\InvoiceUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;

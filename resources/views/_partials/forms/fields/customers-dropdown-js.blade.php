@@ -16,10 +16,18 @@
   });
 
   @if(isset($order))
-    const customer_id = {{ $order->customer_id }};
+    setDefaultCustomer({{ $order->customer_id }})
+  @endif
+
+  @if(isset($invoice))
+    setDefaultCustomer({{ $invoice->customer_id }})
+  @endif
+
+  function setDefaultCustomer($id) {
+    const customer_id = $id;
     $.ajax({
-        type: 'GET',
-        url: '/get-customer-details/' + customer_id,
+      type: 'GET',
+      url: '/get-customer-details/' + customer_id,
     }).then(function (response) {
       var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
       select2Element.append(selectedOption).trigger('change');
@@ -30,7 +38,7 @@
       toggleCustomerInfo('#span-contact', 'Contact Number', response.customer.contact_num, 'yellow');
       if(response.customer.tin && response.customer.email && response.address) {
         $('#submit-btn').prop('disabled', false);
-        toastr.info('Customer info loaded', 'Notice!', { "progressBar": true });
+        // toastr.info('Customer info loaded', 'Notice!', { "progressBar": true });
       } else {
         $('#submit-btn').prop('disabled', true);
         let errorMessage = 'Please update required information:';
@@ -47,9 +55,7 @@
         toastr.error(errorMessage, 'Notice!', { "progressBar": true });
       }
     });
-  @else
-
-  @endif
+  }
 
   $(document).on('click', '.store-customer', function () {
     var url = route('core.customers.ajaxStore');

@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class FundTransactionStoreRequest extends FormRequest
+class BankTransactionUpdateRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -19,7 +19,7 @@ class FundTransactionStoreRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, mixed>
+     * @return array
      */
     public function rules()
     {
@@ -32,10 +32,9 @@ class FundTransactionStoreRequest extends FormRequest
             'vat_output' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'remarks' => ['nullable', 'max:255', 'string'],
-            'source_doc' => ['array', 'max:5'],
-            'source_doc.*' => ['nullable', 'file'],
+            'reference' => ['nullable', 'max:255', 'string'],
             'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
-            'fund_account_id' => ['required', 'exists:fund_accounts,id'],
+            'bank_account_id' => ['required', 'exists:bank_accounts,id'],
         ];
     }
 
@@ -44,9 +43,9 @@ class FundTransactionStoreRequest extends FormRequest
         return [
             'withdrawal.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
             'deposit.regex' => 'Deposit invalid format. (use $XX.XX format)',
-            'vat_output.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
-            'vat_input.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
-            'balance.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
+            'vat_output.regex' => 'Vat output invalid format. (use $XX.XX format)',
+            'vat_input.regex' => 'Vat input invalid format. (use $XX.XX format)',
+            'balance.regex' => 'Balance invalid format. (use $XX.XX format)',
         ];
     }
 }

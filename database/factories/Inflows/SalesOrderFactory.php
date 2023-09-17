@@ -35,15 +35,15 @@ class SalesOrderFactory extends Factory
 
     public function configure()
     {
-        return $this->afterCreating(function (SalesOrder $so) {
+        return $this->afterCreating(function (SalesOrder $order) {
             $count = $this->faker->randomNumber(2);
             for ($i = 1; $i <= $count; $i++) {
                 $qty = $this->faker->randomNumber(2);
                 $unit_cost = $this->faker->randomNumber(3);
                 $amount = $unit_cost * $qty;
-                $so->salesOrderItems()->save(
+                $order->salesOrderItems()->save(
                     SalesOrderItem::create([
-                        'sales_order_id' => $so->id,
+                        'sales_order_id' => $order->id,
                         'item' => 'item',
                         'description' => 'description',
                         'qty' => $qty,
@@ -60,15 +60,15 @@ class SalesOrderFactory extends Factory
                     'name' => 'Draft',
                     'remarks' => 'Sales Order draft created',
                 ]);
-                $so->statusFlags()->save($status);
-                tracelog($so, 'drafted');
+                $order->statusFlags()->save($status);
+                tracelog($order, 'drafted');
             } else {
                 $status = new StatusFlag([
                     'name' => "Sent to client",
                     'remarks' => 'Sales Order sent to client for review',
                 ]);
-                $so->statusFlags()->save($status);
-                tracelog($so, "sent to client for review");
+                $order->statusFlags()->save($status);
+                tracelog($order, "sent to client for review");
             }
         });
     }

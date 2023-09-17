@@ -23,7 +23,7 @@ class CashAdvanceStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'requestor' => 'required|max:255|string',
             'payment_request_id' => 'nullable|exists:payment_requests,id',
             'status' => 'required|in:draft,submitted',
@@ -46,7 +46,7 @@ class CashAdvanceStoreRequest extends FormRequest
 
     public function messages()
     {
-        return [
+        $messages = [
             'purpose.required' => 'Purpose field is required.',
             'budget_amt.required' => 'Budget Amount field is required.',
             'approver_id.required_if' => 'Approver field is required when submitting for approval.',
@@ -54,7 +54,7 @@ class CashAdvanceStoreRequest extends FormRequest
             'lq_item_group.*.lq_budget_amt.required_if' => 'Atleast 1 Budget Amount is required if liquidation form added.',
             'lq_item_group.*.lq_budget_item.required_if' => 'Atleast 1 Budget Item is required.',
             'lq_item_group.*.lq_purpose.required_if' => 'Atleast 1 Budget Item Purpose is required.',
-            'lq_item_group.*.lq_budget_amt.regex' => 'Balance invalid format. (use $XX.XX format)',
+            'lq_item_group.*.lq_budget_amt.regex' => 'Balance invalid format. (use XX.XX format)',
             'sign_name_*.required_with' => 'Signatory name missing.',
             'sign_position_*.required_with' => 'Signatory position missing.',
         ];

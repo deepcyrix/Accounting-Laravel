@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests\Invoices;
 
 use App\Rules\InvoiceItemJsonRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -24,32 +24,39 @@ class InvoiceUpdateRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'sales_order_id' => 'nullable|string',
             'inv_date' => 'required|date',
             'due_date' => 'required|date',
-            'customer_id' => 'required|exists:customers,id',
-            'project_id' => 'nullable|exists:projects,id',
-            'private_notes' => 'nullable|min:3|max:1000',
-            'public_notes' => 'nullable|min:3|max:1000',
+            'tax_code_id' => 'nullable|exists:mysql2.tax_codes,id|different:id',
+            'customer_id' => 'required|exists:customers,id|different:id',
+            'project_id' => 'nullable|exists:projects,id|different:id',
+            'private_notes' => 'nullable|min:3|max:3000',
+            'public_notes' => 'nullable|min:3|max:3000',
             'invStatus' => 'required|string|in:draft,sent',
             'invLines' => ['required', new InvoiceItemJsonRule],
             'downpayments' => 'nullable|json',
-            // 'approver_id' => 'required_if:invStatus,submitted|numeric|exists:users,id',
             'subtotal' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'vat' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'total' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'ewt' => 'nullable|required_with:tax_code_id|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'totalDue' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
         ];
+
+        $rules = array_merge($rules, getSignatoryRules());
+        return $rules;
     }
 
     public function messages()
     {
-        return [
-            'subtotal.regex' => 'Subtotal invalid format. (use $XX.XX format)',
-            'total.regex' => 'Total invalid format. (use $XX.XX format)',
-            'vat.regex' => 'Total invalid format. (use $XX.XX format)',
-            'totalDue.regex' => 'Total invalid format. (use $XX.XX format)',
+        $messages = [
+            'subtotal.regex' => 'Subtotal invalid format. (use XX.XX format)',
+            'total.regex' => 'Total invalid format. (use XX.XX format)',
+            'vat.regex' => 'VAT invalid format. (use XX.XX format)',
+            'totalDue.regex' => 'Total Due Less EWT invalid format. (use XX.XX format)',
+            'ewt.regex' => 'EWT invalid format. (use XX.XX format)',
         ];
+        $messages = array_merge($messages, getSignatoryMessages());
+        return $messages;
     }
 }

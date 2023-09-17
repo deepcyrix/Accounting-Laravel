@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class FundAccountStoreRequest extends FormRequest
+class CustodianStoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,11 +24,10 @@ class FundAccountStoreRequest extends FormRequest
     public function rules()
     {
         return [
-            'custodian_id' => 'required|exists:custodians,id',
-            'currency_id' => 'required|exists:mysql2.currencies,id',
-            'category' => 'required|in:revolving,petty-cash',
-            'purpose' => 'required|max:255|string',
-            'label' => 'nullable|max:255|string',
+            'name' => 'required|string|max:255',
+            'position' => 'nullable|string|max:255',
+            'email' => 'required|unique:custodians,email|email',
+            'contact_num' => 'nullable|unique:custodians,contact_num|max:255|string',
         ];
     }
 }

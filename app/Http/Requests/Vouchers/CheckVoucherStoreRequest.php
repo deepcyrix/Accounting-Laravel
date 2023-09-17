@@ -23,7 +23,7 @@ class CheckVoucherStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'prid' => 'nullable|exists:payment_requests,id',
             'request_date' => 'required|date',
             'vendor_id' => 'required|exists:vendors,id',
@@ -41,23 +41,19 @@ class CheckVoucherStoreRequest extends FormRequest
             'cv_item_group' => 'required|array|min:1',
             'cv_item_group.*.particular_item' => 'nullable|required|string',
             'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
-
-            'signatories' => 'nullable|array|min:1',
-            'signatories.*.sign_title' => 'nullable|string',
-            'signatories.*.sign_name' => 'required_with:signatories.*.sign_title|nullable|string',
-            'signatories.*.sign_position' => 'required_with:signatories.*.sign_title|nullable|string',
         ];
+        $rules = array_merge($rules, getSignatoryRules());
+        return $rules;
     }
 
     public function messages()
     {
-        return [
+        $messages = [
             'cv_item_group.*.particular_item.required' => 'All particular item field must be filled',
             'cv_item_group.*.particular_amt.required' => 'All particular amount field must be filled',
-            'cv_item_group.*.particular_amt.regex' => 'Particular amount field is invalid. (use $XX.XX format)',
-
-            'signatories.*.sign_name.required_with' => 'Signatory name missing.',
-            'signatories.*.sign_position.required_with' => 'Signatory position missing.',
+            'cv_item_group.*.particular_amt.regex' => 'Particular amount field is invalid. (use XX.XX format)',
         ];
+        $messages = array_merge($messages, getSignatoryMessages());
+        return $messages;
     }
 }

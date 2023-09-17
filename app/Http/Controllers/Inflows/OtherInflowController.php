@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
-use App\Http\Requests\Portal\OtherInflowStoreRequest;
-use App\Http\Requests\Portal\OtherInflowUpdateRequest;
+use App\Http\Requests\OtherInflowStoreRequest;
+use App\Http\Requests\OtherInflowUpdateRequest;
 use App\Models\Activity;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
@@ -545,8 +545,8 @@ class OtherInflowController extends Controller
         $this->authorize('force-delete-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
         $otherinflows = $this->moduleClass::withTrashed()->find($bulkids);
-        foreach ($otherinflows as $so) {
-            $so->forceDelete();
+        foreach ($otherinflows as $order) {
+            $order->forceDelete();
         }
 
         return redirect()
@@ -570,8 +570,8 @@ class OtherInflowController extends Controller
         $this->authorize('restore-any', $this->moduleClass);
         $bulkids = explode(',', $request->bulkids);
         $otherinflows = $this->moduleClass::withTrashed()->find($bulkids);
-        foreach ($otherinflows as $so) {
-            $so->restore();
+        foreach ($otherinflows as $order) {
+            $order->restore();
         }
 
         return redirect()

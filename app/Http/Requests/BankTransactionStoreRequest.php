@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class BankTransactionUpdateRequest extends FormRequest
+class BankTransactionStoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -33,6 +33,8 @@ class BankTransactionUpdateRequest extends FormRequest
             'vat_input' => ['nullable', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'remarks' => ['nullable', 'max:255', 'string'],
             'reference' => ['nullable', 'max:255', 'string'],
+            'source_doc' => ['array', 'max:5'],
+            'source_doc.*' => ['nullable', 'file', 'mimes:jpeg,png,gif,pdf,doc,docx'],
             'balance' => ['required', 'numeric', 'regex:/^\d+(\.\d{1,2})?$/'],
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
         ];
@@ -41,11 +43,11 @@ class BankTransactionUpdateRequest extends FormRequest
     public function messages()
     {
         return [
-            'withdrawal.regex' => 'Withdrawal invalid format. (use $XX.XX format)',
-            'deposit.regex' => 'Deposit invalid format. (use $XX.XX format)',
-            'vat_output.regex' => 'Vat output invalid format. (use $XX.XX format)',
-            'vat_input.regex' => 'Vat input invalid format. (use $XX.XX format)',
-            'balance.regex' => 'Balance invalid format. (use $XX.XX format)',
+            'withdrawal.regex' => 'Withdrawal invalid format. (use XX.XX format)',
+            'deposit.regex' => 'Deposit invalid format. (use XX.XX format)',
+            'vat_output.regex' => 'Vat output invalid format. (use XX.XX format)',
+            'vat_input.regex' => 'Vat input invalid format. (use XX.XX format)',
+            'balance.regex' => 'Balance invalid format. (use XX.XX format)',
         ];
     }
 }

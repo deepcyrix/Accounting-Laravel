@@ -8,10 +8,10 @@ use App\Models\Signatory;
 use App\Models\Vendor;
 
 /**
- * Create signatories and save them to the given model.
+ * Create signatory records based on the request data and associate them with the given model.
  *
- * @param Model $model The model to which the signatories will be attached.
- * @param Request $request The request containing the signatory data.
+ * @param  \Illuminate\Database\Eloquent\Model  $model The model to associate signatories with.
+ * @param  \Illuminate\Http\Request  $request The request containing signatory data.
  * @return void
  */
 function createSignatories($model, $request)
@@ -30,6 +30,32 @@ function createSignatories($model, $request)
             $model->signatories()->save($signatory);
         }
     }
+}
+
+/**
+ * Get the validation rules for signatories.
+ *
+ * @return array
+ */
+function getSignatoryRules() {
+    return [
+        'signatories' => 'nullable|array|min:1',
+        'signatories.*.sign_title' => 'nullable|string',
+        'signatories.*.sign_name' => 'required_with:signatories.*.sign_title|nullable|string',
+        'signatories.*.sign_position' => 'required_with:signatories.*.sign_title|nullable|string',
+    ];
+}
+
+/**
+ * Get the validation messages for signatories.
+ *
+ * @return array
+ */
+function getSignatoryMessages() {
+    return [
+        'signatories.*.sign_name.required_with' => 'Signatory name is missing.',
+        'signatories.*.sign_position.required_with' => 'Signatory position is missing.',
+    ];
 }
 
 /**

@@ -24,7 +24,7 @@ class InvoiceStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'sales_order_id' => 'nullable|string',
             'inv_date' => 'required|date',
             'due_date' => 'required|date',
@@ -49,11 +49,11 @@ class InvoiceStoreRequest extends FormRequest
 
     public function messages()
     {
-        return [
-            'subtotal.regex' => 'Subtotal invalid format. (use $XX.XX format)',
-            'total.regex' => 'Total invalid format. (use $XX.XX format)',
-            'vat.regex' => 'Total invalid format. (use $XX.XX format)',
-            'totalDue.regex' => 'Total invalid format. (use $XX.XX format)',
+        $messages = [
+            'subtotal.regex' => 'Subtotal invalid format. (use XX.XX format)',
+            'total.regex' => 'Total invalid format. (use XX.XX format)',
+            'vat.regex' => 'Total invalid format. (use XX.XX format)',
+            'totalDue.regex' => 'Total invalid format. (use XX.XX format)',
             'sign_name_*.required_with' => 'Signatory name missing.',
             'sign_position_*.required_with' => 'Signatory position missing.',
         ];

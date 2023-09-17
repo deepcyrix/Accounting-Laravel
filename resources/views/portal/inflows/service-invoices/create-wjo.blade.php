@@ -75,12 +75,6 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       @include('_partials.forms.fields.projects-dropdown')
-                      {{-- <select name="project_id" class="projectselect form-control">
-                        <option selected disabled></option>
-                        @foreach($projects as $project)
-                          <option value="{{ $project->id }}">{{ $project->name }}</option>
-                        @endforeach
-                      </select> --}}
                     </dd>
                   </dl>
                 </div>

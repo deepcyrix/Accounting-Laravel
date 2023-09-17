@@ -13,6 +13,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <style type="text/css">
+  /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
   input::-webkit-inner-spin-button {
     -webkit-appearance: none;
@@ -57,7 +58,7 @@
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100">
                         <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
@@ -65,7 +66,7 @@
                       <span class="fw-normal">Due Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100}">
                         <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                       </div>
                     </dd>
@@ -185,7 +186,7 @@
                 <div class="col-md-6 mb-md-0 mb-1">
                   <div class="mb-3">
                     <label class="form-label fw-semibold">Public Notes:</label>
-                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice Public Notes"></textarea>
+                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice public notes.."></textarea>
                   </div>
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
@@ -218,7 +219,7 @@
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(subtotalSales())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
-                      <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
+                        <input type="hidden" name="vat" data-bind='value: decimaly(grandVatTotal())'>
                       <span class="w-px-100">VAT</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandVatTotal())'></span>
                     </div>
@@ -242,7 +243,7 @@
                     </div>
                     <div class="d-flex justify-content-end mb-2">
                       <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)<i><small><i class="ti ti-info-circle"></i> Based on Subtotal Sales</small></i></div>
-                      <input type="hidden" name="ewt" data-bind='value: $root.lessEwt()'>
+                      <input type="hidden" name="ewt" data-bind='value: decimaly($root.lessEwt())'>
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
                     </div>
                     <hr class="mb-3 mt-3" />
@@ -277,6 +278,7 @@
     'submitBtnLabel' => 'Remove Signatory',
     'center' => false
   ])
+
   @include('_partials.modals.confirm', [
     'modalId' => 'modal-confirm',
     'modalTitle' => 'Your changes are not yet saved',
@@ -308,19 +310,12 @@
 @include('_partials.forms.fields.customers-dropdown-js')
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
-  $(".projectselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Project",
-    tags: true
-  });
   $(".atcselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
   });
 </script>
-
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;

@@ -63,14 +63,14 @@ class SalesOrderControllerTest extends TestCase
 
         $response = $this->post(route('deep.sales-orders.store'), $data);
 
-        $so = SalesOrder::latest('id')->first();
+        $order = SalesOrder::latest('id')->first();
         //assert that it gets the latest data first
-        $this->assertDatabaseHas('sales_orders', ['code'=> $so->code]);
+        $this->assertDatabaseHas('sales_orders', ['code'=> $order->code]);
     }
 
     public function test_updates_the_sales_order()
     {
-        $so = SalesOrder::factory()->create(['category' => 'sales']);
+        $order = SalesOrder::factory()->create(['category' => 'sales']);
         $qty = $this->faker->randomNumber(2);
         $unit_cost = $this->faker->randomNumber(5);
         $amount = $unit_cost * $qty;
@@ -92,9 +92,9 @@ class SalesOrderControllerTest extends TestCase
             'category' => 'sales',
         ];
 
-        $response = $this->put(route('deep.sales-orders.update', vaultin($so->code)), $data);
+        $response = $this->put(route('deep.sales-orders.update', vaultin($order->code)), $data);
 
-        $data['id'] = $so->id;
+        $data['id'] = $order->id;
 
         $this->assertDatabaseHas('sales_orders', ['id'=> $data['id']]);
 
@@ -106,24 +106,24 @@ class SalesOrderControllerTest extends TestCase
 
     public function test_soft_deletes_the_sales_order()
     {
-        $so = SalesOrder::factory()->create(['category' => 'sales']);
+        $order = SalesOrder::factory()->create(['category' => 'sales']);
 
-        $response = $this->delete(route('deep.sales-orders.destroy', $so));
+        $response = $this->delete(route('deep.sales-orders.destroy', $order));
 
         $response->assertRedirect(route('deep.sales-orders.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('sales_orders', ['id'=>$so->id]);
+        $this->assertSoftDeleted('sales_orders', ['id'=>$order->id]);
     }
 
     public function test_restore_the_sales_order()
     {
-        $so = SalesOrder::factory()->create(['category' => 'sales']);
+        $order = SalesOrder::factory()->create(['category' => 'sales']);
 
-        $response = $this->delete(route('deep.sales-orders.destroy', $so));
+        $response = $this->delete(route('deep.sales-orders.destroy', $order));
 
         $response->assertRedirect(route('deep.sales-orders.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('sales_orders', ['id'=>$so->id]);
+        $this->assertSoftDeleted('sales_orders', ['id'=>$order->id]);
 
         //Check if it can view the archives first
         $response = $this->get(route('deep.sales-orders.archives'));
@@ -131,22 +131,22 @@ class SalesOrderControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('deep.inflows.sales-orders.archives');
 
-        $response = $this->get(route('deep.sales-orders.restore', $so->id));
+        $response = $this->get(route('deep.sales-orders.restore', $order->id));
 
         $response->assertRedirect(route('deep.sales-orders.archives'));
         //This is for normal delete
-        $this->assertDatabaseHas('sales_orders', ['id'=>$so->id, 'deleted_at'=>null]);
+        $this->assertDatabaseHas('sales_orders', ['id'=>$order->id, 'deleted_at'=>null]);
     }
 
     public function test_force_deletes_the_sales_order()
     {
-        $so = SalesOrder::factory()->create(['category' => 'sales']);
+        $order = SalesOrder::factory()->create(['category' => 'sales']);
 
-        $response = $this->delete(route('deep.sales-orders.destroy', $so));
+        $response = $this->delete(route('deep.sales-orders.destroy', $order));
 
         $response->assertRedirect(route('deep.sales-orders.index'));
         //This is for soft delete
-        $this->assertSoftDeleted('sales_orders', ['id'=>$so->id]);
+        $this->assertSoftDeleted('sales_orders', ['id'=>$order->id]);
 
         //Check if it can view the archives first
         $response = $this->get(route('deep.sales-orders.archives'));
@@ -154,18 +154,18 @@ class SalesOrderControllerTest extends TestCase
             ->assertOk()
             ->assertViewIs('deep.inflows.sales-orders.archives');
 
-        $response = $this->delete(route('deep.sales-orders.forceDelete', $so->id));
+        $response = $this->delete(route('deep.sales-orders.forceDelete', $order->id));
 
         $response->assertRedirect(route('deep.sales-orders.archives'));
         //This is for normal delete
-        $this->assertModelMissing($so);
+        $this->assertModelMissing($order);
     }
 
     public function test_upload_main_file_on_sales_order()
     {
         // Create a test file
         //$file = File::create('test.pdf', 100, 'application/pdf');
-        $so = SalesOrder::factory()
+        $order = SalesOrder::factory()
             ->create(['category' => 'sales']);
 
         // Create a file upload object
@@ -177,8 +177,8 @@ class SalesOrderControllerTest extends TestCase
             'entity_upload_file' => $pdfFile,
         ];
 
-        $response = $this->post(route('deep.sales-orders.upload', vaultin($so->code)), $data);
-        $this->assertFileExists(storage_path('app/sales-orders/' . $so->organization->code . '/' . $so->attachments()->first()->name));
-        //$response->assertRedirect(route('deep.sales-orders.show',vaultin($so->code)));
+        $response = $this->post(route('deep.sales-orders.upload', vaultin($order->code)), $data);
+        $this->assertFileExists(storage_path('app/sales-orders/' . $order->organization->code . '/' . $order->attachments()->first()->name));
+        //$response->assertRedirect(route('deep.sales-orders.show',vaultin($order->code)));
     }
 }

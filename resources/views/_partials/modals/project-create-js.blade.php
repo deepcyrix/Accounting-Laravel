@@ -12,7 +12,15 @@
     });
 
     @if(isset($order))
-      const project_id = {{ $order->project_id }};
+      setDefaultProject({{ $order->project_id }});
+    @endif
+
+    @if(isset($invoice))
+      setDefaultProject({{ $invoice->project_id }});
+    @endif
+
+    function setDefaultProject($id) {
+      const project_id = $id;
       $.ajax({
           type: 'GET',
           url: '/get-project-details/' + project_id,
@@ -20,7 +28,7 @@
         var selectedOption = new Option(data.name, data.id, true, true);
         select2Project.append(selectedOption).trigger('change');
       });
-    @endif
+    }
 
     $('#project-select').on('change', function () {
       var id = $(this).find(':selected').val()

@@ -57,7 +57,7 @@
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100">
                         <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
@@ -65,7 +65,7 @@
                       <span class="fw-normal">Due Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100}">
                         <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                       </div>
                     </dd>
@@ -286,8 +286,8 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  @include('_partials.modals.customer-create')
   @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create')
 @endsection
 
 @section('vendor-scripts')
@@ -295,8 +295,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_partials.modals.customer-create-js')
   @include('_partials.modals.project-create-js')
+  @include('_partials.modals.customer-create-js')
 @endsection
 
 @section('page-scripts')
@@ -436,7 +436,6 @@ var taxcodes = @json($taxcodes);
 var ItemTotal = function() {
   var self = this;
   self.invItems = ko.observable();
-  // self.invDowns = ko.observable();
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable();
   self.downlines = ko.observableArray([new DownLine()]);
@@ -523,7 +522,7 @@ var ItemTotal = function() {
   });
 
   self.percentTotal = ko.pureComputed(function() {
-    var total = 0; //var chs = 0;
+    var total = 0;
     $.each(self.downlines(), function() {
       total += parseFloat(this.dwn_percent());
     });

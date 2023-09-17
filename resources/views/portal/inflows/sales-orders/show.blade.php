@@ -20,7 +20,7 @@
         <!-- statuses -->
         <div class="row">
           <div class="col-12 text-center px-2">
-            @include('_partials.steps', ['statuses' => $statuses, 'model' => $so])
+            @include('_partials.steps', ['statuses' => $statuses, 'model' => $order])
           </div>
         </div>
         <!-- /statuses -->
@@ -29,28 +29,28 @@
             @include('_partials.displays.org-info', ['organization' => $organization])
             <section id="doc-header">
               <div class="d-flex justify-content-between">
-                @include('_partials.displays.customer-info', ['customer' => $so->customer])
+                @include('_partials.displays.customer-info', ['customer' => $order->customer])
                 <div class="invoice-info px-4" style="margin-top:-6px;">
                   <span class="fw-bold form-title">SALES ORDER</span>
-                  <p id="form-control-no" class="subtitle mb-2"><strong>SO#{{ $so->code }}</strong></p>
+                  <p id="form-control-no" class="subtitle mb-2"><strong>SO#{{ $order->code }}</strong></p>
                   <div class="mb-2">
                     <span class="me-1">Date Issued:</span>
-                    <span class="fw-semibold">{{ date('M d, Y', strtotime($so->date)) }}</span>
+                    <span class="fw-semibold">{{ date('M d, Y', strtotime($order->date)) }}</span>
                   </div>
 
                   <div class="mb-2">
                     <span class="me-1">Project:</span>
-                    <span class="fw-semibold">{{ $so->project->name }}</span>
+                    <span class="fw-semibold">{{ $order->project->name }}</span>
                   </div>
                   <div class="mb-2">
                     <span class="me-1">Status:</span>
-                    <span class="fw-semibold">{{ $so->currentStatus()->name }}</span>
+                    <span class="fw-semibold">{{ $order->currentStatus()->name }}</span>
                   </div>
                 </div>
               </div>
             </section>
 
-            @if($so->salesOrderItems()->count() > 0)
+            @if($order->salesOrderItems()->count() > 0)
             <section id="doc-items" class="pt-4">
               <div class="table-responsive px-2">
                 <table id="doc-items-list" class="table border-top">
@@ -64,7 +64,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @foreach($so->salesOrderItems as $soi)
+                    @foreach($order->salesOrderItems as $soi)
                       @if($soi->itemBreakdowns()->count() > 0)
                       <tr>
                         <td class="fw-bold">{{ $soi->item }}</td>
@@ -111,7 +111,7 @@
                     <tbody>
                       <tr id="total-1">
                         <td>Total Amount:</td>
-                        <td>{{ monefy($so->amount) }}</span></td>
+                        <td>{{ monefy($order->amount) }}</span></td>
                       </tr>
                     </tbody>
                   </table>
@@ -126,15 +126,15 @@
       <div class="col-md-12 col-lg-3">
         <div class="row">
           <div class="col-md-6 col-lg-12">
-            @switch($so->currentStatus()->name)
+            @switch($order->currentStatus()->name)
               @case('Draft')
                 @include('_particles.inflows-cta.so-draft', [
-                  'so' => $so,
+                  'order' => $order,
                   'cipher' => $cipher,
                 ])
                 @break
               @case('Sent to client')
-                @if($so->hasFormFile())
+                @if($order->hasFormFile())
                   <div class="card border-0 mb-3">
                     <div class="card-body row m-1">
                       <form action="{{ route('portal.sales-orders.approve', $cipher) }}" method="POST">
@@ -176,14 +176,14 @@
             @endswitch
           </div>
 
-          @if($so->invoice)
+          @if($order->invoice)
           <div class="col-md-6 col-lg-12">
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
                 <div class="col-12">
                   <div class="fs-3">Related Sales Invoice No.:</div>
-                  <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', vaultin($so->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $so->invoice->code }}</a><br>
-                    < {{ $so->invoice->customer ? $so->invoice->customer->entry : '-' }} >: {{ monefy($so->invoice->balance) }}
+                  <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', vaultin($order->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $order->invoice->code }}</a><br>
+                    < {{ $order->invoice->customer ? $order->invoice->customer->entry : '-' }} >: {{ monefy($order->invoice->balance) }}
                   </div>
                 </div>
               </div>
@@ -192,18 +192,18 @@
           @endif
 
           <div class="col-md-6 col-lg-12">
-            @if($so->currentStatus()->name == 'done')
-              <x-cardBorder.done url="{{ route('portal.sales-orders.submit', vaultin($so->code)) }}"
+            @if($order->currentStatus()->name == 'done')
+              <x-cardBorder.done url="{{ route('portal.sales-orders.submit', vaultin($order->code)) }}"
                 message="Attach File">
               </x-cardBorder.done>
             @endif
 
             @include('_partials.multiple-uploads', [
               'folder' => 'Inflows',
-              'model' => $so
+              'model' => $order
             ])
 
-            @if($so->currentStatus()->name != 'Draft')
+            @if($order->currentStatus()->name != 'Draft')
               @include('_particles.print-doc')
             @endif
 

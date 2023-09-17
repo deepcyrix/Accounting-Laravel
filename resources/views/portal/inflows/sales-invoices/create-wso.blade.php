@@ -58,7 +58,7 @@
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100">
                         <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
@@ -66,7 +66,7 @@
                       <span class="fw-normal">Due Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100{{-- w-px-150 --}}">
+                      <div class="w-100}">
                         <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                       </div>
                     </dd>
@@ -357,7 +357,6 @@ var ItemBreakdown = function(){
     required: {message:'Quantity Breakdown is required '},
   });
 
-
   self.errors = ko.validation.group(self);
 }
 
@@ -536,7 +535,7 @@ var ItemTotal = function() {
 
   self.addDownline = function() {
     if(self.percentTotal() >= 100){
-      toastr.error('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+      toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
     } else {
       self.downlines.push(new DownLine())
     }
@@ -635,7 +634,6 @@ var ItemTotal = function() {
                   dwn_amt: down.dwn_amt(),
                 }
               });
-              // self.invDowns(JSON.stringify(downs));
               self.invStatus('sent');
               $("#invoice-form")[0].submit();
             } else if (result.dismiss === "cancel") {

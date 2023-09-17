@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -38,7 +38,7 @@ class BankAccountUpdateRequest extends FormRequest
     public function messages()
     {
         return [
-            'balance.regex' => 'Amount invalid format. (use $XX.XX format)',
+            'balance.regex' => 'Amount invalid format. (use XX.XX format)',
         ];
     }
 }

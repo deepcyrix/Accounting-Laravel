@@ -23,7 +23,7 @@ class ProjectStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'start' => 'required|date',
             'due' => 'required|date',
             'name' => 'required|string',

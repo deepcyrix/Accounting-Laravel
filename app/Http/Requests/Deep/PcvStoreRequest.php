@@ -23,7 +23,7 @@ class PcvStoreRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'prid' => 'nullable|exists:payment_requests,id',
             'request_date' => 'required|date',
             'payee' => 'required|max:255|string',
@@ -42,11 +42,11 @@ class PcvStoreRequest extends FormRequest
 
     public function messages()
     {
-        return [
+        $messages = [
             'cv_item_group.*.particular_item.required' => 'One of the particular item field is required',
             'cv_item_group.*.particular_item.string' => 'One of the particular item field must be a string',
             'cv_item_group.*.particular_amt.required' => 'One of the particular amount field is required',
-            'cv_item_group.*.particular_amt.regex' => 'One of the particular amount field is invalid. (use $XX.XX format) ',
+            'cv_item_group.*.particular_amt.regex' => 'One of the particular amount field is invalid. (use XX.XX format) ',
             'cv_item_group.*.attachment.mimes' => 'One of attachment is not a valid file. (use JPG, JPEG, PNG, PDF, DOC, DOCX, TXT)',
             'sign_name_*.required_with' => 'Signatory name missing.',
             'sign_position_*.required_with' => 'Signatory position missing.',

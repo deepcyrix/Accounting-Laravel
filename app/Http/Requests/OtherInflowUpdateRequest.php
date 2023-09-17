@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Portal;
+namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -23,7 +23,7 @@ class OtherInflowUpdateRequest extends FormRequest
      */
     public function rules()
     {
-        return [
+        $rules = [
             'project_id' => 'required|numeric',
             'customer_id' => 'required|numeric',
             'description' => 'required|string',
