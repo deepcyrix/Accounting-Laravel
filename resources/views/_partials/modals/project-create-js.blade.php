@@ -30,7 +30,6 @@
     $('#project-edit').on('click', function () {
       var id = $('#project-select').find(':selected').val()
       $.get(`/get-project-details/${id}`, function (data) {
-        console.log(data)
         $('#project-name').val(data.name)
         $('#project-start-date').val(data.formattedStart)
         $('#project-due-date').val(data.formattedDue)

@@ -426,7 +426,7 @@ var DownLine = function(rootViewModel,item){
   self.dwn_percent = ko.observable( item ? item.amt_percentage : parseFloat(1));
   self.restrictToRange = function (data, event) {
         var value = parseFloat(self.dwn_percent());
-        console.log(rootViewModel.percentTotal());
+
         if(rootViewModel.percentTotal() > 100){
           toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
           self.dwn_percent(1);

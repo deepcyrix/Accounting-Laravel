@@ -5,7 +5,6 @@
   var assetPath = '../../../';
   if ($body.attr('data-framework') === 'laravel') {
     var assetPath = $('html').attr('data-asset-path');
-    // console.log(assetPath)
   }
   var $filename = $(".search-input input").data("search")
 
@@ -23,7 +22,7 @@
     $(".nav-search-container").addClass("d-none")
     $(".search-input .search").val("")
     $(".search-input .search").blur()
-    $(".search-list").addClass("d-none") 
+    $(".search-list").addClass("d-none")
   })
 
   // Filter
@@ -35,7 +34,7 @@
           $(".nav-search-container").addClass("d-none")
           $(".search-input .search").val("")
           $(".search-input .search").blur()
-          $(".search-list").addClass("d-none") 
+          $(".search-list").addClass("d-none")
         }
         // Define variables
         var value = $(this).val().toLowerCase(), //get values of input on keyup
@@ -47,7 +46,7 @@
       if (value != "") {
         $(".page").addClass("show-overlay")
         $(".search-list").removeClass("d-none")
-        
+
         var $startList = "",
           $otherList = "",
           $htmlList = "",
@@ -72,8 +71,8 @@
                     <span><i class="`+data.listItems[i].icon+`"></i></span>
                   </div>
                   <div class="col text-truncate">
-                    <a class="text-body d-block" href="`+assetPath+``+data.listItems[i].url +`">  
-                      <span>`+data.listItems[i].name+`</span> 
+                    <a class="text-body d-block" href="`+assetPath+``+data.listItems[i].url +`">
+                      <span>`+data.listItems[i].name+`</span>
                     </a>
                   </div
                 </div>
@@ -81,7 +80,7 @@
               a++
             }
           }
-          
+
           if ($startList == "" && $otherList == "") {
             $otherList =
             `
@@ -91,8 +90,8 @@
                     <span><i class="ti ti-alert-circle"></i></span>
                   </div>
                   <div class="col text-truncate">
-                    <a class="text-body d-block" href="#">  
-                      <span>No Items Found</span> 
+                    <a class="text-body d-block" href="#">
+                      <span>No Items Found</span>
                     </a>
                   </div
                 </div>
@@ -105,7 +104,7 @@
       }
       else{
         // if search input blank, hide overlay
-        if ($(".page").hasClass("show-overlay")) { 
+        if ($(".page").hasClass("show-overlay")) {
             $(".page").removeClass("show-overlay")
           }
           // If filter box is empty
@@ -113,6 +112,6 @@
             $(".search-list").addClass("d-none")
           }
       }
-      
+
     }
   })
