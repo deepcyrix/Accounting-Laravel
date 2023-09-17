@@ -19,6 +19,10 @@
       setDefaultProject({{ $invoice->project_id }});
     @endif
 
+    @if(isset($ot))
+      setDefaultProject({{ $ot->project_id }});
+    @endif
+
     function setDefaultProject($id) {
       const project_id = $id;
       $.ajax({

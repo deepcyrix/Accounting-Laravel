@@ -78,5 +78,16 @@ class OtherInflowUpdateRequest extends FormRequest
             'received_date' => 'nullable|date',
             'notes' => 'nullable|string',
         ];
+        $rules = array_merge($rules, getSignatoryRules());
+        return $rules;
+    }
+
+    public function messages()
+    {
+        $messages = [
+            'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use XX.XX format)',
+        ];
+        $messages = array_merge($messages, getSignatoryMessages());
+        return $messages;
     }
 }

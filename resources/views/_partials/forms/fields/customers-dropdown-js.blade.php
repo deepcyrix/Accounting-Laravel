@@ -23,6 +23,10 @@
     setDefaultCustomer({{ $invoice->customer_id }})
   @endif
 
+  @if(isset($ot))
+    setDefaultCustomer({{ $ot->customer_id }})
+  @endif
+
   function setDefaultCustomer($id) {
     const customer_id = $id;
     $.ajax({
