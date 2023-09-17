@@ -64,9 +64,9 @@ class BankTransactionController extends Controller
         $transactions = BankTransaction::query()
             ->organizationWide()
             ->whereBankAccountId($bankAcctId)
-            ->whereYear('date',$year)
+            ->whereYear('date', $year)
             ->search($search)
-            ->orderBy('date','desc')
+            ->orderBy('date', 'desc')
             ->paginate($perPage)
             ->withQueryString();
         $transactions->setCollection($transactions->groupBy('viewDate'));
@@ -270,7 +270,7 @@ class BankTransactionController extends Controller
         }
 
         return redirect()->route('portal.bank-transactions.index')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function fetchDayTransactions($acct, $date)

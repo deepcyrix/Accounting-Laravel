@@ -37,6 +37,7 @@ class AllocationUpdateRequest extends FormRequest
             'range_date' => 'required_if:frequency,!=onetime|string',
         ];
         $rules = array_merge($rules, getSignatoryRules());
+
         return $rules;
     }
 
@@ -46,6 +47,7 @@ class AllocationUpdateRequest extends FormRequest
             'total_amt_breakdown_inp.regex' => 'Budget amount invalid format. (use XX.XX format)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
+
         return $messages;
     }
 }

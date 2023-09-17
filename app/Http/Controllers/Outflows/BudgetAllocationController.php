@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Outflows;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\AllocationStoreRequest;
 use App\Http\Requests\AllocationUpdateRequest;
+use App\Http\Requests\BulkActionsRequest;
 use App\Models\Activity;
 use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
@@ -52,8 +52,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -80,8 +80,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' =>  route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -271,7 +271,7 @@ class BudgetAllocationController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('index'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function show(Request $request, $cipher)
@@ -281,8 +281,8 @@ class BudgetAllocationController extends Controller
             ->whereCode(vaultout($cipher))->first();
         $this->authorize('view', $allocation, $this->moduleClass);
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             [
                 'link' => route($this->getReturnPath('index')),
                 'name' => $this->ucModulePlural,
@@ -399,8 +399,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             [
                 'link' =>  route($this->getReturnPath('index')),
                 'name' => $this->ucModulePlural,
@@ -451,7 +451,7 @@ class BudgetAllocationController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function restore($id)
@@ -478,7 +478,7 @@ class BudgetAllocationController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been restored!");
+            ->withSuccess('Selected entries have been restored!');
     }
 
     public function edit($cipher)
@@ -490,8 +490,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('update', $ba, $this->moduleClass);
 
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             [
                 'link' =>  route($this->getReturnPath('index')),
                 'name' => $this->ucModulePlural,

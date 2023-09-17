@@ -38,6 +38,7 @@ class CashVoucherStoreRequest extends FormRequest
             'cv_item_group.*.particular_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
         ];
         $rules = array_merge($rules, getSignatoryRules());
+
         return $rules;
     }
 
@@ -54,6 +55,7 @@ class CashVoucherStoreRequest extends FormRequest
             'cv_item_group.*.particular_amt.regex' => 'Particular amount field is invalid. (use XX.XX format)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
+
         return $messages;
     }
 }

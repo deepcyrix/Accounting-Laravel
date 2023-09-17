@@ -36,6 +36,7 @@ class PettyCashVoucherStoreRequest extends FormRequest
             'cv_item_group.*.attachment' => 'nullable|file|max:5120|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
         ];
         $rules = array_merge($rules, getSignatoryRules());
+
         return $rules;
     }
 
@@ -49,6 +50,7 @@ class PettyCashVoucherStoreRequest extends FormRequest
             'cv_item_group.*.attachment.mimes' => 'One of attachment is not a valid file. (use JPG, JPEG, PNG, PDF, DOC, DOCX, TXT)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
+
         return $messages;
     }
 }

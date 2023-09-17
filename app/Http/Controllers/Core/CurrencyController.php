@@ -105,6 +105,6 @@ class CurrencyController extends Controller
         Currency::whereIn('id', $bulkids)->delete();
 
         return redirect()->route('core.currencies.index')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 }

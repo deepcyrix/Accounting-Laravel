@@ -160,7 +160,7 @@ class AddressController extends Controller
         Address::whereIn('id', $bulkids)->delete();
 
         return redirect()->route('core.addresses.index')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function book($model, $cipher)

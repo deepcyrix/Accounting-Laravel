@@ -36,6 +36,7 @@ class LiquidationStoreRequest extends FormRequest
             'lq_item_group.*.lq_attachment' => 'nullable|file|mimes:jpg,jpeg,png,pdf',
             'lq_item_group.*.lq_purpose' => 'nullable|string',
         ];
+
         return $rules;
     }
 
@@ -52,6 +53,7 @@ class LiquidationStoreRequest extends FormRequest
             'lq_item_group.*.lq_actual_amt.regex' => 'Liquidation budget amount invalid format. (use XX.XX format)',
             'lq_item_group.*.lq_purpose.numeric' => 'Liquidation purpose must be a string',
         ];
+
         return $messages;
     }
 }

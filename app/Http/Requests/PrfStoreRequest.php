@@ -49,6 +49,7 @@ class PrfStoreRequest extends FormRequest
             'approved_by' => 'nullable|string',
         ];
         $rules = array_merge($rules, getSignatoryRules());
+
         return $rules;
     }
 
@@ -69,6 +70,7 @@ class PrfStoreRequest extends FormRequest
             'pr_item_group.*.expense_item_file.mimes' => 'The file must be a JPG, JPEG, PNG, PDF, DOC, or DOCX file.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
+
         return $messages;
     }
 }

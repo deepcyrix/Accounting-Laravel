@@ -190,7 +190,7 @@ class CustomerController extends Controller
         }
 
         return redirect()->route('core.customers.index')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function import(Request $request)

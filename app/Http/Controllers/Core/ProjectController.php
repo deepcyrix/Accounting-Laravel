@@ -122,7 +122,7 @@ class ProjectController extends Controller
         }
 
         return redirect()->route('core.projects.index')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function ajaxStore(ProjectStoreRequest $request)

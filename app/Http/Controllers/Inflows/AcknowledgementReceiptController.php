@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Inflows;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\AckReceiptStoreRequest;
+use App\Http\Requests\BulkActionsRequest;
 use App\Models\Activity;
 use App\Models\Bank;
 use App\Models\DefaultSignatory;
@@ -44,8 +44,8 @@ class AcknowledgementReceiptController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=>"/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link'=>'/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['name' => $this->ucModulePlural . ' for ' . $organization->name],
         ];
 
@@ -72,8 +72,8 @@ class AcknowledgementReceiptController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle Entry for " . $organization->name],
         ];
@@ -81,7 +81,7 @@ class AcknowledgementReceiptController extends Controller
 
         return view(
             $this->getReturnPath('create', 1),
-                compact('breadcrumbs', 'organization', 'banks')
+            compact('breadcrumbs', 'organization', 'banks')
         );
     }
 
@@ -118,8 +118,8 @@ class AcknowledgementReceiptController extends Controller
         $this->authorize('view', $receipt, $this->moduleClass);
         if ($receipt && $receipt->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link' => "/", 'name' => "Home"],
-                ['name' => "Documents"],
+                ['link' => '/', 'name' => 'Home'],
+                ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name' => "$this->ucModuleSingle Entry details"],
             ];
@@ -153,8 +153,8 @@ class AcknowledgementReceiptController extends Controller
             ->lockForUpdate()->first();
         $this->authorize('update', $receipt, $this->moduleClass);
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$receipt->code"],
         ];
@@ -221,7 +221,7 @@ class AcknowledgementReceiptController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('index'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function upload(Request $request, $cipher)
@@ -240,7 +240,7 @@ class AcknowledgementReceiptController extends Controller
                 $file = request()->file('entity_upload_file');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs($this->kbModulePlural . "/" .
+                $path = $file->storeAs($this->kbModulePlural . '/' .
                     $receipt->organization->code, $path);
                 $media = new MediaFile([
                     'name' => $filename,
@@ -266,8 +266,8 @@ class AcknowledgementReceiptController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=>"/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link'=>'/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModulePlural Archives for $organization->name"],
         ];
@@ -315,7 +315,7 @@ class AcknowledgementReceiptController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function restore($id)
@@ -341,6 +341,6 @@ class AcknowledgementReceiptController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been restored!");
+            ->withSuccess('Selected entries have been restored!');
     }
 }

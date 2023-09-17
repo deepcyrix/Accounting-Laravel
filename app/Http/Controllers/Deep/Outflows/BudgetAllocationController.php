@@ -241,7 +241,7 @@ class BudgetAllocationController extends Controller
         }
 
         return redirect()->route('deep.budget-allocations.index')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function show(Request $request, $cipher)
@@ -405,7 +405,7 @@ class BudgetAllocationController extends Controller
         }
 
         return redirect()->route('deep.budget-allocations.archives')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function restore($id)
@@ -437,7 +437,7 @@ class BudgetAllocationController extends Controller
         }
 
         return redirect()->route('deep.budget-allocations.archives')
-            ->with('success', "Selected entries have been restored!");
+            ->with('success', 'Selected entries have been restored!');
     }
 
     public function edit($cipher)

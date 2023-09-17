@@ -219,7 +219,7 @@
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(subtotalSales())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
-                        <input type="hidden" name="vat" data-bind='value: decimaly(grandVatTotal())'>
+                        <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
                       <span class="w-px-100">VAT</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandVatTotal())'></span>
                     </div>
@@ -243,12 +243,12 @@
                     </div>
                     <div class="d-flex justify-content-end mb-2">
                       <div class="d-inline">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong id="inv-atc"></strong>)<i><small><i class="ti ti-info-circle"></i> Based on Subtotal Sales</small></i></div>
-                      <input type="hidden" name="ewt" data-bind='value: decimaly($root.lessEwt())'>
+                      <input type="hidden" name="ewt" data-bind='value: $root.lessEwt()'>
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
                     </div>
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: decimaly(amtDueTotal())' required>
+                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>

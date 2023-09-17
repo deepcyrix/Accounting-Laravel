@@ -213,6 +213,6 @@ class SignatoryController extends Controller
         Signatory::whereIn('id', $bulkids)->delete();
 
         return redirect()->route('core.signatories.index')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 }

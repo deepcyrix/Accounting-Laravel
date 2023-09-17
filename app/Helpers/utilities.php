@@ -37,7 +37,8 @@ function createSignatories($model, $request)
  *
  * @return array
  */
-function getSignatoryRules() {
+function getSignatoryRules()
+{
     return [
         'signatories' => 'nullable|array|min:1',
         'signatories.*.sign_title' => 'nullable|string',
@@ -51,7 +52,8 @@ function getSignatoryRules() {
  *
  * @return array
  */
-function getSignatoryMessages() {
+function getSignatoryMessages()
+{
     return [
         'signatories.*.sign_name.required_with' => 'Signatory name is missing.',
         'signatories.*.sign_position.required_with' => 'Signatory position is missing.',

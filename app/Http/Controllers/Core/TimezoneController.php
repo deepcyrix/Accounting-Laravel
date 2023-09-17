@@ -91,6 +91,6 @@ class TimezoneController extends Controller
         Timezone::whereIn('id', $bulkids)->delete();
 
         return redirect()->route('core.timezones.index')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 }

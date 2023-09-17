@@ -156,6 +156,6 @@ class CategoryController extends Controller
         Category::whereIn('id', $bulkids)->delete();
 
         return redirect()->route('core.categories.index')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 }

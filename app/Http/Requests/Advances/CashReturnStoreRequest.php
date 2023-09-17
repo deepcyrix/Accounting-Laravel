@@ -30,6 +30,7 @@ class CashReturnStoreRequest extends FormRequest
             'receiver' => 'required|string',
             'returned_date' => 'required|date',
         ];
+
         return $rules;
     }
 
@@ -38,6 +39,7 @@ class CashReturnStoreRequest extends FormRequest
         $messages = [
             'cash_returned.regex' => 'Cash return invalid format. (use XX.XX format)',
         ];
+
         return $messages;
     }
 }

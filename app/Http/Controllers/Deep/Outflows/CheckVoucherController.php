@@ -369,7 +369,7 @@ class CheckVoucherController extends Controller
         }
 
         return redirect()->route('deep.check-vouchers.index')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function archives(Request $request)
@@ -427,7 +427,7 @@ class CheckVoucherController extends Controller
         }
 
         return redirect()->route('deep.check-vouchers.archives')
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function restore($id)
@@ -464,7 +464,7 @@ class CheckVoucherController extends Controller
         }
 
         return redirect()->route('deep.check-vouchers.archives')
-            ->withSuccess("Selected entries have been restored!");
+            ->withSuccess('Selected entries have been restored!');
     }
 
     public function submit($cipher)

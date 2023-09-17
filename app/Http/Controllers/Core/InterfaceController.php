@@ -5,8 +5,6 @@ namespace App\Http\Controllers\Core;
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
-use App\Models\Project;
-use App\Models\Vendor;
 use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
@@ -19,7 +17,8 @@ use App\Models\Outflows\PaymentRequest;
 use App\Models\Outflows\PettyCashVoucher;
 use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\TelexVoucher;
-
+use App\Models\Project;
+use App\Models\Vendor;
 use Illuminate\Http\Request;
 
 class InterfaceController extends Controller
@@ -126,11 +125,10 @@ class InterfaceController extends Controller
 
     public function getProjects()
     {
-        return response()->json(['results' =>
-            Project::organizationWide()
-            ->where('status','active')
+        return response()->json(['results' => Project::organizationWide()
+            ->where('status', 'active')
             ->get()
-            ->map(fn ($project) => ['id' => $project->id, 'text' => $project->name])
+            ->map(fn ($project) => ['id' => $project->id, 'text' => $project->name]),
         ]);
     }
 

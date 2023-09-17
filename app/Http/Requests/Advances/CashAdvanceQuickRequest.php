@@ -31,6 +31,7 @@ class CashAdvanceQuickRequest extends FormRequest
             'request_date' => 'required|date',
         ];
         $rules = array_merge($rules, getSignatoryRules());
+
         return $rules;
     }
 
@@ -43,6 +44,7 @@ class CashAdvanceQuickRequest extends FormRequest
             'requestor.required' => 'Requestor is required.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
+
         return $messages;
     }
 }

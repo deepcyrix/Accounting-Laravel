@@ -70,7 +70,7 @@
                       </dt>
                       <dd class="col-sm-6 d-flex justify-content-md-end">
                       <div class="w-100}">
-                          <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
+                          <input type="date" name="due_date" value="{{ $invoice->due_date }}" class="form-control" />
                         </div>
                       </dd>
                       <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
@@ -219,7 +219,7 @@
                         <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(subtotalSales())'></span>
                       </div>
                       <div class="d-flex justify-content-between mb-2">
-                        <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
+                        <input type="hidden" name="vat" data-bind='value: decimaly(grandVatTotal())'>
                         <span class="w-px-100">VAT</span>
                         <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandVatTotal())'></span>
                       </div>

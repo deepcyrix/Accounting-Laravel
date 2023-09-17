@@ -38,6 +38,7 @@ class ProjectCashAdvanceStoreRequest extends FormRequest
             'lq_item_group.*.lq_purpose' => 'nullable|required_if:liquidation_flag,==,1|string',
         ];
         $rules = array_merge($rules, getSignatoryRules());
+
         return $rules;
     }
 
@@ -54,6 +55,7 @@ class ProjectCashAdvanceStoreRequest extends FormRequest
             'lq_item_group.*.lq_purpose.required_if' => 'Atleast 1 Budget Item Purpose is required.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
+
         return $messages;
     }
 }

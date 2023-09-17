@@ -214,7 +214,7 @@ class OrganizationController extends Controller
         Organization::whereIn('id', $bulkids)->delete();
 
         return redirect()->route('deep.organizations.index')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function retrieve($uuid)

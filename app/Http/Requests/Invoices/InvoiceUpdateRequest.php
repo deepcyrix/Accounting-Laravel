@@ -44,6 +44,7 @@ class InvoiceUpdateRequest extends FormRequest
         ];
 
         $rules = array_merge($rules, getSignatoryRules());
+
         return $rules;
     }
 
@@ -57,6 +58,7 @@ class InvoiceUpdateRequest extends FormRequest
             'ewt.regex' => 'EWT invalid format. (use XX.XX format)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
+
         return $messages;
     }
 }

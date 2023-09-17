@@ -61,7 +61,7 @@ class BaseVoucherController extends Controller
     {
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -87,8 +87,8 @@ class BaseVoucherController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -226,8 +226,8 @@ class BaseVoucherController extends Controller
     {
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Edit $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -385,8 +385,8 @@ class BaseVoucherController extends Controller
 
         if ($voucher && $voucher->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link' => "/", 'name' => "Home"],
-                ['name' => "Documents"],
+                ['link' => '/', 'name' => 'Home'],
+                ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name' => "$this->ucModuleSingle Entry details"],
             ];
@@ -463,7 +463,7 @@ class BaseVoucherController extends Controller
                 }
 
                 $file = request()->file('entity_upload_file');
-                $filename = $voucher->organization->code . "/" .
+                $filename = $voucher->organization->code . '/' .
                     $this->kbModulePlural . '/ff/' .
                     str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' .
                     $file->getClientOriginalExtension();
@@ -535,7 +535,7 @@ class BaseVoucherController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('index'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function archives(Request $request)
@@ -543,8 +543,8 @@ class BaseVoucherController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
@@ -592,7 +592,7 @@ class BaseVoucherController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function restore($id)
@@ -627,6 +627,6 @@ class BaseVoucherController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been restored!");
+            ->withSuccess('Selected entries have been restored!');
     }
 }

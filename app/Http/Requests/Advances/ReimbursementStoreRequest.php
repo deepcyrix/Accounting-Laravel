@@ -30,6 +30,7 @@ class ReimbursementStoreRequest extends FormRequest
             'reimburser' => 'required|string',
             'reimbursed_date' => 'required|date',
         ];
+
         return $rules;
     }
 
@@ -38,6 +39,7 @@ class ReimbursementStoreRequest extends FormRequest
         $messages = [
             'cash_reimbursed.regex' => 'Cash reimbursed invalid format. (use XX.XX)',
         ];
+
         return $messages;
     }
 }

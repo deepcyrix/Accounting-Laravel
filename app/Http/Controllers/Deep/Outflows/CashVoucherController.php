@@ -355,7 +355,7 @@ class CashVoucherController extends Controller
         }
 
         return redirect()->route('deep.cash-vouchers.index')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function archives(Request $request)
@@ -413,7 +413,7 @@ class CashVoucherController extends Controller
         }
 
         return redirect()->route('deep.cash-vouchers.archives')
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function restore($id)
@@ -450,7 +450,7 @@ class CashVoucherController extends Controller
         }
 
         return redirect()->route('deep.cash-vouchers.archives')
-            ->withSuccess("Selected entries have been restored!");
+            ->withSuccess('Selected entries have been restored!');
     }
 
     public function submit($cipher)

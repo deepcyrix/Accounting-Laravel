@@ -60,8 +60,8 @@ class BaseOrderController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -93,8 +93,8 @@ class BaseOrderController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=> "/", 'name' => "Home"],
-            ['name'=> "Documents"],
+            ['link'=> '/', 'name' => 'Home'],
+            ['name'=> 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name'=> "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -158,8 +158,8 @@ class BaseOrderController extends Controller
             ->lockForUpdate()->first();
         $this->authorize('update', $order, $this->moduleClass);
         $breadcrumbs = [
-            ['link'=> "/", 'name' => "Home"],
-            ['name'=> "Documents"],
+            ['link'=> '/', 'name' => 'Home'],
+            ['name'=> 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name #$order->code"],
         ];
@@ -212,8 +212,8 @@ class BaseOrderController extends Controller
         $this->authorize('view', $order, $this->moduleClass);
         if ($order && $order->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> "/", 'name' => "Home"],
-                ['name'=> "Documents"],
+                ['link'=> '/', 'name' => 'Home'],
+                ['name'=> 'Documents'],
                 ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name'=>   "$this->ucModuleSingle Entry details"],
             ];
@@ -229,8 +229,10 @@ class BaseOrderController extends Controller
                 ->where('subject_id', $order->id)
                 ->get();
 
-            return view($this->getReturnPath('show', 1),
-                compact('breadcrumbs', 'organization', 'order', 'cipher', 'statuses', 'activities', 'signatories'));
+            return view(
+                $this->getReturnPath('show', 1),
+                compact('breadcrumbs', 'organization', 'order', 'cipher', 'statuses', 'activities', 'signatories')
+            );
         } else {
             return redirect()
                 ->route($this->getReturnPath('index'))
@@ -250,7 +252,7 @@ class BaseOrderController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('index'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function forceDelete($id)
@@ -279,7 +281,7 @@ class BaseOrderController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function restore($id)
@@ -307,7 +309,7 @@ class BaseOrderController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('archives'))
-            ->withSuccess("Selected entries have been restored!");
+            ->withSuccess('Selected entries have been restored!');
     }
 
     public function submit($cipher)
@@ -315,11 +317,11 @@ class BaseOrderController extends Controller
         $order = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
         if ($order) {
             $status = new StatusFlag([
-                'name' => "Sent to client",
+                'name' => 'Sent to client',
                 'remarks' => "$this->ucModuleSingle sent to client for review",
             ]);
             $order->statusFlags()->save($status);
-            tracelog($order, "sent to client for review");
+            tracelog($order, 'sent to client for review');
         }
 
         return redirect()
@@ -345,12 +347,12 @@ class BaseOrderController extends Controller
         $this->authorize('update', $order, $this->moduleClass);
         if ($order) {
             $status = new StatusFlag([
-                'name' => "Approved by client",
+                'name' => 'Approved by client',
                 'remarks' => "$this->ucModuleSingle has been marked approved by client",
             ]);
             $order->statusFlags()->save($status);
             Notification::send($order->creator, new StatusChangedNotification($order));
-            tracelog($order, "marked approved by client");
+            tracelog($order, 'marked approved by client');
 
             return redirect()
                 ->route($this->getReturnPath('show'), $cipher)
@@ -383,8 +385,8 @@ class BaseOrderController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModulePlural Archives for $organization->name"],
         ];
@@ -405,7 +407,7 @@ class BaseOrderController extends Controller
 
         return view(
             $this->getReturnPath('archives', 1),
-                compact('breadcrumbs', 'orders')
+            compact('breadcrumbs', 'orders')
         );
     }
 
@@ -543,14 +545,14 @@ class BaseOrderController extends Controller
                 'remarks' => "$this->ucModuleSingle draft created",
             ]);
             $order->statusFlags()->save($status);
-            tracelog($order, "drafted");
+            tracelog($order, 'drafted');
         } else {
             $status = new StatusFlag([
-                'name' => "Sent to client",
+                'name' => 'Sent to client',
                 'remarks' => "$this->ucModuleSingle sent to client for review",
             ]);
             $order->statusFlags()->save($status);
-            tracelog($order, "sent to client for review");
+            tracelog($order, 'sent to client for review');
         }
 
         $orderItems = json_decode($request->so_lines);
@@ -598,14 +600,14 @@ class BaseOrderController extends Controller
                 'remarks' => "$this->ucModuleSingle draft updated",
             ]);
             $order->statusFlags()->save($status);
-            tracelog($order, "sent to client for review");
+            tracelog($order, 'sent to client for review');
         } else {
             $status = new StatusFlag([
-                'name' => "Sent to client",
+                'name' => 'Sent to client',
                 'remarks' => "$this->ucModuleSingle sent to client for review",
             ]);
             $order->statusFlags()->save($status);
-            tracelog($order, "sent to client for review");
+            tracelog($order, 'sent to client for review');
         }
 
         $orderItems = json_decode($request->so_lines);
@@ -651,7 +653,7 @@ class BaseOrderController extends Controller
                 $file = request()->file('entity_upload_file');
                 $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
                 $path = $filename;
-                $path = $file->storeAs($this->kbModulePlural . "/" . $order->organization->code, $path);
+                $path = $file->storeAs($this->kbModulePlural . '/' . $order->organization->code, $path);
                 $media = new MediaFile([
                     'name' => $filename,
                     'uuid' => $uuid,
@@ -661,7 +663,7 @@ class BaseOrderController extends Controller
                 ]);
                 $order->attachments()->save($media);
             }
-            tracelog($order, "uploaded with form file");
+            tracelog($order, 'uploaded with form file');
         }
     }
 

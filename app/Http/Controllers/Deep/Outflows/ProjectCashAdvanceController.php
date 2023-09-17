@@ -473,7 +473,7 @@ class ProjectCashAdvanceController extends Controller
         }
 
         return redirect()->route('deep.cash-advances.index')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function archives(Request $request)
@@ -535,7 +535,7 @@ class ProjectCashAdvanceController extends Controller
         }
 
         return redirect()->route('deep.project-cash-advances.archives')
-            ->with('success', "Selected entries have been deleted!");
+            ->with('success', 'Selected entries have been deleted!');
     }
 
     public function restore($id)
@@ -573,6 +573,6 @@ class ProjectCashAdvanceController extends Controller
         }
 
         return redirect()->route('deep.project-cash-advances.archives')
-            ->with('success', "Selected entries have been restored!");
+            ->with('success', 'Selected entries have been restored!');
     }
 }
