@@ -498,7 +498,7 @@ var ItemTotal = function() {
     else{
       less = 0;
     }
-    return less;
+    return less.toFixed(2);
   });
 
   self.grandTotal = ko.pureComputed(function() {
