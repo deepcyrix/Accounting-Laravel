@@ -32,7 +32,7 @@ class VendorStoreRequest extends FormRequest
             'last_name' => 'nullable|required_without:company_name|string|max:50',
             'email' => 'required|email|max:50',
             'tin' => 'required|regex:/^[\-0-9]+$/|min:9|max:12',
-            'contact_num' => 'nullable|regex:/^[\+\-]?[0-9]+$/|min:10',
+            'contact_num' => 'nullable|regex:/^[\+\-]?\d{10,}$/|min:10',
 
             'line' => ['required', 'max:255', 'string'],
             'city' => ['required', 'max:255', 'string'],

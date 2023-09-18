@@ -33,7 +33,7 @@
         {{-- <div class="card"> --}}
           {{-- <div class="card-body"> --}}
             <h2>Hi, <b>{{ auser()->first_name }}!</b></h2>
-            @include('deep.timezone')
+            @include('portal.timezone')
           {{-- </div> --}}
         {{-- </div> --}}
       </div>
