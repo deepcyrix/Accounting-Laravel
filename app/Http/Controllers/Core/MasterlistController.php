@@ -173,6 +173,7 @@ class MasterlistController extends Controller
         $address->region = $request->region;
         $address->country = $request->country;
         $address->zip = $request->zip;
+        $address->is_active = true;
         $address->save();
         $entry->addresses()->save($address);
 
@@ -219,6 +220,7 @@ class MasterlistController extends Controller
             $address->region = $request->region;
             $address->country = $request->country;
             $address->zip = $request->zip;
+            $address->is_active = true;
             $address->save();
             if (!$entry->primaryAddress()) {
                 $entry->addresses()->save($address);

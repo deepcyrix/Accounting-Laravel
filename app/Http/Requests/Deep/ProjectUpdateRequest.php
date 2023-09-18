@@ -30,5 +30,7 @@ class ProjectUpdateRequest extends FormRequest
             'organization_id' => 'required|exists:mysql2.organizations,id',
             'remarks'=> 'nullable|string',
         ];
+
+        return $rules;
     }
 }

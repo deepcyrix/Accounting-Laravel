@@ -440,12 +440,14 @@ var ItemLine = function(invItem) {
       }
     });
     return vat
-  }).extend({
-    notGreater: {
-      params: self.quantity,
-      message: 'Quantity Breakdown must not be greater than quantity '
-    }
-  }).extend({validatable: true});
+  })
+  // .extend({
+  //   notGreater: {
+  //     params: self.quantity,
+  //     message: 'Quantity Breakdown must not be greater than quantity '
+  //   }
+  // })
+  .extend({validatable: true});
 
   self.errors = ko.validation.group(self);
 

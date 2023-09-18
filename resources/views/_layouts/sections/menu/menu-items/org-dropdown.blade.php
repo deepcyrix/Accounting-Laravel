@@ -1,6 +1,6 @@
 <a href="#" class="nav-link d-flex lh-1 text-reset p-0" data-bs-toggle="dropdown" aria-label="Open user menu">
   @if(auser()->organization->icon_logo)
-    <img class="avatar avatar-xs rounded-circle" 
+    <img class="avatar avatar-xs rounded-circle"
     src="{{ getDynamicFile(auser()->organization->icon_logo) }}" />
   @else
     <span class="avatar avatar-xs rounded-circle"
@@ -22,6 +22,7 @@
 
 <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
   <a href="{{ route('portal.organization.index') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-settings me-1"></i>Manage Organization</a>
+  <a href="{{ route('portal.master-lists.customers') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-hierarchy me-1"></i>Manage Masterlist</a>
 
   <div class="dropdown-divider mt-0"></div>
   <label class="subheader px-3 py-2">Switch Organization</label>

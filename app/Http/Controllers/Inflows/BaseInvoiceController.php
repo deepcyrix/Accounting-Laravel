@@ -155,6 +155,14 @@ class BaseInvoiceController extends Controller
         try {
             $invoice = new $this->moduleClass();
             $invoice->category = $this->getCategory();
+            if($this->getCategory() == 'progress-billing'){
+                $isValidDownJson = Str::isJson($request->downpayments);
+                if (!$isValidDownJson) {
+                    return redirect()
+                        ->back()
+                        ->withDanger("$this->ucModuleSingle Percentage contain invalid format.");
+                }
+            }
             $invoice->remarks = $request->remarks;
             $this->storeInvoice($invoice, $request);
             createSignatories($invoice, $request);
@@ -500,7 +508,7 @@ class BaseInvoiceController extends Controller
 
         if ($request->tax_code_id) {
             $invoice->ewt = $request->ewt;
-            $invoice->total_lewt = $request->totalDue;
+            $invoice->total_lewt = $request->total_lewt ?? $request->totalDue;
         }
 
         $invoice->vatable = $request->vatable;
@@ -612,8 +620,8 @@ class BaseInvoiceController extends Controller
                 $dwn->save();
                 $totalDown += $di->dwn_amt;
             }
-            $invoice->ptd = $totalDown;
-            $invoice->save();
+            // $invoice->ptd = $totalDown;
+            // $invoice->save();
         }
     }
 
@@ -635,8 +643,8 @@ class BaseInvoiceController extends Controller
                 );
                 $totalDown += $di->dwn_amt;
             }
-            $invoice->ptd = $totalDown;
-            $invoice->save();
+            // $invoice->ptd = $totalDown;
+            // $invoice->save();
         }
     }
 

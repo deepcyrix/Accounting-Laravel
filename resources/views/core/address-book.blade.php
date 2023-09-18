@@ -1,4 +1,4 @@
-@extends('_layouts.deep')
+@extends('_layouts.'. userSide())
 
 @section('title', 'Address Book for '. $modelClass->entry)
 

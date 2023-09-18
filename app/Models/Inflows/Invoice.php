@@ -55,7 +55,12 @@ class Invoice extends Model
     ];
 
     protected $searchableFields = [
-        //'customer,name'
+        'code',
+        'total',
+        'created_at',
+        'inv_date',
+        'due_date',
+        'project.name',
     ];
     protected $sortable = [
         'organization_id',
@@ -93,6 +98,13 @@ class Invoice extends Model
     ];
 
     // protected $observables = ['uploaded', 'submitted'];
+    protected $appends = ['viewProject'];
+
+
+    public function getViewProjectAttribute()
+    {
+        return $this->project->name;
+    }
 
     public function hasFormFile()
     {
