@@ -134,10 +134,6 @@
               </div>
               <div class="row">
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1">
-                  {{-- <div class="mb-3">
-                    <input type="text" class="form-control form-control-sm">
-                    <label class="form-label text-center">Approver</label>
-                  </div> --}}
                 </div>
                 <div class="col-lg-6 col-sm-12 order-1 order-md-2">
                   <p>
