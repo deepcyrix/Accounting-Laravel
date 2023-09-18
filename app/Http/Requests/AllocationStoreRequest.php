@@ -24,7 +24,7 @@ class AllocationStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'project' => 'required|string',
+            'project_id' => 'required|exists:projects,id',
             'vendor_id' => 'required|exists:vendors,id',
             'purpose' => 'required|string',
             'requestor' => 'required|string',

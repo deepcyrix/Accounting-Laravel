@@ -27,8 +27,8 @@
     setDefaultVendor({{ $advanceEntry->vendor_id }})
   @endif
 
-  @if(isset($allocation))
-    setDefaultVendor({{ $allocation->payee_id }})
+  @if(isset($ba))
+    setDefaultVendor({{ $ba->payee_id }})
   @endif
 
   function setDefaultVendor($id) {

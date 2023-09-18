@@ -168,7 +168,6 @@
                           @endforeach
                           <hr class="m-0 mt-0">
                           <div class="row">
-                            {{-- <div class="col-6"></div> --}}
                             <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                             <div class="col-3 text-end" style="border-bottom-style: double;">
                               {{ monefy($ca->budget_amt) }}
