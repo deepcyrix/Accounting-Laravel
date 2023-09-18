@@ -25,7 +25,7 @@ class FundTransactionController extends Controller
 
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => $organization->name],
             ['link' => '/deep/funds/fund-transactions', 'name' => 'Fund Accounts'],
             ['name' => 'Fund Transactions'],

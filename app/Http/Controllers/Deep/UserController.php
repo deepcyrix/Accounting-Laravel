@@ -18,7 +18,7 @@ class UserController extends Controller
         $this->authorize('view-any', User::class);
 
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => 'Users'],
         ];
 

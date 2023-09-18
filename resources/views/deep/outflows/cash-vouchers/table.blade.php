@@ -16,7 +16,7 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($cashVouchers as $cv)
+        @forelse ($vouchers as $cv)
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $cv->id }}">
           </td>
@@ -53,7 +53,7 @@
           <td>
             @if($cv->payment_request_id && $cv->paymentRequest)
             <strong>
-              <a target="_blank" href="{{ route('deep.payment-requests.show', vaultin($cv->paymentRequest->code)) }}">{{ $cv->paymentRequest->code }}</a>
+              <a href="{{ route('deep.payment-requests.show', vaultin($cv->paymentRequest->code)) }}">{{ $cv->paymentRequest->code }}</a>
             </strong>
             @else
             -
@@ -66,7 +66,7 @@
               <span class="text-nowrap">
                 @if($cv->status == 'draft')
                   @can('update cashvouchers')
-                  <a href="{{ route('deep.cash-vouchers.edit', ['cash_voucher'=>vaultin($cv->code), 'prid'=>$cv->paymentRequest ? vaultin($cv->paymentRequest->code) : null]) }}" class="me-1">
+                  <a href="{{ route('deep.cash-vouchers.edit', ['cash_voucher'=>vaultin($cv->code), 'prid'=> $cv->paymentRequest ? vaultin($cv->paymentRequest->code) : null]) }}" class="me-1">
                     <i class="ti ti-edit"></i>
                   </a>
                   @endcan
@@ -92,7 +92,7 @@
               <span class="text-nowrap">
                 @can('restore cashvouchers')
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.cash-vouchers.restore', $cv->id) }}" 
+                  data-url="{{ route('deep.cash-vouchers.restore', $cv->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
@@ -100,7 +100,7 @@
                 @endcan
                 @can('permanent-delete cashvouchers')
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.cash-vouchers.forceDelete', $cv->id) }}" 
+                  data-url="{{ route('deep.cash-vouchers.forceDelete', $cv->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>
@@ -121,6 +121,6 @@
     </table>
     </div>
     <div class="px-3">
-      {!! $cashVouchers->render() !!}
+      {!! $vouchers->render() !!}
     </div>
 </div>

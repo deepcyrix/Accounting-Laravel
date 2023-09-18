@@ -107,9 +107,11 @@
       <button type="button" class="btn btn-outline-primary" id="filter-btn">
         <i class="ti ti-filter icon me-0"></i>
       </button>
+      @can('export cashpositions')
       <a class="btn btn-outline-primary" href="{{-- route('') --}}">
         <i class="ti ti-database-export me-1"></i> Export
       </a>
+      @endcan
     </div>
     <div class="ms-auto">
       <span class="h3 badge badge-btn bg-blue" id="daily-btn">
@@ -130,7 +132,7 @@
     </div>
   </div>
 
-  <div class="card pb-0 mb-0">  
+  <div class="card pb-0 mb-0">
     <div class="card-body m-0">
       <div id="main-table-report" class="table-scroll">
         <div class="text-center none" id="loader">

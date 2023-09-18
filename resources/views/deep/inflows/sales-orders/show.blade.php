@@ -36,17 +36,16 @@
                   <div class="mb-2">
                     <span class="me-1">Date Issued:</span>
                     <span class="fw-semibold">{{ date('M d, Y', strtotime($order->date)) }}</span>
-            </div>
+                  </div>
 
                   <div class="mb-2">
                     <span class="me-1">Project:</span>
                     <span class="fw-semibold">{{ $order->project->name }}</span>
-                </div>
+                  </div>
                   <div class="mb-2">
                     <span class="me-1">Status:</span>
                     <span class="fw-semibold">{{ $order->currentStatus()->name }}</span>
-                </div>
-
+                  </div>
                 </div>
               </div>
             </section>
@@ -56,18 +55,18 @@
               <div class="table-responsive px-2">
                 <table id="doc-items-list" class="table border-top">
                   <thead>
-                        <tr>
-                          <th>Item</th>
-                          <th>Description</th>
+                    <tr>
+                      <th>Item</th>
+                      <th>Description</th>
                       <th class="text-center">Qty</th>
                       <th class="text-center">Unit Price</th>
                       <th class="text-center">Amount</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        @foreach($order->salesOrderItems as $soi)
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @foreach($order->salesOrderItems as $soi)
                       @if($soi->itemBreakdowns()->count() > 0)
-                        <tr>
+                      <tr>
                         <td class="fw-bold">{{ $soi->item }}</td>
                         <td>
                           <div class="main-item fw-bold">{{ $soi->description }}</div>
@@ -93,10 +92,10 @@
                           <td class="text-end">{{ monefy($soi->amount) }}</td>
                         </tr>
                       @endif
-                        @endforeach
-                      </tbody>
-                    </table>
-                </div>
+                    @endforeach
+                  </tbody>
+                </table>
+              </div>
             </section>
             @endif
 
@@ -116,11 +115,11 @@
                       </tr>
                     </tbody>
                   </table>
+                </div>
               </div>
-            </div>
             </section>
 
-            @include('_partials.signatories.show-page')
+            @include('_partials.signatories.show-page', ['entry' => $order])
           </div>
         </div>
       </div>
@@ -177,20 +176,19 @@
             @endswitch
           </div>
 
-
           @if($order->invoice)
-            <div class="col-md-6 col-lg-12">
-              <div class="card border-0 mb-3">
-                <div class="card-body row m-1">
-                  <div class="col-12">
-                    <div class="fs-3">Related Sales Invoice No.:</div>
+          <div class="col-md-6 col-lg-12">
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <div class="col-12">
+                  <div class="fs-3">Related Sales Invoice No.:</div>
                   <div class="fs-3"><a id="related-inv-link" href="{{ route(userSide(). '.sales-invoices.show', vaultin($order->invoice->code)) }}"><i class="ti ti-external-link me-1"></i>{{ $order->invoice->code }}</a><br>
-                      < {{ $order->invoice->customer ? $order->invoice->customer->entry : '-' }} >: {{ monefy($order->invoice->balance) }}
-                    </div>
+                    < {{ $order->invoice->customer ? $order->invoice->customer->entry : '-' }} >: {{ monefy($order->invoice->balance) }}
                   </div>
                 </div>
               </div>
             </div>
+          </div>
           @endif
 
           <div class="col-md-6 col-lg-12">

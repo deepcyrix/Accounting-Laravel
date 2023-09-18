@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
+use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\Project;
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
 class MasterListController extends Controller
@@ -30,12 +30,14 @@ class MasterListController extends Controller
             return view('portal.organization.master-lists.customers.table', compact('customers'));
         }
 
-        return view('portal.organization.master-lists.customers.index',
-        compact(
-            'breadcrumbs',
-            'organization',
-            'customers'
-        ));
+        return view(
+            'portal.organization.master-lists.customers.index',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'customers'
+            )
+        );
     }
 
     public function projects(Request $request)
@@ -59,11 +61,13 @@ class MasterListController extends Controller
             return view('portal.organization.master-lists.projects.table', compact('projects'));
         }
 
-        return view('portal.organization.master-lists.projects.index',
-        compact(
-            'breadcrumbs',
-            'organization',
-            'projects'
-        ));
+        return view(
+            'portal.organization.master-lists.projects.index',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'projects'
+            )
+        );
     }
 }

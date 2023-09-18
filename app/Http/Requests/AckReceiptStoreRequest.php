@@ -36,6 +36,7 @@ class AckReceiptStoreRequest extends FormRequest
             'received_date' => 'required|date',
         ];
         $rules = array_merge($rules, getSignatoryRules());
+
         return $rules;
     }
 
@@ -47,6 +48,7 @@ class AckReceiptStoreRequest extends FormRequest
             'signatories.*.sign_position.required_with' => 'Signatory position missing.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
+
         return $messages;
     }
 }

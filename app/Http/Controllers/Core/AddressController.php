@@ -20,7 +20,7 @@ class AddressController extends Controller
         $this->authorize('view-any', Address::class);
 
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => 'Addresss'],
         ];
 

@@ -45,7 +45,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route('portal.job-orders.batchDelete')])
+@include('_partials.modals.batch-delete', ['url' => route('deep.job-orders.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Job Order'])
 @endsection
 
@@ -56,7 +56,7 @@
       <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="offcanvas-body">
-    @include('components.side-filter', ['listedStatus' => $listedStatus, 'route' => route('deep.job-orders.index')])
+    @include('components.side-filter', ['route' => route('deep.job-orders.index'), 'listedStatus' => $listedStatus])
   </div>
 </div>
 @endsection

@@ -64,11 +64,11 @@ class SalesOrderFactory extends Factory
                 tracelog($order, 'drafted');
             } else {
                 $status = new StatusFlag([
-                    'name' => "Sent to client",
+                    'name' => 'Sent to client',
                     'remarks' => 'Sales Order sent to client for review',
                 ]);
                 $order->statusFlags()->save($status);
-                tracelog($order, "sent to client for review");
+                tracelog($order, 'sent to client for review');
             }
         });
     }

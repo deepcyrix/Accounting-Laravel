@@ -6,8 +6,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/dropdown-tree.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/js/vendors/jstree/jstree.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
+
 <link rel="stylesheet" href="{{ asset('doi/css/styles/interface/plugins/sweetalert2.min.css')}}">
 @endsection
 
@@ -36,11 +35,11 @@
         Save
       </button>
     </div>
-  </div>  
+  </div>
 @endsection
 
 @section('content')
-  <div class="container-fluid"> 
+  <div class="container-fluid">
     <div class="dip-form-creation row">
       <div class="col-sm-9">
         <div class="card">
@@ -130,7 +129,7 @@
 
 
 @section('vendor-scripts')
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+
   <script src="{{ asset('doi/js/vendors/jstree/jstree.js') }}"></script>
   <script src="{{ asset('doi/js/scripts/forms/dropdown-tree.js') }}"></script>
   <script src="{{ asset('doi/js/vendors/sweet-alert2/sweetalert2.min.js')}}"></script>
@@ -138,7 +137,7 @@
 
 @section('page-scripts')
   {{-- <script src="{{ asset('doi/js/scripts/interface/plugins/cashflow-categories.js') }}"></script> --}}
-  
+
   <!-- ========================================================================
   // == Includes here are the AJAX functions of categories and populating the hidden input
   // == of the categories

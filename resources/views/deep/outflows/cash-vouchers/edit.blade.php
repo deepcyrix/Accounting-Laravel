@@ -3,12 +3,13 @@
 @section('title', 'Edit Cash Voucher')
 
 @section('vendor-styles')
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.voucher-style')
 @endsection
@@ -18,7 +19,7 @@
     <div class="row mb-3">
       <div class="col-9">
         <div class="card">
-          <form class="project-repeater" id="cv-form" action="{{ route('deep.cash-vouchers.update', vaultin($cashVoucher->code)) }}" method="POST" enctype="multipart/form-data">
+          <form class="project-repeater" id="cv-form" action="{{ route('deep.cash-vouchers.update', vaultin($voucher->code)) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PATCH')
             <div class="card-body">
@@ -46,22 +47,14 @@
                   <div class="form-group row">
                     <label class="form-label col-3">Paid to</label>
                     <div class="col">
-                      <select class="form-control payeeselect" name="payee" id="payee-select">
-                          <option selected disabled>Select Payee</option>
-                          @foreach($payees as $payee)
-                            <option id="{{ $payee->code }}" value="{{ $payee->id }}"
-                              {{ $cashVoucher->payee_id == $payee->id ? 'selected':''}}>
-                              {{ $payee->entry }}
-                            </option>
-                          @endforeach
-                        </select>
+                      @include('_partials.forms.fields.vendors-dropdown')
                     </div>
                   </div>
                   <div class="form-group row">
                     <label class="form-label col-3">Address</label>
                     <div class="col">
                       <input type="text" name="address" class="form-control form-control-sm"
-                      value="{{ $cashVoucher->address }}">
+                      value="{{ $voucher->address }}">
                     </div>
                   </div>
                 </div>
@@ -70,15 +63,14 @@
                   <div class="form-group row">
                     <label class="form-label col-3">CAV No.</label>
                     <div class="col">
-                      {{-- <input type="text" class="form-control form-control-sm"> --}}
-                      <strong><u>{{ $cashVoucher->code }}</u></strong>
+                      <strong><u>{{ $voucher->code }}</u></strong>
                     </div>
                   </div>
                   <div class="form-group row">
                     <label class="form-label col col-3">Date: </label>
                     <div class="col">
                       <input type="date" name="request_date" class="form-control form-control-sm"
-                      id="datepicker-2" value="{{ $cashVoucher->request_date ?? date('Y-m-d') }}"/>
+                      id="datepicker-2" value="{{ $voucher->request_date ?? date('Y-m-d') }}"/>
                     </div>
                   </div>
                 </div>
@@ -96,7 +88,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @foreach($cashVoucher->cashItems as $item)
+                    @foreach($voucher->cashItems as $item)
                     <tr data-repeater-item>
                       <input type="hidden" aria-label="Particular Item" name="particular_id" value="{{ $item->id }}">
                       <td>
@@ -141,8 +133,8 @@
                         @if($pr)
                           <input type="hidden" name="prid" value="{{ $prid }}">
                         @endif
-                        <input type="hidden" name="total_amt" id="total_amt" value="{{ $cashVoucher->total_amt }}">
-                        <span id="total_amt_breakdown">&#x20B1;<strong class="text-success"> {{ $cashVoucher->total_amt }} </strong></span>
+                        <input type="hidden" name="total_amt" id="total_amt" value="{{ $voucher->total_amt }}">
+                        <span id="total_amt_breakdown">&#x20B1;<strong class="text-success"> {{ $voucher->total_amt }} </strong></span>
                         <input type="hidden" name="status" value="draft" id="cv_status">
                         {{-- <input type="hidden" name="reviewer_id" id="reviewer_inp"> --}}
                       </td>
@@ -162,11 +154,12 @@
                   <p>
                       RECEIVED from
                       <input type="text" name="receiver" class="form-control form-control-sm d-inline"
-                      style="width: 75%" value="{{ $cashVoucher->receiver }}">
+                      style="width: 75%" value="{{ $voucher->receiver }}">
                       in full payment of amount describe above.
                   </p>
                 </div>
               </div>
+              @include('_partials.signatories.create-page')
             </div>
           </form>
         </div>
@@ -178,51 +171,51 @@
             'pr' => $pr
           ])
         @endif
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              {{-- <div class="col-12 mb-2">
-                <label class="form-label">Select Taxcode</label>
-                <select id="approver-select" class="approverselect">
-                  <option value="" disabled selected>--Select--</option>
-                  @foreach($organization->users as $user)
-                    <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
-                  @endforeach
-                </select>
-              </div>
-              <hr class="mb-1 mt-1"> --}}
-              {{-- <div class="col-12 mb-2">
-                <label class="form-label">Select Reviewer</label>
-                <select id="approver-select" class="approverselect">
-                  <option value="" disabled selected>--Select--</option>
-                  @foreach($organization->users as $user)
-                    <option value="{{ $user->id }}" data-logo="{{ route('account.users.retrieve', $user->uuid) }}">{{ $user->full_name }}</option>
-                  @endforeach
-                </select>
-              </div> --}}
-              <div class="d-grid gap-2">
-                <button id="cv-submit" class="btn btn-success mb-1"><i class="ti ti-printer icon"></i> Save For Printing</button>
-              </div>
-              <div class="d-grid gap-2">
-                <hr class="m-0">
-                <button id="cv-draft" class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="top">Save As Draft</span></button>
-                <button id="cv-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_partials.form-group-buttons', [
+          'submitText' => 'Save for Printing',
+          'submitIcon' => 'printer'
+        ])
       </div>
     </div>
   </div>
 @endsection
 
+@section('modals')
+@include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.vendor-create')
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+  @include('_partials.modals.vendor-create-js')
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+@include('_partials.signatories.edit-page-js', [
+  'module' => 'cash-vouchers',
+  'entry' => $voucher->id,
+  'modelClass' => get_class($voucher)
+])
+@include('_partials.forms.fields.vendors-dropdown-js')
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
       $(".cvitem-repeater").repeater({
@@ -251,37 +244,6 @@
     }
   </script>
   <script type="text/javascript">
-    $(".payeeselect").select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-      tags: true
-    });
-    // Select2 Client with Logo
-    $(".approverselect").select2({
-      templateResult: formatResult,
-      templateSelection: formatSelect,
-      dropdownAutoWidth: true,
-      width: '100%'
-    });
-    function formatSelect (avatar) {
-      if (!avatar.id) {
-        return avatar.text;
-      }
-
-      var clientlogo = avatar.element.dataset.logo;
-      var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-      return $avatar;
-    };
-    function formatResult (avatar) {
-      if (!avatar.id) {
-        return avatar.text;
-      }
-      var clientlogo = avatar.element.dataset.logo;
-      var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-      return $avatar;
-    };
-  </script>
-  <script type="text/javascript">
     var totalAmt = $('#total_amt');
     var totalText = $('#total_amt_breakdown');
 
@@ -299,7 +261,6 @@
        });
       totalAmt.val(total);
       totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');
-      // compareMsg();
     });
   </script>
   <script type="text/javascript" defer>
@@ -346,8 +307,6 @@
           }).then(function(result) {
           if (result.value) {
             $('#cv_status').val('submitted');
-            // var selva = $('#approver-select').val();
-            // $('#reviewer_inp').val(selva);
             $("#cv-form")[0].submit();
           } else if (result.dismiss === "cancel") {
           }

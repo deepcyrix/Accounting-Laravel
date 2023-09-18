@@ -3,8 +3,7 @@
 @section('title', 'Organizations')
 
 @section('vendor-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
+
 @endsection
 
 @section('page-styles')
@@ -233,7 +232,7 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script></script>
+</script>
 @endsection
 
 @section('page-scripts')

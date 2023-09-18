@@ -1,4 +1,4 @@
-@extends('_layouts.portal')
+@extends('_layouts.deep')
 
 @section('title', 'Index Tagging')
 
@@ -91,7 +91,7 @@
 			          <th class="dtheader text-center">Tags</th>
 			        </tr>
 			      </thead>
-			      <tbody id="entitybody"> 
+			      <tbody id="entitybody">
 			        <tr {{-- data-bs-toggle="collapse" data-bs-target="#SO1" class="accordion-item" --}}>
 			        	<td class="w-1">
       						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
@@ -138,7 +138,7 @@
 				        	<td class="text-center"><span class="mt-2 badge badge-outline text-success text-capitalize fw-normal fs-6 mb-2">Cash</span></td>
 				        </tr>
 				      </tr>
-				      
+
 			      </tbody>
 			    </table>
 			  </div>
@@ -159,7 +159,7 @@
 			          <th class="dtheader text-center">Tags</th>
 			        </tr>
 			      </thead>
-			      <tbody id="entitybody"> 
+			      <tbody id="entitybody">
 			        <tr data-bs-toggle="collapse" data-bs-target="#SO1" class="accordion-item">
 			        	<td class="w-1">
       						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
@@ -224,7 +224,7 @@
 				      </tr>
 			      </tbody>
 
-			      <tbody id="entitybody"> 
+			      <tbody id="entitybody">
 			        <tr data-bs-toggle="collapse" data-bs-target="#SO2" class="accordion-item">
 			        	<td class="w-1">
       						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
@@ -271,7 +271,7 @@
 			    </table>
 		    </div>
 			</div>
-		
+
       <div class="card px-0 mb-3">
 			  <div class="table-responsive">
 			    <table class="table card-table table-vcenter text-nowrap datatable">
@@ -287,7 +287,7 @@
 			          <th class="dtheader text-center" style="width:8rem">Tags</th>
 			        </tr>
 			      </thead>
-			      <tbody id="entitybody"> 
+			      <tbody id="entitybody">
 			        <tr data-bs-toggle="collapse" data-bs-target="#demo1" class="accordion-item">
 			        	<td class="w-1">
       						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
@@ -367,9 +367,9 @@
 			    </table>
 		    </div>
 		   {{--  <div class="px-3">
-		      
+
 		    </div> --}}
-			</div>		
+			</div>
 
 			<table class="table">
 			  <thead>
@@ -478,7 +478,7 @@
 			            <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
 			          </td> --}}
 			         {{--  <td class="text-end">
-			            2023-01-17 00:00:00	
+			            2023-01-17 00:00:00
 			          </td> --}}
 
 			          {{-- <td class="text-center">
@@ -501,7 +501,7 @@
 			          </td> --}}
 			        </tr>
 			      </thead>
-			      <tbody id="entitybody"> 
+			      <tbody id="entitybody">
 			        <tr data-bs-toggle="collapse" data-bs-target="#demo1" class="accordion-item">
 			        	<td colspan="1">
 				        	<td class="w-1">
@@ -560,7 +560,7 @@
 						        			<th>Quantity</th>
 						        			<th>Unit Cost</th>
 					        				<th>Amount</th>
-					        				
+
 					        			</tr>
 					        		</thead>
 					        		<tbody>
@@ -608,7 +608,7 @@
 			    </table>
 		    </div>
 		   {{--  <div class="px-3">
-		      
+
 		    </div> --}}
 			</div-->
 
@@ -633,7 +633,7 @@
 			            <span class="mt-2 badge badge-outline text-secondary text-capitalize fw-normal fs-6 mb-2">Draft</span>
 			          </td> --}}
 			         {{--  <td class="text-end">
-			            2023-01-17 00:00:00	
+			            2023-01-17 00:00:00
 			          </td> --}}
 
 			          {{-- <td class="text-center">
@@ -656,7 +656,7 @@
 			          </td> --}}
 			        </tr>
 			      </thead>
-			      <tbody id="entitybody"> 
+			      <tbody id="entitybody">
 			        <tr data-bs-toggle="collapse" data-bs-target="#demo1" class="accordion-item">
 			        	<td class="w-1">
       						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
@@ -735,7 +735,7 @@
 			    </table>
 		    </div>
 		   {{--  <div class="px-3">
-		      
+
 		    </div> --}}
 			</div>
 
@@ -793,7 +793,7 @@
 					  <tr class="text-danger">
 					  	<td colspan='3'>1 laptop was not added because it is  already in the database: </td>
 					  </tr>
-					 
+
 				    <tr><th>Hostname</th><th>Asset Tag</th><th>Serial</th></tr>
 				      <tr>
 				      <td>TCN-L-W7P-466</td>
@@ -840,40 +840,40 @@
 			            <td>Leme</td>
 			            <td>SP</td>
 			          	<td>new</td>
-				        </tr>			
+				        </tr>
 					        <tr>
 				            <td colspan="12" class="hiddenRow">
-											<div class="accordion-collapse collapse show" id="demo1"> 
+											<div class="accordion-collapse collapse show" id="demo1">
 				              <table class="table table-striped accordion-body">
 	                      <thead>
 	                        <tr class="info">
 														<th>Job</th>
 														<th>Company</th>
-														<th>Salary</th>		
-														<th>Date On</th>	
-														<th>Date off</th>	
-														<th>Action</th>	
+														<th>Salary</th>
+														<th>Date On</th>
+														<th>Date off</th>
+														<th>Action</th>
 													</tr>
-												</thead>	
-									  		
+												</thead>
+
 												<tbody>
-													
+
 				                        <tr data-bs-toggle="collapse" data-bs-target="#demo10"  class="accordion-item">
 																	<td> <a href="#">Enginner Software</a></td>
 																	<td>Google</td>
 																	<td>U$8.00000 </td>
 																	<td> 2016/09/27</td>
 																	<td> 2017/09/27</td>
-																	<td> 
+																	<td>
 																		<a href="#" class="btn btn-default btn-sm">
 				                 								 <i class="ti ti-settings"></i>
 																			</a>
 																	</td>
 																</tr>
-																
+
 																 <tr>
 				            <td colspan="12" class="hiddenRow">
-											<div  class="accordion-collapse collapse show" id="demo10"> 
+											<div  class="accordion-collapse collapse show" id="demo10">
 					              <table class="table table-striped accordion-body">
 		                      <thead>
 		                        <tr>
@@ -905,35 +905,35 @@
 														</tr>
 		                      </tbody>
 					              </table>
-					            </div> 
+					            </div>
 					          </td>
 					        </tr>
-																															
+
                   <tr>
 										<td>Scrum Master</td>
 										<td>Google</td>
 										<td>U$8.00000 </td>
 										<td> 2016/09/27</td>
 										<td> 2017/09/27</td>
-										<td> 
+										<td>
 											<a href="#" class="btn btn-default btn-sm">
            							<i class="ti ti-settings"></i>
 											</a>
 										</td>
 									</tr>
-																							
+
                   <tr>
 										<td>Back-end</td>
 										<td>Google</td>
 										<td>U$8.00000 </td>
 										<td> 2016/09/27</td>
 										<td> 2017/09/27</td>
-										<td> 
+										<td>
 											<a href="#" class="btn btn-default btn-sm">
            							<i class="ti ti-settings"></i>
 											</a>
 										</td>
-									</tr>	
+									</tr>
                   <tr>
 										<td>Front-end</td>
 										<td>Google</td>
@@ -948,7 +948,7 @@
 									</tr>
 								</tbody>
            		</table>
-	          </div> 
+	          </div>
 					</td>
 				</tr>
 				        <tr data-toggle="collapse" data-target="#demo2" class="accordion-toggle">
@@ -976,7 +976,7 @@
 					    </tbody>
 						</table>
 		      </div>
-		    </div> 
+		    </div>
 		  </div>
 		  {{-- <div class="container mt-5">
         <div class="d-flex justify-content-center row">
@@ -1199,8 +1199,8 @@
 			  </table>
 			</div> --}}
 
-			
-	
+
+
       <div class="card px-0 mb-3">
 			  <div class="table-responsive">
 			    <table id="tbl-mainHeader" class="table card-table table-vcenter text-nowrap datatable">
@@ -1216,7 +1216,7 @@
 			          <th class="dtheader text-center" style="width:8rem">Tags</th>
 			        </tr>
 			      </thead>
-			      <tbody id="invoice-1"> 
+			      <tbody id="invoice-1">
 				        <tr data-bs-toggle="collapse" data-bs-target="#demo1" class="accordion-item">
 				        	<td class="w-1">
 	      						<a href="#"><i class="ti ti-chevron-up icon"></i></a>
@@ -1370,9 +1370,9 @@
 			    </table>
 		    </div>
 		   {{--  <div class="px-3">
-		      
+
 		    </div> --}}
-			</div>	
+			</div>
 		</div>
 	</div>
 

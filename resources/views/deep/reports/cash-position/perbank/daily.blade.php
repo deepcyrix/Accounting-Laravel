@@ -1,7 +1,4 @@
-@foreach($bankAccounts as $bank => $datas)
-@php
-  $ba = App\Models\Banking\BankAccount::find($bank);
-@endphp
+@foreach($bankAccounts as $ba)
 <div class="card pb-0 mb-3">
   <div class="mb-0 pt-3 px-3 fs-4 fw-bold">{{ $ba->bank_filter }}</div>
   <div class="card-body m-0">
@@ -10,60 +7,67 @@
         <thead>
           <tr>
             <th data-column="bank-account">*Amounts in PHP</th>
-            @foreach ($datas->pluck('date')->unique() as $date)
-              <th data-column="bank-date">
-                {{ date('M d', strtotime($date)) }}
-              </th>
+            @foreach ($dateRange as $day)
+              <th class="latest" data-column="bank-date">{{ date("M d", strtotime($day)) }}</th>
             @endforeach
-
+            
           </tr>
         </thead>
         <tbody>
           <tr>
             <th data-column="bank-account">Beginning Balance</th>
-            @foreach ($datas->pluck('balance','date') as $date => $balance)
-              @if($ba->balances()->where('date','<',$date)->latest('date')->orderBy('id','desc')->count() > 0)
-                <td data-column="bank-date">
-                  {{  decimy($ba->balances()->where('date','<',$date)->latest('date')->orderBy('id','desc')->first()->balance) }}
-                </td>
-              @else
-                {{ decimy(0) }}
-              @endif
+            @foreach ($dateRange as $day)
+              @php
+                $formattedDay = $day->format('Y-m-d');
+                $status = $beginBalances[$formattedDay][$ba->id]['status'];
+              @endphp
+              <td data-column="bank-ending">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                  {{ decimy($beginBalances[$formattedDay][$ba->id]['balance']) }}
+                </span>
+              </td>
             @endforeach
           </tr>
           <tr>
             <th data-column="bank-account" class="vertical-header-column">Total Deposits</th>
-            @foreach ($datas->groupBy('date') as $date => $deposit)
-              <td data-column="bank-date">
-                @php
-                  $balanceSum = 0;
-                  foreach ($datas->where('date',$date)->unique('id') as $account){
-                    $balanceSum += $account->deposit;
-                  }
-                @endphp
-                {{ decimy($balanceSum) }}
+            @foreach ($dateRange as $day)
+              @php
+                $formattedDay = $day->format('Y-m-d');
+                $status = $depositBalances[$formattedDay][$ba->id]['status'];
+              @endphp
+              <td data-column="bank-ending">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                  {{ decimy($depositBalances[$formattedDay][$ba->id]['balance']) }}
+                </span>
               </td>
             @endforeach
           </tr>
           <tr>
             <th data-column="bank-account" class="vertical-header-column">Total Withdrawals</th>
-            @foreach ($datas->groupBy('date') as $date => $withdrawal)
-              <td data-column="bank-date">
-                @php
-                  $balanceSum = 0;
-                  foreach ($datas->where('date',$date)->unique('id') as $account){
-                    $balanceSum += $account->withdrawal;
-                  }
-                @endphp
-                {{ decimy($balanceSum) }}
+            @foreach ($dateRange as $day)
+              @php
+                $formattedDay = $day->format('Y-m-d');
+                $status = $withdrawalBalances[$formattedDay][$ba->id]['status'];
+              @endphp
+              <td data-column="bank-ending">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                  {{ decimy($withdrawalBalances[$formattedDay][$ba->id]['balance']) }}
+                </span>
               </td>
             @endforeach
           </tr>
           <tr>
             <th data-column="bank-account" class="vertical-header-column">Ending Balance</th>
-            @foreach ($datas->groupBy('date') as $date => $data)
-              <td data-column="bank-date">
-                {{ decimy($ba->balances()->where('date','<=',$date)->latest('date')->first()->balance) }}
+            
+            @foreach ($dateRange as $day)
+              @php
+                $formattedDay = $day->format('Y-m-d');
+                $status = $dayBalances[$formattedDay][$ba->id]['status'];
+              @endphp
+              <td data-column="bank-ending">
+                <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
+                  {{ decimy($dayBalances[$formattedDay][$ba->id]['balance']) }}
+                </span>
               </td>
             @endforeach
           </tr>

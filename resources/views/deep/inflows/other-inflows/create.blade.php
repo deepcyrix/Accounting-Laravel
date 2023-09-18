@@ -10,8 +10,11 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
 <style>
   #doc-title h1 {
@@ -24,31 +27,21 @@
 @endsection
 
 @section('content')
-
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="oi-form" action="{{ route('deep.other-inflows.store') }}" method="POST" enctype="multipart/form-data">
+        <form id="oi-form" class="needs-validation" novalidate action="{{ route('deep.other-inflows.store') }}" method="POST" enctype="multipart/form-data">
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
             @include('_partials.displays.org-info', ['organization' => $organization])
-            {{-- <div class="row">
-              <div class="col-3">
-              </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">OTHER INFLOW</h1>
-              </div>
-              <div class="col-3">
-              </div>
-            </div> --}}
             <section id="doc-title">
-              <h1 class="text-center">OTHER INFLOW FORM</h1>
+              <h1 class="text-center">OTHER INFLOW</h1>
               <div id="doc-id" class="text-center mb-3">
                 <strong>OIFs No.
                   <span class="text-muted fs-4"><<<span> Auto <span>>></span>
                 </strong>
-            </div>
+              </div>
             </section>
             <div class="row mb-3">
               <div class="col-1"></div>
@@ -62,28 +55,19 @@
                           <span id="project_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_project_required">
-                          <select id="dynamic-option" name="project_id" class="form-control projselect" required>
-                            @foreach($projects as $project)
-                              <option value="{{ $project->id }}">{{ $project->name }}</option>
-                            @endforeach
-                          </select>
+                          @include('_partials.forms.fields.projects-dropdown')
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Customer Name:</td>
                         <td class="col-8 p-2">
-                          <select class="form-control custselect" name="customer_id" id="payee-select">
-                            <option selected disabled>Select Customer</option>
-                            @foreach($customers as $cust)
-                              <option id="{{ $cust->code }}" value="{{ $cust->id }}">{{ $cust->entry }}</option>
-                            @endforeach
-                          </select>
+                          @include('_partials.forms.fields.customers-dropdown')
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Description:</td>
                         <td class="col-8 p-1">
-                          <textarea class="form-control" data-bs-toggle="autosize" name="description" placeholder="Write description here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
+                          <textarea class="form-control" data-bs-toggle="autosize" name="description" placeholder="Write description here..." style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;"></textarea>
                         </td>
                       </tr>
                       <tr>
@@ -201,34 +185,43 @@
               <div class="col-1"></div>
             </div>
 
-            @include('_partials.signatories-form', ['signatories' => $signatories])
+            @include('_partials.signatories.create-page')
           </div>
         </div>
         </form>
       </div>
 
       <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-flex bd-highlight mb-2">
-                <div class="bd-highlight">
-                  <button id="draft-btn" data-bind='click: draftForm' class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span></button>
-                </div>
-                <div class="ms-auto bd-highlight">
-                  <button id="submit-btn" data-bind='click: submitForm' class="btn btn-success"><i class="ti ti-printer icon"></i> Save For Printing</button>
-                </div>
-              </div>
-              <div class="d-grid gap-2">
-                <hr class="m-0">
-                <button id="reset-btn" data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
+      @include('_partials.form-group-buttons', [
+        'hasKnockout' => true,
+        'submitText' => 'Save for Printing',
+        'submitIcon' => 'printer'
+      ])
       </div>
     </div>
   </div>
+@endsection
+
+@section('modals')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create')
 @endsection
 
 @section('vendor-scripts')
@@ -237,16 +230,19 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
+  @include('_partials.modals.customer-create-js')
+  @include('_partials.modals.project-create-js')
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'other-inflows'
+])
+@include('_partials.forms.fields.customers-dropdown-js')
 @include('_partials.jshelpers.currency-format-js')
 <script>
-  $(".custselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    tags: true
-  });
   $("#freq-type").select2({
     placeholder: "Select Frequency",
     dropdownAutoWidth: true,
@@ -254,18 +250,7 @@
   });
 </script>
 <script type="text/javascript">
-  $(".projselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    tags: true
-  });
-</script>
-<script type="text/javascript">
   function compareMsg(){
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
     var totalBrkdwnAmt = $('#total_amt_breakdown_inp').val();
     var totalAmt = $('#total_amt').val();
     var totalmsg = $('#breakdown_cta');
@@ -275,10 +260,10 @@
     } else {
       if(totalBrkdwnAmt > totalAmt){
         var xdiff1 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatter.format(Math.abs(xdiff1)) + '</span>.');
+        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatCurrency(Math.abs(xdiff1)) + '</span>.');
       } else {
         var xdiff2 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-success">Cash to return: ' + formatter.format(Math.abs(xdiff2)) + '</span>.');
+        totalmsg.html('<span class="text-success">Cash to return: ' + formatCurrency(Math.abs(xdiff2)) + '</span>.');
       }
     }
   }
@@ -394,7 +379,6 @@
           return {
             inflow_item: line.inflow_item(),
             expected_amt: line.expected_amt(),
-            //subtotal: line.subtotal()
           }
         });
         self.soItems(JSON.stringify(dataToSave));
@@ -416,7 +400,6 @@
           reverseButtons: true,
           }).then(function(result) {
           if (result.value) {
-            $('#prf_status').val('submitted');
             $("#oi-form")[0].submit();
           } else if (result.dismiss === "cancel") {
           }

@@ -9,38 +9,9 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
-<style>
-  /* Chrome, Safari, Edge, Opera */
-  input::-webkit-outer-spin-button,
-  input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  /* Firefox */
-  input[type=number] {
-    -moz-appearance: textfield;
-  }
-  table td {
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  table td textarea {
-    height: 100%;
-    width: 100%;
-    border: none;
-  }
-  table td input {
-    height: 100%;
-    width: 100%;
-    border: none;
-  }
-  .table-hover>tbody>tr:hover>*{
-    --tblr-table-accent-bg: none;
-  }
-
-</style>
+@include('_partials.voucher-style')
 @endsection
 
 @section('content')
@@ -55,7 +26,12 @@
                 @include('_partials.displays.org-info', ['organization' => $organization])
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1">
                   <div class="form-group my-auto">
-                    @include('_partials.forms.fields.vendors-dropdown')
+                    <div class="row mb-2">
+                      <div class="col">
+                        <label class="form-label col-3 my-auto text-uppercase">Payee</label>
+                        @include('_partials.forms.fields.vendors-dropdown')
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <div class="col-lg-4 col-sm-12 order-1 order-md-2">
@@ -90,7 +66,7 @@
                   <tbody>
                     <tr data-repeater-item>
                       <td>
-                        <input type="text" aria-label="Particular Item" name="particular_item" class="form-control @error('particular_item') is-invalid @enderror" placeholder="Item">
+                        <input type="text" aria-label="Particular Item" name="particular_item" class="form-control @error('particular_item') is-invalid @enderror" placeholder="Particular Item">
                         @error('particular_item')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
@@ -123,12 +99,12 @@
                         TOTAL:
                       </td>
                       <td>
-                        <input type="hidden" name="total_amt" id="total_amt" value="0.00">
-                        <span id="total_amt_breakdown">&#x20B1; 0.00</span>
-                        <input type="hidden" name="status" value="draft" id="cv_status">
                         @if($pr)
                           <input type="hidden" name="prid" value="{{ $prid }}">
                         @endif
+                        <input type="hidden" name="total_amt" id="total_amt" value="0.00">
+                        <span id="total_amt_breakdown">&#x20B1; 0.00</span>
+                        <input type="hidden" name="status" value="draft" id="cv_status">
                       </td>
                       <th class="col"></th>
                     </tr>
@@ -173,27 +149,7 @@
                   </div>
                 </div>
               </div>
-              {{-- <div class="row">
-                <div class="col-lg-4 col-sm-12">
-                  <div class="mb-3">
-                    <label class="form-label">Prepared By:</label>
-                    <input type="text" class="form-control">
-                  </div>
-                </div>
-                <div class="col-lg-4 col-sm-12">
-                  <div class="mb-3">
-                    <label class="form-label">Certified Correct By: </label>
-                    <input type="text" class="form-control">
-                  </div>
-                </div>
-                <div class="col-lg-4 col-sm-12">
-                  <div class="mb-3">
-                    <label class="form-label">Approved By: </label>
-                    <input type="text" class="form-control">
-                  </div>
-                </div>
-              </div> --}}
-              @include('_partials.signatories-form', ['signatories' => $signatories])
+              @include('_partials.signatories.create-page')
             </div>
           </form>
         </div>
@@ -205,28 +161,33 @@
             'pr' => $pr
           ])
         @endif
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <button id="cv-submit" class="btn btn-success mb-1"><i class="ti ti-printer icon"></i> Save For Printing</button>
-              </div>
-              <div class="d-grid gap-2">
-                <hr class="m-0">
-                <button id="cv-draft" class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="top">Save As Draft</span></button>
-                <button id="cv-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_partials.form-group-buttons', [
+          'submitText' => 'Save for Printing',
+          'submitIcon' => 'printer'
+        ])
       </div>
     </div>
   </div>
 @endsection
 
-@section('modals')
-@include('_partials.modals.vendor-create')
-@endsection
+@include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.vendor-create')
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -235,7 +196,13 @@
 @endsection
 
 @section('page-scripts')
-  @include('_partials.forms.fields.vendors-dropdown-js')
+@include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'check-vouchers'
+])
+@include('_partials.jshelpers.currency-format-js')
+@include('_partials.forms.fields.vendors-dropdown-js')
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
       $(".cvitem-repeater").repeater({
@@ -268,35 +235,6 @@
       dropdownAutoWidth: true,
       width: '100%'
     });
-    $(".payeeselect").select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-      tags: true
-    });
-    // Select2 Client with Logo
-    $(".approverselect").select2({
-      templateResult: formatResult,
-      templateSelection: formatSelect,
-      dropdownAutoWidth: true,
-      width: '100%'
-    });
-    function formatSelect (avatar) {
-      if (!avatar.id) {
-        return avatar.text;
-      }
-
-      var clientlogo = avatar.element.dataset.logo;
-      var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-      return $avatar;
-    };
-    function formatResult (avatar) {
-      if (!avatar.id) {
-        return avatar.text;
-      }
-      var clientlogo = avatar.element.dataset.logo;
-      var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-      return $avatar;
-    };
   </script>
   <script type="text/javascript">
     var totalAmt = $('#total_amt');
@@ -319,7 +257,6 @@
       // compareMsg();
     });
   </script>
-
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
       event.preventDefault();

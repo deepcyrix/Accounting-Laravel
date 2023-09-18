@@ -45,7 +45,6 @@
 @endsection
 
 @section('modals')
-{{-- @include('_partials.forms.search') --}}
 @include('_partials.modals.batch-delete', ['url' => route('deep.cash-vouchers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Cash Voucher'])
 @endsection
@@ -80,7 +79,7 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 @endsection

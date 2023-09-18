@@ -26,8 +26,8 @@ class CashAdvanceController extends Controller
         $this->authorize('view-any', CashAdvance::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
-            ['name'=> "Documents"],
+            ['link' => '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
             ['name' => 'Cash Advances for ' . $organization->name],
         ];
 
@@ -51,8 +51,8 @@ class CashAdvanceController extends Controller
         $this->authorize('create', CashAdvance::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>"Home"],
-            ['name'=> "Documents"],
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
             ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
             ['name'=> 'Create Cash Advance Entry for ' . $organization->name],
         ];
@@ -67,8 +67,8 @@ class CashAdvanceController extends Controller
         $this->authorize('create', CashAdvance::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>"Home"],
-            ['name'=> "Documents"],
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
             ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
             ['name'=> 'Create Cash Advance Entry for ' . $organization->name],
         ];
@@ -116,7 +116,7 @@ class CashAdvanceController extends Controller
             DB::rollback();
 
             return redirect()->route('deep.cash-advances.index')
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -168,7 +168,7 @@ class CashAdvanceController extends Controller
             DB::rollback();
 
             return redirect()->route('deep.cash-advances.index')
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -180,8 +180,8 @@ class CashAdvanceController extends Controller
 
         if ($advanceEntry && $advanceEntry->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> '/', 'name'=>"Home"],
-                ['name'=> "Documents"],
+                ['link'=> '/', 'name'=>'Home'],
+                ['name'=> 'Documents'],
                 ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
                 ['name'=>   'Cash Advance Entry details'],
             ];
@@ -223,8 +223,8 @@ class CashAdvanceController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>"Home"],
-            ['name'=> "Documents"],
+            ['link'=> '/', 'name'=>'Home'],
+            ['name'=> 'Documents'],
             ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
             ['name'=> 'Edit Cash Advance Entry for ' . $organization->name],
         ];
@@ -235,7 +235,7 @@ class CashAdvanceController extends Controller
             return view('deep.outflows.cash-advances.edit', compact('breadcrumbs', 'organization', 'cashAdvance', 'cipher'));
         } else {
             return redirect()->back()
-                ->withDanger("Invalid action..");
+                ->withDanger('Invalid action..');
         }
     }
 
@@ -369,8 +369,8 @@ class CashAdvanceController extends Controller
                     ->with('danger', 'Invalid cash advance access..');
             }
             $breadcrumbs = [
-                ['link' => "/", 'name'=>"Home"],
-                ['name' => "Documents"],
+                ['link' => '/', 'name'=>'Home'],
+                ['name' => 'Documents'],
                 ['link' => route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
                 ['link' => route('deep.cash-advances.show', $cipher), 'name' => 'Cash Advance Details'],
                 ['name' => 'Attach Liquidation Form for ' . $cashAdvance->code],
@@ -465,8 +465,8 @@ class CashAdvanceController extends Controller
         $this->authorize('archive', CashAdvance::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>"Home"],
-            ['name'=>"Documents"],
+            ['link'=>'/', 'name'=>'Home'],
+            ['name'=>'Documents'],
             ['link'=> route('deep.cash-advances.index'), 'name'=>'Cash Advances'],
             ['name'=>'Cash Advance Archives for ' . $organization->name],
         ];

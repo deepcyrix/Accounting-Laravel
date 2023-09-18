@@ -47,7 +47,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route('portal.service-invoices.batchDelete')])
+@include('_partials.modals.batch-delete', ['url' => route('deep.service-invoices.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Service Invoice'])
 @endsection
 

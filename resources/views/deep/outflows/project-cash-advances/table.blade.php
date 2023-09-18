@@ -20,7 +20,7 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($projectCashAdvances as $advanceEntry)
+        @forelse ($advances as $advanceEntry)
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $advanceEntry->id }}">
           </td>
@@ -73,7 +73,7 @@
           <td>
             @if($advanceEntry->paymentRequest)
             <strong>
-              <a target="_blank" href="{{ route('deep.payment-requests.show', vaultin($advanceEntry->paymentRequest->code)) }}">{{ $advanceEntry->paymentRequest->code }}</a>
+              <a href="{{ route('deep.payment-requests.show', vaultin($advanceEntry->paymentRequest->code)) }}">{{ $advanceEntry->paymentRequest->code }}</a>
             </strong>
             @else
             -
@@ -147,6 +147,6 @@
     </table>
     </div>
     <div class="px-3">
-      {!! $projectCashAdvances->render() !!}
+      {!! $advances->render() !!}
     </div>
 </div>

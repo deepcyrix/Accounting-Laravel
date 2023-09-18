@@ -16,7 +16,7 @@ class BankController extends Controller
         $this->authorize('view-any', Bank::class);
 
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => 'Banks'],
         ];
 

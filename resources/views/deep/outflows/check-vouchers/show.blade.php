@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style>
   table td {
     padding: 0 !important;
@@ -40,7 +41,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $cv])
+            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $voucher])
           </div>
         </div>
         <!-- /statuses -->
@@ -53,7 +54,7 @@
                   <div class="row mb-2">
                     <label class="form-label col-3 my-auto text-uppercase">Payee: </label>
                     <div class="col">
-                      <strong>{{ strtoupper($cv->payee->entry) }}</strong>
+                      <strong>{{ strtoupper(optional($voucher->payee)->entry) }}</strong>
                     </div>
                   </div>
                 </div>
@@ -66,13 +67,13 @@
                 <div class="form-group row">
                   <label class="form-label col-3">No.:</label>
                   <div class="col">
-                    <strong>CHV{{ $cv->code }}</strong>
+                    <strong>CHV{{ $voucher->code }}</strong>
                   </div>
                 </div>
                 <div class="form-group row">
                   <label class="form-label col col-3">Date: </label>
                   <div class="col">
-                    <strong>{{ date('M d, Y', strtotime($cv->date)) }}</strong>
+                    <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>
                   </div>
                 </div>
               </div>
@@ -85,7 +86,7 @@
                 </tr>
               </thead>
               <tbody>
-                @foreach($cv->checkItems as $checkItem)
+                @foreach($voucher->checkItems as $checkItem)
                   <tr>
                     <td class="p-2">{{ $checkItem->name }}</td>
                     <td class="p-2 text-end"><span style="float:right;">{{ monefy($checkItem->amt) }}</span></td>
@@ -95,7 +96,7 @@
               <tfoot>
                 <tr>
                   <td class="text-end fw-bold p-2">TOTAL:</th>
-                  <td class="p-2 text-end fw-bold"><span style="float:right;">{{ monefy($cv->total_amt) }}</span></td>
+                  <td class="p-2 text-end fw-bold"><span style="float:right;">{{ monefy($voucher->total_amt) }}</span></td>
                 </tr>
               </tfoot>
             </table>
@@ -114,7 +115,7 @@
                             </tr>
                           </thead>
                           <tbody>
-                            @foreach($cv->checkDistributions as $cd)
+                            @foreach($voucher->checkDistributions as $cd)
                             <tr>
                               <td>{{ $cd->acct_title }}</td>
                               <td class="text-end">{{ $cd->debit > 0? monefy($cd->debit):'' }}</td>
@@ -125,8 +126,8 @@
                           <tfoot>
                             <tr>
                               <td class="text-end">Total</td>
-                              <td class="text-end">{{ monefy($cv->total_debit) ?? '' }}</td>
-                              <td class="text-end">{{ monefy($cv->total_credit) ?? '' }}</td>
+                              <td class="text-end">{{ monefy($voucher->total_debit) ?? '' }}</td>
+                              <td class="text-end">{{ monefy($voucher->total_credit) ?? '' }}</td>
                             </tr>
                           </tfoot>
                         </table> --}}
@@ -136,26 +137,26 @@
                         <div class="form-group row">
                           <label class="form-label col-3">PESOS:</label>
                           <div class="col">
-                            <strong>{{ strtoupper(wordify($cv->total_amt)) }}</strong>
+                            <strong>{{ strtoupper(wordify($voucher->total_amt)) }}</strong>
                           </div>
                         </div>
                         <div class="form-group row">
                           <label class="form-label col-3">Bank:</label>
                           <div class="col" >
-                            <strong>{{ $cv->bank->name }}</strong>
+                            <strong>{{ $voucher->bank->name }}</strong>
                           </div>
                         </div>
 
                         <div class="form-group row">
                           <label class="form-label col-3">Check No.:</label>
                           <div class="col">
-                            <strong>{{ $cv->check_num }}</strong>
+                            <strong>{{ $voucher->check_num }}</strong>
                           </div>
                         </div>
 
                         <div class="mb-3">
                           <label class="form-label">Received Payment By:</label>
-                          <strong>{{ strtoupper($cv->receiver) }}</strong>
+                          <strong>{{ strtoupper($voucher->receiver) }}</strong>
                         </div>
                 </td>
               </tr>
@@ -163,7 +164,7 @@
 
             {{-- <div class="row">
               <div class="col-lg-6 col-sm-12">
-                @if($cv->checkDistributions()->count() > 0)
+                @if($voucher->checkDistributions()->count() > 0)
                 <table class="table table-bordered table-hover">
                   <thead>
                     <tr>
@@ -173,7 +174,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    @foreach($cv->checkDistributions as $cd)
+                    @foreach($voucher->checkDistributions as $cd)
                     <tr>
                       <td>{{ $cd->acct_title }}</td>
                       <td class="text-end">{{ $cd->debit > 0? monefy($cd->debit):'' }}</td>
@@ -184,8 +185,8 @@
                   <tfoot>
                     <tr>
                       <td class="text-end">Total</td>
-                      <td class="text-end">{{ monefy($cv->total_debit) ?? '' }}</td>
-                      <td class="text-end">{{ monefy($cv->total_credit) ?? '' }}</td>
+                      <td class="text-end">{{ monefy($voucher->total_debit) ?? '' }}</td>
+                      <td class="text-end">{{ monefy($voucher->total_credit) ?? '' }}</td>
                     </tr>
                   </tfoot>
                 </table>
@@ -195,36 +196,36 @@
                 <div class="form-group row">
                   <label class="form-label col-3">PESOS</label>
                   <div class="col-lg-9 col-sm-12">
-                    <strong>{{ strtoupper(wordify($cv->total_amt)) }}</strong>
+                    <strong>{{ strtoupper(wordify($voucher->total_amt)) }}</strong>
                   </div>
                 </div>
                 <div class="form-group row">
                   <label class="form-label col-3">Bank</label>
                   <div class="col-lg-9 col-sm-12" >
-                    <strong>{{ $cv->bank->name }}</strong>
+                    <strong>{{ $voucher->bank->name }}</strong>
                   </div>
 
                   <label class="form-label col-3">Check No.</label>
                   <div class="col-lg-9 col-sm-12">
-                    <strong>{{ $cv->check_num }}</strong>
+                    <strong>{{ $voucher->check_num }}</strong>
                   </div>
                 </div>
 
                 <div class="mb-3">
                   <label class="form-label">Received Payment By:</label>
-                  <strong>{{ strtoupper($cv->receiver) }}</strong>
+                  <strong>{{ strtoupper($voucher->receiver) }}</strong>
                 </div>
               </div>
             </div> --}}
 
-            <table class="table table-borderless">
+            {{-- <table class="table table-borderless">
               <tr>
                 <td class="block p-2">
                   <table>
                     <tr>
                       <td>
                         <label class="form-label">Prepared By:</label>
-                        <strong>{{ $cv->creator->full_name }}</strong>
+                        <strong>{{ $voucher->creator->full_name }}</strong>
                       </td>
                     </tr>
                   </table>
@@ -234,8 +235,8 @@
                     <tr>
                       <td>
                         <label class="form-label">Certified Correct By: </label>
-                        @if($cv->reviewed_date)
-                        <strong>{{ $cv->reviewer->full_name }}</strong>
+                        @if($voucher->reviewed_date)
+                        <strong>{{ $voucher->reviewer->full_name }}</strong>
                         @endif
                       </td>
                     </tr>
@@ -247,65 +248,71 @@
                     <tr>
                       <td>
                         <label class="form-label">Approved By: </label>
-                        @if($cv->approved_date)
-                        <strong>{{ $cv->approved_by }}</strong>
+                        @if($voucher->approved_date)
+                        <strong>{{ $voucher->approved_by }}</strong>
                         @endif
                       </td>
                     </tr>
                   </table>
                 </td>
               </tr>
-            </table>
+            </table> --}}
+
+            @include('_partials.signatories.show-page', ['entry' => $voucher])
           </div>
         </div>
       </div>
 
       <div class="col-lg-3">
-        @if($cv->status == 'draft')
+        @if($voucher->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
-            'ca' => $cv,
+            'entry' => $voucher,
             'edit_url' => route('deep.check-vouchers.edit',$cipher),
             'submit_url'=> route('deep.check-vouchers.submit',$cipher)
           ])
         @endif
 
-        @if($cv->paymentRequest)
-        @include('_particles.related-prf', [
-          'side' => 'deep',
-          'pr' => $cv->paymentRequest
-        ])
-        @else
-          @if($cv->status == 'uploaded' || $cv->status == 'approved')
-            @include('_partials.forms.prf-create', [
-              'side' => 'deep',
-              'ca' => $cv
-            ])
-          @endif
-        @endif
-
-        @if($cv->status == 'submitted')
+        @if($voucher->status == 'submitted')
           @include('_partials.forms.file-upload', [
             'entity' => 'Check Voucher',
             'url' => route('deep.check-vouchers.upload', $cipher)
           ])
         @endif
 
-        @if($cv->status == 'uploaded' && $cv->paymentRequest)
-          @if($cv->creator_id == auser()->id)
-            @include('_partials.forms.approve-entry', ['url' => route('deep.check-vouchers.approve', $cipher)])
+        @if($voucher->payment_request_id)
+        @include('_particles.related-prf', [
+          'side' => 'deep',
+          'pr' => $voucher->paymentRequest
+        ])
+        @else
+          @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
+            @include('_partials.forms.prf-create', [
+              'side' => 'deep',
+              'entry' => $voucher
+            ])
+          @endif
+        @endif
+
+        @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
+          @if($voucher->creator_id == auser()->id)
+            @include('_partials.forms.approve-entry',[
+              'url' => route('deep.check-vouchers.approve', $cipher)
+            ])
           @endif
         @endif
 
         @include('_partials.multiple-uploads', [
           'folder' => 'Outflows',
-          'model' => $cv
+          'model' => $voucher
         ])
 
-        @if($cv->status != 'draft')
+        @if($voucher->status != 'draft')
           @include('_particles.print-doc')
         @endif
 
-        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Check Voucher'])
+        @include('_partials.displays.activity-log', [
+          'activities' => $activities, 'entity' => 'Check Voucher'
+        ])
       </div>
     </div>
   </div>

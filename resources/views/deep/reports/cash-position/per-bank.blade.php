@@ -5,7 +5,7 @@
 
   <div class="col-12 mb-3" id="filter-zone" style="display:none">
     <div class="card">
-      <form action="{{-- {{ route('portal.bank-trans') }} --}}" method="GET">
+      <form action="{{-- {{ route('deep.bank-trans') }} --}}" method="GET">
       @csrf
         <div class="card-body px-3">
           <div class="row">
@@ -65,7 +65,7 @@
         <i class="ti ti-filter icon me-0"></i>
       </button>
       @can('export cashpositions')
-      <a class="btn btn-outline-primary" href="{{-- route('portal.reports.calf-xlsx') --}}">
+      <a class="btn btn-outline-primary" href="{{-- route('deep.reports.calf-xlsx') --}}">
         <i class="ti ti-database-export me-1"></i> Export
       </a>
       @endcan

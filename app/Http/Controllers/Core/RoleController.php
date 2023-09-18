@@ -23,7 +23,7 @@ class RoleController extends Controller
         $this->authorize('view roles');
 
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => 'Roles and Permissions'],
         ];
 

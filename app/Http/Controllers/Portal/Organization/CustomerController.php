@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
-use App\Models\Customer;
 use App\Http\Controllers\Controller;
+use App\Models\Customer;
 use Illuminate\Http\Request;
 
 class CustomerController extends Controller
@@ -13,7 +13,7 @@ class CustomerController extends Controller
         $organization = auser()->organization;
         $decipher = vaultout($cipher);
         $customer = Customer::where('code', $decipher)->with('invoices')->first();
-        $invoices = $customer->invoices()->where('category','progress-billing')->paginate(10);
+        $invoices = $customer->invoices()->where('category', 'progress-billing')->paginate(10);
 
         $invoices->setCollection($invoices->groupBy('project'));
         $breadcrumbs = [
@@ -21,7 +21,7 @@ class CustomerController extends Controller
             ['name' => 'Master List'],
             ['name' => $organization->name],
             ['link' => route('portal.master-lists.customers'), 'name' => 'Customers'],
-            ['name' => $customer->entry]
+            ['name' => $customer->entry],
         ];
 
         return view('portal.organization.master-lists.customers.show', compact(

@@ -16,7 +16,7 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($checkVouchers as $chv)
+        @forelse ($vouchers as $chv)
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $chv->id }}">
           </td>
@@ -92,7 +92,7 @@
               <span class="text-nowrap">
                 @can('restore checkvouchers')
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.check-vouchers.restore', $chv->id) }}" 
+                  data-url="{{ route('deep.check-vouchers.restore', $chv->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
@@ -100,7 +100,7 @@
                 @endcan
                 @can('permanent-delete checkvouchers')
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.check-vouchers.forceDelete', $chv->id) }}" 
+                  data-url="{{ route('deep.check-vouchers.forceDelete', $chv->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>
@@ -121,6 +121,6 @@
     </table>
     </div>
     <div class="px-3">
-      {!! $checkVouchers->render() !!}
+      {!! $vouchers->render() !!}
     </div>
 </div>

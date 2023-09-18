@@ -7,11 +7,10 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style>
   table td {
     padding: 0 !important;
@@ -49,7 +48,7 @@
         <!-- statuses -->
         <div class="row m-0 p-0">
           <div class="col-12 text-center">
-            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $cv])
+            @include('_partials.displays.activity-steps', ['steps' => $steps, 'model' => $voucher])
           </div>
         </div>
         <!-- /statuses -->
@@ -61,7 +60,7 @@
                 <div class="form-group row">
                   <label class="form-label col-3 ms-2">To:</label>
                   <div class="col">
-                    <strong>{{ strtoupper($cv->payee->entry) }}</strong>
+                    <strong>{{ strtoupper(optional($voucher->payee)->entry) }}</strong>
                   </div>
                 </div>
               </div>
@@ -70,13 +69,13 @@
                 <div class="form-group row">
                   <label class="form-label col-3 ms-2">No.</label>
                   <div class="col">
-                    <b>PCV{{ $cv->code }}</b>
+                    <b>PCV{{ $voucher->code }}</b>
                   </div>
                 </div>
                 <div class="form-group row">
                   <label class="form-label col-3 ms-2">Date: </label>
                   <div class="col">
-                    <strong>{{ date('M d, Y', strtotime($cv->date)) }}</strong>
+                    <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>
                   </div>
                 </div>
               </div>
@@ -84,11 +83,11 @@
             <table class="table table-bordered table-hover">
               <thead>
                 <tr>
-                  <th class="col-md-8">Particulars:</th>
-                  <th class="col-md-4">Amount:</th>
+                  <th class="col-md-8" style="background: #fff; color: #206bc4;">Particulars:</th>
+                  <th class="col-md-4" style="background: #fff; color: #206bc4;">Amount:</th>
                 </tr>
               </thead>
-                @foreach($cv->pettyCashItems as $cashItem)
+                @foreach($voucher->pettyCashItems as $cashItem)
                 <tr>
                   <td class="p-2">{{ $cashItem->name }}</td>
                   <td class="p-2"><span style="float:right;">{{ monefy($cashItem->amt) }}</span></td>
@@ -96,7 +95,7 @@
                 @endforeach
                 <tr>
                   <td class="text-end fw-bold p-2">TOTAL:</th>
-                  <td class="p-2"><span style="float:right;"><strong>{{ monefy($cv->total_amt) }}</strong></span></td>
+                  <td class="p-2"><span style="float:right;"><strong>{{ monefy($voucher->total_amt) }}</strong></span></td>
                 </tr>
             </table>
 
@@ -107,8 +106,8 @@
                     <tr>
                       <td>
                   <label class="form-label">Approved For Payment:</label>
-                  @if($cv->approved_date)
-                    <strong>{{ $cv->approved_by }}</strong>
+                  @if($voucher->approved_date)
+                    <strong>{{ $voucher->approved_by }}</strong>
                   @endif
                       </td>
                     </tr>
@@ -119,7 +118,7 @@
                     <tr>
                       <td>
                         <label class="form-label">Paid By: </label>
-                        <strong>{{ $cv->payor }}</strong>
+                        <strong>{{ $voucher->payor }}</strong>
                       </td>
                     </tr>
                   </table>
@@ -130,7 +129,7 @@
                     <tr>
                       <td>
                         <label class="form-label">Received Payment: </label>
-                        <strong class="text-right">{{ monefy($cv->total_amt) }}</strong>
+                        <strong class="text-right">{{ monefy($voucher->total_amt) }}</strong>
                       </td>
                     </tr>
                   </table>
@@ -138,76 +137,53 @@
               </tr>
             </table>
 
-            @include('_partials.signatories.show-page')
-
-            {{-- <div class="row">
-              <div class="col-md-4 col-sm-12">
-                <div class="mb-3">
-                  <label class="form-label">Approved For Payment:</label>
-                  @if($cv->approved_date)
-                    <strong>{{ $cv->approver->full_name }}</strong>
-                  @endif
-                </div>
-              </div>
-              <div class="col-md-4 col-sm-12">
-                <div class="mb-3">
-                  <label class="form-label">Paid By: </label>
-                  <strong>{{ $cv->payor }}</strong>
-                </div>
-              </div>
-              <div class="col-md-4 col-sm-12">
-                <div class="mb-3">
-                  <label class="form-label">Received Payment: </label>
-                  <strong class="text-right">{{ monefy($cv->total_amt) }}</strong>
-                </div>
-              </div>
-            </div> --}}
+            @include('_partials.signatories.show-page', ['entry' => $voucher])
           </div>
         </div>
       </div>
 
       <div class="col-lg-3">
-        @if($cv->status == 'draft')
+        @if($voucher->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
-            'ca' => $cv,
+            'entry' => $voucher,
             'edit_url' => route('deep.petty-cash-vouchers.edit',$cipher),
             'submit_url'=> route('deep.petty-cash-vouchers.submit',$cipher)
           ])
         @endif
 
-        @if($cv->paymentRequest)
-          @include('_particles.related-prf', [
-            'side' => 'deep',
-            'pr' => $cv->paymentRequest
-          ])
-        @else
-          @if($cv->status == 'uploaded' || $cv->status == 'approved')
-            @include('_partials.forms.prf-create', [
-              'side' => 'deep',
-              'ca' => $cv
-            ])
-          @endif
-        @endif
-
-        @if($cv->status == 'submitted')
+        @if($voucher->status == 'submitted')
           @include('_partials.forms.file-upload', [
             'entity' => 'Petty Cash Voucher',
             'url' => route('deep.petty-cash-vouchers.upload', $cipher)
           ])
         @endif
 
-        @if($cv->status == 'uploaded' && $cv->paymentRequest)
-          @if($cv->creator_id == auser()->id)
+        @if($voucher->payment_request_id)
+          @include('_particles.related-prf', [
+            'side' => 'deep',
+            'pr' => $voucher->paymentRequest
+          ])
+        @else
+          @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
+            @include('_partials.forms.prf-create', [
+              'side' => 'deep',
+              'entry' => $voucher
+            ])
+          @endif
+        @endif
+
+        @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
+          @if($voucher->creator_id == auser()->id)
             @include('_partials.forms.approve-entry', ['url' => route('deep.petty-cash-vouchers.approve', $cipher)])
           @endif
         @endif
 
         @include('_partials.multiple-uploads', [
           'folder' => 'Outflows',
-          'model' => $cv
+          'model' => $voucher
         ])
 
-        @if($cv->status != 'draft')
+        @if($voucher->status != 'draft')
           @include('_particles.print-doc')
         @endif
 

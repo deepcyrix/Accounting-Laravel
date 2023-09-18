@@ -15,7 +15,7 @@ class CustodianController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => 'Company'],
             ['name' => $organization->name],
             ['name'=> 'Fund Accounts'],

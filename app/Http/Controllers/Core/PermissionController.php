@@ -19,7 +19,7 @@ class PermissionController extends Controller
     {
         $this->authorize('view permissions');
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => 'Module Permissions'],
         ];
         $search = $request->get('search', '');

@@ -9,7 +9,9 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -17,7 +19,6 @@
     -webkit-appearance: none;
     margin: 0;
   }
-
   /* Firefox */
   input[type=number] {
     -moz-appearance: textfield;
@@ -32,47 +33,32 @@
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
-          <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('deep.sales-invoices.store') }}" method="POST" enctype="multipart/form-data">
+          <form class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('deep.sales-invoices.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="card-body">
               @include('_partials.displays.org-info', ['organization' => $organization])
               <div class="row">
                 <div class="col-md-6">
-                  <div class="col-auto mb-sm-0 mb-1">
-                    <h4 class="pb-2">Invoice To: </h4>
+                  <div class="col-auto mb-sm-0">
+                    <h4>Invoice To: </h4>
                   </div>
-                  <div class="col-md-7">
-                    <div class="position-relative">
-                      <select id="customer-select" class="customerselect" name="customer_id" required>
-                        <option value="" disabled selected>--Select--</option>
-                        @foreach($customers as $customer)
-                          <option value="{{ $customer->id }}">{{ $customer->entry }}</option>
-                        @endforeach
-                      </select>
-                      <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                        <div class="spinner-border" role="status"></div>
-                      </div>
-                    </div>
-                    <p class="text-muted form-text">
-                      can't find the customer? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
-                    </p>
+                  <div class="col-md-8">
+                    @include('_partials.forms.fields.customers-dropdown')
                   </div>
                 </div>
                 <div class="col-md-6">
                   <dl class="row mb-2 ms-5">
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
-                      <span class="h4 text-capitalize mb-0 text-nowrap">Invoice #:</span>
+                      <span class="h4 text-capitalize mb-0 text-nowrap">Invoice No:</span>
                     </dt>
-                    <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-px-150">
-                        <strong>Draft Invoice{{-- {{ $invoiceNum }} --}}</strong>
-                      </div>
+                    <dd class="col-sm-6">
+                      <span class="text-muted fs-4 fw-bold"><<<span> Auto <span>>></span>
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="fw-normal">Invoice Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-px-150">
+                      <div class="w-100">
                         <input type="date" name="inv_date" class="form-control" value="{{ date('Y-m-d') }}" />
                       </div>
                     </dd>
@@ -80,7 +66,7 @@
                       <span class="fw-normal">Due Date:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-px-150">
+                      <div class="w-100}">
                         <input type="date" name="due_date" value="{{ date( 'Y-m-d', strtotime( '+5 days' ) ) }}" class="form-control" />
                       </div>
                     </dd>
@@ -88,12 +74,7 @@
                       <span class="fw-normal">Project:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <select name="project_id" class="projectselect form-control">
-                        <option selected disabled></option>
-                        @foreach($projects as $project)
-                          <option value="{{ $project->id }}">{{ $project->name }}</option>
-                        @endforeach
-                      </select>
+                      @include('_partials.forms.fields.projects-dropdown')
                     </dd>
                   </dl>
                 </div>
@@ -201,12 +182,11 @@
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
-
               <div class="row py-sm-3">
-                <div class="col-md-6 mb-md-0 mb-3">
+                <div class="col-md-6 mb-md-0 mb-1">
                   <div class="mb-3">
-                    <label class="form-label fw-semibold">Private Notes:</label>
-                    <textarea class="form-control" name="private_notes" rows="4" id="note" placeholder="Invoice private notes.."></textarea>
+                    <label class="form-label fw-semibold">Public Notes:</label>
+                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice public notes.."></textarea>
                   </div>
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
@@ -239,7 +219,7 @@
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(subtotalSales())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
-                      <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
+                        <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
                       <span class="w-px-100">VAT</span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandVatTotal())'></span>
                     </div>
@@ -268,72 +248,68 @@
                     </div>
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: decimaly(amtDueTotal())' required>
+                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
                   </div>
                 </div>
               </div>
-
-              <div class="row">
-                <div class="col-12">
-                  <div class="mb-3">
-                    <label for="public_notes" class="form-label fw-semibold">Public Notes:</label>
-                    <textarea class="form-control" name="public_notes" rows="2" id="note" placeholder="Invoice public notes.."></textarea>
-                  </div>
-                </div>
-              </div>
-
-              @can('list signatories')
-              @include('_partials.signatories-form', ['signatories' => $signatories])
-              @endcan
+              @include('_partials.signatories.create-page')
             </div>
           </form>
         </div>
+        @include('_partials.forms.fields.private-notes')
       </div>
     </div>
     <div class="col-3">
-      <div class="card border-0 mb-3 ms-2">
-        <div class="card-body row m-1">
-          <div class="col-12">
-            <div class="d-grid gap-2">
-              <button id="draft-btn" class="btn btn-outline-secondary" data-bind='click: draftForm'><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save as Draft" data-bs-placement="top">Save as Draft</span></button>
-              <button id="submit-btn" class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Mark as Sent to Client" data-bs-placement="top">Mark as Sent to Client</span></button>
-              <button id="reset-btn" data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-            </div>
-          </div>
-        </div>
-      </div>
+      @include('_partials.form-group-buttons', ['hasKnockout' => true])
     </div>
   </div>
 </div>
 @endsection
 
 @section('modals')
-@include('_partials.modals.customer-create')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create')
 @endsection
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
+  <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
+  <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.modals.customer-create-js')
+  @include('_partials.modals.project-create-js')
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'sales-invoices'
+])
+@include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
+@include('_partials.forms.fields.customers-dropdown-js')
+@include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
-  $(".customerselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Customer"
-  });
-  $(".projectselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Project",
-    tags: true
-  });
   $(".atcselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
@@ -348,16 +324,6 @@ function validateInput(event) {
   if (specialChars.test(input)) {
     event.preventDefault();
   }
-}
-function decimaly(value) {
-  return value.toFixed(2);
-}
-function formatCurrency(value) {
-  var formatter = new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'PHP',
-  });
-  return formatter.format(value);
 }
 
 //Register Custom Validation
@@ -379,12 +345,10 @@ ko.validation.init({
 
 var ItemBreakdown = function(){
   var self = this;
-  //Extend and validation belong to validation extension
   self.brk_desc = ko.observable().extend({ required: {message: 'Description Breakdown is required '} });
   self.brk_qty = ko.observable().extend({
     required: {message:'Quantity Breakdown is required '},
   });
-
 
   self.errors = ko.validation.group(self);
 }
@@ -465,7 +429,6 @@ var taxcodes = @json($taxcodes);
 var ItemTotal = function() {
   var self = this;
   self.invItems = ko.observable();
-  // self.invDowns = ko.observable();
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable();
   self.downlines = ko.observableArray([new DownLine()]);
@@ -530,7 +493,7 @@ var ItemTotal = function() {
     else{
       less = 0;
     }
-    return less;
+    return less.toFixed(2);
   });
 
   self.grandTotal = ko.pureComputed(function() {
@@ -552,7 +515,7 @@ var ItemTotal = function() {
   });
 
   self.percentTotal = ko.pureComputed(function() {
-    var total = 0; //var chs = 0;
+    var total = 0;
     $.each(self.downlines(), function() {
       total += parseFloat(this.dwn_percent());
     });
@@ -561,7 +524,7 @@ var ItemTotal = function() {
 
   self.addDownline = function() {
     if(self.percentTotal() >= 100){
-      toastr.error('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+      toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
     } else {
       self.downlines.push(new DownLine())
     }
@@ -622,7 +585,6 @@ var ItemTotal = function() {
                   dwn_amt: down.dwn_amt(),
                 }
               });
-              // self.invDowns(JSON.stringify(downs));
               self.invStatus('draft');
               $("#invoice-form")[0].submit();
             } else if (result.dismiss === "cancel") {
@@ -661,7 +623,6 @@ var ItemTotal = function() {
                   dwn_amt: down.dwn_amt(),
                 }
               });
-              // self.invDowns(JSON.stringify(downs));
               self.invStatus('sent');
               $("#invoice-form")[0].submit();
             } else if (result.dismiss === "cancel") {

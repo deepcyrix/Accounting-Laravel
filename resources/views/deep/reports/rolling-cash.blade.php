@@ -69,7 +69,7 @@
 				    	<img class="print-logo" id="client_logo" src="{{ getDynamicFile($organization->logo) }}" height="60px" />
 				    	<h3 class="report-title">Cash Position Report &<br /> Rolling Cash Flow Forecast ({{ request()->rcf_type? ucfirst(request()->rcf_type):'Daily' }})</h3>
 				    	<span class="report-date-title mb-3">
-							As of {{ request()->rcf_type ? date('M d, Y', strtotime(reset($rangeBefore))) : date('M d, Y', strtotime(end($rangeBefore))) }} - 
+							As of {{ request()->rcf_type ? date('M d, Y', strtotime(reset($rangeBefore))) : date('M d, Y', strtotime(end($rangeBefore))) }} -
 							{{ request()->reportDate ? date('M d, Y', strtotime(request()->reportDate)) : date('M d, Y') }}
 						</span>
 				    </div>
@@ -149,14 +149,14 @@
 													{{ decimy($bankBalances->where('bank_account_id', $ba->id)->where('date','>=', $date)->first()? $bankBalances->where('bank_account_id', $ba->id)->where('date','<', $date)->first()->balance : 0) }}
 												</td> --}}
 												<td class="text-end">
-													{{ decimy($ba->balances()->where('date','<=', $date)->latest('date')->first()? $ba->balances()->where('date','<=', $date)->latest('date')->first()->balance : 0) }}
+													{{ decimy($ba->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()? $ba->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance : 0) }}
 												</td>
 												{{-- <td class="text-end"{{ decimy($lastEntryBalance ? $lastEntryBalance->balance : 0) }}></td> --}}
 											@endforeach
 										</tr>
 							        @endforeach
 								    </tbody>
-									
+
 								    <tbody class="summary">
 								      <tr class="grand-total">
 								        <th>Total</th>
@@ -165,7 +165,7 @@
 												@php
 													$balanceSum = 0;
 													foreach ($bankAccounts as $account){
-														$balanceSum += $account->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance;
+														$balanceSum += $account->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()?->balance;
 													}
 												@endphp
 								        		{{-- <td class="text-end">{{ decimy($ba->balances()->where('date','<=', $date)->sum('balance')) }}</td> --}}
@@ -355,7 +355,12 @@
 			              <td>{{ $othInflow->customer->entry }}</td>
 			              <td>{{ $othInflow->notes }}</td>
 			              <td>{{ $othInflow->description }}</td>
-			              <td><span class="date">{{ date('M d, Y', strtotime($othInflow->expected_date)) }}</span></td>
+			              <td>
+							<span class="date">{{ date('M d, Y', strtotime($othInflow->expected_date)) }}</span>
+							@if(isPastDue($othInflow->expected_date, date('Y-m-d')))
+			              		<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($othInflow->expected_date, date('Y-m-d')) }} Days Past Due</a></div>
+			              	@endif
+						  </td>
 			              <td>{{ decimy($othInflow->total_expected_amt) }}</td>
 	            			</td>
 			            </tr>
@@ -445,7 +450,12 @@
 			              	</ul>
 			              </td>
 			              <td>{{ $ba->purpose }}</td>
-			              <td><span class="date">{{ date('M d, Y', strtotime($ba->approx_date)) }}</span></td>
+			              <td>
+							<span class="date">{{ date('M d, Y', strtotime($ba->approx_date)) }}</span>
+							@if(isPastDue($ba->approx_date, date('Y-m-d')))
+			              		<div class="d-flex"><a href="#" class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6 mb-2">{{ daysPastDue($ba->approx_date, date('Y-m-d')) }} Days Past Due</a></div>
+			              	@endif
+						</td>
 			              <td>{{ decimy($ba->total_amt) }}</td>
 			            </tr>
 			            @empty
