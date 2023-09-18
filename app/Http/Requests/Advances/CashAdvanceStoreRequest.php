@@ -37,7 +37,6 @@ class CashAdvanceStoreRequest extends FormRequest
             'lq_item_group.*.lq_purpose' => 'nullable|required_if:liquidation_flag,==,1|string',
         ];
         $rules = array_merge($rules, getSignatoryRules());
-
         return $rules;
     }
 
@@ -54,7 +53,6 @@ class CashAdvanceStoreRequest extends FormRequest
             'lq_item_group.*.lq_budget_amt.regex' => 'Balance invalid format. (use XX.XX format)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
-
         return $messages;
     }
 }

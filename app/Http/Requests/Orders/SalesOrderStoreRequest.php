@@ -31,17 +31,18 @@ class SalesOrderStoreRequest extends FormRequest
             'customer_id' => 'required|exists:customers,id',
             'project_id' => 'required|exists:projects,id',
             'so_lines' => ['required', new OrderItemJsonRule],
-            'sign_title_*' => 'nullable',
-            'sign_name_*' => 'required_with:sign_title_*|nullable',
-            'sign_position_*' => 'required_with:sign_title_*|nullable',
         ];
+        $rules = array_merge($rules, getSignatoryRules());
+        return $rules;
     }
 
     public function messages()
     {
         $messages = [
-            'sign_name_*.required_with' => 'Signatory name missing.',
-            'sign_position_*.required_with' => 'Signatory position missing.',
+            'total_amount.required' => 'Total Amount field is required.',
+            'total_amount.regex' => 'Total Amount invalid format. (use XX.XX format)',
         ];
+        $messages = array_merge($messages, getSignatoryMessages());
+        return $messages;
     }
 }
