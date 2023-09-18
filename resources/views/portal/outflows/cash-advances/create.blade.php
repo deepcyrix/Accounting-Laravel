@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -193,7 +194,6 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'cash-advances'
 ])
-@include('_partials.forms.fields.customers-dropdown-js')
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   if ($(".lqitem-repeater").length) {

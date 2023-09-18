@@ -15,7 +15,6 @@
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-
     <div class="col-md-12 col-lg-9 mb-3">
       <!-- statuses -->
       <div class="row">
@@ -73,7 +72,6 @@
                     </td>
                   </tr>
                   @endif
-
                 </tbody>
               </table>
             </div>
@@ -305,7 +303,10 @@
           ])
         @else
           @if($advanceEntry->status == 'uploaded')
-            @include('_partials.forms.prf-create', ['side' => 'portal'])
+            @include('_partials.forms.prf-create', [
+              'side' => 'portal',
+              'entry' => $advanceEntry
+            ])
           @endif
         @endif
 
@@ -350,7 +351,6 @@
   </div>
 </div>
 @endsection
-
 
 @section('vendor-scripts')
 @endsection

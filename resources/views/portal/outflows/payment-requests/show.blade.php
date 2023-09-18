@@ -7,14 +7,16 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @endsection
 
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-
     <div class="col-md-12 col-lg-9 mb-3">
       <!-- statuses -->
       <div class="row">
@@ -267,8 +269,8 @@
                         </div>
                         @if($pr->tax_code_id)
                         <div class="col">
-                          <div>ATC: <strong>{{ $pr->taxCode->code }}</strong></div>
-                          <div>Tax Rate: <strong>{{ $pr->taxCode->rate }}</strong></div>
+                          <div>ATC: <strong>{{ optional($pr->taxCode)->code }}</strong></div>
+                          <div>Tax Rate: <strong>{{ optional($pr->taxCode)->rate }}</strong></div>
                         </div>
                         @endif
                       </div>
@@ -280,7 +282,7 @@
                   </tr>
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Project/Client Name:</label></td>
-                    <td class="col">{{ $pr->project->name }} /{{ $organization->name }}</td>
+                    <td class="col">{{ optional($pr->project)->name }} /{{ $organization->name }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -351,9 +353,6 @@
               <div class="col-1"></div>
               <div class="col-10">
                 @if($pr->cashAdvance->status != 'liquidated')
-                {{-- Cash Advance Validation will appear here on full approval.
-                <br>
-                Current Related Cash Advance Entry: <b>{{ $pr->cashAdvance->code }}</b> < {{ $pr->cashAdvance->calf_status }} > --}}
                 @else
                 <div class="card-table table-responsive">
                   <table class="table table-bordered table-vcenter" style="border-color:black;">
@@ -405,6 +404,7 @@
               </div>
               <div class="col-1"></div>
             </div>
+            @include('_partials.signatories.show-page', ['entry' => $pr])
           @endif
         </div>
       </div>
@@ -485,7 +485,9 @@
         @endif
 
         @if($pr->currentStatus()->name == 'Approved/Uploaded PDF' && $pr->hasApprovedVoucherFile())
-          @include('_partials.forms.approve-entry', ['url' => route('portal.payment-requests.approve', $cipher)])
+          @include('_partials.forms.approve-entry', [
+            'url' => route('portal.payment-requests.approve', $cipher)
+          ])
         @endif
 
         @switch($pr->mop)

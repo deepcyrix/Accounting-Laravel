@@ -24,7 +24,7 @@ class ProjectCashAdvanceQuickRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'project' => 'required|max:255|string',
+            'project_id' => 'required||exists:projects,id',
             'requestor' => 'required|max:255|string',
             'status' => 'required|in:draft,submitted',
             'budget_amt' => 'required|regex:/^\d+(\.\d{1,2})?$/',
@@ -32,7 +32,6 @@ class ProjectCashAdvanceQuickRequest extends FormRequest
             'request_date' => 'required|date',
         ];
         $rules = array_merge($rules, getSignatoryRules());
-
         return $rules;
     }
 
@@ -45,7 +44,6 @@ class ProjectCashAdvanceQuickRequest extends FormRequest
             'requestor.required' => 'Requestor is required.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
-
         return $messages;
     }
 }

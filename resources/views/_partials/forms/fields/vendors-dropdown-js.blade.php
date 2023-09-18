@@ -15,8 +15,11 @@
     }
   });
 
+  @if(isset($pr))
+    setDefaultVendor({{ $pr->payee_id }})
+  @endif
+
   @if(isset($voucher))
-  console.log({{ $voucher->payee_id }})
     setDefaultVendor({{ $voucher->payee_id }})
   @endif
 
@@ -30,36 +33,36 @@
 
   function setDefaultVendor($id) {
     const vendor_id = $id;
-  $.ajax({
-      type: 'GET',
-      url: '/get-vendor-details/' + vendor_id,
-    }).then(function (response) {
-      var selectedOption = new Option(response.vendor.entry, response.vendor.id, true, true);
-      select2Element.append(selectedOption).trigger('change');
+    $.ajax({
+        type: 'GET',
+        url: '/get-vendor-details/' + vendor_id,
+      }).then(function (response) {
+        var selectedOption = new Option(response.vendor.entry, response.vendor.id, true, true);
+        select2Element.append(selectedOption).trigger('change');
 
-      toggleCustomerInfo('#span-tin', 'TIN', response.vendor.tin);
-      toggleCustomerInfo('#span-email', 'Email', response.vendor.email);
-      toggleCustomerInfo('#span-address', 'Address', response.address);
-      toggleCustomerInfo('#span-contact', 'Contact Number', response.vendor.contact_num, 'yellow');
-      if(response.vendor.tin && response.vendor.email && response.address) {
-        $('#submit-btn').prop('disabled', false);
-        // toastr.info('Payee info loaded', 'Notice!', { "progressBar": true });
-      } else {
-        $('#submit-btn').prop('disabled', true);
-        let errorMessage = 'Please update required information:';
-        if (!response.customer || !response.vendor.tin) {
-          errorMessage += ' <br>Payee TIN is missing.';
+        togglevendorInfo('#span-tin', 'TIN', response.vendor.tin);
+        togglevendorInfo('#span-email', 'Email', response.vendor.email);
+        togglevendorInfo('#span-address', 'Address', response.address);
+        togglevendorInfo('#span-contact', 'Contact Number', response.vendor.contact_num, 'yellow');
+        if(response.vendor.tin && response.vendor.email && response.address) {
+          $('#submit-btn').prop('disabled', false);
+          // toastr.info('Payee info loaded', 'Notice!', { "progressBar": true });
+        } else {
+          $('#submit-btn').prop('disabled', true);
+          let errorMessage = 'Please update required information:';
+          if (!response.customer || !response.vendor.tin) {
+            errorMessage += ' <br>Payee TIN is missing.';
+            }
+          if (!response.customer || !response.vendor.email) {
+            errorMessage += ' <br>Payee email is missing.';
           }
-        if (!response.customer || !response.vendor.email) {
-          errorMessage += ' <br>Payee email is missing.';
+          if (!response.address) {
+            errorMessage += ' <br>Payee Address is missing.';
         }
-        if (!response.address) {
-          errorMessage += ' <br>Payee Address is missing.';
+          toastr.options.allowHtml = true;
+          toastr.error(errorMessage, 'Notice!', { "progressBar": true });
       }
-        toastr.options.allowHtml = true;
-        toastr.error(errorMessage, 'Notice!', { "progressBar": true });
-    }
-  });
+    });
   }
 
   $(document).on('click', '.store-vendor', function () {
@@ -116,7 +119,7 @@
     });
   });
 
-  function toggleCustomerInfo(elementId, type, value, color)
+  function togglevendorInfo(elementId, type, value, color)
   {
     const $spanEl = $(elementId);
     color = color ?? 'pink';
@@ -130,6 +133,7 @@
       }
     }
   }
+
   $('.vendorselect').on('select2:select', function (e) {
     const selectedValue = e.params.data.id;
     var editLink = $('#edit-link');
@@ -140,10 +144,10 @@
       url: '/get-vendor-details/' + selectedValue,
       type: 'GET',
       success: function (response) {
-        toggleCustomerInfo('#span-tin', 'TIN', response.vendor.tin);
-        toggleCustomerInfo('#span-email', 'Email', response.vendor.email);
-        toggleCustomerInfo('#span-address', 'Address', response.address);
-        toggleCustomerInfo('#span-contact', 'Contact Number', response.vendor.contact_num, 'yellow');
+        togglevendorInfo('#span-tin', 'TIN', response.vendor.tin);
+        togglevendorInfo('#span-email', 'Email', response.vendor.email);
+        togglevendorInfo('#span-address', 'Address', response.address);
+        togglevendorInfo('#span-contact', 'Contact Number', response.vendor.contact_num, 'yellow');
         if(response.vendor.tin && response.vendor.email && response.address) {
           $('#submit-btn').prop('disabled', false);
           toastr.success('Vendor info updated!', 'Notice!', { "progressBar": true });

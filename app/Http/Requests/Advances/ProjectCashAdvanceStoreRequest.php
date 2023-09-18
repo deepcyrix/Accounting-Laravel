@@ -24,7 +24,7 @@ class ProjectCashAdvanceStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'project' => 'required|max:255|string',
+            'project_id' => 'required||exists:projects,id',
             'requestor' => 'required|max:255|string',
             'payment_request_id' => 'nullable|exists:payment_requests,id',
             'status' => 'required|in:draft,submitted',
@@ -38,7 +38,6 @@ class ProjectCashAdvanceStoreRequest extends FormRequest
             'lq_item_group.*.lq_purpose' => 'nullable|required_if:liquidation_flag,==,1|string',
         ];
         $rules = array_merge($rules, getSignatoryRules());
-
         return $rules;
     }
 
@@ -55,7 +54,6 @@ class ProjectCashAdvanceStoreRequest extends FormRequest
             'lq_item_group.*.lq_purpose.required_if' => 'Atleast 1 Budget Item Purpose is required.',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
-
         return $messages;
     }
 }

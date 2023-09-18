@@ -85,7 +85,7 @@ class CheckVoucherController extends Controller
             $cv->creator_id = auser()->id;
             $cv->date = $request->request_date;
             $cv->status = $request->status;
-            $cv->payee_id = getPayee($request->payee);
+            $cv->payee_id = $request->vendor_id;
             $cv->bank_id = $request->bank_id;
             $cv->check_num = $request->check_num;
             $cv->check_date = $request->check_date;
@@ -229,7 +229,7 @@ class CheckVoucherController extends Controller
             $cv->creator_id = auser()->id;
             $cv->date = $request->request_date;
             $cv->status = $request->status;
-            $cv->payee_id = getPayee($request->payee);
+            $cv->payee_id = $request->vendor_id;
             $cv->bank_id = $request->bank_id;
             $cv->check_num = $request->check_num;
             $cv->check_date = $request->check_date;

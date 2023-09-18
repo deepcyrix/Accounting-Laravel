@@ -84,7 +84,7 @@ class BudgetAllocationController extends Controller
         $ba->organization_id = auser()->active_organization_id;
         $ba->creator_id = auser()->id;
         $ba->project_id = $project->id;
-        $ba->payee_id = getPayee($request->payee);
+        $ba->payee_id = $request->vendor_id;
 
         $ba->requestor = $request->requestor;
         $ba->purpose = $request->purpose;
@@ -494,7 +494,7 @@ class BudgetAllocationController extends Controller
             $ba->purpose = $request->purpose;
             $ba->request_date = $request->request_date;
 
-            $ba->payee_id = getPayee($request->payee);
+            $ba->payee_id = $request->vendor_id;
             $ba->frequency = $request->frequency;
 
             if ($request->frequency == 'onetime') {

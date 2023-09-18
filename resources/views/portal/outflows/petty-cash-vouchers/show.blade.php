@@ -150,7 +150,7 @@
             'submit_url'=> route('portal.petty-cash-vouchers.submit',$cipher)
           ])
         @endif
-        
+
         @if($voucher->status == 'submitted')
           @include('_partials.forms.file-upload', [
             'entity' => 'Petty Cash Voucher',
@@ -167,7 +167,7 @@
           @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
             @include('_partials.forms.prf-create', [
               'side' => 'portal',
-              'ca' => $voucher
+              'entry' => $voucher
             ])
           @endif
         @endif

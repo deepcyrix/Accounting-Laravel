@@ -82,7 +82,7 @@ class CashVoucherController extends Controller
             $cv->date = $request->request_date;
             $cv->receiver = $request->receiver;
             $cv->address = $request->address;
-            $cv->payee_id = getPayee($request->payee);
+            $cv->payee_id = $request->vendor_id;
             $cv->total_amt = $request->total_amt;
             $cv->status = $request->status;
             $cv->save();
@@ -169,7 +169,7 @@ class CashVoucherController extends Controller
             $cv->date = $request->request_date;
             $cv->receiver = $request->receiver;
             $cv->address = $request->address;
-            $cv->payee_id = getPayee($request->payee);
+            $cv->payee_id = $request->vendor_id;
             $cv->total_amt = $request->total_amt;
             $cv->status = $request->status;
             $cv->save();

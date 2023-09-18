@@ -148,7 +148,7 @@ class PaymentRequestController extends Controller
             // $pr->status = $request->status;
             $pr->req_payment_date = $request->req_payment_date;
             $pr->instructions = $request->instructions;
-            $pr->payee_id = getPayee($request->payee);
+            $pr->payee_id = $request->vendor_id;
             $pr->tax_code_id = $request->tax_code_id;
             $pr->save();
             createSignatories($pr, $request);
@@ -427,7 +427,7 @@ class PaymentRequestController extends Controller
             // $pr->status = $request->status;
             $pr->req_payment_date = $request->req_payment_date;
             $pr->instructions = $request->instructions;
-            $pr->payee_id = getPayee($request->payee);
+            $pr->payee_id = $request->vendor_id;
             $pr->tax_code_id = $request->tax_code_id;
             $pr->save();
 
@@ -639,7 +639,7 @@ class PaymentRequestController extends Controller
             // $pr->status = $request->status;
             $pr->req_payment_date = $request->req_payment_date;
             $pr->instructions = $request->instructions;
-            $pr->payee_id = getPayee($request->payee);
+            $pr->payee_id = $request->vendor_id;
             $pr->tax_code_id = $request->tax_code_id;
             $pr->save();
 

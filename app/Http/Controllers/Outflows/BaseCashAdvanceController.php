@@ -149,24 +149,6 @@ class BaseCashAdvanceController extends Controller
         );
     }
 
-    public function processProject($project)
-    {
-        if (is_numeric($project)) {
-            $project = Project::find($project);
-            if (!$project) {
-                return redirect()
-                    ->route($this->getReturnPath('index'))
-                    ->withDanger('Invalid Project ID received');
-            }
-        } else {
-            $project = Project::create([
-                'name' => $project,
-            ]);
-        }
-
-        return $project->id;
-    }
-
     public function quickStore(Request $request)
     {
         $request->validate((new $this->quickRequestClass())->rules());
@@ -184,7 +166,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->purpose = $request->purpose;
 
             if ($this->kbModulePlural == 'project-cash-advances') {
-                $advanceEntry->project_id = $this->processProject($request->project);
+                $advanceEntry->project_id = $request->project_id;
             }
             $advanceEntry->save();
             createSignatories($advanceEntry, $request);
@@ -232,7 +214,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->budget_amt = $request->budget_amt;
             $advanceEntry->purpose = $request->purpose;
             if ($this->kbModulePlural == 'project-cash-advances') {
-                $advanceEntry->project_id = $this->processProject($request->project);
+                $advanceEntry->project_id = $request->project_id;
             }
             $advanceEntry->save();
             createSignatories($advanceEntry, $request);
@@ -376,7 +358,7 @@ class BaseCashAdvanceController extends Controller
             $advanceEntry->validated_by = $request->validated_by;
             $advanceEntry->liquidated_by = $request->liquidated_by;
             if ($this->kbModulePlural == 'project-cash-advances') {
-                $advanceEntry->project_id = $this->processProject($request->project);
+                $advanceEntry->project_id = $request->project_id;
             }
             $advanceEntry->save();
             createSignatories($advanceEntry, $request);

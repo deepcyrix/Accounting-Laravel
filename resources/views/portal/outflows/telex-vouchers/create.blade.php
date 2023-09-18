@@ -3,10 +3,10 @@
 @section('title', 'New Telex Voucher')
 
 @section('vendor-styles')
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
@@ -134,10 +134,6 @@
               </div>
               <div class="row">
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1">
-                  {{-- <div class="mb-3">
-                    <input type="text" class="form-control form-control-sm">
-                    <label class="form-label text-center">Approver</label>
-                  </div> --}}
                 </div>
                 <div class="col-lg-6 col-sm-12 order-1 order-md-2">
                   <p>
@@ -168,6 +164,7 @@
   </div>
 @endsection
 
+@section('modals')
 @include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
@@ -186,6 +183,7 @@
     'center' => true
   ])
   @include('_partials.modals.vendor-create')
+@endsection
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>

@@ -11,12 +11,20 @@
       }
     });
 
+    @if(isset($advanceEntry))
+      setDefaultProject({{ $advanceEntry->project_id }});
+    @endif
+
     @if(isset($order))
       setDefaultProject({{ $order->project_id }});
     @endif
 
     @if(isset($invoice))
       setDefaultProject({{ $invoice->project_id }});
+    @endif
+
+    @if(isset($pr))
+      setDefaultProject({{ $pr->project_id }});
     @endif
 
     @if(isset($ot))

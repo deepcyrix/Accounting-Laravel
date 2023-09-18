@@ -3,10 +3,10 @@
 @section('title', 'Edit Check Voucher')
 
 @section('vendor-styles')
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
@@ -182,7 +182,7 @@
 @endsection
 
 @section('modals')
-  @include('_partials.modals.confirm', [
+@include('_partials.modals.confirm', [
     'modalId' => 'modal-remove-repeater-item',
     'modalTitle' => 'You are about to remove this signatory',
     'subline' => 'Are you sure you want to remove this item?',
@@ -216,6 +216,7 @@
   'entry' => $voucher->id,
   'modelClass' => get_class($voucher)
 ])
+@include('_partials.jshelpers.currency-format-js')
 @include('_partials.forms.fields.vendors-dropdown-js')
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
