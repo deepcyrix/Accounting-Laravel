@@ -237,7 +237,7 @@
       }
     });
   });
-  $('#reset-btn').click(function() {
+  $('#draft-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
       Swal.fire({

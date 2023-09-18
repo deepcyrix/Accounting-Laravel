@@ -608,7 +608,7 @@
         }
       });
     });
-    $('#reset-btn').click(function() {
+    $('#draft-btn').click(function() {
       caFlag = $('#ca_selected').val();
       if(caFlag){
         $('#prf_status').val('draft');
