@@ -40,15 +40,15 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Related CALF Entry:</td>
                         <td class="col-8 p-1">
-                          <input type="hidden" name="cash_advance_id" value="{{ $advanceEntry->id }}">
-                          <a href="{{ route('portal.cash-advances.show', vaultin($advanceEntry->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $advanceEntry->code }}</a>
+                          <input type="hidden" name="cash_advance_id" value="{{ $ca->id }}">
+                          <a href="{{ route('portal.cash-advances.show', vaultin($ca->code)) }}" target="_blank"><i class="ti ti-external-link me-1"></i>{{ $ca->code }}</a>
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Requested By:</td>
                         <td class="col-8 ps-2">
-                          <input type="hidden" name="requestor" value="{{ $advanceEntry->requestor }}">
-                          {{ $advanceEntry->requestor }}
+                          <input type="hidden" name="requestor" value="{{ $ca->requestor }}">
+                          {{ $ca->requestor }}
                         </td>
                       </tr>
                       <tr>
@@ -129,8 +129,8 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Purpose of Request:</td>
                         <td class="col-8 ps-2">
-                          <input type="hidden" name="purpose" value="{{ $advanceEntry->purpose }}">
-                          {{ $advanceEntry->purpose }}
+                          <input type="hidden" name="purpose" value="{{ $ca->purpose }}">
+                          {{ $ca->purpose }}
                         </td>
                       </tr>
                       <tr>
@@ -159,7 +159,7 @@
                             <div class="col-2 fw-bold text-end">Amount</div>
                           </div>
                           <hr class="m-0 mt-0">
-                          @foreach($advanceEntry->liquidations as $lq)
+                          @foreach($ca->liquidations as $lq)
                           <div class="row">
                             <div class="col-5">{{ $lq->budget_item }}</div>
                             <div class="col-5">SD{{ $lq->purpose }}</div>
@@ -171,7 +171,7 @@
                             {{-- <div class="col-6"></div> --}}
                             <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                             <div class="col-3 text-end" style="border-bottom-style: double;">
-                              {{ monefy($advanceEntry->budget_amt) }}
+                              {{ monefy($ca->budget_amt) }}
                             </div>
                           </div>
                         </td>
