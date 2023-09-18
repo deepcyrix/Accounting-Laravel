@@ -11,37 +11,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
-<style>
-  /* Chrome, Safari, Edge, Opera */
-  input::-webkit-outer-spin-button,
-  input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  /* Firefox */
-  input[type=number] {
-    -moz-appearance: textfield;
-  }
-  table td {
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  table td textarea {
-    height: 100%;
-    width: 100%;
-    border: none;
-  }
-  table td input {
-    height: 100%;
-    width: 100%;
-    border: none;
-  }
-  .table-hover>tbody>tr:hover>*{
-    --tblr-table-accent-bg: none;
-  }
-
-</style>
+@include('_partials.voucher-style')
 @endsection
 
 @section('content')
@@ -60,15 +30,7 @@
                     <div class="row mb-2">
                       <label class="form-label col-3 my-auto text-uppercase">Payee</label>
                       <div class="col">
-                        <select class="form-control payeeselect" name="vendor_id" id="payee-select">
-                            <option selected disabled>Select Payee</option>
-                            @foreach($payees as $payee)
-                              <option id="{{ $payee->code }}" value="{{ $payee->id }}"
-                                {{ $voucher->payee_id == $payee->id ? 'selected':''}}>
-                                {{ $payee->entry }}
-                              </option>
-                            @endforeach
-                          </select>
+                        @include('_partials.forms.fields.vendors-dropdown')
                       </div>
                     </div>
                   </div>
@@ -198,26 +160,7 @@
                   </div>
                 </div>
               </div>
-              {{-- <div class="row">
-                <div class="col-lg-4 col-sm-12">
-                  <div class="mb-3">
-                    <label class="form-label">Prepared By:</label>
-                    <input type="text" class="form-control">
-                  </div>
-                </div>
-                <div class="col-lg-4 col-sm-12">
-                  <div class="mb-3">
-                    <label class="form-label">Certified Correct By: </label>
-                    <input type="text" class="form-control">
-                  </div>
-                </div>
-                <div class="col-lg-4 col-sm-12">
-                  <div class="mb-3">
-                    <label class="form-label">Approved By: </label>
-                    <input type="text" class="form-control">
-                  </div>
-                </div>
-              </div> --}}
+              @include('_partials.signatories.create-page')
             </div>
           </form>
         </div>
@@ -239,7 +182,24 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.vendor-create')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.vendor-create')
 @endsection
 
 @section('vendor-scripts')
@@ -249,6 +209,13 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+@include('_partials.signatories.edit-page-js', [
+  'module' => 'check-vouchers',
+  'entry' => $voucher->id,
+  'modelClass' => get_class($voucher)
+])
 @include('_partials.forms.fields.vendors-dropdown-js')
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
@@ -282,35 +249,6 @@
       dropdownAutoWidth: true,
       width: '100%'
     });
-    $(".payeeselect").select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-      tags: true
-    });
-    // Select2 Client with Logo
-    $(".approverselect").select2({
-      templateResult: formatResult,
-      templateSelection: formatSelect,
-      dropdownAutoWidth: true,
-      width: '100%'
-    });
-    function formatSelect (avatar) {
-      if (!avatar.id) {
-        return avatar.text;
-      }
-
-      var clientlogo = avatar.element.dataset.logo;
-      var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-      return $avatar;
-    };
-    function formatResult (avatar) {
-      if (!avatar.id) {
-        return avatar.text;
-      }
-      var clientlogo = avatar.element.dataset.logo;
-      var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-      return $avatar;
-    };
   </script>
   <script type="text/javascript">
     var totalAmt = $('#total_amt');
@@ -330,10 +268,8 @@
        });
       totalAmt.val(total);
       totalText.html('<strong class="text-success">' + formatter.format(total) + '</strong>');
-      // compareMsg();
     });
   </script>
-
   <script type="text/javascript" defer>
     $('#reset-btn').click(function(event) {
       event.preventDefault();

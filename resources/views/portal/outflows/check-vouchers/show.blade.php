@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style>
   table td {
     padding: 0 !important;
@@ -265,24 +266,10 @@
       <div class="col-lg-3">
         @if($voucher->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
-            'ca' => $voucher,
+            'entry' => $voucher,
             'edit_url' => route('portal.check-vouchers.edit',$cipher),
             'submit_url'=> route('portal.check-vouchers.submit',$cipher)
           ])
-        @endif
-
-        @if($voucher->paymentRequest)
-        @include('_particles.related-prf', [
-          'side' => 'portal',
-          'pr' => $voucher->paymentRequest
-        ])
-        @else
-          @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
-            @include('_partials.forms.prf-create', [
-              'side' => 'portal',
-              'ca' => $voucher
-            ])
-          @endif
         @endif
 
         @if($voucher->status == 'submitted')
@@ -292,9 +279,25 @@
           ])
         @endif
 
+        @if($voucher->payment_request_id)
+        @include('_particles.related-prf', [
+          'side' => 'portal',
+          'pr' => $voucher->paymentRequest
+        ])
+        @else
+          @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
+            @include('_partials.forms.prf-create', [
+              'side' => 'portal',
+              'entry' => $voucher
+            ])
+          @endif
+        @endif
+
         @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
           @if($voucher->creator_id == auser()->id)
-            @include('_partials.forms.approve-entry', ['url' => route('portal.check-vouchers.approve', $cipher)])
+            @include('_partials.forms.approve-entry',[
+              'url' => route('portal.check-vouchers.approve', $cipher)
+            ])
           @endif
         @endif
 
@@ -307,7 +310,9 @@
           @include('_particles.print-doc')
         @endif
 
-        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Check Voucher'])
+        @include('_partials.displays.activity-log', [
+          'activities' => $activities, 'entity' => 'Check Voucher'
+        ])
       </div>
     </div>
   </div>

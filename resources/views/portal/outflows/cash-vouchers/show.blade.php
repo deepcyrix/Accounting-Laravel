@@ -167,17 +167,19 @@
             'pr' => $voucher->paymentRequest
           ])
         @else
-          @if($voucher->status == 'uploaded')
+          @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
             @include('_partials.forms.prf-create', [
               'side' => 'portal',
-              'advanceEntry' => $voucher
+              'entry' => $voucher
             ])
           @endif
         @endif
 
         @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
           @if($voucher->creator_id == auser()->id)
-            @include('_partials.forms.approve-entry', ['url' => route('portal.cash-vouchers.approve', $cipher)])
+            @include('_partials.forms.approve-entry',[
+              'url' => route('portal.cash-vouchers.approve', $cipher)
+            ])
           @endif
         @endif
 
@@ -190,7 +192,9 @@
           @include('_particles.print-doc')
         @endif
 
-        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Cash Voucher'])
+        @include('_partials.displays.activity-log', [
+          'activities' => $activities, 'entity' => 'Cash Voucher'
+        ])
       </div>
     </div>
   </div>

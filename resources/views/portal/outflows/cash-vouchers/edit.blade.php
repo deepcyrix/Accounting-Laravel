@@ -59,11 +59,10 @@
                   </div>
                 </div>
                 <div class="col-lg-4 col-sm-12 order-last">
-                  <h1 class="text-center">CASH VOUCHER</h1>
+                  <h1 class="text-center text-uppercase">CASH VOUCHER</h1>
                   <div class="form-group row">
                     <label class="form-label col-3">CAV No.</label>
                     <div class="col">
-                      {{-- <input type="text" class="form-control form-control-sm"> --}}
                       <strong><u>{{ $voucher->code }}</u></strong>
                     </div>
                   </div>
@@ -172,7 +171,10 @@
             'pr' => $pr
           ])
         @endif
-        @include('_partials.form-group-buttons', ['hasKnockout' => true])
+        @include('_partials.form-group-buttons', [
+          'submitText' => 'Save for Printing',
+          'submitIcon' => 'printer'
+        ])
       </div>
     </div>
   </div>
@@ -202,7 +204,7 @@
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_partials.modals.customer-create-js')
+  @include('_partials.modals.vendor-create-js')
 @endsection
 
 @section('page-scripts')
@@ -305,8 +307,6 @@
           }).then(function(result) {
           if (result.value) {
             $('#cv_status').val('submitted');
-            // var selva = $('#approver-select').val();
-            // $('#reviewer_inp').val(selva);
             $("#cv-form")[0].submit();
           } else if (result.dismiss === "cancel") {
           }
