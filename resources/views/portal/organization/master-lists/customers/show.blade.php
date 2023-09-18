@@ -73,7 +73,8 @@
                       <th class="dtheader">Status</th>
                       <th class="dtheader">Project</th>
                       <th class="dtheader">Customer</th>
-                      <th class="dtheader">Total Paid Balance</th>
+                      <th class="dtheader">Stage</th>
+                      <th class="dtheader">Total Paid</th>
                       <th class="dtheader text-center">Created At</th>
                     </tr>
                   </thead>
@@ -89,8 +90,14 @@
                               {{ $project->name }}
                             </div>
                             <div class="ms-auto">
-                              Total Amount:
-                              {{ $project->amount }}
+                              <div>
+                                Total Amount:
+                                {{ $project->amount }}
+                              </div>
+                              <div>
+                                Total Paid:
+                                {{ $invoice->sum('ptd') }}
+                              </div>
                             </div>
                           </div>
                         </td>
@@ -100,7 +107,9 @@
                         <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
                         </td>
                         <td>
-                          {{ $record->code }}
+                          <a href="{{ route('portal.progress-billing-invoices.show',vaultin($record->code)) }}">
+                            {{ $record->code }}
+                          </a>
                         </td>
                         <td class="text-start">
                           @switch($record->currentStatus()->name)
@@ -125,6 +134,11 @@
                         </td>
                         <td>{{ $record->project->name }}</td>
                         <td>{{ $record->customer->entry }}</td>
+                        <td>{{ $record->downpayments->sortByDesc('id')->first()->description }}
+                          <p class="text-muted form-text text-green">
+                            {{ $record->downpayments->sum('amt_percentage') }}%
+                          </p>
+                        </td>
                         <td>{{ $record->ptd }}</td>
                         <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
                       </tr>

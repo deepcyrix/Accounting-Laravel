@@ -38,9 +38,9 @@ class InvoiceStoreRequest extends FormRequest
             'downpayments' => 'nullable|json',
             'subtotal' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'vat' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
-            'total' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
-            'ewt' => 'nullable|required_with:tax_code_id|numeric|regex:/^\d+(\.\d{1,2})?$/',
-            'totalDue' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'total' => 'required|numeric',
+            'ewt' => 'nullable|required_with:tax_code_id|numeric',
+            'totalDue' => 'required|numeric',
         ];
         $rules = array_merge($rules, getSignatoryRules());
         return $rules;
@@ -50,10 +50,10 @@ class InvoiceStoreRequest extends FormRequest
     {
         $messages = [
             'subtotal.regex' => 'Subtotal invalid format. (use XX.XX format)',
-            'total.regex' => 'Total invalid format. (use XX.XX format)',
+            //'total.regex' => 'Total invalid format. (use XX.XX format)',
             'vat.regex' => 'Total invalid format. (use XX.XX format)',
-            'totalDue.regex' => 'Total invalid format. (use XX.XX format)',
-            'ewt.regex' => 'Total invalid format. (use XX.XX format)',
+            //'totalDue.regex' => 'Total invalid format. (use XX.XX format)',
+            //'ewt.regex' => 'Total invalid format. (use XX.XX format)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
         return $messages;

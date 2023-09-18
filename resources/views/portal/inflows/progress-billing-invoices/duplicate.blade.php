@@ -190,10 +190,10 @@
                     <label class="form-label fw-semibold">Public Notes:</label>
                     <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice Public Notes"></textarea>
                   </div>
-                  <div class="mb-3">
+                  {{-- <div class="mb-3">
                     <label for="remarks" class="form-label fw-semibold">Remarks</label>
                     <input type="text" name="remarks" id="remarks" placeholder="Downpayment,PB1,PB2..." class="form-control">
-                  </div>
+                  </div> --}}
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
                   <div class="invoice-calculations ms-5">
@@ -277,13 +277,19 @@
                     <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a>
 
                     <hr class="mb-3 mt-3" />
-                    <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
+                    <div class="d-flex justify-content-between mb-3">
+                      <input type="hidden" name="total_lewt" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
+                    <div class="d-flex justify-content-between mb-3">
+                      <input type="hidden" name="totalRemaining" data-bind='value: remainingTotal()' required>
+                      <span class="w-px-100"><strong>Remaining Balance</strong></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(remainingTotal())'></span>
+                    </div>
                     <div class="d-flex justify-content-between">
-                      <span class="w-px-100"><strong>Total Amount of Downpayment</strong></span>
+                      <input type="hidden" name="totalDue" data-bind='value: amtDownTotal()' required>
+                      <span class="w-px-100"><strong>Balance</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDownTotal())'></span>
                     </div>
                   </div>
@@ -419,7 +425,9 @@
     var self = this;
 
     self.id = ko.observable(item ? item.id : '');
-    self.dwn_desc = ko.observable(item ? item.description : '');
+    self.dwn_desc = ko.observable(item ? item.description : '').extend({
+      required: {message:'Progress Percentage Description is required '},
+    });
     self.dwn_percent = ko.observable( item ? item.amt_percentage : parseFloat(1));
     self.restrictToRange = function (data, event) {
           var value = parseFloat(self.dwn_percent());
@@ -437,7 +445,7 @@
           }
       };
       self.dwn_amt = ko.pureComputed(function (){
-        var rtn = rootViewModel.grandTotal();
+        var rtn = rootViewModel.amtDueTotal();
         num = self.dwn_percent();
         if(num){
           less = rtn * num /100;
@@ -445,8 +453,9 @@
         else{
           less = 0;
         }
-        return less;
+        return less.toFixed(2);
       });
+      self.errors = ko.validation.group(self);
   }
 
   var ItemLine = function(invItem) {
@@ -616,25 +625,32 @@
 
     self.amtDueTotal = ko.pureComputed(function() {
       var total = 0;
-      $.each(self.downlines(), function() {
-        total += parseFloat(this.dwn_amt());
-      });
-      $.each(self.downlinesNew(), function() {
-        total += parseFloat(this.dwn_amt());
-      });
+      // $.each(self.downlines(), function() {
+      //   total += parseFloat(this.dwn_amt());
+      // });
       if(total > 0){
         var rtn = parseFloat(self.grandTotal()) - parseFloat(total);
         return rtn.toFixed(2);
       } else {
-        return self.grandTotal();
+        return self.grandTotal() - parseFloat(self.lessEwt());
+      }
+    });
+
+    self.remainingTotal = ko.pureComputed(function() {
+      var total = 0;
+      $.each(self.downlines(), function() {
+        total += parseFloat(this.dwn_amt());
+      });
+      if(total > 0){
+        var rtn = parseFloat(total);
+        return rtn.toFixed(2);
+      } else {
+        return 0;
       }
     });
 
     self.amtDownTotal = ko.pureComputed(function() {
       var total = 0;
-      $.each(self.downlines(), function() {
-        total += parseFloat(this.dwn_amt());
-      });
       $.each(self.downlinesNew(), function() {
         total += parseFloat(this.dwn_amt());
       });
@@ -693,7 +709,15 @@
         });
         return brkdowns
       })
-      return dataToSave;
+      var down = $.map(self.downlines(), function(line){
+      var length = line.errors().length;
+        var messages = line.errors();
+        return {
+          length: length,
+          messages: messages
+        }
+      });
+      return dataToSave,down;
     })
 
     self.draftForm = function() {

@@ -262,12 +262,13 @@
 
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between mb-3">
-                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
+                      <input type="hidden" name="total_lewt" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
                     <div class="d-flex justify-content-between">
-                      <span class="w-px-100"><strong>Total Amount to be Paid</strong></span>
+                      <input type="hidden" name="totalDue" data-bind='value: amtDownTotal()' required>
+                      <span class="w-px-100"><strong>Balance</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDownTotal())'></span>
                     </div>
                   </div>
@@ -373,7 +374,9 @@ var ItemBreakdown = function(){
 
 var DownLine = function(rootViewModel){
   var self = this;
-  self.dwn_desc = ko.observable();
+  self.dwn_desc = ko.observable().extend({
+    required: {message:'Progress Percentage Description is required '},
+  });
   self.dwn_percent = ko.observable(1);
   self.restrictToRange = function (data, event) {
         var value = parseFloat(self.dwn_percent());
@@ -391,7 +394,7 @@ var DownLine = function(rootViewModel){
         }
     };
   self.dwn_amt = ko.pureComputed(function (){
-    var rtn = rootViewModel.grandTotal();
+    var rtn = rootViewModel.amtDueTotal();
     num = self.dwn_percent();
     if(num){
       less = rtn * num /100;
@@ -399,8 +402,9 @@ var DownLine = function(rootViewModel){
     else{
       less = 0;
     }
-    return less;
+    return less.toFixed(2);
   });
+  self.errors = ko.validation.group(self);
   //self.dwn_amt = ko.observable(parseFloat(0));
 }
 
@@ -618,7 +622,15 @@ var ItemTotal = function() {
       });
       return brkdowns
     })
-    return dataToSave;
+    var down = $.map(self.downlines(), function(line){
+      var length = line.errors().length;
+        var messages = line.errors();
+        return {
+          length: length,
+          messages: messages
+        }
+    });
+    return dataToSave,down;
   })
 
   self.draftForm = function() {
