@@ -289,8 +289,6 @@
             </div>
           </section>
 
-          @include('_partials.signatories.show-page', ['entry' => $pr])
-
           @if($pr->paymentRequestItems()->count() > 0)
             <hr class="mt-0">
             <div class="row mt-3 pagebreak">

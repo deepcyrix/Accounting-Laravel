@@ -150,7 +150,7 @@
                           @include('_partials.forms.fields.vendors-dropdown')
                         </td>
                       </tr>
-                      <tr>
+                      <tr style="display: none;" id="budget-portion">
                         <td class="col-4 trlabel ps-2">Budget Description and Breakdown:</td>
                         <td class="col-8 m-0 pb-1 pt-1">
                           <div class="row">
@@ -168,7 +168,6 @@
                           @endforeach
                           <hr class="m-0 mt-0">
                           <div class="row">
-                            {{-- <div class="col-6"></div> --}}
                             <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                             <div class="col-3 text-end" style="border-bottom-style: double;">
                               {{ monefy($pca->budget_amt) }}
@@ -184,7 +183,7 @@
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Project/Client Name:</td>
-                        <td class="col-8 ps-2">
+                        <td class="col-8 p-1">
                           @include('_partials.forms.fields.projects-dropdown')
                         </td>
                       </tr>
@@ -241,6 +240,13 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'payment-requests'
+])
+@include('_partials.jshelpers.currency-format-js')
+@include('_partials.forms.fields.vendors-dropdown-js')
 <script type="text/javascript">
   $(".calfselect").select2({
     dropdownAutoWidth: true,
