@@ -139,8 +139,7 @@
                 </p>
               </div>
             </div>
-
-            @include('_partials.signatories', ['signatories' => $signatories])
+            @include('_partials.signatories.show-page', ['entry' => $voucher])
           </div>
         </div>
       </div>
@@ -148,7 +147,7 @@
       <div class="col-lg-3">
         @if($voucher->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
-            'ca' => $voucher,
+            'entry' => $voucher,
             'edit_url' => route('portal.cash-vouchers.edit',$cipher),
             'submit_url'=> route('portal.cash-vouchers.submit',$cipher)
           ])
@@ -170,7 +169,7 @@
           @if($voucher->status == 'uploaded')
             @include('_partials.forms.prf-create', [
               'side' => 'portal',
-              'ca' => $voucher
+              'advanceEntry' => $voucher
             ])
           @endif
         @endif

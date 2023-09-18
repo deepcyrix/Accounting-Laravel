@@ -41,9 +41,10 @@ class InterfaceController extends Controller
     public function getCustomer($id)
     {
         $customer = Customer::find($id);
-        $address = $customer->primaryAddress() ? $customer->primaryAddress()->entry_display : null;
-
-        return response()->json(['customer' => $customer, 'address' => $address]);
+        $address = optional($customer->primaryAddress())->entry_display;
+        return response()->json([
+            'customer' => $customer, 'address' => $address
+        ]);
     }
 
     public function getVendors()
@@ -58,20 +59,30 @@ class InterfaceController extends Controller
     public function getVendor($id)
     {
         $vendor = Vendor::find($id);
-        $address = $vendor->primaryAddress() ? $vendor->primaryAddress()->entry_display : null;
-
+        $address = optional($vendor->primaryAddress())->entry_display;
         return response()->json([
-            'vendor' => $vendor,
-            'address' => $address,
-            'formAddress' => $vendor->primaryAddress() ?? null,
+            'vendor' => $vendor, 'address' => $address
         ]);
+    }
+
+    public function getProjects()
+    {
+        return response()->json(['results' => Project::organizationWide()
+            ->where('status', 'active')
+            ->get()
+            ->map(fn ($project) => ['id' => $project->id, 'text' => $project->name]),
+        ]);
+    }
+
+    public function getProject($id)
+    {
+        return response()->json(Project::findOrFail($id));
     }
 
     public function getSignatories($type)
     {
         $signatories = DefaultSignatory::organizationWide()
                 ->typeWide($type)->get()->sortBy('level');
-
         return response()->json($signatories);
     }
 
@@ -110,30 +121,5 @@ class InterfaceController extends Controller
         }
 
         return response()->json($signatories);
-    }
-
-    public function saveSignatories(Request $request)
-    {
-        // $vendor = Vendor::find($id);
-        // $address = $vendor->primaryAddress() ? $vendor->primaryAddress()->entry_display : null;
-        // return response()->json([
-        //     'vendor' => $vendor,
-        //     'address' => $address,
-        //     'formAddress' => $vendor->primaryAddress() ?? null
-        // ]);
-    }
-
-    public function getProjects()
-    {
-        return response()->json(['results' => Project::organizationWide()
-            ->where('status', 'active')
-            ->get()
-            ->map(fn ($project) => ['id' => $project->id, 'text' => $project->name]),
-        ]);
-    }
-
-    public function getProject($id)
-    {
-        return response()->json(Project::findOrFail($id));
     }
 }

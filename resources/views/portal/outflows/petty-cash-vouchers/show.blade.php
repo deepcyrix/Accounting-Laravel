@@ -138,7 +138,7 @@
               </tr>
             </table>
 
-            @include('_partials.signatories', ['signatories' => $signatories])
+            @include('_partials.signatories.show-page', ['entry' => $voucher])
 
             {{-- <div class="row">
               <div class="col-md-4 col-sm-12">

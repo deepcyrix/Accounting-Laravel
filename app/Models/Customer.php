@@ -96,7 +96,7 @@ class Customer extends Model
 
     public function primaryAddress()
     {
-        return $this->addresses()->where('type', 'primary')->first();
+        return $this->addresses()->typeWide('primary')->first();
     }
 
     public function activeAddress()

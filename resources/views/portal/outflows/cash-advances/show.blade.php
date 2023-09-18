@@ -245,7 +245,7 @@
             @endif
           </section>
 
-          @include('_partials.signatories', ['signatories' => $signatories])
+          @include('_partials.signatories.show-page', ['entry' => $advanceEntry])
         </div>
       </div>
     </div>

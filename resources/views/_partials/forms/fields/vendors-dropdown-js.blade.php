@@ -1,34 +1,9 @@
 <script type="text/javascript">
-  @if(isset($pr))
-  const vendor_id = {{ $pr->vendor_id }};
   var select2Element = $('#vendor-select');
   select2Element.select2({
     dropdownAutoWidth: true,
     width: '100%',
-    ajax: {
-      url: '/get-vendors',
-    }
-  });
-
-  $.ajax({
-      type: 'GET',
-      url: '/get-vendor-details/' + vendor_id,
-  }).then(function (data) {
-      var option = new Option(data.vendor.entry, data.vendor.id, true, true);
-      select2Element.append(option).trigger('change');
-      var event = $.Event('select2:select', {
-        params: {
-          data: {
-            id: vendor_id
-          }
-        }
-      });
-      select2Element.trigger(event);
-  });
-  @else
-  $(".vendorselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
+    placeholder: "Select Payee",
     ajax: {
       url: '/get-vendors',
       dataType: 'json',
@@ -39,7 +14,53 @@
       }
     }
   });
+
+  @if(isset($voucher))
+  console.log({{ $voucher->payee_id }})
+    setDefaultVendor({{ $voucher->payee_id }})
   @endif
+
+  @if(isset($advanceEntry))
+    setDefaultVendor({{ $advanceEntry->vendor_id }})
+  @endif
+
+  @if(isset($allocation))
+    setDefaultVendor({{ $allocation->payee_id }})
+  @endif
+
+  function setDefaultVendor($id) {
+    const vendor_id = $id;
+  $.ajax({
+      type: 'GET',
+      url: '/get-vendor-details/' + vendor_id,
+    }).then(function (response) {
+      var selectedOption = new Option(response.vendor.entry, response.vendor.id, true, true);
+      select2Element.append(selectedOption).trigger('change');
+
+      toggleCustomerInfo('#span-tin', 'TIN', response.vendor.tin);
+      toggleCustomerInfo('#span-email', 'Email', response.vendor.email);
+      toggleCustomerInfo('#span-address', 'Address', response.address);
+      toggleCustomerInfo('#span-contact', 'Contact Number', response.vendor.contact_num, 'yellow');
+      if(response.vendor.tin && response.vendor.email && response.address) {
+        $('#submit-btn').prop('disabled', false);
+        // toastr.info('Payee info loaded', 'Notice!', { "progressBar": true });
+      } else {
+        $('#submit-btn').prop('disabled', true);
+        let errorMessage = 'Please update required information:';
+        if (!response.customer || !response.vendor.tin) {
+          errorMessage += ' <br>Payee TIN is missing.';
+          }
+        if (!response.customer || !response.vendor.email) {
+          errorMessage += ' <br>Payee email is missing.';
+        }
+        if (!response.address) {
+          errorMessage += ' <br>Payee Address is missing.';
+      }
+        toastr.options.allowHtml = true;
+        toastr.error(errorMessage, 'Notice!', { "progressBar": true });
+    }
+  });
+  }
 
   $(document).on('click', '.store-vendor', function () {
     var url = route('core.vendors.ajaxStore');
@@ -87,11 +108,11 @@
       modal.find('#tin').val(data.vendor.tin);
       modal.find('#email_address').val(data.vendor.email);
       modal.find('#contact_num').val(data.vendor.contact_num);
-      modal.find('#line').val(data.formAddress.line);
-      modal.find('#city').val(data.formAddress.city);
-      modal.find('#region').val(data.formAddress.region);
-      modal.find('#country').val(data.formAddress.country);
-      modal.find('#zip').val(data.formAddress.zip);
+      modal.find('#line').val(data.vendor.line);
+      modal.find('#city').val(data.vendor.city);
+      modal.find('#region').val(data.vendor.region);
+      modal.find('#country').val(data.vendor.country);
+      modal.find('#zip').val(data.vendor.zip);
     });
   });
 

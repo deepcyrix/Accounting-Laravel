@@ -257,7 +257,7 @@
               </tr>
             </table> --}}
 
-            @include('_partials.signatories', ['signatories' => $signatories])
+            @include('_partials.signatories.show-page', ['entry' => $voucher])
           </div>
         </div>
       </div>
