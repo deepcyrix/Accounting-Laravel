@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.voucher-style')
 @endsection
@@ -23,7 +24,7 @@
             <div class="card-body">
               @include('_partials.displays.org-info', ['organization' => $organization])
               <div class="row d-flex justify-content-between">
-                <div class="col-lg-6 col-sm-12 order-2 order-md-1">
+                <div class="col-lg-4 col-sm-12 order-2 order-md-1">
                   <div class="form-group row">
                     <label class="form-label col-3">R.C No.</label>
                     <div class="col">
@@ -60,7 +61,6 @@
                   <div class="form-group row">
                     <label class="form-label col-3">TXV No.</label>
                     <div class="col">
-                      {{-- <input type="text" class="form-control form-control-sm"> --}}
                       <small>{{ '<<Auto>>' }}</small>
                     </div>
                   </div>
@@ -126,7 +126,6 @@
                         <input type="hidden" name="total_amt" id="total_amt" value="0.00">
                         <span id="total_amt_breakdown">&#x20B1; 0.00</span>
                         <input type="hidden" name="status" value="draft" id="cv_status">
-                        {{-- <input type="hidden" name="reviewer_id" id="reviewer_inp"> --}}
                       </td>
                       <th class="col"></th>
                     </tr>
@@ -148,7 +147,7 @@
                   </p>
                 </div>
               </div>
-              @include('_partials.signatories-form', ['signatories' => $signatories])
+              @include('_partials.signatories.create-page')
             </div>
           </form>
         </div>
@@ -169,18 +168,38 @@
   </div>
 @endsection
 
-@section('modals')
-@include('_partials.modals.vendor-create')
-@endsection
+@include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.vendor-create')
 
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
   @include('_partials.modals.vendor-create-js')
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'telex-vouchers'
+])
+@include('_partials.jshelpers.currency-format-js')
 @include('_partials.forms.fields.vendors-dropdown-js')
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
@@ -208,37 +227,6 @@
         }
       });
     }
-  </script>
-  <script type="text/javascript">
-    $(".payeeselect").select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-      tags: true
-    });
-    // Select2 Client with Logo
-    $(".approverselect").select2({
-      templateResult: formatResult,
-      templateSelection: formatSelect,
-      dropdownAutoWidth: true,
-      width: '100%'
-    });
-    function formatSelect (avatar) {
-      if (!avatar.id) {
-        return avatar.text;
-      }
-
-      var clientlogo = avatar.element.dataset.logo;
-      var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-      return $avatar;
-    };
-    function formatResult (avatar) {
-      if (!avatar.id) {
-        return avatar.text;
-      }
-      var clientlogo = avatar.element.dataset.logo;
-      var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-      return $avatar;
-    };
   </script>
   <script type="text/javascript">
     var totalAmt = $('#total_amt');
@@ -305,8 +293,6 @@
           }).then(function(result) {
           if (result.value) {
             $('#cv_status').val('submitted');
-            // var selva = $('#approver-select').val();
-            // $('#reviewer_inp').val(selva);
             $("#cv-form")[0].submit();
           } else if (result.dismiss === "cancel") {
           }

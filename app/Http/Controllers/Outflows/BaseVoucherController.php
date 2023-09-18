@@ -296,6 +296,7 @@ class BaseVoucherController extends Controller
             $voucher->total_amt = $request->total_amt;
             $voucher->status = $request->status;
             $voucher->save();
+            createSignatories($voucher, $request);
 
             $voucherField = $this->getVoucherField();
             $count = count($request->cv_item_group);

@@ -59,7 +59,7 @@
                   </div>
                 </div>
                 <div class="col-lg-4 col-sm-12 order-last">
-                  <h1 class="text-center text-uppercase">CASH VOUCHER</h1>
+                  <h1 class="text-center">CASH VOUCHER</h1>
                   <div class="form-group row">
                     <label class="form-label col-3">CAV No.</label>
                     <div class="col">
