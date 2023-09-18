@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
 <style>
@@ -29,7 +30,7 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="oi-form" action="{{ route('portal.other-inflows.store') }}" method="POST" enctype="multipart/form-data">
+        <form id="oi-form" class="needs-validation" novalidate action="{{ route('portal.other-inflows.store') }}" method="POST" enctype="multipart/form-data">
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
@@ -399,7 +400,6 @@
           reverseButtons: true,
           }).then(function(result) {
           if (result.value) {
-            $('#prf_status').val('submitted');
             $("#oi-form")[0].submit();
           } else if (result.dismiss === "cancel") {
           }
