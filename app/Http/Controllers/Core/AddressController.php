@@ -174,10 +174,11 @@ class AddressController extends Controller
 
         $modelClass = $modelClass::where('code', $decipher)->first();
 
+        $previous_url = url()->previous();
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
-            ['name' => "Documents"],
-            ['link'=> route('core.' . underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()) . '.index'), 'name'=> snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Documents'],
+            ['link'=> $previous_url, 'name'=> snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
             ['name'=> 'Address Book'],
         ];
 

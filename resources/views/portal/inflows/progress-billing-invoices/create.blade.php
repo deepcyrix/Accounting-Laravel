@@ -261,13 +261,13 @@
                     <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a>
 
                     <hr class="mb-3 mt-3" />
-                    <div class="d-flex justify-content-between">
+                    <div class="d-flex justify-content-between mb-3">
                       <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
                     <div class="d-flex justify-content-between">
-                      <span class="w-px-100"><strong>Total Amount of Downpayment</strong></span>
+                      <span class="w-px-100"><strong>Total Amount to be Paid</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDownTotal())'></span>
                     </div>
                   </div>
@@ -386,7 +386,7 @@ var DownLine = function(rootViewModel){
             self.dwn_percent(1);
         }
         // Check if the value is greater than 100, set it to 100
-        else if (value >= 100) {
+        else if (value > 100) {
             self.dwn_percent(1);
         }
     };
@@ -428,12 +428,14 @@ var ItemLine = function() {
       }
     });
     return vat
-  }).extend({
-    notGreater: {
-      params: self.quantity,
-      message: 'Quantity Breakdown must not be greater than quantity '
-    }
-  }).extend({validatable: true});
+  })
+  // .extend({
+  //   notGreater: {
+  //     params: self.quantity,
+  //     message: 'Quantity Breakdown must not be greater than quantity '
+  //   }
+  // })
+  .extend({validatable: true});
 
   self.errors = ko.validation.group(self);
 
@@ -548,9 +550,9 @@ var ItemTotal = function() {
 
   self.amtDueTotal = ko.pureComputed(function() {
     var total = 0;
-    $.each(self.downlines(), function() {
-      total += parseFloat(this.dwn_amt());
-    });
+    // $.each(self.downlines(), function() {
+    //   total += parseFloat(this.dwn_amt());
+    // });
     if(total > 0){
       var rtn = parseFloat(self.grandTotal()) - parseFloat(total);
       return rtn.toFixed(2);

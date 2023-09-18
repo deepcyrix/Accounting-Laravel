@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers\Portal\Organization;
+
+use App\Models\Customer;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+class CustomerController extends Controller
+{
+    public function show(Request $request, $cipher)
+    {
+        $organization = auser()->organization;
+        $decipher = vaultout($cipher);
+        $customer = Customer::where('code', $decipher)->with('invoices')->first();
+        $invoices = $customer->invoices()->where('category','progress-billing')->paginate(10);
+
+        $invoices->setCollection($invoices->groupBy('project'));
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Master List'],
+            ['name' => $organization->name],
+            ['link' => route('portal.master-lists.customers'), 'name' => 'Customers'],
+            ['name' => $customer->entry]
+        ];
+
+        return view('portal.organization.master-lists.customers.show', compact(
+            'breadcrumbs',
+            'organization',
+            'cipher',
+            'customer',
+            'invoices'
+        ));
+    }
+
+    public function destroy($id)
+    {
+        $si = Customer::find($id)->delete();
+
+        return redirect()->route('portal.master-lists.customers')->with('success', 'Successfully Deleted Customer');
+    }
+
+    public function batchDelete(BulkActionsRequest $request)
+    {
+        $bulkids = explode(',', $request->bulkids);
+        $customers = Customer::find($bulkids);
+
+        foreach ($customers as $customer) {
+            $customer->delete();
+        }
+
+        return redirect()->route('portal.master-lists.customers')
+            ->with('success', 'Selected entries have been deleted!');
+    }
+}

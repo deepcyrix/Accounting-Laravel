@@ -93,6 +93,13 @@ class Invoice extends Model
     ];
 
     // protected $observables = ['uploaded', 'submitted'];
+    protected $appends = ['viewProject'];
+
+
+    public function getViewProjectAttribute()
+    {
+        return $this->project->name;
+    }
 
     public function hasFormFile()
     {
