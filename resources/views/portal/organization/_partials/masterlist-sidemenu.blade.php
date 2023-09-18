@@ -9,11 +9,11 @@
       'icon' => 'friends'
     ])
 
-    {{-- @include('_partials.sidemenu-item', [
+    @include('_partials.sidemenu-item', [
       'route' => 'portal.master-lists.projects',
       'label' => 'Projects',
       'description' => 'List of all the organizations project',
       'icon' => 'writing'
-    ]) --}}
+    ])
   </div>
 </div>

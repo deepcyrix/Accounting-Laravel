@@ -6,6 +6,7 @@ use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\DataController;
 use App\Http\Controllers\Portal\Organization\CustomerController;
 use App\Http\Controllers\Portal\Organization\MasterListController;
+use App\Http\Controllers\Portal\Organization\ProjectController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
 use App\Http\Controllers\Portal\Organization\SettingsController;
 use App\Http\Controllers\Portal\OrganizationController;
@@ -105,4 +106,10 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
     });
     Route::resource('customers', CustomerController::class)->only(['show', 'destroy']);
+
+    Route::controller(ProjectController::class)->prefix('projects')
+        ->name('projects.')->group(function () {
+            Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+    });
+    Route::resource('projects', ProjectController::class)->only(['destroy']);
 });
