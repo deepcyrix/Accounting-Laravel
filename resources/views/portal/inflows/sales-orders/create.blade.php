@@ -16,7 +16,7 @@
 @endsection
 
 @section('content')
-  <div class="container-xl">
+  <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
         <form id="so-form" class="needs-validation" novalidate action="{{ route('portal.sales-orders.store') }}" method="POST" enctype="multipart/form-data">
@@ -24,15 +24,14 @@
         <div class="card card-lg">
           <div class="card-body p-3">
             @include('_partials.displays.org-info', ['organization' => $organization])
-            <div class="row mb-3">
-              <div class="col">
-              </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">SALES ORDER FORM</h1>
-              </div>
-              <div class="col">
-              </div>
+            <section id="doc-title">
+              <h1 class="text-center">SALES ORDER FORM</h1>
+              <div id="doc-id" class="text-center mb-3">
+                <strong>SO No.
+                  <span class="text-muted fs-4"><<<span> Auto <span>>></span>
+                </strong>
             </div>
+            </section>
             <div class="row mb-3">
               <div class="col"></div>
               <div class="col-10">

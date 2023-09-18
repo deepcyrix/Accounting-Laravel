@@ -379,6 +379,7 @@ class BaseCashAdvanceController extends Controller
                 $advanceEntry->project_id = $this->processProject($request->project);
             }
             $advanceEntry->save();
+            createSignatories($advanceEntry, $request);
 
             $cashAdvanceField = $this->getCashAdvanceField();
             $this->subModuleClass::where($cashAdvanceField, $advanceEntry->id)->delete();
