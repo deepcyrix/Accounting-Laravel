@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.voucher-style')
 @endsection
@@ -151,7 +152,7 @@
                   </p>
                 </div>
               </div>
-              @include('_partials.signatories-form', ['signatories' => $signatories])
+              @include('_partials.signatories.create-page')
             </div>
           </form>
         </div>
@@ -273,7 +274,7 @@
       });
     });
 
-    $('#draft-btn').click(function() {
+    $('#reset-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
         $('#cv_status').val('draft');

@@ -62,7 +62,7 @@ class PaymentRequestController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
+            ['link' => "/", 'name' => "Home"],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -88,8 +88,8 @@ class PaymentRequestController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create PRF for $organization->name"],
         ];
@@ -359,7 +359,7 @@ class PaymentRequestController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -371,8 +371,8 @@ class PaymentRequestController extends Controller
 
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> '/', 'name' => 'Home'],
-                ['name'=> 'Documents'],
+                ['link'=> '/', 'name' => "Home"],
+                ['name'=> "Documents"],
                 ['link'=> route($this->getReturnPath('index')), 'name' => "$this->ucModuleSingle Forms"],
                 ['name'=>   "$this->ucModuleSingle Form details"],
             ];
@@ -417,8 +417,8 @@ class PaymentRequestController extends Controller
     {
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=> '/', 'name' => 'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name' => "Home"],
+            ['name'=> "Documents"],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -441,7 +441,7 @@ class PaymentRequestController extends Controller
         } else {
             return redirect()
                 ->back()
-                ->withDanger('Invalid action..');
+                ->withDanger("Invalid action..");
         }
     }
 
@@ -452,8 +452,8 @@ class PaymentRequestController extends Controller
     {
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=> '/', 'name' => 'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name' => "Home"],
+            ['name'=> "Documents"],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -476,7 +476,7 @@ class PaymentRequestController extends Controller
             );
         } else {
             return redirect()->back()
-                ->withDanger('Invalid action..');
+                ->withDanger("Invalid action..");
         }
     }
 
@@ -630,7 +630,7 @@ class PaymentRequestController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -765,7 +765,7 @@ class PaymentRequestController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -837,7 +837,7 @@ class PaymentRequestController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -890,7 +890,7 @@ class PaymentRequestController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -942,7 +942,7 @@ class PaymentRequestController extends Controller
             DB::rollback();
 
             return redirect()->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -1074,8 +1074,8 @@ class PaymentRequestController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];

@@ -22,8 +22,8 @@ class MediaController extends Controller
 
         $modelClass = $modelClass::where('code', $decipher)->first();
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name'=>"Home"],
+            ['name' => "Documents"],
             ['link'=> route(userSide() . '.' . underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()) . '.index'), 'name'=> snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
             ['link' => route(userSide() . '.' . underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()) . '.show', vaultin($modelClass->code)), 'name' => snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))
             . ' Entry for ' . snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))

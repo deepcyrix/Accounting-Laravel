@@ -16,7 +16,7 @@ class TaxCodeController extends Controller
         $this->authorize('view-any', TaxCode::class);
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'TaxCodes'],
         ];
 

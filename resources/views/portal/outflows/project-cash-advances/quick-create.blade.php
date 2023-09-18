@@ -156,7 +156,7 @@
       }
     });
   });
-  $('#draft-btn').click(function() {
+  $('#reset-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
       $('#ca_status').val('draft');

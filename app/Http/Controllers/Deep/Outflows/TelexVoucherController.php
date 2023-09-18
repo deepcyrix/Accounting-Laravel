@@ -25,7 +25,7 @@ class TelexVoucherController extends Controller
         $this->authorize('view-any', TelexVoucher::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'Telex Vouchers for ' . $organization->name],
         ];
 
@@ -48,8 +48,8 @@ class TelexVoucherController extends Controller
         $this->authorize('create', TelexVoucher::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.telex-vouchers.index'), 'name'=>'Telex Vouchers'],
             ['name'=> 'Create Telex Voucher Entry for ' . $organization->name],
         ];
@@ -119,7 +119,7 @@ class TelexVoucherController extends Controller
             DB::rollback();
 
             return redirect()->route('deep.telex-vouchers.index')
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -127,8 +127,8 @@ class TelexVoucherController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.telex-vouchers.index'), 'name'=>'Telex Vouchers'],
             ['name'=> 'Edit Telex Voucher Entry for ' . $organization->name],
         ];
@@ -152,7 +152,7 @@ class TelexVoucherController extends Controller
             );
         } else {
             return redirect()->back()
-                ->withDanger('Invalid action..');
+                ->withDanger("Invalid action..");
         }
     }
 
@@ -217,7 +217,7 @@ class TelexVoucherController extends Controller
             DB::rollback();
 
             return redirect()->route('deep.telex-vouchers.index')
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -284,8 +284,8 @@ class TelexVoucherController extends Controller
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $appStatuses = ['submitted', 'reviewed', 'approved'];
             $breadcrumbs = [
-                ['link'=> '/', 'name'=>'Home'],
-                ['name'=> 'Documents'],
+                ['link'=> '/', 'name'=>"Home"],
+                ['name'=> "Documents"],
                 ['link'=> route('deep.telex-vouchers.index'), 'name'=>'Telex Vouchers'],
                 ['name'=>   'Telex Voucher Entry details'],
             ];
@@ -364,8 +364,8 @@ class TelexVoucherController extends Controller
         $this->authorize('archive', TelexVoucher::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
+            ['link'=>'/', 'name'=>"Home"],
+            ['name'=>"Documents"],
             ['link'=> route('deep.telex-vouchers.index'), 'name'=>'Telex Vouchers'],
             ['name'=>'Telex Voucher Archives for ' . $organization->name],
         ];

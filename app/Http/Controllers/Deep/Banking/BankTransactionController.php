@@ -23,7 +23,7 @@ class BankTransactionController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => $organization->name],
             ['link' => '/deep/banking/bank-accounts', 'name' => 'Banks Accounts'],
             ['name' => 'Bank Transactions'],

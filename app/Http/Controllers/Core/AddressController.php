@@ -20,7 +20,7 @@ class AddressController extends Controller
         $this->authorize('view-any', Address::class);
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'Addresss'],
         ];
 
@@ -175,8 +175,8 @@ class AddressController extends Controller
         $modelClass = $modelClass::where('code', $decipher)->first();
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name'=>"Home"],
+            ['name' => "Documents"],
             ['link'=> route('core.' . underscoreToDash(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()) . '.index'), 'name'=> snakeToWords(singularize(method_exists($modelClass, 'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()))],
             ['name'=> 'Address Book'],
         ];

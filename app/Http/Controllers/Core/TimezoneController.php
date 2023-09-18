@@ -17,7 +17,7 @@ class TimezoneController extends Controller
     {
         $this->authorize('view-any', Timezone::class);
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'Modules'],
         ];
 

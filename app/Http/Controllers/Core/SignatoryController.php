@@ -17,7 +17,7 @@ class SignatoryController extends Controller
     public function index(Request $request)
     {
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'Signatory'],
         ];
 

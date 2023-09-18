@@ -25,7 +25,7 @@ class CashVoucherController extends Controller
         $this->authorize('view-any', CashVoucher::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'Cash Vouchers for ' . $organization->name],
         ];
 
@@ -48,8 +48,8 @@ class CashVoucherController extends Controller
         $this->authorize('create', CashVoucher::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.cash-vouchers.index'), 'name'=>'Cash Vouchers'],
             ['name'=> 'Create Cash Voucher Entry for ' . $organization->name],
         ];
@@ -118,7 +118,7 @@ class CashVoucherController extends Controller
             DB::rollback();
 
             return redirect()->route('deep.cash-vouchers.index')
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -126,8 +126,8 @@ class CashVoucherController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.cash-vouchers.index'), 'name'=>'Cash Vouchers'],
             ['name'=> 'Edit Cash Voucher Entry for ' . $organization->name],
         ];
@@ -151,7 +151,7 @@ class CashVoucherController extends Controller
             );
         } else {
             return redirect()->back()
-                ->withDanger('Invalid action..');
+                ->withDanger("Invalid action..");
         }
     }
 
@@ -216,7 +216,7 @@ class CashVoucherController extends Controller
             DB::rollback();
 
             return redirect()->route('deep.cash-vouchers.index')
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -283,8 +283,8 @@ class CashVoucherController extends Controller
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $appStatuses = ['submitted', 'reviewed', 'approved'];
             $breadcrumbs = [
-                ['link'=> '/', 'name'=>'Home'],
-                ['name'=> 'Documents'],
+                ['link'=> '/', 'name'=>"Home"],
+                ['name'=> "Documents"],
                 ['link'=> route('deep.cash-vouchers.index'), 'name'=>'Cash Vouchers'],
                 ['name'=>   'Cash Voucher Entry details'],
             ];
@@ -363,8 +363,8 @@ class CashVoucherController extends Controller
         $this->authorize('archive', CashVoucher::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
+            ['link'=>'/', 'name'=>"Home"],
+            ['name'=>"Documents"],
             ['link'=> route('deep.cash-vouchers.index'), 'name'=>'Cash Vouchers'],
             ['name'=>'Cash Voucher Archives for ' . $organization->name],
         ];

@@ -25,7 +25,7 @@ class PettyCashVoucherController extends Controller
         $this->authorize('view-any', PettyCashVoucher::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'Petty Cash Vouchers for ' . $organization->name],
         ];
 
@@ -48,8 +48,8 @@ class PettyCashVoucherController extends Controller
         $this->authorize('create', PettyCashVoucher::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.petty-cash-vouchers.index'), 'name'=>'Petty Cash Vouchers'],
             ['name'=> 'Create Petty Cash Voucher Entry for ' . $organization->name],
         ];
@@ -144,7 +144,7 @@ class PettyCashVoucherController extends Controller
             DB::rollback();
 
             return redirect()->route('deep.petty-cash-vouchers.index')
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -156,8 +156,8 @@ class PettyCashVoucherController extends Controller
 
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> '/', 'name'=>'Home'],
-                ['name'=> 'Documents'],
+                ['link'=> '/', 'name'=>"Home"],
+                ['name'=> "Documents"],
                 ['link'=> route('deep.petty-cash-vouchers.index'), 'name'=>'Petty Cash Vouchers'],
                 ['name'=>   'Petty Cash Voucher Entry details'],
             ];
@@ -199,8 +199,8 @@ class PettyCashVoucherController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.petty-cash-vouchers.index'), 'name'=>'Petty Cash Vouchers'],
             ['name'=> 'Edit Petty Cash Voucher Entry for ' . $organization->name],
         ];
@@ -224,7 +224,7 @@ class PettyCashVoucherController extends Controller
             );
         } else {
             return redirect()->back()
-                ->withDanger('Invalid action..');
+                ->withDanger("Invalid action..");
         }
     }
 
@@ -320,7 +320,7 @@ class PettyCashVoucherController extends Controller
             DB::rollback();
 
             return redirect()->route('deep.petty-cash-vouchers.index')
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -415,8 +415,8 @@ class PettyCashVoucherController extends Controller
         $this->authorize('archive', PettyCashVoucher::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
+            ['link'=>'/', 'name'=>"Home"],
+            ['name'=>"Documents"],
             ['link'=> route('deep.petty-cash-vouchers.index'), 'name'=>'Petty Cash Vouchers'],
             ['name'=>'Petty Cash Voucher Archives for ' . $organization->name],
         ];

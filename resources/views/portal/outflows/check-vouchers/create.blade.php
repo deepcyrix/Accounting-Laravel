@@ -285,7 +285,7 @@
       });
     });
 
-    $('#draft-btn').click(function() {
+    $('#reset-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
         $('#cv_status').val('draft');

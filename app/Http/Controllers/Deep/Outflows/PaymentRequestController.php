@@ -38,7 +38,7 @@ class PaymentRequestController extends Controller
         $this->authorize('view-any', PaymentRequest::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'Payment Requests for ' . $organization->name],
         ];
 
@@ -61,8 +61,8 @@ class PaymentRequestController extends Controller
         $this->authorize('create', PaymentRequest::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
+            ['link'=>'/', 'name'=>"Home"],
+            ['name'=>"Documents"],
             ['link' => route('deep.payment-requests.index'), 'name'=>'Payment Requests'],
             ['name'=>'Create PRF for ' . $organization->name],
         ];
@@ -299,7 +299,7 @@ class PaymentRequestController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('deep.payment-requests.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()->route('deep.payment-requests.index')->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -311,8 +311,8 @@ class PaymentRequestController extends Controller
 
         if ($pr && $pr->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> '/', 'name'=>'Home'],
-                ['name'=> 'Documents'],
+                ['link'=> '/', 'name'=>"Home"],
+                ['name'=> "Documents"],
                 ['link'=> route('deep.payment-requests.index'), 'name'=>'Payment Request Forms'],
                 ['name'=>   'Payment Request Form details'],
             ];
@@ -355,8 +355,8 @@ class PaymentRequestController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.payment-requests.index'), 'name'=>'Payment Requests'],
             ['name'=> 'Edit Payment Request Entry for ' . $organization->name],
         ];
@@ -387,8 +387,8 @@ class PaymentRequestController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.payment-requests.index'), 'name'=>'Payment Requests'],
             ['name'=> 'Edit Payment Request Entry for ' . $organization->name],
         ];
@@ -552,7 +552,7 @@ class PaymentRequestController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('deep.payment-requests.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()->route('deep.payment-requests.index')->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
         // $pr->organization_id = $organization->id;
         // $pr->request_date = $request->request_date;
@@ -768,7 +768,7 @@ class PaymentRequestController extends Controller
         } catch (\Exception $e) {
             DB::rollback();
 
-            return redirect()->route('deep.payment-requests.index')->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+            return redirect()->route('deep.payment-requests.index')->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -1068,8 +1068,8 @@ class PaymentRequestController extends Controller
         $this->authorize('archive', PaymentRequest::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
+            ['link'=>'/', 'name'=>"Home"],
+            ['name'=>"Documents"],
             ['link'=> route('deep.payment-requests.index'), 'name'=>'Payment Requests'],
             ['name'=>'Payment Request Archives for ' . $organization->name],
         ];

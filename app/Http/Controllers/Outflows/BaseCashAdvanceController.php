@@ -77,8 +77,8 @@ class BaseCashAdvanceController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -105,8 +105,8 @@ class BaseCashAdvanceController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -129,8 +129,8 @@ class BaseCashAdvanceController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -212,7 +212,7 @@ class BaseCashAdvanceController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -269,7 +269,7 @@ class BaseCashAdvanceController extends Controller
             DB::rollback();
 
             return redirect()->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -282,8 +282,8 @@ class BaseCashAdvanceController extends Controller
 
         if ($advanceEntry && $advanceEntry->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link' => '/', 'name' => 'Home'],
-                ['name' => 'Documents'],
+                ['link' => "/", 'name' => "Home"],
+                ['name' => "Documents"],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name' =>   "$this->ucModuleSingle Entry details"],
             ];
@@ -329,8 +329,8 @@ class BaseCashAdvanceController extends Controller
     {
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Edit $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -353,7 +353,7 @@ class BaseCashAdvanceController extends Controller
         } else {
             return redirect()
                 ->back()
-                ->withDanger('Invalid action..');
+                ->withDanger("Invalid action..");
         }
     }
 
@@ -419,7 +419,7 @@ class BaseCashAdvanceController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -485,7 +485,7 @@ class BaseCashAdvanceController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -501,8 +501,8 @@ class BaseCashAdvanceController extends Controller
                     ->withDanger("Invalid $this->ucModuleSingle access..");
             }
             $breadcrumbs = [
-                ['link' => '/', 'name' => 'Home'],
-                ['name' => 'Documents'],
+                ['link' => "/", 'name' => "Home"],
+                ['name' => "Documents"],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['link' => route($this->getReturnPath('show'), $cipher), 'name' => "$this->ucModuleSingle Details"],
                 ['name' => "Attach Liquidation Form for $advanceEntry->code"],
@@ -594,8 +594,8 @@ class BaseCashAdvanceController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=>'/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link'=>'/', 'name' => "Home"],
+            ['name' => "Documents"],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
