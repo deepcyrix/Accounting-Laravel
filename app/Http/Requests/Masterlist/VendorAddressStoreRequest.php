@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Masterlist;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class VendorUpdateRequest extends FormRequest
+class VendorAddressStoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,7 +24,7 @@ class VendorUpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'vendor_edit_id' => 'nullable|exists:vendors,id|different:id',
+            'vendor_edit_id' => 'nullable|exists:vendors,id',
             'address_id' => 'nullable|exists:mysql2.addresses,id',
             'company_name' => 'nullable|required_without:first_name|string|max:50',
             'first_name' => 'nullable|required_without:company_name|string|max:50',
@@ -33,6 +33,12 @@ class VendorUpdateRequest extends FormRequest
             'email' => 'required|email|max:50',
             'tin' => 'required|regex:/^[\-0-9]+$/|min:9|max:12',
             'contact_num' => 'nullable|regex:/^[\+\-]?\d{10,}$/|min:10',
+
+            'line' => ['required', 'max:255', 'string'],
+            'city' => ['required', 'max:255', 'string'],
+            'region' => ['required', 'max:255', 'string'],
+            'country' => ['required', 'max:255', 'string'],
+            'zip' => ['required', 'max:255', 'string'],
         ];
     }
 }

@@ -12,8 +12,6 @@ use Rap2hpoutre\FastExcel\FastExcel;
 class MasterlistController extends Controller
 {
     protected $moduleClass;
-    protected $storeRequestClass;
-    protected $updateRequestClass;
     protected $kbModulePlural;
     protected $ucModulePlural;
     protected $ucModuleSingle;
@@ -21,13 +19,8 @@ class MasterlistController extends Controller
     protected function setModuleName($kbModulePlural)
     {
         $classPrefix = 'App\Models\\';
-        $requestClassPrefix = 'App\Http\Requests\\';
         $this->kbModulePlural = $kbModulePlural;
         $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
-        $this->storeRequestClass = $requestClassPrefix .
-            kebabToPascal($this->kbModulePlural) . 'StoreRequest';
-        $this->updateRequestClass = $requestClassPrefix .
-            kebabToPascal($this->kbModulePlural) . 'UpdateRequest';
         $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
         $this->ucModuleSingle = singularize($this->ucModulePlural);
     }
@@ -69,7 +62,9 @@ class MasterlistController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate((new $this->storeRequestClass())->rules());
+        $storeRequestClass = 'App\Http\Requests\Masterlist\\' .
+            kebabToPascal($this->kbModulePlural) . 'StoreRequest';
+        $request->validate((new $storeRequestClass())->rules());
         $entry = new $this->moduleClass();
         $entry->organization_id = $request->organization_id;
 
@@ -118,7 +113,9 @@ class MasterlistController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $request->validate((new $this->updateRequestClass())->rules());
+        $updateRequestClass = 'App\Http\Requests\Masterlist\\' .
+            kebabToPascal($this->kbModulePlural) . 'UpdateRequest';
+        $request->validate((new $updateRequestClass())->rules());
         $entry = $this->moduleClass::find($id);
         $entry->organization_id = auser()->active_organization_id;
 
@@ -147,7 +144,9 @@ class MasterlistController extends Controller
 
     public function ajaxStore(Request $request)
     {
-        $request->validate((new $this->storeRequestClass())->rules());
+        $storeRequestClass = 'App\Http\Requests\Masterlist\\' .
+            kebabToPascal($this->kbModulePlural) . 'AddressStoreRequest';
+        $request->validate((new $storeRequestClass())->rules());
         $entry = new $this->moduleClass();
         $entry->organization_id = auser()->active_organization_id;
 
@@ -188,7 +187,9 @@ class MasterlistController extends Controller
 
     public function ajaxUpdate(Request $request)
     {
-        $request->validate((new $this->updateRequestClass())->rules());
+        $updateRequestClass = 'App\Http\Requests\Masterlist\\' .
+            kebabToPascal($this->kbModulePlural) . 'AddressUpdateRequest';
+        $request->validate((new $updateRequestClass())->rules());
         $field = $this->getEntryField();
         $entry = $this->moduleClass::find($request->$field);
         if ($entry) {

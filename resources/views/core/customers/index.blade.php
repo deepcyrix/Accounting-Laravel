@@ -47,7 +47,6 @@
       <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
 			@csrf
       @method('PATCH')
-      <input type="hidden" name="isBackend" value="1" />
       <div class="mb-3">
         <label class="form-label required">Organization</label>
         <select id="orgselect" class="orgselect" name="organization_id" required>

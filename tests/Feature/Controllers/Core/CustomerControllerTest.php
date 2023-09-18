@@ -43,11 +43,9 @@ class CustomerControllerTest extends TestCase
             'email' => $this->faker->email,
             'tin' => $this->faker->numerify('#########'),
             'contact_num' => $randomNumber,
-            'isBackend' => 1
         ];
 
         $response = $this->post('/core/customers', $customerData);
-        unset($customerData['isBackend']);
         $response->assertStatus(302);
         $this->assertDatabaseHas('customers', $customerData);
     }
@@ -65,11 +63,9 @@ class CustomerControllerTest extends TestCase
             'email' => $this->faker->email,
             'tin' => $this->faker->numerify('#########'),
             'contact_num' => $randomNumber,
-            'isBackend' => 1
         ];
 
         $response = $this->post('/core/customers', $customerData);
-        unset($customerData['isBackend']);
         $response->assertStatus(302);
         $this->assertDatabaseHas('customers', $customerData);
     }
@@ -87,7 +83,6 @@ class CustomerControllerTest extends TestCase
             'email' => $this->faker->email,
             'tin' => $this->faker->numerify('#########'),
             'contact_num' => $randomNumber,
-            'isBackend' => 1
         ];
         $response = $this->post('/core/customers', $customerData);
 
@@ -100,12 +95,10 @@ class CustomerControllerTest extends TestCase
             'email' => $this->faker->email,
             'tin' => $this->faker->numerify('#########'),
             'contact_num' => $randomNumber,
-            'isBackend' => 1
         ];
 
         $response = $this->put("/core/customers/{$customer->id}", $updatedData);
 
-        unset($updatedData['isBackend']);
         $response->assertStatus(302);
         $this->assertDatabaseHas('customers', $updatedData);
     }

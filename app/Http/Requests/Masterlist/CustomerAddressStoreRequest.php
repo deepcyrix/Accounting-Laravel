@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Masterlist;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class CustomerUpdateRequest extends FormRequest
+class CustomerAddressStoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,7 +24,7 @@ class CustomerUpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'customer_edit_id' => 'nullable|exists:customers,id|different:id',
+            'customer_edit_id' => 'nullable|exists:customers,id',
             'address_id' => 'nullable|exists:mysql2.addresses,id',
             'company_name' => 'nullable|required_without:first_name|string|max:50',
             'first_name' => 'nullable|required_without:company_name|string|max:50',
@@ -34,12 +34,11 @@ class CustomerUpdateRequest extends FormRequest
             'tin' => 'required|regex:/^[\-0-9]+$/|min:9|max:12',
             'contact_num' => 'nullable|regex:/^[\+\-]?\d{10,}$/|min:10',
 
-            'isBackend' => 'nullable|boolean',
-            'line' => ['required_without:isBackend', 'max:255', 'string'],
-            'city' => ['required_without:isBackend', 'max:255', 'string'],
-            'region' => ['required_without:isBackend', 'max:255', 'string'],
-            'country' => ['required_without:isBackend', 'max:255', 'string'],
-            'zip' => ['required_without:isBackend', 'max:255', 'string'],
+            'line' => ['required', 'max:255', 'string'],
+            'city' => ['required', 'max:255', 'string'],
+            'region' => ['required', 'max:255', 'string'],
+            'country' => ['required', 'max:255', 'string'],
+            'zip' => ['required', 'max:255', 'string'],
         ];
     }
 }
