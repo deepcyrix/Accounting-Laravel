@@ -20,7 +20,7 @@ class PlatformController extends Controller
         $this->authorize('view-any', Platform::class);
 
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => 'Applications'],
         ];
 

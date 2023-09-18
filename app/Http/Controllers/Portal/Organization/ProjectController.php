@@ -2,9 +2,8 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
-use App\Models\Project;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Project;
 
 class ProjectController extends Controller
 {

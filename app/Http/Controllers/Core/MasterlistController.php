@@ -45,7 +45,7 @@ class MasterlistController extends Controller
     public function index(Request $request)
     {
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
+            ['link' => '/', 'name' => 'Home'],
             ['name' => $this->ucModulePlural],
         ];
 
@@ -61,8 +61,10 @@ class MasterlistController extends Controller
             return view($this->getReturnPath('table'), compact('entries'));
         }
 
-        return view($this->getReturnPath('index'),
-            compact('breadcrumbs', 'organizations', 'entries', 'search'));
+        return view(
+            $this->getReturnPath('index'),
+            compact('breadcrumbs', 'organizations', 'entries', 'search')
+        );
     }
 
     public function store(Request $request)
@@ -75,10 +77,10 @@ class MasterlistController extends Controller
         $entry->first_name = null;
         $entry->middle_name = null;
         $entry->last_name = null;
-        if($request->company_name) {
+        if ($request->company_name) {
             $entry->company_name = $request->company_name;
         }
-        if(!$request->company_name) {
+        if (!$request->company_name) {
             $entry->first_name = $request->first_name;
             $entry->middle_name = $request->middle_name;
             $entry->last_name = $request->last_name;
@@ -103,6 +105,7 @@ class MasterlistController extends Controller
     public function edit($id)
     {
         $si = $this->moduleClass::find($id);
+
         return response()->json($si);
     }
 
@@ -123,10 +126,10 @@ class MasterlistController extends Controller
         $entry->first_name = null;
         $entry->middle_name = null;
         $entry->last_name = null;
-        if($request->company_name) {
+        if ($request->company_name) {
             $entry->company_name = $request->company_name;
         }
-        if(!$request->company_name) {
+        if (!$request->company_name) {
             $entry->first_name = $request->first_name;
             $entry->middle_name = $request->middle_name;
             $entry->last_name = $request->last_name;
@@ -152,10 +155,10 @@ class MasterlistController extends Controller
         $entry->first_name = null;
         $entry->middle_name = null;
         $entry->last_name = null;
-        if($request->company_name) {
+        if ($request->company_name) {
             $entry->company_name = $request->company_name;
         }
-        if(!$request->company_name) {
+        if (!$request->company_name) {
             $entry->first_name = $request->first_name;
             $entry->middle_name = $request->middle_name;
             $entry->last_name = $request->last_name;
@@ -179,7 +182,7 @@ class MasterlistController extends Controller
 
         return response()
             ->json([
-                'message' => "$this->ucModuleSingle created successfully"
+                'message' => "$this->ucModuleSingle created successfully",
             ]);
     }
 
@@ -195,10 +198,10 @@ class MasterlistController extends Controller
             $entry->first_name = null;
             $entry->middle_name = null;
             $entry->last_name = null;
-            if($request->company_name) {
+            if ($request->company_name) {
                 $entry->company_name = $request->company_name;
             }
-            if(!$request->company_name) {
+            if (!$request->company_name) {
                 $entry->first_name = $request->first_name;
                 $entry->middle_name = $request->middle_name;
                 $entry->last_name = $request->last_name;
@@ -233,7 +236,7 @@ class MasterlistController extends Controller
                 ]);
         } else {
             return response()->json([
-                'message' => "$this->ucModuleSingle not found.."
+                'message' => "$this->ucModuleSingle not found..",
             ]);
         }
     }
@@ -241,6 +244,7 @@ class MasterlistController extends Controller
     public function fetch(Request $request)
     {
         $entries = $this->moduleClass::organizationWide()->get();
+
         return response()->json($entries);
     }
 
@@ -253,6 +257,7 @@ class MasterlistController extends Controller
     public function destroy($id)
     {
         $this->moduleClass::find($id)->delete();
+
         return redirect()
             ->route($this->getReturnPath('index'))
             ->withSuccess("Successfully deleted $this->ucModuleSingle");
@@ -268,7 +273,7 @@ class MasterlistController extends Controller
 
         return redirect()
             ->route($this->getReturnPath('index'))
-            ->withSuccess("Selected entries have been deleted!");
+            ->withSuccess('Selected entries have been deleted!');
     }
 
     public function import(Request $request)
@@ -290,7 +295,7 @@ class MasterlistController extends Controller
             if (count($missingHeaders) > 0) {
                 return redirect()
                     ->back()
-                    ->withDanger("Invalid file format. Missing headers: "
+                    ->withDanger('Invalid file format. Missing headers: '
                         . implode(', ', $missingHeaders));
             }
             $entry = (new FastExcel())->sheet(1)->import($file, function ($line) {
@@ -354,6 +359,7 @@ class MasterlistController extends Controller
                 return $entry;
             });
         }
+
         return redirect()
             ->route($this->getReturnPath('index'))
             ->withSuccess("$this->ucModuleSingle data has been imported! Existing entries were updated!");

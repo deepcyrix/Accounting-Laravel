@@ -50,8 +50,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -78,14 +78,16 @@ class BudgetAllocationController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' =>  route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
 
-        return view($this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization'));
+        return view(
+            $this->getReturnPath('create', 1),
+            compact('breadcrumbs', 'organization')
+        );
     }
 
     public function storeAllocation($request, $approxDate, $startDate = null, $endDate = null)
@@ -220,7 +222,7 @@ class BudgetAllocationController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -259,8 +261,8 @@ class BudgetAllocationController extends Controller
             ->whereCode(vaultout($cipher))->first();
         $this->authorize('view', $allocation, $this->moduleClass);
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             [
                 'link' => route($this->getReturnPath('index')),
                 'name' => $this->ucModulePlural,
@@ -352,7 +354,7 @@ class BudgetAllocationController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -377,8 +379,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             [
                 'link' =>  route($this->getReturnPath('index')),
                 'name' => $this->ucModulePlural,
@@ -468,8 +470,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('update', $ba, $this->moduleClass);
 
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             [
                 'link' =>  route($this->getReturnPath('index')),
                 'name' => $this->ucModulePlural,
@@ -477,8 +479,10 @@ class BudgetAllocationController extends Controller
             ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$ba->code"],
         ];
 
-        return view($this->getReturnPath('edit', 1),
-            compact('breadcrumbs', 'organization', 'ba'));
+        return view(
+            $this->getReturnPath('edit', 1),
+            compact('breadcrumbs', 'organization', 'ba')
+        );
     }
 
     public function update(AllocationUpdateRequest $request, $cipher)
@@ -487,7 +491,7 @@ class BudgetAllocationController extends Controller
         if (!$isValidJson) {
             return redirect()
                 ->back()
-                ->withDanger("Budget allocations items contain invalid format.");
+                ->withDanger('Budget allocations items contain invalid format.');
         }
 
         $organization = $this->getOrganization();
@@ -560,7 +564,7 @@ class BudgetAllocationController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 

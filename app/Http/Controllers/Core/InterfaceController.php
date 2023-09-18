@@ -19,7 +19,6 @@ use App\Models\Outflows\ProjectCashAdvance;
 use App\Models\Outflows\TelexVoucher;
 use App\Models\Project;
 use App\Models\Vendor;
-use Illuminate\Http\Request;
 
 class InterfaceController extends Controller
 {
@@ -42,8 +41,9 @@ class InterfaceController extends Controller
     {
         $customer = Customer::find($id);
         $address = optional($customer->primaryAddress())->entry_display;
+
         return response()->json([
-            'customer' => $customer, 'address' => $address
+            'customer' => $customer, 'address' => $address,
         ]);
     }
 
@@ -60,8 +60,9 @@ class InterfaceController extends Controller
     {
         $vendor = Vendor::find($id);
         $address = optional($vendor->primaryAddress())->entry_display;
+
         return response()->json([
-            'vendor' => $vendor, 'address' => $address
+            'vendor' => $vendor, 'address' => $address,
         ]);
     }
 
@@ -83,6 +84,7 @@ class InterfaceController extends Controller
     {
         $signatories = DefaultSignatory::organizationWide()
                 ->typeWide($type)->get()->sortBy('level');
+
         return response()->json($signatories);
     }
 

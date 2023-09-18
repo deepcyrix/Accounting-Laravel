@@ -16,7 +16,7 @@ class PerspectiveController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => 'Settings'],
             ['name' => 'DIP List'],
         ];
@@ -30,7 +30,7 @@ class PerspectiveController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => 'Settings'],
             ['name' => 'DIP List'],
             ['name' => 'Create DIP Template'],
@@ -88,7 +88,7 @@ class PerspectiveController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => 'Settings'],
             ['name' => 'DIP List'],
             ['name' => 'Edit DIP Template'],

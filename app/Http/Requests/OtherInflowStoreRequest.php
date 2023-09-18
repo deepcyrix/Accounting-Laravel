@@ -79,6 +79,7 @@ class OtherInflowStoreRequest extends FormRequest
             'notes' => 'nullable|string',
         ];
         $rules = array_merge($rules, getSignatoryRules());
+
         return $rules;
     }
 
@@ -88,6 +89,7 @@ class OtherInflowStoreRequest extends FormRequest
             'total_amt_breakdown_inp.regex' => 'Total amount breakdown invalid format. (use XX.XX format)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
+
         return $messages;
     }
 }

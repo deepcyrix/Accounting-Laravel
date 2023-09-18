@@ -61,8 +61,8 @@ class BaseInvoiceController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -96,8 +96,8 @@ class BaseInvoiceController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle for $organization->name"],
         ];
@@ -155,7 +155,7 @@ class BaseInvoiceController extends Controller
         try {
             $invoice = new $this->moduleClass();
             $invoice->category = $this->getCategory();
-            if($this->getCategory() == 'progress-billing'){
+            if ($this->getCategory() == 'progress-billing') {
                 $isValidDownJson = Str::isJson($request->downpayments);
                 if (!$isValidDownJson) {
                     return redirect()
@@ -192,8 +192,8 @@ class BaseInvoiceController extends Controller
         $this->authorize('update', $invoice, $this->moduleClass);
 
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Update $this->ucModuleSingle for $organization->name"],
         ];
@@ -252,8 +252,8 @@ class BaseInvoiceController extends Controller
 
         if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link' => "/", 'name' => "Home"],
-                ['name' => "Documents"],
+                ['link' => '/', 'name' => 'Home'],
+                ['name' => 'Documents'],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name' => "$this->ucModuleSingle Entry details"],
             ];
@@ -390,8 +390,8 @@ class BaseInvoiceController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];
@@ -682,8 +682,8 @@ class BaseInvoiceController extends Controller
         $this->authorize('update', $invoice, $this->moduleClass);
 
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Update $this->ucModuleSingle for $organization->name"],
         ];

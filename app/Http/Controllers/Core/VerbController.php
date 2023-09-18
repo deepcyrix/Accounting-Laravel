@@ -16,7 +16,7 @@ class VerbController extends Controller
         $this->authorize('view-any', Verb::class);
 
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => 'Verbs'],
         ];
 

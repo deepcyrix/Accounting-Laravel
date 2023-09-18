@@ -60,8 +60,8 @@ class BaseOrderController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -93,8 +93,8 @@ class BaseOrderController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link'=> '/', 'name' => "Home"],
-            ['name'=> "Documents"],
+            ['link'=> '/', 'name' => 'Home'],
+            ['name'=> 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name'=> "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -132,7 +132,7 @@ class BaseOrderController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -158,8 +158,8 @@ class BaseOrderController extends Controller
             ->lockForUpdate()->first();
         $this->authorize('update', $order, $this->moduleClass);
         $breadcrumbs = [
-            ['link'=> '/', 'name' => "Home"],
-            ['name'=> "Documents"],
+            ['link'=> '/', 'name' => 'Home'],
+            ['name'=> 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name #$order->code"],
         ];
@@ -199,7 +199,7 @@ class BaseOrderController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
         }
     }
 
@@ -212,8 +212,8 @@ class BaseOrderController extends Controller
         $this->authorize('view', $order, $this->moduleClass);
         if ($order && $order->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> '/', 'name' => "Home"],
-                ['name'=> "Documents"],
+                ['link'=> '/', 'name' => 'Home'],
+                ['name'=> 'Documents'],
                 ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name'=>   "$this->ucModuleSingle Entry details"],
             ];
@@ -385,8 +385,8 @@ class BaseOrderController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => "/", 'name' => "Home"],
-            ['name' => "Documents"],
+            ['link' => '/', 'name' => 'Home'],
+            ['name' => 'Documents'],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModulePlural Archives for $organization->name"],
         ];

@@ -12,7 +12,7 @@ class SettingsController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => 'Organization'],
             ['name' => $organization->name],
         ];

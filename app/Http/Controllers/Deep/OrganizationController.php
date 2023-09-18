@@ -20,7 +20,7 @@ class OrganizationController extends Controller
         $this->authorize('view-any', Organization::class);
 
         $breadcrumbs = [
-            ['link' => "/", 'name'=>"Home"],
+            ['link' => '/', 'name'=>'Home'],
             ['name' => 'Organizations'],
         ];
 

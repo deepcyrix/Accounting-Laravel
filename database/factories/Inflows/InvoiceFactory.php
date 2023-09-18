@@ -64,7 +64,7 @@ class InvoiceFactory extends Factory
                 $inv->statusFlags()->save($status);
             } else {
                 $status = new StatusFlag([
-                    'name' => "Sent to client",
+                    'name' => 'Sent to client',
                     'remarks' => 'Invoice sent to client for review',
                 ]);
                 $inv->statusFlags()->save($status);
