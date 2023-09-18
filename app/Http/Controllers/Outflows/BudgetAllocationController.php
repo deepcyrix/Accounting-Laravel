@@ -11,8 +11,6 @@ use App\Models\DefaultSignatory;
 use App\Models\MediaFile;
 use App\Models\Outflows\AllocationItem;
 use App\Models\Outflows\BudgetAllocation;
-use App\Models\Project;
-use App\Models\Vendor;
 use App\Notifications\StatusChangedNotification;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -86,36 +84,16 @@ class BudgetAllocationController extends Controller
             ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
 
-        $signatories = DefaultSignatory::organizationWide()
-                ->typeWide($this->kbModulePlural)
-                ->get()->sortBy('level');
-        $payees = Vendor::organizationWide()->get();
-        $projects = Project::all();
-
-        return view(
-            $this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'payees', 'projects', 'signatories')
-        );
+        return view($this->getReturnPath('create', 1),
+            compact('breadcrumbs', 'organization'));
     }
 
     public function storeAllocation($request, $approxDate, $startDate = null, $endDate = null)
     {
-        if (is_numeric($request->project)) {
-            $project = Project::find($request->project);
-            if (!$project) {
-                return redirect()->route($this->getReturnPath('index'))
-                    ->withDanger('Invalid Project ID received');
-            }
-        } else {
-            $project = Project::create([
-                'name' => $request->project,
-            ]);
-        }
-
-        $ba = new BudgetAllocation();
+        $ba = new $this->moduleClass();
         $ba->organization_id = auser()->active_organization_id;
         $ba->creator_id = auser()->id;
-        $ba->project_id = $project->id;
+        $ba->project_id = $request->project_id;
         $ba->payee_id = $request->vendor_id;
 
         $ba->requestor = $request->requestor;
@@ -380,7 +358,7 @@ class BudgetAllocationController extends Controller
 
     public function approve($cipher)
     {
-        $ba = BudgetAllocAtion::whereCode(vaultout($cipher))->firstOrFail();
+        $ba = $this->moduleClass::whereCode(vaultout($cipher))->firstOrFail();
         if ($ba && $ba->creator_id == auser()->id) {
             $ba->status = 'approved';
             $ba->approved_date = date('Y-m-d H:i:s');
@@ -499,39 +477,23 @@ class BudgetAllocationController extends Controller
             ['name' => "Edit $this->ucModuleSingle Entry for $organization->name #$ba->code"],
         ];
 
-        $payees = Vendor::organizationWide()->get();
-        $projects = Project::all();
-
-        return view(
-            $this->getReturnPath('edit', 1),
-            compact('breadcrumbs', 'organization', 'projects', 'ba', 'payees')
-        );
+        return view($this->getReturnPath('edit', 1),
+            compact('breadcrumbs', 'organization', 'ba'));
     }
 
     public function update(AllocationUpdateRequest $request, $cipher)
     {
         $isValidJson = Str::isJson($request->item_group);
         if (!$isValidJson) {
-            return redirect()->back()
-                ->withDanger('Budget allocations items contain invalid format.');
+            return redirect()
+                ->back()
+                ->withDanger("Budget allocations items contain invalid format.");
         }
 
         $organization = $this->getOrganization();
         $validated = $request->validated();
         DB::beginTransaction();
         try {
-            if (is_numeric($request->project)) {
-                $project = Project::find($request->project);
-                if (!$project) {
-                    return redirect()
-                        ->route($this->getReturnPath('index'))
-                        ->withDanger('Invalid Project ID received');
-                }
-            } else {
-                $project = Project::create([
-                    'name' => $request->project,
-                ]);
-            }
             $decipher = vaultout($cipher);
             $ba = $this->moduleClass::organizationWide()
                 ->whereCode($decipher)->first();
@@ -541,7 +503,6 @@ class BudgetAllocationController extends Controller
             $ba->purpose = $request->purpose;
             $ba->request_date = $request->request_date;
 
-            // $ba->payee_id = $request->vendor_id;
             $ba->payee_id = $request->vendor_id;
             $ba->frequency = $request->frequency;
 
@@ -557,10 +518,9 @@ class BudgetAllocationController extends Controller
             }
 
             $ba->total_amt = $request->total_amt_breakdown_inp;
-            $ba->project_id = $project->id;
+            $ba->project_id = $request->project_id;
             $ba->creator_id = auser()->id;
             $ba->notes = $request->notes;
-            // $ba->status = $request->status;
             $ba->status = 'active';
             $ba->save();
 
@@ -593,7 +553,7 @@ class BudgetAllocationController extends Controller
             ];
 
             return redirect()
-                ->route($this->getReturnPath('index'))
+                ->route($this->getReturnPath('show'), vaultin($ba->code))
                 ->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();

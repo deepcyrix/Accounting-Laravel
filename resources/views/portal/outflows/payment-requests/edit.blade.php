@@ -18,7 +18,7 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="prf-form" action="{{ route('portal.payment-requests.update',vaultin($pr->code)) }}" method="POST" enctype="multipart/form-data">
+        <form id="prf-form" class="needs-validation" novalidate action="{{ route('portal.payment-requests.update',vaultin($pr->code)) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
         <div class="card card-lg">
@@ -549,7 +549,6 @@
             if (result.value) {
               deleteElement();
               $( ".expense_item_amt" ).trigger( "change" );
-              // $(this).slideUp(deleteElement);
             } else if (result.dismiss === "cancel") {
             }
         });

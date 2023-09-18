@@ -7,6 +7,7 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @endsection
@@ -113,7 +114,7 @@
             </div>
           </section>
 
-          @include('_partials.signatories.show-page')
+          @include('_partials.signatories.show-page', ['entry' => $allocation])
 
         </div>
       </div>
@@ -158,7 +159,6 @@
   </div>
 </div>
 @endsection
-
 
 @section('vendor-scripts')
 @endsection

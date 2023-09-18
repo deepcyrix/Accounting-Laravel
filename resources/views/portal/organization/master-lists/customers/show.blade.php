@@ -84,7 +84,7 @@
                         <td colspan="14" style="background-color: rgb(217, 231, 243); left: 0px; position: sticky;">
                           <div class="d-flex fw-bolder">
                             @php
-                              $project = $invoice->first()->project;
+                              $project = optional($invoice->first())->project;
                             @endphp
                             <div class="text-blue">
                               {{ $project->name }}
@@ -132,11 +132,11 @@
                               <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">Draft</span>
                           @endswitch
                         </td>
-                        <td>{{ $record->project->name }}</td>
-                        <td>{{ $record->customer->entry }}</td>
-                        <td>{{ $record->downpayments->sortByDesc('id')->first()->description }}
+                        <td>{{ optional($record->project)->name }}</td>
+                        <td>{{ optional($record->customer)->entry }}</td>
+                        <td>{{ optional($record->downpayments->sortByDesc('id')->first())->description }}
                           <p class="text-muted form-text text-green">
-                            {{ $record->downpayments->sum('amt_percentage') }}%
+                            {{ optional($record->downpayments)->sum('amt_percentage') }}%
                           </p>
                         </td>
                         <td>{{ $record->ptd }}</td>

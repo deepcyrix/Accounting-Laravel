@@ -11,6 +11,7 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
 @endsection
@@ -19,7 +20,7 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="prf-form" action="{{ route('portal.budget-allocations.store') }}" method="POST" enctype="multipart/form-data">
+        <form id="prf-form" class="needs-validation" novalidate action="{{ route('portal.budget-allocations.store') }}" method="POST" enctype="multipart/form-data">
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
@@ -44,11 +45,7 @@
                           <span id="project_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_project_required">
-                          <select id="dynamic-option" name="project" class="form-control projselect" required>
-                            @foreach($projects as $project)
-                              <option value="{{ $project->id }}">{{ $project->name }}</option>
-                            @endforeach
-                          </select>
+                          @include('_partials.forms.fields.projects-dropdown')
                         </td>
                       </tr>
                       <tr>
@@ -65,7 +62,6 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Requested By:</td>
                         <td class="col-8 ps-2" id="ca_requestor_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="requestor_hidden" id="requestor_readonly"> --}}
                           <span id="requestor_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_requestor_required">
@@ -147,7 +143,6 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Purpose:</td>
                         <td class="col-8 ps-2" id="ca_purpose_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="purpose_hidden" id="purpose_readonly"> --}}
                           <span id="purpose_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_purpose_required">
@@ -217,8 +212,7 @@
               </div>
               <div class="col-1"></div>
             </div>
-
-            @include('_partials.signatories-form', ['signatories' => $signatories])
+            @include('_partials.signatories.create-page')
           </div>
         </div>
         </form>
@@ -236,7 +230,25 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.vendor-create')
+@include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.vendor-create')
+  @include('_partials.modals.project-create')
 @endsection
 
 @section('vendor-scripts')
@@ -245,19 +257,19 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
-  @include('_partials.modals.vendor-create-js')
+  @include('_partials.modals.project-create-js')
 
   @endsection
 
 @section('page-scripts')
-  @include('_partials.forms.fields.vendors-dropdown-js')
-  @include('_partials.jshelpers.currency-format-js')
+@include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'budget-allocations'
+])
+@include('_partials.forms.fields.vendors-dropdown-js')
+@include('_partials.jshelpers.currency-format-js')
 <script>
-  $(".payeeselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    tags: true
-  });
   $("#freq-type").select2({
     placeholder: "Select Frequency",
     dropdownAutoWidth: true,
@@ -265,18 +277,7 @@
   });
 </script>
 <script type="text/javascript">
-  $(".projselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    tags: true
-  });
-</script>
-<script type="text/javascript">
   function compareMsg(){
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
     var totalBrkdwnAmt = $('#total_amt_breakdown_inp').val();
     var totalAmt = $('#total_amt').val();
     var totalmsg = $('#breakdown_cta');
@@ -286,10 +287,10 @@
     } else {
       if(totalBrkdwnAmt > totalAmt){
         var xdiff1 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatter.format(Math.abs(xdiff1)) + '</span>.');
+        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatCurrency(Math.abs(xdiff1)) + '</span>.');
       } else {
         var xdiff2 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-success">Cash to return: ' + formatter.format(Math.abs(xdiff2)) + '</span>.');
+        totalmsg.html('<span class="text-success">Cash to return: ' + formatCurrency(Math.abs(xdiff2)) + '</span>.');
       }
     }
   }

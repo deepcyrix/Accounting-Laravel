@@ -23,6 +23,10 @@
       setDefaultProject({{ $invoice->project_id }});
     @endif
 
+    @if(isset($ba))
+      setDefaultProject({{ $ba->project_id }});
+    @endif
+
     @if(isset($pr))
       setDefaultProject({{ $pr->project_id }});
     @endif
