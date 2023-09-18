@@ -11,6 +11,7 @@ class CustomerControllerTest extends TestCase
     use DatabaseTransactions, WithFaker;
 
     private $signedIn;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -102,6 +103,4 @@ class CustomerControllerTest extends TestCase
         $response->assertStatus(302);
         $this->assertDatabaseHas('customers', $updatedData);
     }
-
-
 }

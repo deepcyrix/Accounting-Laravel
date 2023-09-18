@@ -26,7 +26,7 @@ class UserTest extends TestCase
         $response->assertStatus(200);
     }
 
-    /** @test */
+    /* @test */
     // public function a_user_can_update_only_unique_email()
     // {
     //     $this->handleExceptions([ValidationException::class]);

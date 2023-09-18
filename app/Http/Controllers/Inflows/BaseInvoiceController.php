@@ -178,7 +178,7 @@ class BaseInvoiceController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger("Something went wrong. Please try again. " . $e->getMessage());
+                ->withDanger('Something went wrong. Please try again. ' . $e->getMessage());
         }
     }
 

@@ -6,7 +6,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
 'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
-
     Route::controller(BankAccountController::class)->prefix('bank-accounts')
     ->name('bank-accounts.')->group(function () {
         Route::post('batch-delete', 'batchDelete')->name('batchDelete');
@@ -16,7 +15,7 @@ Route::group(['prefix'=>'portal/banking', 'middleware'=> ['type:clientend',
         Route::post('unconfirm', 'unconfirm')->name('unconfirm');
         Route::get('{id}/balance/{day}', 'fetchDateBalance')->name('fetchDateBalance');
         Route::get('{id}/statement/{day}', 'fetchStatement')->name('fetchStatement');
-        Route::patch('{id}/toggle','toggleActive')->name('toggleActive');
+        Route::patch('{id}/toggle', 'toggleActive')->name('toggleActive');
     });
     Route::resource('bank-accounts', BankAccountController::class)->except(['create', 'show']);
 

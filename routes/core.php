@@ -156,5 +156,5 @@ Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated
             //Address book
             Route::get('book/{model}/{id}', 'book')->name('book');
             Route::post('book/active/{model}/{id}', 'setActive')->name('setActive');
-    });
+        });
 });
