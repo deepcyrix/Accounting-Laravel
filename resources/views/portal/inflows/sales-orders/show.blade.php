@@ -119,7 +119,7 @@
               </div>
             </section>
 
-            @include('_partials.signatories', ['signatories' => $signatories])
+            @include('_partials.signatories.show-page', ['entry' => $order])
           </div>
         </div>
       </div>

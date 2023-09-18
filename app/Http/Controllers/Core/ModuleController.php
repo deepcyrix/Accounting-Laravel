@@ -18,7 +18,7 @@ class ModuleController extends Controller
         $this->authorize('view-any', Module::class);
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'Modules'],
         ];
 

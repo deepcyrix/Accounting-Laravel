@@ -177,7 +177,7 @@
               <div class="col-1"></div>
             </div>
 
-            @include('_partials.signatories', ['signatories' => $signatories])
+            @include('_partials.signatories.show-page', ['entry' => $ot])
           </div>
         </div>
       </div>

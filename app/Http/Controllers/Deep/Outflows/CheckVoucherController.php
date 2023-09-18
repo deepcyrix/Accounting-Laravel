@@ -26,7 +26,7 @@ class CheckVoucherController extends Controller
         $this->authorize('view-any', CheckVoucher::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'Check Vouchers for ' . $organization->name],
         ];
 
@@ -49,8 +49,8 @@ class CheckVoucherController extends Controller
         $this->authorize('create', CheckVoucher::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.check-vouchers.index'), 'name'=>'Check Vouchers'],
             ['name'=> 'Create Check Voucher Entry for ' . $organization->name],
         ];
@@ -85,7 +85,7 @@ class CheckVoucherController extends Controller
             $cv->creator_id = auser()->id;
             $cv->date = $request->request_date;
             $cv->status = $request->status;
-            $cv->payee_id = getPayee($request->payee);
+            $cv->payee_id = $request->vendor_id;
             $cv->bank_id = $request->bank_id;
             $cv->check_num = $request->check_num;
             $cv->check_date = $request->check_date;
@@ -139,8 +139,8 @@ class CheckVoucherController extends Controller
 
         if ($cv && $cv->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> '/', 'name'=>'Home'],
-                ['name'=> 'Documents'],
+                ['link'=> '/', 'name'=>"Home"],
+                ['name'=> "Documents"],
                 ['link'=> route('deep.check-vouchers.index'), 'name'=>'Check Vouchers'],
                 ['name'=>   'Check Voucher Entry details'],
             ];
@@ -184,8 +184,8 @@ class CheckVoucherController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.check-vouchers.index'), 'name'=>'Check Vouchers'],
             ['name'=> 'Edit Check Voucher Entry for ' . $organization->name],
         ];
@@ -211,7 +211,7 @@ class CheckVoucherController extends Controller
             );
         } else {
             return redirect()->back()
-                ->withDanger('Invalid action..');
+                ->withDanger("Invalid action..");
         }
     }
 
@@ -229,7 +229,7 @@ class CheckVoucherController extends Controller
             $cv->creator_id = auser()->id;
             $cv->date = $request->request_date;
             $cv->status = $request->status;
-            $cv->payee_id = getPayee($request->payee);
+            $cv->payee_id = $request->vendor_id;
             $cv->bank_id = $request->bank_id;
             $cv->check_num = $request->check_num;
             $cv->check_date = $request->check_date;
@@ -377,8 +377,8 @@ class CheckVoucherController extends Controller
         $this->authorize('archive', CheckVoucher::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
+            ['link'=>'/', 'name'=>"Home"],
+            ['name'=>"Documents"],
             ['link'=> route('deep.check-vouchers.index'), 'name'=>'Check Vouchers'],
             ['name'=>'Check Voucher Archives for ' . $organization->name],
         ];

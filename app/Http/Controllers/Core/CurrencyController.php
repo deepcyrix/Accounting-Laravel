@@ -16,7 +16,7 @@ class CurrencyController extends Controller
         $this->authorize('view-any', Currency::class);
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'Currencies'],
         ];
 

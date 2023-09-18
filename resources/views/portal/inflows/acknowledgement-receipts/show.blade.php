@@ -63,7 +63,7 @@
           </section>
         </div>
 
-        @include('_partials.signatories', ['signatories' => $signatories])
+        @include('_partials.signatories.show-page', ['entry' => $receipt])
       </div>
     </div>
     <div class="col-md-12 col-lg-3">

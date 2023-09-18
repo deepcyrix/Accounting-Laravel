@@ -24,7 +24,7 @@ class InvitationController extends Controller
     {
         $this->authorize('view-any', Invitation::class);
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'User Invitations'],
         ];
 

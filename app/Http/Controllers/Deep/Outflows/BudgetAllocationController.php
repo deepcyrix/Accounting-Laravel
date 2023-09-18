@@ -27,8 +27,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('view-any', BudgetAllocation::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link' => "/", 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['name' => 'Budget Allocations for ' . $organization->name],
         ];
 
@@ -52,8 +52,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('create', BudgetAllocation::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.budget-allocations.index'), 'name'=>'Budget Allocations'],
             ['name'=> 'Create Budget Allocation Entry for ' . $organization->name],
         ];
@@ -84,7 +84,7 @@ class BudgetAllocationController extends Controller
         $ba->organization_id = auser()->active_organization_id;
         $ba->creator_id = auser()->id;
         $ba->project_id = $project->id;
-        $ba->payee_id = getPayee($request->payee);
+        $ba->payee_id = $request->vendor_id;
 
         $ba->requestor = $request->requestor;
         $ba->purpose = $request->purpose;
@@ -208,7 +208,7 @@ class BudgetAllocationController extends Controller
             DB::rollback();
 
             return redirect()->route('deep.budget-allocations.index')
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -250,8 +250,8 @@ class BudgetAllocationController extends Controller
         $allocation = BudgetAllocation::organizationWide()->whereCode(vaultout($cipher))->first();
         $this->authorize('view', $allocation, BudgetAllocation::class);
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.budget-allocations.index'), 'name'=>'Budget Allocation Forms'],
             ['name'=>   'Budget Allocation Form details'],
         ];
@@ -355,8 +355,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('archive', BudgetAllocation::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
+            ['link'=>'/', 'name'=>"Home"],
+            ['name'=>"Documents"],
             ['link'=> route('deep.budget-allocations.index'), 'name'=>'Budget Allocation'],
             ['name'=>'Budget Allocation Archives for ' . $organization->name],
         ];
@@ -447,8 +447,8 @@ class BudgetAllocationController extends Controller
         $this->authorize('update', $ba, BudgetAllocation::class);
 
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
+            ['link'=>'/', 'name'=>"Home"],
+            ['name'=>"Documents"],
             ['link'=> route('deep.budget-allocations.index'), 'name'=>'Budget Allocation'],
             ['name'=> 'Edit Budget Allocation Entry for ' . $organization->name . ' #' . $ba->code],
         ];
@@ -494,7 +494,7 @@ class BudgetAllocationController extends Controller
             $ba->purpose = $request->purpose;
             $ba->request_date = $request->request_date;
 
-            $ba->payee_id = getPayee($request->payee);
+            $ba->payee_id = $request->vendor_id;
             $ba->frequency = $request->frequency;
 
             if ($request->frequency == 'onetime') {

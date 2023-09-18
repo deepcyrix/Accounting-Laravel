@@ -54,8 +54,8 @@ class OtherInflowController extends Controller
         $this->authorize('view-any', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
         $search = $request->get('search', '');
@@ -107,8 +107,8 @@ class OtherInflowController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name'=> "Create $this->ucModulePlural Entry for $organization->name"],
         ];
@@ -256,7 +256,7 @@ class OtherInflowController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -275,8 +275,8 @@ class OtherInflowController extends Controller
 
         if ($ot && $ot->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> '/', 'name' => 'Home'],
-                ['name'=> 'Documents'],
+                ['link'=> '/', 'name' => "Home"],
+                ['name'=> "Documents"],
                 ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name'=> "$this->ucModuleSingle Entry details"],
             ];
@@ -318,8 +318,8 @@ class OtherInflowController extends Controller
         $this->authorize('update', $ot, $this->moduleClass);
 
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name'=> "Edit $this->ucModuleSingle Entry for $organization->name #$ot->code"],
         ];
@@ -412,7 +412,7 @@ class OtherInflowController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -502,8 +502,8 @@ class OtherInflowController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link'=> route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];

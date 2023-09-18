@@ -24,7 +24,7 @@ class CustomerUpdateRequest extends FormRequest
     public function rules()
     {
         return [
-            'organization_id' => 'required|exists:mysql2.organizations,id',
+            'customer_edit_id' => 'nullable|exists:customers,id|different:id',
             'address_id' => 'nullable|exists:mysql2.addresses,id',
             'company_name' => 'nullable|required_without:first_name|string|max:50',
             'first_name' => 'nullable|required_without:company_name|string|max:50',
@@ -33,6 +33,12 @@ class CustomerUpdateRequest extends FormRequest
             'email' => 'required|email|max:50',
             'tin' => 'required|regex:/^[\-0-9]+$/|min:9|max:12',
             'contact_num' => 'nullable|regex:/^[\+\-]?[0-9]+$/|min:10',
+
+            'line' => ['required', 'max:255', 'string'],
+            'city' => ['required', 'max:255', 'string'],
+            'region' => ['required', 'max:255', 'string'],
+            'country' => ['required', 'max:255', 'string'],
+            'zip' => ['required', 'max:255', 'string'],
         ];
     }
 }

@@ -27,8 +27,8 @@ class ProjectCashAdvanceController extends Controller
         $this->authorize('view-any', ProjectCashAdvance::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link' => "/", 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['name' => 'Project Cash Advances for ' . $organization->name],
         ];
 
@@ -52,8 +52,8 @@ class ProjectCashAdvanceController extends Controller
         $this->authorize('create', ProjectCashAdvance::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
             ['name'=> 'Create Project Cash Advance Entry for ' . $organization->name],
         ];
@@ -70,8 +70,8 @@ class ProjectCashAdvanceController extends Controller
         $this->authorize('create', ProjectCashAdvance::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
             ['name'=> 'Create project Cash Advance Entry for ' . $organization->name],
         ];
@@ -132,7 +132,7 @@ class ProjectCashAdvanceController extends Controller
             DB::rollback();
 
             return redirect()->route('deep.project-cash-advances.index')
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -210,8 +210,8 @@ class ProjectCashAdvanceController extends Controller
 
         if ($advanceEntry && $advanceEntry->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link'=> '/', 'name'=>'Home'],
-                ['name'=> 'Documents'],
+                ['link'=> '/', 'name'=>"Home"],
+                ['name'=> "Documents"],
                 ['link'=> route('deep.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
                 ['name'=>   'Project Cash Advance Entry details'],
             ];
@@ -256,8 +256,8 @@ class ProjectCashAdvanceController extends Controller
     {
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=> '/', 'name'=>'Home'],
-            ['name'=> 'Documents'],
+            ['link'=> '/', 'name'=>"Home"],
+            ['name'=> "Documents"],
             ['link'=> route('deep.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
             ['name'=> 'Edit Project Cash Advance Entry for ' . $organization->name],
         ];
@@ -270,7 +270,7 @@ class ProjectCashAdvanceController extends Controller
             return view('deep.outflows.project-cash-advances.edit', compact('breadcrumbs', 'organization', 'projectCashAdvance', 'cipher', 'projects'));
         } else {
             return redirect()->back()
-                ->withDanger('Invalid action..');
+                ->withDanger("Invalid action..");
         }
     }
 
@@ -389,7 +389,7 @@ class ProjectCashAdvanceController extends Controller
             DB::rollback();
 
             return redirect()->route('deep.project-cash-advances.index')
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -404,8 +404,8 @@ class ProjectCashAdvanceController extends Controller
                     ->with('danger', 'Invalid project cash advance access..');
             }
             $breadcrumbs = [
-                ['link' => '/', 'name'=>'Home'],
-                ['name' => 'Documents'],
+                ['link' => "/", 'name'=>"Home"],
+                ['name' => "Documents"],
                 ['link' => route('deep.project-cash-advances.index'), 'name'=>'Project Cash Advances'],
                 ['link' => route('deep.project-cash-advances.show', $cipher), 'name' => 'Project Cash Advance Details'],
                 ['name' => 'Attach Liquidation Form for ' . $advanceEntry->code],
@@ -481,8 +481,8 @@ class ProjectCashAdvanceController extends Controller
         $this->authorize('archive', ProjectCashAdvance::class);
         $organization = auser()->organization;
         $breadcrumbs = [
-            ['link'=>'/', 'name'=>'Home'],
-            ['name'=>'Documents'],
+            ['link'=>'/', 'name'=>"Home"],
+            ['name'=>"Documents"],
             ['link'=> route('deep.project-cash-advances.index'), 'name'=>'Cash Advances'],
             ['name'=>'Project Cash Advance Archives for ' . $organization->name],
         ];

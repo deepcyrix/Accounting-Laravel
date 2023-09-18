@@ -287,7 +287,7 @@
                 </div>
           </section>
 
-          @include('_partials.signatories', ['signatories' => $signatories])
+          @include('_partials.signatories.show-page')
 
             @if($pr->paymentRequestItems()->count() > 0)
             <hr class="mt-0">

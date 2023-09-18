@@ -30,7 +30,7 @@ class Vendor extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
-    protected $appends = ['entry'];
+    protected $appends = ['entry', 'line', 'city', 'region', 'country', 'zip'];
 
     // Add the following method to override the connection
     public function getConnectionName()
@@ -41,6 +41,11 @@ class Vendor extends Model
         }
 
         return $this->connection;
+    }
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function getEntryAttribute()
@@ -87,19 +92,14 @@ class Vendor extends Model
         return $this->addresses()->where('type', 'billing')->first();
     }
 
+    public function primaryAddress()
+    {
+        return $this->addresses()->typeWide('primary')->first();
+    }
+
     public function activeAddress()
     {
         return $this->addresses()->where('is_active', true)->first();
-    }
-
-    public function primaryAddress()
-    {
-        return $this->addresses()->where('type', 'primary')->first();
-    }
-
-    public function scopeOrganizationWide($query)
-    {
-        return $query->where('organization_id', auser()->active_organization_id);
     }
 
     public function organization()

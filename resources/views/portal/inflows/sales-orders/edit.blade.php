@@ -16,7 +16,7 @@
 @endsection
 
 @section('content')
-  <div class="container-xl">
+  <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
         <form id="so-form" class="needs-validation" novalidate action="{{ route('portal.sales-orders.update', vaultin($order->code)) }}" method="POST" enctype="multipart/form-data">

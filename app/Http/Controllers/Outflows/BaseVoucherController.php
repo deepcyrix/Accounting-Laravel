@@ -61,7 +61,7 @@ class BaseVoucherController extends Controller
     {
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
+            ['link' => "/", 'name' => "Home"],
             ['name' => "$this->ucModulePlural for $organization->name"],
         ];
 
@@ -87,14 +87,11 @@ class BaseVoucherController extends Controller
         $this->authorize('create', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Create $this->ucModuleSingle Entry for $organization->name"],
         ];
-        $signatories = DefaultSignatory::organizationWide()
-                ->typeWide($this->kbModulePlural)
-                ->get()->sortBy('level');
         $payees = Vendor::organizationWide()->get();
 
         $pr = null;
@@ -111,7 +108,7 @@ class BaseVoucherController extends Controller
 
         return view(
             $this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks', 'signatories')
+            compact('breadcrumbs', 'organization', 'payees', 'prid', 'pr', 'banks')
         );
     }
 
@@ -198,11 +195,11 @@ class BaseVoucherController extends Controller
             if ($voucher->status == 'draft') {
                 $voucher->drafted_date = date('Y-m-d H:i:s');
                 $voucher->save();
-                tracelog($voucher, 'drafted');
+                tracelog($voucher, "drafted");
             } else {
                 $voucher->submitted_date = date('Y-m-d H:i:s');
                 $voucher->save();
-                tracelog($voucher, 'submitted');
+                tracelog($voucher, "submitted");
             }
             DB::commit();
             $status_msg = [
@@ -218,7 +215,7 @@ class BaseVoucherController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -226,8 +223,8 @@ class BaseVoucherController extends Controller
     {
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "Edit $this->ucModuleSingle Entry for $organization->name"],
         ];
@@ -258,7 +255,7 @@ class BaseVoucherController extends Controller
             );
         } else {
             return redirect()->back()
-                ->withDanger('Invalid action..');
+                ->withDanger("Invalid action..");
         }
     }
 
@@ -299,6 +296,7 @@ class BaseVoucherController extends Controller
             $voucher->total_amt = $request->total_amt;
             $voucher->status = $request->status;
             $voucher->save();
+            createSignatories($voucher, $request);
 
             $voucherField = $this->getVoucherField();
             $count = count($request->cv_item_group);
@@ -372,7 +370,7 @@ class BaseVoucherController extends Controller
 
             return redirect()
                 ->route($this->getReturnPath('index'))
-                ->withDanger('Something went wrong. Please try again.' . $e->getMessage());
+                ->withDanger("Something went wrong. Please try again." . $e->getMessage());
         }
     }
 
@@ -385,8 +383,8 @@ class BaseVoucherController extends Controller
 
         if ($voucher && $voucher->organization_id == auser()->active_organization_id) {
             $breadcrumbs = [
-                ['link' => '/', 'name' => 'Home'],
-                ['name' => 'Documents'],
+                ['link' => "/", 'name' => "Home"],
+                ['name' => "Documents"],
                 ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
                 ['name' => "$this->ucModuleSingle Entry details"],
             ];
@@ -463,7 +461,7 @@ class BaseVoucherController extends Controller
                 }
 
                 $file = request()->file('entity_upload_file');
-                $filename = $voucher->organization->code . '/' .
+                $filename = $voucher->organization->code . "/" .
                     $this->kbModulePlural . '/ff/' .
                     str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' .
                     $file->getClientOriginalExtension();
@@ -543,8 +541,8 @@ class BaseVoucherController extends Controller
         $this->authorize('archive', $this->moduleClass);
         $organization = $this->getOrganization();
         $breadcrumbs = [
-            ['link' => '/', 'name' => 'Home'],
-            ['name' => 'Documents'],
+            ['link' => "/", 'name' => "Home"],
+            ['name' => "Documents"],
             ['link' => route($this->getReturnPath('index')), 'name' => $this->ucModulePlural],
             ['name' => "$this->ucModuleSingle Archives for $organization->name"],
         ];

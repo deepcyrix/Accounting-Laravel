@@ -40,7 +40,7 @@
   .table-hover>tbody>tr:hover>*{
     --tblr-table-accent-bg: none;
   }
-  
+
 </style>
 @endsection
 
@@ -268,7 +268,7 @@
     });
   </script>
   <script type="text/javascript" defer>
-    $('#cv-reset').click(function(event) {
+    $('#reset-btn').click(function(event) {
       event.preventDefault();
       Swal.fire({
         title: "Are you sure to reset form?",
@@ -287,7 +287,7 @@
       });
     });
 
-    $('#cv-draft').click(function() {
+    $('#draft-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
         $('#cv_status').val('draft');
@@ -297,7 +297,7 @@
       }
     });
 
-    $('#cv-submit').click(function() {
+    $('#submit-btn').click(function() {
       var total_amt = parseFloat($('#total_amt').val());
       if(total_amt > 0){
         Swal.fire({
@@ -324,9 +324,9 @@
     $(document).on('click', '.upload-btn', function() {
       var label = $(this);
       var fileInput = label.next('input[type="file"]');
-      
+
       var uniqueId = 'file_' + Date.now(); // Generate a unique ID for the file input
-      
+
       label.attr('for', uniqueId); // Update the 'for' attribute of the label
       fileInput.attr('id', uniqueId); // Update the 'id' attribute of the file input
     });

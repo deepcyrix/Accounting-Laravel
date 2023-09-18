@@ -17,7 +17,7 @@ class PerspectiveController extends Controller
         $this->authorize('view-any', Perspective::class);
 
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'Perspectives'],
         ];
 

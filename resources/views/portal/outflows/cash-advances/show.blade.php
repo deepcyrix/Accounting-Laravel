@@ -7,6 +7,7 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 @endsection
@@ -14,7 +15,6 @@
 @section('content')
 <div class="container-fluid px-4">
   <div class="row">
-
     <div class="col-md-12 col-lg-9 mb-3">
       <!-- statuses -->
       <div class="row">
@@ -72,7 +72,6 @@
                     </td>
                   </tr>
                   @endif
-
                 </tbody>
               </table>
             </div>
@@ -245,7 +244,7 @@
             @endif
           </section>
 
-          @include('_partials.signatories', ['signatories' => $signatories])
+          @include('_partials.signatories.show-page', ['entry' => $advanceEntry])
         </div>
       </div>
     </div>
@@ -304,7 +303,10 @@
           ])
         @else
           @if($advanceEntry->status == 'uploaded')
-            @include('_partials.forms.prf-create', ['side' => 'portal'])
+            @include('_partials.forms.prf-create', [
+              'side' => 'portal',
+              'entry' => $advanceEntry
+            ])
           @endif
         @endif
 
@@ -349,7 +351,6 @@
   </div>
 </div>
 @endsection
-
 
 @section('vendor-scripts')
 @endsection

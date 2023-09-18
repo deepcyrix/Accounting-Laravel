@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style>
   table td {
     padding: 0 !important;
@@ -139,8 +140,7 @@
                 </p>
               </div>
             </div>
-
-            @include('_partials.signatories', ['signatories' => $signatories])
+            @include('_partials.signatories.show-page', ['entry' => $voucher])
           </div>
         </div>
       </div>
@@ -148,7 +148,7 @@
       <div class="col-lg-3">
         @if($voucher->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
-            'ca' => $voucher,
+            'entry' => $voucher,
             'edit_url' => route('portal.cash-vouchers.edit',$cipher),
             'submit_url'=> route('portal.cash-vouchers.submit',$cipher)
           ])
@@ -167,17 +167,19 @@
             'pr' => $voucher->paymentRequest
           ])
         @else
-          @if($voucher->status == 'uploaded')
+          @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
             @include('_partials.forms.prf-create', [
               'side' => 'portal',
-              'ca' => $voucher
+              'entry' => $voucher
             ])
           @endif
         @endif
 
         @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
           @if($voucher->creator_id == auser()->id)
-            @include('_partials.forms.approve-entry', ['url' => route('portal.cash-vouchers.approve', $cipher)])
+            @include('_partials.forms.approve-entry', [
+              'url' => route('portal.cash-vouchers.approve', $cipher)
+            ])
           @endif
         @endif
 
@@ -190,7 +192,9 @@
           @include('_particles.print-doc')
         @endif
 
-        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Cash Voucher'])
+        @include('_partials.displays.activity-log', [
+          'activities' => $activities, 'entity' => 'Cash Voucher'
+        ])
       </div>
     </div>
   </div>

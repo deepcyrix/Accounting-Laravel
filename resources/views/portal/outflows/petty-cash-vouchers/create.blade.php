@@ -3,45 +3,15 @@
 @section('title', 'New Petty Cash Voucher')
 
 @section('vendor-styles')
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
-<link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
-<style>
-  /* Chrome, Safari, Edge, Opera */
-  input::-webkit-outer-spin-button,
-  input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-
-  /* Firefox */
-  input[type=number] {
-    -moz-appearance: textfield;
-  }
-  table td {
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-  table td textarea {
-    height: 100%;
-    width: 100%;
-    border: none;
-  }
-  table td input {
-    height: 100%;
-    width: 100%;
-    border: none;
-  }
-  .table-hover>tbody>tr:hover>*{
-    --tblr-table-accent-bg: none;
-  }
-
-</style>
+@include('_partials.voucher-style')
 @endsection
 
 @section('content')
@@ -128,13 +98,12 @@
                         TOTAL:
                       </td>
                       <td>
-                        <input type="hidden" name="total_amt" id="total_amt" value="0.00">
-                        <span id="total_amt_breakdown">&#x20B1; 0.00</span>
-                        <input type="hidden" name="status" value="draft" id="cv_status">
-                        <input type="hidden" name="reviewer_id" id="reviewer_inp">
                         @if($pr)
                           <input type="hidden" name="prid" value="{{ $prid }}">
                         @endif
+                        <input type="hidden" name="total_amt" id="total_amt" value="0.00">
+                        <span id="total_amt_breakdown">&#x20B1; 0.00</span>
+                        <input type="hidden" name="status" value="draft" id="cv_status">
                       </td>
                       <th class="col"></th>
                       <th class="col"></th>
@@ -162,7 +131,7 @@
                   </div>
                 </div>
               </div>
-              @include('_partials.signatories-form', ['signatories' => $signatories])
+              @include('_partials.signatories.create-page')
             </div>
           </form>
         </div>
@@ -184,7 +153,24 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.vendor-create')
+@include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.vendor-create')
 @endsection
 
 @section('vendor-scripts')
@@ -194,7 +180,13 @@
 @endsection
 
 @section('page-scripts')
-  @include('_partials.forms.fields.vendors-dropdown-js')
+@include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'petty-cash-vouchers'
+])
+@include('_partials.jshelpers.currency-format-js')
+@include('_partials.forms.fields.vendors-dropdown-js')
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
       $(".cvitem-repeater").repeater({
@@ -221,13 +213,6 @@
         }
       });
     }
-  </script>
-  <script type="text/javascript">
-    $(".payeeselect").select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-      tags: true
-    });
   </script>
   <script type="text/javascript">
     var totalAmt = $('#total_amt');

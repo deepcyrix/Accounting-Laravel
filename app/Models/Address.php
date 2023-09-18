@@ -14,12 +14,17 @@ class Address extends Model
     protected $connection = 'mysql2';
     protected $searchableFields = ['*'];
     protected $fillable = [
-        'addressable_type', 'addressable_id', 'line', 'line2', 'city', 'region', 'country', 'zip',
+        'addressable_type', 'addressable_id', 'type', 'line', 'line2', 'city', 'region', 'country', 'zip',
     ];
 
     public function addressable()
     {
         return $this->morphTo();
+    }
+
+    public function scopeTypeWide($query, $type)
+    {
+        return $query->where('type', $type);
     }
 
     public function getEntryDisplayAttribute()

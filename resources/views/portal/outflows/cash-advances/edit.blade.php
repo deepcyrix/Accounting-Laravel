@@ -7,19 +7,19 @@
 @endsection
 
 @section('page-styles')
-<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
 @endsection
 
 @section('content')
-
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="ca-form" action="{{ route('portal.cash-advances.update', $cipher) }}" method="POST" enctype="multipart/form-data">
+        <form id="ca-form" class="needs-validation" novalidate action="{{ route('portal.cash-advances.update', $cipher) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
         <div class="card card-lg">
@@ -28,7 +28,7 @@
             <section id="doc-title">
               <h1 class="text-center">CASH ADVANCE FORM</h1>
               <div id="doc-id" class="text-center mb-3">
-                <strong>CALF No. <u>{{ $cashAdvance->code }}</u></strong>
+                <strong>CALF No. <u>{{ $advanceEntry->code }}</u></strong>
               </div>
             </section>
             <div class="row mb-3">
@@ -40,7 +40,7 @@
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ $cashAdvance->requestor ?? old('requestor') }}" size="40" placeholder="Enter requestor name.." required>
+                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ $advanceEntry->requestor ?? old('requestor') }}" size="40" placeholder="Enter requestor name.." required>
                           @error('requestor')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -51,7 +51,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ $cashAdvance->request_date ?? date('Y-m-d') }}">
+                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ $advanceEntry->request_date ?? date('Y-m-d') }}">
                           @error('applied_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -62,7 +62,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Purpose:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ $cashAdvance->purpose ?? old('purpose') }}" size="40" placeholder="Enter purpose..">
+                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ $advanceEntry->purpose ?? old('purpose') }}" size="40" placeholder="Enter purpose..">
                           @error('purpose')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -74,6 +74,7 @@
                         <td class="col-3"></td>
                         <td class="col-9"></td>
                       </tr>
+                      @if(count($advanceEntry->liquidations) > 0)
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Budget Breakdown:<x-req /><br><i class="trnorm">(as estimated)</i></td>
                         <td class="col-9 lqitem-repeater m-0 pb-0 pt-1 no-bb">
@@ -83,7 +84,7 @@
                                 <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Budget Item</button>
                               </div>
                             </div>
-                            @foreach($cashAdvance->liquidations as $lq)
+                            @foreach($advanceEntry->liquidations as $lq)
                             <div class="row mb-1" data-repeater-item>
                               <div class="col-md-11 col-11">
                                 <div class="row">
@@ -134,12 +135,31 @@
                             @endforeach
                           </div>
                           <div class="mt-2">
-                            <input type="hidden" name="budget_amt" id="budget_amt" value="{{ $cashAdvance->budget_amt }}">
+                            <input type="hidden" name="budget_amt" id="budget_amt" value="{{ $advanceEntry->budget_amt }}">
                               <strong>Total Budget Amount:</strong>
-                              <strong id="total_amt_breakdown"><span class="text-success me-1">{{ monefy($cashAdvance->budget_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
+                              <strong id="total_amt_breakdown"><span class="text-success me-1">{{ monefy($advanceEntry->budget_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
                             </div>
                         </td>
                       </tr>
+                      @else
+                      <tr>
+                        <td class="col-3 trlabel ps-2 no-bb">Budget Amount:<x-req /></td>
+                        <td class="col-9 p-1 no-bb">
+                          <div class="input-icon">
+                            <span class="input-icon-addon" style="width:10px">
+                              ₱
+                            </span>
+                            <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror" size="40" placeholder="Budget Amount"
+                            value="{{ $advanceEntry->budget_amt }}" step="0.1">
+                            @error('budget_amt')
+                              <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                              </span>
+                            @enderror
+                          </div>
+                        </td>
+                      </tr>
+                      @endif
                       <input type="hidden" name="liquidation_flag" value="1" id="liquidation_flag">
                       <input type="hidden" name="status" value="draft" id="ca_status">
                     </tbody>
@@ -148,33 +168,39 @@
               </div>
               <div class="col-1"></div>
             </div>
+            @include('_partials.signatories.create-page')
           </div>
         </div>
         </form>
       </div>
 
       <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="d-flex bd-highlight mb-2">
-              <div class="bd-highlight">
-                <button id="caf-draft" class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span>
-                </button>
-              </div>
-              <div class="ms-auto bd-highlight">
-                <button id="caf-submit" class="btn btn-success"><i class="ti ti-printer icon"></i> Save For Printing</button>
-              </div>
-            </div>
-            <div class="d-grid gap-2">
-              <hr class="m-0 p-0">
-              <button id="caf-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span>
-              </button>
-            </div>
-          </div>
-        </div>
+        @include('_partials.form-group-buttons', [
+          'submitText' => 'Save for Printing',
+          'submitIcon' => 'printer'
+        ])
       </div>
     </div>
   </div>
+@endsection
+
+@section('modals')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
 @endsection
 
 @section('vendor-scripts')
@@ -184,7 +210,16 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
+@include('_partials.signatories.edit-page-js', [
+  'module' => 'cash-advances',
+  'entry' => $advanceEntry->id,
+  'modelClass' => get_class($advanceEntry)
+])
+@include('_partials.forms.fields.customers-dropdown-js')
+@include('_partials.jshelpers.currency-format-js')
+
  <script type="text/javascript">
   if ($(".lqitem-repeater").length) {
     $(".lqitem-repeater").repeater({
@@ -229,37 +264,11 @@
       }
     });
     totalinp.val(parseFloat(total));
-    totalText.html('<span class="text-success me-1">' + formatter.format(total) + '</span><i class="ti ti-checks text-success"></i>');
+    totalText.html('<span class="text-success me-1">' + formatCurrency(total) + '</span><i class="ti ti-checks text-success"></i>');
   });
-</script>
-<script type="text/javascript">
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
 </script>
 <script type="text/javascript" defer>
-  $('#caf-reset').click(function(event) {
+  $('#reset-btn').click(function(event) {
     event.preventDefault();
     Swal.fire({
       title: "Are you sure to reset form?",
@@ -277,7 +286,7 @@
       }
     });
   });
-  $('#caf-draft').click(function() {
+  $('#draft-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
       $('#ca_status').val('draft');
@@ -286,7 +295,7 @@
       toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }
   });
-  $('#caf-submit').click(function() {
+  $('#submit-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
       Swal.fire({

@@ -19,65 +19,46 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($customers as $record)
+        @forelse ($entries as $entry)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $entry->id }}">
           </td>
-          <td>{{ $record->code }}</td>
-          <td>{{ $record->company_name }}</td>
-          <td>{{ $record->first_name }}</td>
-          <td>{{ $record->middle_name }}</td>
-          <td>{{ $record->last_name }}</td>
-          <td>{{ $record->email }}</td>
-          <td>{{ $record->tin }}</td>
-          <td>{{ $record->contact_num }}</td>
+          <td>{{ $entry->code }}</td>
+          <td>{{ $entry->company_name }}</td>
+          <td>{{ $entry->first_name }}</td>
+          <td>{{ $entry->middle_name }}</td>
+          <td>{{ $entry->last_name }}</td>
+          <td>{{ $entry->email }}</td>
+          <td>{{ $entry->tin }}</td>
+          <td>{{ $entry->contact_num }}</td>
           <td>
-            @if($record->activeAddress())
+            @if($entry->activeAddress())
               <span class="badge badge-pill bg-blue text-capitalize">
-                {{ $record->activeAddress()->type ?? '' }}
+                {{ $entry->activeAddress()->type ?? '' }}
               </span>
               <br>
             @endif
 
-            {!! $record->activeAddress()->entry ?? '-' !!}
-            <a href="{{ route('core.addresses.book' , [ 'model'=> class_basename($record) ,'id'=> vaultin($record->code)]) }}">
+            {!! $entry->activeAddress()->entry ?? '-' !!}
+            <a href="{{ route('core.addresses.book' , [ 'model'=> class_basename($entry) ,'id'=> vaultin($entry->code)]) }}">
               <i class="ti ti-address-book"></i>
             </a>
           </td>
-          <td>{{ $record->organization->name }}</td>
-          <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
+          <td>{{ $entry->organization->name }}</td>
+          <td class="text-center">{{ $entry->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              <a class="me-1 update-record" data-id="{{ $record->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
+              <a class="me-1 update-record" data-id="{{ $entry->id }}" data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"><i class="ti ti-edit"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('core.customers.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('core.customers.destroy', $entry->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
-            <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
-              <i class="ti ti-dots-vertical"></i>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-symlink me-1"></i>View PRF</a></li>
-              <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-report me-1"></i>View Liquidation</a></li>
-              <li>
-                <hr class="dropdown-divider">
-              </li>
-              <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
-            </ul>
           </td>
         </tr>
         @empty
         <tr>
-          <td colspan="6" class="text-center">
-            <div class="empty">
-              <div class="mb-3">
-                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
-              </div>
-              <p class="empty-title">No results found</p>
-              <p class="empty-subtitle text-muted">
-                Try adjusting your search or filter to find what you're looking for.
-              </p>
-            </div>
+          <td colspan="13" class="text-center">
+            @include('_partials.empty-table')
           </td>
         </tr>
         @endforelse
@@ -85,7 +66,7 @@
     </table>
     </div>
     <div class="px-3">
-      {!! $customers->render() !!}
+      {!! $entries->render() !!}
     </div>
 </div>
 

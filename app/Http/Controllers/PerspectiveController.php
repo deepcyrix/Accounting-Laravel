@@ -8,7 +8,7 @@ class PerspectiveController extends Controller
     {
         $client = auser()->client;
         $breadcrumbs = [
-            ['link' => '/', 'name'=>'Home'],
+            ['link' => "/", 'name'=>"Home"],
             ['name' => 'Settings'],
             ['name' => 'DIP List'],
         ];
@@ -20,7 +20,7 @@ class PerspectiveController extends Controller
      {
          $client = auser()->client;
          $breadcrumbs = [
-             ['link' => '/', 'name'=>'Home'],
+             ['link' => "/", 'name'=>"Home"],
              ['name' => 'Settings'],
              ['name' => 'DIP'],
              ['name' => 'New'],
@@ -33,7 +33,7 @@ class PerspectiveController extends Controller
      {
          $client = auser()->client;
          $breadcrumbs = [
-             ['link' => '/', 'name'=>'Home'],
+             ['link' => "/", 'name'=>"Home"],
              ['name' => 'Settings'],
              ['name' => 'DIP'],
              ['name' => 'edit'],

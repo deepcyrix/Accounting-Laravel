@@ -7,11 +7,10 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <style>
   table td {
     padding: 0 !important;
@@ -84,8 +83,8 @@
             <table class="table table-bordered table-hover">
               <thead>
                 <tr>
-                  <th class="col-md-8">Particulars:</th>
-                  <th class="col-md-4">Amount:</th>
+                  <th class="col-md-8" style="background: #fff; color: #206bc4;">Particulars:</th>
+                  <th class="col-md-4" style="background: #fff; color: #206bc4;">Amount:</th>
                 </tr>
               </thead>
                 @foreach($voucher->pettyCashItems as $cashItem)
@@ -138,30 +137,7 @@
               </tr>
             </table>
 
-            @include('_partials.signatories', ['signatories' => $signatories])
-
-            {{-- <div class="row">
-              <div class="col-md-4 col-sm-12">
-                <div class="mb-3">
-                  <label class="form-label">Approved For Payment:</label>
-                  @if($voucher->approved_date)
-                    <strong>{{ $voucher->approver->full_name }}</strong>
-                  @endif
-                </div>
-              </div>
-              <div class="col-md-4 col-sm-12">
-                <div class="mb-3">
-                  <label class="form-label">Paid By: </label>
-                  <strong>{{ $voucher->payor }}</strong>
-                </div>
-              </div>
-              <div class="col-md-4 col-sm-12">
-                <div class="mb-3">
-                  <label class="form-label">Received Payment: </label>
-                  <strong class="text-right">{{ monefy($voucher->total_amt) }}</strong>
-                </div>
-              </div>
-            </div> --}}
+            @include('_partials.signatories.show-page', ['entry' => $voucher])
           </div>
         </div>
       </div>
@@ -169,13 +145,20 @@
       <div class="col-lg-3">
         @if($voucher->status == 'draft')
           @include('_particles.outflows-cta.pr-draft',[
-            'ca' => $voucher,
+            'entry' => $voucher,
             'edit_url' => route('portal.petty-cash-vouchers.edit',$cipher),
             'submit_url'=> route('portal.petty-cash-vouchers.submit',$cipher)
           ])
         @endif
 
-        @if($voucher->paymentRequest)
+        @if($voucher->status == 'submitted')
+          @include('_partials.forms.file-upload', [
+            'entity' => 'Petty Cash Voucher',
+            'url' => route('portal.petty-cash-vouchers.upload', $cipher)
+          ])
+        @endif
+
+        @if($voucher->payment_request_id)
           @include('_particles.related-prf', [
             'side' => 'portal',
             'pr' => $voucher->paymentRequest
@@ -184,16 +167,9 @@
           @if($voucher->status == 'uploaded' || $voucher->status == 'approved')
             @include('_partials.forms.prf-create', [
               'side' => 'portal',
-              'ca' => $voucher
+              'entry' => $voucher
             ])
           @endif
-        @endif
-
-        @if($voucher->status == 'submitted')
-          @include('_partials.forms.file-upload', [
-            'entity' => 'Petty Cash Voucher',
-            'url' => route('portal.petty-cash-vouchers.upload', $cipher)
-          ])
         @endif
 
         @if($voucher->status == 'uploaded' && $voucher->paymentRequest)
