@@ -102,7 +102,6 @@ class BaseInvoiceController extends Controller
             ['name' => "Create $this->ucModuleSingle for $organization->name"],
         ];
 
-        $projects = Project::organizationWide()->get();
         $orders = SalesOrder::organizationWide()->get();
         $taxcodes = Taxcode::all();
         $taxcodes->prepend(['id' => 0, 'atc_entry' => 'Select..']);
@@ -125,7 +124,7 @@ class BaseInvoiceController extends Controller
 
                     return view(
                         $this->getReturnPath($viewMap[$this->getCategory()], 1),
-                        compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization', 'projects')
+                        compact('breadcrumbs', 'soid_cipher', 'order', 'taxcodes', 'organization')
                     );
                 } else {
                     return redirect()
@@ -137,7 +136,7 @@ class BaseInvoiceController extends Controller
 
         return view(
             $this->getReturnPath('create', 1),
-            compact('breadcrumbs', 'organization', 'orders', 'taxcodes', 'projects')
+            compact('breadcrumbs', 'organization', 'orders', 'taxcodes')
         );
     }
 

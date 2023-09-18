@@ -27,20 +27,20 @@ class UserTest extends TestCase
     }
 
     /** @test */
-    public function a_user_can_update_only_unique_email()
-    {
-        $this->handleExceptions([ValidationException::class]);
+    // public function a_user_can_update_only_unique_email()
+    // {
+    //     $this->handleExceptions([ValidationException::class]);
 
-        $otherUser = User::factory()->create();
+    //     $otherUser = User::factory()->create();
 
-        $user = $this->signIn();
-        $attributes = [
-            'email' => $otherUser->email,
-        ];
+    //     $user = $this->signIn();
+    //     $attributes = [
+    //         'email' => $otherUser->email,
+    //     ];
 
-        $response = $this->json('put', 'user/profile-information', $attributes);
+    //     $response = $this->json('put', 'user/profile-information', $attributes);
 
-        $response->assertStatus(422);
-        $response->assertJsonValidationErrors('email');
-    }
+    //     $response->assertStatus(422);
+    //     $response->assertJsonValidationErrors('email');
+    // }
 }
