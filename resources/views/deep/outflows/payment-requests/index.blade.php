@@ -37,15 +37,7 @@
 
 @section('content')
 <div class="container-fluid">
-  <div class="row mb-3">
-    <div class="col-4">
-      @widget('InputTaxSummaryWidget')
-    </div>
-    <div class="col-2">
-      @widget('EwtStatusWidget')
-    </div>
-  </div>
-    @widget('payment_requests')
+  @widget('payment_requests')
   <div id="tag_container">
     @include('deep.outflows.payment-requests.table')
   </div>
@@ -87,7 +79,7 @@
 @endsection
 
 @section('vendor-scripts')
-<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 @endsection

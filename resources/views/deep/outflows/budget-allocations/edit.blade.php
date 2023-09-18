@@ -11,16 +11,16 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
 @endsection
 
 @section('content')
-
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="prf-form" action="{{ route('deep.budget-allocations.update', vaultin($ba->code)) }}" method="POST" enctype="multipart/form-data">
+        <form id="prf-form" class="needs-validation" novalidate action="{{ route('deep.budget-allocations.update', vaultin($ba->code)) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
         <div class="card card-lg">
@@ -30,28 +30,37 @@
               <h1 class="text-center">BUDGET ALLOCATION FORM</h1>
               <div id="doc-id" class="text-center mb-3">
                 <strong>BAF No. {{ $ba->code }}</strong>
-            </div>
+              </div>
             </section>
-            <div class="row">
-              <div class="col-4">
-              </div>
-              <div class="col-4">
-              </div>
-              <div class="col-4 text-right">
-                  {{-- <input type="hidden" name="prf_no" value="{{ $prf_no }}"> --}}
-                  {{-- <strong class="trlabel">PRF No. <u>{{ $prf_no }}</u></strong> --}}
-              </div>
-            </div>
             <div class="row mb-3">
               <div class="col-1"></div>
               <div class="col-10">
                 <div class="card-table table-responsive">
                   <table class="table table-bordered table-vcenter" style="border-color:black;">
                     <tbody>
+                    <tr>
+                        <td class="col-4 trlabel ps-2">Project/Client Name:</td>
+                        <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
+                          <span id="project_readonly_span"></span>
+                        </td>
+                        <td class="col-8 p-1" id="ca_project_required">
+                          @include('_partials.forms.fields.projects-dropdown')
+                        </td>
+                      </tr>
+                      <tr>
+                        <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
+                        <td class="col-8 p-2">
+                          <div class="position-relative">
+                            @include('_partials.forms.fields.vendors-dropdown')
+                            <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
+                              <div class="spinner-border" role="status"></div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Requested By:</td>
                         <td class="col-8 ps-2" id="ca_requestor_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="requestor_hidden" id="requestor_readonly"> --}}
                           <span id="requestor_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_requestor_required">
@@ -118,7 +127,6 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Purpose:</td>
                         <td class="col-8 ps-2" id="ca_purpose_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="purpose_hidden" id="purpose_readonly"> --}}
                           <span id="purpose_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_purpose_required">
@@ -129,30 +137,6 @@
                               <strong>{{ $message }}</strong>
                             </span>
                           @enderror
-                        </td>
-                      </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
-                        <td class="col-8 p-2">
-                          <div class="position-relative">
-                            <select class="form-control payeeselect" name="payee" id="payee-select">
-                              <option selected disabled>Select Payee</option>
-                              @foreach($payees as $payee)
-                              <option id="{{ $payee->code }}"
-                                value="{{ $payee->id }}"
-                                {{ $ba->payee->id == $payee->id ? 'selected':''}}
-                                >
-                                  {{ $payee->entry }}
-                                </option>
-                              @endforeach
-                            </select>
-                            <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                              <div class="spinner-border" role="status"></div>
-                            </div>
-                          </div>
-                          <p class="text-muted form-text">
-                            can't find the payee? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
-                          </p>
                         </td>
                       </tr>
                       <tr>
@@ -207,33 +191,6 @@
                           <textarea class="form-control" data-bs-toggle="autosize" name="notes" placeholder="Write notes here..…" style="overflow: hidden; overflow-wrap: break-word; resize: none; height: 56px;">{{$ba->notes}}</textarea>
                         </td>
                       </tr>
-                      <tr>
-                        <td class="col-4 trlabel ps-2">Project/Client Name:</td>
-                        <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="project_hidden" id="project_readonly"> --}}
-                          <span id="project_readonly_span"></span>
-                        </td>
-                        <td class="col-8 p-1" id="ca_project_required">
-                          <div class="row">
-                            <div class="col-auto">
-                              <select id="dynamic-option" name="project" class="form-control projselect" required>
-                                @foreach($projects as $project)
-                                  <option value="{{ $project->id }}" {{ $ba->project_id == $project->id ? 'selected': '' }}>{{ $project->name }}</option>
-                                @endforeach
-                              </select>
-                              {{-- <input type="text" class="form-control @error('project') is-invalid @enderror" name="project" value="{{ old('project') }}" size="40" placeholder="Enter project name.." required>
-                              @error('project')
-                              <span class="invalid-feedback" role="alert">
-                                <strong>{{ $message }}</strong>
-                              </span>
-                              @enderror --}}
-                            </div>
-                            <div class="col" style="vertical-align: sub;">
-                              <strong> /{{ $organization->name }}</strong>
-                            </div>
-                          </div>
-                        </td>
-                      </tr>
                       <input type="hidden" name="status" value="draft" id="prf_status">
                       <input type="hidden" value="1" id="ca_selected">
                     </tbody>
@@ -242,33 +199,43 @@
               </div>
               <div class="col-1"></div>
             </div>
+            @include('_partials.signatories.create-page')
           </div>
         </div>
         </form>
       </div>
 
       <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-flex bd-highlight mb-2">
-                <div class="bd-highlight">
-                  <button id="draft-btn" data-bind='click: draftForm' class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span></button>
-                </div>
-                <div class="ms-auto bd-highlight">
-                  <button id="submit-btn" data-bind='click: submitForm' class="btn btn-success"><i class="ti ti-printer icon"></i> Save For Printing</button>
-                </div>
-              </div>
-              <div class="d-grid gap-2">
-                <hr class="m-0">
-                <button id="reset-btn" data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_partials.form-group-buttons', [
+          'hasKnockout' => true,
+          'submitText' => 'Save for Printing',
+          'submitIcon' => 'printer'
+        ])
       </div>
     </div>
   </div>
+@endsection
+
+@section('modals')
+@include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.vendor-create')
+  @include('_partials.modals.project-create')
 @endsection
 
 @section('vendor-scripts')
@@ -277,10 +244,19 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
+  @include('_partials.modals.project-create-js')
 
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+@include('_partials.signatories.edit-page-js', [
+  'module' => 'budget-allocations',
+  'entry' => $ba->id,
+  'modelClass' => get_class($ba)
+])
+@include('_partials.forms.fields.vendors-dropdown-js')
 @include('_partials.jshelpers.currency-format-js')
 <script>
   momentStart = moment('{{ $ba->start_date }}').format('MM/DD/YYYY hh:mm:ss');
@@ -299,11 +275,6 @@
   });
 </script>
 <script>
-  $(".payeeselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    tags: true
-  });
   $("#freq-type").select2({
     placeholder: "Select Frequency",
     dropdownAutoWidth: true,
@@ -311,18 +282,7 @@
   });
 </script>
 <script type="text/javascript">
-  $(".projselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    tags: true
-  });
-</script>
-<script type="text/javascript">
   function compareMsg(){
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
     var totalBrkdwnAmt = $('#total_amt_breakdown_inp').val();
     var totalAmt = $('#total_amt').val();
     var totalmsg = $('#breakdown_cta');
@@ -332,34 +292,105 @@
     } else {
       if(totalBrkdwnAmt > totalAmt){
         var xdiff1 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatter.format(Math.abs(xdiff1)) + '</span>.');
+        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatCurrency(Math.abs(xdiff1)) + '</span>.');
       } else {
         var xdiff2 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-success">Cash to return: ' + formatter.format(Math.abs(xdiff2)) + '</span>.');
+        totalmsg.html('<span class="text-success">Cash to return: ' + formatCurrency(Math.abs(xdiff2)) + '</span>.');
       }
     }
   }
 </script>
 
 <script>
-  $(document).ready(function(){
+  var weekdayRow = document.getElementById('approx-date-weekly-tr');
+  var weekdaySelect = document.getElementById('weekday-select');
+  var approxDateRow = document.getElementById('approx-date-tr');
+  var approxDateInput = document.getElementById('approx-date-input');
+  var applicablePeriodRow = document.getElementById('rangedate-tr');
+  var reportRangeInput = document.getElementById('reportrange');
+  var dateSmall = document.getElementById('date-small');
+  var now = new Date();
+  var todayDate = now.toISOString().slice(0, 10);
 
-    $('#freq-type').on('change',function(){
-      var frequency = $('#freq-type').val();
-      if(frequency == 'onetime'){
-        $('#approx-tr').show();
-        $('#period-tr').hide();
-        $("#approx-tr").prop('required',true);
-        $("#period-tr").prop('required',false);
-      } else {
-        $('#approx-tr').hide();
-        $('#period-tr').show();
-        $("#approx-tr").prop('required',false);
-        $("#period-tr").prop('required',true);
-      }
-    });
-    $('#freq-type').change();
+  weekdayRow.style.display = 'none';
+  weekdaySelect.removeAttribute('required');
+  approxDateRow.style.display = 'table-row';
+  approxDateInput.setAttribute('required', 'required');
+
+  $(document).on('change', '#freq-type', function(){
+    var frequency = this.value;
+    approxDateInput.value = todayDate;
+    var modifiedFrequency = frequency.replace(/ly$/, '');
+    var smallText = 'Set date of the ' + modifiedFrequency.toLowerCase();
+
+    switch(frequency) {
+      case 'onetime':
+        weekdayRow.style.display = 'none';
+        weekdaySelect.removeAttribute('required');
+        approxDateRow.style.display = 'table-row';
+        approxDateInput.setAttribute('required', 'required');
+        applicablePeriodRow.style.display = 'none';
+        reportRangeInput.removeAttribute('required');
+        break;
+      case 'daily':
+        weekdayRow.style.display = 'none';
+        weekdaySelect.removeAttribute('required');
+        approxDateRow.style.display = 'none';
+        approxDateInput.removeAttribute('required');
+        applicablePeriodRow.style.display = 'table-row';
+        reportRangeInput.setAttribute('required', 'required');
+        break;
+      case 'weekly':
+        dateSmall.textContent = smallText;
+        weekdayRow.style.display = 'table-row';
+        weekdaySelect.setAttribute('required', 'required');
+        approxDateRow.style.display = 'none';
+        approxDateInput.removeAttribute('required');
+        applicablePeriodRow.style.display = 'table-row';
+        reportRangeInput.setAttribute('required', 'required');
+        break;
+      case 'monthly':
+        dateSmall.textContent = smallText;
+        weekdayRow.style.display = 'none';
+        weekdaySelect.removeAttribute('required');
+        approxDateRow.style.display = 'table-row';
+        approxDateInput.setAttribute('required', 'required');
+        applicablePeriodRow.style.display = 'table-row';
+        reportRangeInput.setAttribute('required', 'required');
+        break;
+      case 'quarterly':
+        dateSmall.textContent = smallText;
+        weekdayRow.style.display = 'none';
+        weekdaySelect.removeAttribute('required');
+        approxDateRow.style.display = 'table-row';
+        approxDateInput.setAttribute('required', 'required');
+        applicablePeriodRow.style.display = 'table-row';
+        reportRangeInput.setAttribute('required', 'required');
+        break;
+      case 'yearly':
+        dateSmall.textContent = smallText;
+        weekdayRow.style.display = 'none';
+        weekdaySelect.removeAttribute('required');
+        approxDateRow.style.display = 'table-row';
+        approxDateInput.setAttribute('required', 'required');
+        applicablePeriodRow.style.display = 'table-row';
+        reportRangeInput.setAttribute('required', 'required');
+        break;
+      default:
+        break;
+    }
   });
+</script>
+
+<script>
+  var approxDateRow = document.getElementById('approx-date-tr');
+  var approxDateInput = document.getElementById('approx-date-input');
+
+  if (approxDateRow.style.display !== 'none') {
+    approxDateInput.addEventListener('change', function() {
+      var selectedDate = this.value;
+    });
+  }
 </script>
 
 <script type="text/javascript">
@@ -368,9 +399,6 @@
     self.id = ko.observable(allocItem? allocItem.id : '');
     self.budget_item = ko.observable(allocItem ? allocItem.allocation_item : '');
     self.budget_amt = ko.observable(allocItem ? allocItem.approx_amt: '');
-    // self.subtotal = ko.pureComputed(function() {
-    //   return self.budget_amt();
-    // });
   };
 
   var ItemTotal = function() {
@@ -387,7 +415,6 @@
             id: line.id(),
             budget_item: line.budget_item(),
             budget_amt: line.budget_amt(),
-            //subtotal: line.subtotal()
           }
         });
         self.soItems(JSON.stringify(dataToSave));
@@ -436,7 +463,7 @@
           reverseButtons: true,
           }).then(function(result) {
           if (result.value) {
-            $('#prf_status').val('submitted');
+          $('#prf_status').val('submitted');
             $("#prf-form")[0].submit();
           } else if (result.dismiss === "cancel") {
           }
@@ -458,6 +485,7 @@
           reverseButtons: true,
           }).then(function(result) {
           if (result.value) {
+          $('#prf_status').val('draft');
             $("#prf-form")[0].submit();
           } else if (result.dismiss === "cancel") {
           }

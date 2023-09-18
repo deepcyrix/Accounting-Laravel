@@ -6,6 +6,7 @@
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">@sortablelink('code','INVID')<x-sorter/></th>
           <th class="dtheader text-start">@sortablelink('status')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('project_id','Project')<x-sorter/></th>
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
           <th class="dtheader text-end">@sortablelink('total','Amount(PHP)')<x-sorter/></th>
           <th class="dtheader text-center">Invoice Date</th>
@@ -42,6 +43,9 @@
               @default
                 <span class="mt-2 badge badge-outline text-info text-capitalize fw-normal fs-6 mb-2">Draft</span>
             @endswitch
+          </td>
+          <td>
+            {{  $item->project ? ucwords($item->project->name) : '-' }}
           </td>
           <td>
             {{  $item->customer ? ucwords($item->customer->entry) : '-' }}

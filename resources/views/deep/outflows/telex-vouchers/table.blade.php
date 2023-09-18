@@ -16,7 +16,7 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($telexVouchers as $cv)
+        @forelse ($vouchers as $cv)
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $cv->id }}">
           </td>
@@ -53,7 +53,7 @@
           <td>
             @if($cv->payment_request_id && $cv->paymentRequest)
             <strong>
-              <a target="_blank" href="{{ route('deep.payment-requests.show', vaultin($cv->paymentRequest->code)) }}">{{ $cv->paymentRequest->code }}</a>
+              <a href="{{ route('deep.payment-requests.show', vaultin($cv->paymentRequest->code)) }}">{{ $cv->paymentRequest->code }}</a>
             </strong>
             @else
             -
@@ -121,6 +121,6 @@
     </table>
     </div>
     <div class="px-3">
-      {!! $telexVouchers->render() !!}
+      {!! $vouchers->render() !!}
     </div>
 </div>

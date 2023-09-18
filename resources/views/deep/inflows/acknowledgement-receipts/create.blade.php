@@ -9,6 +9,7 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 <style>
   /* Chrome, Safari, Edge, Opera */
@@ -40,17 +41,14 @@
         <div class="card" id="form-printable">
           <div class="card-body px-4">
             @include('_partials.displays.org-info', ['organization' => $organization])
-            <p align="center" style="margin:0 50px; ">&nbsp;</p>
-              {{-- <h1 align="center" style="margin:0 50px; ">
-                <b style="font-weight:800">ACKNOWLEDGEMENT RECEIPT</b>
-              </h1> --}}
+              <p align="center" style="margin:0 50px; ">&nbsp;</p>
               <section id="doc-title">
                 <h1 class="text-center">ACKNOWLEDGEMENT RECEIPT</h1>
                 <div id="doc-id" class="text-center mb-3">
                   <strong>AR No.
                     <span class="text-muted fs-4"><<<span> Auto <span>>></span>
                   </strong>
-                  </div>
+                </div>
               </section>
               <p align="center" style="margin:0 50px; ">&nbsp;</p>
               <p align="left" style="margin:0 50px; ">Received from <input type="text" name="received_from" placeholder="received from" class="form-control form-control-sm d-inline" style="width: 40%" required> the total amount of <input type="number" step="0.1" min="0" name="amount" data-bind='value: amount' placeholder="amount" class="form-control form-control-sm d-inline" style="width: 33%" required> ( <select class="form-control form-control-sm d-inline" name="bank_id" style="width: 38%">
@@ -84,35 +82,52 @@
                 <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
               </section>
           </div>
-          @include('_partials.signatories-form', ['signatories' => $signatories])
+          <div class="row d-flex justify-content-center text-center px-5">
+            @include('_partials.signatories.create-page')
+          </div>
         </div>
         </form>
       </div>
 
       <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Save Acknowledgement Receipt" data-bs-placement="top">Save</span></button>
-                <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_partials.form-group-buttons', ['hasKnockout' => true, 'removeDraft' => false, 'submitText' => 'Save'])
       </div>
     </div>
   </div>
 @endsection
 
+@section('modals')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
+  <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
-@include('_partials.jshelpers.currency-format-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'acknowledgement-receipts'
+])
 <script type="text/javascript">
 var AckModel = function() {
     var self = this;

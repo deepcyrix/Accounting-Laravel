@@ -3,8 +3,7 @@
 @section('title', 'DeepOffice, Inc. Settings')
 
 @section('vendor-styles')
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
+
 @endsection
 
 @section('page-styles')
@@ -58,7 +57,7 @@
                 </form>
               </div>
               <div class="col-auto ms-auto">
-                <a data-bs-toggle="modal" href="#inviteUsers" role="button" 
+                <a data-bs-toggle="modal" href="#inviteUsers" role="button"
                   href="#" class="btn btn-primary store-record">
                     <i class="ti ti-user-plus icon"></i>
                   Invite User
@@ -204,10 +203,10 @@
                       <a href="#" data-bs-toggle="modal" data-bs-target="#modal-permissions">  Manager
                       </a>
                     </td>
-                    <td>  
-                      <div class="text-center">  
+                    <td>
+                      <div class="text-center">
                         <span class="badge badge-outline text-green text-capitalize fw-normal fs-6 mb-2">Active</span>
-                      </div>                 
+                      </div>
                       {{-- <span class="badge badge-outline text-red text-capitalize fw-normal fs-6 mb-2">Disabled</span> --}}
                     </td>
                     <td>
@@ -378,7 +377,7 @@
             </div>
             <div class="roles">
               <h3>Role Permissions</h3>
-              
+
               <div class="alert alert-important bg-warning-lt" role="alert">
                 <div class="d-flex">
                   <div class="me-3">
@@ -968,7 +967,7 @@
         </div>
         <div class="modal-body">
           <div class="scroll-track-visible">
-            
+
           <div class="user-info mb-3 text-center">
             <span class="avatar avatar-xl mb-3 avatar-rounded" style="background-image: url({{ asset('static/avatars/001m.jpg') }})">
             </span>
@@ -980,7 +979,7 @@
           </div>
           <div class="roles">
             <h3>Role Permissions</h3>
-            
+
             <div class="alert alert-important bg-warning-lt" role="alert">
               <div class="d-flex">
                 <div class="me-3">

@@ -36,12 +36,12 @@
                 <div class="mb-2">
                   <span class="me-1">Date Issued:</span>
                   <span class="fw-semibold">{{ date('M d, Y', strtotime($order->date)) }}</span>
-          </div>
+                </div>
 
                 <div class="mb-2">
                   <span class="me-1">Project:</span>
                   <span class="fw-semibold">{{ $order->project->name }}</span>
-              </div>
+                </div>
                 <div class="mb-2">
                   <span class="me-1">Status:</span>
                   <span class="fw-semibold">{{ $order->currentStatus()->name }}</span>
@@ -119,7 +119,7 @@
           </div>
           </section>
 
-          @include('_partials.signatories.show-page')
+          @include('_partials.signatories.show-page', ['entry' => $order])
         </div>
       </div>
     </div>
@@ -197,24 +197,21 @@
               message="Attach File">
             </x-cardBorder.done>
           @endif
-        </div>
 
-        <div class="col-md-6 col-lg-12">
-        @include('_partials.multiple-uploads', [
-          'folder' => 'Inflows',
-          'model' => $order
-        ])
+          @include('_partials.multiple-uploads', [
+            'folder' => 'Inflows',
+            'model' => $order
+          ])
 
-        @if($order->currentStatus()->name != 'Draft')
-          @include('_particles.print-doc')
-        @endif
+          @if($order->currentStatus()->name != 'Draft')
+            @include('_particles.print-doc')
+          @endif
 
-        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Job Order'])
+          @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Job Order'])
         </div>
       </div>
     </div>
   </div>
-</div>
 @endsection
 
 @section('vendor-scripts')

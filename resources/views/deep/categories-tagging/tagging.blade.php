@@ -1,11 +1,10 @@
-@extends('_layouts.portal')
+@extends('_layouts.deep')
 
 @section('title', 'Sales Orders')
 
 @section('vendor-styles')
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/dropdown-tree.css') }}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
+
 @endsection
 
 @section('page-styles')
@@ -26,7 +25,7 @@
   <div class="col-auto ms-auto">
     <div class="btn-list">
       @include('_partials.forms.search')
-	      <a href="{{-- {{ route('portal.sales-orders.create') }} --}}" class="btn btn-primary store-record">
+	      <a href="{{-- {{ route('deep.sales-orders.create') }} --}}" class="btn btn-primary store-record">
 	        <i class="ti ti-plus icon"></i>
 	        New Sales Order
 	      </a>
@@ -402,7 +401,7 @@
 @endsection
 
 @section('vendor-scripts')
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+
   <script src="{{ asset('doi/js/scripts/forms/dropdown-tree.js') }}"></script>
 @endsection
 

@@ -31,94 +31,80 @@
               <div class="invoice-info px-4" style="margin-top:-6px;">
                 <span class="fw-bold form-title-pbi">PROGRESS BILLING <br> INVOICE</span>
                 <p id="form-control-no" class="subtitle mb-2"><strong>PBI#{{ $invoice->code }}</strong></p>
-                <div class="mb-1">
-                <span class="me-1">Date Issued:</span>
-                <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->inv_date)) }}</span>
-              </div>
-                <div class="mb-1">
-                <span class="me-1">Date Due:</span>
-                <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
-              </div>
-                <div class="mb-1">
-                <span class="me-1">Project:</span>
-                <span class="fw-semibold">{{ $invoice->project->name }}</span>
-              </div>
+                <div class="mb-2">
+                  <span class="me-1">Date Issued:</span>
+                  <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->inv_date)) }}</span>
+                </div>
+                <div class="mb-2">
+                  <span class="me-1">Date Due:</span>
+                  <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
+                </div>
+
+            {{-- Added Project field in Sales Order --}}
+                <div class="mb-2">
+                  <span class="me-1">Project:</span>
+                  <span class="fw-semibold">{{ $invoice->project->name }}</span>
+                </div>
                 {{-- <div class="mb-2">
                   <span class="me-1">Status:</span>
                   <span class="fw-semibold">{{ $order->currentStatus()->name }}</span>
                 </div> --}}
 
+              </div>
             </div>
-          </div>
           </section>
 
           <section id="doc-items" class="pt-4">
             <div class="table-responsive px-2">
               <table id="doc-items-list" class="table border-top">
                 <thead>
-              <tr>
-                <th>Item</th>
-                <th>Description</th>
+                  <tr>
+                    <th>Item</th>
+                    <th>Description</th>
                     <th class="text-center">Qty</th>
                     <th class="text-center">Unit Price</th>
                     <th class="text-center">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach($invoice->invoiceItems as $invi)
-                <tr>
-                  <td>{{ $invi->item }}</td>
-                  <td>{{ $invi->description }}</td>
-                  <td class="text-center">{{ numerify($invi->qty) }}</td>
-                      <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
-                  <td class="text-end">{{ monefy($invi->subtotal) }}</td>
-                </tr>
-                @if($invi->itemBreakdowns()->count() > 0)
-                  @foreach($invi->itemBreakdowns as $bd)
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach($invoice->invoiceItems as $invi)
+                    <tr>
+                      <td>{{ $invi->item }}</td>
                       @if($invi->itemBreakdowns()->count() > 0)
-                  <tr>
-                        <td class="fw-bold">{{ $invi->item }}</td>
                         <td>
                           <div class="main-item fw-bold">{{ $invi->description }}</div>
                           @foreach($invi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->description }}</div>
                           @endforeach
                         </td>
+                      @else
+                        <td>{{ $invi->description }}</td>
+                      @endif
+                      @if($invi->itemBreakdowns()->count() > 0)
                         <td class="text-center">
                           <div class="main-item">{{ $invi->qty }} {{ $invi->unit_type }}</div>
                           @foreach($invi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->qty }}</div>
                           @endforeach
                         </td>
-                        <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
-                        <td class="text-end">{{ monefy($invi->amount) }}</td>
-                      </tr>
                       @else
-                      <tr>
-                          <td class="fw-bold">{{ $invi->item }}</td>
-                          <td>{{ $invi->description ?? '-' }}</td>
-                          <td class="text-center">{{ $invi->qty }} {{ $invi->unit_type }}</td>
-                          <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
-                          <td class="text-end">{{ monefy($invi->amount) }}</td>
-                  </tr>
+                        <td>{{ $invi->qty }}</td>
                       @endif
+                      <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                      <td class="text-end">{{ monefy($invi->subtotal) }}</td>
+                    </tr>
                   @endforeach
-                @endif
-              @endforeach
-            </tbody>
-          </table>
-        </div>
+                </tbody>
+              </table>
+            </div>
           </section>
 
           <section id="payment-info">
             <div class="d-flex justify-content-between">
-              {{-- <div id="invoice-notes" class="mt-5 ps-3 pe-4">
+              <div id="invoice-notes" class="mt-5 ps-3 pe-4">
                 <p>
-                  <strong>Payment Options:</strong>
-                  <p>*Cash : deposit to Asian United Bank (AUB): SolarNRG Philippines Inc. - 059-01-000063-1 <br>
-                  **Check : please make checks payable to SOLARNRG PHILIPPINES INC.</p>
-            </p>
-              </div> --}}
+                  @include('_partials.forms.fields.sanitized-tags', ['content' => $invoice->public_notes])
+              </div>
 
               <div id="total-breakdown" class="ms-auto pt-4 px-2">
                 <table id="breakdowns" class="table text-end ps-5 mb-5">
@@ -152,17 +138,17 @@
                       <td>{{ monefy($invoice->total) }}</td>
                     </tr>
                     <tr>
-          @if($invoice->tax_code_id)
+                      @if($invoice->tax_code_id)
                       <td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->taxCode->atc_entry }}):</td>
-          @endif
+                      @endif
                       <td>@if($invoice->tax_code_id){{ monefy($invoice->ewt) }}@endif</td>
                     </tr>
-        @if($invoice->tax_code_id)
+                    @if($invoice->tax_code_id)
                     <tr id="total-2">
                       <td>Total Amount Due For Withholding Tax Agent:</td>
                       <td>{{ monefy($invoice->total_lewt) }}</td>
                     </tr>
-        @endif
+                    @endif
                     <tr><td class="pt-5"></td></tr>
                     <tr>
                       <td>Paid to Date:</td>
@@ -174,36 +160,29 @@
                     </tr>
                     <tr>
                       <td class="border-top">
-            @if($invoice->downpayments->count() > 0)
-              @foreach($invoice->downpayments as $dp)
-                <p class="mb-2">{{ $dp->description.': '.$dp->amt_percentage }}%</p>
-              @endforeach
-            @endif
+                        @if($invoice->downpayments->count() > 0)
+                          @foreach($invoice->downpayments as $dp)
+                            <p class="mb-2">{{ $dp->description.': '.$dp->amt_percentage }}%</p>
+                          @endforeach
+                        @endif
                       </td>
                       <td class="border-top">
-            @if($invoice->downpayments->count() > 0)
-              @foreach($invoice->downpayments as $dp)
-                <p class="fw-semibold mb-2">{{ monefy($dp->amount ?? 0) }}</p>
-              @endforeach
-            @endif
+                        @if($invoice->downpayments->count() > 0)
+                          @foreach($invoice->downpayments as $dp)
+                            <p class="fw-semibold mb-2">{{ monefy($dp->amount ?? 0) }}</p>
+                          @endforeach
+                        @endif
                       </td>
                     </tr>
                   </tbody>
                 </table>
-          </div>
-        </div>
+              </div>
+            </div>
           </section>
-
-          <section id="doc-footer" class="p-4">
-              <span class="fw-semibold">Note:</span>
-            <span>{{ $invoice->public_notes ?? '' }}
-          </section>
-
-          @can('list signatories')
-          @include('_partials.signatories.show-page')
-          @endcan
+          @include('_partials.signatories.show-page', ['entry' => $invoice])
         </div>
       </div>
+      @include('_partials.displays.private-notes')
     </div>
 
     <div class="col-md-12 col-lg-3">
@@ -265,25 +244,40 @@
               @endif
               @break
             @default
-              @break
+            @break
           @endswitch
         </div>
 
-        <div class="col-md-6 col-lg-12">
-        @include('_partials.multiple-uploads', [
-          'folder' => 'Inflows',
-          'model' => $invoice
-        ])
-
         @if($invoice->currentStatus()->name != 'Draft')
-          @include('_particles.print-doc')
+          <div class="col-md-6 col-lg-12">
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <a href="{{ route('deep.progress-billing-invoices.createDuplicate', $cipher) }}" class="btn btn-primary">
+                  Create Progress billing
+                </a>
+                <p class="text-muted form-text">
+                  Create here another invoice for the next phase of the progress billing
+                </p>
+              </div>
+            </div>
+          </div>
         @endif
 
-        @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
-        @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
+        <div class="col-md-6 col-lg-12">
+          @include('_partials.multiple-uploads', [
+            'folder' => 'Inflows',
+            'model' => $invoice
+          ])
+
+          @if($invoice->currentStatus()->name != 'Draft')
+            @include('_particles.print-doc')
+          @endif
+
+          @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+          @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Progress Billing Invoice'])
+        </div>
       </div>
     </div>
-  </div>
   </div>
 </div>
 @endsection
@@ -358,7 +352,6 @@
     offcanvas.attr('action', url);
     offcanvas.find('input[name=_method]').val('POST');``
 
-    //Clears out the whole inputs in the form
     $(':input','#offcanvas-form')
       .not(':button, :submit, :reset, :hidden')
       .val('')

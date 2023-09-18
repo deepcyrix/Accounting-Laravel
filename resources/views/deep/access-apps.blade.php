@@ -54,20 +54,20 @@
 @endsection
 
 @section('vendor-scripts')
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+
 @endsection
 
 @section('page-scripts')
-  <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 
-  <script type="text/javascript">            
+
+  <script type="text/javascript">
     $("#industry-type").select2({
       placeholder: "Select Industry Type",
       dropdownAutoWidth: true,
       allowClear: true,
       width: '100%',
       dropdownParent: $('#addOrg')
-    });           
+    });
     $("#system-role").select2({
       placeholder: "Select System Role",
       dropdownAutoWidth: true,

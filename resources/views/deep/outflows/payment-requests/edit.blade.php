@@ -9,6 +9,7 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
 @endsection
@@ -17,7 +18,7 @@
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="prf-form" action="{{ route('deep.payment-requests.update',vaultin($pr->code)) }}" method="POST" enctype="multipart/form-data">
+        <form id="prf-form" class="needs-validation" novalidate action="{{ route('deep.payment-requests.update',vaultin($pr->code)) }}" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
         <div class="card card-lg">
@@ -38,9 +39,9 @@
                         <td class="col-8 p-1">
                           <select class="form-control calfselect" name="cash_advance_id" id="ca-select">
                             <option selected disabled>Select</option>
-                            @foreach($cashAdvances as $advanceEntry)
-                              <option id="{{ $advanceEntry->code }}" value="{{ $advanceEntry->id }}"
-                                {{ isset($pr->cashAdvance->id) ? ($advanceEntry->id == $pr->cashAdvance->id ? 'selected' : '') : ''}}>{{ $advanceEntry->cash_advance_entry }}</option>
+                            @foreach($cashAdvances as $ca)
+                              <option id="{{ $ca->code }}" value="{{ $ca->id }}"
+                                {{ isset($pr->cashAdvance->id) ? ($ca->id == $pr->cashAdvance->id ? 'selected' : '') : ''}}>{{ $ca->cash_advance_entry }}</option>
                             @endforeach
                           </select>
                         </td>
@@ -50,10 +51,10 @@
                         <td class="col-8 p-1">
                           <select class="form-control calfselect" name="project_cash_advance_id" id="pca-select">
                             <option selected disabled>Select</option>
-                            @foreach($projectCashAdvances as $advanceEntry)
-                              <option id="{{ $advanceEntry->code }}" value="{{ $advanceEntry->id }}"
-                                {{ isset($pr->projectCashAdvance->id) ? ($advanceEntry->id == $pr->projectCashAdvance->id ? 'selected' : '') : ''}}>
-                                {{ $advanceEntry->cash_advance_entry }}
+                            @foreach($projectCashAdvances as $pca)
+                              <option id="{{ $pca->code }}" value="{{ $pca->id }}"
+                                {{ isset($pr->projectCashAdvance->id) ? ($pca->id == $pr->projectCashAdvance->id ? 'selected' : '') : ''}}>
+                                {{ $pca->cash_advance_entry }}
                               </option>
                             @endforeach
                           </select>
@@ -177,23 +178,7 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 p-2">
-                          <div class="position-relative">
-                            <select class="form-control payeeselect" name="payee" id="payee-select">
-                              <option selected disabled>Select Payee</option>
-                              @foreach($payees as $payee)
-                                <option id="{{ $payee->code }}" value="{{ $payee->id }}"
-                                  {{ $payee->id == $pr->payee->id ? 'selected' : '' }}  >
-                                  {{ $payee->entry }}
-                                </option>
-                              @endforeach
-                            </select>
-                            <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
-                              <div class="spinner-border" role="status"></div>
-                            </div>
-                          </div>
-                          <p class="text-muted form-text">
-                            can't find the payee? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
-                          </p>
+                          @include('_partials.forms.fields.vendors-dropdown')
                         </td>
                       </tr>
                       <tr style="display: none;" id="budget-portion">
@@ -208,6 +193,7 @@
                             <div class="row" id="liquid-breakdown"></div>
                             <hr class="m-0 mt-0">
                             <div class="row">
+                              {{-- <div class="col-6"></div> --}}
                               <div class="col-9 fw-bold text-end">Total Amount Requested:</div>
                               <div class="col-3 text-end" id="budget-total-amt-double" style="border-bottom-style: double;">
                               </div>
@@ -312,18 +298,7 @@
                           <span id="project_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_project_required">
-                          <div class="row">
-                            <div class="col-auto">
-                              <select id="dynamic-option" name="project" class="form-control projselect" required>
-                                @foreach($projects as $project)
-                                  <option value="{{ $project->id }}">{{ $project->name }}</option>
-                                @endforeach
-                              </select>
-                            </div>
-                            <div class="col" style="vertical-align: sub;">
-                              <strong> /{{ $organization->name }}</strong>
-                            </div>
-                          </div>
+                          @include('_partials.forms.fields.projects-dropdown')
                         </td>
                       </tr>
                       <input type="hidden" name="status" value="draft" id="prf_status">
@@ -334,55 +309,70 @@
               </div>
               <div class="col-1"></div>
             </div>
+            @include('_partials.signatories.create-page')
           </div>
         </div>
         </form>
       </div>
 
       <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-flex bd-highlight mb-2">
-                <div class="bd-highlight">
-                  <button id="prf-draft" class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span></button>
-                </div>
-                <div class="ms-auto bd-highlight">
-                  <button id="prf-submit" class="btn btn-success"><i class="ti ti-printer icon"></i> Save For Printing</button>
-                </div>
-              </div>
-              <div class="d-grid gap-2">
-                <hr class="m-0">
-                <button id="prf-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_partials.form-group-buttons', [
+          'submitText' => 'Save for Printing',
+          'submitIcon' => 'printer'
+        ])
       </div>
     </div>
   </div>
 @endsection
 
+@section('modals')
+@include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.vendor-create')
+  @include('_partials.modals.project-create')
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-
+@include('_partials.modals.vendor-create-js')
+@include('_partials.modals.project-create-js')
 @endsection
 
 @section('page-scripts')
-<script type="text/javascript">
-  $(".projselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    tags: true
-  });
-</script>
+@include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+@include('_partials.signatories.edit-page-js', [
+  'module' => 'payment-requests',
+  'entry' => $pr->id,
+  'modelClass' => get_class($pr)
+])
+@include('_partials.jshelpers.currency-format-js')
+@include('_partials.forms.fields.vendors-dropdown-js')
 <script type="text/javascript">
   function clearform($flag){
     if($flag){
+      // $('#project_readonly').val('');
       $('#project_readonly_span').text('');
     }
+    // $('#requestor_readonly').val('');
     $('#requestor_readonly_span').text('');
+    // $('#purpose_readonly').val('');
     $('#purpose_readonly_span').text('');
     $('#budget-total-amt-double').text('');
     $('#liquid-breakdown').html('');
@@ -392,23 +382,18 @@
   $(document).on("change", "#ca-select", function (e) {
     clearform();
     var selectOption = this.options[e.target.selectedIndex].value;
-
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
-
     switch (selectOption) {
-      @foreach($cashAdvances as $advanceEntry)
-        case "{{ $advanceEntry->id }}":
-          $('#requestor_readonly_span').text("{{ $advanceEntry->requestor }}");
-          $('#purpose_readonly_span').text("{{ $advanceEntry->purpose }}");
-          $('#budget-total-amt-double').text("{{ monefy($advanceEntry->budget_amt) }}");
+      @foreach($cashAdvances as $ca)
+        case "{{ $ca->id }}":
+          $('#requestor_readonly_span').text("{{ $ca->requestor }}");
+          $('#purpose_readonly_span').text("{{ $ca->purpose }}");
+          $('#budget-total-amt-double').text("{{ monefy($ca->budget_amt) }}");
 
-          var mapLiquidations = {!! $advanceEntry->liquidations->toJson() !!};
+          var mapLiquidations = {!! $ca->liquidations->toJson() !!};
+          // console.log(mapLiquidations);
           var msx = '';
           mapLiquidations.forEach(function(lq) {
-            msx = msx + `<div class="col-5">` + lq.budget_item + `</div><div class="col-5">SD` + lq.purpose + `</div><div class="col-2 text-end">` + formatter.format(lq.budget_amt) + `</div>`;
+            msx = msx + `<div class="col-5">` + lq.budget_item + `</div><div class="col-5">SD` + lq.purpose + `</div><div class="col-2 text-end">` + formatCurrency(lq.budget_amt) + `</div>`;
           });
           $('#liquid-breakdown').html(msx);
           break;
@@ -427,23 +412,18 @@
   $(document).on("change", "#pca-select", function (e) {
     clearform(1);
     var selectOption = this.options[e.target.selectedIndex].value;
-
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
     switch (selectOption) {
-      @foreach($projectCashAdvances as $advanceEntry)
-        case "{{ $advanceEntry->id }}":
-          $('#project_readonly_span').html("{{ optional($advanceEntry->project)->name }}/<strong>{{ $organization->name }}</strong>");
-          $('#requestor_readonly_span').text("{{ $advanceEntry->requestor }}");
-          $('#purpose_readonly_span').text("{{ $advanceEntry->purpose }}");
-          $('#budget-total-amt-double').text("{{ monefy($advanceEntry->budget_amt) }}");
+      @foreach($projectCashAdvances as $pca)
+        case "{{ $pca->id }}":
+          $('#project_readonly_span').html("{{ optional($pca->project)->name }}/<strong>{{ $organization->name }}</strong>");
+          $('#requestor_readonly_span').text("{{ $pca->requestor }}");
+          $('#purpose_readonly_span').text("{{ $pca->purpose }}");
+          $('#budget-total-amt-double').text("{{ monefy($pca->budget_amt) }}");
 
-          var mapLiquidations = {!! $advanceEntry->liquidations->toJson() !!};
+          var mapLiquidations = {!! $pca->liquidations->toJson() !!};
           var msx = '';
           mapLiquidations.forEach(function(lq) {
-            msx = msx + `<div class="col-5">` + lq.budget_item + `</div><div class="col-5">SD` + lq.purpose + `</div><div class="col-2 text-end">` + formatter.format(lq.budget_amt) + `</div>`;
+            msx = msx + `<div class="col-5">` + lq.budget_item + `</div><div class="col-5">SD` + lq.purpose + `</div><div class="col-2 text-end">` + formatCurrency(lq.budget_amt) + `</div>`;
           });
           $('#liquid-breakdown').html(msx);
           break;
@@ -456,35 +436,6 @@
     dropdownAutoWidth: true,
     width: '100%'
   });
-  $(".payeeselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    tags: true
-  });
-  // Select2 Client with Logo
-  $(".approverselect").select2({
-    templateResult: formatResult,
-    templateSelection: formatSelect,
-    dropdownAutoWidth: true,
-    width: '100%'
-  });
-  function formatSelect (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
-  function formatResult (avatar) {
-    if (!avatar.id) {
-      return avatar.text;
-    }
-    var clientlogo = avatar.element.dataset.logo;
-    var $avatar = $(`<span class="d-flex align-items-center"><img src="` +clientlogo +`" class="avatar avatar-xs me-2" /> `+avatar.text+` </span>`);
-    return $avatar;
-  };
 </script>
 <script type="text/javascript">
   $(document).ready(function() {
@@ -520,6 +471,7 @@
       $('#taxcode-selector').trigger('change');
     }
   });
+  //$("#atc_conf input:radio:first").prop("checked", true).trigger("click");
 
 </script>
 <script type="text/javascript">
@@ -569,9 +521,11 @@
 
       $('#budget-portion').hide();
       $('#expense-portion').show();
+      // $('#expense-portion').prop('disabled', false);
       $("#expense-portion").find("input, button, submit, textarea, select").removeAttr("disabled");
     }
   });
+  //$("#rtype_conf input:radio:eq(1)").prop("checked", true).trigger("click")
 </script>
   <script type="text/javascript">
     if ($(".pritem-repeater").length) {
@@ -595,7 +549,6 @@
             if (result.value) {
               deleteElement();
               $( ".expense_item_amt" ).trigger( "change" );
-              // $(this).slideUp(deleteElement);
             } else if (result.dismiss === "cancel") {
             }
         });
@@ -620,11 +573,11 @@
           }
        });
       totalinp.val(parseFloat(total));
-      totalText.text(formatter.format(total));
+      totalText.text(formatCurrency(total));
     });
   </script>
   <script type="text/javascript" defer>
-    $('#prf-reset').click(function(event) {
+    $('#reset-btn').click(function(event) {
       event.preventDefault();
       Swal.fire({
         title: "Are you sure to reset form?",
@@ -642,7 +595,7 @@
         }
       });
     });
-    $('#prf-draft').click(function() {
+    $('#draft-btn').click(function() {
       caFlag = $('#ca_selected').val();
       if(caFlag){
         $('#prf_status').val('draft');
@@ -657,7 +610,7 @@
         }
       }
     });
-    $('#prf-submit').click(function() {
+    $('#submit-btn').click(function() {
       caFlag = $('#ca_selected').val();
       if(caFlag){
         Swal.fire({
@@ -714,10 +667,10 @@
     } else {
       if(totalBrkdwnAmt > totalAmt){
         var xdiff1 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatter.format(Math.abs(xdiff1)) + '</span>.');
+        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatCurrency(Math.abs(xdiff1)) + '</span>.');
       } else {
         var xdiff2 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-success">Cash to return: ' + formatter.format(Math.abs(xdiff2)) + '</span>.');
+        totalmsg.html('<span class="text-success">Cash to return: ' + formatCurrency(Math.abs(xdiff2)) + '</span>.');
       }
     }
   }

@@ -139,7 +139,7 @@
               <span class="text-nowrap">
                 @can('restore paymentrequests')
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.payment-requests.restore', $pr->id) }}" 
+                  data-url="{{ route('deep.payment-requests.restore', $pr->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
@@ -147,7 +147,7 @@
                 @endcan
                 @can('permanent-delete paymentrequests')
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.payment-requests.forceDelete', $pr->id) }}" 
+                  data-url="{{ route('deep.payment-requests.forceDelete', $pr->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>

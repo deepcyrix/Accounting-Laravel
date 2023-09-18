@@ -110,7 +110,7 @@
               <div class="col-4">
               </div>
               <div class="col-4 text-right">
-                 <strong class="trlabel">CALF No. {{ $cashAdvance->code }}</strong>
+                 <strong class="trlabel">CALF No. {{ $advanceEntry->code }}</strong>
               </div>
             </div>
             <div class="row mb-3">
@@ -122,25 +122,25 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Requested By:</td>
                         <td class="col-8 p-1">
-                          {{ $cashAdvance->requestor }}
+                          {{ $advanceEntry->requestor }}
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Request Date:</td>
                         <td class="col-8 p-1">
-                          {{ date('M m, Y', strtotime($cashAdvance->request_date)) }}
+                          {{ date('M m, Y', strtotime($advanceEntry->request_date)) }}
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Purpose:</td>
                         <td class="col-8 p-1">
-                          {{ $cashAdvance->purpose }}
+                          {{ $advanceEntry->purpose }}
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Budget Amount:</td>
                         <td class="col-8 p-1">
-                          {{ monefy($cashAdvance->budget_amt) }}
+                          {{ monefy($advanceEntry->budget_amt) }}
                         </td>
                       </tr>
                     </tbody>
@@ -153,7 +153,7 @@
             <hr>
             <form id="lq-form" action="{{ route('deep.liquidations.store') }}" method="POST" enctype="multipart/form-data">
               @csrf
-              <input type="hidden" name="ca_code" value="{{ $cashAdvance->code }}">
+              <input type="hidden" name="ca_code" value="{{ $advanceEntry->code }}">
               <div class="row mb-3" id="liquidation-table">
                 <div class="col-3">
                 </div>
@@ -284,7 +284,7 @@
                                   </button>
                                 </div>
                               </div>
-                              @foreach($cashAdvance->liquidations as $lq)
+                              @foreach($advanceEntry->liquidations as $lq)
                               <div class="row" data-repeater-item>
                                 {{-- {{ App\Models\Liquidation::find($lq->id) }} --}}
                                 <input type="hidden" name="lq_id" value="{{ $lq->id }}">
@@ -406,9 +406,9 @@
                               @endforeach
                             </div>
                             <div class="mt-1 mb-2">
-                              <input type="hidden" name="ca_actual_amt" id="ca_actual_amt" value="{{ $cashAdvance->actual_amt ?? 0 }}">
+                              <input type="hidden" name="ca_actual_amt" id="ca_actual_amt" value="{{ $advanceEntry->actual_amt ?? 0 }}">
                               <strong>Total Actual Amount:</strong>
-                              <strong id="ca_amt_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($cashAdvance->actual_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
+                              <strong id="ca_amt_breakdown"><span class="text-success me-1">&nbsp;{{ monefy($advanceEntry->actual_amt) }}</span><i class="ti ti-checks text-success"></i></strong>
                               <small id="ca_amt_msg"></small>
                             </div>
                           </td>
@@ -523,7 +523,7 @@
 
     $('#lq-submit').click(function() {
       var totalActual = parseFloat($('#ca_actual_amt').val());
-      var totalBudget = {{ $cashAdvance->budget_amt }};
+      var totalBudget = {{ $advanceEntry->budget_amt }};
       if(totalActual > 0){
           Swal.fire({
             title: "Are you sure to submit form?",
@@ -552,7 +552,7 @@
         currency: 'PHP',
       });
       var totalActualAmt = $('#ca_actual_amt').val();
-      var totalBudget = {{ $cashAdvance->budget_amt }};
+      var totalBudget = {{ $advanceEntry->budget_amt }};
       var totalmsg = $('#ca_amt_msg');
 
       if(totalActualAmt == totalBudget){

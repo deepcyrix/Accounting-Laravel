@@ -31,53 +31,54 @@
               <div class="invoice-info px-4" style="margin-top:-6px;">
                 <span class="fw-bold form-title">SERVICE INVOICE</span>
                 <p id="form-control-no" class="subtitle mb-2"><strong>SVI#{{ $invoice->code }}</strong></p>
-              <div class="mb-2">
-                <span class="me-1">Date Issued:</span>
-                <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->inv_date)) }}</span>
-              </div>
-              <div class="mb-2">
-                <span class="me-1">Date Due:</span>
-                <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
-              </div>
+                <div class="mb-2">
+                  <span class="me-1">Date Issued:</span>
+                  <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->inv_date)) }}</span>
+                </div>
+                <div class="mb-2">
+                  <span class="me-1">Date Due:</span>
+                  <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
+                </div>
 
-              <div class="mb-2">
-                <span class="me-1">Project:</span>
-                <span class="fw-semibold">{{ $invoice->project->name }}</span>
-              </div>
+            {{-- Added Project field in Sales Order --}}
+                <div class="mb-2">
+                  <span class="me-1">Project:</span>
+                  <span class="fw-semibold">{{ $invoice->project->name }}</span>
+                </div>
                 {{-- <div class="mb-2">
                   <span class="me-1">Status:</span>
                   <span class="fw-semibold">{{ $order->currentStatus()->name }}</span>
                 </div> --}}
 
+              </div>
             </div>
-          </div>
           </section>
 
           <section id="doc-items" class="pt-4">
             <div class="table-responsive px-2">
               <table id="doc-items-list" class="table border-top">
                 <thead>
-              <tr>
-                <th>Item</th>
-                <th>Description</th>
+                  <tr>
+                    <th>Item</th>
+                    <th>Description</th>
                     <th class="text-center">Qty</th>
                     <th class="text-center">Unit Price</th>
                     <th class="text-center">Amount</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach($invoice->invoiceItems as $invi)
-                <tr>
-                  <td>{{ $invi->item }}</td>
-                  <td>{{ $invi->description }}</td>
-                  <td class="text-center">{{ numerify($invi->qty) }}</td>
+                  </tr>
+                </thead>
+                <tbody>
+                  @foreach($invoice->invoiceItems as $invi)
+                    <tr>
+                      <td>{{ $invi->item }}</td>
+                      <td>{{ $invi->description }}</td>
+                      <td class="text-center">{{ numerify($invi->qty) }}</td>
                       <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
-                  <td class="text-end">{{ monefy($invi->subtotal) }}</td>
-                </tr>
-                @if($invi->itemBreakdowns()->count() > 0)
-                  @foreach($invi->itemBreakdowns as $bd)
+                      <td class="text-end">{{ monefy($invi->subtotal) }}</td>
+                    </tr>
+                    @if($invi->itemBreakdowns()->count() > 0)
+                      @foreach($invi->itemBreakdowns as $bd)
                       @if($invi->itemBreakdowns()->count() > 0)
-                  <tr>
+                      <tr>
                         <td class="fw-bold">{{ $invi->item }}</td>
                         <td>
                           <div class="main-item fw-bold">{{ $invi->description }}</div>
@@ -101,25 +102,22 @@
                           <td class="text-center">{{ $invi->qty }} {{ $invi->unit_type }}</td>
                           <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
                           <td class="text-end">{{ monefy($invi->amount) }}</td>
-                  </tr>
+                      </tr>
                       @endif
+                      @endforeach
+                    @endif
                   @endforeach
-                @endif
-              @endforeach
-            </tbody>
-          </table>
-        </div>
+                </tbody>
+              </table>
+            </div>
           </section>
 
           <section id="payment-info">
             <div class="d-flex justify-content-between">
-              {{-- <div id="invoice-notes" class="mt-5 ps-3 pe-4">
+              <div id="invoice-notes" class="mt-5 ps-3 pe-4">
                 <p>
-                  <strong>Payment Options:</strong>
-                  <p>*Cash : deposit to Asian United Bank (AUB): SolarNRG Philippines Inc. - 059-01-000063-1 <br>
-                  **Check : please make checks payable to SOLARNRG PHILIPPINES INC.</p>
-            </p>
-              </div> --}}
+                  @include('_partials.forms.fields.sanitized-tags', ['content' => $invoice->public_notes])
+              </div>
 
               <div id="total-breakdown" class="ms-auto pt-4 px-2">
                 <table id="breakdowns" class="table text-end ps-5 mb-5">
@@ -153,17 +151,17 @@
                       <td>{{ monefy($invoice->total) }}</td>
                     </tr>
                     <tr>
-          @if($invoice->tax_code_id)
+                      @if($invoice->tax_code_id)
                       <td id="less-withholding-title">Less: Withholding Tax, If Withholding Agent (ATC Code: <strong>{{ $invoice->taxCode->atc_entry }}):</td>
-            @endif
+                      @endif
                       <td>@if($invoice->tax_code_id){{ monefy($invoice->ewt) }}@endif</td>
                     </tr>
-        @if($invoice->tax_code_id)
+                    @if($invoice->tax_code_id)
                     <tr id="total-2">
                       <td>Total Amount Due For Withholding Tax Agent:</td>
                       <td>{{ monefy($invoice->total_lewt) }}</td>
                     </tr>
-        @endif
+                    @endif
                     <tr><td class="pt-5"></td></tr>
                     <tr>
                       <td>Paid to Date:</td>
@@ -175,110 +173,103 @@
                     </tr>
                   </tbody>
                 </table>
-          </div>
-        </div>
+              </div>
+            </div>
           </section>
-
-          <section id="doc-footer" class="p-4">
-              <span class="fw-semibold">Note:</span>
-            <span>{{ $invoice->public_notes ?? '' }}
-          </section>
-
-          @can('list signatories')
           @include('_partials.signatories.show-page')
-          @endcan
         </div>
       </div>
+      @include('_partials.displays.private-notes')
     </div>
 
     <div class="col-md-12 col-lg-3">
       <div class="row">
         <div class="col-md-6 col-lg-12">
-      @switch($invoice->currentStatus()->name)
-        @case('Draft')
-          @include('_particles.inflows-cta.service-draft', [
-            'invoice' => $invoice,
-            'cipher' => $cipher,
-          ])
-          @break
-        @case('Sent to client')
-          @if($invoice->hasFormFile())
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <form action="{{ route('deep.collection-histories.store', $cipher) }}" method="POST">
-                  @csrf
-                  <div class="d-grid gap-2">
-                    <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                      href="#" class="btn btn-primary store-record">
-                        <i class="ti ti-file-plus icon"></i>
-                      Add Collection History
-                    </a>
-                  </div>
-                </form>
-              </div>
-            </div>
-          @else
-            @include('_partials.forms.file-upload', [
-              'url' => route('deep.service-invoices.upload', $cipher),
-              'entity' => 'Service Invoice'
-            ])
-          @endif
-          @break
-        @case('Partially collected')
-          <div class="card border-0 mb-3">
-            <div class="card-body row m-1">
-              <form action="{{ route('deep.collection-histories.store', $cipher) }}" method="POST">
-                @csrf
-                <div class="d-grid gap-2">
-                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
-                    href="#" class="btn btn-primary store-record">
-                      <i class="ti ti-file-plus icon"></i>
-                    Add Collection History
-                  </a>
-                </div>
-              </form>
-            </div>
-          </div>
-          @break
-        @case('Fully collected')
-          @if($invoice->tax_code_id)
-            @include('_partials.forms.file-upload', [
-                'url' => route('deep.sales-invoices.uploadCert', $cipher),
-                'entity' => 'Tax Certificate'
+          @switch($invoice->currentStatus()->name)
+            @case('Draft')
+              @include('_particles.inflows-cta.service-draft', [
+                'invoice' => $invoice,
+                'cipher' => $cipher,
               ])
-          @else
+              @break
+            @case('Sent to client')
+              @if($invoice->hasFormFile())
+                <div class="card border-0 mb-3">
+                  <div class="card-body row m-1">
+                    <form action="{{ route('deep.collection-histories.store', $cipher) }}" method="POST">
+                      @csrf
+                      <div class="d-grid gap-2">
+                        <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                          href="#" class="btn btn-primary store-record">
+                            <i class="ti ti-file-plus icon"></i>
+                          Add Collection History
+                        </a>
+                      </div>
+                    </form>
+                  </div>
+                </div>
+              @else
+                @include('_partials.forms.file-upload', [
+                  'url' => route('deep.service-invoices.upload', $cipher),
+                  'entity' => 'Service Invoice'
+                ])
+              @endif
+              @break
+            @case('Partially collected')
+              <div class="card border-0 mb-3">
+                <div class="card-body row m-1">
+                  <form action="{{ route('deep.collection-histories.store', $cipher) }}" method="POST">
+                    @csrf
+                    <div class="d-grid gap-2">
+                      <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd"
+                        href="#" class="btn btn-primary store-record">
+                          <i class="ti ti-file-plus icon"></i>
+                        Add Collection History
+                      </a>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              @break
+            @case('Fully collected')
+              @if($invoice->tax_code_id)
+                @include('_partials.forms.file-upload', [
+                    'url' => route('deep.sales-invoices.uploadCert', $cipher),
+                    'entity' => 'Tax Certificate'
+                  ])
+              @else
+              @endif
+              @break
+            @default
+            @break
+          @endswitch
+        </div>
+
+        {{-- add cta that will send to customer's email, add email to customer primecc structure --}}
+        @if($invoice->sales_order_id)
+        <div class="col-md-6 col-lg-12">
+          @include('_particles.related-order', [
+            'url' => route('deep.job-orders.show', vaultin($invoice->salesOrder->code)),
+            'order' => $invoice->salesOrder
+          ])
+        </div>
+        @endif
+
+        <div class="col-md-6 col-lg-12">
+          @include('_partials.multiple-uploads', [
+            'folder' => 'Inflows',
+            'model' => $invoice
+          ])
+
+          @if($invoice->currentStatus()->name != 'Draft')
+            @include('_particles.print-doc')
           @endif
-          @break
-        @default
-          @break
-      @endswitch
+
+          @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
+          @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
         </div>
-
-      {{-- add cta that will send to customer's email, add email to customer primecc structure --}}
-      @if($invoice->sales_order_id)
-        <div class="col-md-6 col-lg-12">
-        @include('_particles.related-order', [
-          'url' => route('deep.job-orders.show', vaultin($invoice->salesOrder->code)),
-          'order' => $invoice->salesOrder
-        ])
-        </div>
-      @endif
-
-        <div class="col-md-6 col-lg-12">
-      @include('_partials.multiple-uploads', [
-        'folder' => 'Inflows',
-        'model' => $invoice
-      ])
-
-      @if($invoice->currentStatus()->name != 'Draft')
-        @include('_particles.print-doc')
-      @endif
-
-      @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
-      @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])
-  </div>
+      </div>
     </div>
-  </div>
   </div>
 </div>
 @endsection

@@ -9,6 +9,7 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <style>
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -81,6 +82,9 @@
                 <p class="pt-2"> Note: This Acknowledgement Receipt can be used as proof of payment. This document is not valid for claim of Input Taxes.</p>
               </section>
           </div>
+          <div class="row d-flex justify-content-center text-center px-5">
+            @include('_partials.signatories.create-page')
+          </div>
         </div>
         </form>
       </div>
@@ -101,15 +105,42 @@
   </div>
 @endsection
 
+@section('modals')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+@endsection
+
 @section('vendor-scripts')
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
+  <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
+@include('_partials.signatories.edit-page-js', [
+  'module' => 'acknowledgement-receipts',
+  'entry' => $receipt->id,
+  'modelClass' => get_class($receipt)
+])
 <script type="text/javascript">
-  var AckModel = function() {
+var AckModel = function() {
     var self = this;
     var serverData = @json($receipt);
 
@@ -118,7 +149,6 @@
       if(self.amount() > 0){
         Swal.fire({
           title: "Are you sure to submit form?",
-          // text: "Confirm to proceed..",
           icon: "question",
           showCancelButton: true,
           confirmButtonText: "Yes, submit!",

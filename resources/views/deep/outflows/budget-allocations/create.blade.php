@@ -10,17 +10,18 @@
 
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/badge.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
 @endsection
 
 @section('content')
-
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
-        <form id="prf-form" action="{{ route('deep.budget-allocations.store') }}" method="POST" enctype="multipart/form-data">
+        <form id="prf-form" class="needs-validation" novalidate action="{{ route('deep.budget-allocations.store') }}" method="POST" enctype="multipart/form-data">
           @csrf
         <div class="card card-lg">
           <div class="card-body p-3">
@@ -31,7 +32,7 @@
                 <strong>BAF No.
                   <span class="text-muted fs-4"><<<span> Auto <span>>></span>
                 </strong>
-            </div>
+              </div>
             </section>
             <div class="row mb-3">
               <div class="col-1"></div>
@@ -45,36 +46,23 @@
                           <span id="project_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_project_required">
-                          <select id="dynamic-option" name="project" class="form-control projselect" required>
-                            @foreach($projects as $project)
-                              <option value="{{ $project->id }}">{{ $project->name }}</option>
-                            @endforeach
-                          </select>
+                          @include('_partials.forms.fields.projects-dropdown')
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
                         <td class="col-8 p-2">
                           <div class="position-relative">
-                            <select class="form-control payeeselect" name="payee" id="payee-select">
-                              <option selected disabled>Select Payee</option>
-                              @foreach($payees as $payee)
-                                <option id="{{ $payee->code }}" value="{{ $payee->id }}">{{ $payee->entry }}</option>
-                              @endforeach
-                            </select>
+                            @include('_partials.forms.fields.vendors-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
                               <div class="spinner-border" role="status"></div>
                             </div>
                           </div>
-                          <p class="text-muted form-text">
-                            can't find the payee? <a href="#" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
-                          </p>
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Requested By:</td>
                         <td class="col-8 ps-2" id="ca_requestor_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="requestor_hidden" id="requestor_readonly"> --}}
                           <span id="requestor_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_requestor_required">
@@ -156,7 +144,6 @@
                       <tr>
                         <td class="col-4 trlabel ps-2">Purpose:</td>
                         <td class="col-8 ps-2" id="ca_purpose_readonly" style="display:none;">
-                          {{-- <input type="hidden" name="purpose_hidden" id="purpose_readonly"> --}}
                           <span id="purpose_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_purpose_required">
@@ -226,35 +213,43 @@
               </div>
               <div class="col-1"></div>
             </div>
-
-            @include('_partials.signatories-form', ['signatories' => $signatories])
+            @include('_partials.signatories.create-page')
           </div>
         </div>
         </form>
       </div>
 
       <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-flex bd-highlight mb-2">
-                <div class="bd-highlight">
-                  <button id="draft-btn" data-bind='click: draftForm' class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span></button>
-                </div>
-                <div class="ms-auto bd-highlight">
-                  <button id="submit-btn" data-bind='click: submitForm' class="btn btn-success"><i class="ti ti-printer icon"></i> Save For Printing</button>
-                </div>
-              </div>
-              <div class="d-grid gap-2">
-                <hr class="m-0">
-                <button id="reset-btn" data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_partials.form-group-buttons', [
+          'hasKnockout' => true,
+          'submitText' => 'Save for Printing',
+          'submitIcon' => 'printer'
+        ])
       </div>
     </div>
   </div>
+@endsection
+
+@section('modals')
+@include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
+  @include('_partials.modals.vendor-create')
+  @include('_partials.modals.project-create')
 @endsection
 
 @section('vendor-scripts')
@@ -263,17 +258,19 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
+  @include('_partials.modals.project-create-js')
 
-@endsection
+  @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
+@include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'budget-allocations'
+])
+@include('_partials.forms.fields.vendors-dropdown-js')
 @include('_partials.jshelpers.currency-format-js')
 <script>
-  $(".payeeselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    tags: true
-  });
   $("#freq-type").select2({
     placeholder: "Select Frequency",
     dropdownAutoWidth: true,
@@ -281,18 +278,7 @@
   });
 </script>
 <script type="text/javascript">
-  $(".projselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    tags: true
-  });
-</script>
-<script type="text/javascript">
   function compareMsg(){
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
     var totalBrkdwnAmt = $('#total_amt_breakdown_inp').val();
     var totalAmt = $('#total_amt').val();
     var totalmsg = $('#breakdown_cta');
@@ -302,10 +288,10 @@
     } else {
       if(totalBrkdwnAmt > totalAmt){
         var xdiff1 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatter.format(Math.abs(xdiff1)) + '</span>.');
+        totalmsg.html('<span class="text-danger">Cash to reimburse: ' + formatCurrency(Math.abs(xdiff1)) + '</span>.');
       } else {
         var xdiff2 = parseFloat(totalBrkdwnAmt) - parseFloat(totalAmt);
-        totalmsg.html('<span class="text-success">Cash to return: ' + formatter.format(Math.abs(xdiff2)) + '</span>.');
+        totalmsg.html('<span class="text-success">Cash to return: ' + formatCurrency(Math.abs(xdiff2)) + '</span>.');
       }
     }
   }
@@ -400,7 +386,7 @@
     approxDateInput.addEventListener('change', function() {
       var selectedDate = this.value;
     });
-    }
+  }
 </script>
 
 <script type="text/javascript">

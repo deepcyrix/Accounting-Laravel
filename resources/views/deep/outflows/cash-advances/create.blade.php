@@ -9,12 +9,13 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
 @endsection
 
 @section('content')
-
   <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
@@ -29,7 +30,7 @@
                 <strong>CALF No.
                   <span class="text-muted fs-4"><<<span> Auto <span>>></span>
                 </strong>
-            </div>
+              </div>
             </section>
             <div class="row mb-3">
               <div class="col-1"></div>
@@ -146,35 +147,39 @@
               </div>
               <div class="col-1"></div>
             </div>
-
-            @include('_partials.signatories-form', ['signatories' => $signatories])
+            @include('_partials.signatories.create-page')
           </div>
         </div>
         </form>
       </div>
 
       <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-              <div class="d-flex bd-highlight mb-2">
-                <div class="bd-highlight">
-                <button id="caf-draft" class="btn btn-outline-secondary"><i class="ti ti-vocabulary icon"></i> <span data-bs-toggle="tooltip" title="Save form as rough draft.." data-bs-placement="left"> Draft</span>
-                </button>
-                </div>
-                <div class="ms-auto bd-highlight">
-                  <button id="caf-submit" class="btn btn-success"><i class="ti ti-printer icon"></i> Save For Printing</button>
-                </div>
-              </div>
-              <div class="d-grid gap-2">
-                <hr class="m-0 p-0">
-              <button id="caf-reset" class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span>
-              </button>
-              </div>
-          </div>
-        </div>
+        @include('_partials.form-group-buttons', [
+          'submitText' => 'Save for Printing',
+          'submitIcon' => 'printer'
+        ])
       </div>
     </div>
   </div>
+@endsection
+
+@section('modals')
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-remove-repeater-item',
+    'modalTitle' => 'You are about to remove this signatory',
+    'subline' => 'Are you sure you want to remove this item?',
+    'submitBtnId' => 'remove-signatory',
+    'submitBtnLabel' => 'Remove Signatory',
+    'center' => false
+  ])
+  @include('_partials.modals.confirm', [
+    'modalId' => 'modal-confirm',
+    'modalTitle' => 'Your changes are not yet saved',
+    'subline' => 'Are you sure you want to exit without saving your changes?',
+    'submitBtnId' => 'exit-nosave',
+    'submitBtnLabel' => 'Exit without saving',
+    'center' => true
+  ])
 @endsection
 
 @section('vendor-scripts')
@@ -184,7 +189,12 @@
 @endsection
 
 @section('page-scripts')
+@include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'cash-advances'
+])
+@include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   if ($(".lqitem-repeater").length) {
     $(".lqitem-repeater").repeater({
@@ -229,11 +239,11 @@
       }
     });
     totalinp.val(parseFloat(total));
-    totalText.html('<span class="text-success me-1">' + formatter.format(total) + '</span><i class="ti ti-checks text-success"></i>');
+    totalText.html('<span class="text-success me-1">' + formatCurrency(total) + '</span><i class="ti ti-checks text-success"></i>');
   });
 </script>
 <script type="text/javascript" defer>
-  $('#caf-reset').click(function(event) {
+  $('#reset-btn').click(function(event) {
     event.preventDefault();
     Swal.fire({
       title: "Are you sure to reset form?",
@@ -251,29 +261,16 @@
       }
     });
   });
-  $('#caf-draft').click(function() {
+  $('#draft-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
-      Swal.fire({
-        title: "Are you sure to submit form?",
-        text: "Confirm to proceed..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes, submit!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-      }).then(function(result) {
-        if (result.value) {
           $('#ca_status').val('draft');
           $("#ca-form")[0].submit();
-        } else if (result.dismiss === "cancel") {
-        }
-      });
     } else {
       toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }
   });
-  $('#caf-submit').click(function() {
+  $('#submit-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
       Swal.fire({

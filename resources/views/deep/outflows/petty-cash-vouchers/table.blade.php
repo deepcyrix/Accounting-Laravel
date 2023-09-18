@@ -16,7 +16,7 @@
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($pettyCashVouchers as $pcv)
+        @forelse ($vouchers as $pcv)
         <tr>
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $pcv->id }}">
           </td>
@@ -53,7 +53,7 @@
           <td>
             @if($pcv->paymentRequest)
             <strong>
-              <a target="_blank" href="{{ route('deep.payment-requests.show', vaultin($pcv->paymentRequest->code)) }}">{{ $pcv->paymentRequest->code }}</a>
+              <a href="{{ route('deep.payment-requests.show', vaultin($pcv->paymentRequest->code)) }}">{{ $pcv->paymentRequest->code }}</a>
             </strong>
             @else
             -
@@ -92,7 +92,7 @@
               <span class="text-nowrap">
                 @can('restore pettycashvouchers')
                 <a class="me-1 restore-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.petty-cash-vouchers.restore', $pcv->id) }}" 
+                  data-url="{{ route('deep.petty-cash-vouchers.restore', $pcv->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-restore"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Restore Record">
                   <i class="ti ti-repeat"></i>
@@ -100,7 +100,7 @@
                 @endcan
                 @can('permanent-delete pettycashvouchers')
                 <a class="me-1 delete-record" href="javascript:void(0);"
-                  data-url="{{ route('deep.petty-cash-vouchers.forceDelete', $pcv->id) }}" 
+                  data-url="{{ route('deep.petty-cash-vouchers.forceDelete', $pcv->id) }}"
                   data-bs-toggle="modal" data-bs-target="#entity-delete"
                   data-bs-toggle="tooltip" data-bs-placement="top" title="Permanent Delete">
                   <i class="ti ti-trash"></i>
@@ -121,6 +121,6 @@
     </table>
     </div>
     <div class="px-3">
-      {!! $pettyCashVouchers->render() !!}
+      {!! $vouchers->render() !!}
     </div>
 </div>
