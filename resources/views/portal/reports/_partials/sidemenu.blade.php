@@ -8,5 +8,12 @@
       'description' => 'Aging per Invoice order by most days outanding.',
       'icon' => 'file-invoice'
     ])
+
+    @include('_partials.sidemenu-item', [
+      'route' => 'portal.aging-reports.perCustomer',
+      'label' => 'Per Customer',
+      'description' => 'computed from Detailed Aging Report summarized by Customer',
+      'icon' => 'file-invoice'
+    ])
   </div>
 </div>
