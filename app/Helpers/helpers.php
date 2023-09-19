@@ -308,6 +308,11 @@ function kebabToSnake($kebab)
     return strtolower(singularize($snake));
 }
 
+function decToWhole($decimal)
+{
+    return number_format($decimal, 0, '', '');
+}
+
 /**
  * @param string $val
  * @return string

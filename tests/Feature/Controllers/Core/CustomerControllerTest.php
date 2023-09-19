@@ -5,6 +5,7 @@ namespace Tests\Feature\Controllers\Core;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
+use App\Models\Device;
 
 class CustomerControllerTest extends TestCase
 {
@@ -25,6 +26,7 @@ class CustomerControllerTest extends TestCase
 
     public function test_access_index()
     {
+
         $response = $this->get('/core/customers');
         $response->assertStatus(200);
         $response->assertViewIs('core.customers.index');
