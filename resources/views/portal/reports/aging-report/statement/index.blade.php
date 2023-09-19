@@ -104,7 +104,7 @@
                                 {{ $invoice->code }}
                               </div>
                               <div class="ms-auto">
-                                {{ $invoice->total }}
+                                {{ monefy($invoice->total) }}
                               </div>
                             </div>
                           </td>
@@ -119,6 +119,16 @@
                             </tr>
                           @endforeach
                         @endforeach
+                        <td colspan="14" style="background-color: rgb(217, 231, 243); left: 0px; position: sticky;" class="dtfc-fixed-left">
+                          <div class="d-flex fw-bolder">
+                            <div>
+                              Grand Total:
+                            </div>
+                            <div class="ms-auto">
+                              {{ monefy($person->invoices->sum('total')) }}
+                            </div>
+                          </div>
+                        </td>
                       </tbody>
                     </table>
                   </div>
