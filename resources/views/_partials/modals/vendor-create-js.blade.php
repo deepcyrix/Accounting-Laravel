@@ -71,14 +71,18 @@
 
   function setDefaultVendor($id) {
     const vendor_id = $id;
-    $.ajax({
-      type: 'GET',
-      url: '/get-vendor-details/' + vendor_id,
-    }).then(function(response) {
-      var selectedOption = new Option(response.vendor.entry, response.vendor.id, true, true);
-      select2Element.append(selectedOption).trigger('change');
-      displayResponse(response);
-    });
+    if (select2Element.find("option[value='" + vendor_id + "']").length === 0) {
+      $.ajax({
+        type: 'GET',
+        url: '/get-vendor-details/' + vendor_id,
+      }).then(function(response) {
+        var selectedOption = new Option(response.vendor.entry, response.vendor.id, true, true);
+        select2Element.append(selectedOption).trigger('change');
+      });
+    } else {
+      select2Element.val(vendor_id).trigger('change');
+    }
+    displayResponse(response);
   }
 
   function toggleVendorInfo(elementId, type, value, color) {

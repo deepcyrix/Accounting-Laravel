@@ -52,20 +52,37 @@
 
     function setDefaultProject($id) {
       const project_id = $id;
+      if (select2Project.find("option[value='" + project_id + "']").length === 0) {
+        $.ajax({
+          type: 'GET',
+          url: '/get-project-details/' + project_id,
+        }).then(function (data) {
+          var selectedOption = new Option(data.name, data.id, true, true);
+          select2Project.append(selectedOption).trigger('change');
+        });
+      } else {
+        select2Project.val(project_id).trigger('change');
+      }
+    }
+
+    select2Project.on('change', function () {
+      var id = $(this).find(':selected').val();
+      $('#project-edit').removeClass('d-none');
+      $('#project-dd').removeClass('col-12');
+      $('#project-dd').addClass('col-10');
+      const project_id = id;
       $.ajax({
           type: 'GET',
           url: '/get-project-details/' + project_id,
       }).then(function (data) {
-        var selectedOption = new Option(data.name, data.id, true, true);
-        select2Project.append(selectedOption).trigger('change');
+        var element = document.getElementById('project_amt');
+        if (element !== null) {
+          $('#project_amt').val(data.amount);
+          $('#project_amt').change();
+        } else {
+          console.log("Element does not exist.");
+        }
       });
-    }
-
-    select2Project.on('change', function () {
-      var id = $(this).find(':selected').val()
-      $('#project-edit').removeClass('d-none');
-      $('#project-dd').removeClass('col-12');
-      $('#project-dd').addClass('col-10');
     })
 
     $('#project-edit').on('click', function () {
