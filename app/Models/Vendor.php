@@ -33,15 +33,15 @@ class Vendor extends Model
     protected $appends = ['entry', 'line', 'city', 'region', 'country', 'zip'];
 
     // Add the following method to override the connection
-    public function getConnectionName()
-    {
-        // Use the SQLite connection when running tests
-        if (app()->runningUnitTests()) {
-            return 'sqlite';
-        }
+    // public function getConnectionName()
+    // {
+    //     // Use the SQLite connection when running tests
+    //     if (app()->runningUnitTests()) {
+    //         return 'sqlite';
+    //     }
 
-        return $this->connection;
-    }
+    //     return $this->connection;
+    // }
 
     public function scopeOrganizationWide($query)
     {

@@ -75,7 +75,7 @@
                           @endforeach
                         </td>
                         <td class="text-center">
-                          <div class="main-item">{{ $soi->qty }} {{ $soi->unit_type }}</div>
+                          <div class="main-item fw-bold">{{ decToWhole($soi->qty) }} {{ $soi->unit_type }}</div>
                           @foreach($soi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->qty }}</div>
                           @endforeach
@@ -87,7 +87,7 @@
                         <tr>
                           <td class="fw-bold">{{ $soi->item }}</td>
                           <td>{{ $soi->description ?? '-' }}</td>
-                          <td class="text-center">{{ $soi->qty }} {{ $soi->unit_type }}</td>
+                          <td class="text-center">{{ decToWhole($soi->qty) }} {{ $soi->unit_type }}</td>
                           <td class="text-center">{{ monefy($soi->unit_cost) }}</td>
                           <td class="text-end">{{ monefy($soi->amount) }}</td>
                         </tr>
