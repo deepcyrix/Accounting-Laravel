@@ -41,7 +41,7 @@
             {{ accting_format($amount) }}
           </td>
           <td class="text-center">
-            {{ isPastDue($item->due_date, date('Y-m-d')) ? daysPastDue($item->due_date, date('Y-m-d')) : 0 }}
+            {{ isPastDue($item->due_date, request()->reportDate?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate?? date('Y-m-d')) : 0 }}
           </td>
           <td>
             @php
