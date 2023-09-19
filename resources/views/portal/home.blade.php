@@ -38,23 +38,23 @@
       <div class="dashboard-heading pb-3">
         <div class="d-flex justify-content-between">
           <div>
-            <h1 class="greeting mb-0">Good Afternoon, {{ auser()->first_name }}</h1>
-            <span class="date">20 July,</span> <span class="day">Wednesday</span>
+            <h1 class="greeting mb-0">{{ greetings() }}, {{ auser()->first_name }}</h1>
+            <span class="date">{{ date('d F') }},</span> <span class="day">{{ date('l') }}</span>
           </div>
           <div class="time">
             <h1 class="mb-0">
-              12:01 PM
+              {{ date('h:i A') }}
             </h1>
             <span class="country float-end">Philippines</span>
           </div>
         </div>
-      </div> 
-      <div class="row"> 
+      </div>
+      <div class="row">
         <div class="col-lg-3">
           <div class="card mb-3">
             <div class="card-body py-4">
               <h2 class="greeting mb-3">Welcome to Maxima, {{ auser()->first_name }}!</h2>
-              <span class="verse">John 15:13 "Greater love has no one than this: to lay down one's life for one's friends."</span>
+              <span class="verse">{{ quote()  }}</span>
               <!--div class="pt-4 text-center">
                 <img src="{{ asset('doi/images/illustrations/welcome-hello.png') }}" height="230" alt="">
               </div-->

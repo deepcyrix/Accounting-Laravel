@@ -7,19 +7,30 @@ use Carbon\Carbon;
  * @param int|string|null $currentHour
  * @return string
  */
-function welcome($currentHour = null)
+function greetings($currentHour = null)
 {
     if ($currentHour === null) {
         $currentHour = date('H');
     }
 
-    if ($currentHour < 12) {
-        return 'Good morning';
-    } elseif ($currentHour < 18) {
-        return 'Good afternoon';
+    $greetings = [
+        'Good Morning',
+        'Good Afternoon',
+        'Good Evening',
+        'Good Night',
+    ];
+
+    if ($currentHour >= 4 && $currentHour < 12) {
+        $greeting = $greetings[0]; // Morning (4:00 AM to 11:59 AM)
+    } elseif ($currentHour >= 12 && $currentHour < 17) {
+        $greeting = $greetings[1]; // Afternoon (12:00 PM to 4:59 PM)
+    } elseif ($currentHour >= 17 && $currentHour < 20) {
+        $greeting = $greetings[2]; // Evening (5:00 PM to 7:59 PM)
     } else {
-        return 'Good evening';
+        $greeting = $greetings[3]; // Night (8:00 PM to 3:59 AM)
     }
+
+    return $greeting;
 }
 
 /**
