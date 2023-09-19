@@ -8,6 +8,7 @@
           <th class="dtheader text-center"> 31 - 60</th>
           <th class="dtheader text-center"> 61 - 90</th>
           <th class="dtheader text-center"> More than 91 days</th>
+          <th class="dtheader text-center"> Total</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -37,6 +38,12 @@
           </td>
           <td class="text-center">
             {{ $item->invoices->where('due_date','<', Carbon\Carbon::now()->subDays(90))->sum('total') }}
+          </td>
+          <td class="text-center">
+            {{ $item->invoices->sum('total') }}
+            <p class="text-muted form-text">
+              {{ $grand_total > 0 ? number_format(($item->invoices->sum('total') / $grand_total) * 100) : 0 }}%
+            </p>
           </td>
         </tr>
         @empty
