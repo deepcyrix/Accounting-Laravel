@@ -363,7 +363,7 @@
   'modelClass' => get_class($pr)
 ])
 @include('_partials.jshelpers.currency-format-js')
-@include('_partials.forms.fields.vendors-dropdown-js')
+
 <script type="text/javascript">
   function clearform($flag){
     if($flag){

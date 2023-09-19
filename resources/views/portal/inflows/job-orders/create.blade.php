@@ -235,7 +235,7 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'job-orders'
 ])
-@include('_partials.forms.fields.customers-dropdown-js')
+
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
 function validateInput(event) {

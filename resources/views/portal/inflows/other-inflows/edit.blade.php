@@ -241,7 +241,7 @@
   'entry' => $ot->id,
   'modelClass' => get_class($ot)
 ])
-@include('_partials.forms.fields.customers-dropdown-js')
+
 @include('_partials.jshelpers.currency-format-js')
 <script>
   momentStart = moment('{{ $ot->start_date }}').format('MM/DD/YYYY hh:mm:ss');

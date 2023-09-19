@@ -268,7 +268,7 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'budget-allocations'
 ])
-@include('_partials.forms.fields.vendors-dropdown-js')
+
 @include('_partials.jshelpers.currency-format-js')
 <script>
   $("#freq-type").select2({

@@ -246,7 +246,7 @@
   'module' => 'payment-requests'
 ])
 @include('_partials.jshelpers.currency-format-js')
-@include('_partials.forms.fields.vendors-dropdown-js')
+
 <script type="text/javascript">
   $(".calfselect").select2({
     dropdownAutoWidth: true,

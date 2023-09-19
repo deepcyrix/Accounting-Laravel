@@ -202,7 +202,7 @@
   'module' => 'check-vouchers'
 ])
 @include('_partials.jshelpers.currency-format-js')
-@include('_partials.forms.fields.vendors-dropdown-js')
+
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
       $(".cvitem-repeater").repeater({
