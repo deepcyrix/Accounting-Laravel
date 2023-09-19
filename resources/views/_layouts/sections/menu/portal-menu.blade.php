@@ -206,6 +206,9 @@
                 <span class="nav-link-title">Rolling Cash Forecast</span>
               </a>
               @endcan
+              <a class="dropdown-item {{ activeMenu('portal.aging-reports.index') }}" href="{{ route('portal.aging-reports.index') }}">
+                <span class="nav-link-title">Aging Report</span>
+              </a>
             </div>
           </li>
           @endcanany
