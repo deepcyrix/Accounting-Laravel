@@ -63,7 +63,9 @@
 
     select2Project.on('change', function () {
       var id = $(this).find(':selected').val()
-      $('#project-edit').removeClass('d-none')
+      $('#project-edit').removeClass('d-none');
+      $('#project-dd').removeClass('col-12');
+      $('#project-dd').addClass('col-10');
     })
 
     $('#project-edit').on('click', function () {

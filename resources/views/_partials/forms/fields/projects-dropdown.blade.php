@@ -1,5 +1,5 @@
 <div class="row">
-  <div class="col-10">
+  <div class="col-12" id="project-dd">
     <select id="project-select" class="projectselect col-" name="project_id" required>
       <option value="" disabled selected>--Select--</option>
     </select>

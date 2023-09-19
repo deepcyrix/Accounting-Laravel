@@ -69,7 +69,7 @@
                         <span class="fw-normal">Due Date:</span>
                       </dt>
                       <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="w-100}">
+                      <div class="w-100">
                           <input type="date" name="due_date" value="{{ date('Y-m-d', strtotime($invoice->due_date)) }}" class="form-control" />
                         </div>
                       </dd>
