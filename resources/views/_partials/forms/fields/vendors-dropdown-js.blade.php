@@ -45,10 +45,10 @@
         togglevendorInfo('#span-address', 'Address', response.address);
         togglevendorInfo('#span-contact', 'Contact Number', response.vendor.contact_num, 'yellow');
         if(response.vendor.tin && response.vendor.email && response.address) {
-          $('#submit-btn').prop('disabled', false);
+          // $('#submit-btn').prop('disabled', false);
           // toastr.info('Payee info loaded', 'Notice!', { "progressBar": true });
         } else {
-          $('#submit-btn').prop('disabled', true);
+          // $('#submit-btn').prop('disabled', true);
           let errorMessage = 'Please update required information:';
           if (!response.customer || !response.vendor.tin) {
             errorMessage += ' <br>Payee TIN is missing.';
