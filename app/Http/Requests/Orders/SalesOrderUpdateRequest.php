@@ -32,5 +32,17 @@ class SalesOrderUpdateRequest extends FormRequest
             'project_id' => 'required|exists:projects,id',
             'so_lines' => ['required', new OrderItemJsonRule],
         ];
+        $rules = array_merge($rules, getSignatoryRules());
+        return $rules;
+    }
+
+    public function messages()
+    {
+        $messages = [
+            'total_amount.required' => 'Total Amount field is required.',
+            'total_amount.regex' => 'Total Amount invalid format. (use XX.XX format)',
+        ];
+        $messages = array_merge($messages, getSignatoryMessages());
+        return $messages;
     }
 }

@@ -5,10 +5,17 @@
         <div class="mt-1">
           <div class="form-label">Multiple Upload</div>
         </div>
+        @if(auser()->type == 'deepend')
+        <a href="{{ route('core.media-files.index', [
+          'folder'=> $folder, 'model'=> class_basename($model),'id' => vaultin($model->code)
+        ]) }}"
+        class="btn btn-outline-primary">Upload</a>
+        @else
         <a href="{{ route(userSide() .'.media-files.index', [
           'folder'=> $folder, 'model'=> class_basename($model),'id' => vaultin($model->code)
         ]) }}"
         class="btn btn-outline-primary">Upload</a>
+        @endif
       </div>
       @if($model->hasFormFile() || $model->attachments->count() > 0)
       <div class="text-center">
