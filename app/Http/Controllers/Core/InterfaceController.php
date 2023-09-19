@@ -40,7 +40,7 @@ class InterfaceController extends Controller
     public function getCustomer($id)
     {
         $customer = Customer::find($id);
-        $address = optional($customer->primaryAddress())->entry_display;
+        $address = $customer->primaryAddress()?->entry_display;
 
         return response()->json([
             'customer' => $customer, 'address' => $address,
@@ -49,17 +49,23 @@ class InterfaceController extends Controller
 
     public function getVendors()
     {
-        return response()->json(
-            Vendor::organizationWide()
-            ->get()
-            ->map(fn ($vendor) => ['id' => $vendor->id, 'text' => $vendor->entry])
-        );
+        $options = Vendor::organizationWide()
+            ->get();
+        $formattedOptions = [];
+        foreach ($options as $option) {
+            $formattedOptions[] = [
+                'id' => $option->id,
+                'text' => $option->entry,
+            ];
+        }
+
+        return response()->json($formattedOptions);
     }
 
     public function getVendor($id)
     {
         $vendor = Vendor::find($id);
-        $address = optional($vendor->primaryAddress())->entry_display;
+        $address = $vendor->primaryAddress()?->entry_display;
 
         return response()->json([
             'vendor' => $vendor, 'address' => $address,
@@ -68,16 +74,22 @@ class InterfaceController extends Controller
 
     public function getProjects()
     {
-        return response()->json(['results' => Project::organizationWide()
-            ->where('status', 'active')
-            ->get()
-            ->map(fn ($project) => ['id' => $project->id, 'text' => $project->name]),
-        ]);
+        $options = Project::organizationWide()->get();
+        $formattedOptions = [];
+        foreach ($options as $option) {
+            $formattedOptions[] = [
+                'id' => $option->id,
+                'text' => $option->name,
+            ];
+        }
+
+        return response()->json($formattedOptions);
     }
 
     public function getProject($id)
     {
-        return response()->json(Project::findOrFail($id));
+        $project = Project::find($id);
+        return response()->json($project);
     }
 
     public function getSignatories($type)

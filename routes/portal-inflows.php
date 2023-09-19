@@ -97,6 +97,8 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
         Route::delete('/vat-exclusive/removeItem/{id}', [BaseInvoiceController::class, 'removeItem'])->name('removeItem');
         Route::delete('/vat-exclusive/removeBreak/{id}', [BaseInvoiceController::class, 'removeBreak'])->name('removeBreak');
         Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
+
+        Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
     });
     Route::resource('service-invoices', ServiceInvoiceController::class);
 
@@ -121,6 +123,8 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
             Route::delete('/vat-exclusive/removeItem/{id}', [BaseInvoiceController::class, 'removeItem'])->name('removeItem');
             Route::delete('/vat-exclusive/removeBreak/{id}', [BaseInvoiceController::class, 'removeBreak'])->name('removeBreak');
             Route::delete('/vat-exclusive/removeDown/{id}', [BaseInvoiceController::class, 'removeDown'])->name('removeDown');
+
+            Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
         });
     Route::resource('progress-billing-invoices', ProgressInvoiceController::class);
 

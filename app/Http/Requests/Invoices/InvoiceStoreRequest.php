@@ -43,13 +43,21 @@ class InvoiceStoreRequest extends FormRequest
             'totalDue' => 'required|numeric',
         ];
         $rules = array_merge($rules, getSignatoryRules());
-
         return $rules;
     }
 
     public function messages()
     {
         $messages = [
+            'inv_date.required' => 'Invoice date is required',
+            'due_date.required' => 'Invoice due date is required',
+            'customer_id.required' => 'Customer is required',
+            'invLines.required' => 'Invoice items is required',
+            'subtotal.required' => 'Subtotal is required',
+            'vat.required' => 'VAT value is required',
+            'total.required' => 'Total amount value is required',
+            'totalDue.required' => 'Total due amount value is required',
+
             'subtotal.regex' => 'Subtotal invalid format. (use XX.XX format)',
             //'total.regex' => 'Total invalid format. (use XX.XX format)',
             'vat.regex' => 'Total invalid format. (use XX.XX format)',
@@ -57,7 +65,6 @@ class InvoiceStoreRequest extends FormRequest
             //'ewt.regex' => 'Total invalid format. (use XX.XX format)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
-
         return $messages;
     }
 }

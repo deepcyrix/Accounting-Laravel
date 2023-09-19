@@ -1,16 +1,31 @@
 <script>
   $(document).ready(function() {
-
     var select2Project = $('#project-select');
-    select2Project.select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-      placeholder: "Select Projects",
-      ajax: {
+    var preloadedData;
+    function loadInitialData() {
+      $.ajax({
         url: '/get-projects',
-      }
-    });
+        dataType: 'json',
+        success: function (data) {
+          preloadedData = data; // Store the data in the variable
+          initializeProject(preloadedData); // Initialize Select2 with the data
+        },
+        error: function (error) {
+          console.error(error);
+        }
+      });
+    }
 
+    function initializeProject(data) {
+      select2Project.select2({
+        data: data, // Use the preloaded data
+        dropdownAutoWidth: true,
+        width: '100%',
+        placeholder: "Select Project",
+      });
+    }
+
+    loadInitialData();
     @if(isset($advanceEntry))
       setDefaultProject({{ $advanceEntry->project_id }});
     @endif
@@ -46,13 +61,15 @@
       });
     }
 
-    $('#project-select').on('change', function () {
+    select2Project.on('change', function () {
       var id = $(this).find(':selected').val()
-      $('#project-edit').removeClass('d-none')
+      $('#project-edit').removeClass('d-none');
+      $('#project-dd').removeClass('col-12');
+      $('#project-dd').addClass('col-10');
     })
 
     $('#project-edit').on('click', function () {
-      var id = $('#project-select').find(':selected').val()
+      var id = select2Project.find(':selected').val()
       $.get(`/get-project-details/${id}`, function (data) {
         $('#project-name').val(data.name)
         $('#project-start-date').val(data.formattedStart)
@@ -97,12 +114,15 @@
           $('#project-submit-btn').prop('disabled', true);
         },
         success: function(response) {
+
           $('#project-create-modal').modal('hide');
           $('#project-create-form')[0].reset();
           toastr.success(''+response.message, 'Success!', { "progressBar": true });
-          var select2Project = $('#project-select');
-          var selectedOption = new Option(response.project.name, response.project.id, true, true);
-          select2Project.append(selectedOption).trigger('change');
+          const project_id = response.project.id;
+          loadInitialData();
+          if(project_id){
+            setDefaultProject(project_id);
+          }
         },
         complete: function ()
         {
