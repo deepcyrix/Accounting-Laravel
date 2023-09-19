@@ -36,7 +36,7 @@
             {{ $result }}
           </td>
           <td class="text-center">
-            {{ $item->invoices->where('due_date','<', Carbon\Carbon::now()->subDays(30))->sum('total') }}
+            {{ $item->invoices->where('due_date','<', Carbon\Carbon::now()->subDays(90))->sum('total') }}
           </td>
         </tr>
         @empty
