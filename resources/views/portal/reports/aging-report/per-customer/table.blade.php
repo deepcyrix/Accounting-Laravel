@@ -41,6 +41,9 @@
           </td>
           <td class="text-center">
             {{ $item->invoices->sum('total') }}
+            <p class="text-muted form-text">
+              {{ $grand_total > 0 ? number_format(($item->invoices->sum('total') / $grand_total) * 100) : 0 }}%
+            </p>
           </td>
         </tr>
         @empty
