@@ -1,23 +1,137 @@
-<script type="text/javascript">
+<script type = "text/javascript" >
+  // Page loading related
+  var select2Element = $('#vendor-select');
+  var preloadedData;
+  function loadInitialData() {
+    $.ajax({
+      url: '/get-vendors',
+      dataType: 'json',
+      success: function (data) {
+        preloadedData = data; // Store the data in the variable
+        initializeSelect2(preloadedData); // Initialize Select2 with the data
+      },
+      error: function (error) {
+        console.error(error);
+      }
+    });
+  }
+
+  function initializeSelect2(data) {
+    select2Element.select2({
+      data: data, // Use the preloaded data
+      dropdownAutoWidth: true,
+      width: '100%',
+      placeholder: "Select Vendor",
+    });
+  }
+
+  loadInitialData();
+  @if(isset($pr))
+    setDefaultVendor({{ $pr->payee_id }})
+  @endif
+
+  @if(isset($voucher))
+    setDefaultVendor({{ $voucher->payee_id }})
+  @endif
+
+  @if(isset($advanceEntry))
+    setDefaultVendor({{ $advanceEntry->vendor_id }})
+  @endif
+
+  @if(isset($ba))
+    setDefaultVendor({{ $ba->payee_id }})
+  @endif
+
+  function displayResponse(response) {
+    toggleVendorInfo('#span-tin', 'TIN', response.vendor.tin);
+    toggleVendorInfo('#span-email', 'Email', response.vendor.email);
+    toggleVendorInfo('#span-address', 'Address', response.address);
+    toggleVendorInfo('#span-contact', 'Contact Number', response.vendor.contact_num, 'yellow');
+    if (response.vendor.tin && response.vendor.email && response.address) {
+      // $('#submit-btn').prop('disabled', false);
+      // toastr.info('Vendor info loaded', 'Notice!', { "progressBar": true });
+    } else {
+      // $('#submit-btn').prop('disabled', true);
+      let errorMessage = 'Please update required information:';
+      if (!response.vendor || !response.vendor.tin) {
+        errorMessage += ' <br>Vendor TIN is missing.';
+      }
+      if (!response.vendor || !response.vendor.email) {
+        errorMessage += ' <br>Vendor email is missing.';
+      }
+      if (!response.address) {
+        errorMessage += ' <br>Vendor Address is missing.';
+      }
+      toastr.options.allowHtml = true;
+      toastr.error(errorMessage, 'Notice!', {
+        "progressBar": true
+      });
+    }
+  }
+
+  function setDefaultVendor($id) {
+    const vendor_id = $id;
+    $.ajax({
+      type: 'GET',
+      url: '/get-vendor-details/' + vendor_id,
+    }).then(function(response) {
+      var selectedOption = new Option(response.vendor.entry, response.vendor.id, true, true);
+      select2Element.append(selectedOption).trigger('change');
+      displayResponse(response);
+    });
+  }
+
+  function toggleVendorInfo(elementId, type, value, color) {
+    const $spanEl = $(elementId);
+    color = color ?? 'pink';
+    if (value) {
+      $spanEl.text(value);
+      $spanEl.removeClass('badge badge-outline text-' + color);
+    } else {
+      $spanEl.text('No ' + type + ' Found');
+      if (!$spanEl.hasClass('badge badge-outline text-' + color)) {
+        $spanEl.addClass('badge badge-outline text-' + color);
+      }
+    }
+  }
+  // End Page loading related
+
+  // Selection Changes
+  $('.vendorselect').on('select2:select', function(e) {
+    const selectedValue = e.params.data.id;
+    var editLink = $('#edit-link');
+    if (!editLink.is(":visible")) {
+      editLink.toggle(true);
+    }
+    $.ajax({
+      url: '/get-vendor-details/' + selectedValue,
+      type: 'GET',
+      success: function(response) {
+        displayResponse(response);
+      },
+      error: function(error) {
+        console.error(error);
+      }
+    });
+  });
+  // End Selection Changes
+
+  // Modal related
   $(document).on('change', '#vendor-type', function() {
     const vendorType = $(this).val();
-    $('#first_name').prop('required', vendorType === 'ind');
-    $('#last_name').prop('required', vendorType === 'ind');
+
+    // Set 'required' property and toggle visibility based on vendorType
+    $('#first_name, #last_name').prop('required', vendorType === 'ind');
     $('.ind-div').toggle(vendorType === 'ind');
 
     $('#company_name').prop('required', vendorType === 'corp');
     $('#corp-div').toggle(vendorType === 'corp');
-    if(vendorType === 'corp') {
-      $('#tin-div').removeClass('col-lg-6');
-      $('#tin-div').addClass('col-lg-12');
-    } else {
-      $('#tin-div').removeClass('col-lg-12');
-      $('#tin-div').addClass('col-lg-6');
-    }
-  });
-</script>
 
-<script>
+    // Adjust the class of #tin-div based on vendorType
+    $('#tin-div').toggleClass('col-lg-6', vendorType !== 'corp');
+    $('#tin-div').toggleClass('col-lg-12', vendorType === 'corp');
+  });
+
   function validateInputx(event) {
     const allowedChars = /^[+.*0-9]+$/;
     const input = event.key;
@@ -37,74 +151,113 @@
     }
     tinInput.reportValidity();
   });
-</script>
 
-<script>
   $('#form-submit-btn').click(function() {
     var hasCompanyName = Boolean($('#company_name').val());
     $('#company_name').prop('required', hasCompanyName);
     $('#first_name').prop('required', !hasCompanyName);
     $('#last_name').prop('required', !hasCompanyName);
   });
-</script>
 
-<script type="text/javascript">
+  $(document).on('click', '.store-vendor', function() {
+    var url = route('core.vendors.ajaxStore');
+    var modal = $('#modal-create');
+    var form = $('#create-vendor-form');
+    form[0].reset();
+    form.attr('action', url);
+    modal.find('.modal-title').text('Create Vendor with Address');
+    modal.find('#form-submit-btn').text('Create Vendor');
+
+    //Clears out the whole inputs in the form
+    $(':input', '#modal-create')
+      .not(':button, :submit, :reset, :hidden')
+      .val('')
+      .prop('checked', false)
+      .prop('selected', false);
+  });
+
+  $(document).on('click', '.update-vendor', function() {
+    var url = route('core.vendors.ajaxUpdate');
+    var vendor_id = $('#vendor-select').val();
+    var form = $('#create-vendor-form');
+    form[0].reset();
+    form.attr('action', url);
+
+    // Remove or update the vendor_edit_id input
+    form.find('input[name="vendor_edit_id"]').remove();
+    var hiddenInput = $('<input>').attr({
+      type: 'hidden',
+      name: 'vendor_edit_id',
+      value: vendor_id
+    });
+    form.append(hiddenInput);
+
+    var modal = $('#modal-create');
+    modal.find('.modal-title').text('Update Vendor Details');
+    modal.find('#form-submit-btn').text('Update Vendor');
+
+    $.get(route('vendors.getDetails', vendor_id), function(data) {
+      var vendorType = (data.vendor.company_name && data.vendor.first_name == null) ? 'corp' : 'ind';
+      modal.find('#vendor-type').val(vendorType).trigger('change');
+
+      if (vendorType === 'corp') {
+        modal.find('#company_name').val(data.vendor.company_name);
+      } else {
+        modal.find('#first_name').val(data.vendor.first_name);
+        modal.find('#middle_name').val(data.vendor.middle_name);
+        modal.find('#last_name').val(data.vendor.last_name);
+      }
+
+      modal.find('#tin').val(data.vendor.tin);
+      modal.find('#email_address').val(data.vendor.email);
+      modal.find('#contact_num').val(data.vendor.contact_num);
+      modal.find('#line').val(data.vendor.line);
+      modal.find('#city').val(data.vendor.city);
+      modal.find('#region').val(data.vendor.region);
+      modal.find('#country').val(data.vendor.country);
+      modal.find('#zip').val(data.vendor.zip);
+    });
+  });
+
   $(document).ready(function() {
     $('#create-vendor-form').submit(function(event) {
       event.preventDefault();
-      var form = $('#create-vendor-form');
-      var formData = new FormData(this);
+      var form = $(this);
+      var formData = new FormData(form[0]);
+      var submitBtn = $('#form-submit-btn');
+
+      submitBtn.prop('disabled', true);
+
       $.ajax({
         url: form.attr('action'),
         type: 'POST',
         data: formData,
         processData: false,
         contentType: false,
-        beforeSend: function ()
-        {
-          $('#form-submit-btn').prop('disabled', true);
-        },
         success: function(response) {
-          $('#modal-vendor-create').modal('hide');
+          $('#modal-create').modal('hide');
           const vendor_id = response.vendor_id;
 
-          var select2Element = $('#vendor-select');
-          select2Element.select2({
-            dropdownAutoWidth: true,
-            width: '100%',
-            ajax: {
-              url: '/get-vendors',
-            }
-          });
+          loadInitialData();
+          if(vendor_id){
+            setDefaultVendor(vendor_id);
+          }
 
-          $.ajax({
-              type: 'GET',
-              url: '/get-vendor-details/' + vendor_id,
-          }).then(function (data) {
-              var option = new Option(data.vendor.entry, data.vendor.id, true, true);
-              select2Element.append(option).trigger('change');
-              var event = $.Event('select2:select', {
-                params: {
-                  data: {
-                    id: vendor_id
-                  }
-                }
-              });
-              select2Element.trigger(event);
+          form[0].reset();
+          toastr.success('' + response.message, 'Success!', {
+            "progressBar": true
           });
-
-          $('#create-vendor-form')[0].reset();
-          toastr.success(''+response.message, 'Success!', { "progressBar": true });
         },
-        complete: function ()
-        {
-          $('#form-submit-btn').prop('disabled', false);
+        complete: function() {
+          submitBtn.prop('disabled', false);
         },
         error: function(xhr, status, error) {
-          toastr.error(''+xhr.responseText, 'Error!', { "progressBar": true });
+          toastr.error('' + xhr.responseText, 'Error!', {
+            "progressBar": true
+          });
         }
       });
     });
   });
-</script>
-
+  // End Modal related
+  </script>

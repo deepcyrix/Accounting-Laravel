@@ -328,7 +328,7 @@
   'modelClass' => get_class($invoice)
 ])
 @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
-@include('_partials.forms.fields.customers-dropdown-js')
+
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".atcselect").select2({

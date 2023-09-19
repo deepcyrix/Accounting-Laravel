@@ -215,7 +215,7 @@
   'entry' => $voucher->id,
   'modelClass' => get_class($voucher)
 ])
-@include('_partials.forms.fields.vendors-dropdown-js')
+
   <script type="text/javascript">
     if ($(".cvitem-repeater").length) {
       $(".cvitem-repeater").repeater({

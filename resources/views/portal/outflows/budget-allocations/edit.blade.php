@@ -256,7 +256,7 @@
   'entry' => $ba->id,
   'modelClass' => get_class($ba)
 ])
-@include('_partials.forms.fields.vendors-dropdown-js')
+
 @include('_partials.jshelpers.currency-format-js')
 <script>
   momentStart = moment('{{ $ba->start_date }}').format('MM/DD/YYYY hh:mm:ss');

@@ -1,110 +1,259 @@
-<script type="text/javascript">
-  $(document).on('change', '#customer-type', function() {
-    const customerType = $(this).val();
-    $('#first_name').prop('required', customerType === 'ind');
-    $('#last_name').prop('required', customerType === 'ind');
-    $('.ind-div').toggle(customerType === 'ind');
-
-    $('#company_name').prop('required', customerType === 'corp');
-    $('#corp-div').toggle(customerType === 'corp');
-    if(customerType === 'corp') {
-      $('#tin-div').removeClass('col-lg-6');
-      $('#tin-div').addClass('col-lg-12');
-    } else {
-      $('#tin-div').removeClass('col-lg-12');
-      $('#tin-div').addClass('col-lg-6');
+<script type = "text/javascript" >
+// Page loading related
+var select2Element = $('#customer-select');
+var preloadedData;
+function loadInitialData() {
+  $.ajax({
+    url: '/get-customers',
+    dataType: 'json',
+    success: function (data) {
+      preloadedData = data; // Store the data in the variable
+      initializeSelect2(preloadedData); // Initialize Select2 with the data
+    },
+    error: function (error) {
+      console.error(error);
     }
   });
-</script>
+}
 
-<script>
-  function validateInputx(event) {
-    const allowedChars = /^[+.*0-9]+$/;
-    const input = event.key;
+function initializeSelect2(data) {
+  select2Element.select2({
+    data: data, // Use the preloaded data
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Customer",
+  });
+}
 
-    if (!allowedChars.test(input)) {
-      event.preventDefault();
+loadInitialData();
+@if(isset($order))
+  setDefaultCustomer({{ $order->customer_id }})
+@endif
+
+@if(isset($invoice))
+  setDefaultCustomer({{ $invoice-> customer_id }})
+@endif
+
+@if(isset($ot))
+  setDefaultCustomer({{ $ot->customer_id }})
+@endif
+
+function displayResponse(response) {
+  toggleCustomerInfo('#span-tin', 'TIN', response.customer.tin);
+  toggleCustomerInfo('#span-email', 'Email', response.customer.email);
+  toggleCustomerInfo('#span-address', 'Address', response.address);
+  toggleCustomerInfo('#span-contact', 'Contact Number', response.customer.contact_num, 'yellow');
+  if (response.customer.tin && response.customer.email && response.address) {
+    // $('#submit-btn').prop('disabled', false);
+    // toastr.info('Customer info loaded', 'Notice!', { "progressBar": true });
+  } else {
+    // $('#submit-btn').prop('disabled', true);
+    let errorMessage = 'Please update required information:';
+    if (!response.customer || !response.customer.tin) {
+      errorMessage += ' <br>Customer TIN is missing.';
+    }
+    if (!response.customer || !response.customer.email) {
+      errorMessage += ' <br>Customer email is missing.';
+    }
+    if (!response.address) {
+      errorMessage += ' <br>Customer Address is missing.';
+    }
+    toastr.options.allowHtml = true;
+    toastr.error(errorMessage, 'Notice!', {
+      "progressBar": true
+    });
+  }
+}
+
+function setDefaultCustomer($id) {
+  const customer_id = $id;
+  $.ajax({
+    type: 'GET',
+    url: '/get-customer-details/' + customer_id,
+  }).then(function(response) {
+    var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
+    select2Element.append(selectedOption).trigger('change');
+    displayResponse(response);
+  });
+}
+
+function toggleCustomerInfo(elementId, type, value, color) {
+  const $spanEl = $(elementId);
+  color = color ?? 'pink';
+  if (value) {
+    $spanEl.text(value);
+    $spanEl.removeClass('badge badge-outline text-' + color);
+  } else {
+    $spanEl.text('No ' + type + ' Found');
+    if (!$spanEl.hasClass('badge badge-outline text-' + color)) {
+      $spanEl.addClass('badge badge-outline text-' + color);
     }
   }
-  const tinInput = document.getElementById('tin');
-  tinInput.addEventListener('input', () => {
-    const tinValue = tinInput.value;
-    const tinLength = tinValue.length;
-    if (tinLength > 0 && tinLength < 9) {
-      tinInput.setCustomValidity('Please enter a valid TIN with at least 9 digits.');
-    } else {
-      tinInput.setCustomValidity('');
+}
+// End Page loading related
+
+// Selection Changes
+$('.customerselect').on('select2:select', function(e) {
+  const selectedValue = e.params.data.id;
+  var editLink = $('#edit-link');
+  if (!editLink.is(":visible")) {
+    editLink.toggle(true);
+  }
+  $.ajax({
+    url: '/get-customer-details/' + selectedValue,
+    type: 'GET',
+    success: function(response) {
+      displayResponse(response);
+    },
+    error: function(error) {
+      console.error(error);
     }
-    tinInput.reportValidity();
   });
-</script>
+});
+// End Selection Changes
 
-<script>
-  $('#form-submit-btn').click(function() {
-    var hasCompanyName = Boolean($('#company_name').val());
-    $('#company_name').prop('required', hasCompanyName);
-    $('#first_name').prop('required', !hasCompanyName);
-    $('#last_name').prop('required', !hasCompanyName);
+// Modal related
+$(document).on('change', '#customer-type', function() {
+  const customerType = $(this).val();
+
+  // Set 'required' property and toggle visibility based on customerType
+  $('#first_name, #last_name').prop('required', customerType === 'ind');
+  $('.ind-div').toggle(customerType === 'ind');
+
+  $('#company_name').prop('required', customerType === 'corp');
+  $('#corp-div').toggle(customerType === 'corp');
+
+  // Adjust the class of #tin-div based on customerType
+  $('#tin-div').toggleClass('col-lg-6', customerType !== 'corp');
+  $('#tin-div').toggleClass('col-lg-12', customerType === 'corp');
+});
+
+function validateInputx(event) {
+  const allowedChars = /^[+.*0-9]+$/;
+  const input = event.key;
+
+  if (!allowedChars.test(input)) {
+    event.preventDefault();
+  }
+}
+const tinInput = document.getElementById('tin');
+tinInput.addEventListener('input', () => {
+  const tinValue = tinInput.value;
+  const tinLength = tinValue.length;
+  if (tinLength > 0 && tinLength < 9) {
+    tinInput.setCustomValidity('Please enter a valid TIN with at least 9 digits.');
+  } else {
+    tinInput.setCustomValidity('');
+  }
+  tinInput.reportValidity();
+});
+
+$('#form-submit-btn').click(function() {
+  var hasCompanyName = Boolean($('#company_name').val());
+  $('#company_name').prop('required', hasCompanyName);
+  $('#first_name').prop('required', !hasCompanyName);
+  $('#last_name').prop('required', !hasCompanyName);
+});
+
+$(document).on('click', '.store-customer', function() {
+  var url = route('core.customers.ajaxStore');
+  var modal = $('#modal-create');
+  var form = $('#create-customer-form');
+  form[0].reset();
+  form.attr('action', url);
+  modal.find('.modal-title').text('Create Customer with Address');
+  modal.find('#form-submit-btn').text('Create Customer');
+
+  //Clears out the whole inputs in the form
+  $(':input', '#modal-create')
+    .not(':button, :submit, :reset, :hidden')
+    .val('')
+    .prop('checked', false)
+    .prop('selected', false);
+});
+
+$(document).on('click', '.update-customer', function() {
+  var url = route('core.customers.ajaxUpdate');
+  var cust_id = $('#customer-select').val();
+  var form = $('#create-customer-form');
+  form[0].reset();
+  form.attr('action', url);
+
+  // Remove or update the customer_edit_id input
+  form.find('input[name="customer_edit_id"]').remove();
+  var hiddenInput = $('<input>').attr({
+    type: 'hidden',
+    name: 'customer_edit_id',
+    value: cust_id
   });
-</script>
+  form.append(hiddenInput);
 
-<script type="text/javascript">
-  $(document).ready(function() {
-    $('#create-customer-form').submit(function(event) {
-      event.preventDefault();
-      var form = $('#create-customer-form');
-      var formData = new FormData(this);
-      $.ajax({
-        url: form.attr('action'),
-        type: 'POST',
-        data: formData,
-        processData: false,
-        contentType: false,
-        beforeSend: function ()
-        {
-          $('#form-submit-btn').prop('disabled', true);
-        },
-        success: function(response) {
-          $('#modal-create').modal('hide');
-          const cust_id = response.customer_id;
+  var modal = $('#modal-create');
+  modal.find('.modal-title').text('Update Customer Details');
+  modal.find('#form-submit-btn').text('Update Customer');
 
-          var select2Element = $('#customer-select');
-          select2Element.select2({
-            dropdownAutoWidth: true,
-            width: '100%',
-            ajax: {
-              url: '/get-customers',
-            }
-          });
+  $.get(route('customers.getDetails', cust_id), function(data) {
+    var customerType = (data.customer.company_name && data.customer.first_name == null) ? 'corp' : 'ind';
+    modal.find('#customer-type').val(customerType).trigger('change');
 
-          $.ajax({
-              type: 'GET',
-              url: '/get-customer-details/' + cust_id,
-          }).then(function (data) {
-              var option = new Option(data.customer.entry, data.customer.id, true, true);
-              select2Element.append(option).trigger('change');
-              var event = $.Event('select2:select', {
-                params: {
-                  data: {
-                    id: cust_id
-                  }
-                }
-              });
-              select2Element.trigger(event);
-          });
+    if (customerType === 'corp') {
+      modal.find('#company_name').val(data.customer.company_name);
+    } else {
+      modal.find('#first_name').val(data.customer.first_name);
+      modal.find('#middle_name').val(data.customer.middle_name);
+      modal.find('#last_name').val(data.customer.last_name);
+    }
 
-          $('#create-customer-form')[0].reset();
-          toastr.success(''+response.message, 'Success!', { "progressBar": true });
-        },
-        complete: function ()
-        {
-          $('#form-submit-btn').prop('disabled', false);
-        },
-        error: function(xhr, status, error) {
-          toastr.error(''+xhr.responseText, 'Error!', { "progressBar": true });
+    modal.find('#tin').val(data.customer.tin);
+    modal.find('#email_address').val(data.customer.email);
+    modal.find('#contact_num').val(data.customer.contact_num);
+    modal.find('#line').val(data.customer.line);
+    modal.find('#city').val(data.customer.city);
+    modal.find('#region').val(data.customer.region);
+    modal.find('#country').val(data.customer.country);
+    modal.find('#zip').val(data.customer.zip);
+  });
+});
+
+$(document).ready(function() {
+  $('#create-customer-form').submit(function(event) {
+    event.preventDefault();
+    var form = $(this);
+    var formData = new FormData(form[0]);
+    var submitBtn = $('#form-submit-btn');
+
+    submitBtn.prop('disabled', true);
+
+    $.ajax({
+      url: form.attr('action'),
+      type: 'POST',
+      data: formData,
+      processData: false,
+      contentType: false,
+      success: function(response) {
+        $('#modal-create').modal('hide');
+        const cust_id = response.customer_id;
+
+        loadInitialData();
+        if(cust_id){
+          setDefaultCustomer(cust_id);
         }
-      });
+
+        form[0].reset();
+        toastr.success('' + response.message, 'Success!', {
+          "progressBar": true
+        });
+      },
+      complete: function() {
+        submitBtn.prop('disabled', false);
+      },
+      error: function(xhr, status, error) {
+        toastr.error('' + xhr.responseText, 'Error!', {
+          "progressBar": true
+        });
+      }
     });
   });
+});
+// End Modal related
 </script>
-

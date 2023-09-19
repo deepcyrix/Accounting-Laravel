@@ -240,7 +240,7 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'other-inflows'
 ])
-@include('_partials.forms.fields.customers-dropdown-js')
+
 @include('_partials.jshelpers.currency-format-js')
 <script>
   $("#freq-type").select2({

@@ -217,7 +217,7 @@
   'entry' => $advanceEntry->id,
   'modelClass' => get_class($advanceEntry)
 ])
-@include('_partials.forms.fields.customers-dropdown-js')
+
 @include('_partials.jshelpers.currency-format-js')
 
  <script type="text/javascript">

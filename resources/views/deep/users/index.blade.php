@@ -26,9 +26,6 @@
           <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
             <i class="ti ti-trash me-2"></i> Delete Selected
           </a>
-          <a class="dropdown-item" data-bs-target="#batch-approve" data-bs-toggle="modal">
-            <i class="ti ti-fingerprint me-2"></i> Approve Selected
-          </a>
           <a
               class="dropdown-item"
               data-bs-target="#bulk-export"
