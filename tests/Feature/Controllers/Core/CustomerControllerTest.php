@@ -26,7 +26,6 @@ class CustomerControllerTest extends TestCase
 
     public function test_access_index()
     {
-
         $response = $this->get('/core/customers');
         $response->assertStatus(200);
         $response->assertViewIs('core.customers.index');

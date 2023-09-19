@@ -26,9 +26,9 @@
             {{-- </a> --}}
           </td>
           <td>{{ $record->name }}</td>
-          <td>{{ date('d-M-y', strtotime($record->start)) }}</td>
-          <td>{{ date('d-M-y', strtotime($record->due)) }}</td>
-          <td>{{ $record->organization->name }}</td>
+          <td>{{ date('d-M-y', strtotime($record->start)) ?? '' }}</td>
+          <td>{{ date('d-M-y', strtotime($record->due)) ?? '' }}</td>
+          <td>{{ $record->organization?->name }}</td>
           <td>{{ $record->status }}</td>
           <td>{{ $record->remarks }}</td>
           <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>

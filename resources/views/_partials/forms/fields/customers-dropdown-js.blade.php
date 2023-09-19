@@ -41,10 +41,10 @@
       toggleCustomerInfo('#span-address', 'Address', response.address);
       toggleCustomerInfo('#span-contact', 'Contact Number', response.customer.contact_num, 'yellow');
       if(response.customer.tin && response.customer.email && response.address) {
-        $('#submit-btn').prop('disabled', false);
+        // $('#submit-btn').prop('disabled', false);
         // toastr.info('Customer info loaded', 'Notice!', { "progressBar": true });
       } else {
-        $('#submit-btn').prop('disabled', true);
+        // $('#submit-btn').prop('disabled', true);
         let errorMessage = 'Please update required information:';
         if (!response.customer || !response.customer.tin) {
           errorMessage += ' <br>Customer TIN is missing.';
