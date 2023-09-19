@@ -67,14 +67,18 @@ function displayResponse(response) {
 
 function setDefaultCustomer($id) {
   const customer_id = $id;
-  $.ajax({
-    type: 'GET',
-    url: '/get-customer-details/' + customer_id,
-  }).then(function(response) {
-    var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
-    select2Element.append(selectedOption).trigger('change');
-    displayResponse(response);
-  });
+  if (select2Element.find("option[value='" + customer_id + "']").length === 0) {
+    $.ajax({
+      type: 'GET',
+      url: '/get-customer-details/' + customer_id,
+    }).then(function(response) {
+      var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
+      select2Element.append(selectedOption).trigger('change');
+    });
+  } else {
+    select2Element.val(customer_id).trigger('change');
+  }
+  displayResponse(response);
 }
 
 function toggleCustomerInfo(elementId, type, value, color) {

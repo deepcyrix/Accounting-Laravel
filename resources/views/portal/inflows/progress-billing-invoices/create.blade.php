@@ -262,6 +262,7 @@
 
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between mb-3">
+                      <input type="hidden" name="project_amt" id="project_amt" data-bind='value: projectAmt' required>
                       <input type="hidden" name="total_lewt" data-bind='value: amtDueTotal()' required>
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
@@ -326,7 +327,6 @@
   'module' => 'progress-billing-invoices'
 ])
 @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
-@include('_partials.forms.fields.customers-dropdown-js')
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".atcselect").select2({
@@ -394,6 +394,8 @@ var DownLine = function(rootViewModel){
         }
     };
   self.dwn_amt = ko.pureComputed(function (){
+    var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
+    console.log(projectAmt);
     var rtn = rootViewModel.amtDueTotal();
     num = self.dwn_percent();
     if(num){
@@ -478,6 +480,7 @@ var taxcodes = @json($taxcodes);
 
 var ItemTotal = function() {
   var self = this;
+  self.projectAmt = ko.observable();
   self.invItems = ko.observable();
   self.invDowns = ko.observable();
   self.invStatus = ko.observable();
