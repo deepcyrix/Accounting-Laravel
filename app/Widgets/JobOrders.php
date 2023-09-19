@@ -26,7 +26,7 @@ class JobOrders extends AbstractWidget
 
         $withInvoiceCount = $this->queryStatusCount('With sales invoice');
 
-        $fulfilledCount = $this->queryStatusCount('Fulfilled');
+        $fulfilledCount = $this->queryStatusCount('Served');
 
         return view('widgets.job_orders', [
             'config' => $this->config,

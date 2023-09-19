@@ -32,7 +32,7 @@
               @case('Approved by client')
                 <span class="mt-2 badge badge-outline text-primary text-capitalize fw-normal fs-6 mb-2">Approved by client</span>
                 @break
-              @case('With service invoice')
+              @case('With Service Invoice')
                 <span class="mt-2 badge badge-outline text-warning text-capitalize fw-normal fs-6 mb-2">With service invoice</span>
                 @break
               @case('Served')

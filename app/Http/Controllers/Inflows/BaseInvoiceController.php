@@ -491,13 +491,7 @@ class BaseInvoiceController extends Controller
         $invoice->due_date = $request->due_date;
         $invoice->customer_id = $request->customer_id;
 
-        $project = Project::find($request->project_id);
-        if ($project) {
-            $invoice->project_id = $project->id;
-        } else {
-            $project = Project::create(['name' => $request->project_id]);
-            $invoice->project_id = $project->id;
-        }
+        $invoice->project_id = $request->project_id;
 
         $invoice->tax_code_id = $request->tax_code_id;
         $invoice->creator_id = auser()->id;

@@ -47,14 +47,12 @@ class ProjectController extends Controller
      */
     public function store(ProjectStoreRequest $request)
     {
-        $validated = $request->validated();
-
         $project = new Project();
         $project->name = $request->name;
         $project->organization_id = $request->organization_id;
         $project->start = $request->start;
         $project->due = $request->due;
-        $project->amount = $request->amount;
+        $project->amount = $request->amount ?? 0;
         $project->remarks = $request->remarks;
         $project->save();
         $project->organization_id = $request->organization_id;
@@ -92,11 +90,13 @@ class ProjectController extends Controller
         $project->organization_id = $request->organization_id;
         $project->start = $request->start;
         $project->due = $request->due;
-        $project->amount = $request->amount;
+        $project->amount = $request->amount ?? 0;
         $project->remarks = $request->remarks;
         $project->save();
 
-        return redirect()->route('core.projects.index')->with('success', 'Successfully Updated Project');
+        return redirect()
+            ->route('core.projects.index')
+            ->with('success', 'Successfully Updated Project');
     }
 
     /**
@@ -132,7 +132,7 @@ class ProjectController extends Controller
         $project->organization_id = $request->organization_id;
         $project->start = $request->start;
         $project->due = $request->due;
-        $project->amount = $request->amount;
+        $project->amount = $request->amount ?? 0;
         $project->remarks = $request->remarks;
         $project->organization_id = $request->organization_id;
         $project->save();
@@ -147,7 +147,7 @@ class ProjectController extends Controller
         $project->organization_id = $request->organization_id;
         $project->start = $request->start;
         $project->due = $request->due;
-        $project->amount = $request->amount;
+        $project->amount = $request->amount ?? 0;
         $project->remarks = $request->remarks;
         $project->save();
 

@@ -165,7 +165,7 @@
                   <form action="{{ route('portal.job-orders.fulfill', $cipher) }}" method="POST">
                     @csrf
                     <div class="d-grid gap-2">
-                      <button type="submit" id="fulfill-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as fulfilled</button>
+                      <button type="submit" id="fulfill-entry-btn" class="btn btn-success mb-1"><i class="ti ti-file-like icon"></i>Mark as served</button>
                     </div>
                   </form>
                 </div>

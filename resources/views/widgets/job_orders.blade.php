@@ -82,7 +82,7 @@
             <span class="avatar avatar-sm bg-green-lt"><i class="ti ti-checkbox icon"></i></span>
           </div>
           <div class="col">
-            <div class="subheader">Fulfilled</div>
+            <div class="subheader">Served</div>
             <div class="fw-bold fs-2">{{ $fulfilledCount }}</div>
           </div>
         </div>
