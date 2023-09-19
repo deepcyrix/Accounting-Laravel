@@ -100,7 +100,7 @@ class AgingReportController extends Controller
 
         if ($request->has('customer')) {
             $person = Customer::find($request->customer);
-            $request->session()->put('customer', $customer->id);
+            $request->session()->put('customer', $person->id);
         }
         return view('portal.reports.aging-report.statement.index',compact(
             'organization',
