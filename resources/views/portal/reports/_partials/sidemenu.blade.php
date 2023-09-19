@@ -15,5 +15,12 @@
       'description' => 'computed from Detailed Aging Report summarized by Customer',
       'icon' => 'file-invoice'
     ])
+
+    @include('_partials.sidemenu-item', [
+      'route' => 'portal.aging-reports.statement',
+      'label' => 'Statement of Account',
+      'description' => 'Generate a breakdown of invoice per Customer',
+      'icon' => 'file-invoice'
+    ])
   </div>
 </div>

@@ -55,15 +55,6 @@ class AgingReportController extends Controller
         ];
 
         $search = $request->get('search', '');
-        // $invoices = Invoice::organizationWide()
-        //     ->search($search)
-        //     ->sortable()
-        //     ->where('due_date', '<=', Carbon::now())
-        //     ->whereIn('collection_status', ['unpaid', 'partial'])
-        //     ->orderBy('due_date')
-        //     ->paginate(25)
-        //     ->withQueryString();
-        // $invoices->setCollection($invoices->groupBy('viewCustomer'));
         $customers = Customer::organizationWide()
             ->search($search)
             ->with([
@@ -83,6 +74,39 @@ class AgingReportController extends Controller
             'organization',
             'breadcrumbs',
             'customers'
+        ));
+    }
+
+    public function statement(Request $request)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Detailed Aging Report for ' . $organization->name],
+        ];
+
+        $search = $request->get('search', '');
+        $customers = Customer::organizationWide()
+            ->search($search)
+            ->with([
+                'invoices' => function ($query) {
+                    $query->where('due_date', '<=', Carbon::now());
+                    $query->whereIn('collection_status', ['unpaid', 'partial']);
+                }
+            ])
+            ->get();
+        $person = null;
+
+        if ($request->has('customer')) {
+            $person = Customer::find($request->customer);
+            $request->session()->put('customer', $customer->id);
+        }
+        return view('portal.reports.aging-report.statement.index',compact(
+            'organization',
+            'breadcrumbs',
+            'customers',
+            'person'
         ));
     }
 }
