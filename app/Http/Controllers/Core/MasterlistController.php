@@ -215,21 +215,23 @@ class MasterlistController extends Controller
             $entry->contact_num = $request->contact_num;
             $entry->save();
 
-            if ($entry->primaryAddress()) {
-                $address = $entry->primaryAddress();
-            } else {
-                $address = new Address();
-                $address->type = 'primary';
-            }
-            $address->line = $request->line;
-            $address->city = $request->city;
-            $address->region = $request->region;
-            $address->country = $request->country;
-            $address->zip = $request->zip;
-            $address->is_active = true;
-            $address->save();
-            if (!$entry->primaryAddress()) {
-                $entry->addresses()->save($address);
+            if($request->line) {
+                if ($entry->primaryAddress()) {
+                    $address = $entry->primaryAddress();
+                } else {
+                    $address = new Address();
+                    $address->type = 'primary';
+                }
+                $address->line = $request->line;
+                $address->city = $request->city;
+                $address->region = $request->region;
+                $address->country = $request->country;
+                $address->zip = $request->zip;
+                $address->is_active = true;
+                $address->save();
+                if (!$entry->primaryAddress()) {
+                    $entry->addresses()->save($address);
+                }
             }
 
             return response()
