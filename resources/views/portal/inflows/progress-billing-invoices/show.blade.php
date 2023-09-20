@@ -151,8 +151,19 @@
                     @endif
                     <tr><td class="pt-5"></td></tr>
                     <tr>
+                      <td>Total Project Amount</td>
+                      <td>{{ monefy($invoice->project->amount) }}</td>
+                    </tr>
+                    <tr>
                       <td>Paid to Date:</td>
                       <td>{{ monefy($invoice->ptd ?? 0) }}</td>
+                    </tr>
+                    <tr>
+                      <td>Unbilled Balance</td>
+                      @php
+                        $total = $invoice->project->amount - $invoice->downpayments->sum('amount');
+                      @endphp
+                      <td>{{ monefy($total) }}</td>
                     </tr>
                     <tr>
                       <td>Balance:</td>

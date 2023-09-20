@@ -75,11 +75,15 @@
                       <th class="dtheader">Customer</th>
                       <th class="dtheader">Stage</th>
                       <th class="dtheader">Total Paid</th>
+                      <th class="dtheader">Total Gross</th>
                       <th class="dtheader text-center">Created At</th>
                     </tr>
                   </thead>
                   <tbody id="entitybody">
                     @forelse ($invoices as $key => $invoice)
+                    @php
+                      $totalx = 0;
+                    @endphp
                       <tr class="group group-start">
                         <td colspan="14" style="background-color: rgb(217, 231, 243); left: 0px; position: sticky;">
                           <div class="d-flex fw-bolder">
@@ -91,11 +95,25 @@
                             </div>
                             <div class="ms-auto">
                               <div>
-                                Total Amount:
+                                Gross amount:
                                 {{ $project->amount }}
                               </div>
                               <div>
-                                Total Paid:
+                                AR Per Contract:
+                                @php
+                                  $total = $project->amount - $invoice->sum('total');
+                                @endphp
+                                {{ $total }}
+                              </div>
+                              <div>
+                                AR Per Invoice:
+                                @php
+                                  $totalx += $invoice->sum('total');
+                                @endphp
+                                {{ $totalx }}
+                              </div>
+                              <div>
+                                Total Collected:
                                 {{ $invoice->sum('ptd') }}
                               </div>
                             </div>
@@ -136,10 +154,11 @@
                         <td>{{ optional($record->customer)->entry }}</td>
                         <td>{{ optional($record->downpayments->sortByDesc('id')->first())->description }}
                           <p class="text-muted form-text text-green">
-                            {{ optional($record->downpayments)->sum('amt_percentage') }}%
+                            {{ optional($record->downpayments)->sortByDesc('id')->first()->amt_percentage }}%
                           </p>
                         </td>
                         <td>{{ $record->ptd }}</td>
+                        <td>{{ $record->total }}</td>
                         <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
                       </tr>
                     @endforeach

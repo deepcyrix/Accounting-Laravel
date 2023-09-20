@@ -97,7 +97,7 @@
                   </thead>
                   <tbody id="body-lines" data-bind='foreach: lines'>
                     <td>
-                      <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required readonly>
+                      <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
                       @error('item')
                         <span class="invalid-feedback" role="alert">
                           <strong>{{ $message }}</strong>
@@ -107,20 +107,20 @@
                         <tbody>
                           <tr>
                             <td>
-                              <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" disabled>
+                              <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
                                 <option value="" selected disabled>Select VAT Type</option>
                                 <option value="VATable">VAT Sales</option>
                                 <option value="VAT Zero_Rated">Zero Rated</option>
                                 <option value="VAT Exempt">VAT Exempt</option>
                               </select>
-                              <input type="hidden" name="vat_type" id="vat_type" data-bind="value: vat_type">
+                              {{-- <input type="hidden" name="vat_type" id="vat_type" data-bind="value: vat_type"> --}}
                             </td>
                           </tr>
                         </tbody>
                       </table>
                     </td>
                     <td>
-                      <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required readonly>
+                      <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
                       @error('description')
                         <span class="invalid-feedback" role="alert">
                           <strong>{{ $message }}</strong>
@@ -131,12 +131,12 @@
                             <tr>
                               <td>
                                 <input placeholder="description" data-bind='value: brk_desc'
-                                class="form-control form-control-sm d-inline" style="width: 100%" readonly />
+                                class="form-control form-control-sm d-inline" style="width: 100%" />
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity" data-bind='value: brk_qty'
                                 class="form-control form-control-sm d-inline" style="width: 100%"
-                                onkeypress="validateInput(event)" readonly/>
+                                onkeypress="validateInput(event)" />
                               </td>
                               <td class="text-center">
                                 <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
@@ -144,10 +144,10 @@
                             </tr>
                         </tbody>
                     </table>
-                    {{-- <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a> --}}
+                    <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
                     </td>
                     <td>
-                      <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1" readonly>
+                      <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
                         @error('quantity')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
@@ -159,7 +159,7 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
+                        <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1" >
                         @error('unit_cost')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
@@ -253,6 +253,15 @@
                       <input type="hidden" name="ewt" data-bind='value: $root.lessEwt()'>
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
                     </div>
+                    <div class="d-flex justify-content-between mb-3">
+                      <input type="hidden" name="total_lewt" data-bind='value: amtDueTotal()' required>
+                      <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                      <span class="w-px-100"><strong>Total Project Amount</strong></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(projectAmt())'></span>
+                    </div>
                     <div data-bind="foreach: downlines">
                       <div class="d-flex justify-content-end mb-2">
                         <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" readonly/>
@@ -277,21 +286,22 @@
                     <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a>
 
                     <hr class="mb-3 mt-3" />
-                    <div class="d-flex justify-content-between mb-3">
-                      <input type="hidden" name="total_lewt" data-bind='value: amtDueTotal()' required>
-                      <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-3">
-                      <input type="hidden" name="totalRemaining" data-bind='value: remainingTotal()' required>
-                      <span class="w-px-100"><strong>Remaining Balance</strong></span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(remainingTotal())'></span>
-                    </div>
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: amtDownTotal()' required>
-                      <span class="w-px-100"><strong>Balance</strong></span>
+                      <span class="w-px-100"><strong>Unbilled Balance</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDownTotal())'></span>
                     </div>
+                    {{-- <div class="d-flex justify-content-between mb-3">
+                      <input type="hidden" name="totalRemaining" data-bind='value: remainingTotal()' required>
+                      <span class="w-px-100"><strong>Paid To Date</strong></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(remainingTotal())'></span>
+                    </div> --}}
+                    <div class="d-flex justify-content-between">
+                      <input type="hidden" name="project_amt" id="project_amt" data-bind='value: projectAmt({{ $invoice->project->amount }})' required>
+                      <input type="hidden" name="totalDue" data-bind='value: amtDownNewTotal()' required>
+                      <span class="w-px-100"><strong>Balance</strong></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
+                    </div>
+
                   </div>
                 </div>
               </div>
@@ -305,7 +315,7 @@
               <div class="col-12">
                 <div class="mb-2">
                   <label for="private_notes" class="form-label fw-semibold">Private Notes:</label>
-                  <textarea class="form-control" form="invoice-form" name="private_notes" rows="2" id="private-notes" placeholder="Invoice private notes..." readonly>{{ $invoice->private_notes }}</textarea>
+                  <textarea class="form-control" form="invoice-form" name="private_notes" rows="2" id="private-notes" placeholder="Invoice private notes...">{{ $invoice->private_notes }}</textarea>
                 </div>
               </div>
             </div>
@@ -339,7 +349,7 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  @include('_partials.modals.customer-create')
+  {{-- @include('_partials.modals.customer-create') --}}
   @include('_partials.modals.project-create')
 @endsection
 
@@ -348,7 +358,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  @include('_partials.modals.customer-create-js')
+  {{-- @include('_partials.modals.customer-create-js') --}}
   @include('_partials.modals.project-create-js')
 @endsection
 
@@ -445,10 +455,11 @@
           }
       };
       self.dwn_amt = ko.pureComputed(function (){
+        var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
         var rtn = rootViewModel.amtDueTotal();
         num = self.dwn_percent();
         if(num){
-          less = rtn * num /100;
+          less = projectAmt * num /100;
         }
         else{
           less = 0;
@@ -473,13 +484,14 @@
     self.subtotal = ko.pureComputed(function() {
       return self.quantity() * self.unit_cost();
     });
-    if(invItem){
-      var mappedBreak = $.map(invItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
-      self.breakdowns = ko.observableArray(mappedBreak);
-    }
-    else{
-      self.breakdowns = ko.observableArray([new ItemBreakdown()]);
-    }
+    self.breakdowns = ko.observableArray();
+    // if(invItem){
+    //   var mappedBreak = $.map(invItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
+    //   self.breakdowns = ko.observableArray(mappedBreak);
+    // }
+    // else{
+    //   self.breakdowns = ko.observableArray([new ItemBreakdown()]);
+    // }
     // Subscribe to changes in the quantity value and update the breakdowns
     self.total_breakdown = ko.pureComputed(function(){
       var vat = 0;
@@ -536,13 +548,13 @@
   var ItemTotal = function() {
     var self = this;
 
-    var inv_items = @json($invoice->invoiceItems);
+    // var inv_items = @json($invoice->invoiceItems);
     var inv_downs = @json($invoice->downpayments);
-    var mappedLine = $.map(inv_items, function(item) { return new ItemLine(item) });
+    //var mappedLine = $.map(inv_items, function(item) { return new ItemLine(item) });
     var mappedDown = $.map(inv_downs, function(item) { return new DownLine(self,item) });
     var taxcodes = @json($taxcodes);
     self.taxcodesx = ko.observableArray(taxcodes);
-
+    self.projectAmt = ko.observable();
     self.invItems = ko.observable();
     self.invStatus = ko.observable();
     self.invDowns = ko.observable();
@@ -550,7 +562,7 @@
     self.atcPercent = ko.observable({{$invoice->tax_code_id}});
     self.downlines = ko.observableArray(mappedDown);
     self.downlinesNew = ko.observableArray();
-    self.lines = ko.observableArray(mappedLine);
+    self.lines = ko.observableArray([new ItemLine()]);
     self.grandSubtotal = ko.pureComputed(function() {
           var total = 0;
           $.each(self.lines(), function() { total += this.subtotal() });
@@ -649,12 +661,29 @@
       }
     });
 
-    self.amtDownTotal = ko.pureComputed(function() {
+    self.amtDownNewTotal = ko.pureComputed(function() {
       var total = 0;
       $.each(self.downlinesNew(), function() {
         total += parseFloat(this.dwn_amt());
       });
       if(total > 0){
+        var rtn = parseFloat(total);
+        return rtn.toFixed(2);
+      } else {
+        return 0;
+      }
+    });
+
+    self.amtDownTotal = ko.pureComputed(function() {
+      var total = 0;
+      $.each(self.downlinesNew(), function() {
+        total += parseFloat(this.dwn_amt());
+      });
+      $.each(self.downlines(), function() {
+        total += parseFloat(this.dwn_amt());
+      });
+      if(total > 0){
+        total =  self.projectAmt() - total;
         var rtn = parseFloat(total);
         return rtn.toFixed(2);
       } else {
