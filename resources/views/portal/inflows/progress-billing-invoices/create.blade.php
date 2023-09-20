@@ -247,6 +247,16 @@
                       <input type="hidden" name="ewt" data-bind='value: $root.lessEwt()'>
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
                     </div>
+                    <div class="d-flex justify-content-between mb-3">
+                      <input type="hidden" name="project_amt" id="project_amt" data-bind='value: projectAmt' required>
+                      <input type="hidden" name="total_lewt" data-bind='value: amtDueTotal()' required>
+                      <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3">
+                      <span class="w-px-100"><strong>Total Project Amount</strong></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(projectAmt())'></span>
+                    </div>
                     <div data-bind="foreach: downlines">
                       <div class="d-flex justify-content-end mb-2">
                         <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
@@ -261,12 +271,6 @@
                     <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a>
 
                     <hr class="mb-3 mt-3" />
-                    <div class="d-flex justify-content-between mb-3">
-                      <input type="hidden" name="project_amt" id="project_amt" data-bind='value: projectAmt' required>
-                      <input type="hidden" name="total_lewt" data-bind='value: amtDueTotal()' required>
-                      <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
-                    </div>
                     <div class="d-flex justify-content-between">
                       <input type="hidden" name="totalDue" data-bind='value: amtDownTotal()' required>
                       <span class="w-px-100"><strong>Balance</strong></span>
@@ -395,11 +399,11 @@ var DownLine = function(rootViewModel){
     };
   self.dwn_amt = ko.pureComputed(function (){
     var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
-    console.log(projectAmt);
+    // console.log(projectAmt);
     var rtn = rootViewModel.amtDueTotal();
     num = self.dwn_percent();
     if(num){
-      less = rtn * num /100;
+      less = projectAmt * num /100;
     }
     else{
       less = 0;
