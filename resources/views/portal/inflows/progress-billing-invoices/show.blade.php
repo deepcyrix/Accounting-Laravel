@@ -101,7 +101,7 @@
 
           <section id="payment-info">
             <div class="d-flex justify-content-between">
-              <div id="invoice-notes" class="mt-5 ps-3 pe-4">
+              <div id="doc-notes" class="mt-5 ps-3 pe-4">
                 <p>
                   @include('_partials.forms.fields.sanitized-tags', ['content' => $invoice->public_notes])
               </div>
