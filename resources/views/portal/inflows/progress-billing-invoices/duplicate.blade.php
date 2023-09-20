@@ -485,13 +485,13 @@
       return self.quantity() * self.unit_cost();
     });
     self.breakdowns = ko.observableArray();
-    // if(invItem){
-    //   var mappedBreak = $.map(invItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
-    //   self.breakdowns = ko.observableArray(mappedBreak);
-    // }
-    // else{
-    //   self.breakdowns = ko.observableArray([new ItemBreakdown()]);
-    // }
+    if(invItem){
+      var mappedBreak = $.map(invItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
+      self.breakdowns = ko.observableArray(mappedBreak);
+    }
+    else{
+      self.breakdowns = ko.observableArray([new ItemBreakdown()]);
+    }
     // Subscribe to changes in the quantity value and update the breakdowns
     self.total_breakdown = ko.pureComputed(function(){
       var vat = 0;
@@ -548,9 +548,9 @@
   var ItemTotal = function() {
     var self = this;
 
-    // var inv_items = @json($invoice->invoiceItems);
+    var inv_items = @json($invoice->invoiceItems);
     var inv_downs = @json($invoice->downpayments);
-    //var mappedLine = $.map(inv_items, function(item) { return new ItemLine(item) });
+    var mappedLine = $.map(inv_items, function(item) { return new ItemLine(item) });
     var mappedDown = $.map(inv_downs, function(item) { return new DownLine(self,item) });
     var taxcodes = @json($taxcodes);
     self.taxcodesx = ko.observableArray(taxcodes);
@@ -562,7 +562,7 @@
     self.atcPercent = ko.observable({{$invoice->tax_code_id}});
     self.downlines = ko.observableArray(mappedDown);
     self.downlinesNew = ko.observableArray();
-    self.lines = ko.observableArray([new ItemLine()]);
+    self.lines = ko.observableArray(mappedLine);
     self.grandSubtotal = ko.pureComputed(function() {
           var total = 0;
           $.each(self.lines(), function() { total += this.subtotal() });
