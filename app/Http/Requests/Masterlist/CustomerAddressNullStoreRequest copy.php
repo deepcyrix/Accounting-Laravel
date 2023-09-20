@@ -4,7 +4,7 @@ namespace App\Http\Requests\Masterlist;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class VendorAddressNullStoreRequest extends FormRequest
+class CustomerAddressNullStoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
