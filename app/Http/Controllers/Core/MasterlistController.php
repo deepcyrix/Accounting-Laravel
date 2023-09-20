@@ -145,7 +145,7 @@ class MasterlistController extends Controller
     public function ajaxStore(Request $request)
     {
         $storeRequestClass = 'App\Http\Requests\Masterlist\\' .
-            kebabToPascal($this->kbModulePlural) . 'AddressStoreRequest';
+            kebabToPascal($this->kbModulePlural) . 'AddressNullStoreRequest';
         $request->validate((new $storeRequestClass())->rules());
         $entry = new $this->moduleClass();
         $entry->organization_id = auser()->active_organization_id;
@@ -168,16 +168,18 @@ class MasterlistController extends Controller
         $entry->contact_num = $request->contact_num;
         $entry->save();
 
-        $address = new Address();
-        $address->type = 'primary';
-        $address->line = $request->line;
-        $address->city = $request->city;
-        $address->region = $request->region;
-        $address->country = $request->country;
-        $address->zip = $request->zip;
-        $address->is_active = true;
-        $address->save();
-        $entry->addresses()->save($address);
+        if($request->line) {
+            $address = new Address();
+            $address->type = 'primary';
+            $address->line = $request->line;
+            $address->city = $request->city;
+            $address->region = $request->region;
+            $address->country = $request->country;
+            $address->zip = $request->zip;
+            $address->is_active = true;
+            $address->save();
+            $entry->addresses()->save($address);
+        }
 
         return response()
             ->json([
@@ -188,7 +190,7 @@ class MasterlistController extends Controller
     public function ajaxUpdate(Request $request)
     {
         $updateRequestClass = 'App\Http\Requests\Masterlist\\' .
-            kebabToPascal($this->kbModulePlural) . 'AddressUpdateRequest';
+            kebabToPascal($this->kbModulePlural) . 'AddressNullStoreRequest';
         $request->validate((new $updateRequestClass())->rules());
         $field = $this->getEntryField();
         $entry = $this->moduleClass::find($request->$field);
