@@ -18,26 +18,26 @@
             {{ $item->entry }}
           </td>
           <td class="text-center">
-            {{ $item->invoices->where('due_date','>=', Carbon\Carbon::now()->subDays(30))->sum('total') }}
+            {{ $item->invoices->where('due_date','>=', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(30))->sum('total') }}
           </td>
           <td class="text-center">
             @php
-              $result = $item->invoices->where('due_date','<', Carbon\Carbon::now()->subDays(30))
-                ->where('due_date','>=', Carbon\Carbon::now()->subDays(60))
+              $result = $item->invoices->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(30))
+                ->where('due_date','>=', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(60))
                 ->sum('total');
             @endphp
             {{ $result }}
           </td>
           <td class="text-center">
             @php
-              $result = $item->invoices->where('due_date','<', Carbon\Carbon::now()->subDays(60))
-                ->where('due_date','>=', Carbon\Carbon::now()->subDays(90))
+              $result = $item->invoices->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(60))
+                ->where('due_date','>=', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(90))
                 ->sum('total');
             @endphp
             {{ $result }}
           </td>
           <td class="text-center">
-            {{ $item->invoices->where('due_date','<', Carbon\Carbon::now()->subDays(90))->sum('total') }}
+            {{ $item->invoices->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(90))->sum('total') }}
           </td>
           <td class="text-center">
             {{ $item->invoices->sum('total') }}
