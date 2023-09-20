@@ -99,7 +99,7 @@
                                 {{ $project->amount }}
                               </div>
                               <div>
-                                AR Per Contract:
+                                Unbilled:
                                 @php
                                   $total = $project->amount - $invoice->sum('total');
                                 @endphp
@@ -108,7 +108,7 @@
                               <div>
                                 AR Per Invoice:
                                 @php
-                                  $totalx += $invoice->sum('total');
+                                  $totalx += $invoice->sum('total') - $invoice->sum('ptd');
                                 @endphp
                                 {{ $totalx }}
                               </div>

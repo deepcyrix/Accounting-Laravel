@@ -155,21 +155,6 @@
                       <td>{{ monefy($invoice->project->amount) }}</td>
                     </tr>
                     <tr>
-                      <td>Paid to Date:</td>
-                      <td>{{ monefy($invoice->ptd ?? 0) }}</td>
-                    </tr>
-                    <tr>
-                      <td>Unbilled Balance</td>
-                      @php
-                        $total = $invoice->project->amount - $invoice->downpayments->sum('amount');
-                      @endphp
-                      <td>{{ monefy($total) }}</td>
-                    </tr>
-                    <tr>
-                      <td>Balance:</td>
-                      <td>{{ monefy($invoice->balance ?? 0) }}</td>
-                    </tr>
-                    <tr>
                       <td class="border-top">
                         @if($invoice->downpayments->count() > 0)
                           @foreach($invoice->downpayments as $dp)
@@ -185,6 +170,24 @@
                         @endif
                       </td>
                     </tr>
+                    <tr>
+                      <td>Unbilled Balance</td>
+                      @php
+                        $total = $invoice->project->amount - $invoice->downpayments->sum('amount');
+                      @endphp
+                      <td>{{ monefy($total) }}</td>
+                    </tr>
+
+                    <hr>
+                    <tr>
+                      <td>Paid to Date:</td>
+                      <td>{{ monefy($invoice->ptd ?? 0) }}</td>
+                    </tr>
+                    <tr>
+                      <td>To Be Paid:</td>
+                      <td>{{ monefy($invoice->balance ?? 0) }}</td>
+                    </tr>
+
                   </tbody>
                 </table>
               </div>
