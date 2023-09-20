@@ -289,7 +289,7 @@
 
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <span class="w-px-100"><strong>Unbilled Balance</strong></span>
+                      <span class="w-px-100"><strong>Unbilled Project Balance</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDownTotal())'></span>
                     </div>
                     {{-- <div class="d-flex justify-content-between mb-3">
@@ -300,8 +300,8 @@
                     <div class="d-flex justify-content-between">
                       <input type="hidden" name="project_amt" id="project_amt" data-bind='value: projectAmt({{ $invoice->project->amount }})' required>
                       <input type="hidden" name="totalDue" data-bind='value: amtDownNewTotal()' required>
-                      <span class="w-px-100"><strong>Balance</strong></span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandSubtotal())'></span>
+                      <span class="w-px-100"><strong>Progress Billing Balance</strong></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDownNewTotal())'></span>
                     </div>
 
                   </div>
