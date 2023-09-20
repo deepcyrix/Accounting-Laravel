@@ -137,7 +137,10 @@ class ProjectController extends Controller
         $project->organization_id = $request->organization_id;
         $project->save();
 
-        return response()->json(['message' => 'Successfully Created Project']);
+        return response()->json([
+            'message' => 'Successfully Created Project',
+            'project' => $project,
+        ]);
     }
 
     public function ajaxUpdate(ProjectUpdateRequest $request)
