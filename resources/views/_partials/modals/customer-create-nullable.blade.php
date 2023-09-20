@@ -63,7 +63,7 @@
               </div>
             </div>
             <div class="col-5" style="border-left: 1px solid #bcc2bc; padding-left: 10px;">
-              @include('_partials.forms.fields.address-fields')
+              @include('_partials.forms.fields.address-fields-nullable')
             </div>
           </div>
         </div>

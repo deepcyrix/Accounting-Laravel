@@ -221,7 +221,7 @@
     'center' => true
   ])
   @include('_partials.modals.project-create')
-  @include('_partials.modals.customer-create')
+  @include('_partials.modals.customer-create-nullable')
 @endsection
 
 @section('vendor-scripts')

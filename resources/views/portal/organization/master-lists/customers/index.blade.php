@@ -50,7 +50,7 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.customers.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Customer'])
-@include('_partials.modals.customer-create')
+@include('_partials.modals.customer-create-nullable')
 @endsection
 
 @section('vendor-scripts')

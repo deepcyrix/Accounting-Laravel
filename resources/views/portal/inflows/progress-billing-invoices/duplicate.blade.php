@@ -349,7 +349,7 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  {{-- @include('_partials.modals.customer-create') --}}
+  {{-- @include('_partials.modals.customer-create-nullable') --}}
   @include('_partials.modals.project-create')
 @endsection
 
