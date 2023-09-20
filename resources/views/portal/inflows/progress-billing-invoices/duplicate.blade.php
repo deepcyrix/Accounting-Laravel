@@ -44,7 +44,7 @@
                   <div class="col-md-8">
                     {{-- @include('_partials.forms.fields.customers-dropdown') --}}
                     <input type="hidden" name="customer_id" id="customer_id" value="{{ $invoice->customer_id }}">
-                    Invoiced to: {{ $invoice->customer->entry }}
+                    {{ $invoice->customer->entry }}
                   </div>
                 </div>
                 <div class="col-md-6">
