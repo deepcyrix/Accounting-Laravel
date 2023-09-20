@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Portal\Banking;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Portal\BankAccountStoreRequest;
-use App\Http\Requests\Portal\BankAccountUpdateRequest;
+use App\Http\Requests\BankAccountStoreRequest;
+use App\Http\Requests\BankAccountUpdateRequest;
 use App\Models\Bank;
 use App\Models\Banking\AccountType;
 use App\Models\Banking\BankAccount;

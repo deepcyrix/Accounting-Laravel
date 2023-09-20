@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Portal\Banking;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
-use App\Http\Requests\Portal\BankTransactionStoreRequest;
-use App\Http\Requests\Portal\BankTransactionUpdateRequest;
+use App\Http\Requests\BankTransactionStoreRequest;
+use App\Http\Requests\BankTransactionUpdateRequest;
 use App\Models\Banking\BankAccount;
 use App\Models\Banking\BankBalance;
 use App\Models\Banking\BankStatement;

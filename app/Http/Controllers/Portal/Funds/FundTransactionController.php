@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Portal\Funds;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Portal\FundTransactionStoreRequest;
-use App\Http\Requests\Portal\FundTransactionUpdateRequest;
+use App\Http\Requests\FundTransactionStoreRequest;
+use App\Http\Requests\FundTransactionUpdateRequest;
 use App\Models\Funds\FundAccount;
 use App\Models\Funds\FundBalance;
 use App\Models\Funds\FundStatement;

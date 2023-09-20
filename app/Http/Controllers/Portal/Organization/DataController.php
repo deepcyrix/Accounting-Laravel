@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Portal\DataExportRequest;
+use App\Http\Requests\DataExportRequest;
 use App\Jobs\ExportModuleToExcel;
 use App\Jobs\ZipExportedFiles;
 use App\Models\ExportRequest;

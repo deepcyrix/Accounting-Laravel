@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Portal\Funds;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Portal\CustodianStoreRequest;
-use App\Http\Requests\Portal\CustodianUpdateRequest;
+use App\Http\Requests\CustodianStoreRequest;
+use App\Http\Requests\CustodianUpdateRequest;
 use App\Models\Currency;
 use App\Models\Funds\Custodian;
 use Illuminate\Http\Request;
