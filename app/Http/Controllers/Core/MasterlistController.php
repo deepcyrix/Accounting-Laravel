@@ -115,7 +115,7 @@ class MasterlistController extends Controller
     {
         $storeRequestClass = 'App\Http\Requests\Masterlist\\' .
             kebabToPascal($this->kbModulePlural) . 'AddressNullStoreRequest';
-        $request->validate((new $updateRequestClass())->rules());
+        $request->validate((new $storeRequestClass())->rules());
         $entry = $this->moduleClass::find($id);
         $entry->organization_id = auser()->active_organization_id;
 
@@ -189,9 +189,9 @@ class MasterlistController extends Controller
 
     public function ajaxUpdate(Request $request)
     {
-        $updateRequestClass = 'App\Http\Requests\Masterlist\\' .
+        $storeRequestClass = 'App\Http\Requests\Masterlist\\' .
             kebabToPascal($this->kbModulePlural) . 'AddressNullStoreRequest';
-        $request->validate((new $updateRequestClass())->rules());
+        $request->validate((new $storeRequestClass())->rules());
         $field = $this->getEntryField();
         $entry = $this->moduleClass::find($request->$field);
         if ($entry) {
