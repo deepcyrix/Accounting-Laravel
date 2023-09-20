@@ -43,7 +43,8 @@
                       </div>
                   <div class="col-md-8">
                     {{-- @include('_partials.forms.fields.customers-dropdown') --}}
-                    <input type="text" name="customer_id" id="customer_id" class="form-control" value="{{ $invoice->customer->entry }}" readonly>
+                    <input type="hidden" name="customer_id" id="customer_id" value="{{ $invoice->customer_id }}">
+                    Invoiced to: {{ $invoice->customer->entry }}
                   </div>
                 </div>
                 <div class="col-md-6">
@@ -75,7 +76,8 @@
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
                       {{-- @include('_partials.forms.fields.projects-dropdown') --}}
-                      <input type="text" name="project_id" id="project_id" class="form-control" value="{{ $invoice->project->name }}" readonly>
+                      <input type="hidden" name="project_id" id="project_id" value="{{ $invoice->project_id }}">
+                      {{ $invoice->project->name }}
                     </dd>
                   </dl>
                 </div>
