@@ -67,7 +67,7 @@ function displayResponse(response) {
 
 function setDefaultCustomer($id) {
   const customer_id = $id;
-  if (select2Element.find("option[value='" + customer_id + "']").length === 0) {
+  // if (select2Element.find("option[value='" + customer_id + "']").length === 0) {
     $.ajax({
       type: 'GET',
       url: '/get-customer-details/' + customer_id,
@@ -75,9 +75,9 @@ function setDefaultCustomer($id) {
       var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
       select2Element.append(selectedOption).trigger('change');
     });
-  } else {
-    select2Element.val(customer_id).trigger('change');
-  }
+  // } else {
+  //   select2Element.val(customer_id).trigger('change');
+  // }
   displayResponse(response);
 }
 
