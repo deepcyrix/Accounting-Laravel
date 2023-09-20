@@ -63,7 +63,7 @@ class MasterlistController extends Controller
     public function store(Request $request)
     {
         $storeRequestClass = 'App\Http\Requests\Masterlist\\' .
-            kebabToPascal($this->kbModulePlural) . 'StoreRequest';
+            kebabToPascal($this->kbModulePlural) . 'AddressNullStoreRequest';
         $request->validate((new $storeRequestClass())->rules());
         $entry = new $this->moduleClass();
         $entry->organization_id = $request->organization_id;
@@ -113,8 +113,8 @@ class MasterlistController extends Controller
      */
     public function update(Request $request, $id)
     {
-        $updateRequestClass = 'App\Http\Requests\Masterlist\\' .
-            kebabToPascal($this->kbModulePlural) . 'UpdateRequest';
+        $storeRequestClass = 'App\Http\Requests\Masterlist\\' .
+            kebabToPascal($this->kbModulePlural) . 'AddressNullStoreRequest';
         $request->validate((new $updateRequestClass())->rules());
         $entry = $this->moduleClass::find($id);
         $entry->organization_id = auser()->active_organization_id;
