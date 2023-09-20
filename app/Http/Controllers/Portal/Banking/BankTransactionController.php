@@ -24,7 +24,14 @@ class BankTransactionController extends Controller
     {
         $this->authorize('view-any', BankTransaction::class);
 
-        return redirect()->route('portal.bank-transactions.show', vaultin(BankAccount::organizationWide()->active()->latest()->first()->id));
+        $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
+        if (!$latestAcct) {
+            return redirect()->route('portal.bank-accounts.index')
+            ->with('info', 'Please create Bank Account first..');
+        }
+
+        return redirect()
+            ->route('portal.bank-transactions.show', vaultin($latestAcct->id));
     }
 
     public function show(Request $request, $id)
