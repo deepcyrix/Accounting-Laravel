@@ -45,7 +45,7 @@
           </td>
           <td>
             @php
-              $currentDate = Carbon\Carbon::now();
+              $currentDate = Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'));
               $dueDate = Carbon\Carbon::parse($item->due_date);
             @endphp
             {{ $dueDate->diffInDays($currentDate) <= 30 ? accting_format($item->total) : ''}}
