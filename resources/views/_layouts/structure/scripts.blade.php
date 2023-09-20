@@ -27,6 +27,11 @@
 integrity="sha384-W6Un9ta1JSOmCbK7YkdGGfyu+fDGY5e0II5CCyMKKXaYrpiJAt2q5YQH2ICQi4QA"
 crossorigin="anonymous"></script>
 <script src="{{ asset('doi/js/vendors/jQuery.print.min.js') }}"></script>
+<script type="text/javascript">
+  toastr.options = {
+    positionClass: 'toast-top-center',
+};
+</script>
 
 @if (count($errors) > 0)
 	@foreach($errors->all() as $error)
@@ -61,7 +66,7 @@ crossorigin="anonymous"></script>
 @endif
 
 @auth
-<!-- 
+<!--
 ============================================================================
 Lock Screen Feature Backlog June 08, 2023
 ============================================================================
