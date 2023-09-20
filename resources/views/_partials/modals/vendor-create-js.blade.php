@@ -230,7 +230,7 @@
       var formData = new FormData(form[0]);
       var submitBtn = $('#form-submit-btn');
 
-      submitBtn.prop('disabled', true);
+      // submitBtn.prop('disabled', true);
 
       $.ajax({
         url: form.attr('action'),
@@ -253,7 +253,7 @@
           });
         },
         complete: function() {
-          submitBtn.prop('disabled', false);
+          // submitBtn.prop('disabled', false);
         },
         error: function(xhr, status, error) {
           toastr.error('' + xhr.responseText, 'Error!', {

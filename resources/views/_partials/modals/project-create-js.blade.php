@@ -114,7 +114,7 @@
     })
 
     $('#project-create').on('click', function () {
-      $('#project-submit-btn').prop('disabled', false);
+      // $('#project-submit-btn').prop('disabled', false);
       $('#project-submit-btn').html('Create Project')
       $('#project-title').html('Create Project')
       $('#project-request').remove()
@@ -135,7 +135,7 @@
         contentType: false,
         beforeSend: function ()
         {
-          $('#project-submit-btn').prop('disabled', true);
+          // $('#project-submit-btn').prop('disabled', true);
         },
         success: function(response) {
 
@@ -145,13 +145,13 @@
           const project_id = response.project.id;
           loadInitialData();
           if(project_id){
-            console.log('load from id');
+            // console.log('load from id');
             setDefaultProject(project_id);
           }
         },
         complete: function ()
         {
-          $('#project-submit-btn').prop('disabled', false);
+          // $('#project-submit-btn').prop('disabled', false);
           $('#project-submit-btn').html('Create Project')
           $('#project-title').html('Create Project')
         },
