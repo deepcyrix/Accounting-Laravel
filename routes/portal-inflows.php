@@ -100,7 +100,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
 
         Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
     });
-    Route::resource('service-invoices', ServiceInvoiceController::class);
+    Route::resource('service-invoices', ServiceInvoiceController::class)->except('edit');;
 
     Route::controller(ProgressInvoiceController::class)->prefix('progress-billing-invoices')
         ->name('progress-billing-invoices.')->group(function () {
@@ -126,7 +126,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
 
             Route::get('/{code}/edit', 'edit')->name('edit')->middleware('check.status');
         });
-    Route::resource('progress-billing-invoices', ProgressInvoiceController::class);
+    Route::resource('progress-billing-invoices', ProgressInvoiceController::class)->except('edit');;
 
     Route::post('/acknowledgement-receipts/batch-delete', [AcknowledgementReceiptController::class, 'batchDelete'])->name('acknowledgement-receipts.batchDelete');
     Route::post('/acknowledgement-receipts/{cipher}/upload', [AcknowledgementReceiptController::class, 'upload'])->name('acknowledgement-receipts.upload');
