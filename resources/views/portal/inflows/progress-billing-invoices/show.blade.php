@@ -61,6 +61,7 @@
                   <tr>
                     <th>Item</th>
                     <th>Description</th>
+                    <th>Total Project Amount</th>
                     <th class="text-center">Percentage</th>
                     {{-- <th class="text-center">Unit Price</th> --}}
                     <th class="text-center">Amount</th>
@@ -80,6 +81,9 @@
                       @else
                         <td>{{ $invi->description }}</td>
                       @endif
+                      <td>
+                        {{ monefy($invoice->project->amount) }}
+                      </td>
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td class="text-center">
                           <div class="main-item">{{ $invi->qty }} {{ $invi->unit_type }}</div>

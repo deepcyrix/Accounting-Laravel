@@ -80,11 +80,10 @@
                 </div>
               </div>
               <hr class="my-2">
-              <div class="d-flex justify-content-between mb-3">
+              {{-- <div class="d-flex justify-content-between mb-3">
                 <span class="w-px-100"><strong>Total Project Amount</strong></span>
                 <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(projectAmt())'></span>
-              </div>
-              <hr class="my-2"/>
+              </div> --}}
               <div class="row p-sm-3 p-0">
               </div>
               <div class="mb-3 mt-1">
@@ -93,9 +92,10 @@
                     <tr>
                       <th style="background: #fff; color: #206bc4;">Item</th>
                       <th style="background: #fff; color: #206bc4;">Description</th>
+                      <th style="background: #fff; color: #206bc4;">Total Project Amount</th>
                       <th style="background: #fff; color: #206bc4;">Percentage</th>
                       <th style="background: #fff; color: #206bc4;">Amount</th>
-                      <th style="background: #fff; color: #206bc4;">Subtotal</th>
+                      {{-- <th style="background: #fff; color: #206bc4;">Subtotal</th> --}}
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
@@ -149,6 +149,22 @@
                     </td>
                     <td>
                       <div class="input-group">
+                        <div class="input-icon">
+                          <span class="input-icon-addon" style="width:10px">
+                            ₱
+                          </span>
+                          <input type="number" data-bind='value: $root.projectAmt()' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
+                          <span class="m-1">x</span>
+                          @error('unit_cost')
+                            <span class="invalid-feedback" role="alert">
+                              <strong>{{ $message }}</strong>
+                            </span>
+                          @enderror
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="input-group">
                         <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
                         <span class="m-1">%</span>
                         @error('quantity')
@@ -172,10 +188,10 @@
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> ExVAT.</small></i>
                     </td>
-                    <td>
+                    {{-- <td> --}}
                       <input type="hidden" data-bind='value: subtotal()'>
-                      <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
-                    </td>
+                      {{-- <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
+                    </td> --}}
                     <td class="text-center">
                       <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
                     </td>
