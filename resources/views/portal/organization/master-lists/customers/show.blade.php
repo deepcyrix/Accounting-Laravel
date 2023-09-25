@@ -154,7 +154,7 @@
                         <td>{{ optional($record->customer)->entry }}</td>
                         <td>{{ optional($record->downpayments->sortByDesc('id')->first())->description }}
                           <p class="text-muted form-text text-green">
-                            {{ optional($record->downpayments)->sortByDesc('id')->first()->amt_percentage }}%
+                            {{ optional($record->downpayments)->sortByDesc('id')->first()->amt_percentage ?? 0 }}%
                           </p>
                         </td>
                         <td>{{ $record->ptd }}</td>

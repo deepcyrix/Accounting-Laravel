@@ -79,6 +79,11 @@
                   </dl>
                 </div>
               </div>
+              <hr class="my-2">
+              <div class="d-flex justify-content-between mb-3">
+                <span class="w-px-100"><strong>Total Project Amount</strong></span>
+                <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(projectAmt())'></span>
+              </div>
               <hr class="my-2"/>
               <div class="row p-sm-3 p-0">
               </div>
@@ -88,7 +93,7 @@
                     <tr>
                       <th style="background: #fff; color: #206bc4;">Item</th>
                       <th style="background: #fff; color: #206bc4;">Description</th>
-                      <th style="background: #fff; color: #206bc4;">Quantity</th>
+                      <th style="background: #fff; color: #206bc4;">Percentage</th>
                       <th style="background: #fff; color: #206bc4;">Amount</th>
                       <th style="background: #fff; color: #206bc4;">Subtotal</th>
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
@@ -107,10 +112,8 @@
                           <tr>
                             <td>
                               <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
-                                <option value="" selected disabled>Select VAT Type</option>
-                                <option value="VATable">VAT Sales</option>
-                                <option value="VAT Zero_Rated">Zero Rated</option>
-                                <option value="VAT Exempt">VAT Exempt</option>
+                                {{-- <option value="" selected disabled>Select VAT Type</option> --}}
+                                <option value="VATable" selected>VAT Sales</option>
                               </select>
                             </td>
                           </tr>
@@ -145,26 +148,29 @@
                     <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
                     </td>
                     <td>
-                      <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
+                      <div class="input-group">
+                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
+                        <span class="m-1">%</span>
                         @error('quantity')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
                           </span>
                         @enderror
+                      </div>
                     </td>
                     <td>
                       <div class="input-icon">
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
+                        <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
                         @error('unit_cost')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
                           </span>
                         @enderror
                       </div>
-                      <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
+                      <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> ExVAT.</small></i>
                     </td>
                     <td>
                       <input type="hidden" data-bind='value: subtotal()'>
@@ -253,11 +259,8 @@
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
-                    <div class="d-flex justify-content-between mb-3">
-                      <span class="w-px-100"><strong>Total Project Amount</strong></span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(projectAmt())'></span>
-                    </div>
-                    <div data-bind="foreach: downlines">
+
+                    {{-- <div data-bind="foreach: downlines">
                       <div class="d-flex justify-content-end mb-2">
                         <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
                         <div class="input-group" style="width:30%">
@@ -268,13 +271,13 @@
                         <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
                       </div>
                     </div>
-                    <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a>
+                    <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a> --}}
 
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: amtDownTotal()' required>
+                      <input type="hidden" name="totalDue" data-bind='value: grandTotal()' required>
                       <span class="w-px-100"><strong>Balance</strong></span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDownTotal())'></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
                     </div>
                   </div>
                 </div>
@@ -414,7 +417,7 @@ var DownLine = function(rootViewModel){
   //self.dwn_amt = ko.observable(parseFloat(0));
 }
 
-var ItemLine = function() {
+var ItemLine = function(rootViewModel) {
   var self = this;
   self.item = ko.observable().extend({
     required: {message:'Item Name is required '} ,
@@ -423,10 +426,42 @@ var ItemLine = function() {
     required: {message:'Item Description is required '} ,
   });
   self.quantity = ko.observable(1);
-  self.unit_cost = ko.observable(1.0);
-  self.subtotal = ko.pureComputed(function() {
-    return self.quantity() * self.unit_cost();
+  // self.unit_cost = ko.observable(1.0);
+  self.restrictToRange = function (data, event) {
+      var value = parseFloat(self.quantity());
+      if(rootViewModel.percentTotal() > 100){
+        toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+        self.quantity(1);
+      }
+      // Check if the value is less than 1, set it to 1
+      if (value < 1) {
+          self.quantity(1);
+      }
+      // Check if the value is greater than 100, set it to 100
+      else if (value > 100) {
+          self.quantity(1);
+      }
+  };
+  self.unit_cost = ko.pureComputed(function (){
+    var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
+    var rtn = rootViewModel.amtDueTotal();
+    num = self.quantity();
+    if(projectAmt != 0){
+      less = projectAmt * num /100;
+    }
+    else{
+      less = 0;
+    }
+    return less.toFixed(2);
   });
+
+  // self.subtotal = ko.pureComputed(function() {
+  //   return self.quantity() * self.unit_cost();
+  // });
+  self.subtotal = ko.pureComputed(function() {
+    return self.unit_cost();
+  });
+
   self.breakdowns = ko.observableArray();
   // Subscribe to changes in the quantity value and update the breakdowns
   self.total_breakdown = ko.pureComputed(function(){
@@ -453,14 +488,16 @@ var ItemLine = function() {
   self.vatableTotal = ko.computed(function() {
       var rtn = 0;
       if(self.vat_type() == 'VATable'){
-        rtn = self.unit_cost() * self.quantity() * (100/112);
+        // rtn = self.unit_cost() * self.quantity() * (100/112);
+        rtn = self.unit_cost() * (100/112);
       }
       return rtn;
   });
   self.vatExempt = ko.computed(function() {
     var rtn = 0;
     if(self.vat_type() == 'VAT Exempt'){
-      rtn = self.unit_cost() * self.quantity();
+      //rtn = self.unit_cost() * self.quantity();
+      rtn = self.unit_cost();
     }
     return rtn;
   });
@@ -468,14 +505,16 @@ var ItemLine = function() {
   self.zeroRated = ko.computed(function() {
     var rtn = 0;
     if(self.vat_type() == 'VAT Zero_Rated'){
-      rtn = self.unit_cost() * self.quantity();
+      //rtn = self.unit_cost() * self.quantity();
+      rtn = self.unit_cost();
     }
     return rtn;
   });
   self.vatTotal = ko.computed(function() {
       var rtn = 0;
       if(self.vat_type() == 'VATable'){
-        rtn = self.unit_cost() * self.quantity() * (12/112);
+        //rtn = self.unit_cost() * self.quantity() * (12/112);
+        rtn = self.unit_cost() * (12/112);
       }
       return rtn;
     });
@@ -484,13 +523,13 @@ var taxcodes = @json($taxcodes);
 
 var ItemTotal = function() {
   var self = this;
-  self.projectAmt = ko.observable();
+  self.projectAmt = ko.observable(0);
   self.invItems = ko.observable();
   self.invDowns = ko.observable();
   self.invStatus = ko.observable();
   self.atcPercent = ko.observable();
   self.downlines = ko.observableArray();
-  self.lines = ko.observableArray([new ItemLine()]);
+  self.lines = ko.observableArray([new ItemLine(self)]);
   self.grandSubtotal = ko.pureComputed(function() {
         var total = 0;
         $.each(self.lines(), function() { total += this.subtotal() });
@@ -519,12 +558,12 @@ var ItemTotal = function() {
   self.zeroRated = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.zeroRated()});
-      return vat.toFixed(2);
+      return vat;
   });
   self.vatExempt = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatExempt()});
-      return vat.toFixed(2);
+      return vat;
   });
 
   self.grandVatTotal = ko.pureComputed(function() {
@@ -585,10 +624,18 @@ var ItemTotal = function() {
     }
   });
 
+  // self.percentTotal = ko.pureComputed(function() {
+  //   var total = 0; //var chs = 0;
+  //   $.each(self.downlines(), function() {
+  //     total += parseFloat(this.dwn_percent());
+  //   });
+  //   return total;
+  // });
+
   self.percentTotal = ko.pureComputed(function() {
     var total = 0; //var chs = 0;
-    $.each(self.downlines(), function() {
-      total += parseFloat(this.dwn_percent());
+    $.each(self.lines(), function() {
+      total += parseFloat(this.quantity());
     });
     return total;
   });
@@ -613,7 +660,13 @@ var ItemTotal = function() {
     $.each(self.lines(), function() { this.breakdowns.remove(breakline) })
   };
 
-  self.addLine = function() { self.lines.push(new ItemLine()) };
+  self.addLine = function() {
+    if(self.percentTotal() >= 100){
+      toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+    } else {
+      self.lines.push(new ItemLine(self))
+    }
+  };
   self.removeLine = function(line) { self.lines.remove(line) };
 
    //Getting all the validation errors
