@@ -61,8 +61,8 @@
                   <tr>
                     <th>Item</th>
                     <th>Description</th>
-                    <th class="text-center">Qty</th>
-                    <th class="text-center">Unit Price</th>
+                    <th class="text-center">Percentage</th>
+                    {{-- <th class="text-center">Unit Price</th> --}}
                     <th class="text-center">Amount</th>
                   </tr>
                 </thead>
@@ -88,9 +88,9 @@
                           @endforeach
                         </td>
                       @else
-                        <td>{{ $invi->qty }}</td>
+                        <td class="text-center">{{ $invi->qty }}%</td>
                       @endif
-                      <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                      {{-- <td class="text-center">{{ monefy($invi->unit_cost) }}</td> --}}
                       <td class="text-end">{{ monefy($invi->subtotal) }}</td>
                     </tr>
                   @endforeach
@@ -154,7 +154,7 @@
                       <td>Total Project Amount</td>
                       <td>{{ monefy($invoice->project->amount) }}</td>
                     </tr>
-                    <tr>
+                    {{-- <tr>
                       <td class="border-top">
                         @if($invoice->downpayments->count() > 0)
                           @foreach($invoice->downpayments as $dp)
@@ -169,11 +169,27 @@
                           @endforeach
                         @endif
                       </td>
+                    </tr> --}}
+                    <tr>
+                      <td class="border-top">
+                        @if($invoice->invoiceItems->count() > 0)
+                          @foreach($invoice->invoiceItems as $dp)
+                            <p class="mb-2">{{ $dp->item.': '.$dp->qty }}%</p>
+                          @endforeach
+                        @endif
+                      </td>
+                      <td class="border-top">
+                        @if($invoice->invoiceItems->count() > 0)
+                          @foreach($invoice->invoiceItems as $dp)
+                            <p class="fw-semibold mb-2">{{ monefy($dp->subtotal ?? 0) }}</p>
+                          @endforeach
+                        @endif
+                      </td>
                     </tr>
                     <tr>
                       <td>Unbilled Balance</td>
                       @php
-                        $total = $invoice->project->amount - $invoice->downpayments->sum('amount');
+                        $total = $invoice->project->amount - $invoice->invoiceItems->sum('subtotal');
                       @endphp
                       <td>{{ monefy($total) }}</td>
                     </tr>
