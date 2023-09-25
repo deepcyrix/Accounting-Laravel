@@ -46,6 +46,7 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
     Route::get('/get-projects', [InterfaceController::class, 'getProjects']);
 
     Route::get('/get-project-details/{id}', [InterfaceController::class, 'getProject']);
+    Route::get('/get-project-terms/{id}', [InterfaceController::class, 'getProjectTerms']);
 });
 
 //ADMIN GROUP

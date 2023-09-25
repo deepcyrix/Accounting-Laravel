@@ -74,7 +74,7 @@
                       <span class="fw-normal">Project:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      @include('_partials.forms.fields.projects-dropdown')
+                      @include('_partials.forms.fields.projects-dropdown-billing')
                     </dd>
                   </dl>
                 </div>
@@ -321,7 +321,7 @@
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.modals.customer-create-js')
-  @include('_partials.modals.project-create-js')
+  @include('_partials.modals.project-billing-js')
 @endsection
 
 @section('page-scripts')
