@@ -11,4 +11,3 @@
     Can't find the project? <a href="#" data-bs-toggle="modal" data-bs-target="#project-create-modal" id="project-create">Click Here</a> to create.
   </p>
 </div>
-

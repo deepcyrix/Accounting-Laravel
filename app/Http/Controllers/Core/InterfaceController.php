@@ -92,6 +92,17 @@ class InterfaceController extends Controller
         return response()->json($project);
     }
 
+    public function getProjectTerms($id)
+    {
+        $project = Project::find($id);
+        $terms = $project->terms;
+
+        return response()->json([
+            'project' => $project,
+            'project' => $project,
+        ]);
+    }
+
     public function getSignatories($type)
     {
         $signatories = DefaultSignatory::organizationWide()

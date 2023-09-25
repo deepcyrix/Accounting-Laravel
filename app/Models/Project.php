@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
@@ -64,6 +65,11 @@ class Project extends Model
     public function salesOrders()
     {
         return $this->hasMany(SalesOrder::class);
+    }
+
+    public function terms()
+    {
+        return $this->hasMany(ContractTerm::class);
     }
 
     public function invoices()

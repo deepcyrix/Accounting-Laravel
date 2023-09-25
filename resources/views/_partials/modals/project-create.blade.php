@@ -54,7 +54,7 @@
               </select>
             </div>
             <div class="col-12 mb-3">
-              <label class="form-label">Amount <span class="text-small">(Optional)</span></label>
+              <label class="form-label">Contract Amount <span class="text-small">(Optional)</span></label>
 					    <input type="number" name="amount" id="amount" placeholder="Enter Total amount of the Project" class="form-control">
             </div>
             <div class="col-12 mb-3">
