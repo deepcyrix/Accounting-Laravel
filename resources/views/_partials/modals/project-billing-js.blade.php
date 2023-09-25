@@ -120,8 +120,10 @@
         url: '/get-project-terms/' + selectedValue,
         type: 'GET',
         success: function(response) {
-          console.log(response);
-          console.log('selection changes');
+          // console.log(response);
+          // console.log('selection changes');
+          $('#project_amt').val(response.project.amount);
+          $('#project_amt').trigger('change');
           displayResponse(response);
         },
         error: function(error) {
