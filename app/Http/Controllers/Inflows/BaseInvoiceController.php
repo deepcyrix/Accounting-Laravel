@@ -145,15 +145,15 @@ class BaseInvoiceController extends Controller
     {
         $this->authorize('create', $this->moduleClass);
 
-        if($this->kbModulePlural == 'progress-billing-invoices'){
+        if ($this->kbModulePlural == 'progress-billing-invoices') {
             $invoices = Invoice::categoryWide('progress-billing')
                 ->where('project_id', $request->project_id)->get();
-            if($invoices->count() > 0) {
-                foreach($invoices as $invoice) {
+            if ($invoices->count() > 0) {
+                foreach ($invoices as $invoice) {
                     $this->projectPercents += $invoice->invoiceItems()->sum('qty');
                 }
             }
-            if($this->projectPercents > 100) {
+            if ($this->projectPercents > 100) {
                 return redirect()
                     ->back()
                     ->withDanger("$this->ucModuleSingle creation is not available.");
@@ -558,9 +558,8 @@ class BaseInvoiceController extends Controller
         $count = $invItems ? count($invItems) : 0;
         if ($count > 0) {
             foreach ($invItems as $invs) {
-
                 $this->projectPercents += $invs->quantity;
-                if($this->projectPercents > 100) {
+                if ($this->projectPercents > 100) {
                     return redirect()
                         ->back()
                         ->withDanger("$this->ucModuleSingle creation is not available.");

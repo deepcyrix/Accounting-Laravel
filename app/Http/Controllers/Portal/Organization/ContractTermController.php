@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
-use App\Models\Project;
 use App\Http\Controllers\Controller;
 use App\Models\Inflows\ContractTerm;
+use App\Models\Project;
 use Illuminate\Http\Request;
 
 class ContractTermController extends Controller
@@ -12,7 +12,7 @@ class ContractTermController extends Controller
     public function store(Request $request)
     {
         $project = Project::whereCode(vaultout($request->project_cipher))->first();
-        if(!$project) {
+        if (!$project) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
                 ->withDanger('Invalid Project');
@@ -23,19 +23,19 @@ class ContractTermController extends Controller
 
         $terms = ContractTerm::where('project_id', $project->id)->get();
         $totalPercent = 0;
-        if($terms?->count() > 0) {
-            foreach($terms as $term) {
+        if ($terms?->count() > 0) {
+            foreach ($terms as $term) {
                 $totalPercent += $term->percentage;
             }
         }
         $totalAll = $totalPercent + $request->percentage;
-        if($totalPercent > 100) {
+        if ($totalPercent > 100) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
-                ->withDanger('Cannot add terms for this project...'. $totalPercent);
+                ->withDanger('Cannot add terms for this project...' . $totalPercent);
         }
 
-        if($totalAll > 100) {
+        if ($totalAll > 100) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
                 ->withDanger('Total Project Percentage should not exceed 100%..' . $totalAll);
@@ -57,13 +57,14 @@ class ContractTermController extends Controller
     public function edit($id)
     {
         $term = ContractTerm::find($id);
+
         return response()->json($term);
     }
 
     public function update(Request $request, $id)
     {
         $project = Project::whereCode(vaultout($request->project_cipher))->first();
-        if(!$project) {
+        if (!$project) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
                 ->withDanger('Invalid Project');
@@ -74,19 +75,19 @@ class ContractTermController extends Controller
 
         $terms = ContractTerm::where('project_id', $project->id)->get();
         $totalPercent = 0;
-        if($terms?->count() > 0) {
-            foreach($terms as $term) {
+        if ($terms?->count() > 0) {
+            foreach ($terms as $term) {
                 $totalPercent += $term->percentage;
             }
         }
         $totalAll = $totalPercent + $request->percentage;
-        if($totalPercent > 100) {
+        if ($totalPercent > 100) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
-                ->withDanger('Cannot add terms for this project...'. $totalPercent);
+                ->withDanger('Cannot add terms for this project...' . $totalPercent);
         }
 
-        if($totalAll > 100) {
+        if ($totalAll > 100) {
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
                 ->withDanger('Total Project Percentage should not exceed 100%..' . $totalAll);
@@ -109,6 +110,7 @@ class ContractTermController extends Controller
         $term = ContractTerm::find($id);
         // $this->authorize('delete', $term);
         $term->delete();
+
         return redirect()
             ->back()
             ->withSuccess('Contract term deleted successfully!');

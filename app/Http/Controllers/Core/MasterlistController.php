@@ -168,7 +168,7 @@ class MasterlistController extends Controller
         $entry->contact_num = $request->contact_num;
         $entry->save();
 
-        if($request->line) {
+        if ($request->line) {
             $address = new Address();
             $address->type = 'primary';
             $address->line = $request->line;
@@ -215,7 +215,7 @@ class MasterlistController extends Controller
             $entry->contact_num = $request->contact_num;
             $entry->save();
 
-            if($request->line) {
+            if ($request->line) {
                 if ($entry->primaryAddress()) {
                     $address = $entry->primaryAddress();
                 } else {

@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Portal\Reports;
 
 use App\Http\Controllers\Controller;
-use App\Models\Inflows\Invoice;
 use App\Models\Customer;
+use App\Models\Inflows\Invoice;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -61,12 +61,11 @@ class AgingReportController extends Controller
             ->sum('total');
         $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo)->sum('total');
 
-
         if ($request->ajax()) {
             return view('portal.reports.aging-report.detailed.table', compact('invoices'));
         }
 
-        return view('portal.reports.aging-report.detailed.index',compact(
+        return view('portal.reports.aging-report.detailed.index', compact(
             'organization',
             'breadcrumbs',
             'invoices',
@@ -94,10 +93,10 @@ class AgingReportController extends Controller
         $customers = Customer::organizationWide()
             ->search($search)
             ->with([
-                'invoices' => function ($query) use($reportDate) {
+                'invoices' => function ($query) use ($reportDate) {
                     $query->where('due_date', '<=', $reportDate);
                     $query->whereIn('collection_status', ['unpaid', 'partial']);
-                }
+                },
             ])
             ->paginate(25)
             ->withQueryString();
@@ -123,12 +122,11 @@ class AgingReportController extends Controller
         $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo)->sum('total');
         $grand_total = $invoiceRep->sum('total');
 
-
         if ($request->ajax()) {
             return view('portal.reports.aging-report.per-customer.table', compact('customers'));
         }
 
-        return view('portal.reports.aging-report.per-customer.index',compact(
+        return view('portal.reports.aging-report.per-customer.index', compact(
             'organization',
             'breadcrumbs',
             'customers',
@@ -156,7 +154,7 @@ class AgingReportController extends Controller
                 'invoices' => function ($query) {
                     $query->where('due_date', '<=', Carbon::now());
                     $query->whereIn('collection_status', ['unpaid', 'partial']);
-                }
+                },
             ])
             ->get();
         $person = null;
@@ -165,7 +163,8 @@ class AgingReportController extends Controller
             $person = Customer::find($request->customer);
             $request->session()->put('customer', $person->id);
         }
-        return view('portal.reports.aging-report.statement.index',compact(
+
+        return view('portal.reports.aging-report.statement.index', compact(
             'organization',
             'breadcrumbs',
             'customers',
