@@ -10,7 +10,7 @@ class ContractTerm extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['project_id', 'description', 'demands'];
+    protected $fillable = ['project_id', 'description', 'demands', 'amount', 'percentage'];
 
     public function project()
     {

@@ -27,16 +27,16 @@ class DetailedAging extends AbstractWidget
             ->get();
         $gross_amount = $invoice->sum('total');
         $unpaid_amoount = $invoice->sum('total') - $invoice->sum('ptd');
-        $less_thirty = $invoice->where('due_date','>=', Carbon::now()->subDays(30))->sum('total');
+        $less_thirty = $invoice->where('due_date', '>=', Carbon::now()->subDays(30))->sum('total');
         $thirty_sixty = $invoice
-            ->where('due_date','<', Carbon::now()->subDays(30))
-            ->where('due_date','>=', Carbon::now()->subDays(60))
+            ->where('due_date', '<', Carbon::now()->subDays(30))
+            ->where('due_date', '>=', Carbon::now()->subDays(60))
             ->sum('total');
         $sixty_ninety = $invoice
-            ->where('due_date','<', Carbon::now()->subDays(60))
-            ->where('due_date','>=', Carbon::now()->subDays(90))
+            ->where('due_date', '<', Carbon::now()->subDays(60))
+            ->where('due_date', '>=', Carbon::now()->subDays(90))
             ->sum('total');
-        $more_ninety = $invoice->where('due_date','<', Carbon::now()->subDays(90))->sum('total');
+        $more_ninety = $invoice->where('due_date', '<', Carbon::now()->subDays(90))->sum('total');
 
         return view('widgets.detailed_aging', [
             'config' => $this->config,
@@ -45,7 +45,7 @@ class DetailedAging extends AbstractWidget
             'less_thirty' => $less_thirty,
             'thirty_sixty' => $thirty_sixty,
             'sixty_ninety' => $sixty_ninety,
-            'more_ninety' => $more_ninety
+            'more_ninety' => $more_ninety,
         ]);
     }
 }

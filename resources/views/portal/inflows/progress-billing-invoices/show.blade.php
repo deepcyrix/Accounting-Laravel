@@ -9,6 +9,11 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<style type="text/css">
+  .dtheader {
+    background: #fff !important; color: #1ea1f1 !important; /*206bc4*/
+  }
+</style>
 @endsection
 
 @section('content')
@@ -59,12 +64,12 @@
               <table id="doc-items-list" class="table border-top">
                 <thead>
                   <tr>
-                    <th>Item</th>
-                    <th>Description</th>
-                    <th>Total Project Amount</th>
-                    <th class="text-center">Percentage</th>
+                    <th class="dtheader">Item</th>
+                    <th class="dtheader">Description</th>
+                    <th class="dtheader text-end">PROJECT CONTRACT AMOUNT</th>
+                    <th class="text-center dtheader">Percentage</th>
                     {{-- <th class="text-center">Unit Price</th> --}}
-                    <th class="text-center">Amount</th>
+                    <th class="text-end dtheader">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -81,7 +86,7 @@
                       @else
                         <td>{{ $invi->description }}</td>
                       @endif
-                      <td>
+                      <td class="text-end">
                         {{ monefy($invoice->project->amount) }}
                       </td>
                       @if($invi->itemBreakdowns()->count() > 0)

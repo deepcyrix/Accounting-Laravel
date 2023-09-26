@@ -21,9 +21,9 @@
           <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
           </td>
           <td>
-            {{-- <a href="{{ route('portal.projects.show', vaultin($record->code)) }}"> --}}
+            <a href="{{ route('portal.projects.show', vaultin($record->code)) }}">
               {{ $record->code }}
-            {{-- </a> --}}
+            </a>
           </td>
           <td>{{ $record->name }}</td>
           <td>{{ date('d-M-y', strtotime($record->start)) ?? '' }}</td>

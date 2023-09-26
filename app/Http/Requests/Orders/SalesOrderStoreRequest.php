@@ -33,6 +33,7 @@ class SalesOrderStoreRequest extends FormRequest
             'so_lines' => ['required', new OrderItemJsonRule],
         ];
         $rules = array_merge($rules, getSignatoryRules());
+
         return $rules;
     }
 
@@ -43,6 +44,7 @@ class SalesOrderStoreRequest extends FormRequest
             'total_amount.regex' => 'Total Amount invalid format. (use XX.XX format)',
         ];
         $messages = array_merge($messages, getSignatoryMessages());
+
         return $messages;
     }
 }

@@ -26,23 +26,23 @@ class PerCustomer extends AbstractWidget
         ->whereIn('collection_status', ['unpaid', 'partial'])
         ->get();
 
-        $less_thirty = $invoice->where('due_date','>=', Carbon::now()->subDays(30))->sum('total');
+        $less_thirty = $invoice->where('due_date', '>=', Carbon::now()->subDays(30))->sum('total');
         $thirty_sixty = $invoice
-            ->where('due_date','<', Carbon::now()->subDays(30))
-            ->where('due_date','>=', Carbon::now()->subDays(60))
+            ->where('due_date', '<', Carbon::now()->subDays(30))
+            ->where('due_date', '>=', Carbon::now()->subDays(60))
             ->sum('total');
         $sixty_ninety = $invoice
-            ->where('due_date','<', Carbon::now()->subDays(60))
-            ->where('due_date','>=', Carbon::now()->subDays(90))
+            ->where('due_date', '<', Carbon::now()->subDays(60))
+            ->where('due_date', '>=', Carbon::now()->subDays(90))
             ->sum('total');
-        $more_ninety = $invoice->where('due_date','<', Carbon::now()->subDays(90))->sum('total');
+        $more_ninety = $invoice->where('due_date', '<', Carbon::now()->subDays(90))->sum('total');
 
         return view('widgets.per_customer', [
             'config' => $this->config,
             'less_thirty' => $less_thirty,
             'thirty_sixty' => $thirty_sixty,
             'sixty_ninety' => $sixty_ninety,
-            'more_ninety' => $more_ninety
+            'more_ninety' => $more_ninety,
         ]);
     }
 }

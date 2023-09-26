@@ -8,12 +8,7 @@
     <a href="#" id="project-edit" class="d-none"  data-bs-toggle="modal" data-bs-target="#project-create-modal"><i class="ti ti-pencil"></i> Edit</a>
   </div>
   <p class="text-muted form-text">
-    Can't find the project? <a href="#" data-bs-toggle="modal" data-bs-target="#project-create-modal" id="project-create">Click Here</a> to create.
+    Can't find the project?<br><a href="#" data-bs-toggle="modal" data-bs-target="#project-create-modal" id="project-create">Click Here</a> to create.
+    <a href="#" id="term-add" class="d-none">Add Term? <i class="ti ti-external-link"></i></a>
   </p>
-  <div class="fs-5">
-    <div class="mb-1">
-      <span class="me-1">Contract Amount:</span>
-      <span id="span-amt" class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No Contract Amount found</span>
-    </div>
-  </div>
 </div>

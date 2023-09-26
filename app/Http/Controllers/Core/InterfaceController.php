@@ -89,17 +89,40 @@ class InterfaceController extends Controller
     public function getProject($id)
     {
         $project = Project::find($id);
+
         return response()->json($project);
     }
 
     public function getProjectTerms($id)
     {
         $project = Project::find($id);
+        $terms = $project->terms()
+            ->orderBy('created_at', 'asc')
+            ->get();
+
+        if ($terms->count() < 1) {
+            return response()->json([
+                'project' => $project,
+                'cipher' => vaultin($project->code),
+                'message' => 'No Project terms found. Please add term..',
+            ]);
+        }
+
+        return response()->json([
+            'project' => $project,
+            'cipher' => vaultin($project->code),
+            'terms' => $terms,
+        ]);
+    }
+
+    public function getContractTerms($id)
+    {
+        $project = Project::find($id);
         $terms = $project->terms;
 
         return response()->json([
             'project' => $project,
-            'project' => $project,
+            'terms' => $terms,
         ]);
     }
 

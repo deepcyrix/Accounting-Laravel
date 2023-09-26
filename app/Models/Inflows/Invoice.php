@@ -98,7 +98,7 @@ class Invoice extends Model
     ];
 
     // protected $observables = ['uploaded', 'submitted'];
-    protected $appends = ['viewProject','viewCustomer'];
+    protected $appends = ['viewProject', 'viewCustomer'];
 
     public function getViewProjectAttribute()
     {

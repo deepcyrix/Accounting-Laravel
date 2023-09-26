@@ -69,7 +69,7 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.delete', ['entity' => 'Signatory Settings']);
+@include('_partials.modals.delete', ['entity' => 'Signatory Settings'])
 @endsection
 
 @section('offcanvas')

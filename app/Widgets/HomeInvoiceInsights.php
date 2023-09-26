@@ -58,7 +58,7 @@ class HomeInvoiceInsights extends AbstractWidget
             'less_thirty' => $less_thirty,
             'thirty_sixty' => $thirty_sixty,
             'sixty_ninety' => $sixty_ninety,
-            'more_ninety' => $more_ninety
+            'more_ninety' => $more_ninety,
         ]);
     }
 }

@@ -8,6 +8,8 @@ use App\Http\Controllers\Portal\Organization\DataController;
 use App\Http\Controllers\Portal\Organization\MasterListController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
 use App\Http\Controllers\Portal\Organization\ProjectController;
+use App\Http\Controllers\Portal\Organization\ContractController;
+use App\Http\Controllers\Portal\Organization\ContractTermController;
 use App\Http\Controllers\Portal\Organization\SettingsController;
 use App\Http\Controllers\Portal\OrganizationController;
 use App\Http\Controllers\Portal\OrganizationLogController;
@@ -111,5 +113,8 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         ->name('projects.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });
-    Route::resource('projects', ProjectController::class)->only(['destroy']);
+    Route::resource('projects', ProjectController::class)->only(['show', 'destroy']);
+    Route::resource('contract-terms', ContractTermController::class);
+    Route::post('contract-upload', [ContractController::class, 'upload'])
+        ->name('contracts.upload');
 });

@@ -83,15 +83,14 @@
           type: 'GET',
           url: '/get-project-terms/' + project_id,
         }).then(function(response) {
-          console.log(response);
-          console.log('from set default project');
-          var selectedOption = new Option(response.project.entry, response.project.id, true, true);
+          var selectedOption = new Option(response.project.name, response.project.id, true, true);
           select2Project.append(selectedOption).trigger('change');
+          // displayResponse(response);
         });
       // } else {
       //   select2Project.val(project_id).trigger('change');
       // }
-      displayResponse(response);
+
     }
 
     function toggleProjectInfo(elementId, type, value, color) {
@@ -110,27 +109,41 @@
     // End Page loading related
 
     // Selection Changes
-    $('.projectselect').on('select2:select', function(e) {
-      const selectedValue = e.params.data.id;
-      var editLink = $('#project-edit');
-      if (!editLink.is(":visible")) {
-        editLink.toggle(true);
-      }
+    select2Project.on('change', function () {
+      var id = $(this).find(':selected').val();
+      $('#term-add').removeClass('d-none');
+      $('#project-edit').removeClass('d-none');
+      $('#project-dd').removeClass('col-12');
+      $('#project-dd').addClass('col-10');
       $.ajax({
-        url: '/get-project-terms/' + selectedValue,
-        type: 'GET',
-        success: function(response) {
-          // console.log(response);
-          // console.log('selection changes');
+          type: 'GET',
+          url: '/get-project-terms/' + id,
+      }).then(function (response) {
+        var element = document.getElementById('project_amt');
+        if (element !== null) {
           $('#project_amt').val(response.project.amount);
-          $('#project_amt').trigger('change');
-          displayResponse(response);
-        },
-        error: function(error) {
-          console.error(error);
+          $('#project_amt').change();
+          $("#term-add").attr("href", "/portal/projects/" + response.cipher);
+          $("#term-add").attr("target", "_blank");
+          var $select = $('#termSelect');
+          if(response.terms) {
+            $.each(response.terms, function(index, term) {
+              $select.append($('<option>', {
+                value: term.percentage,
+                text: term.percentage + "%"
+              }));
+            });
+            toastr.success('Project amount and billing progress percentage loaded..', 'Success!', { "progressBar": true });
+          } else {
+            if(response.message) {
+              toastr.error(response.message, 'Error!', { "progressBar": true });
+            }
+          }
+        } else {
+          console.log("PB required Element does not exist.");
         }
       });
-    });
+    })
     // End Selection Changes
 
     // Modal related
@@ -162,45 +175,41 @@
         value: id,
         id: 'project-id'
       }).appendTo('#project-create-form')
-    })
+    });
 
-    $(document).ready(function() {
-      $('#create-project-form').submit(function(event) {
-        event.preventDefault();
-        var form = $(this);
-        var formData = new FormData(form[0]);
-        var submitBtn = $('#form-submit-btn');
-
-        $.ajax({
-          url: form.attr('action'),
-          type: 'POST',
-          data: formData,
-          processData: false,
-          contentType: false,
-          success: function(response) {
-            $('#modal-create').modal('hide');
-            const project_id = response.project_id;
-
-            loadInitialData();
-            if(project_id){
-              setDefaultProject(project_id);
-            }
-
-            form[0].reset();
-            toastr.success('' + response.message, 'Success!', {
-              "progressBar": true
-            });
-          },
-          complete: function() {
-            $('#project-submit-btn').html('Create Project')
-            $('#project-title').html('Create Project')
-          },
-          error: function(xhr, status, error) {
-            toastr.error('' + xhr.responseText, 'Error!', {
-              "progressBar": true
-            });
+    $('#project-create-form').submit(function(event) {
+      event.preventDefault();
+      var form = $('#project-create-form');
+      var formData = new FormData(this);
+      $.ajax({
+        url: form.attr('action'),
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        beforeSend: function ()
+        {
+          // $('#project-submit-btn').prop('disabled', true);
+        },
+        success: function(response) {
+          console.log(response);
+          $('#project-create-modal').modal('hide');
+          $('#project-create-form')[0].reset();
+          toastr.success(''+response.message, 'Success!', { "progressBar": true });
+          const project_id = response.project.id;
+          loadInitialData();
+          if(project_id){
+            setDefaultProject(project_id);
           }
-        });
+        },
+        complete: function ()
+        {
+          $('#project-submit-btn').html('Create Project')
+          $('#project-title').html('Create Project')
+        },
+        error: function(xhr, status, error) {
+          toastr.error(''+xhr.responseText, 'Error!', { "progressBar": true });
+        }
       });
     });
     // End Modal related
