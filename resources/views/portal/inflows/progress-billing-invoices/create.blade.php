@@ -92,9 +92,9 @@
                     <tr>
                       <th style="background: #fff; color: #206bc4;">Item</th>
                       <th style="background: #fff; color: #206bc4;">Description</th>
-                      <th style="background: #fff; color: #206bc4;">Total Project Amount</th>
+                      <th style="background: #fff; color: #206bc4;">Project Contract Amount</th>
                       <th style="background: #fff; color: #206bc4;">Percentage</th>
-                      <th style="background: #fff; color: #206bc4;">Amount</th>
+                      <th style="background: #fff; color: #206bc4;">Subtotal</th>
                       {{-- <th style="background: #fff; color: #206bc4;">Subtotal</th> --}}
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
@@ -107,6 +107,7 @@
                           <strong>{{ $message }}</strong>
                         </span>
                       @enderror
+                      {{-- <input type="hidden" data-bind="value: vat_type" name="vat_type" id="vat_type" value="VATable"> --}}
                       <table>
                         <tbody>
                           <tr>
@@ -148,7 +149,16 @@
                     <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
                     </td>
                     <td>
-                      <div class="input-group">
+                      <div class="input-icon">
+                        <span class="input-icon-addon" style="width:10px">
+                          ₱
+                        </span>
+                        <input type="number" data-bind='value: $root.projectAmt()' class="form-control money-format" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type='currency' placeholder="Project Amount" value="0.00" step="0.1" readonly>
+                      </div>
+
+                      {{-- <input type="number" name="currency-field" id="currency-field" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="" data-type="currency" placeholder="$1,000,000.00" value="0.00" step="0.1"> --}}
+
+                      {{-- <div class="input-group">
                         <div class="input-icon">
                           <span class="input-icon-addon" style="width:10px">
                             ₱
@@ -161,10 +171,21 @@
                             </span>
                           @enderror
                         </div>
-                      </div>
+                      </div> --}}
                     </td>
                     <td>
-                      <div class="input-group">
+                      <select id="termSelect" class="form-control" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }'>
+                        <!-- dynamic elements -->
+                        <option value="" disabled selected>Select %</option>
+                      </select>
+                      {{-- <div class="input-icon">
+                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }' value="1" class="form-control" placeholder="Quantity"  min="1" step="0.1">
+                        <span class="input-icon-addon">
+                          <!-- Download SVG icon from http://tabler-icons.io/i/percentage -->
+                          <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="17" cy="17" r="1" /><circle cx="7" cy="7" r="1" /><line x1="6" y1="18" x2="18" y2="6" /></svg>
+                        </span>
+                      </div> --}}
+                      {{-- <div class="input-group">
                         <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
                         <span class="m-1">%</span>
                         @error('quantity')
@@ -172,19 +193,19 @@
                             <strong>{{ $message }}</strong>
                           </span>
                         @enderror
-                      </div>
+                      </div> --}}
                     </td>
                     <td>
                       <div class="input-icon">
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
-                        @error('unit_cost')
+                        <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control money-format" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
+                        {{-- @error('unit_cost')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
                           </span>
-                        @enderror
+                        @enderror --}}
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> ExVAT.</small></i>
                     </td>
@@ -351,6 +372,17 @@
 ])
 @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
 @include('_partials.jshelpers.currency-format-js')
+<script type="text/javascript">
+  $('.money-format').on('blur', function() {
+    const value = this.value.replace(/,/g, '');
+    this.value = parseFloat(value).toLocaleString('en-US', {
+      style: 'decimal',
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 2
+    });
+});
+</script>
+
 <script type="text/javascript">
   $(".atcselect").select2({
     dropdownAutoWidth: true,
