@@ -86,6 +86,17 @@
           // var selectedOption = new Option(response.project.name, response.project.id, true, true);
           // select2Project.append(selectedOption).trigger('change');
           select2Project.val(response.project.id).trigger('change');
+          // var $option = select2Project.find('option[value="' + response.project.id + '"]');
+
+          // if ($option.length > 0) {
+          //   // If the option exists, update its text
+          //   $option.text(response.project.name);
+          //   select2Project.val(response.project.id).trigger('change');
+          // } else {
+          //     // If the option does not exist, create a new one
+          //     var newOption = new Option(response.project.name, response.project.id, true, true);
+          //     select2Project.append(newOption).trigger('change');
+          // }
           // displayResponse(response);
         });
       // } else {
@@ -205,6 +216,7 @@
           $('#project-create-form')[0].reset();
           toastr.success(''+response.message, 'Success!', { "progressBar": true });
           const project_id = response.project.id;
+          select2Project.empty();
           loadInitialData();
           if(project_id){
             setDefaultProject(project_id);

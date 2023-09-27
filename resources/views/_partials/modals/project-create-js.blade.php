@@ -144,6 +144,7 @@
           $('#project-create-form')[0].reset();
           toastr.success(''+response.message, 'Success!', { "progressBar": true });
           const project_id = response.project.id;
+          select2Project.empty();
           loadInitialData();
           if(project_id){
             // console.log('load from id');
