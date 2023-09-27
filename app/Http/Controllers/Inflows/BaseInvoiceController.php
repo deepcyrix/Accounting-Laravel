@@ -153,9 +153,9 @@ class BaseInvoiceController extends Controller
                     $this->projectPercents += $invoice->invoiceItems()->sum('qty');
                 }
             }
-            if ($this->projectPercents > 100) {
+            if ($this->projectPercents >= 100) {
                 return redirect()
-                    ->back()
+                    ->route($this->getReturnPath('index'))
                     ->withDanger("$this->ucModuleSingle creation is not available.");
             }
         }
@@ -228,6 +228,21 @@ class BaseInvoiceController extends Controller
 
     public function update(InvoiceUpdateRequest $request, $cipher)
     {
+        if ($this->kbModulePlural == 'progress-billing-invoices') {
+            $invoices = Invoice::categoryWide('progress-billing')
+                ->where('project_id', $request->project_id)->get();
+            if ($invoices->count() > 0) {
+                foreach ($invoices as $invoice) {
+                    $this->projectPercents += $invoice->invoiceItems()->sum('qty');
+                }
+            }
+            if ($this->projectPercents >= 100) {
+                return redirect()
+                    ->back()
+                    ->withDanger("$this->ucModuleSingle percent complete will exceed 100%.");
+            }
+        }
+
         $isValidJson = Str::isJson($request->invLines);
         if (!$isValidJson) {
             return redirect()
@@ -265,6 +280,9 @@ class BaseInvoiceController extends Controller
         $decipher = vaultout($cipher);
         $invoice = $this->moduleClass::where('code', $decipher)->first();
         $project = $invoice->project;
+        foreach($project->invoices as $invoicex){
+            $for_unbilled += $invoicex->invoiceItems->where('created_at','<=',$invoice->created_at)->sum('subtotal');
+        }
         $this->authorize('view', $invoice, $this->moduleClass);
 
         if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
@@ -290,7 +308,7 @@ class BaseInvoiceController extends Controller
 
             return view(
                 $this->getReturnPath('show', 1),
-                compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories','project')
+                compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories','project','for_unbilled')
             );
         } else {
             return redirect()
@@ -561,9 +579,7 @@ class BaseInvoiceController extends Controller
             foreach ($invItems as $invs) {
                 $this->projectPercents += $invs->quantity;
                 if ($this->projectPercents > 100) {
-                    return redirect()
-                        ->back()
-                        ->withDanger("$this->ucModuleSingle creation is not available.");
+                    throw new \Exception("$this->ucModuleSingle percent complete will exceed 100%.");
                 }
 
                 $invi = new InvoiceItem();
@@ -597,6 +613,10 @@ class BaseInvoiceController extends Controller
         $count = count($invItems);
         if ($count > 0) {
             foreach ($invItems as $invs) {
+                $this->projectPercents += $invs->quantity;
+                if ($this->projectPercents > 100) {
+                    throw new \Exception("$this->ucModuleSingle percent complete will exceed 100%.");
+                }
                 $invi = InvoiceItem::updateOrCreate(
                     ['id' => $invs->id ?? ''],
                     [
@@ -726,3 +746,4 @@ class BaseInvoiceController extends Controller
         );
     }
 }
+

@@ -190,7 +190,7 @@
                         <td>{{ optional($record->project)->entry }}</td>
                         <td>{{ optional($record->downpayments->sortByDesc('id')->first())->description }}
                           <p class="text-muted form-text text-green">
-                            {{ optional($record->downpayments)->sortByDesc('id')->first()->amt_percentage ?? 0 }}%
+                            {{ optional($record->invoiceItems)->sortByDesc('id')->first()->qty ?? 0 }}%
                           </p>
                         </td>
                         <td>{{ $record->ptd }}</td>
@@ -240,7 +240,7 @@
       </div>
       <div class="mb-3">
         <label class="form-label required">Percentage(%)</label>
-        <input type="number" class="form-control" name="percentage" placeholder="Enter percentage" id="validationPercentage" max="100" oninput="checkInput(this)" required>
+        <input type="number" class="form-control" name="percentage" placeholder="Enter percentage" id="validationPercentage" max="100" step="0.01" oninput="checkInput(this)" required>
         @include('_partials.validation', [
             'invalid' => 'enter correct percentage value'
           ])
