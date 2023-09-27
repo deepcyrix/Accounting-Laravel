@@ -22,7 +22,6 @@
             <div class="mb-3">{{ $item->invoices->where('due_date','>=', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(30))->sum('total') }}</div>
           </td>
           <td class="text-end">
-            {{-- <div class="text-muted fs-5"><em>$1757.89</em></div> --}}
             @php
               $result = $item->invoices->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(30))
                 ->where('due_date','>=', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(60))
@@ -98,26 +97,6 @@
           </td>
         </tr>
       </tfoot>
-      {{-- <tfoot id="detailed-totals" class="text-end">
-        <tr>
-          <td class="subheader fs-5 text-end pe-3">T o t a l</td>
-          <td>
-            <div class="ar-totals">{{ monefy($less_thirty) }}</div>
-          </td>
-          <td>
-            <div class="ar-totals">{{ monefy($thirty_sixty) }}</div>
-          </td>
-          <td>
-            <div class="ar-totals">{{ monefy($sixty_ninety) }}</div>
-          </td>
-          <td>
-            <div class="ar-totals">{{ monefy($more_ninety) }}</div>
-          </td>
-          <td>
-            <div class="ar-totals">{{ monefy($grand_total) }}</div>
-          </td>
-        </tr>
-      </tfoot> --}}
     </table>
     </div>
     <div class="px-3">

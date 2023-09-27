@@ -10,10 +10,11 @@
           <th class="dtheader">Due Date<x-sorter/></th>
           <th class="dtheader text-end">Outstanding Amount</th>
           <th class="dtheader text-center">Days Outstanding<x-sorter/></th>
-          <th class="dtheader text-end">Current</th>
+          <th class="dtheader ar-item text-end">Current</th>
           <th class="dtheader text-end">31-60 Days</th>
           <th class="dtheader text-end">61-90 Days</th>
           <th class="dtheader text-end">Over 90 Days</th>
+          <th  id="grand-total" class="dtheader text-end">Total</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -43,7 +44,7 @@
           <td class="text-center">
             {{ isPastDue($item->due_date, request()->reportDate?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate?? date('Y-m-d')) : 0 }}
           </td>
-          <td class="text-end">
+          <td class="ar-item text-end">
             @php
               $currentDate = Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'));
               $dueDate = Carbon\Carbon::parse($item->due_date);
@@ -65,6 +66,13 @@
           <td class="text-end">
             {{ $dueDate->diffInDays($currentDate) > 90 ? accting_format($item->total) : ''}}
           </td>
+          <td id="grand-total" class="text-end">
+            <div class="ar-total-amt"> ₱000,000,000,000.00</div>
+            <div class="text-primary fs-6">
+             0%
+            </div>
+          </td>
+
         </tr>
         @empty
         <tr>
@@ -79,38 +87,44 @@
           <td colspan="3" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
           <td class="ar-total">
             {{-- <div id="other-currency" class="ar-total-amt text-muted fs-5"><em>$1757.89</em></div> --}}
-            <div id="php-amount" class="ar-total-amt mb-3">{{ monefy($gross_amount) }}</div>
+            <div class="ar-total-amt mb-3">{{ monefy($gross_amount) }}</div>
           </td>
           <td></td>
           <td class="ar-total">
-            <div id="php-amount" class="ar-total-amt">{{ monefy($unpaid_amoount) }}</div>
+            <div class="ar-total-amt">{{ monefy($unpaid_amoount) }}</div>
             <div class="text-primary fs-6">
             {{ $unpaid_amoount > 0 ? number_format(($unpaid_amoount / $unpaid_amoount) * 100) : 0 }}%
             </div>
           </td>
           <td></td>
-          <td class="ar-total">
-            <div id="php-amount" class="ar-total-amt">{{ monefy($less_thirty) }}</div>
+          <td class="ar-total ar-item">
+            <div class="ar-total-amt">{{ monefy($less_thirty) }}</div>
             <div class="text-primary fs-6">
             {{ $unpaid_amoount > 0 ? number_format(($less_thirty / $unpaid_amoount) * 100) : 0 }}%
             </div>
           </td>
           <td class="ar-total">
-            <div id="php-amount" class="ar-total-amt">{{ monefy($thirty_sixty) }}</div>
+            <div class="ar-total-amt">{{ monefy($thirty_sixty) }}</div>
             <div class="text-primary fs-6">
             {{ $unpaid_amoount > 0 ? number_format(($thirty_sixty / $unpaid_amoount) * 100) : 0 }}%
             </div>
           </td>
           <td class="ar-total">
-            <div id="php-amount" class="ar-total-amt">{{ monefy($sixty_ninety) }}</div>
+            <div class="ar-total-amt">{{ monefy($sixty_ninety) }}</div>
             <div class="text-primary fs-6">
             {{ $unpaid_amoount > 0 ? number_format(($sixty_ninety / $unpaid_amoount) * 100) : 0 }}%
             </div>
           </td>
           <td class="ar-total">
-            <div id="php-amount" class="ar-total-amt">{{ monefy($more_ninety) }}</div>
+            <div class="ar-total-amt">{{ monefy($more_ninety) }}</div>
             <div class="text-primary fs-6">
              {{ $unpaid_amoount > 0 ? number_format(($more_ninety / $unpaid_amoount) * 100) : 0 }}%
+            </div>
+          </td>
+          <td id="grand-total" class="ar-total">
+            <div class="ar-total-amt last"> ₱000,000,000,000.00</div>
+            <div class="text-primary last fs-6">
+             0%
             </div>
           </td>
         </tr>
