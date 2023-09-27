@@ -8,14 +8,14 @@
       <th style="background: #fff; color: #206bc4;">Bank Code</th>
       <th style="background: #fff; color: #206bc4;">Trans Date</th>
       <th style="background: #fff; color: #206bc4;">Description</th>
-      <th style="background: #fff; color: #206bc4;">Withdrawal</th>
-      <th style="background: #fff; color: #206bc4;">Deposit</th>
-      <th style="background: #fff; color: #206bc4;">Balance</th>
+      <th style="background: #fff; color: #206bc4;" class="text-end">Withdrawal</th>
+      <th style="background: #fff; color: #206bc4;" class="text-end">Deposit</th>
+      <th style="background: #fff; color: #206bc4;" class="text-end">Balance</th>
       <th style="background: #fff; color: #206bc4;">Remarks</th>
       <th style="background: #fff; color: #206bc4;">Reference ID</th>
       <th style="background: #fff; color: #206bc4;">Source <br/ >Docs</th>
-      <th style="background: #fff; color: #206bc4;">VAT Input</th>
-      <th style="background: #fff; color: #206bc4;">VAT Output</th>
+      <th style="background: #fff; color: #206bc4;" class="text-end">VAT Input</th>
+      <th style="background: #fff; color: #206bc4;" class="text-end">VAT Output</th>
       <th style="background: #fff; color: #206bc4;">Created At</th>
       <th style="background: #fff; color: #206bc4;">Action</th>
     </tr>
@@ -60,9 +60,9 @@
         <td><a href="#">{{ $item->code }}</a></td>
         <td>{{ $item->formattedDate }}</td>
         <td>{{ $item->desc }}</td>
-        <td>{{ $item->withdrawal }}</td>
-        <td>{{ $item->deposit }}</td>
-        <td>{{ $item->balance }}</td>
+        <td class="text-end">{{ format2Dec($item->withdrawal) }}</td>
+        <td class="text-end">{{ format2Dec($item->deposit) }}</td>
+        <td class="text-end">{{ format2Dec($item->balance) }}</td>
         <td>{{ $item->remarks }}</td>
         <td>{{ $item->reference }} </td>
         @if($item->hasSourceDoc())
@@ -70,8 +70,8 @@
         @else
         <td> None </td>
         @endif
-        <td>{{ $item->vat_input }}</td>
-        <td>{{ $item->vat_output }}</td>
+        <td class="text-end">{{ format2Dec($item->vat_input) }}</td>
+        <td class="text-end">{{ format2Dec($item->vat_output) }}</td>
         <td>{{ $item->created_at->diffForHumans() }}</td>
         <td>
           @can('update banktransactions')
@@ -90,15 +90,7 @@
     @empty
     <tr>
       <td colspan="14" class="text-center">
-        <div class="empty">
-          <div class="mb-3">
-            <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
-          </div>
-          <p class="empty-title">No results found</p>
-          <p class="empty-subtitle text-muted">
-            Try adjusting your search or filter to find what you're looking for.
-          </p>
-        </div>
+        @include('_partials.empty-table')
       </td>
     </tr>
     @endforelse

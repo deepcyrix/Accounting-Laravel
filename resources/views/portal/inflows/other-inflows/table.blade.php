@@ -11,7 +11,7 @@
           <th class="dtheader">@sortablelink('expected_date','Expected Date')</th>
           <th class="dtheader">@sortablelink('frequency')</th>
           <th class="dtheader text-center">Applicable Period</th>
-          <th class="dtheader">@sortablelink('expected_amt', 'Expected Amount')</th>
+          <th class="dtheader text-end">@sortablelink('expected_amt', 'Expected Amount(PHP)')</th>
           <th class="dtheader text-end">@sortablelink('received_date','Received Date')</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
@@ -25,7 +25,7 @@
           <td class="text-primary">
             <a href="{{ route('portal.other-inflows.show', vaultin($record->code)) }}">{{ $record->code }}</a>
           </td>
-          <td>{{ $record->project->name ?? '' }}</td>
+          <td>{{ $record->project?->name }}</td>
           <td>
             @switch($record->status)
               @case('received')
@@ -51,7 +51,7 @@
             -
             @endif
           </td>
-          <td style="max-width: 300px;" class="text-center">{{ accting_format($record->total_expected_amt) }}</td>
+          <td style="max-width: 300px;" class="text-end">{{ accting_format($record->total_expected_amt) }}</td>
           <td class="text-center">
             {{ $record->received_date? date('M d, Y', strtotime($record->received_date)) : '-'  }}
           </td>

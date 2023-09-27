@@ -25,7 +25,7 @@
               @endphp
               {{  $current > 0 ? format2Dec($current) : "" }}
             </div>
-            
+
           </td>
           <td class="text-end">
             @php
@@ -53,7 +53,7 @@
           </td>
           <td id="grand-total" class="text-end">
            {{--  <div id="other-currency" class="ar-total-amt text-muted fs-5"><em>$1757.89</em></div> --}}
-            <div class="ar-total-amt">{{ format2Dec($item->invoices->sum('total')) }}</div>
+            <div class="ar-total-amt">{{ monefy($item->invoices->sum('total')) }}</div>
             <div class="text-primary fs-6">{{ $grand_total > 0 ? number_format(($item->invoices->sum('total') / $grand_total) * 100,2) : 0 }}%</div>
           </td>
         </tr>

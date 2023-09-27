@@ -10,7 +10,7 @@
           <th class="dtheader">@sortablelink('routing_number','Routing Number')</th>
           <th class="dtheader">@sortablelink('label')</th>
           <th class="dtheader">@sortablelink('currency_id', 'Currency')</th>
-          <th class="dtheader">Balance</th>
+          <th class="dtheader text-end">Balance</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
@@ -25,8 +25,8 @@
           <td>{{ '*****' . substr(vaultout($bankAccount->account_number), -4) }}</td>
           <td>{{ $bankAccount->routing_number }}</td>
           <td>{{ $bankAccount->label }}</td>
-          <td>{{ $bankAccount->currency->country_symbol }}</td>
-          <td><a href="/portal/banking/bank-transactions?bank_account_id={{ vaultin($bankAccount->id) }}">{{ decimy(optional($bankAccount->latest_entry)->balance) }}</a></td>
+          <td>{{ $bankAccount->currency?->country_symbol }}</td>
+          <td class="text-end"><a href="/portal/banking/bank-transactions?bank_account_id={{ vaultin($bankAccount->id) }}">{{ decimy($bankAccount->latest_entry?->balance) }}</a></td>
           <td class="text-center">{{ $bankAccount->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
@@ -64,15 +64,7 @@
         @empty
         <tr>
           <td colspan="9" class="text-center">
-            <div class="empty">
-              <div class="mb-3">
-                <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
-              </div>
-              <p class="empty-title">No results found</p>
-              <p class="empty-subtitle text-muted">
-                Try adjusting your search or filter to find what you're looking for.
-              </p>
-            </div>
+            @include('_partials.empty-table')
           </td>
         </tr>
         @endforelse

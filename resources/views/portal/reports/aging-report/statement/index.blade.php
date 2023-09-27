@@ -109,9 +109,9 @@
                       <th>Code</th>
                       <th>Date Issued</th>
                       <th>Description</th>
-                      <th class="text-center">Quantity</th>
-                      <th class="text-center">Unit Price</th>
-                      <th class="text-center">Amount</th>
+                      <th class="text-end">Quantity</th>
+                      <th class="text-end">Unit Price</th>
+                      <th class="text-end">Amount</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -131,8 +131,8 @@
                           <td>{{ $invoice->code }}</td>
                           <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
                           <td>{{ $item->description }}</td>
-                          <td class="text-center">{{ numerify($item->qty) }}</td>
-                          <td class="text-center">{{ monefy($item->unit_cost) }}</td>
+                          <td class="text-end">{{ numerify($item->qty) }}</td>
+                          <td class="text-end">{{ monefy($item->unit_cost) }}</td>
                           <td class="text-end">{{ monefy($item->subtotal) }}</td>
                         </tr>
                       @endforeach
