@@ -182,15 +182,15 @@
                     <tr>
                       <td class="border-top">
                         @if($invoice->invoiceItems->count() > 0)
-                          @foreach($project->invoices as $dp)
-                            <p class="mb-2">{{ $dp->invoiceItems()->first()->item.': '.$dp->invoiceItems()->sum('qty') }}%</p>
+                          @foreach($invoice->invoiceItems as $dp)
+                            <p class="mb-2">{{ $dp->item.': '.$dp->qty }}%</p>
                           @endforeach
                         @endif
                       </td>
                       <td class="border-top">
                         @if($invoice->invoiceItems->count() > 0)
-                          @foreach($project->invoices as $dp)
-                            <p class="fw-semibold mb-2">{{ monefy($dp->invoiceItems()->first()->subtotal ?? 0) }}</p>
+                          @foreach($invoice->invoiceItems as $dp)
+                            <p class="fw-semibold mb-2">{{ monefy($dp->subtotal ?? 0) }}</p>
                           @endforeach
                         @endif
                       </td>

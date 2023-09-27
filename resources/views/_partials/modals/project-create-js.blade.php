@@ -65,8 +65,9 @@
           type: 'GET',
           url: '/get-project-details/' + project_id,
         }).then(function (data) {
-          var selectedOption = new Option(data.name, data.id, true, true);
-          select2Project.append(selectedOption).trigger('change');
+          // var selectedOption = new Option(data.name, data.id, true, true);
+          // select2Project.append(selectedOption).trigger('change');
+          select2Project.val(data.id).trigger('change');
         });
       // } else {
       //   select2Project.val(project_id).trigger('change');

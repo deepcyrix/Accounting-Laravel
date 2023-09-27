@@ -83,8 +83,9 @@
           type: 'GET',
           url: '/get-project-terms/' + project_id,
         }).then(function(response) {
-          var selectedOption = new Option(response.project.name, response.project.id, true, true);
-          select2Project.append(selectedOption).trigger('change');
+          // var selectedOption = new Option(response.project.name, response.project.id, true, true);
+          // select2Project.append(selectedOption).trigger('change');
+          select2Project.val(response.project.id).trigger('change');
           // displayResponse(response);
         });
       // } else {
@@ -126,6 +127,13 @@
           $("#term-add").attr("href", "/portal/projects/" + response.cipher);
           $("#term-add").attr("target", "_blank");
           var $select = $('#termSelect');
+          $select.empty();
+          $select.append($('<option>', {
+                value: "",
+                text: "Select %",
+                disabled: true,
+                selected: true
+          }));
           if(response.terms) {
             $.each(response.terms, function(index, term) {
               $select.append($('<option>', {

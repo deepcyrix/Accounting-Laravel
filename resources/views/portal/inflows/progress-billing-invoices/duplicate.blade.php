@@ -241,7 +241,7 @@
                 <div class="col-md-6 mb-md-0 mb-1">
                   <div class="mb-3">
                     <label class="form-label fw-semibold">Public Notes:</label>
-                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice Public Notes"></textarea>
+                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice Public Notes">{{ $invoice->public_notes }}</textarea>
                   </div>
                   {{-- <div class="mb-3">
                     <label for="remarks" class="form-label fw-semibold">Remarks</label>
