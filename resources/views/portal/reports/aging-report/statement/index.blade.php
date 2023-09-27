@@ -38,12 +38,6 @@
 @endsection
 
 @section('content')
-{{-- <div class="container-fluid">
-  My  {{ auser()->organization->name }} permissions:<br><br>
-  @foreach(auser()->getAllPermissions() as $perm)
-    <li>{{ $perm->name }}</li>
-  @endforeach
-</div> --}}
 <div class="container-fluid">
   <div class="aging-report-tabs">
     <ul class="nav nav-tabs-primary tabs-line mb-3">
@@ -54,7 +48,7 @@
       </li>
       <li class="nav-item">
         <a href="{{ route('portal.aging-reports.perCustomer') }}" class="nav-link nav-link-title">
-          Per Customer 
+          Per Customer
         </a>
       </li>
       <li class="nav-item">
@@ -66,32 +60,7 @@
   </div>
 
   <h3 class="fw-normal mb-2">Statement of Account Aging Report</h3>
-  {{-- <div class="card">
-    <div class="row g-0">
-      <div class="col-3 d-md-block border-end">
-        @include('portal.reports._partials.sidemenu')
-      </div>
-      <div class="col d-flex flex-column mb-4">
-        <div class="card-body">
-          <h2 class="mt-1 mb-4">Statement of Account</h2> --}}
-          {{-- <div class="row mb-3">
-            <form action="{{ route('portal.aging-reports.statement') }}" method="GET">
-              @csrf
-              <div class="col-8">
-                <div class="row mb-3">
-                  <select name="customer" id="" class="form-select calfselect">
-                    <option selected disabled>-- Select Customer --</option>
-                    @foreach ($customers as $customer)
-                      <option value="{{ $customer->id }}" {{ session()->get('customer') == $customer->id ? 'selected' : '' }}>{{ $customer->entry }}</option>
-                    @endforeach
-                  </select>
-                </div>
-                <button class="btn btn-primary">
-                  Generate
-                </button>
-              </div>
-            </form>
-          </div> --}}
+  @if(!request()->customer)
   <div class="default-state">
     <div class="empty">
       <div class="mb-4">
@@ -103,7 +72,7 @@
       </p>
     </div>
   </div>
-
+  @endif
   <div class="row">
     <div class="col-md-12 col-lg-9 mb-3">
       @if (isset($person))
@@ -121,18 +90,12 @@
                   <div class="mb-2">
                     <span class="me-1">To:</span>
                     <span class="fw-semibold">{{ $person->entry }}</span>
-                    {{-- <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span> --}}
                   </div>
 
-              {{-- Added Project field in Sales Order --}}
                   <div class="mb-2">
                     <span class="me-1">Re:</span>
                     Statement of Account
                   </div>
-                  {{-- <div class="mb-2">
-                    <span class="me-1">Re:</span>
-                    Statement of Account
-                  </div> --}}
 
                 </div>
               </div>
@@ -192,16 +155,12 @@
         </div>
       @endif
     </div>
-    <div class="col-md-12 col-lg-3">      
+    <div class="col-md-12 col-lg-3">
       @if (isset($person))
         @include('_particles.print-doc')
       @endif
     </div>
   </div>
-        {{-- </div>
-      </div>
-    </div>
-  </div> --}}
 </div>
 @endsection
 

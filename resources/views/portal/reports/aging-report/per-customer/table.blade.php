@@ -18,33 +18,33 @@
             {{ $item->entry }}
           </td>
           <td class="text-end">
-           
-            <div class="mb-3">{{ $item->invoices->where('due_date','>=', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(30))->sum('total') }}</div>
+
+            <div class="mb-3">{{ format2Dec($item->invoices?->where('due_date','>=', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(30))->sum('total')) }}</div>
           </td>
           <td class="text-end">
             @php
-              $result = $item->invoices->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(30))
+              $result = $item->invoices?->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(30))
                 ->where('due_date','>=', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(60))
                 ->sum('total');
             @endphp
-            <div class="mb-3">{{ $result }}</div>
+            <div class="mb-3">{{ format2Dec($result) }}</div>
           </td>
           <td class="text-end">
-           
+
             @php
-              $result = $item->invoices->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(60))
+              $result = $item->invoices?->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(60))
                 ->where('due_date','>=', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(90))
                 ->sum('total');
             @endphp
-            <div class="mb-3">{{ $result }}</div>
+            <div class="mb-3">{{ format2Dec($result) }}</div>
           </td>
           <td class="text-end">
-           
-            <div class="mb-3">{{ $item->invoices->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(90))->sum('total') }}</div>
+
+            <div class="mb-3">{{ format2Dec($item->invoices?->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(90))->sum('total')) }}</div>
           </td>
           <td id="grand-total" class="text-end">
            {{--  <div id="other-currency" class="ar-total-amt text-muted fs-5"><em>$1757.89</em></div> --}}
-            <div class="ar-total-amt">{{ $item->invoices->sum('total') }}</div>
+            <div class="ar-total-amt">{{ format2Dec($item->invoices->sum('total')) }}</div>
             <div class="text-primary fs-6">{{ $grand_total > 0 ? number_format(($item->invoices->sum('total') / $grand_total) * 100) : 0 }}%</div>
           </td>
         </tr>
@@ -68,28 +68,28 @@
             </div>
           </td>
           <td class="ar-total">
-            
+
             <div id="php-amount" class="ar-total-amt">{{ monefy($thirty_sixty) }}</div>
             <div class="text-primary fs-6">
              0%
             </div>
           </td>
           <td class="ar-total">
-           
+
             <div id="php-amount" class="ar-total-amt">{{ monefy($sixty_ninety) }}</div>
             <div class="text-primary fs-6">
              100%
             </div>
           </td>
           <td class="ar-total">
-            
+
             <div id="php-amount" class="ar-total-amt">{{ monefy($more_ninety) }}</div>
             <div class="text-primary fs-6">
               0%
             </div>
           </td>
           <td id="grand-total" class="ar-total">
-           
+
             <div id="php-amount" class="ar-total-amt">{{ monefy($grand_total) }}</div>
             <div class="text-primary fs-6">
               0%
