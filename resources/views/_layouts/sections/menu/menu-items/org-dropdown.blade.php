@@ -24,18 +24,20 @@
   <a href="{{ route('portal.organization.index') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-settings me-1"></i>Manage Organization</a>
   <a href="{{ route('portal.master-lists.customers') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-hierarchy me-1"></i>Manage Masterlist</a>
 
-  <div class="dropdown-divider mt-0"></div>
-  <label class="subheader px-3 py-2">Switch Organization</label>
-  @if(auser()->active_organization_id)
-    @foreach(auser()->organizations as $userOrg)
-      @if($userOrg->id != auser()->active_organization_id)
-        <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Set As Active">
-          <a href="{{ route('portal.company.activate', vaultin($userOrg->code)) }}" class="dropdown-item">
-            <i class="ti ti-building-skyscraper me-1"></i>
-            <strong>{{ $userOrg->name }}</strong>
-          </a>
-        </span>
-      @endif
-    @endforeach
+  @if(auser()->organizations()->count() > 1)
+    <div class="dropdown-divider mt-0"></div>
+    <label class="subheader px-3 py-2">Switch Organization</label>
+    @if(auser()->active_organization_id)
+      @foreach(auser()->organizations as $userOrg)
+        @if($userOrg->id != auser()->active_organization_id)
+          <span data-bs-toggle="tooltip" data-bs-placement="left" title="" data-bs-original-title="Set As Active">
+            <a href="{{ route('portal.company.activate', vaultin($userOrg->code)) }}" class="dropdown-item">
+              <i class="ti ti-building-skyscraper me-1"></i>
+              <strong>{{ $userOrg->name }}</strong>
+            </a>
+          </span>
+        @endif
+      @endforeach
+    @endif
   @endif
 </div>

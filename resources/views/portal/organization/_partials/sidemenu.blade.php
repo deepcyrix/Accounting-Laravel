@@ -16,12 +16,12 @@
       'icon' => 'file'
     ])
 
-    @include('_partials.sidemenu-item', [
+    {{-- @include('_partials.sidemenu-item', [
       'route' => 'portal.organization.data-management.index',
       'label' => 'Media Assets Management',
       'description' => 'View uploaded media assets',
       'icon' => 'photo'
-    ])
+    ]) --}}
 
     @include('_partials.sidemenu-item', [
       'route' => 'portal.organization.data-management.index',
