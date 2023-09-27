@@ -287,19 +287,21 @@
           @endswitch
         </div>
 
-        @if($invoice->currentStatus()->name != 'Draft')
-          <div class="col-md-6 col-lg-12">
-            <div class="card border-0 mb-3">
-              <div class="card-body row m-1">
-                <a href="{{ route('portal.progress-billing-invoices.createDuplicate', $cipher) }}" class="btn btn-primary">
-                  Create Progress billing
-                </a>
-                <p class="text-muted form-text">
-                  Create here another invoice for the next phase of the progress billing
-                </p>
+        @if ($invoice->invoiceItems()->sum('qty') <= 100)
+          @if($invoice->currentStatus()->name != 'Draft')
+            <div class="col-md-6 col-lg-12">
+              <div class="card border-0 mb-3">
+                <div class="card-body row m-1">
+                  <a href="{{ route('portal.progress-billing-invoices.createDuplicate', $cipher) }}" class="btn btn-primary">
+                    Create Progress billing
+                  </a>
+                  <p class="text-muted form-text">
+                    Create here another invoice for the next phase of the progress billing
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
+          @endif
         @endif
 
         <div class="col-md-6 col-lg-12">
@@ -381,6 +383,15 @@
 @include('_partials.validation-js')
 <script src="{{ asset('doi/js/scripts/functions/doc-loadprint.js') }}"></script>
 <script src="{{ asset('doi/js/scripts/functions/doc-dynamic-text.js') }}"></script>
+<script>
+  $(document).on('change','#termSelect', function(){
+    var term = $(this).val();
+    var project_amount = {{ $invoice->project->amount }};
+    var value = project_amount * term /100;
+
+    $('#subtotal').val(value);
+  });
+</script>
 <script>
   $(document).on('click', '.store-record', function () {
     var url = route('portal.collection-histories.store');
