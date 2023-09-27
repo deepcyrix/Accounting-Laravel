@@ -149,6 +149,11 @@
 													{{ decimy($bankBalances->where('bank_account_id', $ba->id)->where('date','>=', $date)->first()? $bankBalances->where('bank_account_id', $ba->id)->where('date','<', $date)->first()->balance : 0) }}
 												</td> --}}
 												<td class="text-end">
+
+												{{-- other currency start 
+												!!! Note: this will only show on USD Bank Accounts. Arigathanks!!! --}}
+													{{-- <div class="text-muted fs-5">$1,723.32</div> --}}
+												{{-- other currency end --}}
 													{{ decimy($ba->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()? $ba->balances()->where('date','<=', $date)->where('status','confirmed')->latest('date')->first()->balance : 0) }}
 												</td>
 												{{-- <td class="text-end"{{ decimy($lastEntryBalance ? $lastEntryBalance->balance : 0) }}></td> --}}
@@ -169,7 +174,9 @@
 													}
 												@endphp
 								        		{{-- <td class="text-end">{{ decimy($ba->balances()->where('date','<=', $date)->sum('balance')) }}</td> --}}
-												<td class="text-end">{{ decimy($balanceSum) }}</td>
+												<td class="text-end">
+													{{ decimy($balanceSum) }}</td>
+												</td>
 											@endforeach
 								        {{-- @endforeach --}}
 								      </tr>
@@ -199,7 +206,8 @@
 								    <tbody>
 								      <tr>
 								        <th>Cash Position/<i>Running Balance</i></th>
-			              		<td>{{ decimy($rollingCash1[0]) }}</td>
+			              		<td>
+			              		{{ decimy($rollingCash1[0]) }}</td>
 			              		<td>{{ decimy($rollingCash2[0]) }}</td>
 			              		<td>{{ decimy($rollingCash3[0]) }}</td>
 			              		<td>{{ decimy($rollingCash4[0]) }}</td>

@@ -54,4 +54,6 @@ Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
             Route::get('statment', 'statement')->name('statement');
     });
     Route::resource('/aging-reports', AgingReportController::class)->only(['index']);
+
+    Route::view('/ar-index', 'portal.reports.aging-report.index')->name('ar.index');
 });
