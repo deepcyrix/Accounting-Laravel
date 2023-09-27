@@ -7,6 +7,7 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\MediaFile;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -85,6 +86,21 @@ class Project extends Model
     public function otherInflows()
     {
         return $this->hasMany(OtherInflow::class);
+    }
+
+    public function hasFormFile()
+    {
+        return $this->attachments()->whereType('ff')->first() ? true : false;
+    }
+
+    public function getFfUuidAttribute()
+    {
+        return $this->attachments()->whereType('ff')->first()?->uuid;
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(MediaFile::class, 'mediable');
     }
 
     public function scopeOrganizationWide($query)

@@ -36,9 +36,18 @@
           <div class="row mb-3">
             <div class="col-4">
               <div class="mb-2">
-                <span class="me-1">Project Amount:</span>
+                <span class="me-1"><b>Project Amount:</b></span>
                 {{ monefy($project->amount) }}
               </div>
+              @if($project->hasFormFile())
+                <span class="me-1"><b>Contract File:</b></span>
+                <a href="{{ route('portal.media-files.retrieve', $project->ff_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded Contract</a>
+              @else
+                @include('_partials.forms.contract-file-upload', [
+                  'url' => route('portal.projects.upload', $cipher),
+                  'entity' => 'Project Contract'
+                ])
+              @endif
             </div>
             <div class="col-auto ms-auto">
             </div>
@@ -191,16 +200,8 @@
                     @endforeach
                     @empty
                     <tr>
-                      <td colspan="6" class="text-center">
-                        <div class="empty">
-                          <div class="mb-3">
-                            <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
-                          </div>
-                          <p class="empty-title">No results found</p>
-                          <p class="empty-subtitle text-muted">
-                            Try adjusting your search or filter to find what you're looking for.
-                          </p>
-                        </div>
+                      <td colspan="10" class="text-center">
+                        @include('_partials.empty-table')
                       </td>
                     </tr>
                     @endforelse
