@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', 'New Progress Billing Invoice')
+@section('title', 'Edit Progress Billing Invoice')
 
 @section('vendor-styles')
 @endsection
@@ -683,7 +683,7 @@
       else{
         less = 0;
       }
-      return less;
+      return less.toFixed(2);
     });
 
     self.grandTotal = ko.pureComputed(function() {
