@@ -113,7 +113,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         ->name('projects.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });
-    Route::resource('projects', ProjectController::class)->only(['show', 'destroy']);
+    Route::resource('projects', ProjectController::class);
     Route::resource('contract-terms', ContractTermController::class);
     Route::post('contract-upload', [ContractController::class, 'upload'])
         ->name('contracts.upload');
