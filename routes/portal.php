@@ -115,6 +115,6 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         });
     Route::resource('projects', ProjectController::class);
     Route::resource('contract-terms', ContractTermController::class);
-    Route::post('contract-upload', [ContractController::class, 'upload'])
-        ->name('contracts.upload');
+    Route::post('project-contract-upload/{cipher}', [ProjectController::class, 'upload'])
+        ->name('projects.upload');
 });
