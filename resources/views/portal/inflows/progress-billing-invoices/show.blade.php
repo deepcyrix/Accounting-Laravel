@@ -198,7 +198,8 @@
                     <tr>
                       <td>Unbilled Balance</td>
                       @php
-                        $total = $invoice->project->amount - $invoice->invoiceItems->sum('subtotal');
+                        $total = $invoice->project->amount - $for_unbilled;
+                        //$invoice->invoiceItems->sum('subtotal');
                       @endphp
                       <td>{{ monefy($total) }}</td>
                     </tr>
