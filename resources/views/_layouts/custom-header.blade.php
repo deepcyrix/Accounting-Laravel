@@ -32,12 +32,10 @@
       @include('_layouts.sections.menu.deep-vertical')
       <div class="overlay"></div>
       <div id="content" class="page-wrapper">
-
         @include('_layouts.sections.menu.deep-horizontal')
         <div class="page-body">
           @yield('content')
         </div>
-
        @include('_layouts.sections.footer.footer-fluid')
       </div>
     </div>

@@ -2,7 +2,7 @@
   <!-- Page title -->
   <div class="page-header d-print-none">
     <div class="row align-items-center">
-      <div class="col">
+      <div class="col {{-- col-auto --}}">
         <h2 class="page-title">
           @yield('title')
         </h2>

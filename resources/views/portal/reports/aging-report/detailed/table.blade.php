@@ -1,4 +1,4 @@
-<div class="card">
+<div class="card mb-3">
   <div class="table-responsive">
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
@@ -7,13 +7,13 @@
           <th class="dtheader text-start">Invoice Date</th>
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
           <th class="dtheader text-end">Gross Amount<x-sorter/></th>
-          <th class="dtheader text-end">Due Date<x-sorter/></th>
-          <th class="dtheader text-center">Unpaid Amount</th>
+          <th class="dtheader">Due Date<x-sorter/></th>
+          <th class="dtheader text-end">Outstanding Amount</th>
           <th class="dtheader text-center">Days Outstanding<x-sorter/></th>
-          <th class="dtheader text-center"> Less Than 30 days</th>
-          <th class="dtheader text-center"> 31 - 60</th>
-          <th class="dtheader text-center"> 61 - 90</th>
-          <th class="dtheader text-center"> More than 91 days</th>
+          <th class="dtheader text-end">Current</th>
+          <th class="dtheader text-end">31-60 Days</th>
+          <th class="dtheader text-end">61-90 Days</th>
+          <th class="dtheader text-end">Over 90 Days</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -31,10 +31,10 @@
           <td style="max-width: 300px;" class="text-end">
             {{ accting_format($item->total) }}
           </td>
-          <td class="text-center">
+          <td>
             {{ date('M d, Y', strtotime($item->due_date)) }}
           </td>
-          <td class="text-center">
+          <td class="text-end">
             @php
               $amount = $item->total - $item->ptd;
             @endphp
@@ -43,24 +43,26 @@
           <td class="text-center">
             {{ isPastDue($item->due_date, request()->reportDate?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate?? date('Y-m-d')) : 0 }}
           </td>
-          <td>
+          <td class="text-end">
             @php
               $currentDate = Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'));
               $dueDate = Carbon\Carbon::parse($item->due_date);
             @endphp
             {{ $dueDate->diffInDays($currentDate) <= 30 ? accting_format($item->total) : ''}}
           </td>
-          <td>
+          <td class="text-end">
             @if ($dueDate->diffInDays($currentDate) > 30 && $dueDate->diffInDays($currentDate) <=60 )
               {{ accting_format($item->total) }}
             @endif
           </td>
-          <td>
+          <td class="text-end">
+
+            {{-- <div class="text-muted fs-5"><em>$1757.89</em></div> --}}
             @if ($dueDate->diffInDays($currentDate) > 60 && $dueDate->diffInDays($currentDate) <=90 )
               {{ accting_format($item->total) }}
             @endif
           </td>
-          <td>
+          <td class="text-end">
             {{ $dueDate->diffInDays($currentDate) > 90 ? accting_format($item->total) : ''}}
           </td>
         </tr>
@@ -72,6 +74,47 @@
         </tr>
         @endforelse
       </tbody>
+      <tfoot id="ar-detailed" class="ar-totals-footer text-end">
+        <tr>
+          <td colspan="3" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
+          <td class="ar-total">
+            {{-- <div id="other-currency" class="ar-total-amt text-muted fs-5"><em>$1757.89</em></div> --}}
+            <div id="php-amount" class="ar-total-amt mb-3">{{ monefy($gross_amount) }}</div>
+          </td>
+          <td></td>
+          <td class="ar-total">
+            <div id="php-amount" class="ar-total-amt">{{ monefy($unpaid_amoount) }}</div>
+            <div class="text-primary fs-6">
+            {{ $unpaid_amoount > 0 ? number_format(($unpaid_amoount / $unpaid_amoount) * 100) : 0 }}%
+            </div>
+          </td>
+          <td></td>
+          <td class="ar-total">
+            <div id="php-amount" class="ar-total-amt">{{ monefy($less_thirty) }}</div>
+            <div class="text-primary fs-6">
+            {{ $unpaid_amoount > 0 ? number_format(($less_thirty / $unpaid_amoount) * 100) : 0 }}%
+            </div>
+          </td>
+          <td class="ar-total">
+            <div id="php-amount" class="ar-total-amt">{{ monefy($thirty_sixty) }}</div>
+            <div class="text-primary fs-6">
+            {{ $unpaid_amoount > 0 ? number_format(($thirty_sixty / $unpaid_amoount) * 100) : 0 }}%
+            </div>
+          </td>
+          <td class="ar-total">
+            <div id="php-amount" class="ar-total-amt">{{ monefy($sixty_ninety) }}</div>
+            <div class="text-primary fs-6">
+            {{ $unpaid_amoount > 0 ? number_format(($sixty_ninety / $unpaid_amoount) * 100) : 0 }}%
+            </div>
+          </td>
+          <td class="ar-total">
+            <div id="php-amount" class="ar-total-amt">{{ monefy($more_ninety) }}</div>
+            <div class="text-primary fs-6">
+             {{ $unpaid_amoount > 0 ? number_format(($more_ninety / $unpaid_amoount) * 100) : 0 }}%
+            </div>
+          </td>
+        </tr>
+      </tfoot>
     </table>
     </div>
     <div class="px-3">

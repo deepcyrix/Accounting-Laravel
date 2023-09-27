@@ -1,14 +1,14 @@
 <div class="card">
   <div class="table-responsive">
-    <table class="table card-table table-vcenter text-nowrap datatable">
+    <table id="ar-per-cust" class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
-          <th class="dtheader text-center"> Less Than 30 days</th>
-          <th class="dtheader text-center"> 31 - 60</th>
-          <th class="dtheader text-center"> 61 - 90</th>
-          <th class="dtheader text-center"> More than 91 days</th>
-          <th class="dtheader text-center"> Total</th>
+          <th class="dtheader text-end">Current</th>
+          <th class="dtheader text-end">31-60 Days</th>
+          <th class="dtheader text-end">61-90 Days</th>
+          <th class="dtheader text-end">Over 90 Days</th>
+          <th id="grand-total" class="dtheader text-end">Total</th>
         </tr>
       </thead>
       <tbody id="entitybody">
@@ -17,33 +17,36 @@
           <td>
             {{ $item->entry }}
           </td>
-          <td class="text-center">
-            {{ $item->invoices->where('due_date','>=', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(30))->sum('total') }}
+          <td class="text-end">
+           
+            <div class="mb-3">{{ $item->invoices->where('due_date','>=', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(30))->sum('total') }}</div>
           </td>
-          <td class="text-center">
+          <td class="text-end">
+            {{-- <div class="text-muted fs-5"><em>$1757.89</em></div> --}}
             @php
               $result = $item->invoices->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(30))
                 ->where('due_date','>=', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(60))
                 ->sum('total');
             @endphp
-            {{ $result }}
+            <div class="mb-3">{{ $result }}</div>
           </td>
-          <td class="text-center">
+          <td class="text-end">
+           
             @php
               $result = $item->invoices->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(60))
                 ->where('due_date','>=', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(90))
                 ->sum('total');
             @endphp
-            {{ $result }}
+            <div class="mb-3">{{ $result }}</div>
           </td>
-          <td class="text-center">
-            {{ $item->invoices->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(90))->sum('total') }}
+          <td class="text-end">
+           
+            <div class="mb-3">{{ $item->invoices->where('due_date','<', Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'))->subDays(90))->sum('total') }}</div>
           </td>
-          <td class="text-center">
-            {{ $item->invoices->sum('total') }}
-            <p class="text-muted form-text">
-              {{ $grand_total > 0 ? number_format(($item->invoices->sum('total') / $grand_total) * 100) : 0 }}%
-            </p>
+          <td id="grand-total" class="text-end">
+           {{--  <div id="other-currency" class="ar-total-amt text-muted fs-5"><em>$1757.89</em></div> --}}
+            <div class="ar-total-amt">{{ $item->invoices->sum('total') }}</div>
+            <div class="text-primary fs-6">{{ $grand_total > 0 ? number_format(($item->invoices->sum('total') / $grand_total) * 100) : 0 }}%</div>
           </td>
         </tr>
         @empty
@@ -54,6 +57,67 @@
         </tr>
         @endforelse
       </tbody>
+
+      <tfoot class="ar-totals-footer text-end">
+        <tr>
+          <td class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
+          <td class="ar-total me-3">
+            {{-- <div id="other-currency" class="ar-total-amt text-muted fs-5"><em>$0.00</em></div> --}}
+            <div id="php-amount" class="ar-total-amt">{{ monefy($less_thirty) }}</div>
+            <div class="text-primary fs-6">
+            0%
+            </div>
+          </td>
+          <td class="ar-total">
+            
+            <div id="php-amount" class="ar-total-amt">{{ monefy($thirty_sixty) }}</div>
+            <div class="text-primary fs-6">
+             0%
+            </div>
+          </td>
+          <td class="ar-total">
+           
+            <div id="php-amount" class="ar-total-amt">{{ monefy($sixty_ninety) }}</div>
+            <div class="text-primary fs-6">
+             100%
+            </div>
+          </td>
+          <td class="ar-total">
+            
+            <div id="php-amount" class="ar-total-amt">{{ monefy($more_ninety) }}</div>
+            <div class="text-primary fs-6">
+              0%
+            </div>
+          </td>
+          <td id="grand-total" class="ar-total">
+           
+            <div id="php-amount" class="ar-total-amt">{{ monefy($grand_total) }}</div>
+            <div class="text-primary fs-6">
+              0%
+            </div>
+          </td>
+        </tr>
+      </tfoot>
+      {{-- <tfoot id="detailed-totals" class="text-end">
+        <tr>
+          <td class="subheader fs-5 text-end pe-3">T o t a l</td>
+          <td>
+            <div class="ar-totals">{{ monefy($less_thirty) }}</div>
+          </td>
+          <td>
+            <div class="ar-totals">{{ monefy($thirty_sixty) }}</div>
+          </td>
+          <td>
+            <div class="ar-totals">{{ monefy($sixty_ninety) }}</div>
+          </td>
+          <td>
+            <div class="ar-totals">{{ monefy($more_ninety) }}</div>
+          </td>
+          <td>
+            <div class="ar-totals">{{ monefy($grand_total) }}</div>
+          </td>
+        </tr>
+      </tfoot> --}}
     </table>
     </div>
     <div class="px-3">
