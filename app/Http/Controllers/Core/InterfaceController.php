@@ -96,11 +96,11 @@ class InterfaceController extends Controller
     public function getProjectTerms($id)
     {
         $project = Project::find($id);
-        $terms = $project->terms()
+        $terms = $project?->terms()
             ->orderBy('created_at', 'asc')
             ->get();
 
-        if ($terms->count() < 1) {
+        if ($terms?->count() < 1) {
             return response()->json([
                 'project' => $project,
                 'cipher' => vaultin($project->code),
