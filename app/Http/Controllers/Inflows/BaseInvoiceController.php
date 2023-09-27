@@ -264,6 +264,7 @@ class BaseInvoiceController extends Controller
         $organization = $this->getOrganization();
         $decipher = vaultout($cipher);
         $invoice = $this->moduleClass::where('code', $decipher)->first();
+        $project = $invoice->project;
         $this->authorize('view', $invoice, $this->moduleClass);
 
         if ($invoice && $invoice->organization_id == auser()->active_organization_id) {
@@ -289,7 +290,7 @@ class BaseInvoiceController extends Controller
 
             return view(
                 $this->getReturnPath('show', 1),
-                compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories')
+                compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories','project')
             );
         } else {
             return redirect()

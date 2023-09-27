@@ -77,27 +77,32 @@
                       <span class="fw-normal">Project:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      @include('_partials.forms.fields.projects-dropdown')
+                      @include('_partials.forms.fields.projects-dropdown-billing')
                     </dd>
                   </dl>
                 </div>
               </div>
-              <hr class="my-2"/>
-                <div class="row p-sm-3 p-0">
-                </div>
+              <hr class="my-2">
+              {{-- <div class="d-flex justify-content-between mb-3">
+                <span class="w-px-100"><strong>Total Project Amount</strong></span>
+                <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(projectAmt())'></span>
+              </div> --}}
+              <div class="row p-sm-3 p-0">
+              </div>
               <div class="mb-3 mt-1">
                 <table class="table">
                   <thead>
                     <tr>
                       <th style="background: #fff; color: #206bc4;">Item</th>
                       <th style="background: #fff; color: #206bc4;">Description</th>
-                      <th style="background: #fff; color: #206bc4;">Quantity</th>
-                      <th style="background: #fff; color: #206bc4;">Amount</th>
+                      <th style="background: #fff; color: #206bc4;">Project Contract Amount</th>
+                      <th style="background: #fff; color: #206bc4;">Percentage</th>
                       <th style="background: #fff; color: #206bc4;">Subtotal</th>
+                      {{-- <th style="background: #fff; color: #206bc4;">Subtotal</th> --}}
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
-                    <tbody id="body-lines" data-bind='foreach: lines'>
+                  <tbody id="body-lines" data-bind='foreach: lines'>
                     <td>
                       <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
                       @error('item')
@@ -110,10 +115,8 @@
                           <tr>
                             <td>
                               <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
-                                <option value="" selected disabled>Select VAT Type</option>
-                                  <option value="VATable">VAT Sales</option>
-                                <option value="VAT Zero_Rated">Zero Rated</option>
-                                <option value="VAT Exempt">VAT Exempt</option>
+                                {{-- <option value="" selected disabled>Select VAT Type</option> --}}
+                                <option value="VATable" selected>VAT Sales</option>
                               </select>
                             </td>
                           </tr>
@@ -130,7 +133,10 @@
                       <table>
                         <tbody data-bind="foreach: breakdowns">
                             <tr>
-                              <td><input placeholder="description" data-bind='value: brk_desc' class="form-control form-control-sm d-inline" style="width: 100%" /></td>
+                              <td>
+                                <input placeholder="description" data-bind='value: brk_desc'
+                                class="form-control form-control-sm d-inline" style="width: 100%" />
+                              </td>
                               <td>
                                 <input type="text" placeholder="quantity" data-bind='value: brk_qty'
                                 class="form-control form-control-sm d-inline" style="width: 100%"
@@ -145,31 +151,70 @@
                     <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
                     </td>
                     <td>
-                      <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
+                      <div class="input-icon">
+                        <span class="input-icon-addon" style="width:10px">
+                          ₱
+                        </span>
+                        <input type="number" data-bind='value: $root.projectAmt()' class="form-control money-format" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type='currency' placeholder="Project Amount" value="0.00" step="0.1" readonly>
+                      </div>
+
+                      {{-- <input type="number" name="currency-field" id="currency-field" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="" data-type="currency" placeholder="$1,000,000.00" value="0.00" step="0.1"> --}}
+
+                      {{-- <div class="input-group">
+                        <div class="input-icon">
+                          <span class="input-icon-addon" style="width:10px">
+                            ₱
+                          </span>
+                          <input type="number" data-bind='value: $root.projectAmt()' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
+                          <span class="m-1">x</span>
+                          @error('unit_cost')
+                            <span class="invalid-feedback" role="alert">
+                              <strong>{{ $message }}</strong>
+                            </span>
+                          @enderror
+                        </div>
+                      </div> --}}
+                    </td>
+                    <td>
+                      <select id="termSelect" class="form-control" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }'>
+                        <!-- dynamic elements -->
+                        <option value="" disabled selected>Select %</option>
+                      </select>
+                      {{-- <div class="input-icon">
+                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }' value="1" class="form-control" placeholder="Quantity"  min="1" step="0.1">
+                        <span class="input-icon-addon">
+                          <!-- Download SVG icon from http://tabler-icons.io/i/percentage -->
+                          <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="17" cy="17" r="1" /><circle cx="7" cy="7" r="1" /><line x1="6" y1="18" x2="18" y2="6" /></svg>
+                        </span>
+                      </div> --}}
+                      {{-- <div class="input-group">
+                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
+                        <span class="m-1">%</span>
                         @error('quantity')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
                           </span>
                         @enderror
+                      </div> --}}
                     </td>
                     <td>
                       <div class="input-icon">
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
-                        @error('unit_cost')
+                        <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control money-format" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
+                        {{-- @error('unit_cost')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
                           </span>
-                        @enderror
+                        @enderror --}}
                       </div>
-                      <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
+                      <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> ExVAT.</small></i>
                     </td>
-                    <td>
+                    {{-- <td> --}}
                       <input type="hidden" data-bind='value: subtotal()'>
-                      <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
-                    </td>
+                      {{-- <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
+                    </td> --}}
                     <td class="text-center">
                       <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
                     </td>
@@ -185,8 +230,8 @@
               <div class="row py-sm-3">
                 <div class="col-md-6 mb-md-0 mb-1">
                   <div class="mb-3">
-                      <label class="form-label fw-semibold">Public Notes:</label>
-                      <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice public notes..">{{$invoice->public_notes}}</textarea>
+                    <label class="form-label fw-semibold">Public Notes:</label>
+                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice public notes.."></textarea>
                   </div>
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
@@ -234,7 +279,7 @@
                     <div class="d-flex justify-content-start mb-2">
                       <div class="d-inline">Select ATC</div>
                       <select name="tax_code_id" class="atcselect form-control"
-                        data-bind="options:taxcodesx,
+                      data-bind="options:taxcodes,
                       optionsText: 'atc_entry',
                       optionsCaption: 'Select..',
                       optionsValue: 'id',
@@ -247,7 +292,14 @@
                       <input type="hidden" name="ewt" data-bind='value: $root.lessEwt()'>
                       <span style="border-bottom-style: double;" class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency($root.lessEwt())'></span>
                     </div>
-                    <div data-bind="foreach: downlines">
+                    <div class="d-flex justify-content-between mb-3">
+                      <input type="hidden" name="project_amt" id="project_amt" data-bind='value: projectAmt' required>
+                      <input type="hidden" name="total_lewt" data-bind='value: amtDueTotal()' required>
+                      <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
+                    </div>
+
+                    {{-- <div data-bind="foreach: downlines">
                       <div class="d-flex justify-content-end mb-2">
                         <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
                         <div class="input-group" style="width:30%">
@@ -258,18 +310,13 @@
                         <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
                       </div>
                     </div>
-                    <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a>
+                    <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a> --}}
 
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
-                      <input type="hidden" name="totalDue" data-bind='value: amtDueTotal()' required>
-                      <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
-                    </div>
-
-                    <div class="d-flex justify-content-between">
-                      <span class="w-px-100"><strong>Total Amount of Downpayment</strong></span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDownTotal())'></span>
+                      <input type="hidden" name="totalDue" data-bind='value: grandTotal()' required>
+                      <span class="w-px-100"><strong>Balance</strong></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(grandTotal())'></span>
                     </div>
                   </div>
                 </div>
@@ -316,20 +363,28 @@
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.modals.customer-create-js')
-  @include('_partials.modals.project-create-js')
+  @include('_partials.modals.project-billing-js')
 @endsection
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
 @include('_partials.validation-js')
-@include('_partials.signatories.edit-page-js', [
-  'module' => 'progress-billing-invoices',
-  'entry' => $invoice->id,
-  'modelClass' => get_class($invoice)
+@include('_partials.signatories.create-page-js', [
+  'module' => 'progress-billing-invoices'
 ])
 @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
-
 @include('_partials.jshelpers.currency-format-js')
+<script type="text/javascript">
+  $('.money-format').on('blur', function() {
+    const value = this.value.replace(/,/g, '');
+    this.value = parseFloat(value).toLocaleString('en-US', {
+      style: 'decimal',
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 2
+    });
+});
+</script>
+
 <script type="text/javascript">
   $(".atcselect").select2({
     dropdownAutoWidth: true,
@@ -373,15 +428,14 @@ var ItemBreakdown = function(item){
   self.errors = ko.validation.group(self);
 }
 
-var DownLine = function(rootViewModel,item){
+var DownLine = function(rootViewModel){
   var self = this;
-
-  self.id = ko.observable(item ? item.id : '');
-  self.dwn_desc = ko.observable(item ? item.description : '');
-  self.dwn_percent = ko.observable( item ? item.amt_percentage : parseFloat(1));
+  self.dwn_desc = ko.observable().extend({
+    required: {message:'Progress Percentage Description is required '},
+  });
+  self.dwn_percent = ko.observable(1);
   self.restrictToRange = function (data, event) {
         var value = parseFloat(self.dwn_percent());
-
         if(rootViewModel.percentTotal() > 100){
           toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
           self.dwn_percent(1);
@@ -395,22 +449,25 @@ var DownLine = function(rootViewModel,item){
             self.dwn_percent(1);
         }
     };
-    self.dwn_amt = ko.pureComputed(function (){
-      var rtn = rootViewModel.grandTotal();
-      num = self.dwn_percent();
-      if(num){
-        less = rtn * num /100;
-      }
-      else{
-        less = 0;
-      }
-      return less;
-    });
+  self.dwn_amt = ko.pureComputed(function (){
+    var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
+    // console.log(projectAmt);
+    var rtn = rootViewModel.amtDueTotal();
+    num = self.dwn_percent();
+    if(num){
+      less = projectAmt * num /100;
+    }
+    else{
+      less = 0;
+    }
+    return less.toFixed(2);
+  });
+  self.errors = ko.validation.group(self);
+  //self.dwn_amt = ko.observable(parseFloat(0));
 }
 
-var ItemLine = function(invItem) {
+var ItemLine = function(rootViewModel,invItem) {
   var self = this;
-
   self.id = ko.observable(invItem ? invItem.id : '');
   self.item = ko.observable(invItem ? invItem.item : '').extend({
     required: {message:'Item Name is required '} ,
@@ -419,16 +476,47 @@ var ItemLine = function(invItem) {
     required: {message:'Item Description is required '} ,
   });
   self.quantity = ko.observable(invItem ? invItem.qty : 1);
-  self.unit_cost = ko.observable(invItem ? invItem.unit_cost : 1.0);
+  // self.unit_cost = ko.observable(1.0);
+  self.restrictToRange = function (data, event) {
+      var value = parseFloat(self.quantity());
+      if(rootViewModel.percentTotal() > 100){
+        toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+        self.quantity(1);
+      }
+      // Check if the value is less than 1, set it to 1
+      if (value < 1) {
+          self.quantity(1);
+      }
+      // Check if the value is greater than 100, set it to 100
+      else if (value > 100) {
+          self.quantity(1);
+      }
+  };
+  self.unit_cost = ko.pureComputed(function (){
+    var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
+    var rtn = rootViewModel.amtDueTotal();
+    num = self.quantity();
+    if(projectAmt != 0){
+      less = projectAmt * num /100;
+    }
+    else{
+      less = 0;
+    }
+    return less.toFixed(2);
+  });
+
+  // self.subtotal = ko.pureComputed(function() {
+  //   return self.quantity() * self.unit_cost();
+  // });
   self.subtotal = ko.pureComputed(function() {
-    return self.quantity() * self.unit_cost();
+    return self.unit_cost();
   });
   if(invItem){
     var mappedBreak = $.map(invItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
     self.breakdowns = ko.observableArray(mappedBreak);
   }
   else{
-    self.breakdowns = ko.observableArray([new ItemBreakdown()]);
+    self.breakdowns = ko.observableArray();
   }
   // Subscribe to changes in the quantity value and update the breakdowns
   self.total_breakdown = ko.pureComputed(function(){
@@ -451,18 +539,20 @@ var ItemLine = function(invItem) {
 
   self.errors = ko.validation.group(self);
 
-  self.vat_type = ko.observable(invItem ? invItem.vat_type : '');
+  self.vat_type = ko.observable();
   self.vatableTotal = ko.computed(function() {
       var rtn = 0;
       if(self.vat_type() == 'VATable'){
-        rtn = self.unit_cost() * self.quantity() * (100/112);
+        // rtn = self.unit_cost() * self.quantity() * (100/112);
+        rtn = self.unit_cost() * (100/112);
       }
       return rtn;
   });
   self.vatExempt = ko.computed(function() {
     var rtn = 0;
     if(self.vat_type() == 'VAT Exempt'){
-      rtn = self.unit_cost() * self.quantity();
+      //rtn = self.unit_cost() * self.quantity();
+      rtn = self.unit_cost();
     }
     return rtn;
   });
@@ -470,47 +560,40 @@ var ItemLine = function(invItem) {
   self.zeroRated = ko.computed(function() {
     var rtn = 0;
     if(self.vat_type() == 'VAT Zero_Rated'){
-      rtn = self.unit_cost() * self.quantity();
+      //rtn = self.unit_cost() * self.quantity();
+      rtn = self.unit_cost();
     }
     return rtn;
   });
   self.vatTotal = ko.computed(function() {
-    var rtn = 0;
-    if(self.vat_type() == 'VATable'){
-      rtn = self.unit_cost() * self.quantity() * (12/112);
-    }
-    return rtn;
-  });
+      var rtn = 0;
+      if(self.vat_type() == 'VATable'){
+        //rtn = self.unit_cost() * self.quantity() * (12/112);
+        rtn = self.unit_cost() * (12/112);
+      }
+      return rtn;
+    });
 };
-
 var taxcodes = @json($taxcodes);
 
 var ItemTotal = function() {
   var self = this;
-
+  self.projectAmt = ko.observable(0);
   var inv_items = @json($invoice->invoiceItems);
   var inv_downs = @json($invoice->downpayments);
-  var mappedLine = $.map(inv_items, function(item) { return new ItemLine(item) });
+  var mappedLine = $.map(inv_items, function(item) { return new ItemLine(self,item) });
   var mappedDown = $.map(inv_downs, function(item) { return new DownLine(self,item) });
   var taxcodes = @json($taxcodes);
   self.taxcodesx = ko.observableArray(taxcodes);
-
-  self.invItems = ko.observable();
-  self.invStatus = ko.observable();
-  self.invDowns = ko.observable();
-  self.approver = ko.observable();
-  self.atcPercent = ko.observable({{$invoice->tax_code_id}});
-  self.downlines = ko.observableArray(mappedDown);
   self.lines = ko.observableArray(mappedLine);
   self.grandSubtotal = ko.pureComputed(function() {
         var total = 0;
         $.each(self.lines(), function() { total += this.subtotal() });
         var dataToSave = $.map(self.lines(), function(line) {
           var brkdowns = $.map(line.breakdowns(), function(brkline) {
-            return { id:brkline.id() ,brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
+            return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
           });
           return {
-            id: line.id(),
             item: line.item(),
             description: line.description(),
             quantity: line.quantity(),
@@ -523,8 +606,7 @@ var ItemTotal = function() {
         self.invItems(JSON.stringify(dataToSave));
         return total;
     });
-
-    self.vaTable = ko.pureComputed(function() {
+  self.vaTable = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatableTotal()});
       return vat.toFixed(2);
@@ -532,12 +614,12 @@ var ItemTotal = function() {
   self.zeroRated = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.zeroRated()});
-      return vat.toFixed(2);
+      return vat;
   });
   self.vatExempt = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatExempt()});
-      return vat.toFixed(2);
+      return vat;
   });
 
   self.grandVatTotal = ko.pureComputed(function() {
@@ -574,14 +656,14 @@ var ItemTotal = function() {
 
   self.amtDueTotal = ko.pureComputed(function() {
     var total = 0;
-    $.each(self.downlines(), function() {
-      total += parseFloat(this.dwn_amt());
-    });
+    // $.each(self.downlines(), function() {
+    //   total += parseFloat(this.dwn_amt());
+    // });
     if(total > 0){
       var rtn = parseFloat(self.grandTotal()) - parseFloat(total);
       return rtn.toFixed(2);
     } else {
-      return self.grandTotal();
+      return self.grandTotal() - parseFloat(self.lessEwt());
     }
   });
 
@@ -598,10 +680,18 @@ var ItemTotal = function() {
     }
   });
 
+  // self.percentTotal = ko.pureComputed(function() {
+  //   var total = 0; //var chs = 0;
+  //   $.each(self.downlines(), function() {
+  //     total += parseFloat(this.dwn_percent());
+  //   });
+  //   return total;
+  // });
+
   self.percentTotal = ko.pureComputed(function() {
     var total = 0; //var chs = 0;
-    $.each(self.downlines(), function() {
-      total += parseFloat(this.dwn_percent());
+    $.each(self.lines(), function() {
+      total += parseFloat(this.quantity());
     });
     return total;
   });
@@ -615,33 +705,7 @@ var ItemTotal = function() {
   };
 
   self.removeDownline = function(downline) {
-    $.each(self.downlines(), function() {
-      if(downline.id()){
-        Swal.fire({
-          title: "Are you sure to delete this item?",
-          text: "This can never be undone..",
-          icon: "question",
-          showCancelButton: true,
-          confirmButtonText: "Yes!",
-          cancelButtonText: "No, cancel!",
-          reverseButtons: true,
-          }).then(function(result) {
-            if (result.value) {
-              $.ajax({
-                url: route('portal.progress-billing-invoices.removeDown',downline.id()),
-                type: 'DELETE',
-                success: function(result){
-                  self.downlines.remove(downline)
-                }
-              });
-            } else if (result.dismiss === "cancel") {
-            }
-        });
-      }
-      else{
-        self.downlines.remove(downline)
-      }
-    })
+    $.each(self.downlines(), function() { self.downlines.remove(downline) })
   };
 
   self.addBreakline = function(line) {
@@ -649,57 +713,19 @@ var ItemTotal = function() {
   };
 
   self.removeBreakline = function(breakline) {
-    // $.each(self.lines(), function() {
-      if(breakline.id()){
-        $.ajax({
-          url: route('portal.progress-billing-invoices.removeBreak',breakline.id()),
-          type: 'DELETE',
-          success: function(result){
-            $.each(self.lines(), function() {
-              var line = this;
-              line.breakdowns.remove(breakline);
-            })
-          }
-        });
-      }
-      else{
-        $.each(self.lines(), function() {
-          var line = this;
-          line.breakdowns.remove(breakline)
-        })
-      }
-    // })
+    $.each(self.lines(), function() { this.breakdowns.remove(breakline) })
   };
 
-  self.addLine = function() { self.lines.push(new ItemLine()) };
-  self.removeLine = function(line) {
-    if(line.id()){
-        Swal.fire({
-        title: "Are you sure to delete this item?",
-        text: "This can never be undone..",
-        icon: "question",
-        showCancelButton: true,
-        confirmButtonText: "Yes!",
-        cancelButtonText: "No, cancel!",
-        reverseButtons: true,
-        }).then(function(result) {
-          if (result.value) {
-            $.ajax({
-              url: route('portal.progress-billing-invoices.removeItem',line.id()),
-              type: 'DELETE',
-              success: function(result){
-                self.lines.remove(line)
-              }
-            });
-          } else if (result.dismiss === "cancel") {
-          }
-        });
-      }
-      else{
-        self.lines.remove(line);
-      }
+  self.addLine = function() {
+    if(self.percentTotal() >= 100){
+      toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+    } else {
+      self.lines.push(new ItemLine(self))
+    }
   };
-  //Getting all the validation errors
+  self.removeLine = function(line) { self.lines.remove(line) };
+
+   //Getting all the validation errors
   self.errors = ko.pureComputed(function() {
     var dataToSave = $.map(self.lines(), function(line) {
       var brkdowns = $.map(line.breakdowns(), function(brkline) {
@@ -712,14 +738,22 @@ var ItemTotal = function() {
       });
       return brkdowns
     })
-    return dataToSave;
+    var down = $.map(self.downlines(), function(line){
+      var length = line.errors().length;
+        var messages = line.errors();
+        return {
+          length: length,
+          messages: messages
+        }
+    });
+    return dataToSave,down;
   })
 
   self.draftForm = function() {
-    var errorMessages = self.errors().map(function(error) {
-      return error['messages'];
-    });
-    var uniqueMessages = [...new Set(errorMessages.flat())];
+      var errorMessages = self.errors().map(function(error) {
+        return error['messages'];
+      });
+      var uniqueMessages = [...new Set(errorMessages.flat())];
       if(self.grandTotal() > 0){
         if (self.errors().every(function(value) { return value['length'] === 0 })) {
           Swal.fire({
@@ -730,11 +764,10 @@ var ItemTotal = function() {
             confirmButtonText: "Yes, submit!",
             cancelButtonText: "No, cancel!",
             reverseButtons: true,
-            }).then(function(result) {
+          }).then(function(result) {
             if (result.value) {
               var downs = $.map(self.downlines(), function(down) {
                 return {
-                  id: down.id(),
                   dwn_desc: down.dwn_desc(),
                   dwn_percent: down.dwn_percent(),
                   dwn_amt: down.dwn_amt(),
@@ -774,7 +807,6 @@ var ItemTotal = function() {
             if (result.value) {
               var downs = $.map(self.downlines(), function(down) {
                 return {
-                  id: down.id(),
                   dwn_desc: down.dwn_desc(),
                   dwn_percent: down.dwn_percent(),
                   dwn_amt: down.dwn_amt(),
@@ -786,10 +818,10 @@ var ItemTotal = function() {
             } else if (result.dismiss === "cancel") {
             }
           });
-        }
-        else {
-          toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
-        }
+      }
+      else {
+        toastr.error(uniqueMessages,'Please check your submission.', { "progressBar": true, positionClass: 'toast-top-center' });
+      }
       } else {
         toastr.error('Total amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
       }
