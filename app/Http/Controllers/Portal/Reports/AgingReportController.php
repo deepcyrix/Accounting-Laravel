@@ -94,6 +94,7 @@ class AgingReportController extends Controller
             ->search($search)
             ->with([
                 'invoices' => function ($query) use ($reportDate) {
+                    $query->organizationWide();
                     $query->where('due_date', '<=', $reportDate);
                     $query->whereIn('collection_status', ['unpaid', 'partial']);
                 },
