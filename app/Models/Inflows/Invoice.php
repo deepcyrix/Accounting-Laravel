@@ -52,6 +52,7 @@ class Invoice extends Model
         'attachment',
         'uploaded_date',
         'uuid',
+        'category'
     ];
 
     protected $searchableFields = [

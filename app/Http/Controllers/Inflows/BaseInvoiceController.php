@@ -280,6 +280,7 @@ class BaseInvoiceController extends Controller
         $decipher = vaultout($cipher);
         $invoice = $this->moduleClass::where('code', $decipher)->first();
         $project = $invoice->project;
+        $for_unbilled = 0;
         foreach($project->invoices as $invoicex){
             $for_unbilled += $invoicex->invoiceItems->where('created_at','<=',$invoice->created_at)->sum('subtotal');
         }
@@ -577,9 +578,26 @@ class BaseInvoiceController extends Controller
         $count = $invItems ? count($invItems) : 0;
         if ($count > 0) {
             foreach ($invItems as $invs) {
-                $this->projectPercents += $invs->quantity;
-                if ($this->projectPercents > 100) {
-                    throw new \Exception("$this->ucModuleSingle percent complete will exceed 100%.");
+                if ($this->kbModulePlural == 'progress-billing-invoices') {
+                    $this->projectPercents += $invs->quantity;
+                    if ($this->projectPercents > 100) {
+                        throw new \Exception("$this->ucModuleSingle percent complete will exceed 100%.");
+                    }
+
+                    $invoiceCount = Invoice::where('project_id', $request->project_id)->count();
+                    $projectTerm = Project::findOrFail($request->project_id)
+                        ->terms()
+                        ->skip($invoiceCount)
+                        ->first();
+
+                    if (!$projectTerm) {
+                        throw new \Exception("$this->ucModuleSingle project term not found.");
+                    }
+                    $expectedPercentage = $projectTerm->percentage;
+
+                    if($expectedPercentage != $invs->quantity) {
+                        throw new \Exception("$this->ucModuleSingle project term not equal with current progress billing percentage.");
+                    }
                 }
 
                 $invi = new InvoiceItem();
