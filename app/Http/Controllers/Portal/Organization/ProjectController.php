@@ -15,7 +15,7 @@ class ProjectController extends Controller
         $organization = auser()->organization;
         $decipher = vaultout($cipher);
         $project = Project::where('code', $decipher)->with('invoices')->first();
-        $invoices = $project?->invoices?->where('category', 'progress-billing')->paginate(10);
+        $invoices = $project->invoices()->where('category', 'progress-billing')->paginate(10);
         if($invoices) {
             $invoices->setCollection($invoices->groupBy('project'));
         }
