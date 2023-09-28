@@ -258,9 +258,9 @@
           'model' => $invoice
         ])
 
-        @if($invoice->currentStatus()->name != 'Draft')
+        {{-- @if($invoice->currentStatus()->name != 'Draft') --}}
           @include('_particles.print-doc')
-        @endif
+        {{-- @endif --}}
 
         @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice'])
