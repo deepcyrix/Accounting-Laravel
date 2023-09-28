@@ -103,12 +103,12 @@ class Invoice extends Model
 
     public function getViewProjectAttribute()
     {
-        return $this->project->name;
+        return $this->project?->name;
     }
 
     public function getViewCustomerAttribute()
     {
-        return $this->customer->entry;
+        return $this->customer?->entry;
     }
 
     public function hasFormFile()
@@ -118,7 +118,7 @@ class Invoice extends Model
 
     public function getFfUuidAttribute()
     {
-        return optional($this->attachments()->whereType('ff')->first())->uuid;
+        return $this->attachments()->whereType('ff')->first()?->uuid;
     }
 
     public function hasEwtFile()
