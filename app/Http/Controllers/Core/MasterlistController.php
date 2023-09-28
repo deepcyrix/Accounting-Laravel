@@ -308,10 +308,10 @@ class MasterlistController extends Controller
                 $organization = Organization::where('name', 'LIKE', "%{$line['Organization']}%")->first();
                 if ($entry) {
                     $entry->code = $line['Code'];
-                    $entry->company_name = $line['Company'];
-                    $entry->first_name = $line['First Name'];
-                    $entry->middle_name = $line['Middle Name'];
-                    $entry->last_name = $line['Last Name'];
+                    $entry->company_name = ucwords($line['Company']);
+                    $entry->first_name = ucfirst($line['First Name']);
+                    $entry->middle_name = ucfirst($line['Middle Name']);
+                    $entry->last_name = ucfirst($line['Last Name']);
                     $entry->email = $line['Email'];
                     $entry->tin = $line['TIN'];
                     $entry->organization_id = $organization->id ?? '';
@@ -321,10 +321,10 @@ class MasterlistController extends Controller
                     $entry = $this->moduleClass::create(
                         [
                             'code' => $line['Code'] ?? '',
-                            'company_name' => $line['Company'],
-                            'first_name' => $line['First Name'],
-                            'middle_name' => $line['Middle Name'],
-                            'last_name' => $line['Last Name'],
+                            'company_name' => ucwords($line['Company']),
+                            'first_name' => ucfirst($line['First Name']),
+                            'middle_name' => ucfirst($line['Middle Name']),
+                            'last_name' => ucfirst($line['Last Name']),
                             'email' => $line['Email'],
                             'tin' => $line['TIN'],
                             'contact_num' => $line['Contact Num'],
@@ -341,7 +341,7 @@ class MasterlistController extends Controller
                         $address->city = $line['City'];
                         $address->region = $line['Region'];
                         $address->country = $line['Country'];
-                        $address->zip = $line['Zip'];
+                        $address->zip = !empty($line['Zip']) ? $line['Zip'] : null;
                         $address->is_active = $line['Default'] == 'yes' ? true : false;
                         $address->save();
                     } else {
@@ -354,7 +354,7 @@ class MasterlistController extends Controller
                                 'region' => $line['Region'],
                                 'country' => $line['Country'],
                                 'is_active'=> $line['Default'] == 'yes' ? true : false,
-                                'zip' => $line['Zip'] ?? null,
+                                'zip' => !empty($line['Zip']) ? $line['Zip'] : null
                             ]
                         );
                     }
