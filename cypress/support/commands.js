@@ -29,3 +29,7 @@ import 'cypress-file-upload';
  */
 Cypress.Commands.add('deeplogin', () => cy.request('/_testing/login-deep'));
 Cypress.Commands.add('portallogin', () => cy.request('/_testing/login-portal'));
+Cypress.Commands.add('typeRandomText', { prevSubject: true }, (subject, length) => {
+    const randomText = Cypress._.random(0, Math.pow(36, length) - 1).toString(36);
+    cy.wrap(subject).type(randomText);
+  });

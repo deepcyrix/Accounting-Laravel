@@ -67,18 +67,14 @@ function displayResponse(response) {
 
 function setDefaultCustomer($id) {
   const customer_id = $id;
-  // if (select2Element.find("option[value='" + customer_id + "']").length === 0) {
-    $.ajax({
-      type: 'GET',
-      url: '/get-customer-details/' + customer_id,
-    }).then(function(response) {
-      var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
-      select2Element.append(selectedOption).trigger('change');
-    });
-  // } else {
-  //   select2Element.val(customer_id).trigger('change');
-  // }
-  displayResponse(response);
+  $.ajax({
+    type: 'GET',
+    url: '/get-customer-details/' + customer_id,
+  }).then(function(response) {
+    var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
+    select2Element.append(selectedOption).trigger('change');
+    displayResponse(response);
+  });
 }
 
 function toggleCustomerInfo(elementId, type, value, color) {
@@ -236,8 +232,8 @@ $(document).ready(function() {
       contentType: false,
       success: function(response) {
         $('#modal-create').modal('hide');
-        const cust_id = response.customer_id;
-
+        const cust_id = response.customer_edit_id;
+        select2Element.empty();
         loadInitialData();
         if(cust_id){
           setDefaultCustomer(cust_id);

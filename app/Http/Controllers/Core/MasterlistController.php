@@ -100,7 +100,6 @@ class MasterlistController extends Controller
     public function edit($id)
     {
         $si = $this->moduleClass::find($id);
-
         return response()->json($si);
     }
 
@@ -237,7 +236,7 @@ class MasterlistController extends Controller
             return response()
                 ->json([
                     'message' => "$this->ucModuleSingle updated successfully",
-                    'customer_id' => $entry->id,
+                    $field => $entry->id,
                 ]);
         } else {
             return response()->json([

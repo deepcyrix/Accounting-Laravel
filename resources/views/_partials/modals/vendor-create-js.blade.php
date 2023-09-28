@@ -71,18 +71,14 @@
 
   function setDefaultVendor($id) {
     const vendor_id = $id;
-    if (select2Element.find("option[value='" + vendor_id + "']").length === 0) {
-      $.ajax({
-        type: 'GET',
-        url: '/get-vendor-details/' + vendor_id,
-      }).then(function(response) {
-        var selectedOption = new Option(response.vendor.entry, response.vendor.id, true, true);
-        select2Element.append(selectedOption).trigger('change');
-      });
-    } else {
-      select2Element.val(vendor_id).trigger('change');
-    }
-    displayResponse(response);
+    $.ajax({
+      type: 'GET',
+      url: '/get-vendor-details/' + vendor_id,
+    }).then(function(response) {
+      var selectedOption = new Option(response.vendor.entry, response.vendor.id, true, true);
+      select2Element.append(selectedOption).trigger('change');
+      displayResponse(response);
+    });
   }
 
   function toggleVendorInfo(elementId, type, value, color) {
@@ -240,8 +236,8 @@
         contentType: false,
         success: function(response) {
           $('#modal-create').modal('hide');
-          const vendor_id = response.vendor_id;
-
+          const vendor_id = response.vendor_edit_id;
+          select2Element.empty();
           loadInitialData();
           if(vendor_id){
             setDefaultVendor(vendor_id);
