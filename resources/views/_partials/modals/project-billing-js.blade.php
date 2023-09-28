@@ -147,9 +147,20 @@
           }));
           if(response.terms) {
             $.each(response.terms, function(index, term) {
+              var prefix = 'PB';
+              if (index === 0) {
+                  prefix = 'DP';
+              } else if (index === response.terms.length - 1) {
+                  prefix = 'FB';
+              }
+
+              if (prefix === 'PB') {
+                  prefix = 'PB' + (index + 1);
+              }
+
               $select.append($('<option>', {
                 value: term.percentage,
-                text: term.percentage + "%"
+                text: prefix + ": " + term.percentage + "%"
               }));
             });
             toastr.success('Project amount and billing progress percentage loaded..', 'Success!', { "progressBar": true });
