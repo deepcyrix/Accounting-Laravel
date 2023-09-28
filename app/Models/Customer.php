@@ -25,6 +25,7 @@ class Customer extends Model
         'last_name',
         'is_active',
         'contact_num',
+        'tin',
     ];
 
     protected $connection = 'mysql';

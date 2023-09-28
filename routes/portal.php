@@ -101,6 +101,9 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         ->name('master-lists.')->group(function () {
             Route::get('/customers', 'customers')->name('customers');
             Route::get('/projects', 'projects')->name('projects');
+
+            Route::post('/import', 'import')->name('import');
+            Route::get('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
         });
 
     Route::controller(CustomerController::class)->prefix('customers')
