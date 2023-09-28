@@ -6,6 +6,7 @@
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">Code</th>
           <th class="dtheader">Name</th>
+          <th class="dtheader text-end">Amount</th>
           <th class="dtheader">Start</th>
           <th class="dtheader">Due</th>
           <th class="dtheader">Organization</th>
@@ -26,6 +27,7 @@
             </a>
           </td>
           <td>{{ $record->name }}</td>
+          <td class="text-end">{{ monefy($record->amount) }}</td>
           <td>{{ date('d-M-y', strtotime($record->start)) ?? '' }}</td>
           <td>{{ date('d-M-y', strtotime($record->due)) ?? '' }}</td>
           <td>{{ $record->organization?->name }}</td>
