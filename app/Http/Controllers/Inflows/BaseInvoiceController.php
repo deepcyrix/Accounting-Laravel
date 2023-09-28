@@ -584,20 +584,28 @@ class BaseInvoiceController extends Controller
                         throw new \Exception("$this->ucModuleSingle percent complete will exceed 100%.");
                     }
 
-                    $invoiceCount = Invoice::where('project_id', $request->project_id)->count();
-                    $projectTerm = Project::findOrFail($request->project_id)
-                        ->terms()
-                        ->skip($invoiceCount)
-                        ->first();
+                    // $invoiceCount = Invoice::where('project_id', $request->project_id)->count();
+                    // if($invoiceCount > 0) {
+                    //     $projectTerm = Project::findOrFail($request->project_id)
+                    //     ->terms()
+                    //     ->skip($invoiceCount)
+                    //     ->first();
+                    // } else {
+                    //     $projectTerm = Project::findOrFail($request->project_id)
+                    //     ->terms()
+                    //     ->first();
+                    // }
 
-                    if (!$projectTerm) {
-                        throw new \Exception("$this->ucModuleSingle project term not found.");
-                    }
-                    $expectedPercentage = $projectTerm->percentage;
+                    // if (!$projectTerm) {
+                    //     throw new \Exception("$this->ucModuleSingle project term not found.");
+                    // }
+                    // $expectedPercentage = $projectTerm->percentage;
 
-                    if($expectedPercentage != $invs->quantity) {
-                        throw new \Exception("$this->ucModuleSingle project term not equal with current progress billing percentage.");
-                    }
+                    // dd($expectedPercentage, $invs->quantity);
+
+                    // if($expectedPercentage != $invs->quantity) {
+                    //     throw new \Exception("$this->ucModuleSingle project term not equal with current progress billing percentage.");
+                    // }
                 }
 
                 $invi = new InvoiceItem();
