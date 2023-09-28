@@ -74,22 +74,7 @@
                       <span class="fw-normal">Project:</span>
                     </dt>
                     <dd class="col-sm-6 d-flex justify-content-md-end">
-                      <div class="row">
-                        <div class="col-12" id="project-dd">
-                          <select id="project-select" class="projectselect col-" name="project_id" required>
-                            <option value="" disabled selected>--Select--</option>
-                          </select>
-                        </div>
-                        <div class="col d-flex align-items-center">
-                          <a href="#" id="project-edit" class="d-none"  data-bs-toggle="modal" data-bs-target="#project-create-modal"><i class="ti ti-pencil"></i> Edit</a>
-                        </div>
-                        <p class="text-muted form-text">
-                          Can't find the project?<br><a href="#" data-bs-toggle="modal" data-bs-target="#project-create-modal" id="project-create">Click Here</a> to create.
-                          <a href="#" id="term-add" class="d-none">Add Term? <i class="ti ti-external-link"></i></a>
-                        </p>
-                      </div>
-                      {{-- <input type="hidden" name="project_id" id="project_id" value="{{ $invoice->project_id }}">
-                      {{ $invoice->project->name }} --}}
+                      @include('_partials.forms.fields.projects-dropdown-billing')
                     </dd>
                   </dl>
                 </div>
@@ -174,7 +159,7 @@
                           <span class="input-icon-addon" style="width:10px">
                             ₱
                           </span>
-                          <input type="number" data-bind='value: $root.projectAmt()' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
+                          <input type="number" data-bind='value: $root.projectAmt()' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
                           <span class="m-1">x</span>
                           @error('unit_cost')
                             <span class="invalid-feedback" role="alert">
@@ -242,10 +227,6 @@
                     <label class="form-label fw-semibold">Public Notes:</label>
                     <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice Public Notes">{{ $invoice->public_notes }}</textarea>
                   </div>
-                  {{-- <div class="mb-3">
-                    <label for="remarks" class="form-label fw-semibold">Remarks</label>
-                    <input type="text" name="remarks" id="remarks" placeholder="Downpayment,PB1,PB2..." class="form-control">
-                  </div> --}}
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
                   <div class="invoice-calculations ms-5">
@@ -319,7 +300,7 @@
                           <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown",event: { keyup: restrictToRange }' max="100" maxlength="3" placeholder="%" step="0.1" />
                           <span class="me-1">%</span>
                         </div>
-                        <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1"/>
+                        <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" readonly/>
                         <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
                       </div>
                     </div>
@@ -338,19 +319,7 @@
             </div>
           </form>
         </div>
-        <div class="card mt-3">
-          <div class="card-body">
-            <div id="private-notes" class="row no-print">
-              <div class="col-12">
-                <div class="mb-2">
-                  <label for="private_notes" class="form-label fw-semibold">Private Notes:</label>
-                  <textarea class="form-control" form="invoice-form" name="private_notes" rows="2" id="private-notes" placeholder="Invoice private notes...">{{ $invoice->private_notes }}</textarea>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
+        @include('_partials.forms.fields.private-notes')
       </div>
     </div>
     <div class="col-3">
@@ -378,8 +347,8 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  @include('_partials.modals.customer-create-nullable')
   @include('_partials.modals.project-create')
+  @include('_partials.modals.customer-create-nullable')
 @endsection
 
 @section('vendor-scripts')
@@ -398,22 +367,25 @@
   'module' => 'progress-billing-invoices'
 ])
 @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
-
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
-  $(".projectselect").select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Project",
-    tags: true
+  $('.money-format').on('blur', function() {
+    const value = this.value.replace(/,/g, '');
+    this.value = parseFloat(value).toLocaleString('en-US', {
+      style: 'decimal',
+      maximumFractionDigits: 2,
+      minimumFractionDigits: 2
   });
+});
+</script>
+
+<script type="text/javascript">
   $(".atcselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
   });
 </script>
-
 <script type="text/javascript">
   function validateInput(event) {
     const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
@@ -422,17 +394,7 @@
     if (specialChars.test(input)) {
       event.preventDefault();
     }
-  }
-  function decimaly(value) {
-    return value.toFixed(2);
-  }
-  function formatCurrency(value) {
-    var formatter = new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'PHP',
-    });
-    return formatter.format(value);
-  }
+}
 
   //Register Custom Validation
   ko.validation.rules['notGreater'] = {
@@ -658,8 +620,6 @@
     });
 
     self.grandVatTotal = ko.pureComputed(function() {
-      // var rtn = self.grandSubtotal() * 0.12;
-      // return rtn.toFixed(2);
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatTotal()});
       return vat.toFixed(2);

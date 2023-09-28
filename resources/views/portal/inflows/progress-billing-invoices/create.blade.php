@@ -80,10 +80,6 @@
                 </div>
               </div>
               <hr class="my-2">
-              {{-- <div class="d-flex justify-content-between mb-3">
-                <span class="w-px-100"><strong>Total Project Amount</strong></span>
-                <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(projectAmt())'></span>
-              </div> --}}
               <div class="row p-sm-3 p-0">
               </div>
               <div class="mb-3 mt-1">
