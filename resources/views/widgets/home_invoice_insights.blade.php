@@ -62,7 +62,7 @@
         <thead>
           <tr>
             <th class="dtheader">Total Outstanding Balance</th>
-            <th class="dtheader">0-30 DAYS</th>
+            <th class="dtheader">Current</th>
             <th class="dtheader">31-60 DAYS</th>
             <th class="dtheader">61-90 DAYS</th>
             <th class="dtheader">OVER 90 DAYS</th>
