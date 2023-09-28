@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\MoneyCast;
 use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
@@ -34,6 +35,7 @@ class Project extends Model
     protected $casts = [
         'start' => 'date',
         'due' => 'date',
+        'amount' => MoneyCast::class
     ];
 
     protected $appends = ['formattedStart', 'formattedDue'];
