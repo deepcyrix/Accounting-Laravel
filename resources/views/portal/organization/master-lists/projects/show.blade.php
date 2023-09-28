@@ -251,14 +251,14 @@
       </div>
       <div class="mb-3">
         <label class="form-label">Description</label>
-        <textarea type="text" class="form-control" name="description" rows="2" placeholder="Write description" id="validationDesc" required></textarea>
+        <textarea type="text" class="form-control" name="description" rows="2" placeholder="Write description" id="validationDesc"></textarea>
         @include('_partials.validation', [
           'invalid' => 'write description'
         ])
       </div>
       <div class="mb-3">
         <label class="form-label">Demandables</label>
-        <textarea type="text" class="form-control" name="demands" rows="2" placeholder="Write demandables" id="validationDemands" required></textarea>
+        <textarea type="text" class="form-control" name="demands" rows="2" placeholder="Write demandables" id="validationDemands"></textarea>
         @include('_partials.validation', [
           'invalid' => 'write demandables'
         ])
