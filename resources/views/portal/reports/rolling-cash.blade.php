@@ -69,7 +69,7 @@
 				    	<img class="print-logo" id="client_logo" src="{{ getDynamicFile($organization->logo) }}" height="60px" />
 				    	<h3 class="report-title">Cash Position Report &<br /> Rolling Cash Flow Forecast ({{ request()->rcf_type? ucfirst(request()->rcf_type):'Daily' }})</h3>
 				    	<span class="report-date-title mb-3">
-							As of {{ request()->rcf_type ? date('M d, Y', strtotime(reset($rangeBefore))) : date('M d, Y', strtotime(end($rangeBefore))) }} - 
+							As of {{ request()->rcf_type ? date('M d, Y', strtotime(reset($rangeBefore))) : date('M d, Y', strtotime(end($rangeBefore))) }} -
 							{{ request()->reportDate ? date('M d, Y', strtotime(request()->reportDate)) : date('M d, Y') }}
 						</span>
 				    </div>
@@ -150,7 +150,7 @@
 												</td> --}}
 												<td class="text-end">
 
-												{{-- other currency start 
+												{{-- other currency start
 												!!! Note: this will only show on USD Bank Accounts. Arigathanks!!! --}}
 													{{-- <div class="text-muted fs-5">$1,723.32</div> --}}
 												{{-- other currency end --}}
@@ -161,7 +161,7 @@
 										</tr>
 							        @endforeach
 								    </tbody>
-									
+
 								    <tbody class="summary">
 								      <tr class="grand-total">
 								        <th>Total</th>
@@ -315,8 +315,8 @@
 			          <tbody>
 			          	@forelse($invoices as $invoice)
 			            <tr>
-			              <td>{{ $invoice->project->name }}</td>
-			              <td>{{ $invoice->customer->entry }}</td>
+			              <td>{{ $invoice->project?->name }}</td>
+			              <td>{{ $invoice->customer?->entry }}</td>
 			              <td>{{ $invoice->code }}</td>
 			              <td>{{ $invoice->invoiceItems->first()->description }}</td>
 			              <td>{{ ucfirst($invoice->category) }}</td>
@@ -359,8 +359,8 @@
 			          <tbody>
 			          	@forelse($otherInflows as $othInflow)
 			            <tr>
-			              <td>{{ $othInflow->project->name }}</td>
-			              <td>{{ $othInflow->customer->entry }}</td>
+			              <td>{{ $othInflow->project?->name }}</td>
+			              <td>{{ $othInflow->customer?->entry }}</td>
 			              <td>{{ $othInflow->notes }}</td>
 			              <td>{{ $othInflow->description }}</td>
 			              <td>
