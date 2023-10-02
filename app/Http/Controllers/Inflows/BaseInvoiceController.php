@@ -153,10 +153,10 @@ class BaseInvoiceController extends Controller
                     $this->projectPercents += $invoice->invoiceItems()->sum('qty');
                 }
             }
-            if ($this->projectPercents >= 100) {
+            if ($this->projectPercents > 100) {
                 return redirect()
                     ->route($this->getReturnPath('index'))
-                    ->withDanger("$this->ucModuleSingle creation is not available.");
+                    ->withDanger("$this->ucModuleSingle percent complete will exceed 100%.");
             }
         }
 
@@ -236,7 +236,7 @@ class BaseInvoiceController extends Controller
                     $this->projectPercents += $invoice->invoiceItems()->sum('qty');
                 }
             }
-            if ($this->projectPercents >= 100) {
+            if ($this->projectPercents > 100) {
                 return redirect()
                     ->back()
                     ->withDanger("$this->ucModuleSingle percent complete will exceed 100%.");
@@ -639,9 +639,12 @@ class BaseInvoiceController extends Controller
         $count = count($invItems);
         if ($count > 0) {
             foreach ($invItems as $invs) {
-                $this->projectPercents += $invs->quantity;
-                if ($this->projectPercents > 100) {
-                    throw new \Exception("$this->ucModuleSingle percent complete will exceed 100%.");
+                if ($this->kbModulePlural == 'progress-billing-invoices') {
+                    $this->projectPercents += $invs->quantity;
+                    $this->projectPercents -= $invoice->invoiceItems()->sum('qty');
+                    if ($this->projectPercents > 100) {
+                        throw new \Exception("$this->ucModuleSingle percent complete will exceed 100%.");
+                    }
                 }
                 $invi = InvoiceItem::updateOrCreate(
                     ['id' => $invs->id ?? ''],

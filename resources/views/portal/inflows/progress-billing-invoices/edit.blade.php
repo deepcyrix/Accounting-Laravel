@@ -170,7 +170,7 @@
                       </div> --}}
                     </td>
                     <td>
-                      <select id="termSelect" class="form-control" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }'>
+                      <select id="termSelect" class="form-control" data-bind='value: quantity, valueUpdate: "afterkeydown"'>
                         <!-- dynamic elements -->
                         <option value="" disabled selected>Select %</option>
                       </select>
@@ -471,21 +471,21 @@
       required: {message:'Item Description is required '} ,
     });
     self.quantity = ko.observable(invItem ? invItem.qty : 1);
-    self.restrictToRange = function (data, event) {
-      var value = parseFloat(self.quantity());
-      if(rootViewModel.percentTotal() > 100){
-        toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
-        self.quantity(1);
-      }
-      // Check if the value is less than 1, set it to 1
-      if (value < 1) {
-          self.quantity(1);
-      }
-      // Check if the value is greater than 100, set it to 100
-      else if (value > 100) {
-          self.quantity(1);
-      }
-    };
+    // self.restrictToRange = function (data, event) {
+    //   var value = parseFloat(self.quantity());
+    //   if(rootViewModel.percentTotal() > 100){
+    //     toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
+    //     self.quantity(1);
+    //   }
+    //   // Check if the value is less than 1, set it to 1
+    //   if (value < 1) {
+    //       self.quantity(1);
+    //   }
+    //   // Check if the value is greater than 100, set it to 100
+    //   else if (value > 100) {
+    //       self.quantity(1);
+    //   }
+    // };
     self.unit_cost = ko.pureComputed(function (){
       var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
       num = self.quantity();
