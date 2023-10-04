@@ -53,14 +53,14 @@
             </div>
           </div>
           <div>
-            <h3>Project Contract Terms</h3>
+            <h3>Project Payment Terms</h3>
             <div class="card mb-3">
               <div class="table-responsive">
                 <table class="table card-table table-vcenter text-nowrap datatable">
                   <thead>
                     <tr>
-                      <th class="dtheader">Percentage</th>
-                      <th class="dtheader">Amount</th>
+                      <th class="dtheader text-center">Percentage</th>
+                      <th class="dtheader text-end">Amount</th>
                       <th class="dtheader">Description</th>
                       <th class="dtheader">Demandables</th>
                       <th class="dtheader">Created At</th>
@@ -93,6 +93,13 @@
                     </tr>
                     @endforelse
                   </tbody>
+                  <tfooter>
+                    <tr>
+                      <th class="dtheader text-center">{{ $project->terms->sum('percentage') }}%</th>
+                      <th class="dtheader text-end">{{ monefy($project->terms->sum('amount')) }}</th>
+                      <th class="dtheader" colspan="4"></th>
+                    </tr>
+                  </tfooter>
                 </table>
               </div>
             </div>
@@ -240,7 +247,8 @@
       </div>
       <div class="mb-3">
         <label class="form-label required">Percentage(%)</label>
-        <input type="number" class="form-control" name="percentage" placeholder="Enter percentage" id="validationPercentage" max="100" step="0.01" oninput="checkInput(this)" required>
+        <input type="number" class="form-control" name="percentage" placeholder="Enter percentage" id="validationPercentage" max="100" step="0.01" required>
+        {{-- oninput="checkInput(this)" --}}
         @include('_partials.validation', [
             'invalid' => 'enter correct percentage value'
           ])
