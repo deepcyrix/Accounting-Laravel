@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Portal\Reports\AgingReportController;
+use App\Http\Controllers\Portal\Reports\ArcReportController;
 use App\Http\Controllers\Portal\Reports\CashPositionController;
 use App\Http\Controllers\Portal\Reports\ConsolidatedCashController;
 use App\Http\Controllers\Portal\Reports\PerBankCashController;
@@ -46,6 +47,9 @@ Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
     Route::get('cash-positions-usdbank', [CashPositionController::class, 'usdbank'])->name('cash-positions.usdbank');
 
     Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
+
+    Route::get('/arc-reports', [ArcReportController::class, 'index'])
+        ->name('arc-reports.index');
 
     Route::controller(AgingReportController::class)->prefix('aging-reports')
         ->name('aging-reports.')->group(function () {

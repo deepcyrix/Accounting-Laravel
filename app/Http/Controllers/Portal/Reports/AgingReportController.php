@@ -43,7 +43,7 @@ class AgingReportController extends Controller
 
         $reportDate = Carbon::parse($reportDate);
         $gross_amount = $invoiceRep->sum('total');
-        $unpaid_amoount = $invoiceRep->sum('total') - $invoiceRep->sum('ptd');
+        $unpaid_amount = $invoiceRep->sum('total') - $invoiceRep->sum('ptd');
 
         // Clone the $reportDate to ensure it is not modified for each calculation
         $thirtyDaysAgo = $reportDate->copy()->subDays(30);
@@ -70,7 +70,7 @@ class AgingReportController extends Controller
             'breadcrumbs',
             'invoices',
             'gross_amount',
-            'unpaid_amoount',
+            'unpaid_amount',
             'less_thirty',
             'thirty_sixty',
             'sixty_ninety',

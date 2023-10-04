@@ -209,6 +209,9 @@
               <a class="dropdown-item {{ activeMenu('portal.aging-reports.index') }}" href="{{ route('portal.aging-reports.index') }}">
                 <span class="nav-link-title">Aging Report</span>
               </a>
+              <a class="dropdown-item {{ activeMenu('portal.arc-reports.index') }}" href="{{ route('portal.arc-reports.index') }}">
+                <span class="nav-link-title">ARC Report</span>
+              </a>
             </div>
           </li>
           @endcanany

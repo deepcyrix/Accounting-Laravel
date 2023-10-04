@@ -26,7 +26,7 @@ class DetailedAging extends AbstractWidget
             ->whereIn('collection_status', ['unpaid', 'partial'])
             ->get();
         $gross_amount = $invoice->sum('total');
-        $unpaid_amoount = $invoice->sum('total') - $invoice->sum('ptd');
+        $unpaid_amount = $invoice->sum('total') - $invoice->sum('ptd');
         $less_thirty = $invoice->where('due_date', '>=', Carbon::now()->subDays(30))->sum('total');
         $thirty_sixty = $invoice
             ->where('due_date', '<', Carbon::now()->subDays(30))
@@ -41,7 +41,7 @@ class DetailedAging extends AbstractWidget
         return view('widgets.detailed_aging', [
             'config' => $this->config,
             'gross_amount' => $gross_amount,
-            'unpaid_amoount' => $unpaid_amoount,
+            'unpaid_amount' => $unpaid_amount,
             'less_thirty' => $less_thirty,
             'thirty_sixty' => $thirty_sixty,
             'sixty_ninety' => $sixty_ninety,

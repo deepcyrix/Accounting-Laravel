@@ -56,33 +56,33 @@
                   Gross Amount: {{ monefy($gross_amount) }}
                 </div>
                 <div class="col-auto">
-                  Unpaid Amount: {{ monefy($unpaid_amoount) }}
+                  Unpaid Amount: {{ monefy($unpaid_amount) }}
                   <p class="text-muted form-text">
-                    {{ $unpaid_amoount > 0 ? number_format(($unpaid_amoount / $unpaid_amoount) * 100) : 0 }}%
+                    {{ $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100) : 0 }}%
                   </p>
                 </div>
                 <div class="col-auto">
                   Less Than 30 days: {{ monefy($less_thirty) }}
                   <p class="text-muted form-text">
-                    {{ $unpaid_amoount > 0 ? number_format(($less_thirty / $unpaid_amoount) * 100) : 0 }}%
+                    {{ $unpaid_amount > 0 ? number_format(($less_thirty / $unpaid_amount) * 100) : 0 }}%
                   </p>
                 </div>
                 <div class="col-auto">
                   31 - 60: {{ monefy($thirty_sixty) }}
                   <p class="text-muted form-text">
-                    {{ $unpaid_amoount > 0 ? number_format(($thirty_sixty / $unpaid_amoount) * 100) : 0 }}%
+                    {{ $unpaid_amount > 0 ? number_format(($thirty_sixty / $unpaid_amount) * 100) : 0 }}%
                   </p>
                 </div>
                 <div class="col-auto">
                   61 - 90: {{ monefy($sixty_ninety) }}
                   <p class="text-muted form-text">
-                    {{ $unpaid_amoount > 0 ? number_format(($sixty_ninety / $unpaid_amoount) * 100) : 0 }}%
+                    {{ $unpaid_amount > 0 ? number_format(($sixty_ninety / $unpaid_amount) * 100) : 0 }}%
                   </p>
                 </div>
                 <div class="col-auto">
                   More than 91 days: {{ monefy($more_ninety) }}
                   <p class="text-muted form-text">
-                    {{ $unpaid_amoount > 0 ? number_format(($more_ninety / $unpaid_amoount) * 100) : 0 }}%
+                    {{ $unpaid_amount > 0 ? number_format(($more_ninety / $unpaid_amount) * 100) : 0 }}%
                   </p>
                 </div>
               </div>

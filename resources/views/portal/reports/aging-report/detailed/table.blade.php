@@ -72,7 +72,7 @@
               {{ monefy($amount) }}
             </div>
             <div class="text-primary fs-6">
-              {{ $amount > 0 ? number_format(($amount / $unpaid_amoount) * 100,2) : 0 }}%
+              {{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100,2) : 0 }}%
             </div>
           </td>
 
@@ -93,42 +93,42 @@
           </td>
           <td></td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy($unpaid_amoount) }}</div>
+            <div class="ar-total-amt">{{ monefy($unpaid_amount) }}</div>
             <div class="text-primary fs-6">
-            {{ $unpaid_amoount > 0 ? number_format(($unpaid_amoount / $unpaid_amoount) * 100,2) : 0 }}%
+            {{ $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100,2) : 0 }}%
             </div>
           </td>
           <td></td>
           <td class="ar-total ar-item">
             <div class="ar-total-amt">{{ monefy($less_thirty) }}</div>
             <div class="text-primary fs-6">
-            {{ $unpaid_amoount > 0 ? number_format(($less_thirty / $unpaid_amoount) * 100,2) : 0 }}%
+            {{ $unpaid_amount > 0 ? number_format(($less_thirty / $unpaid_amount) * 100,2) : 0 }}%
             </div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">{{ monefy($thirty_sixty) }}</div>
             <div class="text-primary fs-6">
-            {{ $unpaid_amoount > 0 ? number_format(($thirty_sixty / $unpaid_amoount) * 100,2) : 0 }}%
+            {{ $unpaid_amount > 0 ? number_format(($thirty_sixty / $unpaid_amount) * 100,2) : 0 }}%
             </div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">{{ monefy($sixty_ninety) }}</div>
             <div class="text-primary fs-6">
-            {{ $unpaid_amoount > 0 ? number_format(($sixty_ninety / $unpaid_amoount) * 100,2) : 0 }}%
+            {{ $unpaid_amount > 0 ? number_format(($sixty_ninety / $unpaid_amount) * 100,2) : 0 }}%
             </div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">{{ monefy($more_ninety) }}</div>
             <div class="text-primary fs-6">
-             {{ $unpaid_amoount > 0 ? number_format(($more_ninety / $unpaid_amoount) * 100,2) : 0 }}%
+             {{ $unpaid_amount > 0 ? number_format(($more_ninety / $unpaid_amount) * 100,2) : 0 }}%
             </div>
           </td>
           <td id="grand-total" class="ar-total">
             <div class="ar-total-amt last">
-              {{ monefy($unpaid_amoount) }}
+              {{ monefy($unpaid_amount) }}
             </div>
             <div class="text-primary last fs-6">
-              {{ $unpaid_amoount > 0 ? number_format(($unpaid_amoount / $unpaid_amoount) * 100,2) : 0 }}%
+              {{ $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100,2) : 0 }}%
             </div>
           </td>
         </tr>
