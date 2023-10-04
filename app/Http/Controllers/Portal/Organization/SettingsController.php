@@ -73,7 +73,7 @@ class SettingsController extends Controller
         $existsLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->where('level', $request->level)->first();
         if ($existsLevel) {
             return redirect()->route('portal.organization.document-settings.index')
-            ->withDanger('Entry with level ' . $request->level . ' already exists!');
+            ->withWarning('Entry with level ' . $request->level . ' already exists!');
         }
 
         $lastLevel = DefaultSignatory::organizationWide()->where('document_type', $request->document_type)->max('level');

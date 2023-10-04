@@ -70,7 +70,7 @@
           errorMessage += ' <br>Project Contract Terms is missing.';
         }
         toastr.options.allowHtml = true;
-        toastr.error(errorMessage, 'Notice!', {
+        toastr.warning(errorMessage, 'Notice!', {
           "progressBar": true
         });
       }

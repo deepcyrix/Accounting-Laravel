@@ -63,7 +63,7 @@
         errorMessage += ' <br>Vendor Address is missing.';
       }
       toastr.options.allowHtml = true;
-      toastr.error(errorMessage, 'Notice!', {
+      toastr.warning(errorMessage, 'Notice!', {
         "progressBar": true
       });
     }

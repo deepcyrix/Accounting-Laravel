@@ -156,7 +156,7 @@ class BaseInvoiceController extends Controller
             if ($this->projectPercents > 100) {
                 return redirect()
                     ->route($this->getReturnPath('index'))
-                    ->withDanger("$this->ucModuleSingle percent complete will exceed 100%.");
+                    ->withWarning("$this->ucModuleSingle percent complete will exceed 100%.");
             }
         }
 
@@ -164,7 +164,7 @@ class BaseInvoiceController extends Controller
         if (!$isValidJson) {
             return redirect()
                 ->back()
-                ->withDanger("$this->ucModuleSingle items contain invalid format.");
+                ->withWarning("$this->ucModuleSingle items contain invalid format.");
         }
 
         DB::beginTransaction();
@@ -176,7 +176,7 @@ class BaseInvoiceController extends Controller
                 if (!$isValidDownJson) {
                     return redirect()
                         ->back()
-                        ->withDanger("$this->ucModuleSingle Percentage contain invalid format.");
+                        ->withWarning("$this->ucModuleSingle Percentage contain invalid format.");
                 }
             }
             $invoice->remarks = $request->remarks;
@@ -239,7 +239,7 @@ class BaseInvoiceController extends Controller
             if ($this->projectPercents > 100) {
                 return redirect()
                     ->back()
-                    ->withDanger("$this->ucModuleSingle percent complete will exceed 100%.");
+                    ->withWarning("$this->ucModuleSingle percent complete will exceed 100%.");
             }
         }
 
@@ -247,7 +247,7 @@ class BaseInvoiceController extends Controller
         if (!$isValidJson) {
             return redirect()
                 ->back()
-                ->withDanger("$this->ucModuleSingle items contain invalid format.");
+                ->withWarning("$this->ucModuleSingle items contain invalid format.");
         }
 
         DB::beginTransaction();

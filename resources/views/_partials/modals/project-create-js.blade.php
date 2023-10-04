@@ -147,7 +147,6 @@
           select2Project.empty();
           loadInitialData();
           if(project_id){
-            // console.log('load from id');
             setDefaultProject(project_id);
           }
         },
