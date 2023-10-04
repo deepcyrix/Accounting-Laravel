@@ -43,8 +43,10 @@
                       </div>
                   <div class="col-md-8">
                     {{-- @include('_partials.forms.fields.customers-dropdown') --}}
-                    <input type="hidden" name="customer_id" id="customer_id" value="{{ $invoice->customer_id }}">
-                    {{ $invoice->customer->entry }}
+                    {{-- <input type="hidden" name="customer_id" id="customer_id" value="{{ $invoice->customer_id }}"> --}}
+                    {{-- {{ $invoice->customer->entry }} --}}
+                    {{-- @include('_partials.displays.customer-info', ['customer' => $invoice->customer]) --}}
+                    @include('_partials.forms.fields.customers-dropdown')
                   </div>
                 </div>
                 <div class="col-md-6">
@@ -379,7 +381,7 @@
     'submitBtnLabel' => 'Exit without saving',
     'center' => true
   ])
-  {{-- @include('_partials.modals.customer-create-nullable') --}}
+  @include('_partials.modals.customer-create-nullable')
   @include('_partials.modals.project-create')
 @endsection
 
@@ -388,7 +390,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
-  {{-- @include('_partials.modals.customer-create-js') --}}
+  @include('_partials.modals.customer-create-js')
   @include('_partials.modals.project-billing-js')
 @endsection
 
