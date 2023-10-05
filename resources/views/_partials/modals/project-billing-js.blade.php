@@ -160,7 +160,9 @@
 
               $select.append($('<option>', {
                 value: term.percentage,
-                text: prefix + ": " + term.percentage + "%"
+                text: prefix + ": " + term.percentage + "%",
+                selected: term.invoice_id !== null,
+                disabled: term.invoice_id !== null
               }));
             });
             toastr.success('Project amount and billing progress percentage loaded..', 'Success!', { "progressBar": true });
