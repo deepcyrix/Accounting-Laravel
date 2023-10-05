@@ -55,7 +55,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     // Route::get('/', [HomeController::class, 'index'])->name('home');
 
     Route::post('/modules/batch-delete', [ModuleController::class, 'batchDelete'])->name('modules.batchDelete');
-    Route::resource('modules', ModuleController::class)->except(['create', 'show', 'edit'])->middleware(['auth', 'verified']);
+    Route::resource('modules', ModuleController::class)->except(['create', 'show'])->middleware(['auth', 'verified']);
     Route::post('/verbs/batch-delete', [VerbController::class, 'batchDelete'])->name('verbs.batchDelete');
     Route::resource('verbs', VerbController::class)->except(['create', 'show', 'edit'])->middleware(['auth', 'verified']);
 

@@ -152,7 +152,7 @@
     },
     {
       "type": "url",
-      "url": "{PRIMECC_URL}/core/modules",
+      "url": "core/modules",
       "name": "Modules",
       "icon": "battery-automotive",
       "permission": "list modules"
@@ -166,7 +166,7 @@
     },
     {
       "type": "url",
-      "url": "{PRIMECC_URL}/core/roles",
+      "url": "/core/roles",
       "name": "Roles and Permission",
       "slug": "core.roles.index",
       "icon": "scale",

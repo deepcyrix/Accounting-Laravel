@@ -41,9 +41,14 @@ class SolarFlowSeeder extends Seeder
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         setPermissionsTeamId(1);
-        $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
-        $userRole = Role::whereName('User')->whereActiveOrganizationId(1)->first();
+        // $mgr = Role::whereName('Manager')->whereActiveOrganizationId(1)->first();
+        // $userRole = Role::whereName('User')->whereActiveOrganizationId(1)->first();
+        $mgr = Role::create(['name' => 'Manager', 'active_organization_id' => 1]);
+        $user = Role::create(['name' => 'User', 'active_organization_id' => 1]);
         $verbs = Verb::pluck('id');
+
+        $admin = Role::create(['name' => 'Administrator', 'active_organization_id' => null]);
+        // $admin->givePermissionTo(Permission::all());
 
         $permissions = [];
 
@@ -67,16 +72,19 @@ class SolarFlowSeeder extends Seeder
         $createModulePermissions($funds, 'funds');
         $createModulePermissions($reports, 'reports');
 
-        $permissions[] = 'list users';
+        // $permissions[] = 'list users';
         $mgr->syncPermissions($permissions);
 
         $organization = Organization::find(1);
         $organization->platforms()->attach(5);
 
+        $adminacct = User::find(1);
+        $adminacct->assignRole('Administrator');
         $user = User::find(2);
         // Check if the user is not already attached to the organization
         if (!$user->organizations->contains($user->active_organization_id)) {
             $user->organizations()->attach(1);
+            $user->assignRole('Manager');
         }
     }
 }

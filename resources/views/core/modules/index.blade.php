@@ -71,8 +71,8 @@
         </div>
       </div>
       <div class="mb-3">
-        <label class="form-label required">Type</label>
-        <select class="basic tblr-input-round" name="type" id="module-type" required>
+        <label class="form-label">Type</label>
+        <select class="basic tblr-input-round" name="type" id="module-type">
           <option>None</option>
           <option value="inflows">Inflows</option>
           <option value="outflows">Outflows</option>

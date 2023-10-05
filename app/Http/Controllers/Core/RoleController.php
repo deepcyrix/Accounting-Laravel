@@ -7,9 +7,12 @@ use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\RoleStoreRequest;
 use App\Http\Requests\RoleUpdateRequest;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
+use App\Models\Module;
+use App\Models\Organization;
+use App\Models\Role;
+use App\Models\Verb;
+use DB;
 
 class RoleController extends Controller
 {
@@ -47,30 +50,19 @@ class RoleController extends Controller
      */
     public function create()
     {
+        //$org = Organization::whereCode(vaultout($cipher))->first();
         $this->authorize('create roles');
         $role = Role::orderBy('id', 'DESC')->get();
-
+        $organizations = Organization::all(['id', 'name']);
         $permissions = Permission::all();
-        $entitiesx = [];
-        foreach ($permissions as $permission) {
-            $ranges = explode(' ', $permission->name);
-            if ($ranges == 'delete') {
-            }
-            if ($ranges == 'delete') {
-                $records = [
-                    'name'=>$ranges[2],
-                ];
-            } else {
-                $records = [
-                    'name'=>$ranges[1],
-                ];
-            }
 
-            array_push($entitiesx, $records['name']);
-        }
-        $entities = array_unique($entitiesx);
+        $entities = Module::with('verbs')->get();
+        $verbs = Verb::pluck('name');
 
-        return view('core.roles.create', compact('role', 'entities'));
+        return view(
+            'core.roles.create',
+            compact('role', 'verbs', 'entities', 'organizations', 'permissions')
+        );
     }
 
     /**
