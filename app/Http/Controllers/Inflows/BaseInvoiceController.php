@@ -584,6 +584,16 @@ class BaseInvoiceController extends Controller
                         throw new \Exception("$this->ucModuleSingle percent complete will exceed 100%.");
                     }
 
+                    $projectTerm = Project::findOrFail($request->project_id);
+                    $term = $projectTerm
+                        ->terms()
+                        ->where('percentage',$invs->quantity)
+                        ->where('invoice_id',null)
+                        ->orderBy('created_at', 'asc')
+                        ->first();
+                    $term->invoice_id = $invoice->id;
+                    $term->save();
+
                     // $invoiceCount = Invoice::where('project_id', $request->project_id)->count();
                     // if($invoiceCount > 0) {
                     //     $projectTerm = Project::findOrFail($request->project_id)
@@ -645,6 +655,22 @@ class BaseInvoiceController extends Controller
                     if ($this->projectPercents > 100) {
                         throw new \Exception("$this->ucModuleSingle percent complete will exceed 100%.");
                     }
+
+                    $projectTerm = Project::findOrFail($request->project_id);
+                    $term = $projectTerm
+                        ->terms()
+                        ->where('percentage',$invs->quantity)
+                        ->where('invoice_id',null)
+                        ->orderBy('created_at', 'asc')
+                        ->first();
+                    $currentTerm = $projectTerm
+                        ->terms()
+                        ->where('invoice_id',$invoice->id)
+                        ->first();
+                    $currentTerm->invoice_id = null;
+                    $currentTerm->save();
+                    $term->invoice_id = $invoice->id;
+                    $term->save();
                 }
                 $invi = InvoiceItem::updateOrCreate(
                     ['id' => $invs->id ?? ''],

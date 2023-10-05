@@ -10,10 +10,15 @@ class ContractTerm extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['project_id', 'description', 'demands', 'amount', 'percentage'];
+    protected $fillable = ['project_id', 'description', 'demands', 'amount', 'percentage','invoice_id'];
 
     public function project()
     {
         return $this->belongsTo(Project::class);
+    }
+
+    public function invoice()
+    {
+        return $this->belongsTo(Invoice::class);
     }
 }
