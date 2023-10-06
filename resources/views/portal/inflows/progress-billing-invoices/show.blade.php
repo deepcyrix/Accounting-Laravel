@@ -288,20 +288,27 @@
           @endswitch
         </div>
 
-        @if ($invoice->invoiceItems()->sum('qty') <= 100)
+        @foreach ($project->invoices as $invoice)
+          @foreach ($invoice->invoiceItems as $item)
+            @php
+              $sum = $item->sum('qty');
+            @endphp
+          @endforeach
+        @endforeach
+        @if($sum != 100)
           @if($invoice->currentStatus()->name != 'Draft')
-            <div class="col-md-6 col-lg-12">
-              <div class="card border-0 mb-3">
-                <div class="card-body row m-1">
-                  <a href="{{ route('portal.progress-billing-invoices.createDuplicate', $cipher) }}" class="btn btn-primary">
-                    Create Progress billing
-                  </a>
-                  <p class="text-muted form-text">
-                    Create here another invoice for the next phase of the progress billing
-                  </p>
-                </div>
+          <div class="col-md-6 col-lg-12">
+            <div class="card border-0 mb-3">
+              <div class="card-body row m-1">
+                <a href="{{ route('portal.progress-billing-invoices.createDuplicate', $cipher) }}" class="btn btn-primary">
+                  Create Progress billing
+                </a>
+                <p class="text-muted form-text">
+                  Create here another invoice for the next phase of the progress billing
+                </p>
               </div>
             </div>
+          </div>
           @endif
         @endif
 

@@ -97,6 +97,7 @@ class InterfaceController extends Controller
     {
         $project = Project::find($id);
         $terms = $project?->terms()
+            ->with('invoice')
             ->orderBy('created_at', 'asc')
             ->get();
 
