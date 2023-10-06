@@ -588,7 +588,7 @@ class BaseInvoiceController extends Controller
                     $term = $projectTerm
                         ->terms()
                         ->where('percentage',$invs->quantity)
-                        ->where('invoice_id',null)
+                        ->where('invoice_id','!=',$invoice->id)
                         ->orderBy('created_at', 'asc')
                         ->first();
                     $term->invoice_id = $invoice->id;
