@@ -72,9 +72,15 @@ class InterfaceController extends Controller
         ]);
     }
 
-    public function getProjects()
+    public function getProjects($customerId = null)
     {
-        $options = Project::organizationWide()->get();
+        if($customerId){
+            $options = Project::organizationWide()
+                ->customerWide($customerId)->get();
+        } else {
+            $options = Project::organizationWide()->get();
+        }
+
         $formattedOptions = [];
         foreach ($options as $option) {
             $formattedOptions[] = [

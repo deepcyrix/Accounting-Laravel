@@ -43,7 +43,7 @@ Route::middleware(['auth', 'verified', 'caffeinated'])->group(function () {
     Route::get('/save-signatories/{type}', [InterfaceController::class, 'saveSignatories'])
         ->name('signatories.store');
 
-    Route::get('/get-projects', [InterfaceController::class, 'getProjects']);
+    Route::get('/get-projects/{customerId}', [InterfaceController::class, 'getProjects']);
 
     Route::get('/get-project-details/{id}', [InterfaceController::class, 'getProject']);
     Route::get('/get-project-terms/{id}', [InterfaceController::class, 'getProjectTerms']);

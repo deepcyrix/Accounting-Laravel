@@ -32,9 +32,9 @@
       </div>
       <div class="col d-flex flex-column mb-4">
         <div class="card-body">
-          <h2 class="mt-1 mb-4">Project {{ $project->name }}</h2>
           <div class="row mb-3">
             <div class="col-4">
+              <h3 class="mt-1 mb-4">Project {{ $project->name }}</h3>
               <div class="mb-2">
                 <span class="me-1"><b>Project Amount:</b></span>
                 {{ monefy($project->amount) }}
@@ -50,60 +50,57 @@
               @endif
             </div>
             <div class="col-auto ms-auto">
-            </div>
-          </div>
-          <div>
-            <h3>Project Payment Terms</h3>
-            <div class="card mb-3">
-              <div class="table-responsive">
-                <table class="table card-table table-vcenter text-nowrap datatable">
-                  <thead>
-                    <tr>
-                      <th class="dtheader text-center">Percentage</th>
-                      <th class="dtheader text-end">Amount</th>
-                      <th class="dtheader">Description</th>
-                      <th class="dtheader">Demandables</th>
-                      <th class="dtheader">Created At</th>
-                      <th class="dtheader">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody class="entitybody">
-                    @forelse ($project->terms as $term)
-                    <tr>
-                      <td class="text-center">{{ $term->percentage }}%</td>
-                      <td class="text-end">{{ monefy($term->amount) }}</td>
-                      <td>{{ $term->description }}</td>
-                      <td>{{ $term->demands }}</td>
-                      <td>{{ $term->created_at }}</td>
-                      <td class="text-center">
-                        <span class="text-nowrap">
-                          <a class="me-1 update-record" data-id="{{ $term->id }}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
-                            <i class="ti ti-edit"></i>
-                          </a>
-                          <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.contract-terms.destroy', $term->id) }}"><i class="ti ti-trash text-danger"></i>
-                          </a>
-                        </span>
-                      </td>
-                    </tr>
-                    @empty
-                    <tr>
-                      <td colspan="10" class="text-center">
-                        @include('_partials.empty-table')
-                      </td>
-                    </tr>
-                    @endforelse
-                  </tbody>
-                  <tfooter>
-                    <tr>
-                      <th class="dtheader text-center">{{ $project->terms->sum('percentage') }}%</th>
-                      <th class="dtheader text-end">{{ monefy($project->terms->sum('amount')) }}</th>
-                      <th class="dtheader" colspan="4"></th>
-                    </tr>
-                  </tfooter>
-                </table>
+              <div>
+                <h3>Payment Terms</h3>
+                <div class="card-body mb-3">
+                  <div class="table-responsive">
+                    <table class="table card-table table-vcenter text-nowrap datatable">
+                      <thead>
+                        <tr>
+                          <th class="dtheader text-center">Percentage</th>
+                          <th class="dtheader text-end">Amount</th>
+                          {{-- <th class="dtheader">Created At</th> --}}
+                          <th class="dtheader text-center">Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody class="entitybody">
+                        @forelse ($project->terms as $term)
+                        <tr>
+                          <td class="text-center">{{ $term->percentage }}%</td>
+                          <td class="text-end">{{ monefy($term->amount) }}</td>
+                          {{-- <td>{{ date('Y-m-d h:i A', strtotime($term->created_at)) }}</td> --}}
+                          <td class="text-center">
+                            <span class="text-nowrap">
+                              <a class="me-1 update-record" data-id="{{ $term->id }}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                                <i class="ti ti-edit"></i>
+                              </a>
+                              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.contract-terms.destroy', $term->id) }}"><i class="ti ti-trash text-danger"></i>
+                              </a>
+                            </span>
+                          </td>
+                        </tr>
+                        @empty
+                        <tr>
+                          <td colspan="10" class="text-center">
+                            @include('_partials.empty-table')
+                          </td>
+                        </tr>
+                        @endforelse
+                      </tbody>
+                      <tfooter>
+                        <tr>
+                          <th class="dtheader text-center">{{ $project->terms->sum('percentage') }}%</th>
+                          <th class="dtheader text-end">{{ monefy($project->terms->sum('amount')) }}</th>
+                          <th class="dtheader" colspan="2"></th>
+                        </tr>
+                      </tfooter>
+                    </table>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
+
           <div id="tag_container">
             <h3>Project's Invoices</h3>
             <div class="card">

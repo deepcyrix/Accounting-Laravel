@@ -7,6 +7,7 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Outflows\PaymentRequest;
+use App\Models\Customer;
 use App\Models\MediaFile;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,6 +21,7 @@ class Project extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'customer_id',
         'code',
         'name',
         'start',
@@ -61,6 +63,11 @@ class Project extends Model
     public function organization()
     {
         return $this->belongsTo(Organization::class);
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
     }
 
     public function salesOrders()
@@ -106,6 +113,11 @@ class Project extends Model
     public function scopeOrganizationWide($query)
     {
         return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function scopeCustomerWide($query, $customerId)
+    {
+        return $query->where('customer_id', $customerId);
     }
 
     public static function boot()
