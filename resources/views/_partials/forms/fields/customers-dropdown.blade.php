@@ -15,7 +15,7 @@
   Can't find the customer? <a href="#" class="store-customer" data-bs-toggle="modal" data-bs-target="#modal-create">Click Here</a> to create.
 </p>
 
-<div class="fs-5">
+<div id="customer-details" class="fs-5 d-none">
   <div class="mb-1">
     <span class="me-1">TIN:</span>
     <span id="span-tin" class="badge badge-outline text-pink text-capitalize fw-normal fs-6">No TIN found</span>
