@@ -1,6 +1,8 @@
 <script>
   $(document).ready(function() {
     var select2Project = $('#project-select');
+    var select2Customer = $('#customer-select');
+    var select2CustomerValue = select2Customer.val();
     var preloadedData;
     var isSelect2Initialized = false;
 
@@ -11,7 +13,7 @@
       }
 
       $.ajax({
-        url: '/get-projects',
+        url: '/get-projects/' + select2CustomerValue,
         dataType: 'json',
         success: function (data) {
           preloadedData = data; // Store the data in the variable

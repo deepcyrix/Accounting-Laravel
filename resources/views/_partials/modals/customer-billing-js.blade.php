@@ -95,6 +95,7 @@ function toggleCustomerInfo(elementId, type, value, color) {
 // Selection Changes
 $('.customerselect').on('select2:select', function(e) {
   const selectedValue = e.params.data.id;
+  $('#customer-details').removeClass('d-none');
   var editLink = $('#edit-link');
   if (!editLink.is(":visible")) {
     editLink.toggle(true);

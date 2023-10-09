@@ -24,6 +24,7 @@
     @include('_layouts.structure.styles')
     <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}">
     @yield('vendor-styles')
+    @stack('styles')
     @yield('page-styles')
   </head>
   <body data-framework="laravel">
@@ -53,7 +54,7 @@
     @include('_layouts.structure.scripts')
 
     @yield('vendor-scripts')
-
+    @stack('scripts')
     @yield('page-scripts')
 
   </body>
