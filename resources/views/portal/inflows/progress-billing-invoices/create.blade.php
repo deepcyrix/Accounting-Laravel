@@ -567,7 +567,7 @@ var taxcodes = @json($taxcodes);
 
 var ItemTotal = function() {
   var self = this;
-  self.projectAmt = ko.observable(0);
+  self.projectAmt = ko.observable(0.00);
   self.invItems = ko.observable();
   self.invDowns = ko.observable();
   self.invStatus = ko.observable();

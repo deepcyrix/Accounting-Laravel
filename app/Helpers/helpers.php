@@ -603,10 +603,21 @@ function activeMenu($route, $group = null)
     $currentRoute = Route::currentRouteName();
     $routeArr = explode('.', $currentRoute);
 
-    if ($currentRoute == $route || ($group && isset($routeArr[1]) && $group == $routeArr[1])) {
+    if ($currentRoute == $route ||
+        ($group && isset($routeArr[1]) && $group == $routeArr[1])) {
         return 'active';
     }
 
+    return '';
+}
+
+function activeSideMenu($route, $label = null)
+{
+    $currentRoute = Route::currentRouteName();
+    if ($currentRoute == $route ||
+        (Str::contains(request()->route()->getName(), $label))) {
+            return 'active';
+    }
     return '';
 }
 

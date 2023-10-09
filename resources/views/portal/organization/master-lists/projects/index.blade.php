@@ -4,19 +4,18 @@
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<style type="text/css">
+  .dtheader {
+    background: #fff !important; color: #1ea1f1 !important; /*206bc4*/
+  }
+</style>
 @endsection
 
 @section('header-actions')
 @endsection
 
 @section('content')
-{{-- <div class="container-fluid">
-  My  {{ auser()->organization->name }} permissions:<br><br>
-  @foreach(auser()->getAllPermissions() as $perm)
-    <li>{{ $perm->name }}</li>
-  @endforeach
-</div> --}}
-<div class="container-xl">
+<div class="container-fluid">
   <div class="card">
     <div class="row g-0">
       <div class="col-3 d-md-block border-end">

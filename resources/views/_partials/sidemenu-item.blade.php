@@ -1,4 +1,4 @@
-<a href="{{ route($route) }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu($route) }}">
+<a href="{{ route($route) }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeSideMenu($route, strtolower($label)) }}">
   <div class="row">
     <div class="col-auto">
         <div class="sw-9 sh-10 d-inline-block d-flex justify-content-center align-items-center">
