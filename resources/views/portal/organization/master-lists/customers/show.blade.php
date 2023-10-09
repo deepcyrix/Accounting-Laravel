@@ -4,13 +4,18 @@
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<style type="text/css">
+  .dtheader {
+    background: #fff !important; color: #1ea1f1 !important; /*206bc4*/
+  }
+</style>
 @endsection
 
 @section('header-actions')
 @endsection
 
 @section('content')
-<div class="container-xl">
+<div class="container-fluid">
   <div class="card">
     <div class="row g-0">
       <div class="col-3 d-md-block border-end">
@@ -164,16 +169,8 @@
                     @endforeach
                     @empty
                     <tr>
-                      <td colspan="6" class="text-center">
-                        <div class="empty">
-                          <div class="mb-3">
-                            <i class="ti ti-mood-sad icon" style="font-size: 3rem"></i>
-                          </div>
-                          <p class="empty-title">No results found</p>
-                          <p class="empty-subtitle text-muted">
-                            Try adjusting your search or filter to find what you're looking for.
-                          </p>
-                        </div>
+                      <td colspan="10" class="text-center">
+                        @include('_partials.empty-table')
                       </td>
                     </tr>
                     @endforelse

@@ -15,7 +15,7 @@
 @endsection
 
 @section('content')
-<div class="container-xl">
+<div class="container-fluid">
   <div class="card">
     <div class="row g-0">
       <div class="col-3 d-md-block border-end">
