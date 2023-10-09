@@ -108,6 +108,7 @@
                         </tr>
                         @endforelse
                       </tbody>
+                      @if($project->terms?->count() > 0)
                       <tfooter>
                         <tr>
                           <th class="dtheader text-center">{{ $project->terms->sum('percentage') }}%</th>
@@ -115,6 +116,7 @@
                           <th class="dtheader" colspan="2"></th>
                         </tr>
                       </tfooter>
+                      @endif
                     </table>
                   </div>
                 </div>

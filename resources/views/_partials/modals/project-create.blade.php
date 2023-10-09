@@ -48,9 +48,11 @@
               </div>
             </div>
             <div class="col-12 mb-3">
-              <label for="organization" class="form-label">Organization</label>
-              <select name="organization_id" class="form-select" readonly id="organization">
-                <option value="{{ auser()->organization->id }}" selected>{{ auser()->organization->name }}</option>
+              <label for="customer_id" class="form-label">Customer</label>
+              <select name="customer_id" class="form-select customerselect" readonly id="customer">
+                @foreach(auser()->organization?->customers as $customer)
+                  <option value="{{ $customer->id }}">{{ $customer?->entry }}</option>
+                @endforeach
               </select>
             </div>
             <div class="col-12 mb-3">
@@ -70,3 +72,15 @@
     </div>
   </div>
 </div>
+
+@push('scripts')
+  <script type="text/javascript">
+    $('.customerselect').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+      placeholder: "Select Customer",
+      allowClear: true,
+      dropdownParent: $('#project-create-modal')
+    });
+  </script>
+@endpush
