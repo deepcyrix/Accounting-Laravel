@@ -4,12 +4,19 @@ namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
 use App\Models\Inflows\ContractTerm;
+use App\Http\Requests\ProjectTermStoreRequest;
+use App\Http\Requests\ProjectTermUpdateRequest;
 use App\Models\Project;
 use Illuminate\Http\Request;
 
 class ContractTermController extends Controller
 {
-    public function store(Request $request)
+    public function fetch()
+    {
+
+    }
+
+    public function store(ProjectTermStoreRequest $request)
     {
         $project = Project::whereCode(vaultout($request->project_cipher))->first();
         if (!$project) {
@@ -47,6 +54,7 @@ class ContractTermController extends Controller
             'amount' => $amountGiven,
             'description' => $request->description,
             'demands' => $request->demands,
+            'label' => $request->label,
         ]);
 
         return redirect()
@@ -61,7 +69,7 @@ class ContractTermController extends Controller
         return response()->json($term);
     }
 
-    public function update(Request $request, $id)
+    public function update(ProjectTermUpdateRequest $request, $id)
     {
         $project = Project::whereCode(vaultout($request->project_cipher))->first();
         if (!$project) {

@@ -12,15 +12,6 @@
 @endsection
 
 @section('header-actions')
-<div class="col-auto ms-auto">
-  <div class="btn-list">
-    <a class="ms-1 store-record btn btn-primary" href="javascript:void(0);"
-      data-bs-toggle="offcanvas" data-bs-target="#entity-add"
-      role="button" aria-controls="offcanvasEnd">
-        <i class="ti ti-plus icon"></i> Add Contract Term
-    </a>
-  </div>
-</div>
 @endsection
 
 @section('content')
@@ -33,42 +24,72 @@
       <div class="col d-flex flex-column mb-4">
         <div class="card-body">
           <div class="row mb-3">
-            <div class="col-4">
-              <h3 class="mt-1 mb-4">Project {{ $project->name }}</h3>
-              <div class="mb-2">
-                <span class="me-1"><b>Project Amount:</b></span>
-                {{ monefy($project->amount) }}
+            <div class="col-6">
+              <div class="card">
+                <div class="card-header p-3">
+                  <h3 class="card-title">
+                    Project <b>{{ $project->name }}</b>
+                  </h3>
+                  <div class="card-actions">
+                    <a href="#">
+                      Edit
+                      <i class="ti ti-edit icon"></i>
+                    </a>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <dl class="row">
+                    <dt class="col-5">Customer:</dt>
+                    <dd class="col-7">{{ $project->customer?->entry ?? 'None' }}</dd>
+                    <dt class="col-5">Code:</dt>
+                    <dd class="col-7">{{ $project->code }}</dd>
+                    <dt class="col-5">Amount:</dt>
+                    <dd class="col-7">{{ monefy($project->amount) }}</dd>
+                    <dt class="col-5">Contract File:</dt>
+                    <dd class="col-7">
+                      @if($project->hasFormFile())
+                        <a href="{{ route('portal.media-files.retrieve', $project->ff_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded Contract</a>
+                      @else
+                        @include('_partials.forms.contract-file-upload', [
+                          'url' => route('portal.projects.upload', $cipher),
+                          'entity' => 'Project Contract'
+                        ])
+                      @endif
+                    </dd>
+                  </dl>
+                </div>
               </div>
-              @if($project->hasFormFile())
-                <span class="me-1"><b>Contract File:</b></span>
-                <a href="{{ route('portal.media-files.retrieve', $project->ff_uuid) }}" target="_blank"><i class="ti ti-file-symlink me-1"></i>View uploaded Contract</a>
-              @else
-                @include('_partials.forms.contract-file-upload', [
-                  'url' => route('portal.projects.upload', $cipher),
-                  'entity' => 'Project Contract'
-                ])
-              @endif
             </div>
-            <div class="col-auto ms-auto">
-              <div>
-                <h3>Payment Terms</h3>
-                <div class="card-body mb-3">
+            <div class="col-6">
+              <div class="card">
+                <div class="card-header p-3">
+                  <h3 class="card-title">
+                    Payment Terms
+                  </h3>
+                  <div class="card-actions">
+                    <a href="javascript:void(0);" class="store-record" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                      Add
+                      <i class="ti ti-plus icon"></i>
+                    </a>
+                  </div>
+                </div>
+                <div class="card-body p-0">
                   <div class="table-responsive">
                     <table class="table card-table table-vcenter text-nowrap datatable">
                       <thead>
                         <tr>
+                          <th class="dtheader text-center">Label</th>
                           <th class="dtheader text-center">Percentage</th>
                           <th class="dtheader text-end">Amount</th>
-                          {{-- <th class="dtheader">Created At</th> --}}
                           <th class="dtheader text-center">Actions</th>
                         </tr>
                       </thead>
                       <tbody class="entitybody">
                         @forelse ($project->terms as $term)
                         <tr>
+                          <td class="text-center">{{ $term->label }}</td>
                           <td class="text-center">{{ $term->percentage }}%</td>
                           <td class="text-end">{{ monefy($term->amount) }}</td>
-                          {{-- <td>{{ date('Y-m-d h:i A', strtotime($term->created_at)) }}</td> --}}
                           <td class="text-center">
                             <span class="text-nowrap">
                               <a class="me-1 update-record" data-id="{{ $term->id }}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
@@ -243,6 +264,13 @@
       <b>Project Amount: </b> {{ monefy($project->amount) }}
       </div>
       <div class="mb-3">
+        <label class="form-label required">Label</label>
+        <input type="text" class="form-control" name="label" placeholder="Enter label" id="validationLabel">
+        @include('_partials.validation', [
+            'invalid' => 'enter label'
+          ])
+      </div>
+      <div class="mb-3">
         <label class="form-label required">Percentage(%)</label>
         <input type="number" class="form-control" name="percentage" placeholder="Enter percentage" id="validationPercentage" max="100" step="0.01" required>
         {{-- oninput="checkInput(this)" --}}
@@ -280,6 +308,7 @@
 
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
 @endsection
 
 @section('page-scripts')
@@ -335,6 +364,7 @@
       offcanvas.find('#validationDesc').val(data.description);
       offcanvas.find('#validationPercentage').val(data.percentage);
       offcanvas.find('#validationDemands').val(data.demands);
+      offcanvas.find('#validationLabel').val(data.label);
       offcanvas.find('#form-submit-btn').text('Save changes');
     });
   });
