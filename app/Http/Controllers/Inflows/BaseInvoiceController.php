@@ -591,8 +591,10 @@ class BaseInvoiceController extends Controller
                         ->where('invoice_id','!=',$invoice->id)
                         ->orderBy('created_at', 'asc')
                         ->first();
-                    $term->invoice_id = $invoice->id;
-                    $term->save();
+                    if($term) {
+                        $term->invoice_id = $invoice->id;
+                        $term->save();
+                    }
 
                     // $invoiceCount = Invoice::where('project_id', $request->project_id)->count();
                     // if($invoiceCount > 0) {

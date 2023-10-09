@@ -1,6 +1,8 @@
 <script type = "text/javascript" >
 // Page loading related
-var select2Element = $('#customer-select');
+var custElmt = $('#customer-select');
+var projElmt = $('#project-select');
+
 var preloadedData;
 function loadInitialData() {
   $.ajax({
@@ -17,11 +19,12 @@ function loadInitialData() {
 }
 
 function initializeSelect2(data) {
-  select2Element.select2({
+  custElmt.select2({
     data: data, // Use the preloaded data
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select Customer",
+    allowClear: true,
   });
 }
 
@@ -72,7 +75,7 @@ function setDefaultCustomer($id) {
     url: '/get-customer-details/' + customer_id,
   }).then(function(response) {
     var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
-    select2Element.append(selectedOption).trigger('change');
+    custElmt.append(selectedOption).trigger('change');
     displayResponse(response);
   });
 }
@@ -94,20 +97,37 @@ function toggleCustomerInfo(elementId, type, value, color) {
 
 // Selection Changes
 $('.customerselect').on('select2:select', function(e) {
-  const selectedValue = e.params.data.id;
+  const custId = e.params.data.id;
   $('#customer-details').removeClass('d-none');
   var editLink = $('#edit-link');
   if (!editLink.is(":visible")) {
     editLink.toggle(true);
   }
   $.ajax({
-    url: '/get-customer-details/' + selectedValue,
+    url: '/get-customer-details/' + custId,
     type: 'GET',
     success: function(response) {
       displayResponse(response);
     },
     error: function(error) {
       console.error(error);
+    }
+  });
+  $.ajax({
+    url: '/get-projects/' + custId,
+    method: 'GET',
+    dataType: 'json',
+    success: function (data) {
+      projElmt.empty();
+      projElmt.append('<option value=""></option>');
+      projElmt.select2({
+        data: data,
+        dropdownAutoWidth: true,
+        width: '100%',
+        placeholder: "Select Project",
+        allowClear: true,
+      });
+      // projElmt.trigger('change');
     }
   });
 });
@@ -235,7 +255,7 @@ $(document).ready(function() {
       success: function(response) {
         $('#modal-create').modal('hide');
         const cust_id = response.customer_edit_id;
-        select2Element.empty();
+        custElmt.empty();
         loadInitialData();
         if(cust_id){
           setDefaultCustomer(cust_id);

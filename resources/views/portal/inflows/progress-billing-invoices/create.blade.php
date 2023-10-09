@@ -111,6 +111,9 @@
                               <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
                                 {{-- <option value="" selected disabled>Select VAT Type</option> --}}
                                 <option value="VATable" selected>VAT Sales</option>
+                                <option value="VAT Zero_Rated">Zero Rated</option>
+                                <option value="VAT Exempt">VAT Exempt</option>
+                                <option value="Non VAT">Non VAT</option>
                               </select>
                             </td>
                           </tr>
@@ -356,7 +359,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
-  @include('_partials.modals.customer-create-js')
+  @include('_partials.modals.customer-billing-js')
   @include('_partials.modals.project-billing-js')
 @endsection
 

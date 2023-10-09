@@ -111,6 +111,7 @@
                       @if($project->terms?->count() > 0)
                       <tfooter>
                         <tr>
+                          <th class="text-center">Total:</th>
                           <th class="dtheader text-center">{{ $project->terms->sum('percentage') }}%</th>
                           <th class="dtheader text-end">{{ monefy($project->terms->sum('amount')) }}</th>
                           <th class="dtheader" colspan="2"></th>

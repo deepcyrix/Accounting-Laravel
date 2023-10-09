@@ -1,7 +1,6 @@
 <script type = "text/javascript" >
 // Page loading related
 var select2Element = $('#customer-select');
-var select2Project = $('#project-select');
 var preloadedData;
 function loadInitialData() {
   $.ajax({
@@ -98,7 +97,6 @@ function toggleCustomerInfo(elementId, type, value, color) {
 $('.customerselect').on('select2:select', function(e) {
   const selectedValue = e.params.data.id;
   $('#customer-details').removeClass('d-none');
-  // select2Project.empty();
   var editLink = $('#edit-link');
   if (!editLink.is(":visible")) {
     editLink.toggle(true);
