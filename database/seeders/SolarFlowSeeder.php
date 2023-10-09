@@ -25,9 +25,10 @@ class SolarFlowSeeder extends Seeder
         $banking = ['Bank Account', 'Bank Transaction'];
         $funds = ['Custodian', 'Fund Account', 'Fund Transaction'];
         $reports = ['Cash Position', 'Rolling Cash Forecast'];
+        $others = ['User','Module','Role','Permission'];
 
         // Refresh related entries on primecc
-        $modules = array_merge($inflows, $outflows, $banking, $funds, $reports);
+        $modules = array_merge($inflows, $outflows, $banking, $funds, $reports,$others);
         // Delete modules
         Module::whereIn('name', $modules)->delete();
 
@@ -71,9 +72,11 @@ class SolarFlowSeeder extends Seeder
         $createModulePermissions($banking, 'banking');
         $createModulePermissions($funds, 'funds');
         $createModulePermissions($reports, 'reports');
+        $mgr->syncPermissions($permissions);
+        $createModulePermissions($others, 'others');
 
         // $permissions[] = 'list users';
-        $mgr->syncPermissions($permissions);
+
 
         $organization = Organization::find(1);
         $organization->platforms()->attach(5);

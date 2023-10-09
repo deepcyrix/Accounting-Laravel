@@ -152,7 +152,14 @@
     },
     {
       "type": "url",
-      "url": "core/modules",
+      "url": "/core/organization-roles",
+      "name": "Organization Role Management",
+      "icon": "license",
+      "permission": "list modules"
+    },
+    {
+      "type": "url",
+      "url": "/core/modules",
       "name": "Modules",
       "icon": "battery-automotive",
       "permission": "list modules"

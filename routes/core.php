@@ -9,6 +9,7 @@ use App\Http\Controllers\Core\ExcelController;
 use App\Http\Controllers\Core\InterfaceController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ModuleController;
+use App\Http\Controllers\Core\OrgRoleManagementController;
 use App\Http\Controllers\Core\PermissionController;
 use App\Http\Controllers\Core\PerspectiveController;
 use App\Http\Controllers\Core\ProjectController;
@@ -83,6 +84,8 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/permissions', PermissionController::class);
     Route::post('/permissions/batch-delete', [PermissionController::class, 'batchDelete'])->name('permissions.batchDelete');
     Route::post('/permissions/fetch', [PermissionController::class, 'fetch'])->name('permissions.fetch');
+
+    Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index','edit','update']);
 
     //Timezone
     Route::resource('/timezones', TimezoneController::class)->except(['create', 'show', 'edit']);

@@ -74,7 +74,11 @@ class RoleController extends Controller
     public function store(RoleStoreRequest $request)
     {
         $this->authorize('create roles');
-        $role = Role::create(['name' => $request->role]);
+        $role = Role::create([
+            'name' => $request->role,
+            'active_organization_id' => $request->active_organization_id,
+        ]);
+
         $role->syncPermissions($request->permissions);
 
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
@@ -103,31 +107,21 @@ class RoleController extends Controller
      */
     public function edit($id)
     {
-        $this->authorize('update roles');
         $role = Role::find($id);
-        $rolePermissions = DB::table('role_has_permissions')->where('role_has_permissions.role_id', $id)
+        // $org = Organization::whereCode(vaultout($cipher))->firstOrFail();
+        $this->authorize('update', $role);
+        $permissions = Permission::all();
+
+        $entities = Module::with('verbs')->get();
+        $verbs = Verb::pluck('name');
+
+        $rolePermissions = DB::table('role_has_permissions')->where('role_has_permissions.role_id', $role->id)
             ->pluck('role_has_permissions.permission_id', 'role_has_permissions.permission_id')
             ->all();
-        $permissions = Permission::all();
-        $entitiesx = [];
-        foreach ($permissions as $permission) {
-            $ranges = explode(' ', $permission->name);
-            if ($ranges[1] == 'delete') {
-                $records = [
-                    'name'=>$ranges[2],
-                ];
-            } else {
-                $records = [
-                    'name'=>$ranges[1],
-                ];
-            }
-
-            // $entities->push(array_unique($records));
-            array_push($entitiesx, $records['name']);
-        }
-        $entities = array_unique($entitiesx);
-
-        return view('core.roles.edit', compact('role', 'rolePermissions', 'entities'));
+        return view(
+            'core.roles.edit',
+            compact('role', 'verbs', 'entities', 'permissions', 'rolePermissions')
+        );
     }
 
     /**

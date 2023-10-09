@@ -15,7 +15,7 @@ class Role extends SpatieRole
     protected $searchableFields = ['*'];
 
     protected $connection = 'mysql';
-    protected $fillable = ['name', 'guard', 'active_organization_id'];
+    // protected $fillable = ['name', 'guard', 'active_organization_id'];
 
     public function organization()
     {

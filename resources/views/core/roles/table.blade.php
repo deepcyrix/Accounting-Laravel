@@ -6,6 +6,7 @@
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">Id</th>
           <th class="dtheader">Name</th>
+          <th class="dtheader">Organization</th>
           <th class="dtheader">Created</th>
           <th class="dtheader">Actions</th>
         </tr>
@@ -17,6 +18,7 @@
             </td>
             <td>{{ $role->id }}</td>
             <td>{{ $role->name }}</td>
+            <td>{{ $role->organization->name }}</td>
             <td>{{ $role->created_at->diffForHumans() }}</td>
             <td>
               <span class="text-nowrap">

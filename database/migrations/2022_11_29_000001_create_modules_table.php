@@ -12,14 +12,20 @@ return new class extends Migration {
      */
     public function up()
     {
-        if (!Schema::connection('mysql2')->hasTable('modules')) {
-            Schema::connection('mysql2')->create('modules', function (Blueprint $table) {
-                $table->bigIncrements('id');
-                $table->string('name');
-                $table->enum('type', ['inflows', 'outflows'])->nullable();
-                $table->timestamps();
-            });
-        }
+        // if (!Schema::connection('mysql2')->hasTable('modules')) {
+        //     Schema::connection('mysql2')->create('modules', function (Blueprint $table) {
+        //         $table->bigIncrements('id');
+        //         $table->string('name');
+        //         $table->enum('type', ['inflows', 'outflows'])->nullable();
+        //         $table->timestamps();
+        //     });
+        // }
+        Schema::create('modules', function (Blueprint $table) {
+            $table->bigIncrements('id');
+            $table->string('name');
+            $table->string('type')->nullable();
+            $table->timestamps();
+        });
     }
 
     /**
