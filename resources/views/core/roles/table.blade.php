@@ -18,7 +18,7 @@
             </td>
             <td>{{ $role->id }}</td>
             <td>{{ $role->name }}</td>
-            <td>{{ $role->organization->name }}</td>
+            <td>{{ $role->organization?->name }}</td>
             <td>{{ $role->created_at->diffForHumans() }}</td>
             <td>
               <span class="text-nowrap">

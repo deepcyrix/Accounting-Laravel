@@ -63,7 +63,6 @@ class OrgRoleManagementController extends Controller
         compact(
             'roles',
             'users',
-            'permissions',
             'breadcrumbs',
             'search',
             'organizations',
