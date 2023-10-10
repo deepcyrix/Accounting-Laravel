@@ -34,6 +34,17 @@
               </div>
             </div>
             <div class="row">
+              <div class="col-6 mb-2">
+                <label for="form-label">Organization</label>
+                  <select name="active_organization_id" class="form-control">
+                    <option value="0">-- SELECT ORGANIZATION --</option>
+                    @foreach ($organizations as $org)
+                      <option value="{{ $org->id }}">{{ $org->name }}</option>
+                    @endforeach
+                  </select>
+              </div>
+            </div>
+            <div class="row">
               <div class="row">
                 <div class="col-md-12">
                   <div class="form-check">

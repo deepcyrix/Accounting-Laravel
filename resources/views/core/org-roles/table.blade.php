@@ -33,7 +33,8 @@
                 </span>
               @endforeach
               @empty
-                @foreach($user->roles()->get() as $role)
+                {{ setPermissionsTeamId(1) }}
+                @foreach($user->roles as $role)
                   <span class="badge bg-primary text-capitalize fw-normal fs-6 mb-2">
                     {{ $role->name }}
                   </span>

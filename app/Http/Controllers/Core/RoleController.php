@@ -76,7 +76,7 @@ class RoleController extends Controller
         $this->authorize('create roles');
         $role = Role::create([
             'name' => $request->role,
-            'active_organization_id' => $request->active_organization_id,
+            'active_organization_id' => $request->active_organization_id != 0 ? $request->active_organization_id : null,
         ]);
 
         $role->syncPermissions($request->permissions);
@@ -114,13 +114,14 @@ class RoleController extends Controller
 
         $entities = Module::with('verbs')->get();
         $verbs = Verb::pluck('name');
+        $organizations = Organization::all(['id', 'name']);
 
         $rolePermissions = DB::table('role_has_permissions')->where('role_has_permissions.role_id', $role->id)
             ->pluck('role_has_permissions.permission_id', 'role_has_permissions.permission_id')
             ->all();
         return view(
             'core.roles.edit',
-            compact('role', 'verbs', 'entities', 'permissions', 'rolePermissions')
+            compact('role', 'verbs', 'entities', 'permissions', 'rolePermissions','organizations')
         );
     }
 
@@ -136,6 +137,7 @@ class RoleController extends Controller
         $this->authorize('update roles');
         $role = Role::find($id);
         $role->name = $request->name;
+        $role->active_organization_id = $request->active_organization_id != 0 ? $request->active_organization_id : null;
         $role->save();
 
         $role->syncPermissions($request->permissions);

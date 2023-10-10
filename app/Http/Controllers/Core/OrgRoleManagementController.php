@@ -22,6 +22,7 @@ class OrgRoleManagementController extends Controller
 
         $search = $request->get('search', '');
         $users = User::search($search)
+            ->with('roles')
             ->paginate(10)
             ->withQueryString();
         $roles = Role::all();
@@ -72,7 +73,7 @@ class OrgRoleManagementController extends Controller
 
     public function edit($id)
     {
-        $user = User::find($id);
+        $user = User::with('roles')->find($id);
         $roles = [];
         foreach ($user->organizations as $org) {
             setPermissionsTeamId($org->id);
@@ -88,7 +89,7 @@ class OrgRoleManagementController extends Controller
             $organizations->push(0);
         }
         if (empty($roles)) {
-            $roles = $user->roles()->pluck('id');
+            $roles = $user->roles->pluck('id');
             $organizations = [0];
         }
 
@@ -112,7 +113,7 @@ class OrgRoleManagementController extends Controller
                 $role = Role::find($role);
                 setPermissionsTeamId($role->active_organization_id);
                 if(empty($role->active_organization_id)){
-                    setPermissionsTeamId($user->active_organization_id);
+                    setPermissionsTeamId(1);
                 }
                 $user->assignRole($role->name);
                 setPermissionsTeamId($user->active_organization_id);
