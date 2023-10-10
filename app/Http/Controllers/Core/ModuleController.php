@@ -10,6 +10,8 @@ use App\Models\Module;
 use App\Models\Permission;
 use App\Models\Verb;
 use Illuminate\Http\Request;
+// use Spatie\Permission\Models\Permission;
+use Str;
 
 class ModuleController extends Controller
 {
@@ -79,8 +81,11 @@ class ModuleController extends Controller
         $this->authorize('update', $module);
 
         //$verbs = Verb::pluck('name');
-        $permissions = Permission::select('id')->where('name', 'LIKE', '%' . $module->name . '%')->get();
+        //$permissions = Permission::select('id')->where('name', 'LIKE', '%' . $module->name . '%')->get();
+        $pluralized = Str::plural(Str::lower(Str::replace(' ', '', $module->name)));
+        $permissions = Permission::select('id')->where('name', 'LIKE', '%'. $pluralized .'%')->pluck('id');
         Permission::whereIn('id', $permissions)->delete();
+        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         $module->verbs()->detach();
         $module->verbs()->attach($request->verbs);

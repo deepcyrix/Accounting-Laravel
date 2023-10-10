@@ -7,9 +7,12 @@ use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\RoleStoreRequest;
 use App\Http\Requests\RoleUpdateRequest;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
+use App\Models\Module;
+use App\Models\Organization;
+use App\Models\Role;
+use App\Models\Verb;
+use DB;
 
 class RoleController extends Controller
 {
@@ -47,30 +50,19 @@ class RoleController extends Controller
      */
     public function create()
     {
+        //$org = Organization::whereCode(vaultout($cipher))->first();
         $this->authorize('create roles');
         $role = Role::orderBy('id', 'DESC')->get();
-
+        $organizations = Organization::all(['id', 'name']);
         $permissions = Permission::all();
-        $entitiesx = [];
-        foreach ($permissions as $permission) {
-            $ranges = explode(' ', $permission->name);
-            if ($ranges == 'delete') {
-            }
-            if ($ranges == 'delete') {
-                $records = [
-                    'name'=>$ranges[2],
-                ];
-            } else {
-                $records = [
-                    'name'=>$ranges[1],
-                ];
-            }
 
-            array_push($entitiesx, $records['name']);
-        }
-        $entities = array_unique($entitiesx);
+        $entities = Module::with('verbs')->get();
+        $verbs = Verb::pluck('name');
 
-        return view('core.roles.create', compact('role', 'entities'));
+        return view(
+            'core.roles.create',
+            compact('role', 'verbs', 'entities', 'organizations', 'permissions')
+        );
     }
 
     /**
@@ -82,7 +74,11 @@ class RoleController extends Controller
     public function store(RoleStoreRequest $request)
     {
         $this->authorize('create roles');
-        $role = Role::create(['name' => $request->role]);
+        $role = Role::create([
+            'name' => $request->role,
+            'active_organization_id' => $request->active_organization_id != 0 ? $request->active_organization_id : null,
+        ]);
+
         $role->syncPermissions($request->permissions);
 
         app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
@@ -111,31 +107,22 @@ class RoleController extends Controller
      */
     public function edit($id)
     {
-        $this->authorize('update roles');
         $role = Role::find($id);
-        $rolePermissions = DB::table('role_has_permissions')->where('role_has_permissions.role_id', $id)
+        // $org = Organization::whereCode(vaultout($cipher))->firstOrFail();
+        $this->authorize('update', $role);
+        $permissions = Permission::all();
+
+        $entities = Module::with('verbs')->get();
+        $verbs = Verb::pluck('name');
+        $organizations = Organization::all(['id', 'name']);
+
+        $rolePermissions = DB::table('role_has_permissions')->where('role_has_permissions.role_id', $role->id)
             ->pluck('role_has_permissions.permission_id', 'role_has_permissions.permission_id')
             ->all();
-        $permissions = Permission::all();
-        $entitiesx = [];
-        foreach ($permissions as $permission) {
-            $ranges = explode(' ', $permission->name);
-            if ($ranges[1] == 'delete') {
-                $records = [
-                    'name'=>$ranges[2],
-                ];
-            } else {
-                $records = [
-                    'name'=>$ranges[1],
-                ];
-            }
-
-            // $entities->push(array_unique($records));
-            array_push($entitiesx, $records['name']);
-        }
-        $entities = array_unique($entitiesx);
-
-        return view('core.roles.edit', compact('role', 'rolePermissions', 'entities'));
+        return view(
+            'core.roles.edit',
+            compact('role', 'verbs', 'entities', 'permissions', 'rolePermissions','organizations')
+        );
     }
 
     /**
@@ -150,6 +137,7 @@ class RoleController extends Controller
         $this->authorize('update roles');
         $role = Role::find($id);
         $role->name = $request->name;
+        $role->active_organization_id = $request->active_organization_id != 0 ? $request->active_organization_id : null;
         $role->save();
 
         $role->syncPermissions($request->permissions);

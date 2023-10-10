@@ -151,8 +151,15 @@
       "permission": "list timezones"
     },
     {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/modules",
+      "type": "",
+      "url": "/core/organization-roles",
+      "name": "Organization Role Management",
+      "icon": "license",
+      "permission": "list modules"
+    },
+    {
+      "type": "",
+      "url": "/core/modules",
       "name": "Modules",
       "icon": "battery-automotive",
       "permission": "list modules"
@@ -165,16 +172,16 @@
       "permission": "list verbs"
     },
     {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/roles",
+      "type": "",
+      "url": "/core/roles",
       "name": "Roles and Permission",
       "slug": "core.roles.index",
       "icon": "scale",
       "permission": "list roles"
     },
     {
-      "type": "url",
-      "url": "{PRIMECC_URL}/core/permissions",
+      "type": "",
+      "url": "/core/permissions",
       "name": "Module Permissions",
       "slug": "core.permissions.index",
       "icon": "lock-open",

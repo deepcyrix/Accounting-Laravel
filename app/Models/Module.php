@@ -11,7 +11,7 @@ class Module extends Model
     use HasFactory;
     use Searchable;
 
-    protected $connection = 'mysql2';
+    protected $connection = 'mysql';
     protected $fillable = ['name', 'type'];
     protected $searchableFields = ['*'];
 

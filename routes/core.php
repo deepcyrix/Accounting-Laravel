@@ -9,6 +9,7 @@ use App\Http\Controllers\Core\ExcelController;
 use App\Http\Controllers\Core\InterfaceController;
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Core\ModuleController;
+use App\Http\Controllers\Core\OrgRoleManagementController;
 use App\Http\Controllers\Core\PermissionController;
 use App\Http\Controllers\Core\PerspectiveController;
 use App\Http\Controllers\Core\ProjectController;
@@ -55,7 +56,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     // Route::get('/', [HomeController::class, 'index'])->name('home');
 
     Route::post('/modules/batch-delete', [ModuleController::class, 'batchDelete'])->name('modules.batchDelete');
-    Route::resource('modules', ModuleController::class)->except(['create', 'show', 'edit'])->middleware(['auth', 'verified']);
+    Route::resource('modules', ModuleController::class)->except(['create', 'show'])->middleware(['auth', 'verified']);
     Route::post('/verbs/batch-delete', [VerbController::class, 'batchDelete'])->name('verbs.batchDelete');
     Route::resource('verbs', VerbController::class)->except(['create', 'show', 'edit'])->middleware(['auth', 'verified']);
 
@@ -83,6 +84,8 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/permissions', PermissionController::class);
     Route::post('/permissions/batch-delete', [PermissionController::class, 'batchDelete'])->name('permissions.batchDelete');
     Route::post('/permissions/fetch', [PermissionController::class, 'fetch'])->name('permissions.fetch');
+
+    Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index','edit','update']);
 
     //Timezone
     Route::resource('/timezones', TimezoneController::class)->except(['create', 'show', 'edit']);
