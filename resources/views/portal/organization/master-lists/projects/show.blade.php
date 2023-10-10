@@ -24,7 +24,7 @@
       <div class="col d-flex flex-column mb-4">
         <div class="card-body">
           <div class="row mb-3">
-            <div class="col-6">
+            <div class="col-4">
               <div class="card">
                 <div class="card-header p-3">
                   <h3 class="card-title">
@@ -40,7 +40,15 @@
                 <div class="card-body">
                   <dl class="row">
                     <dt class="col-5">Customer:</dt>
-                    <dd class="col-7">{{ $project->customer?->entry ?? 'None' }}</dd>
+                    <dd class="col-7">
+                      @if($project->customer)
+                      <a href="{{ route('portal.customers.show', vaultin($project->customer?->code)) }}">
+                        {{ $project->customer?->entry }}
+                      </a>
+                      @else
+                      None
+                      @endif
+                    </dd>
                     <dt class="col-5">Code:</dt>
                     <dd class="col-7">{{ $project->code }}</dd>
                     <dt class="col-5">Amount:</dt>
@@ -60,17 +68,20 @@
                 </div>
               </div>
             </div>
-            <div class="col-6">
+            <div class="col-4">
               <div class="card">
                 <div class="card-header p-3">
                   <h3 class="card-title">
                     Payment Terms
                   </h3>
                   <div class="card-actions">
+                    @if($project->terms->sum('percentage') >= 100)
+                    @else
                     <a href="javascript:void(0);" class="store-record" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
                       Add
                       <i class="ti ti-plus icon"></i>
                     </a>
+                    @endif
                   </div>
                 </div>
                 <div class="card-body p-0">
