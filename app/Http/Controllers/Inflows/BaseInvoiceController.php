@@ -281,8 +281,10 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::where('code', $decipher)->first();
         $project = $invoice->project;
         $for_unbilled = 0;
-        foreach($project->invoices as $invoicex){
-            $for_unbilled += $invoicex->invoiceItems->where('created_at','<=',$invoice->created_at)->sum('subtotal');
+        if($this->kbModulePlural == 'progress-billing-invoices') {
+            foreach($project->invoices as $invoicex){
+                $for_unbilled += $invoicex->invoiceItems->where('created_at','<=',$invoice->created_at)->sum('subtotal');
+            }
         }
         $this->authorize('view', $invoice, $this->moduleClass);
 

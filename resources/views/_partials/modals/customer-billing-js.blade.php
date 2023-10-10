@@ -24,7 +24,6 @@ function initializeSelect2(data) {
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select Customer",
-    allowClear: true,
   });
 }
 
@@ -125,7 +124,6 @@ $('.customerselect').on('select2:select', function(e) {
         dropdownAutoWidth: true,
         width: '100%',
         placeholder: "Select Project",
-        allowClear: true,
       });
       // projElmt.trigger('change');
     }
