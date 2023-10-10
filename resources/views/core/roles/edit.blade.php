@@ -39,7 +39,10 @@
                   <select name="active_organization_id" class="form-control">
                     <option value="0">-- SELECT ORGANIZATION --</option>
                     @foreach ($organizations as $org)
-                      <option value="{{ $org->id }}">{{ $org->name }}</option>
+                      <option value="{{ $org->id }}"
+                        {{ $org->id == $role->active_organization_id ? 'selected' : '' }}>
+                        {{ $org->name }}
+                      </option>
                     @endforeach
                   </select>
               </div>
