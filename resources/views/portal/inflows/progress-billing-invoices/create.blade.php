@@ -506,6 +506,9 @@ var ItemLine = function(rootViewModel) {
   //   return self.quantity() * self.unit_cost();
   // });
   self.subtotal = ko.pureComputed(function() {
+    if(isNaN(self.unit_cost())) {
+      return 0.00
+    }
     return self.unit_cost();
   });
 
