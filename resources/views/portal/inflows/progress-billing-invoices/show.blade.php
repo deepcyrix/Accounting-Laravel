@@ -9,11 +9,6 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/timeline.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
-<style type="text/css">
-  .dtheader {
-    background: #fff !important; color: #1ea1f1 !important; /*206bc4*/
-  }
-</style>
 @endsection
 
 @section('content')
