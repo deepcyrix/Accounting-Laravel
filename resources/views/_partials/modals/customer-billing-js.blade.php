@@ -73,7 +73,6 @@ function setDefaultCustomer($id) {
     type: 'GET',
     url: '/get-customer-details/' + customer_id,
   }).then(function(response) {
-    console.log(response);
     var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
     custElmt.append(selectedOption).trigger('change');
     $('#customer-details').removeClass('d-none');
@@ -150,21 +149,7 @@ $('.customerselect').on('select2:select', function(e) {
       console.error(error);
     }
   });
-  $.ajax({
-    url: '/get-projects/' + custId,
-    method: 'GET',
-    dataType: 'json',
-    success: function (data) {
-      projElmt.empty();
-      projElmt.append('<option value=""></option>');
-      projElmt.select2({
-        data: data,
-        dropdownAutoWidth: true,
-        width: '100%',
-        placeholder: "Select Project",
-      });
-    }
-  });
+  getProjects(custId);
 });
 // End Selection Changes
 

@@ -224,7 +224,6 @@
           // $('#project-submit-btn').prop('disabled', true);
         },
         success: function(response) {
-          console.log(response);
           $('#project-create-modal').modal('hide');
           $('#project-create-form')[0].reset();
           toastr.success(''+response.message, 'Success!', { "progressBar": true });
