@@ -591,6 +591,7 @@ class BaseInvoiceController extends Controller
                         ->terms()
                         ->where('percentage',$invs->quantity)
                         ->where('invoice_id','!=',$invoice->id)
+                        ->orWhere('invoice_id',null)
                         ->orderBy('created_at', 'asc')
                         ->first();
                     if($term) {

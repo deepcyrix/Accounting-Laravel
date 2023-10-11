@@ -211,11 +211,15 @@ function listStatuses($model, $entry)
                 'Draft',
                 'Sent to client',
                 'Partially collected',
-                'Fully collected',
+                // 'Fully collected',
             ];
 
             if ($entry->tax_code_id) {
+                array_push($statuses, 'Tax certificate receivable');
                 array_push($statuses, 'Tax certificate on-hand');
+            }
+            else{
+                array_push($statuses, 'Fully collected');
             }
             break;
     }

@@ -14,8 +14,8 @@
         url: '/get-projects',
         dataType: 'json',
         success: function (data) {
-          preloadedData = data; // Store the data in the variable
-          initializeProject(preloadedData); // Initialize Select2 with the data
+          //preloadedData = data; // Store the data in the variable
+          initializeProject(); // Initialize Select2 with the data
         },
         error: function (error) {
           console.error(error);

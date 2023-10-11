@@ -42,7 +42,7 @@
         "livewire/livewire": "^2.12",
         "monarobase/country-list": "^3.3",
         "orangehill/iseed": "3.0.2",
-        "predis/predis": "^1.1",
+        "predis/predis": "^2.2",
         "pusher/pusher-php-server": "^7.0",
         "rap2hpoutre/fast-excel": "^3.2",
         "rinvex/laravel-categories": "^6.1",
