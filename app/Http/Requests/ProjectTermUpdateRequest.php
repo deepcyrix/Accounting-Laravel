@@ -25,8 +25,8 @@ class ProjectTermUpdateRequest extends FormRequest
     {
         return [
             // 'project_id' => 'sometimes|required|exists:projects,id',
-            'description' => 'sometimes|nullable|text',
-            'demands' => 'sometimes|nullable|text',
+            'description' => 'sometimes|nullable|string',
+            'demands' => 'sometimes|nullable|string',
             'amount' => 'sometimes|nullable|numeric',
             'percentage' => 'sometimes|required|numeric',
             // 'invoice_id' => 'sometimes|required|exists:invoices,id',

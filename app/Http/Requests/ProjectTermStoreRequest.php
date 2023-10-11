@@ -25,8 +25,8 @@ class ProjectTermStoreRequest extends FormRequest
     {
         return [
             // 'project_id' => 'required|exists:projects,id',
-            'description' => 'nullable|text',
-            'demands' => 'nullable|text',
+            'description' => 'nullable|string',
+            'demands' => 'nullable|string',
             'amount' => 'nullable|numeric',
             'label' => 'nullable|string',
             'percentage' => 'required|numeric',
