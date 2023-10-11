@@ -34,7 +34,7 @@
     }
 
     loadInitialData();
-      @if(isset($advanceEntry))
+    @if(isset($advanceEntry))
       setDefaultProject({{ $advanceEntry->project_id }});
     @endif
 

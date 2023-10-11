@@ -154,10 +154,10 @@
                     </tr>
                     @endif
                     <tr><td class="pt-5"></td></tr>
-                    <tr>
+                    {{-- <tr>
                       <td>Total Project Amount</td>
                       <td>{{ monefy($invoice->project->amount) }}</td>
-                    </tr>
+                    </tr> --}}
                     {{-- <tr>
                       <td class="border-top">
                         @if($invoice->downpayments->count() > 0)
@@ -174,7 +174,7 @@
                         @endif
                       </td>
                     </tr> --}}
-                    <tr>
+                    {{-- <tr>
                       <td class="border-top">
                         @if($invoice->invoiceItems->count() > 0)
                           @foreach($invoice->invoiceItems as $dp)
@@ -197,7 +197,7 @@
                         //$invoice->invoiceItems->sum('subtotal');
                       @endphp
                       <td>{{ monefy($total) }}</td>
-                    </tr>
+                    </tr> --}}
 
                     <hr>
                     <tr>
@@ -205,7 +205,7 @@
                       <td>{{ monefy($invoice->ptd ?? 0) }}</td>
                     </tr>
                     <tr>
-                      <td>To Be Paid:</td>
+                      <td>Outstanding Balance:</td>
                       <td>{{ monefy($invoice->balance ?? 0) }}</td>
                     </tr>
 

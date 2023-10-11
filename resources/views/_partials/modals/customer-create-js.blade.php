@@ -83,8 +83,28 @@
       displayResponse(response);
     });
     getProjects(customer_id);
+    @if(isset($advanceEntry))
+      setDefaultProject({{ $advanceEntry->project_id }});
+    @endif
+
+    @if(isset($order))
+      setDefaultProject({{ $order->project_id }});
+    @endif
+
     @if(isset($invoice))
-      setDefaultProject({{ $invoice->project_id }})
+      setDefaultProject({{ $invoice->project_id }});
+    @endif
+
+    @if(isset($ba))
+      setDefaultProject({{ $ba->project_id }});
+    @endif
+
+    @if(isset($pr))
+      setDefaultProject({{ $pr->project_id }});
+    @endif
+
+    @if(isset($ot))
+      setDefaultProject({{ $ot->project_id }});
     @endif
   }
 
