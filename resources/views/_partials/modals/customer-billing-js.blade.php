@@ -33,7 +33,7 @@ loadInitialData();
 @endif
 
 @if(isset($invoice))
-  setDefaultCustomer({{ $invoice-> customer_id }})
+  setDefaultCustomer({{ $invoice->customer_id }})
 @endif
 
 @if(isset($ot))
@@ -73,10 +73,48 @@ function setDefaultCustomer($id) {
     type: 'GET',
     url: '/get-customer-details/' + customer_id,
   }).then(function(response) {
+    console.log(response);
     var selectedOption = new Option(response.customer.entry, response.customer.id, true, true);
     custElmt.append(selectedOption).trigger('change');
+    $('#customer-details').removeClass('d-none');
+    var editLink = $('#edit-link');
+    if (!editLink.is(":visible")) {
+      editLink.toggle(true);
+    }
     displayResponse(response);
   });
+  getProjects(customer_id);
+  @if(isset($invoice))
+    setDefaultProject({{ $invoice->project_id }})
+  @endif
+}
+
+function getProjects(customerId) {
+  $.ajax({
+    url: '/get-projects/' + customerId,
+    method: 'GET',
+    dataType: 'json',
+    success: function (data) {
+      projElmt.empty();
+      projElmt.append('<option value=""></option>');
+      projElmt.select2({
+        data: data,
+        dropdownAutoWidth: true,
+        width: '100%',
+        placeholder: "Select Project",
+      });
+    }
+  });
+}
+
+function setDefaultProject($id) {
+  const project_id = $id;
+    $.ajax({
+      type: 'GET',
+      url: '/get-project-details/' + project_id,
+    }).then(function (data) {
+      projElmt.val(data.id).trigger('change');
+    });
 }
 
 function toggleCustomerInfo(elementId, type, value, color) {
@@ -125,7 +163,6 @@ $('.customerselect').on('select2:select', function(e) {
         width: '100%',
         placeholder: "Select Project",
       });
-      // projElmt.trigger('change');
     }
   });
 });
