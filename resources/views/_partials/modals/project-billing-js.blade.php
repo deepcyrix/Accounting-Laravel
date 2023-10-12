@@ -78,31 +78,12 @@
 
     function setDefaultProject($id) {
       const project_id = $id;
-      // if (select2Project.find("option[value='" + project_id + "']").length === 0) {
-        $.ajax({
-          type: 'GET',
-          url: '/get-project-terms/' + project_id,
-        }).then(function(response) {
-          // var selectedOption = new Option(response.project.name, response.project.id, true, true);
-          // select2Project.append(selectedOption).trigger('change');
-          select2Project.val(response.project.id).trigger('change');
-          // var $option = select2Project.find('option[value="' + response.project.id + '"]');
-
-          // if ($option.length > 0) {
-          //   // If the option exists, update its text
-          //   $option.text(response.project.name);
-          //   select2Project.val(response.project.id).trigger('change');
-          // } else {
-          //     // If the option does not exist, create a new one
-          //     var newOption = new Option(response.project.name, response.project.id, true, true);
-          //     select2Project.append(newOption).trigger('change');
-          // }
-          // displayResponse(response);
-        });
-      // } else {
-      //   select2Project.val(project_id).trigger('change');
-      // }
-
+      $.ajax({
+        type: 'GET',
+        url: '/get-project-terms/' + project_id,
+      }).then(function(response) {
+        select2Project.val(response.project.id).trigger('change');
+      });
     }
 
     function toggleProjectInfo(elementId, type, value, color) {
@@ -168,7 +149,7 @@
             toastr.success('Project amount and billing progress percentage loaded..', 'Success!', { "progressBar": true });
           } else {
             if(response.message) {
-              toastr.error(response.message, 'Error!', { "progressBar": true });
+              toastr.warning(response.message, 'Warning!', { "progressBar": true });
             }
           }
         } else {

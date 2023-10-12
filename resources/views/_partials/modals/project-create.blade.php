@@ -10,6 +10,15 @@
         <div class="modal-body">
           <div class="row">
             <div class="col-12 mb-3">
+              <label for="customer_id" class="form-label required">For Customer</label>
+              <select name="customer_id" class="form-select customerselect" id="customerModal" required>
+                <option value=""></option>
+                @foreach(auser()->organization?->customers as $customer)
+                  <option value="{{ $customer->id }}">{{ $customer?->entry }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-12 mb-3">
               <label for="project-name" class="form-label required">Name</label>
               <input type="text" name="name" id="project-name" class="form-control" placeholder="Name">
               <div class="valid-feedback">
@@ -34,26 +43,18 @@
               </div>
             </div>
             <div class="col mb-3">
-              <label class="form-label required" for="project-due-date">Due Date</label>
+              <label class="form-label" for="project-due-date">Completion Date</label>
               <input type="date" class="form-control
                 @error('due') is-invalid @enderror"
                 name="due"
                 id="project-due-date"
-                required value="{{ date('Y-m-d') }}" required>
+                value="{{ date('Y-m-d') }}" required>
               <div class="valid-feedback">
                 Looks good!
               </div>
               <div class="invalid-feedback">
                 Please enter due date
               </div>
-            </div>
-            <div class="col-12 mb-3">
-              <label for="customer_id" class="form-label">Customer</label>
-              <select name="customer_id" class="form-select customerselect" readonly id="customer">
-                @foreach(auser()->organization?->customers as $customer)
-                  <option value="{{ $customer->id }}">{{ $customer?->entry }}</option>
-                @endforeach
-              </select>
             </div>
             <div class="col-12 mb-3">
               <label class="form-label">Contract Amount <span class="text-small">(Optional)</span></label>
