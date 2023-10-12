@@ -72,9 +72,9 @@ class InterfaceController extends Controller
         ]);
     }
 
-    public function getProjects($customerId = null)
+    public function getProjects($customerId)
     {
-        if($customerId){
+        if($customerId != "undefined") {
             $options = Project::organizationWide()
                 ->customerWide($customerId)->get();
         } else {
