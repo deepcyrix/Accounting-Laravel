@@ -14,8 +14,18 @@
               @endif
                {{ ucwords($status) }}
             </span>
+
           @else
-            <span href="#" class="step-item" data-bs-toggle="tooltip" title="">{{ ucwords($status) }}</span>
+            {{-- <span class="step-item {{ $currentStatus == $status? 'active': ($model->tax_code_id && $status == 'Tax certificate receivable' ? 'active' :'') }}">
+              {{ ucwords($status) }}
+            </span> --}}
+            @if($currentStatus == 'Fully collected')
+              <span class="step-item {{ $status == 'Tax certificate receivable' ? 'active' : '' }}" data-bs-toggle="tooltip" title="">
+                {{ ucwords($status) }}
+              </span>
+            @else
+              <span href="#" class="step-item" data-bs-toggle="tooltip" title="">{{ ucwords($status) }}</span>
+            @endif
           @endif
         @endforeach
       </div>
