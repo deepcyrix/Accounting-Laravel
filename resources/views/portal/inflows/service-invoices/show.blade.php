@@ -70,6 +70,38 @@
                   @foreach($invoice->invoiceItems as $invi)
                     <tr>
                       <td>{{ $invi->item }}</td>
+                      @if($invi->itemBreakdowns()->count() > 0)
+                        <td>
+                          <div class="main-item fw-bold">{{ $invi->description }}</div>
+                          @foreach($invi->itemBreakdowns as $sb)
+                          <div class="sub-item">{{ $sb->description }}</div>
+                          @endforeach
+                        </td>
+                      @else
+                        <td>{{ $invi->description }}</td>
+                      @endif
+                      <td class="text-end">
+                        {{ $invi->qty }}
+                      </td>
+                      @if($invi->itemBreakdowns()->count() > 0)
+                        <td class="text-center">
+                          <div class="main-item">{{ monefy($invi->unit_cost) }}</div>
+                          @foreach($invi->itemBreakdowns as $sb)
+                          <div class="sub-item">{{ $sb->qty }}</div>
+                          @endforeach
+                        </td>
+                      @else
+                        <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                      @endif
+                      {{-- <td class="text-center">{{ monefy($invi->unit_cost) }}</td> --}}
+                      <td class="text-end">{{ monefy($invi->subtotal) }}</td>
+                    </tr>
+                  @endforeach
+                </tbody>
+                {{-- <tbody>
+                  @foreach($invoice->invoiceItems as $invi)
+                    <tr>
+                      <td>{{ $invi->item }}</td>
                       <td>{{ $invi->description }}</td>
                       <td class="text-center">{{ numerify($invi->qty) }}</td>
                       <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
@@ -107,7 +139,7 @@
                       @endforeach
                     @endif
                   @endforeach
-                </tbody>
+                </tbody> --}}
               </table>
             </div>
           </section>
