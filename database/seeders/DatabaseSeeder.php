@@ -31,7 +31,6 @@ class DatabaseSeeder extends Seeder
         $this->call(CustomerSeeder::class);
         $this->call(VendorSeeder::class);
         $this->call(ProjectSeeder::class);
-        $this->call(InvoicePeriodsTableSeeder::class);
         $this->call(AccountTypeSeeder::class);
         $this->call(CategorySeeder::class);
         $this->call(SolarFlowSeeder::class);
