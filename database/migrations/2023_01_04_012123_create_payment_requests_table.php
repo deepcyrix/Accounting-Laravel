@@ -28,7 +28,7 @@ return new class extends Migration {
             $table->date('request_date');
             $table->date('req_payment_date')->nullable();
 
-            $table->decimal('total_amt', 10, 2)->default(0);
+            $table->decimal('total_amt', 15, 2)->default(0);
 
             $table->text('instructions')->nullable();
             $table->text('review_notes')->nullable();

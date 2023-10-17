@@ -19,18 +19,18 @@ return new class extends Migration {
             $table->string('code')->unique()->index();
             $table->string('supplier')->nullable();
             $table->date('date')->nullable();
-            $table->decimal('budget_amt', 10, 2)->default(0);
-            $table->decimal('actual_amt', 10, 2)->nullable();
+            $table->decimal('budget_amt', 15, 2)->default(0);
+            $table->decimal('actual_amt', 15, 2)->nullable();
             $table->uuid('uuid')->nullable();
             $table->string('attachment')->nullable();
             $table->string('ref_no')->nullable();
             $table->string('budget_item');
             $table->enum('variance', ['over', 'under'])->nullable();
-            $table->decimal('variance_value', 10, 2)->nullable();
+            $table->decimal('variance_value', 15, 2)->nullable();
             $table->string('purpose')->nullable();
 
             $table->enum('input_tax_type', ['cgne', 'cge', 'dpg', 'ig', 'dps', 'srn', 'oth'])->nullable();
-            $table->decimal('input_tax', 10, 2)->default(0);
+            $table->decimal('input_tax', 15, 2)->default(0);
 
             $table
                 ->foreign('project_cash_advance_id')

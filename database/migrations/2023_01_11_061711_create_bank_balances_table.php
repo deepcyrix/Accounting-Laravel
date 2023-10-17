@@ -19,7 +19,7 @@ return new class extends Migration {
             $table->foreignId('bank_account_id')->constrained()
                 ->onDelete('cascade')->onUpdate('cascade');
             $table->date('date');
-            $table->decimal('balance', 10, 2)->default(0);
+            $table->decimal('balance', 15, 2)->default(0);
             $table->enum('status', [
                 'beginning',
                 'running',

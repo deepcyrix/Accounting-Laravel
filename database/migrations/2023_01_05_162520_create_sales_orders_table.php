@@ -17,12 +17,13 @@ return new class extends Migration {
             $table->unsignedBigInteger('organization_id');
             $table->string('code')->unique()->index();
             $table->date('date');
-            $table->decimal('amount', 10, 2)->default(0);
+            $table->decimal('amount', 15, 2)->default(0);
 
             $table->unsignedBigInteger('customer_id');
             $table->dateTime('uploaded_date')->nullable();
             $table->uuid('uuid')->nullable();
             $table->string('attachment')->nullable();
+            $table->unsignedBigInteger('project_id');
 
             $table->enum('category', ['sales', 'service']);
             $table->unsignedBigInteger('creator_id');

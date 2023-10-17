@@ -17,7 +17,7 @@ return new class extends Migration {
             $table->unsignedBigInteger('organization_id');
             $table->unsignedBigInteger('check_voucher_id');
             $table->string('name');
-            $table->decimal('amt', 10, 2)->default(0);
+            $table->decimal('amt', 15, 2)->default(0);
 
             $table->timestamps();
             $table->softDeletes();

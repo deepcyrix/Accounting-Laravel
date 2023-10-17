@@ -19,8 +19,8 @@ return new class extends Migration {
                 ->onUpdate('cascade')
                 ->onDelete('cascade');
             $table->date('date');
-            $table->decimal('amount', 10, 2)->default(0);
-            $table->string('reference')->unique();
+            $table->decimal('amount', 15, 2)->default(0);
+            $table->string('reference')->nullable();
             $table->string('remarks')->nullable();
             $table->timestamps();
         });

@@ -20,7 +20,9 @@ return new class extends Migration {
             $table->date('due')->nullable();
             $table->unsignedBigInteger('organization_id');
             $table->text('remarks')->nullable();
-
+            $table->decimal('amount', 15, 2)->default(0);
+            $table->enum('status', ['active', 'completed'])->default('active');
+            $table->unsignedBigInteger('customer_id')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

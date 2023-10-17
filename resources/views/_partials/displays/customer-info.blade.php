@@ -21,9 +21,9 @@
     <span id="customer-address1" class="fw-semibold">
       None
     </span>
-    <div id="customer-address2" class="fw-semibold" style="">
+    {{-- <div id="customer-address2" class="fw-semibold" style="">
       None
-    </div>
+    </div> --}}
     @endif
   </div>
   <div class="mb-1">

@@ -17,7 +17,7 @@ return new class extends Migration {
             $table->string('code')->unique()->index();
             $table->date('date')->nullable();
             $table->unsignedBigInteger('organization_id');
-            $table->decimal('total_amt', 10, 2)->default(0);
+            $table->decimal('total_amt', 15, 2)->default(0);
             $table
                 ->enum('status', ['draft', 'submitted', 'uploaded', 'approved'])
                 ->default('draft');

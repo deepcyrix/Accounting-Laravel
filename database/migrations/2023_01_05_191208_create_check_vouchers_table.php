@@ -22,9 +22,9 @@ return new class extends Migration {
             $table->unsignedBigInteger('bank_id');
             $table->string('check_num', 25);
             $table->date('check_date')->nullable();
-            $table->decimal('total_amt', 10, 2)->default(0);
-            $table->decimal('total_debit', 10, 2)->nullable();
-            $table->decimal('total_credit', 10, 2)->nullable();
+            $table->decimal('total_amt', 15, 2)->default(0);
+            $table->decimal('total_debit', 15, 2)->nullable();
+            $table->decimal('total_credit', 15, 2)->nullable();
             $table->string('receiver')->nullable();
             $table->string('prep')->nullable();
             $table->string('certifier')->nullable();
