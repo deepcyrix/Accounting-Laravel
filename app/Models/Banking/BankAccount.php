@@ -22,9 +22,10 @@ class BankAccount extends Model
         'account_number',
         'account_type_id',
         'currency_id',
+        'creator_id',
         'label',
         'routing_number',
-        'creator_id',
+        'is_active',
     ];
 
     protected $searchableFields = ['*'];
@@ -34,8 +35,10 @@ class BankAccount extends Model
         'account_number',
         'account_type_id',
         'currency_id',
+        'creator_id',
         'label',
         'routing_number',
+        'is_active',
     ];
 
     protected $table = 'bank_accounts';

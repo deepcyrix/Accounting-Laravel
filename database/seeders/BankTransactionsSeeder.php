@@ -96,19 +96,6 @@ class BankTransactionsSeeder extends Seeder
                         ->dateWide($bankTransactionModel->date) //get runing entry by date
                         ->whereStatus('running')->latest()->first();
 
-                    //if(!$confirmedEntry){
-                    // $balance3 = [
-                        //     'organization_id' => 1,
-                        //     'bank_account_id' => $bankAccountId,
-                        //     // 'bank_transaction_id' => $bankTransactionModel->id,
-                        //     'date' => $date->toDateString(),
-                        //     'balance' => $bankTransactionModel->balance,
-                        //     'status' => 'confirmed',
-                        //     'remarks' => 'Ending balance',
-                        //     'created_at' => Carbon::now(),
-                        //     'updated_at' => Carbon::now(),
-                    // ];
-
                     $balance3 = BankBalance::updateOrCreate(
                         ['id'=> $runningEntry?->id ?? null], //Where clause conditions here
                         [
@@ -136,11 +123,8 @@ class BankTransactionsSeeder extends Seeder
                             'remarks' => 'Ending balance',
                             'created_at' => Carbon::now()->addMinutes(rand(1, 4)),
                             'updated_at' => Carbon::now()->addMinutes(rand(1, 4)),
-                        ] // Columns that will be updated/created here
+                        ]
                     );
-                    // $bankBalanceModel = new BankBalance($balance3);
-                    // $bankBalanceModel->save();
-                    //}
                 }
             }
         }
