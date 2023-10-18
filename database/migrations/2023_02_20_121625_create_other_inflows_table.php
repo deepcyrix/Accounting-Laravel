@@ -19,7 +19,7 @@ return new class extends Migration {
                 ->constrained('customers');
             $table->string('code')->unique()->index();
             $table->string('description');
-            $table->decimal('total_expected_amt', 10, 2)->default(0);
+            $table->decimal('total_expected_amt', 15, 2)->default(0);
 
             $table->enum('status', [
                 'active', 'received',

@@ -24,6 +24,7 @@ return new class extends Migration {
             $table->string('last_name')->nullable();
             $table->string('email')->nullable();
             $table->string('tin')->nullable();
+            $table->string('contact_num')->nullable();
             $table->boolean('is_active')->default(1);
             $table->timestamps();
             $table->softDeletes();

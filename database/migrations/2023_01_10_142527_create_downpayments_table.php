@@ -19,9 +19,9 @@ return new class extends Migration {
                 ->onUpdate('cascade')
                 ->onDelete('cascade');
             $table->string('description');
-            $table->decimal('amount', 10, 2)->default(0);
+            $table->decimal('amount', 15, 2)->default(0);
             $table->string('amt_percentage');
-            $table->decimal('wth', 10, 2)->nullable();
+            $table->decimal('wth', 15, 2)->nullable();
             $table->string('wth_rate')->nullable();
             $table->timestamps();
         });

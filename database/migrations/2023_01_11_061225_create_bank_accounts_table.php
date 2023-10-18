@@ -21,6 +21,8 @@ return new class extends Migration {
             $table->unsignedBigInteger('account_type_id');
             $table->unsignedBigInteger('currency_id');
             $table->string('label')->nullable();
+            $table->unsignedBigInteger('creator_id');
+            $table->boolean('is_active')->default(1);
             $table->timestamps();
         });
     }

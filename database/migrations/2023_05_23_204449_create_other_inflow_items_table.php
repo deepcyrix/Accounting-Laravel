@@ -20,7 +20,7 @@ return new class extends Migration {
 
             $table->string('ref_no')->nullable();
             $table->string('inflow_item');
-            $table->decimal('expected_amt', 10, 2)->default(0);
+            $table->decimal('expected_amt', 15, 2)->default(0);
 
             $table->text('notes')->nullable();
 

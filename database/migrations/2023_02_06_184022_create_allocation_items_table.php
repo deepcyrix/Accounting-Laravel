@@ -20,7 +20,7 @@ return new class extends Migration {
 
             $table->string('ref_no')->nullable();
             $table->string('allocation_item')->nullable();
-            $table->decimal('approx_amt', 10, 2)->default(0);
+            $table->decimal('approx_amt', 15, 2)->default(0);
             $table
                 ->foreign('budget_allocation_id')
                 ->references('id')

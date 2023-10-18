@@ -20,17 +20,18 @@ return new class extends Migration {
             $table->string('code')->unique()->index();
             $table->date('date');
             $table->string('desc');
-            $table->decimal('withdrawal', 10, 2)->nullable();
-            $table->decimal('deposit', 10, 2)->nullable();
-            $table->decimal('vat_input', 10, 2)->nullable();
-            $table->decimal('vat_output', 10, 2)->nullable();
-            $table->decimal('balance', 10, 2)->default(0);
+            $table->decimal('withdrawal', 15, 2)->nullable();
+            $table->decimal('deposit', 15, 2)->nullable();
+            $table->decimal('vat_input', 15, 2)->nullable();
+            $table->decimal('vat_output', 15, 2)->nullable();
+            $table->decimal('balance', 15, 2)->default(0);
             $table->string('reference')->nullable();
             $table->string('remarks')->nullable();
             $table->string('source_doc')->nullable();
             $table->foreignId('bank_account_id')->constrained('bank_accounts')
                     ->onUpdate('cascade')
                     ->onDelete('cascade');
+            $table->unsignedBigInteger('creator_id');
             $table->timestamps();
         });
     }

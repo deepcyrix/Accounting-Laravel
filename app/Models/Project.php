@@ -6,6 +6,7 @@ use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\ServiceItem;
 use App\Models\Outflows\PaymentRequest;
 use App\Models\Customer;
 use App\Models\MediaFile;
@@ -73,6 +74,11 @@ class Project extends Model
     public function salesOrders()
     {
         return $this->hasMany(SalesOrder::class);
+    }
+
+    public function serviceItems()
+    {
+        return $this->hasMany(ServiceItem::class);
     }
 
     public function terms()

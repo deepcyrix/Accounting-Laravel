@@ -20,6 +20,7 @@ return new class extends Migration {
             $table->text('remarks')->nullable();
             $table->foreignId('bank_account_id')->constrained('bank_accounts')
                 ->onDelete('cascade')->onUpdate('cascade');
+            $table->boolean('is_active')->default(1);
             $table->timestamps();
         });
     }

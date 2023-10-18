@@ -15,7 +15,7 @@ return new class extends Migration {
         Schema::create('signatories', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('organization_id');
-            $table->string('title');
+            $table->string('title')->nullable();
             $table->string('name');
             $table->string('position')->nullable();
             $table->nullableMorphs('signatoryable');

@@ -24,7 +24,7 @@ return new class extends Migration {
             $table->string('purpose')->nullable();
             $table->date('request_date');
 
-            $table->decimal('total_amt', 10, 2)->default(0);
+            $table->decimal('total_amt', 15, 2)->default(0);
 
             $table->enum('status', ['active', 'processed']);
             $table->date('approx_date')->nullable();

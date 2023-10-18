@@ -17,7 +17,7 @@ return new class extends Migration {
             $table->string('code')->unique();
             $table->unsignedBigInteger('organization_id');
             $table->string('received_from');
-            $table->decimal('amount', 10, 2)->default(0);
+            $table->decimal('amount', 15, 2)->default(0);
             $table->unsignedBigInteger('bank_id')->nullable();
             $table->string('branch')->nullable();
             $table->string('reference')->nullable();
@@ -30,6 +30,7 @@ return new class extends Migration {
             $table->dateTime('uploaded_date')->nullable();
             $table->uuid('uuid')->nullable();
             $table->string('attachment')->nullable();
+            $table->unsignedBigInteger('creator_id');
 
             $table->timestamps();
             $table->softDeletes();

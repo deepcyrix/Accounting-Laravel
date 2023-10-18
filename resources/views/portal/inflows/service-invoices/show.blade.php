@@ -62,8 +62,8 @@
                     <th>Item</th>
                     <th>Description</th>
                     <th class="text-center">Qty</th>
-                    <th class="text-center">Unit Price</th>
-                    <th class="text-center">Amount</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -104,7 +104,7 @@
                       <td>{{ $invi->item }}</td>
                       <td>{{ $invi->description }}</td>
                       <td class="text-center">{{ numerify($invi->qty) }}</td>
-                      <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                      <td class="text-end">{{ monefy($invi->unit_cost) }}</td>
                       <td class="text-end">{{ monefy($invi->subtotal) }}</td>
                     </tr>
                     @if($invi->itemBreakdowns()->count() > 0)
@@ -119,12 +119,12 @@
                           @endforeach
                         </td>
                         <td class="text-center">
-                          <div class="main-item">{{ $invi->qty }} {{ $invi->unit_type }}</div>
+                          <div class="main-item">{{ numerify($invi->qty) }} {{ $invi->unit_type }}</div>
                           @foreach($invi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->qty }}</div>
                           @endforeach
                         </td>
-                        <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                        <td class="text-end">{{ monefy($invi->unit_cost) }}</td>
                         <td class="text-end">{{ monefy($invi->amount) }}</td>
                       </tr>
                       @else
@@ -132,7 +132,7 @@
                           <td class="fw-bold">{{ $invi->item }}</td>
                           <td>{{ $invi->description ?? '-' }}</td>
                           <td class="text-center">{{ $invi->qty }} {{ $invi->unit_type }}</td>
-                          <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                          <td class="text-end">{{ monefy($invi->unit_cost) }}</td>
                           <td class="text-end">{{ monefy($invi->amount) }}</td>
                       </tr>
                       @endif

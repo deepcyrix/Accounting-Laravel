@@ -9,6 +9,7 @@ use App\Models\Inflows\AcknowledgementReceipt;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
+use App\Models\Inflows\ServiceItem;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
@@ -92,6 +93,26 @@ class InterfaceController extends Controller
         return response()->json($formattedOptions);
     }
 
+    public function getServiceItems($projectId)
+    {
+        if($projectId != "undefined") {
+            $options = ServiceItem::organizationWide()
+                ->projectWide($projectId)->get();
+        } else {
+            $options = ServiceItem::organizationWide()->get();
+        }
+
+        $formattedOptions = [];
+        foreach ($options as $option) {
+            $formattedOptions[] = [
+                'id' => $option->id,
+                'text' => $option->name,
+            ];
+        }
+
+        return response()->json($formattedOptions);
+    }
+
     public function getProject($id)
     {
         $project = Project::find($id);
@@ -107,6 +128,11 @@ class InterfaceController extends Controller
             ->orderBy('created_at', 'asc')
             ->get();
 
+        $serviceItems = $project?->serviceItems()
+            ->with('breakdowns')
+            ->orderBy('created_at', 'asc')
+            ->get();
+
         if ($terms?->count() < 1) {
             return response()->json([
                 'project' => $project,
@@ -115,10 +141,19 @@ class InterfaceController extends Controller
             ]);
         }
 
+        if ($serviceItems?->count() < 1) {
+            return response()->json([
+                'project' => $project,
+                'cipher' => vaultin($project->code),
+                'message' => 'No Project service items found. Please add..',
+            ]);
+        }
+
         return response()->json([
             'project' => $project,
             'cipher' => vaultin($project->code),
             'terms' => $terms,
+            'serviceItems' => $serviceItems,
         ]);
     }
 
