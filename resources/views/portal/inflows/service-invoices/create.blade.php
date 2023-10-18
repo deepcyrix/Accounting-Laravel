@@ -81,8 +81,8 @@
               </div>
               <hr class="my-2"/>
               <div class="row p-sm-3 p-0">
-                <select class="serviceselect" name="service_item_id" required>
-                </select>
+                {{-- <select class="serviceselect" name="service_item_id" required>
+                </select> --}}
               </div>
               <div class="mb-3 mt-1">
                 <table class="table">
@@ -98,28 +98,15 @@
                   </thead>
                   <tbody id="body-lines" data-bind='foreach: lines'>
                     <td>
-                      <select class="serviceselect" name="service_item_id" required>
+                      <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
+                        <option value="" selected disabled>Select Item</option>
                       </select>
-                      {{-- <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
-                      @error('item')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                      @enderror --}}
-                      <table>
-                        <tbody>
-                          <tr>
-                            <td>
-                              <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
-                                <option value="" selected disabled>Select VAT Type</option>
-                                <option value="VATable">VAT Sales</option>
-                                <option value="VAT Zero_Rated">Zero Rated</option>
-                                <option value="VAT Exempt">VAT Exempt</option>
-                              </select>
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
+                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
+                        <option value="" selected disabled>Select VAT Type</option>
+                        <option value="VATable">VAT Sales</option>
+                        <option value="VAT Zero_Rated">Zero Rated</option>
+                        <option value="VAT Exempt">VAT Exempt</option>
+                      </select>
                     </td>
                     <td>
                       <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
@@ -545,7 +532,15 @@ var ItemTotal = function() {
     $.each(self.lines(), function() { this.breakdowns.remove(breakline) })
   };
 
-  self.addLine = function() { self.lines.push(new ItemLine()) };
+  self.addLine = function() {
+    self.lines.push(new ItemLine());
+    var projID = $('#project-select').val();
+    if (projID) {
+      getServiceItems(projID);
+    } else {
+      getServiceItems();
+    }
+  };
   self.removeLine = function(line) { self.lines.remove(line) };
 
    //Getting all the validation errors

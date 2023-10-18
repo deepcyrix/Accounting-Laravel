@@ -2,18 +2,10 @@
   // Page loading related
   var custElmt = $('#customer-select');
   var projElmt = $('#project-select');
-
-  var serviceElmt = $('.serviceselect');
-
   projElmt.select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select Project",
-  });
-  serviceElmt.select2({
-    dropdownAutoWidth: true,
-    width: '100%',
-    placeholder: "Select Item",
   });
   getServiceItems();
   getProjects();
@@ -146,19 +138,44 @@
 
   function getServiceItems(projectId) {
     $.ajax({
-      url: '/get-serviceItems/' + projectId,
-      method: 'GET',
-      dataType: 'json',
-      success: function (data) {
-        serviceElmt.empty();
-        serviceElmt.append('<option value=""></option>');
-        serviceElmt.select2({
-          data: data,
-          dropdownAutoWidth: true,
-          width: '100%',
-          placeholder: "Select Item",
-        });
-      }
+        url: '/get-serviceItems/' + projectId,
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+          var serviceElmt = $('.serviceselect');
+          serviceElmt.empty();
+          serviceElmt.append('<option value="" disabled selected>Select Item</option>');
+          data.forEach(function (item) {
+              serviceElmt.append($('<option>', {
+                  value: item.id,
+                  text: item.text
+              }));
+          });
+        },
+        error: function (error) {
+            console.error(error);
+        }
+    });
+  }
+
+  function getServiceItemsFront(projectId) {
+    $.ajax({
+        url: '/get-serviceItems/' + projectId,
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+          var serviceElmt = $('.serviceselect');
+          serviceElmt.append('<option value="" disabled selected>Select Item</option>');
+          data.forEach(function (item) {
+              serviceElmt.append($('<option>', {
+                  value: item.id,
+                  text: item.text
+              }));
+          });
+        },
+        error: function (error) {
+            console.error(error);
+        }
     });
   }
 
