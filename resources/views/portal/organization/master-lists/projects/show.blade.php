@@ -4,15 +4,49 @@
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <style type="text/css">
   .dtheader {
-    background: #fff !important; color: #1ea1f1 !important; /*206bc4*/
+    background: #f4f7fa !important; 
+    color: var(--tblr-primary) !important;
   }
+  tr.sub-tblheader > th {
+    background: transparent !important;
+  }
+  i.label-icon {
+    color: #cbcbca;
+    font-size: 1.2em;
+  }
+  .label-secondary {
+    color: #797878;
+    font-weight: 500;
+  }
+  .contract-summary {
+    border-top: 1px dashed #cbcbca;
+    border-bottom: 1px dashed #cbcbca;
+  }
+  .contract-stat-marker {
+    font-size: 0.65em;
+  }
+  .valign-top {
+    vertical-align: top;
+  }
+  .mid-dot {
+    color: #cbcbca;
+    font-size: 0.6em;
+  }
+  #tbl-billing-payment thead {
+    border-bottom-width: 3px !important;
+  } 
+  .col-billing,
+.col-payment {
+    border-right: 2px solid #000; /* Sets the right border thickness to 2 pixels and color to black for billing and payment columns */
+}
 </style>
 @endsection
 
 @section('header-actions')
-<div class="col-auto ms-auto">
+{{-- <div class="col-auto ms-auto">
   <div class="btn-list">
     <a class="ms-1 store-record btn btn-primary" href="javascript:void(0);"
       data-bs-toggle="offcanvas" data-bs-target="#entity-add"
@@ -20,20 +54,693 @@
         <i class="ti ti-plus icon"></i> Add Contract Term
     </a>
   </div>
-</div>
+</div> 
+--}}
 @endsection
 
 @section('content')
-<div class="container-xl">
+<div class="container-fluid">
   <div class="card">
     <div class="row g-0">
-      <div class="col-3 d-md-block border-end">
+      <div class="col-2 d-md-block border-end">
         @include('portal.organization._partials.masterlist-sidemenu')
       </div>
-      <div class="col d-flex flex-column mb-4">
+      <div class="col d-flex flex-column mb-5">
         <div class="card-body">
           <div class="row mb-3">
-            <div class="col-4">
+            <div class="col-lg-3 mb-4">
+              <div id="proj-info" class="card">
+                <div class="d-flex mb-1">
+                  <div class="pt-3 ps-3">
+                    <h2 class="mb-0">PROJECT SNRG</h2>
+                    <div class="badge badge-link bg-muted-lt text-capitalize label-secondary">
+                      #PRJ2023000001
+                    </div>
+                  </div>
+                  <div class="ms-auto text-end pt-2 pe-2">
+                    <div class="dropdown">
+                      <a href="#" class="btn btn-ghost-primary px-1" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="ti ti-dots-vertical fs-2"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a href="#" class="dropdown-item"><i class="ti ti-pencil icon me-2"></i>Edit</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-4 ps-3">
+                  <table>
+                    <tbody class="valign-top">
+                      <tr>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                      <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Lead">
+                        <td><i class="ti ti-user-cog icon text-muted me-3"></i></td>
+                        <td>Cyrix Joshua Corpuz</td>
+                      </tr>
+                      <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Location">
+                        <td><i class="ti ti-map-pin icon text-muted me-3"></i></td>
+                        <td>Brgy. Malainen Bago, Naic, Cavite</td>
+                      </tr>
+                      <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Category">
+                        <td><i class="ti ti-tag icon text-muted me-3"></i></td>
+                        <td>Industrial</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="d-flex mb-3 ps-3">
+                  <p class="text-muted"><i>Design, engineering and supply of Solar Panel System</i></p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-9 mb-4 border-1">
+              <div id="contract-info" class="card">
+                <div class="d-flex mb-1">
+                  <div class="p-3">
+                    <h3 class="mb-0 d-inline">Contract Info</h3>
+                    <div class="badge badge-link bg-muted-lt text-capitalize label-secondary ms-1">
+                    #CTR20230000011</div>
+                  </div>
+                  <div class="ms-auto text-end pt-2 pe-2 pb-0">
+                    <div class="dropdown">
+                      <a href="#" class="btn btn-ghost-primary px-1" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="ti ti-dots-vertical fs-2"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a href="#" class="dropdown-item"><i class="ti ti-pencil icon me-2"></i>Edit</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="contract-summary mb-2 py-2 px-3">
+                  <div class="row">
+                    <div class="col-auto me-1">
+                      <div class="fs-5 mb-1">Start Date</div>
+                      <div>11/29/2023</div>
+                    </div>
+                    <div class="col-auto me-3">
+                      <div class="fs-5 mb-1">Expected Completion Date</div>
+                      <div>02/18/2024</div>
+                    </div>
+                    <div class="col-3 me-4">
+                      <div class="fs-5 mb-1">Payment Completion</div>
+                      <div class="d-flex d-inline align-items-center">
+                        <div class="progress progress-xs">
+                          <div class="progress-bar bg-orange" style="width:30%"></div>
+                        </div>         
+                        <div class="ms-2">30%</div>    
+                      </div>      
+                    </div>
+                    <div class="col">
+                      <div class="d-flex">
+                        <span class="fs-5 mb-1">Total Contract Price:</span>
+                        <span class="fs-3 ms-auto text-end">{{ monefy('71523200') }}</span>
+                      </div>
+                      <div class="d-flex">
+                        <span class="fs-5 mb-1">Total Paid:</span>
+                        <span class="fs-3 ms-auto text-end">{{ monefy('40817400') }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="d-flex mt-3 mb-3 ps-4 pe-4">
+                  <div class="row">
+                    <div class="col-8 me-4">
+                      <table>
+                        <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Customer">
+                          <td><i class="ti ti-user-star icon text-muted me-3"></i></td>
+                          <td> <span class="fs-3">Citihomes Builder & Development Inc.</span></td>
+                        </tr>
+                      </table>
+                      <table>
+                        <tr class="valign-top" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Signatories">
+                          <td><i class="ti ti-writing-sign icon text-muted me-3"></i></td>
+                          <td>
+                            <table>
+                              <tr class="valign-top">
+                                <td><span class="label-secondary me-2">Client:</span></td>
+                                <td><i>Pamela Theresa Dimayuga</i></td>
+                              </tr>
+                              <tr class="valign-top">
+                                <td><span class="label-secondary me-2">Contractor:</span></td>
+                                <td><i>Mira Jhontana Reyes, Ricky Dela Cruz, Pamela-Ruth Esquivel</i></td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                      
+                    </div>
+                    <div class="col">
+                      <div class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Tax Type">
+                        <span class="badge badge-outline text-muted text-capitalize fs-6 me-3">Tax</span>VAT-Zero Rated
+                      </div>
+                      <div id="proj-id" class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Date">
+                        <i class="ti ti-calendar icon text-muted me-3"></i>07/30/2023
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-12 mb-3">
+              <div class="card mb-3">
+                <div class="card-header d-flex py-2">
+                  <h3 class="card-title">Contract Files</h3>
+                  <button class="btn btn-sm-new-variation btn-outline-primary ms-auto" type="button">
+                    <i class="ti ti-plus fs-3 me-1"></i> Add File
+                  </button>
+                </div>
+                <table class="table card-table table-vcenter">
+                  <thead>
+                    <tr>
+                      <th class="dtheader">Contract No</th>
+                      <th class="dtheader">Status</th>
+                      <th class="dtheader text-center">File</th>
+                      <th class="dtheader">Contract Date</th>
+                      <th class="dtheader">Doc Type</th>
+                      <th class="dtheader">Version #</th>
+                      <th class="dtheader">Date Uploaded</th>
+                      <th class="dtheader w-1"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>CTR20230000011</td>
+                      <td>
+                        <span class="contract-stat-marker badge badge-pill badge-outline text-yellow">Pending</span>
+                      </td>
+                      <td>
+                        <a href="#" class="card card-sm p-0">
+                          <div class="card-body p-2">
+                            <div class="row align-items-center">
+                              <div class="col-auto">
+                                <span class="avatar avatar-sm bg-muted-lt"><i class="ti ti-file-description icon"></i></span>
+                              </div>
+                              <div class="col ps-1">
+                                <span>Contract2</span>
+                                <div class="text-muted fs-5">
+                                  PDF
+                                  <i class="ti ti-point-filled mid-dot"></i>
+                                  267 MB
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </a>
+                      </td>
+                      <td>Sep 22, 2023</td>
+                      <td>Addendum</td>
+                      <td>v3</td>
+                      <td>Sep 30, 2023</td>
+                      <td class="w-1 p-0">
+                        <div class="dropdown">
+                          <a href="#" class="btn btn-ghost-primary px-0" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="ti ti-dots-vertical fs-3"></i>
+                          </a>
+                          <div class="dropdown-menu dropdown-menu-end">
+                            <a href="#" class="dropdown-item">
+                              <i class="ti ti-pencil icon me-2"></i>Edit
+                            </a>
+                            <a href="#" class="dropdown-item">
+                              <span class="text-danger"><i class="ti ti-trash icon me-2"></i>Delete</span>
+                            </a>
+                          </div>
+                        </div>
+                        <!--span class="text-nowrap">
+                          <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                            <i class="ti ti-edit"></i>
+                          </a>
+                          <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                          </a>
+                        </span-->
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>CTR20230000012</td>
+                      <td>
+                        <span class="contract-stat-marker badge badge-pill bg-primary">Active</span>
+                      </td>
+                      <td>
+                        <a href="#" class="card card-sm p-0">
+                          <div class="card-body p-2">
+                            <div class="row align-items-center">
+                              <div class="col-auto">
+                                <span class="avatar avatar-sm bg-muted-lt"><i class="ti ti-file-description icon"></i></span>
+                              </div>
+                              <div class="col ps-1">
+                                <span>Contract2</span>
+                                <div class="text-muted fs-5">
+                                  DOCX
+                                  <i class="ti ti-point-filled mid-dot"></i>
+                                  267 MB
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </a>
+                      </td>
+                      <td>Aug 24, 2023</td>
+                      <td>Amendment</td>
+                      <td>v2</td>
+                      <td>Aug 31, 2023</td>
+                      <td class="w-1 p-0">
+                        <div class="dropdown">
+                          <a href="#" class="btn btn-ghost-primary px-0" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="ti ti-dots-vertical fs-3"></i>
+                          </a>
+                          <div class="dropdown-menu dropdown-menu-end">
+                            <a href="#" class="dropdown-item"><i class="ti ti-pencil icon me-2"></i>Edit</a>
+                            <a href="#" class="dropdown-item">
+                              <span class="text-danger"><i class="ti ti-trash icon me-2"></i>Delete</span>
+                            </a>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>CTR20230000012</td>
+                      <td>
+                        <span class="contract-stat-marker badge badge-pill badge-outline text-muted">Inactive</span>
+                      </td>
+                      <td>
+                        <a href="#" class="card card-sm p-0">
+                          <div class="card-body p-2">
+                            <div class="row align-items-center">
+                              <div class="col-auto">
+                                <span class="avatar avatar-sm bg-muted-lt"><i class="ti ti-file-description icon"></i></span>
+                              </div>
+                              <div class="col ps-1">
+                                <span>Contract1</span>
+                                <div class="text-muted fs-5">
+                                  DOCX
+                                  <i class="ti ti-point-filled mid-dot"></i>
+                                  267 MB
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </a>
+                      </td>
+                      <td>Jun 29, 2023</td>
+                      <td>Agreement</td>
+                      <td>v1</td>
+                      <td>Aug 04, 2023</td>
+                      <td class="w-1 p-0">
+                        <div class="dropdown">
+                          <a href="#" class="btn btn-ghost-primary px-0" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="ti ti-dots-vertical fs-3"></i>
+                          </a>
+                          <div class="dropdown-menu dropdown-menu-end">
+                            <a href="#" class="dropdown-item"><i class="ti ti-pencil icon me-2"></i>Edit</a>
+                            <a href="#" class="dropdown-item">
+                              <span class="text-danger"><i class="ti ti-trash icon me-2"></i>Delete</span>
+                            </a>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="col-lg-7 mb-3">
+              <div class="card mb-3">
+                <div class="card-header d-flex py-2">
+                  <h3 class="card-title">Contract Payment Terms</h3>
+                  <button class="btn btn-sm-new-variation btn-outline-primary ms-auto" type="button">
+                    <i class="ti ti-plus fs-3 me-1"></i> Add Term
+                  </button>
+                </div>
+                <table class="table card-table table-vcenter">
+                  <thead>
+                      <tr>
+                        <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+                        <th class="dtheader">Term</th>
+                        <th class="dtheader text-end">Percentage</th>
+                        <th class="dtheader text-end">Amount</th>
+                        <th class="dtheader text-center">Due Date</th>
+                        <th class="dtheader">Contract File</th>
+                        <th class="dtheader text-center">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody class="entitybody">
+                      <tr>
+                        <td></td>
+                        <td>DP</td>
+                        <td class="text-end">5.59%</td>
+                        <td class="text-end">{{ monefy('40000000') }}</td>
+                        <td class="text-center">Dec 2020</td>
+                        <td>
+                          <div>
+                            <div class="badge badge-pill badge-outline text-muted contract-stat-marker">ID: CTR20230000012</div>
+                            <div>
+                              Contract2 
+                              <i class="ti ti-point-filled mid-dot"></i>
+                              v2
+                            </div>
+                            <div class="text-muted fs-6">
+                              Amendment
+                            </div>
+                          </div>
+                        </td>
+                        <td class="text-center">
+                          <span class="text-nowrap">
+                            <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                              <i class="ti ti-edit"></i>
+                            </a>
+                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                            </a>
+                          </span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td>PB1</td>
+                        <td class="text-end">3.94%</td>
+                        <td class="text-end">{{ monefy('2817400') }}</td>
+                        <td class="text-center">Mar 2021</td>
+                        <td>
+                          <div>
+                            <div class="badge badge-pill badge-outline text-muted contract-stat-marker">ID: CTR20230000012</div>
+                            <div>
+                              Contract2 
+                              <i class="ti ti-point-filled mid-dot"></i>
+                              v2
+                            </div>
+
+                            <div class="text-muted fs-6">
+                              Amendment
+                            </div>
+                          </div>
+                        </td>
+                        <td class="text-center">
+                          <span class="text-nowrap">
+                            <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                              <i class="ti ti-edit"></i>
+                            </a>
+                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                            </a>
+                          </span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td>PB2</td>
+                        <td class="text-end">3.94%</td>
+                        <td class="text-end">{{ monefy('2817400') }}</td>
+                        <td class="text-center">Jun 2021</td>
+                        <td>
+                          <div>
+                            <div class="badge badge-pill badge-outline text-muted contract-stat-marker">ID: CTR20230000012</div>
+                            <div>
+                              Contract2 
+                              <i class="ti ti-point-filled mid-dot"></i>
+                              v2
+                            </div>
+
+                            <div class="text-muted fs-6">
+                              Amendment
+                            </div>
+                          </div>
+                        </td>
+                        <td class="text-center">
+                          <span class="text-nowrap">
+                            <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                              <i class="ti ti-edit"></i>
+                            </a>
+                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                            </a>
+                          </span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td>PB3</td>
+                        <td class="text-end">1.34%</td>
+                        <td class="text-end">{{ monefy('955248') }}</td>
+                        <td class="text-center">Sep 2021</td>
+                        <td>
+                          <div>
+                            <div class="badge badge-pill badge-outline text-muted contract-stat-marker">ID: CTR20230000012</div>
+                            <div>
+                              Contract2 
+                              <i class="ti ti-point-filled mid-dot"></i>
+                              v2
+                            </div>
+
+                            <div class="text-muted fs-6">
+                              Amendment
+                            </div>
+                          </div>
+                        </td>
+                        <td class="text-center">
+                          <span class="text-nowrap">
+                            <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                              <i class="ti ti-edit"></i>
+                            </a>
+                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                            </a>
+                          </span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td>PB4</td>
+                        <td class="text-end">1.29%</td>
+                        <td class="text-end">{{ monefy('922880') }}</td>
+                        <td class="text-center">Mar 2023</td>
+                        <td>
+                          <div>
+                            <div class="badge badge-pill badge-outline text-muted contract-stat-marker">ID: CTR20230000012</div>
+                            <div>
+                              Contract2 
+                              <i class="ti ti-point-filled mid-dot"></i>
+                              v2
+                            </div>
+
+                            <div class="text-muted fs-6">
+                              Amendment
+                            </div>
+                          </div>
+                        </td>
+                        <td class="text-center">
+                          <span class="text-nowrap">
+                            <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                              <i class="ti ti-edit"></i>
+                            </a>
+                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                            </a>
+                          </span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td>PB5</td>
+                        <td class="text-end">83.90%</td>
+                        <td class="text-end">{{ monefy('60010272') }}</td>
+                        <td class="text-center">Nov 2023</td>
+                        <td>
+                          <div>
+                            <div class="badge badge-pill badge-outline text-muted contract-stat-marker">ID: CTR20230000012</div>
+                            <div>
+                              Contract2 
+                              <i class="ti ti-point-filled mid-dot"></i>
+                              v2
+                            </div>
+
+                            <div class="text-muted fs-6">
+                              Amendment
+                            </div>
+                          </div>
+                        </td>
+                        <td class="text-center">
+                          <span class="text-nowrap">
+                            <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                              <i class="ti ti-edit"></i>
+                            </a>
+                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                            </a>
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                    <tfooter>
+                      <tr>
+                        <th></th>
+                        <th></th>
+                        <th class="text-green text-end">100.00%</th>
+                        <th class="text-green text-end">{{ monefy('71523200') }}</th>
+                        <th colspan="2"></th>
+                      </tr>
+                    </tfooter>
+                </table>
+              </div>
+            </div>
+            <div class="col-lg-5 mb-3">
+              <div class="card mb-3">
+                <div class="card-header d-flex py-2">
+                  <h3 class="card-title">Contract Item/Service</h3>
+                  <button class="btn btn-sm-new-variation btn-outline-primary ms-auto" type="button">
+                    <i class="ti ti-plus fs-3 me-1"></i> Add Line
+                  </button>
+                </div>
+                <table class="table card-table">
+                  <thead>
+                      <tr>
+                        <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+                        <th class="dtheader">Item</th>
+                        <th class="dtheader">Description</th>
+                        <th class="dtheader text-end">Quantity</th>
+                        <th class="dtheader text-center">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody id="entitybody">
+                      <tr>
+                        <td></td>
+                        <td>Solar System</td>
+                        <td>
+                          <div class="fw-bold">1,108.80kWp Solar System Grid-tied</div>
+                          <div>Jinko Solar 550Wp</div>
+                          <div>Growatt 100MAX</div>
+                          <div>Growatt 80MAX</div>
+                          <div>Mounting System Clenergy</div>
+                          <div>Online Monitoring</div>
+                          <div>DC & AC Components</div>
+                          <div>Design, Engineering, Installation</div>
+                        </td>
+                        <td class="text-end">
+                          <div>1</div>
+                          <div>2016</div>
+                          <div>6</div>
+                          <div>4</div>
+                          <div>LOT</div>
+                          <div>LOT</div>
+                          <div>LOT</div>
+                          <div>LOT</div>
+                        </td>
+                        <td class="text-center">
+                          <span class="text-nowrap">
+                            <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                              <i class="ti ti-edit"></i>
+                            </a>
+                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                            </a>
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="col-lg-12 mb-3">
+              <div class="card mb-3">
+                <div class="card-header d-flex py-2">
+                  <h3 class="card-title">Billing and Payment Info</h3>
+                  <button class="btn btn-sm-new-variation btn-outline-primary ms-auto" type="button">
+                    <i class="ti ti-plus fs-3 me-1"></i> Create Invoice
+                  </button>
+                </div>
+
+                <div class="table-responsive">
+                  <table id="tbl-billing-payment" class="table card-table text-nowrap table-bordered">
+
+                    <thead>
+                      <tr>
+                        <th rowspan="2" class="dtheader w-1"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+                        <th rowspan="2" class="dtheader text-end align-middle" >Contract Term %</th>
+                        <th rowspan="2" class="dtheader text-end align-middle">Amount</th>
+                        <th rowspan="2" class="dtheader text-center align-middle">Due Date</th>
+                        <th colspan="3" class="dtheader text-center">Billing</th>
+                        <th colspan="4" class="dtheader text-center">Payment</th>
+                      </tr>
+                      <tr class="sub-tblheader">
+                        <th >Billing Sched</th>
+                        <th>INVID</th>
+                        <th>Invoice Status</th>
+                        <th class="text-end">Paid to Date</th>
+                        <th class="text-end">Outstanding Balance</th>
+                        <th class="text-center">Aging Days</th>
+                      </tr>
+                    </thead>
+                    <tbody id="entitybody">
+                      <tr>
+                        <td></td>
+                        <td class="text-end">5.59%</td>
+                        <td class="text-end">₱40,000,000.00</td>
+                        <td class="text-center">Dec 2020</td>
+                        <td class="text-center">Nov 2020</td>
+                        <td><a href="" target="_blank">231012000002</a></td>
+                        <td><span class="badge badge-outline text-success text-capitalize fw-normal fs-6">Fully Paid</span></td>
+                        <td class="text-end">₱40,000,000.00</td>
+                        <td class="text-end">₱0.00</td>
+                        <td class="text-center"><span class="badge badge-link bg-green-lt text-capitalize fw-normal fs-6">Fully Paid</span></td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td class="text-end">3.94%</td>
+                        <td class="text-end">₱2,817,400.00</td>
+                        <td class="text-center">Mar 2021</td>
+                        <td class="text-center">Feb 2021</td>
+                        <td><a href="" target="_blank">231012000003</a></td>
+                        <td><span class="badge badge-outline text-cyan text-capitalize fw-normal fs-6">Sent to Client</span></td>
+                        <td class="text-end">₱817,400.00 </td>
+                        <td class="text-end">₱2,000,000.00 </td>
+                        <td class="text-center">33</td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td class="text-end">3.94%</td>
+                        <td class="text-end">₱2,817,400.00</td>
+                        <td class="text-center">Jun 2021</td>
+                        <td class="text-center">May 2021</td>
+                        <td><a href="" target="_blank">231012000004</a></td>
+                        <td><span class="badge badge-outline text-cyan text-capitalize fw-normal fs-6">Sent to Client</span></td>
+                        <td class="text-end">₱0.00</td>
+                        <td class="text-end">₱2,817,400.00 </td>
+                        <td class="text-center">9</td>
+                      </tr>
+                      <tr>
+                        <td></td>
+                        <td class="text-end">1.34%  </td>
+                        <td class="text-end">₱955,248.00 </td>
+                        <td class="text-center">Sep 2021</td>
+                        <td class="text-center">Aug 2021</td>
+                        <td><a href="" target="_blank">231012000005</a></td>
+                        <td><span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span></td>
+                        <td class="text-end"><span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
+                          {{-- <span class="badge badge-outline text-red text-capitalize fw-normal fs-6">Unbilled</span> --}}</td>
+                        <td class="text-end">
+                          <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
+                        </td>
+                        <td class="text-center">
+                          <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
+                        </td>
+                      </tr>
+                    </tbody>
+                    <tfooter>
+                      <tr>
+                        <th></th>
+                        <th class="text-yellow text-end">16.10%</th>
+                        <th class="text-yellow text-end">{{ monefy('11512928') }}</th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th class="text-muted text-end">{{ monefy('40817400') }}</th>
+                        <th class="text-muted text-end pe-2">₱4,817,400.00</th>
+                      </tr>
+                    </tfooter>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <!--div class="col-4">
               <h3 class="mt-1 mb-4">Project {{ $project->name }}</h3>
               <div class="mb-2">
                 <span class="me-1"><b>Project Amount:</b></span>
@@ -216,7 +923,7 @@
                   {!! $invoices->render() !!}
                 </div>
             </div>
-          </div>
+          </div-->
         </div>
       </div>
     </div>

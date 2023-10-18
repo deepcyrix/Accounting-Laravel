@@ -52,7 +52,8 @@
                       <span class="h4 text-capitalize mb-0 text-nowrap">Invoice No:</span>
                     </dt>
                     <dd class="col-sm-6">
-                      <span class="text-muted fs-4 fw-bold"><<<span> Auto <span>>></span>
+                      <span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span>
+                      {{-- <span class="text-muted fs-4 fw-bold"><<<span> Auto <span>>></span> --}}
                     </dd>
                     <dt class="col-sm-6 mb-2 mb-sm-0 text-md-end">
                       <span class="fw-normal">Invoice Date:</span>

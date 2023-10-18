@@ -165,7 +165,7 @@
                       <td>{{ monefy($invoice->ptd ?? 0) }}</td>
                     </tr>
                     <tr>
-                      <td>Balance:</td>
+                      <td>Outstanding Balance:</td>
                       <td>{{ monefy($invoice->balance ?? 0) }}</td>
                     </tr>
                   </tbody>

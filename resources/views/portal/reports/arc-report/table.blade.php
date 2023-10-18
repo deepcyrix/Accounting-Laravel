@@ -3,133 +3,184 @@
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="dtheader">@sortablelink('code','INVID')<x-sorter/></th>
-          <th class="dtheader text-start">
+          <th class="dtheader">@sortablelink('code','ProjectID')<x-sorter/></th>
+          {{-- <th class="dtheader text-start">
             @sortablelink('inv_date', 'Invoice Date')<x-sorter/>
           </th>
+          <th class="dtheader text-end">Project Code<x-sorter/></th> --}}
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
-          <th class="dtheader text-end">Gross Amount<x-sorter/></th>
-          <th class="dtheader text-end">@sortablelink('due_date', 'Due Date')<x-sorter/></th>
-          <th class="dtheader text-end">Outstanding Amount</th>
-          <th class="dtheader text-center">Days Outstanding</th>
-          <th class="dtheader ar-item text-end">Current</th>
-          <th class="dtheader text-end">31-60 Days</th>
-          <th class="dtheader text-end">61-90 Days</th>
-          <th class="dtheader text-end">Over 90 Days</th>
-          <th  id="grand-total" class="dtheader text-end">Total</th>
+          <th class="dtheader">Contract ID{{-- @sortablelink('due_date', 'Due Date') --}}<x-sorter/></th>
+          <th class="dtheader">Contract Tax Type<x-sorter/></th>
+          <th class="dtheader">Contract Date{{-- @sortablelink('due_date', 'Due Date') --}}<x-sorter/></th>
+          <th class="dtheader ar-item text-end">Unit Price ex.VAT</th>
+          <th class="dtheader text-end">Unit Price VAT</th>
+          <th class="dtheader text-end">Contract Price</th>
+          <th class="dtheader text-end">Invoice Ex. of VAT</th>
+          <th class="dtheader text-end">Invoice VAT</th>
+          <th class="dtheader text-end">Invoice Amount</th>
+          <th class="dtheader text-end">Collection</th>
+          <th class="dtheader text-end">EWT(2%)</th>
+          <th class="dtheader text-end">Amount Collected</th>
+          <th class="dtheader text-end">AR per Invoice(billed, not yet collected)</th>
+          <th class="dtheader text-end">AR per Contract</th>
+          <th class="dtheader text-end">Unbilled Amount Per Contract (for billing, not yet collected)</th>
+          <th class="dtheader text-end">Expected Date of Collection</th>
+          <th class="dtheader text-end">Percentage of Completion</th>
+          <th class="dtheader text-end">Tax Credit Receivable</th>
+          <th class="dtheader">Remarks</th>
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($invoices as $item)
+        {{-- @forelse ($invoices as $item) --}}
         <tr>
           <td class="text-primary">
-            <a class="show-record" href="{{ route('portal.sales-invoices.show',vaultin($item->code)) }}">{{ $item->code }}</a>
+            <a class="show-record" href="">2016SBPI01</a>
           </td>
-          <td class="text-start">
-            {{ date('M d, Y', strtotime($item->inv_date)) }}
-          </td>
-          <td>
-            {{ $item->customer ? ucwords($item->customer?->entry) : '-' }}
-          </td>
-          <td style="max-width: 300px;" class="text-end">
-            {{ accting_format($item->total) }}
-          </td>
-          <td>
-            {{ date('M d, Y', strtotime($item->due_date)) }}
-          </td>
-          <td class="text-end">
-            @php
-              $amount = $item->total - $item->ptd;
-            @endphp
-            {{ accting_format($amount) }}
-          </td>
-          <td class="text-center">
-            {{ isPastDue($item->due_date, request()->reportDate?? date('Y-m-d')) ? daysPastDue($item->due_date, request()->reportDate?? date('Y-m-d')) : 0 }}
-          </td>
-          <td class="ar-item text-end">
-            @php
-              $currentDate = Carbon\Carbon::parse(request()->reportDate ?? date('Y-m-d'));
-              $dueDate = Carbon\Carbon::parse($item->due_date);
-            @endphp
-            {{ $dueDate->diffInDays($currentDate) <= 30 ? accting_format($item->total) : ''}}
-          </td>
-          <td class="text-end">
-            @if ($dueDate->diffInDays($currentDate) > 30 && $dueDate->diffInDays($currentDate) <=60 )
-              {{ accting_format($item->total) }}
-            @endif
-          </td>
-          <td class="text-end">
-
-            @if ($dueDate->diffInDays($currentDate) > 60 && $dueDate->diffInDays($currentDate) <=90 )
-              {{ accting_format($item->total) }}
-            @endif
-          </td>
-          <td class="text-end">
-            {{ $dueDate->diffInDays($currentDate) > 90 ? accting_format($item->total) : ''}}
-          </td>
-          <td id="grand-total" class="text-end">
-            <div class="ar-total-amt">
-              {{ monefy($amount) }}
-            </div>
-            <div class="text-primary fs-6">
-              {{ $amount > 0 ? number_format(($amount / $unpaid_amount) * 100,2) : 0 }}%
-            </div>
-          </td>
-
+          <td class="text-start">SOLEWIND BUILDERS PHIL INC</td>
+          <td class="text-start">C2016SBP0001</td>
+          <td {{-- style="max-width: 300px;" --}}>NON-VAT</td>
+          <td>03/03/2016</td>
+          <td class="ar-item text-end">494,000</td>
+          <td class="text-end">0</td>
+          <td class="text-end">494,000</td>
+          <td class="text-end">494,000</td>
+          <td class="text-end">0</td>
+          <td class="text-end">494,000 </td>
+          <td class="text-end">60,000</td>
+          <td class="text-end">0</td>
+          <td class="text-end">60,000</td>
+          <td class="text-end">434,000</td>
+          <td class="text-end">434,000</td>
+          <td class="text-end">0</td>
+          <td>June - Sept 2023</td>
+          <td class="text-end">100%</td>
+          <td class="text-end">0</td>
+          <td></td>
         </tr>
-        @empty
         <tr>
+          <td class="text-primary">
+            <a class="show-record" href="">2022LI01</a>
+          </td>
+          <td class="text-start">LOGICORE INC</td>
+          <td class="text-start">C2016SBP0001</td>
+          <td style="max-width: 300px;">VAT</td>
+          <td>02/17/2022</td>
+          <td class="ar-item text-end">390,000</td>
+          <td class="text-end">29,400</td>
+          <td class="text-end">274,400</td>
+          <td class="text-end">245,000</td>
+          <td class="text-end">29,400</td>
+          <td class="text-end">274,400</td>
+          <td class="text-end">110,000</td>
+          <td class="text-end">2,000</td>
+          <td class="text-end">112,000</td>
+          <td class="text-end">162,400</td>
+          <td class="text-end">162,400</td>
+          <td class="text-end">0</td>
+          <td>June - Sept 2023</td>
+          <td class="text-end">100%</td>
+          <td class="text-end">0</td>
+          <td></td>
+        </tr>
+        <tr>
+          <td class="text-primary">
+            <a class="show-record" href="">2022HAG01</a>
+          </td>
+          <td class="text-start">HENRICUS ABRAHAM GEERS</td>
+          <td class="text-start">C2016SBP0001</td>
+          <td style="max-width: 300px;">NON-VAT</td>
+          <td>03/29/2022</td>
+          <td class="ar-item text-end">765,000</td>
+          <td class="text-end">0</td>
+          <td class="text-end">765,000</td>
+          <td class="text-end">382,500</td>
+          <td class="text-end">0</td>
+          <td class="text-end">382,500</td>
+          <td class="text-end">382,500</td>
+          <td class="text-end">0</td>
+          <td class="text-end">382,500</td>
+          <td class="text-end">0</td>
+          <td class="text-end">382,500</td>
+          <td class="text-end">382,500</td>
+          <td>June - Sept 2023</td>
+          <td class="text-end">50%</td>
+          <td class="text-end">0</td>
+          <td>There is a collection record dated 2/13/23 for 287,500 but no invoice.</td>
+        </tr>
+        <tr>
+          <td class="text-primary">
+            <a class="show-record" href="">2022MVR01</a>
+          </td>
+          <td class="text-start">MANUEL VILLAROMAN</td>
+          <td class="text-start">C2016SBP0001</td>
+          <td style="max-width: 300px;">NON-VAT</td>
+          <td>04/04/2022</td>
+          <td class="ar-item text-end">1,850,000</td>
+          <td class="text-end">0</td>
+          <td class="text-end">1,850,000</td>
+          <td class="text-end">1,665,000</td>
+          <td class="text-end">0</td>
+          <td class="text-end">1,665,000</td>
+          <td class="text-end">1,665,000</td>
+          <td class="text-end">0</td>
+          <td class="text-end">1,665,000</td>
+          <td class="text-end">0</td>
+          <td class="text-end">1,665,000</td>
+          <td class="text-end">185,000</td>
+          <td>June - Sept 2023</td>
+          <td class="text-end">90%</td>
+          <td class="text-end">0</td>
+          <td>Collected as of july 11, 2023</td>
+        </tr>
+        {{-- @empty --}}
+       {{--  <tr>
           <td colspan="13" class="text-center">
             @include('_partials.empty-table')
           </td>
-        </tr>
-        @endforelse
+        </tr> --}}
+       {{--  @endforelse --}}
       </tbody>
       <tfoot id="ar-detailed" class="ar-totals-footer text-end">
         <tr>
-          <td colspan="3" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
-          <td class="ar-total">
-            <div class="ar-total-amt mb-3">{{ monefy($gross_amount) }}</div>
-          </td>
-          <td></td>
-          <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy($unpaid_amount) }}</div>
-            <div class="text-primary fs-6">
-            {{ $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100,2) : 0 }}%
-            </div>
-          </td>
-          <td></td>
+          <td colspan="5" class="subheader fs-5 text-end"><span class="pe-4">T o t a l </span></td>
           <td class="ar-total ar-item">
-            <div class="ar-total-amt">{{ monefy($less_thirty) }}</div>
-            <div class="text-primary fs-6">
-            {{ $unpaid_amount > 0 ? number_format(($less_thirty / $unpaid_amount) * 100,2) : 0 }}%
-            </div>
+            <div class="ar-total-amt">{{ monefy('3001032') }}</div>
+          </td>
+          <td class="ar-total"><div class="ar-total-amt">{{ monefy('29400') }}</div></td>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ monefy('3001032') }}</div>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy($thirty_sixty) }}</div>
-            <div class="text-primary fs-6">
-            {{ $unpaid_amount > 0 ? number_format(($thirty_sixty / $unpaid_amount) * 100,2) : 0 }}%
-            </div>
+            <div class="ar-total-amt">{{ monefy('3001032') }}</div>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy($sixty_ninety) }}</div>
-            <div class="text-primary fs-6">
-            {{ $unpaid_amount > 0 ? number_format(($sixty_ninety / $unpaid_amount) * 100,2) : 0 }}%
-            </div>
+            <div class="ar-total-amt">{{ monefy('29400') }}</div>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy($more_ninety) }}</div>
-            <div class="text-primary fs-6">
-             {{ $unpaid_amount > 0 ? number_format(($more_ninety / $unpaid_amount) * 100,2) : 0 }}%
-            </div>
+            <div class="ar-total-amt">{{ monefy('3001032') }}</div>
           </td>
-          <td id="grand-total" class="ar-total">
-            <div class="ar-total-amt last">
-              {{ monefy($unpaid_amount) }}
-            </div>
-            <div class="text-primary last fs-6">
-              {{ $unpaid_amount > 0 ? number_format(($unpaid_amount / $unpaid_amount) * 100,2) : 0 }}%
-            </div>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ monefy('3001032') }}</div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ monefy('2000') }}</div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ monefy('3001032') }}</div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ monefy('596,400') }}</div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ monefy('3001032') }}</div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ monefy('596,400') }}</div>
+          </td>
+          <td></td>
+          <td></td>
+          <td class="ar-total">
+            <div class="ar-total-amt">{{ monefy('0') }}</div>
           </td>
         </tr>
       </tfoot>
