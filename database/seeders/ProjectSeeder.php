@@ -17,11 +17,13 @@ class ProjectSeeder extends Seeder
         Project::create([
             'name' => 'New Era University',
             'organization_id' => 1,
+            'customer_id' => 1,
         ]);
 
         Project::create([
             'name' => 'New Era Company',
             'organization_id' => 1,
+            'customer_id' => 1,
         ]);
     }
 }

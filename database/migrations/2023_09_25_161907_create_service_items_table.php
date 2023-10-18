@@ -16,7 +16,10 @@ return new class extends Migration {
             $table->bigIncrements('id');
             $table->string('code')->unique()->index();
             $table->unsignedBigInteger('organization_id');
-            $table->unsignedBigInteger('project_id');
+            $table->foreignId('project_id')
+                ->constrained('projects')
+                ->onUpdate('cascade')
+                ->onDelete('cascade');
             $table->string('name');
             $table->string('category')->nullable();
             $table->decimal('amount', 15, 2)->default(0); //The cost of the service or the hourly rate.
