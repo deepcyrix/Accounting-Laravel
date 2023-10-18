@@ -48,6 +48,21 @@ class ServiceItem extends Model
         return $this->hasMany(ServiceItemBreakdown::class);
     }
 
+    public function organization()
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
+    public function scopeOrganizationWide($query)
+    {
+        return $query->where('organization_id', auser()->active_organization_id);
+    }
+
+    public function scopeProjectWide($query, $projectId)
+    {
+        return $query->where('project_id', $projectId);
+    }
+
     public static function boot()
     {
         parent::boot();

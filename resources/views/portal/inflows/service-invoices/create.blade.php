@@ -81,6 +81,8 @@
               </div>
               <hr class="my-2"/>
               <div class="row p-sm-3 p-0">
+                <select class="serviceselect" name="service_item_id" required>
+                </select>
               </div>
               <div class="mb-3 mt-1">
                 <table class="table">
@@ -96,12 +98,14 @@
                   </thead>
                   <tbody id="body-lines" data-bind='foreach: lines'>
                     <td>
-                      <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
+                      <select class="serviceselect" name="service_item_id" required>
+                      </select>
+                      {{-- <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
                       @error('item')
                         <span class="invalid-feedback" role="alert">
                           <strong>{{ $message }}</strong>
                         </span>
-                      @enderror
+                      @enderror --}}
                       <table>
                         <tbody>
                           <tr>

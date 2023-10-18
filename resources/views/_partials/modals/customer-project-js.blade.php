@@ -3,11 +3,19 @@
   var custElmt = $('#customer-select');
   var projElmt = $('#project-select');
 
+  var serviceElmt = $('.serviceselect');
+
   projElmt.select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select Project",
   });
+  serviceElmt.select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Item",
+  });
+  getServiceItems();
   getProjects();
 
   var preloadedData;
@@ -136,6 +144,24 @@
     });
   }
 
+  function getServiceItems(projectId) {
+    $.ajax({
+      url: '/get-serviceItems/' + projectId,
+      method: 'GET',
+      dataType: 'json',
+      success: function (data) {
+        serviceElmt.empty();
+        serviceElmt.append('<option value=""></option>');
+        serviceElmt.select2({
+          data: data,
+          dropdownAutoWidth: true,
+          width: '100%',
+          placeholder: "Select Item",
+        });
+      }
+    });
+  }
+
   function setDefaultProject($id) {
     const project_id = $id;
       $.ajax({
@@ -184,6 +210,7 @@
       if(customer_id != null || drop_customer_id != customer_id) {
         setDefaultCustomer(customer_id);
       }
+      getServiceItems(response.project.id);
       var element = document.getElementById('project_amt');
       if (element !== null) {
         $('#project_amt').val(response.project.amount);
