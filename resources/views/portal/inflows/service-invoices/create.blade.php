@@ -116,15 +116,15 @@
                         </span>
                       @enderror
                       <table>
-                        <tbody data-bind="foreach: breakdowns">
+                        <tbody id="sv-breakdowns" data-bind="foreach: breakdowns">
                             <tr>
                               <td>
                                 <input placeholder="description" data-bind='value: brk_desc'
-                                class="form-control form-control-sm d-inline" style="width: 100%" />
+                                class="brkdescription form-control form-control-sm d-inline" style="width: 100%" />
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                class="form-control form-control-sm d-inline" style="width: 100%"
+                                class="brkqty form-control form-control-sm d-inline" style="width: 100%"
                                 onkeypress="validateInput(event)" />
                               </td>
                               <td class="text-center">
@@ -133,7 +133,7 @@
                             </tr>
                         </tbody>
                     </table>
-                    <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                    <a href='#' id="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
                     </td>
                     <td>
                       <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">

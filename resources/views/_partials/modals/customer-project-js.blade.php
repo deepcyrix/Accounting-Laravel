@@ -158,15 +158,42 @@
     });
   }
 
+  function addBreakdownRow(brk_desc, brk_qty) {
+    var newRow = `
+        <tr>
+            <td>
+                <input placeholder="description" value="${brk_desc}" class="brkdescription form-control form-control-sm d-inline" style="width: 100%" />
+            </td>
+            <td>
+                <input type="text" placeholder="quantity" value="${brk_qty}" class="brkqty form-control form-control-sm d-inline" style="width: 100%" onkeypress="validateInput(event)" />
+            </td>
+            <td class="text-center">
+                <a class="icon" href="javascript:void(0);" data-bind="click: $root.removeBreakline"><i class="ti ti-trash text-danger"></i></a>
+            </td>
+        </tr>
+    `;
+
+    $('#sv-breakdowns').append(newRow);
+  }
+
+  // $(document).on('click', '#addBreakdown', function() {
+
+  // });
+
   $(document).on('change', '.serviceselect', function() {
-    var $closestDescription = $(this).closest('tr').find('.description');
     var selectedValue = $(this).val();
+    var $closestDescription = $(this).closest('tr').find('.description');
+    var $closestAddBreakline = $(this).closest('tr').find('[data-bind="click: $root.addBreakline"]');
     $.ajax({
       url: '/get-service-details/' + selectedValue,
       method: 'GET',
       dataType: 'json',
       success: function (data) {
         $closestDescription.val(data.description);
+        $('#sv-breakdowns').empty();
+        data.breakdowns.forEach(function(item, index) {
+          addBreakdownRow(item.description, item.qty);
+        });
       },
       error: function (error) {
         console.error(error);
