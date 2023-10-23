@@ -109,7 +109,7 @@
                       </select>
                     </td>
                     <td>
-                      <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
+                      <input type="text" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
                       @error('description')
                         <span class="invalid-feedback" role="alert">
                           <strong>{{ $message }}</strong>

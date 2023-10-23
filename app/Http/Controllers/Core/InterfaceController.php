@@ -10,6 +10,7 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\ServiceItem;
+use App\Models\Inflows\ServiceItemBreakdown;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
@@ -111,6 +112,25 @@ class InterfaceController extends Controller
         }
 
         return response()->json($formattedOptions);
+    }
+
+    public function getServiceDetails($id)
+    {
+        $si = ServiceItem::find($id);
+        if($si) {
+            $breakdowns = $si->breakdowns;
+            if($breakdowns->count() > 0) {
+                return response()->json([
+                    'description' => $si->description,
+                    'breakdowns' => $breakdowns
+                ]);
+            }
+
+            return response()->json([
+                'description' => $si->description,
+                'breakdowns' => null
+            ]);
+        }
     }
 
     public function getProject($id)

@@ -138,46 +138,41 @@
 
   function getServiceItems(projectId) {
     $.ajax({
-        url: '/get-serviceItems/' + projectId,
-        method: 'GET',
-        dataType: 'json',
-        success: function (data) {
-          var serviceElmt = $('.serviceselect');
-          serviceElmt.empty();
-          serviceElmt.append('<option value="" disabled selected>Select Item</option>');
-          data.forEach(function (item) {
-              serviceElmt.append($('<option>', {
-                  value: item.id,
-                  text: item.text
-              }));
-          });
-        },
-        error: function (error) {
-            console.error(error);
-        }
+      url: '/get-serviceItems/' + projectId,
+      method: 'GET',
+      dataType: 'json',
+      success: function (data) {
+        var serviceElmt = $('.serviceselect');
+        serviceElmt.empty();
+        serviceElmt.append('<option value="" disabled selected>Select Item</option>');
+        data.forEach(function (item) {
+            serviceElmt.append($('<option>', {
+                value: item.id,
+                text: item.text
+            }));
+        });
+      },
+      error: function (error) {
+          console.error(error);
+      }
     });
   }
 
-  function getServiceItemsFront(projectId) {
+  $(document).on('change', '.serviceselect', function() {
+    var $closestDescription = $(this).closest('tr').find('.description');
+    var selectedValue = $(this).val();
     $.ajax({
-        url: '/get-serviceItems/' + projectId,
-        method: 'GET',
-        dataType: 'json',
-        success: function (data) {
-          var serviceElmt = $('.serviceselect');
-          serviceElmt.append('<option value="" disabled selected>Select Item</option>');
-          data.forEach(function (item) {
-              serviceElmt.append($('<option>', {
-                  value: item.id,
-                  text: item.text
-              }));
-          });
-        },
-        error: function (error) {
-            console.error(error);
-        }
+      url: '/get-service-details/' + selectedValue,
+      method: 'GET',
+      dataType: 'json',
+      success: function (data) {
+        $closestDescription.val(data.description);
+      },
+      error: function (error) {
+        console.error(error);
+      }
     });
-  }
+  });
 
   function setDefaultProject($id) {
     const project_id = $id;
