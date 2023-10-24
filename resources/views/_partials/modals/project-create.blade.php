@@ -20,7 +20,7 @@
               </div>
             </div>
             <div class="col mb-3">
-              <label class="form-label required" for="project-start-date">Start Date</label>
+              <label class="form-label" for="project-start-date">Start Date</label>
               <input type="date" class="form-control
                 @error('start') is-invalid @enderror"
                 name="start"
@@ -34,7 +34,7 @@
               </div>
             </div>
             <div class="col mb-3">
-              <label class="form-label required" for="project-due-date">Due Date</label>
+              <label class="form-label" for="project-due-date">Expected Completion Date</label>
               <input type="date" class="form-control
                 @error('due') is-invalid @enderror"
                 name="due"
@@ -48,7 +48,7 @@
               </div>
             </div>
             <div class="col-12 mb-3">
-              <label for="organization" class="form-label">Organization</label>
+              <label for="organization" class="form-label">Customer</label>
               <select name="organization_id" class="form-select" readonly id="organization">
                 <option value="{{ auser()->organization->id }}" selected>{{ auser()->organization->name }}</option>
               </select>

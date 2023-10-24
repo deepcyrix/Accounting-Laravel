@@ -4,6 +4,12 @@
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<style type="text/css">
+  .dtheader {
+    background: /*transparent*/ #f4f7fa !important; 
+    color: var(--tblr-primary) !important;
+  }
+</style>
 @endsection
 
 @section('header-actions')
@@ -31,7 +37,7 @@
             </div>
             <div class="col-auto ms-auto">
               <a class="store-project btn btn-primary store-record" id="project-create" data-bs-toggle="modal" data-bs-target="#project-create-modal">
-                  <i class="ti ti-tag icon"></i>
+                  <i class="ti ti-plus icon"></i>
                 Add Project
               </a>
             </div>
