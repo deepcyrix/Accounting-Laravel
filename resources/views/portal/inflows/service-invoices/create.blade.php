@@ -81,8 +81,6 @@
               </div>
               <hr class="my-2"/>
               <div class="row p-sm-3 p-0">
-                {{-- <select class="serviceselect" name="service_item_id" required>
-                </select> --}}
               </div>
               <div class="mb-3 mt-1">
                 <table class="table">
@@ -96,12 +94,12 @@
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
-                  <tbody id="body-lines" data-bind='foreach: lines'>
+                  <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
                       <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
                         <option value="" selected disabled>Select Item</option>
                       </select>
-                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
+                      <select name="vat_type" id="vat_type" class="select2-init form-control mt-1" data-bind="value: vat_type">
                         <option value="" selected disabled>Select VAT Type</option>
                         <option value="VATable">VAT Sales</option>
                         <option value="VAT Zero_Rated">Zero Rated</option>
@@ -116,7 +114,7 @@
                         </span>
                       @enderror
                       <table>
-                        <tbody id="sv-breakdowns" data-bind="foreach: breakdowns">
+                        <tbody class="sv-breakdowns" data-bind="foreach: breakdowns">
                             <tr>
                               <td>
                                 <input placeholder="description" data-bind='value: brk_desc'
@@ -133,7 +131,7 @@
                             </tr>
                         </tbody>
                     </table>
-                    <a href='#' id="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                    <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
                     </td>
                     <td>
                       <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
@@ -304,6 +302,12 @@
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
+  });
+  $(document).ready(function () {
+    $('.serviceselect').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
   });
 </script>
 <script type="text/javascript">
@@ -540,6 +544,12 @@ var ItemTotal = function() {
     } else {
       getServiceItems();
     }
+    setTimeout(function () {
+      $('.serviceselect').select2({
+        dropdownAutoWidth: true,
+        width: '100%',
+      });
+    }, 100);
   };
   self.removeLine = function(line) { self.lines.remove(line) };
 

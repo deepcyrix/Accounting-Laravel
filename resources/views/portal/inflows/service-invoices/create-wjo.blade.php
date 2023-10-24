@@ -97,16 +97,9 @@
                   </thead>
                   <tbody id="body-lines" data-bind='foreach: lines'>
                     <td>
-                      <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
-                      @error('item')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                      @enderror
-                      <table>
-                        <tbody>
-                          <tr>
-                            <td>
+                      <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
+                        <option value="" selected disabled>Select Item</option>
+                      </select>
                               <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
                                 <option value="" selected disabled>Select VAT Type</option>
                                 <option value="VATable">VAT Sales</option>
@@ -114,27 +107,23 @@
                                 <option value="VAT Exempt">VAT Exempt</option>
                               </select>
                             </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </td>
                     <td>
-                      <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
+                      <input type="text" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
                       @error('description')
                         <span class="invalid-feedback" role="alert">
                           <strong>{{ $message }}</strong>
                         </span>
                       @enderror
                       <table>
-                        <tbody data-bind="foreach: breakdowns">
+                        <tbody id="sv-breakdowns" data-bind="foreach: breakdowns">
                             <tr>
                               <td>
                                 <input placeholder="description" data-bind='value: brk_desc'
-                                class="form-control form-control-sm d-inline" style="width: 100%" />
+                                class="brkdescription form-control form-control-sm d-inline" style="width: 100%" />
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                class="form-control form-control-sm d-inline" style="width: 100%"
+                                class="brkqty form-control form-control-sm d-inline" style="width: 100%"
                                 onkeypress="validateInput(event)" />
                               </td>
                               <td class="text-center">
@@ -143,7 +132,7 @@
                             </tr>
                         </tbody>
                     </table>
-                    <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                    <a href='#' id="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
                     </td>
                     <td>
                       <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">

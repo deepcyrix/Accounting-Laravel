@@ -158,7 +158,7 @@
     });
   }
 
-  function addBreakdownRow(brk_desc, brk_qty) {
+  function addBreakdownRow($closestSvBreakdowns, brk_desc, brk_qty) {
     var newRow = `
         <tr>
             <td>
@@ -173,26 +173,23 @@
         </tr>
     `;
 
-    $('#sv-breakdowns').append(newRow);
+    $closestSvBreakdowns.append(newRow);
   }
-
-  // $(document).on('click', '#addBreakdown', function() {
-
-  // });
 
   $(document).on('change', '.serviceselect', function() {
     var selectedValue = $(this).val();
+    var $closestServiceselect = $(this);
     var $closestDescription = $(this).closest('tr').find('.description');
-    var $closestAddBreakline = $(this).closest('tr').find('[data-bind="click: $root.addBreakline"]');
+    var $closestSvBreakdowns = $closestServiceselect.closest('tr').find('.sv-breakdowns');
     $.ajax({
       url: '/get-service-details/' + selectedValue,
       method: 'GET',
       dataType: 'json',
       success: function (data) {
         $closestDescription.val(data.description);
-        $('#sv-breakdowns').empty();
-        data.breakdowns.forEach(function(item, index) {
-          addBreakdownRow(item.description, item.qty);
+        $closestSvBreakdowns.empty();
+        data.breakdowns.forEach(function(item) {
+          addBreakdownRow($closestSvBreakdowns, item.description, item.qty);
         });
       },
       error: function (error) {

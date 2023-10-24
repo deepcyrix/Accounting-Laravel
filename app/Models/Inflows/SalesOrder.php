@@ -99,6 +99,11 @@ class SalesOrder extends Model
         return $this->hasMany(SalesOrderItem::class);
     }
 
+    public function serviceItems()
+    {
+        return $this->hasMany(ServiceItem::class);
+    }
+
     public function customer()
     {
         return $this->belongsTo(Customer::class);

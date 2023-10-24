@@ -107,12 +107,15 @@
                     </thead>
                     <tbody data-bind='foreach: lines'>
                       <td>
-                        <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required>
+                        {{-- <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required>
                         @error('item')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
                           </span>
-                        @enderror
+                        @enderror --}}
+                        <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
+                          <option value="" selected disabled>Select Item</option>
+                        </select>
                       </td>
                       <td>
                         <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" name="description" value="{{ old('item') }}" placeholder="Enter item description.." required>
@@ -122,7 +125,7 @@
                           </span>
                         @enderror
                         <table>
-                          <tbody data-bind="foreach: breakdowns">
+                          <tbody id="sv-breakdowns" data-bind="foreach: breakdowns">
                               <tr>
                                 <td>
                                   <input placeholder="description" data-bind='value: brk_desc'
@@ -139,7 +142,7 @@
                               </tr>
                           </tbody>
                         </table>
-                        <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                        <a href='#' id="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
                       </td>
                       <td>
                         <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" value="0.00" step="0.1">
@@ -225,8 +228,7 @@
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
-  @include('_partials.modals.customer-create-js')
-  @include('_partials.modals.project-create-js')
+  @include('_partials.modals.customer-project-js')
 @endsection
 
 @section('page-scripts')
