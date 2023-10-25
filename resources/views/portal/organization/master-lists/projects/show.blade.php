@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', $organization->name. ' MasterList Customers')
+@section('title', $organization->name. ' Project MasterList')
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -112,21 +112,39 @@
                       </tr>
                       <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Lead">
                         <td><i class="ti ti-user-cog icon text-muted me-3"></i></td>
-                        <td>Cyrix Joshua Corpuz</td>
+                        <td>Cyrix Joshua Corpuz
+
+                          {{-- ====== If empty: =======
+                            <span class="text-muted"><i>Project Lead</i></span>
+                               ====== If empty end ==== --}}
+                        </td>
                       </tr>
                       <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Location">
                         <td><i class="ti ti-map-pin icon text-muted me-3"></i></td>
-                        <td>Brgy. Malainen Bago, Naic, Cavite</td>
+                        <td>Brgy. Malainen Bago, Naic, Cavite
+
+                          {{-- ====== If empty: =======
+                            <span class="text-muted"><i>Project Location</i></span>
+                               ====== If empty end ==== --}}
+                        </td>
+
                       </tr>
                       <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Category">
                         <td><i class="ti ti-tag icon text-muted me-3"></i></td>
-                        <td>Industrial</td>
+                        <td>Industrial
+
+                          {{-- ====== If empty: =======
+                            <span class="text-muted"><i>Project Category</i></span>
+                               ====== If empty end ==== --}}</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
                 <div class="d-flex mb-3 ps-3">
                   <p class="text-muted"><i>Design, engineering and supply of Solar Panel System</i></p>
+                  {{-- ====== If empty: =======
+                  <p class="text-muted"><i>Project Description...</i></p>
+                       ====== If empty end ==== --}}
                 </div>
               </div>
             </div>
@@ -139,7 +157,14 @@
                       <table>
                         <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Customer">
                           <td><i class="ti ti-user-star icon text-muted me-3"></i></td>
-                          <td> <span class="fs-3">Citihomes Builder & Development Inc.</span></td>
+                          <td>
+                            <span class="fs-3">Citihomes Builder & Development Inc.</span>
+
+                            {{-- ====== If empty: =======
+                            <p class="text-muted"><i>Customer Name</i></p>
+                                 ====== If empty end ==== --}}
+
+                          </td>
                         </tr>
                       </table>
                     </div>
@@ -151,11 +176,19 @@
                             <div class="row">
                               <div class="col-auto me-1">
                                 <div class="fs-5 mb-1">Start Date</div>
-                                <div>Nov 29, 2023</div>
+                                <div>Nov 29, 2023
+                            {{-- ====== If empty: =======
+                            <div class="text-center"><span class="text-muted"><i>-</i></span></div>
+                                 ====== If empty end ==== --}}
+                                </div>
                               </div>
                               <div class="col-auto me-3">
                                 <div class="fs-5 mb-1">Expected Completion Date</div>
-                                <div>Feb 18, 2024</div>
+                                <div>Feb 18, 2024
+                                {{-- ====== If empty: =======
+                                <div class="text-center"><span class="text-muted"><i>-</i></span></div>
+                                 ====== If empty end ==== --}}
+                                </div>
                               </div>
                             </div>
                           </td>
@@ -170,25 +203,32 @@
                             <table>
                               <tr class="valign-top">
                                 <td><span class="label-secondary me-2">Client:</span></td>
-                                <td><i>Pamela Theresa Dimayuga</i></td>
+                                <td><i>Pamela Theresa Dimayuga</i>
+                                {{-- ====== If empty: =======
+                                <i><span class="text-muted">Contract Signatory</span></i>
+                                 ====== If empty end ==== --}}
+                                </td>
                               </tr>
                               <tr class="valign-top">
                                 <td><span class="label-secondary me-2">Contractor:</span></td>
-                                <td><i>Mira Jhontana Reyes, Ricky Dela Cruz, Pamela-Ruth Esquivel</i></td>
+                                <td><i>Mira Jhontana Reyes, Ricky Dela Cruz, Pamela-Ruth Esquivel</i>
+                                {{-- ====== If empty: =======
+                                <i><span class="text-muted">Contract Signatory</span></i>
+                                 ====== If empty end ==== --}}
+                                </td>
                               </tr>
                             </table>
                           </td>
                         </tr>
                       </table>
                     </div>
-                    {{-- <div class="mb-2">
-                      <div id="proj-id" class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Date">
-                        <i class="ti ti-calendar icon text-muted me-3"></i>Jul 30, 2023
-                      </div>
-                    </div> --}}
                     <div class="mb-2">
                       <div class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Tax Type">
                         <span class="badge badge-outline text-muted text-capitalize fs-6 me-3">Tax</span>VAT-Zero Rated
+
+                        {{-- ====== If empty: =======
+                        <span class="text-muted"><i>Tax Type</i></span>
+                         ====== If empty end ==== --}}
                       </div>
                     </div>
                   </div>
@@ -199,22 +239,82 @@
                         <div class="progress progress-xs">
                           <div class="progress-bar bg-orange" style="width:30%"></div>
                         </div>         
-                        <div class="ms-2">30%</div>    
-                      </div>    
+                        <div class="ms-2">30%</div>
+                      </div>
+
+                      {{-- ====== !!! NOTES NOTES NOTES !!!
+                            *
+                            * Payment Completion Percentage Color Coding:
+                            *
+                            * Default: 0% (bg-muted)
+                            <div class="d-flex d-inline align-items-center">
+                              <div class="progress progress-xs">
+                                <div class="progress-bar bg-muted" style="width:0%"></div>
+                              </div>         
+                              <div class="ms-2">0%</div>    
+                            </div> 
+                            *
+                            *
+                            * 1-30% (bg-orange)
+                            <div class="d-flex d-inline align-items-center">
+                              <div class="progress progress-xs">
+                                <div class="progress-bar bg-orange" style="width:30%"></div>
+                              </div>         
+                              <div class="ms-2">30%</div>
+                            </div>  
+                            *
+                            * 
+                            * 31-60% (bg-yellow)
+                            <div class="d-flex d-inline align-items-center">
+                              <div class="progress progress-xs">
+                                <div class="progress-bar bg-yellow" style="width:60%"></div>
+                              </div>         
+                              <div class="ms-2">60%</div>
+                            </div>  
+                            *
+                            *
+                            * 61-99% (bg-cyan) 
+                            <div class="d-flex d-inline align-items-center">
+                              <div class="progress progress-xs">
+                                <div class="progress-bar bg-cyan" style="width:99%"></div>
+                              </div>         
+                              <div class="ms-2">99%</div>
+                            </div> 
+                            *
+                            *
+                            * 100% (bg-green)  
+                            <div class="d-flex d-inline align-items-center">
+                              <div class="progress progress-xs">
+                                <div class="progress-bar bg-green" style="width:100%"></div>
+                              </div>         
+                              <div class="ms-2">100%</div>
+                            </div> 
+
+                          ====== NOTES end ==== --}} 
                     </div> 
 
                     <div class="contract-summary p-3">
                       <div class="d-flex">
                         <span class=" mb-1">Total Contract Price:</span>
                         <span class="fs-3 ms-auto text-end">{{ monefy('71523200') }}</span>
+
+                        {{-- ====== If empty: Default to 0% =======--}}
                       </div>
                       <div class="d-flex">
                         <span class="mb-1">Total Billed:</span>
                         <span class="fs-3 ms-auto text-end">{{ monefy('45634800') }}</span>
+
+                        {{-- ====== 
+                        * Default is 0% 
+                        * Based from Invoiced Item, to derive the amount: total the invoiced amounts =======--}}
                       </div>
                       <div class="d-flex">
                         <span class="mb-1">Total Paid:</span>
                         <span class="fs-3 ms-auto text-end">{{ monefy('40817400') }}</span>
+
+                        {{-- ====== 
+                        * Default is 0% 
+                        * Total the paid amounts =======--}}
                       </div>
                     </div>
                   </div>
@@ -232,101 +332,6 @@
                 </div>
               </div>
             </div>
-            <!--div class="col-lg-9 mb-4 border-1">
-              <div id="contract-info" class="card">
-                <div class="d-flex mb-1">
-                  <div class="px-3 d-flex align-items-center">
-                    <h3 class="mb-0 {{-- d-inline --}}">Contract Info</h3>
-                    {{-- <div class="badge badge-link bg-muted-lt text-capitalize label-secondary ms-1">
-                    #CTR20230000011</div> --}}
-                  </div>
-                  <div class="ms-auto text-end {{-- pe-2 --}} pb-0 mb-0 pt-1 pe-1">
-                    <div class="dropdown">
-                      <a href="#" class="btn btn-ghost-primary px-1 mb-0" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="ti ti-dots-vertical fs-2"></i>
-                      </a>
-                      <div class="dropdown-menu dropdown-menu-end">                        <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modal-edit-contract"><i class="ti ti-pencil icon me-2"></i>Edit</a>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="contract-summary mb-2 py-2 px-3">
-                  <div class="row">
-                    <div class="col-auto me-1">
-                      <div class="fs-5 mb-1">Start Date</div>
-                      {{-- <div>11/29/2023</div> --}}
-                      <div>Nov 29, 2023</div>
-                    </div>
-                    <div class="col-auto me-3">
-                      <div class="fs-5 mb-1">Expected Completion Date</div>
-                      <div>Feb 18, 2024</div>
-                    </div>
-                    <div class="col-3 me-4">
-                      <div class="fs-5 mb-1">Payment Completion</div>
-                      <div class="d-flex d-inline align-items-center">
-                        <div class="progress progress-xs">
-                          <div class="progress-bar bg-orange" style="width:30%"></div>
-                        </div>         
-                        <div class="ms-2">30%</div>    
-                      </div>      
-                    </div>
-                    <div class="col">
-                      <div class="d-flex">
-                        <span class="fs-5 mb-1">Total Contract Price:</span>
-                        <span class="{{-- fs-3 --}} ms-auto text-end">{{ monefy('71523200') }}</span>
-                      </div>
-                      <div class="d-flex">
-                        <span class="fs-5 mb-1">Total Billed:</span>
-                        <span class="{{-- fs-3 --}} ms-auto text-end">{{ monefy('45634800') }}</span>
-                      </div>
-                      <div class="d-flex">
-                        <span class="fs-5 mb-1">Total Paid:</span>
-                        <span class="{{-- fs-3 --}} ms-auto text-end">{{ monefy('40817400') }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="d-flex mt-3 mb-3 ps-4 pe-4">
-                  <div class="row">
-                    <div class="col-8 me-4">
-                      <table>
-                        <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Customer">
-                          <td><i class="ti ti-user-star icon text-muted me-3"></i></td>
-                          <td> <span class="fs-3">Citihomes Builder & Development Inc.</span></td>
-                        </tr>
-                      </table>
-                      <table>
-                        <tr class="valign-top" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Signatories">
-                          <td><i class="ti ti-writing-sign icon text-muted me-3"></i></td>
-                          <td>
-                            <table>
-                              <tr class="valign-top">
-                                <td><span class="label-secondary me-2">Client:</span></td>
-                                <td><i>Pamela Theresa Dimayuga</i></td>
-                              </tr>
-                              <tr class="valign-top">
-                                <td><span class="label-secondary me-2">Contractor:</span></td>
-                                <td><i>Mira Jhontana Reyes, Ricky Dela Cruz, Pamela-Ruth Esquivel</i></td>
-                              </tr>
-                            </table>
-                          </td>
-                        </tr>
-                      </table>
-                      
-                    </div>
-                    <div class="col">
-                      <div class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Tax Type">
-                        <span class="badge badge-outline text-muted text-capitalize fs-6 me-3">Tax</span>VAT-Zero Rated
-                      </div>
-                      <div id="proj-id" class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Date">
-                        <i class="ti ti-calendar icon text-muted me-3"></i>Jul 30, 2023
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div-->
             <div class="col-lg-12 mb-3">
               <div class="card mb-3">
                 <div class="card-header d-flex py-2">
@@ -343,7 +348,6 @@
                       <th class="dtheader text-center">File</th>
                       <th class="dtheader">Contract Date</th>
                       <th class="dtheader">Doc Type</th>
-                      {{-- <th class="dtheader">Version #</th> --}}
                       <th class="dtheader">Date Uploaded</th>
                       <th class="dtheader w-1"></th>
                     </tr>
@@ -484,6 +488,14 @@
                         </div>
                       </td>
                     </tr>
+
+                    {{-- ====== If empty: =======
+                    <tr>
+                      <td colspan="7">
+                        @include('portal.organization.master-lists.projects.empty-table')
+                      </td>
+                    </tr>
+                     ====== If empty end ==== --}} 
                   </tbody>
                 </table>
               </div>
@@ -499,136 +511,143 @@
                 </div>
                 <table class="table card-table table-vcenter">
                   <thead>
-                      <tr>
-                        <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
-                        <th class="dtheader">Term</th>
-                        <th class="dtheader text-end">Percentage</th>
-                        <th class="dtheader text-end">Amount</th>
-                        <th class="dtheader text-center">Target Billing Date</th>
-                        {{-- <th class="dtheader">Contract File</th> --}}
-                        <th class="dtheader text-center">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody class="entitybody">
-                      <tr>
-                        <td></td>
-                        <td>DP</td>
-                        <td class="text-end">5.59%</td>
-                        <td class="text-end">{{ monefy('40000000') }}</td>
-                        <td class="text-center">Dec 2020</td>
-                        {{-- <td>
-                          <div>
-                            <div class="badge badge-pill badge-outline text-muted contract-stat-marker">ID: CTR20230000012</div>
-                            <div>
-                              Contract2 
-                              <i class="ti ti-point-filled mid-dot"></i>
-                              v2
-                            </div>
-                            <div class="text-muted fs-6">
-                              Amendment
-                            </div>
-                          </div>
-                        </td> --}}
-                        <td class="text-center">
-                          <span class="text-nowrap">
-                            <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
-                              <i class="ti ti-edit"></i>
-                            </a>
-                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
-                            </a>
-                          </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>PB1</td>
-                        <td class="text-end">3.94%</td>
-                        <td class="text-end">{{ monefy('2817400') }}</td>
-                        <td class="text-center">Mar 2021</td>
-                        <td class="text-center">
-                          <span class="text-nowrap">
-                            <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
-                              <i class="ti ti-edit"></i>
-                            </a>
-                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
-                            </a>
-                          </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>PB2</td>
-                        <td class="text-end">3.94%</td>
-                        <td class="text-end">{{ monefy('2817400') }}</td>
-                        <td class="text-center">Jun 2021</td>
-                        <td class="text-center">
-                          <span class="text-nowrap">
-                            <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
-                              <i class="ti ti-edit"></i>
-                            </a>
-                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
-                            </a>
-                          </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>PB3</td>
-                        <td class="text-end">1.34%</td>
-                        <td class="text-end">{{ monefy('955248') }}</td>
-                        <td class="text-center">Sep 2021</td>
-                        <td class="text-center">
-                          <span class="text-nowrap">
-                            <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
-                              <i class="ti ti-edit"></i>
-                            </a>
-                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
-                            </a>
-                          </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>PB4</td>
-                        <td class="text-end">1.29%</td>
-                        <td class="text-end">{{ monefy('922880') }}</td>
-                        <td class="text-center">Mar 2023</td>
-                        <td class="text-center">
-                          <span class="text-nowrap">
-                            <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
-                              <i class="ti ti-edit"></i>
-                            </a>
-                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
-                            </a>
-                          </span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td>PB5</td>
-                        <td class="text-end">83.90%</td>
-                        <td class="text-end">{{ monefy('60010272') }}</td>
-                        <td class="text-center">Nov 2023</td>
-                        <td class="text-center">
-                          <span class="text-nowrap">
-                            <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
-                              <i class="ti ti-edit"></i>
-                            </a>
-                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
-                            </a>
-                          </span>
-                        </td>
-                      </tr>
-                    </tbody>
-                    <tfoot>
-                      <tr>
-                        <th></th>
-                        <th></th>
-                        <th class="text-green text-end">100.00%</th>
-                        <th class="text-green text-end">{{ monefy('71523200') }}</th>
-                        <th colspan="2"></th>
-                      </tr>
-                    </tfoot>
+                    <tr>
+                      <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+                      <th class="dtheader">Term</th>
+                      <th class="dtheader text-end">Percentage</th>
+                      <th class="dtheader text-end">Amount</th>
+                      <th class="dtheader text-center">Target Billing Date</th>
+                      {{-- <th class="dtheader">Contract File</th> --}}
+                      <th class="dtheader text-center">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="entitybody">
+                    <tr>
+                      <td></td>
+                      <td>DP</td>
+                      <td class="text-end">5.59%</td>
+                      <td class="text-end">{{ monefy('40000000') }}</td>
+                      <td class="text-center">Dec 2020</td>
+                      <td class="text-center">
+                        <span class="text-nowrap">
+                          <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                            <i class="ti ti-edit"></i>
+                          </a>
+                          <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                          </a>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td></td>
+                      <td>PB1</td>
+                      <td class="text-end">3.94%</td>
+                      <td class="text-end">{{ monefy('2817400') }}</td>
+                      <td class="text-center">Mar 2021</td>
+                      <td class="text-center">
+                        <span class="text-nowrap">
+                          <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                            <i class="ti ti-edit"></i>
+                          </a>
+                          <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                          </a>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td></td>
+                      <td>PB2</td>
+                      <td class="text-end">3.94%</td>
+                      <td class="text-end">{{ monefy('2817400') }}</td>
+                      <td class="text-center">Jun 2021</td>
+                      <td class="text-center">
+                        <span class="text-nowrap">
+                          <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                            <i class="ti ti-edit"></i>
+                          </a>
+                          <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                          </a>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td></td>
+                      <td>PB3</td>
+                      <td class="text-end">1.34%</td>
+                      <td class="text-end">{{ monefy('955248') }}</td>
+                      <td class="text-center">Sep 2021</td>
+                      <td class="text-center">
+                        <span class="text-nowrap">
+                          <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                            <i class="ti ti-edit"></i>
+                          </a>
+                          <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                          </a>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td></td>
+                      <td>PB4</td>
+                      <td class="text-end">1.29%</td>
+                      <td class="text-end">{{ monefy('922880') }}</td>
+                      <td class="text-center">Mar 2023</td>
+                      <td class="text-center">
+                        <span class="text-nowrap">
+                          <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                            <i class="ti ti-edit"></i>
+                          </a>
+                          <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                          </a>
+                        </span>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td></td>
+                      <td>PB5</td>
+                      <td class="text-end">83.90%</td>
+                      <td class="text-end">{{ monefy('60010272') }}</td>
+                      <td class="text-center">Nov 2023</td>
+                      <td class="text-center">
+                        <span class="text-nowrap">
+                          <a class="me-1 update-record" data-id="{{-- {{ $term->id }} --}}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                            <i class="ti ti-edit"></i>
+                          </a>
+                          <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                          </a>
+                        </span>
+                      </td>
+                    </tr>
+
+                    {{-- ====== If empty: =======
+                    <tr>
+                      <td colspan="6">
+                        @include('portal.organization.master-lists.projects.empty-table')
+                      </td>
+                    </tr>
+                     ====== If empty end ==== --}} 
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th></th>
+                      <th></th>
+                      <th class="text-green text-end">100.00%</th>
+                      <th class="text-green text-end">{{ monefy('71523200') }}</th>
+                      <th colspan="2"></th>
+                    </tr>
+                  </tfoot>
+                  {{-- ====== !!! NOTES NOTES NOTES !!!
+                        *
+                        * For Contract Payment Term totals color coding (tfoot above):
+                        * Applied to Percentage and Amount columns:
+                        *
+                        * Default: 0.00% (text-muted)
+                        *
+                        * 0.1-99.99% or any value above 0.00 and below 100.00 (text-yellow)
+                        * 
+                        * 100% (text-green)
+                        *
+                      ====== NOTES end ==== --}} 
                 </table>
               </div>
             </div>
@@ -684,6 +703,13 @@
                           </span>
                         </td>
                       </tr>
+                    {{-- ====== If empty: =======
+                    <tr>
+                      <td colspan="5">
+                        @include('portal.organization.master-lists.projects.empty-table')
+                      </td>
+                    </tr>
+                     ====== If empty end ==== --}} 
                     </tbody>
                 </table>
               </div>
@@ -700,7 +726,6 @@
 
                 <div class="table-responsive">
                   <table id="tbl-billing-payment" class="table card-table text-nowrap table-bordered">
-
                     <thead>
                       <tr>
                         <th rowspan="2" class="dtheader w-1"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
@@ -756,6 +781,14 @@
                         <td class="text-end">₱2,817,400.00 </td>
                         <td class="text-center">9</td>
                       </tr>
+
+                      {{-- ====== If empty: =======
+                      <tr>
+                        <td colspan="10">
+                          @include('portal.organization.master-lists.projects.empty-table')
+                        </td>
+                      </tr>
+                       ====== If empty end ==== --}} 
                     </tbody>
                     <tbody class="total-billed">
                       <tr>
@@ -771,6 +804,19 @@
                         <th></th>
                       </tr>
                     </tbody>
+
+                    {{-- ====== !!! NOTES NOTES NOTES !!!
+                        *
+                        * For Billing and Info totals color coding (tbody with class="total-billed" above),
+                        * Applied to Contract Term% and Amount columns:
+                        *
+                        * Default: 0.00% (text-muted)
+                        *
+                        * 0.01-99.99% or any value above 0.00 and below 100.00 (text-yellow) 
+                        * 
+                        * 100% (text-green)
+                        *
+                      ====== NOTES end ==== --}} 
                     <tbody class="draft-section">
                       <tr>
                         <td></td>

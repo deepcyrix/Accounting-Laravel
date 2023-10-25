@@ -1,0 +1,836 @@
+@extends('_layouts.portal')
+
+@section('title', 'Project Masterlist')
+
+@section('page-styles')
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/modals.css') }}">
+
+  <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
+<style type="text/css">
+  .dtheader {
+    background: #f4f7fa !important; 
+    color: var(--tblr-primary) !important;
+  }
+  tr.sub-tblheader > th {
+    background: transparent !important;
+  }
+  i.label-icon {
+    color: #cbcbca;
+    font-size: 1.2em;
+  }
+  .label-secondary {
+    color: #797878;
+    font-weight: 500;
+  }
+  .contract-summary {
+    /*border-top: 1px dashed #cbcbca;
+    border-bottom: 1px dashed #cbcbca;*/
+    border: 1px dashed #cbcbca;
+    border-radius: 5px;
+  }
+  .contract-stat-marker {
+    font-size: 0.65em;
+  }
+  .valign-top {
+    vertical-align: top;
+  }
+  .mid-dot {
+    color: #cbcbca;
+    font-size: 0.6em;
+  }
+  #tbl-billing-payment thead {
+    border-bottom-width: 3px !important;
+  } 
+  #tbl-billing-payment .total-billed th {
+    background: #f4f7fa !important; 
+  } 
+  #tbl-billing-payment .draft-section td {
+    font-style: italic;
+  } 
+  .col-billing,
+  .col-payment {
+    border-right: 2px solid #000; 
+}
+</style>
+@endsection
+
+@section('header-actions')
+{{-- <div class="col-auto ms-auto">
+  <div class="btn-list">
+    <a class="ms-1 store-record btn btn-primary" href="javascript:void(0);"
+      data-bs-toggle="offcanvas" data-bs-target="#entity-add"
+      role="button" aria-controls="offcanvasEnd">
+        <i class="ti ti-plus icon"></i> Add Contract Term
+    </a>
+  </div>
+</div> 
+--}}
+@endsection
+
+@section('content')
+<div class="container-fluid">
+  <div class="card">
+    <div class="row g-0">
+      <div class="col-2 d-md-block border-end">
+        @include('portal.organization._partials.masterlist-sidemenu')
+      </div>
+      <div class="col d-flex flex-column mb-5">
+        <div class="card-body">
+          <div class="row mb-3">
+            <div class="col-lg-3 mb-4">
+              <div id="proj-info" class="card">
+                <div class="d-flex mb-1">
+                  <div class="pt-3 ps-3">
+                    <h2 class="mb-0">PROJECT SNRG</h2>
+                    <div class="badge badge-link bg-muted-lt text-capitalize label-secondary">
+                      #PRJ2023000001
+                    </div>
+                  </div>
+                  <div class="ms-auto text-end pt-1 pe-1">
+                    <div class="dropdown">
+                      <a href="#" class="btn btn-ghost-primary px-1" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="ti ti-dots-vertical fs-2"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modal-edit-project"><i class="ti ti-pencil icon me-2"></i>Edit</a>
+                        <a href="#" class="dropdown-item text-danger">
+                          <span class="text-danger"><i class="ti ti-trash icon me-2"></i>Delete Project</span></a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mb-4 ps-3">
+                  <table>
+                    <tbody class="valign-top">
+                      <tr>
+                        <td></td>
+                        <td></td>
+                      </tr>
+                      <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Lead">
+                        <td><i class="ti ti-user-cog icon text-muted me-3"></i></td>
+                        <td><span class="text-muted"><i>Project Lead</i></span></td>
+                      </tr>
+                      <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Location">
+                        <td><i class="ti ti-map-pin icon text-muted me-3"></i></td>
+                        <td><span class="text-muted"><i>Project Location</i></span></td>
+                      </tr>
+                      <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Category">
+                        <td><i class="ti ti-tag icon text-muted me-3"></i></td>
+                        <td><span class="text-muted"><i>Project Category</i></span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="d-flex mb-3 ps-3">
+                  <p class="text-muted"><i>Project Description...</i></p>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-9 mb-4 border-1">
+              <div id="contract-info" class="card">
+                <div class="row">
+                  <div class="col-7 py-3 ps-3 pe-1">
+                    <h3>Contract Info</h3>
+                    <div class="mb-2">
+                      <table>
+                        <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Customer">
+                          <td><i class="ti ti-user-star icon text-muted me-3"></i></td>
+                          <td> <span class="fs-3"></span><span class="text-muted"><i>Customer Name</i></span></td>
+                        </tr>
+                      </table>
+                    </div>
+                    <div class="mb-2">
+                      <table>
+                        <tr>
+                          <td><i class="ti ti-calendar-event icon text-muted me-3"></i></td>
+                          <td>
+                            <div class="row">
+                              <div class="col-auto me-1">
+                                <div class="fs-5 mb-1">Start Date</div>
+                                <div class="text-center"><span class="text-muted"><i>-</i></span></div>
+                              </div>
+                              <div class="col-auto me-3">
+                                <div class="fs-5 mb-1">Expected Completion Date</div>
+                                <div class="text-center"><span class="text-muted"><i>-</i></span></div>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      </table>
+                    </div>
+                    <div class="mb-2">
+                      <table>
+                        <tr class="valign-top" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Signatories">
+                          <td><i class="ti ti-writing-sign icon text-muted me-3"></i></td>
+                          <td>
+                            <table>
+                              <tr class="valign-top">
+                                <td><span class="label-secondary me-2">Client:</span></td>
+                                <td><i><span class="text-muted">Contract Signatory</span></i></td>
+                              </tr>
+                              <tr class="valign-top">
+                                <td><span class="label-secondary me-2">Contractor:</span></td>
+                                <td><i><span class="text-muted">Contract Signatory</span></i></td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                    </div>
+                    {{-- <div class="mb-2">
+                      <div id="proj-id" class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Date">
+                        <i class="ti ti-calendar icon text-muted me-3"></i>Jul 30, 2023
+                      </div>
+                    </div> --}}
+                    <div class="mb-2">
+                      <div class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Tax Type">
+                        <span class="badge badge-outline text-muted text-capitalize fs-6 me-3">Tax</span><span class="text-muted"><i>Tax Type</i></span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col ps-1 pt-3 pe-1">
+                    <div class="row mb-4">
+                      <div class="fs-5 mb-1">Payment Completion</div>
+                      
+                      <div class="d-flex d-inline align-items-center">
+                        <div class="progress progress-xs">
+                          <div class="progress-bar bg-muted" style="width:0%"></div>
+                        </div>         
+                        <div class="ms-2">0%</div>    
+                      </div>   
+                    </div> 
+
+                    <div class="contract-summary p-3">
+                      <div class="d-flex">
+                        <span class=" mb-1">Total Contract Price:</span>
+                        <span class="fs-3 ms-auto text-end">{{ monefy('0') }}</span>
+                      </div>
+                      <div class="d-flex">
+                        <span class="mb-1">Total Billed:</span>
+                        <span class="fs-3 ms-auto text-end">{{ monefy('0') }}</span>
+                      </div>
+                      <div class="d-flex">
+                        <span class="mb-1">Total Paid:</span>
+                        <span class="fs-3 ms-auto text-end">{{ monefy('0') }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-auto ps-0">
+                    <div class="ms-auto text-end pb-0 mb-0 pt-1 pe-1">
+                      <div class="dropdown">
+                        <a href="#" class="btn btn-ghost-primary px-1 mb-0" data-bs-toggle="dropdown" aria-expanded="false">
+                          <i class="ti ti-dots-vertical fs-2"></i>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end">                        <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modal-edit-contract"><i class="ti ti-pencil icon me-2"></i>Edit</a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!--div class="col-lg-9 mb-4 border-1">
+              <div id="contract-info" class="card">
+                <div class="d-flex mb-1">
+                  <div class="px-3 d-flex align-items-center">
+                    <h3 class="mb-0 {{-- d-inline --}}">Contract Info</h3>
+                    {{-- <div class="badge badge-link bg-muted-lt text-capitalize label-secondary ms-1">
+                    #CTR20230000011</div> --}}
+                  </div>
+                  <div class="ms-auto text-end {{-- pe-2 --}} pb-0 mb-0 pt-1 pe-1">
+                    <div class="dropdown">
+                      <a href="#" class="btn btn-ghost-primary px-1 mb-0" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="ti ti-dots-vertical fs-2"></i>
+                      </a>
+                      <div class="dropdown-menu dropdown-menu-end">                        <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modal-edit-contract"><i class="ti ti-pencil icon me-2"></i>Edit</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="contract-summary mb-2 py-2 px-3">
+                  <div class="row">
+                    <div class="col-auto me-1">
+                      <div class="fs-5 mb-1">Start Date</div>
+                      {{-- <div>11/29/2023</div> --}}
+                      <div>Nov 29, 2023</div>
+                    </div>
+                    <div class="col-auto me-3">
+                      <div class="fs-5 mb-1">Expected Completion Date</div>
+                      <div>Feb 18, 2024</div>
+                    </div>
+                    <div class="col-3 me-4">
+                      <div class="fs-5 mb-1">Payment Completion</div>
+                      <div class="d-flex d-inline align-items-center">
+                        <div class="progress progress-xs">
+                          <div class="progress-bar bg-orange" style="width:30%"></div>
+                        </div>         
+                        <div class="ms-2">30%</div>    
+                      </div>      
+                    </div>
+                    <div class="col">
+                      <div class="d-flex">
+                        <span class="fs-5 mb-1">Total Contract Price:</span>
+                        <span class="{{-- fs-3 --}} ms-auto text-end">{{ monefy('71523200') }}</span>
+                      </div>
+                      <div class="d-flex">
+                        <span class="fs-5 mb-1">Total Billed:</span>
+                        <span class="{{-- fs-3 --}} ms-auto text-end">{{ monefy('45634800') }}</span>
+                      </div>
+                      <div class="d-flex">
+                        <span class="fs-5 mb-1">Total Paid:</span>
+                        <span class="{{-- fs-3 --}} ms-auto text-end">{{ monefy('40817400') }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="d-flex mt-3 mb-3 ps-4 pe-4">
+                  <div class="row">
+                    <div class="col-8 me-4">
+                      <table>
+                        <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Customer">
+                          <td><i class="ti ti-user-star icon text-muted me-3"></i></td>
+                          <td> <span class="fs-3">Citihomes Builder & Development Inc.</span></td>
+                        </tr>
+                      </table>
+                      <table>
+                        <tr class="valign-top" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Signatories">
+                          <td><i class="ti ti-writing-sign icon text-muted me-3"></i></td>
+                          <td>
+                            <table>
+                              <tr class="valign-top">
+                                <td><span class="label-secondary me-2">Client:</span></td>
+                                <td><i>Pamela Theresa Dimayuga</i></td>
+                              </tr>
+                              <tr class="valign-top">
+                                <td><span class="label-secondary me-2">Contractor:</span></td>
+                                <td><i>Mira Jhontana Reyes, Ricky Dela Cruz, Pamela-Ruth Esquivel</i></td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+                      </table>
+                      
+                    </div>
+                    <div class="col">
+                      <div class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Tax Type">
+                        <span class="badge badge-outline text-muted text-capitalize fs-6 me-3">Tax</span>VAT-Zero Rated
+                      </div>
+                      <div id="proj-id" class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Date">
+                        <i class="ti ti-calendar icon text-muted me-3"></i>Jul 30, 2023
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div-->
+            <div class="col-lg-12 mb-3">
+              <div class="card mb-3">
+                <div class="card-header d-flex py-2">
+                  <h3 class="card-title">Contract Files</h3>
+                  <button class="btn btn-sm-new-variation btn-outline-primary ms-auto" type="button" data-bs-toggle="modal" data-bs-target="#modal-edit-files">
+                    <i class="ti ti-plus fs-3 me-1"></i> Add File
+                  </button>
+                </div>
+                <table class="table card-table table-vcenter">
+                  <thead>
+                    <tr>
+                      <th class="dtheader">Contract No</th>
+                      <th class="dtheader">Status</th>
+                      <th class="dtheader text-center">File</th>
+                      <th class="dtheader">Contract Date</th>
+                      <th class="dtheader">Doc Type</th>
+                      {{-- <th class="dtheader">Version #</th> --}}
+                      <th class="dtheader">Date Uploaded</th>
+                      <th class="dtheader w-1"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td colspan="7">
+                        @include('portal.organization.master-lists.projects.empty-table')
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="col-lg-7 mb-3">
+              <div class="card mb-3">
+                <div class="card-header d-flex py-2">
+                  <h3 class="card-title">Contract Payment Terms</h3>
+                  <button class="btn btn-sm-new-variation btn-outline-primary ms-auto" type="button" data-bs-toggle="modal" data-bs-target="#modal-edit-terms">
+                    <i class="ti ti-plus fs-3 me-1"></i> Add Term
+                  </button>
+                </div>
+                <table class="table card-table table-vcenter">
+                  <thead>
+                    <tr>
+                      <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+                      <th class="dtheader">Term</th>
+                      <th class="dtheader text-end">Percentage</th>
+                      <th class="dtheader text-end">Amount</th>
+                      <th class="dtheader text-center">Target Billing Date</th>
+                      {{-- <th class="dtheader">Contract File</th> --}}
+                      <th class="dtheader text-center">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="entitybody">
+                    <tr>
+                      <td colspan="6">
+                        @include('portal.organization.master-lists.projects.empty-table')
+                      </td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th></th>
+                      <th></th>
+                      <th class="text-muted text-end">0.00%</th>
+                      <th class="text-muted text-end">{{ monefy('0') }}</th>
+                      <th colspan="2"></th>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="col-lg-5 mb-3">
+              <div class="card mb-3">
+                <div class="card-header d-flex py-2">
+                  <h3 class="card-title">Contract Item/Service</h3>
+                  <button class="btn btn-sm-new-variation btn-outline-primary ms-auto" type="button">
+                    <i class="ti ti-plus fs-3 me-1"></i> Add Line
+                  </button>
+                </div>
+                <table class="table card-table">
+                  <thead>
+                    <tr>
+                      <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+                      <th class="dtheader">Item</th>
+                      <th class="dtheader">Description</th>
+                      <th class="dtheader text-end">Quantity</th>
+                      <th class="dtheader text-center">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="entitybody">
+                    <tr>
+                      <td colspan="5">
+                        @include('portal.organization.master-lists.projects.empty-table')
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="col-lg-12 mb-3">
+              <div class="card mb-3">
+                <div class="card-header d-flex py-2">
+                  <h3 class="card-title">Billing and Payment Info</h3>
+                  <button class="btn btn-sm-new-variation btn-outline-primary ms-auto" type="button">
+                    <i class="ti ti-plus fs-3 me-1"></i> Create Invoice
+                  </button>
+                </div>
+
+                <div class="table-responsive">
+                  <table id="tbl-billing-payment" class="table card-table text-nowrap table-bordered">
+
+                    <thead>
+                      <tr>
+                        <th rowspan="2" class="dtheader w-1"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+                        <th rowspan="2" class="dtheader text-end align-middle" >Contract Term %</th>
+                        <th rowspan="2" class="dtheader text-end align-middle">Amount</th>
+                        <th colspan="3" class="dtheader text-center">Billing</th>
+                        <th colspan="4" class="dtheader text-center">Payment</th>
+                      </tr>
+                      <tr class="sub-tblheader">
+                        <th>INVID</th>
+                        <th>Invoice Date</th>
+                        <th>Invoice Due Date</th>
+                        <th>Invoice Status</th>
+                        <th class="text-end">Paid to Date</th>
+                        <th class="text-end">Outstanding Balance</th>
+                        <th class="text-center">Aging Days</th>
+                      </tr>
+                    </thead>
+                    <tbody id="entitybody">
+                      <tr>
+                        <td colspan="10">
+                        @include('portal.organization.master-lists.projects.empty-table')
+                      </td>
+                      </tr>
+                    </tbody>
+                    <tbody class="total-billed">
+                      <tr>
+                        <th></th>
+                        <th class="text-muted text-end">0.00%</th>
+                        <th class="text-muted text-end">{{ monefy('0') }}</th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th></th>
+                        <th class="text-muted text-end">{{ monefy('0') }}</th>
+                        <th class="text-muted text-end pe-2">₱0.00</th>
+                        <th></th>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('modals')
+@include('_partials.modals.delete', ['entity' => 'Contract Term'])
+
+
+  <div class="modal modal-blur fade" id="modal-edit-project" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Project Info</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" class="form-control" name="proj-name" placeholder="Project Name" value="PROJECT SNRG">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Lead</label>
+            <input type="text" class="form-control" name="proj-lead" placeholder="Project Lead">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Location</label>
+            <input type="text" class="form-control" name="proj-loc" placeholder="Project Location">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Description <span class="form-label-description">56/250</span></label>
+            <textarea class="form-control" name="example-textarea-input" rows="2" placeholder="Project Description"></textarea>
+          </div>
+          <div class="w-100 mb-3">
+            <label class="form-label">Categories</label>
+            <select id="proj-type-tag" class="tblr-input-round w-100" name="proj-type" multiple="multiple">
+              <option>Industrial</option>
+              <option>Commercial</option>
+              <option>Residential</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal modal-blur fade" id="modal-edit-contract" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit Contract Info</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body row">
+          <div class="col-12">
+            <div class="row">
+              <div class="col-6">              
+                <div class="mb-3">
+                  <label class="form-label">Customer</label>
+                  <div class="col-12 mb-3">
+                    <select class="customer-select" name="customer">
+                      <option>Citihomes Builder & Development Inc.</option>
+                      <option value="WY">DeepOffice, Inc.</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="mb-3">
+                  <label class="form-label">Total Contract Price</label>
+                  <input type="number" class="form-control" name="proj-name" placeholder="0.00">
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="row">
+              <div class="col-6">              
+                <div class="mb-3">
+                  <label class="form-label">Start Date</label>
+                  <div class="input-icon">
+                    <span class="input-icon-addon">
+                      <i class="ti ti-calendar icon"></i>
+                    </span>
+                    <input class="form-control" placeholder="Select a date" id="datepicker-icon-prepend" value="2020-06-20"/>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="mb-3">
+                  <label class="form-label">Expected Completion Date</label>
+                  <div class="input-icon">
+                    <span class="input-icon-addon">
+                      <i class="ti ti-calendar icon"></i>
+                    </span>
+                    <input class="form-control" placeholder="Select a date" id="datepicker-icon-prepend" value="2020-06-20"/>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-6 mt-3">
+            <label class="form-label">Signatories</label>
+            <div class="ps-3">
+              <div class="mb-3">
+                <label class="form-label">Client</label>
+                <input type="text" class="form-control" name="proj-name" placeholder="Client Signatories">
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Contractor</label>
+                <input type="text" class="form-control" name="proj-name" placeholder="Contractor Signatories">
+              </div>
+            </div>
+          </div>
+          <div class="col-6 mt-3">
+            <div class="mb-3 ps-1">
+              <label class="form-label">Tax Type</label>
+              <select class="form-select">
+                <option value="1">NON-VAT</option>
+                <option value="2">VAT-Sales</option>
+                <option value="3">VAT-Zero Rated</option>
+                <option value="4">VAT-Exempt</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal modal-right fade" id="modal-edit-files" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add Contract File</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <div class="d-flex py-1 align-items-center">
+              <div class="flex-fill">
+                <div class="form-label required">Contract File</div>
+                <input type="file" class="form-control" />
+                <span>Please upload image less than 5MB.</span>
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">Contract Date</label>
+            <div class="input-icon">
+              <span class="input-icon-addon">
+                <i class="ti ti-calendar icon"></i>
+              </span>
+              <input class="form-control" placeholder="Select a date" id="datepicker-icon-prepend" value="2020-06-20"/>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">Document Type</label>
+            <select class="form-select">
+              <option value="1">Agreement</option>
+              <option value="2">Amendment</option>
+              <option value="2">Addendum</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">Contract Status</label>
+            <select class="form-select">
+              <option value="1">Active</option>
+              <option value="2">Inactive</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal modal-right fade" id="modal-edit-terms" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add Contract Payment Terms</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label required">Term</label>
+            <input type="text" class="form-control" name="proj-name" placeholder="Contract Term, eg: DP, PB1, PB2, FB">
+          </div>
+          <div class="mb-3">
+            <label class="form-label required">Percentage</label>
+            <input type="text" class="form-control" name="proj-name" placeholder="Percentage">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Amount</label>
+            <input type="text" class="form-control" name="proj-name" placeholder="Amount">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Target Billing Date</label>
+            <input type="text" class="form-control" name="proj-name" placeholder="Target Billing Date">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+@endsection
+
+@section('offcanvas')
+  {{-- <div class="offcanvas offcanvas-end" tabindex="-1" id="entity-add" aria-labelledby="offcanvasEndLabel">
+    <div class="offcanvas-header">
+        <h2 class="offcanvas-title" id="offcanvasEndLabel"><i class="ti ti-battery-automotive me-1"></i><span id="form-title">Add Contract Term</span></h2>
+        <button type="button" class="btn-close text-reset" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+    </div>
+    <form action="#" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
+      <div class="offcanvas-body">
+        @csrf
+        @method('PATCH')
+        <input type="hidden" name="project_cipher" value="{{ $cipher }}">
+        <div class="mb-3">
+        <b>Project Amount: </b> {{ monefy($project->amount) }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label required">Percentage(%)</label>
+          <input type="number" class="form-control" name="percentage" placeholder="Enter percentage" id="validationPercentage" max="100" step="0.01" required>
+          {{-- oninput="checkInput(this)" --}
+          @include('_partials.validation', [
+              'invalid' => 'enter correct percentage value'
+            ])
+        </div>
+        <div class="mb-3">
+          <label class="form-label required">Amount</label>
+          <input type="text" class="form-control" name="amount" placeholder="Enter amount" id="validationAmount" readonly>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Description</label>
+          <textarea type="text" class="form-control" name="description" rows="2" placeholder="Write description" id="validationDesc"></textarea>
+          @include('_partials.validation', [
+            'invalid' => 'write description'
+          ])
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Demandables</label>
+          <textarea type="text" class="form-control" name="demands" rows="2" placeholder="Write demandables" id="validationDemands"></textarea>
+          @include('_partials.validation', [
+            'invalid' => 'write demandables'
+          ])
+        </div>
+      </div>
+      <div class="offcanvas-footer">
+        <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
+          SAVE
+        </button>
+      </div>
+    </form>
+  </div> --}}
+@endsection
+
+@section('vendor-scripts')
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
+@endsection
+
+@section('page-scripts')
+@include('_partials.validation-js')
+@include('_partials.modals.delete-js')
+<script src="{{ asset('libs/litepicker/dist/litepicker.js') }}"></script>
+<script src="{{ asset ('doi/js/scripts/forms/form-elements.js')}}"></script>
+<script>
+  $('.customer-select').select2({
+    dropdownParent: $('#modal-edit-contract'),
+    width: '100%'
+  });
+  $('#proj-type-tag').select2({
+    dropdownParent: $('#modal-edit-project'),
+    width: '100%'
+  });
+</script>
+<script>
+  $(document).on('change', '#validationPercentage', function () {
+    let percentage = $('#validationPercentage').val();
+  });
+</script>
+<script>
+  function checkInput(input) {
+      input.value = input.value.replace(/[^0-9.]/g, '');
+      if (parseFloat(input.value) > 100) {
+          input.value = '1';
+      }
+  }
+</script>
+<script>
+  $(document).on('click', '.store-record', function () {
+    var url = route('portal.contract-terms.store');
+    var offcanvas = $('#offcanvas-form');
+
+    $('#form-title').text('New Contract Term');
+
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=_method]').val('POST');
+    offcanvas.find('#form-submit-btn').text('SAVE');
+
+    $('#offcanvas-form')[0].reset();
+    $(':input','#offcanvas-form')
+      .not(':button, :submit, :reset, :hidden')
+      .val('')
+      .prop('checked', false)
+      .prop('selected', false);
+  });
+</script>
+<script>
+  $(document).on('click', '.update-record', function () {
+    console.log('edit-record');
+    var term_id = $(this).data('id');
+    console.log(term_id);
+    var offcanvas = $('#offcanvas-form');
+    console.log(term_id);
+    var url = route('portal.contract-terms.update', term_id);
+
+    $('#form-title').text('Update Contract Term');
+    offcanvas.attr('action', url);
+    offcanvas.find('input[name=method]').val('PATCH');
+
+    $.get(route('portal.contract-terms.edit', term_id), function (data) {
+      offcanvas.find('#validationAmount').val(data.amount);
+      offcanvas.find('#validationDesc').val(data.description);
+      offcanvas.find('#validationPercentage').val(data.percentage);
+      offcanvas.find('#validationDemands').val(data.demands);
+      offcanvas.find('#form-submit-btn').text('Save changes');
+    });
+  });
+</script>
+@endsection

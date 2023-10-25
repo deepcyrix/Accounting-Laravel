@@ -91,6 +91,8 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
     Route::view('tags-playground', 'deep.categories-tagging.tag-playground')->name('tag.playground');
     Route::view('prf-print', 'portal.outflows.payment-requests.print')->name('prf.print');
 
+    Route::view('proj-con-empty', 'portal.organization.master-lists.projects.empty-state')->name('proj-con-empty');
+
     //Lockscreen
     Route::view('lock-screen', 'auth.lock-screen')->name('lock-screen');
 
