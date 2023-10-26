@@ -16,11 +16,12 @@ return new class extends Migration {
             $table->bigIncrements('id');
             $table->string('code')->unique()->index();
             $table->string('name');
-            $table->date('start')->nullable();
-            $table->date('due')->nullable();
+            $table->string('lead')->nullable();
+            $table->string('location')->nullable();
+            $table->string('category')->nullable();
+            $table->text('description')->nullable();
             $table->unsignedBigInteger('organization_id');
             $table->text('remarks')->nullable();
-            $table->decimal('amount', 15, 2)->default(0);
             $table->enum('status', ['active', 'completed'])->default('active');
             $table->unsignedBigInteger('customer_id')->nullable();
             $table->timestamps();

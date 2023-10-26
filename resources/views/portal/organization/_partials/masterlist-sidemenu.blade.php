@@ -6,14 +6,14 @@
       'route' => 'portal.master-lists.customers',
       'label' => 'Customers',
       'description' => 'List of all the organizations customer',
-      'icon' => 'friends'
+      'icon' => 'users'
     ])
 
     @include('_partials.sidemenu-item', [
       'route' => 'portal.master-lists.projects',
       'label' => 'Projects',
       'description' => 'List of all the organizations project',
-      'icon' => 'writing'
+      'icon' => 'checklist'
     ])
   </div>
 </div>

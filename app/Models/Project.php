@@ -86,6 +86,11 @@ class Project extends Model
         return $this->hasMany(ContractTerm::class);
     }
 
+    public function contract()
+    {
+        return $this->hasOne(ProjectContract::class);
+    }
+
     public function invoices()
     {
         return $this->hasMany(Invoice::class);
