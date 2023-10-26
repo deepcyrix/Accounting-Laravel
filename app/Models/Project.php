@@ -22,14 +22,19 @@ class Project extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'organization_id',
         'customer_id',
         'code',
         'name',
-        'start',
-        'due',
-        'amount',
-        'organization_id',
         'remarks',
+        'amount',
+        'contract_date',
+        'ammended_date',
+        'start_date',
+        'completion_date',
+        'tax_type',
+        'sig_client',
+        'sig_contractors',
     ];
 
     protected $searchableFields = ['*'];
@@ -86,9 +91,9 @@ class Project extends Model
         return $this->hasMany(ContractTerm::class);
     }
 
-    public function contract()
+    public function files()
     {
-        return $this->hasOne(ProjectContract::class);
+        return $this->hasMany(ContractFile::class);
     }
 
     public function invoices()

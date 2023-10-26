@@ -161,8 +161,8 @@
                     </div>
                     <div class="mb-2">
                       <div id="proj-id" class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Date">
-                        <i class="ti ti-calendar icon text-muted me-3"></i>{{ $project->contract? date('d-M-y', strtotime($project->contract?->contract_date)) : 'Contract Date' }}
-                        <span class="text-muted fs-5">({{ $project->contract? 'Amended on ' . date('d-M-y', strtotime($project->contract?->contract_date)) : 'Amended Date' }})</span>
+                        <i class="ti ti-calendar icon text-muted me-3"></i>{{ $project->contract_date?->format('d-M-y') ?? 'Contract Date' }}
+                        <span class="text-muted fs-5">(Amended on {{ $project->amended_date?->format('d-M-y') ?? 'Amended Date' }})</span>
                       </div>
                     </div>
                     <div class="mb-2">
@@ -174,13 +174,13 @@
                               <div class="col-auto me-1">
                                 <div class="fs-5 mb-1">Start Date</div>
                                 <div>
-                                  {!! $project->contract? date('d-M-y', strtotime($project->contract?->start_date)) : '<div class="text-center"><span class="text-muted"><i>-</i></span></div>' !!}
+                                  {!! $project->start_date?->format('d-M-y') ?? '<div class="text-center"><span class="text-muted"><i>-</i></span></div>' !!}
                                 </div>
                               </div>
                               <div class="col-auto me-3">
                                 <div class="fs-5 mb-1">Expected Completion Date</div>
                                 <div>
-                                  {!! $project->contract? date('d-M-y', strtotime($project->contract?->completion_date)) : '<div class="text-center"><span class="text-muted"><i>-</i></span></div>' !!}
+                                  {!! $project->completion_date?->format('d-M-y') ?? '<div class="text-center"><span class="text-muted"><i>-</i></span></div>' !!}
                                 </div>
                               </div>
                             </div>
@@ -197,13 +197,13 @@
                               <tr class="valign-top">
                                 <td><span class="label-secondary me-2">Client:</span></td>
                                 <td>
-                                  <i>{!! $project->contract? date('d-M-y', strtotime($project->contract?->sig_client)) : '<span class="text-muted">Contract Signatory</span>' !!}</i>
+                                  <i>{!! $project->sig_client?? '<span class="text-muted">Contract Signatory</span>' !!}</i>
                                 </td>
                               </tr>
                               <tr class="valign-top">
                                 <td><span class="label-secondary me-2">Contractor:</span></td>
                                 <td>
-                                  <i>{!! $project->contract? date('d-M-y', strtotime($project->contract?->sig_contractors)) : '<span class="text-muted">Contract Signatory</span>' !!}</i>
+                                  <i>{!! $project->sig_contractors ?? '<span class="text-muted">Contract Signatory</span>' !!}</i>
                                 </td>
                               </tr>
                             </table>
@@ -214,7 +214,7 @@
                     <div class="mb-2">
                       <div class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Tax Type">
                         <span class="badge badge-outline text-muted text-capitalize fs-6 me-3">Tax</span>
-                        {!! $project->contract? date('d-M-y', strtotime($project->contract?->tax_type)) : '<span class="text-muted"><i>Tax Type</i></span>' !!}
+                        {!! $project->tax_type ?? '<span class="text-muted"><i>Tax Type</i></span>' !!}
                       </div>
                     </div>
                   </div>
@@ -282,7 +282,7 @@
                     <div class="contract-summary p-3">
                       <div class="d-flex">
                         <span class=" mb-1">Total Contract Price:</span>
-                        <span class="fs-3 ms-auto text-end">{{ monefy($project->contract?->amount ?? '0') }}</span>
+                        <span class="fs-3 ms-auto text-end">{{ monefy($project->amount ?? '0') }}</span>
 
                         {{-- ====== If empty: Default to 0% =======--}}
                       </div>
@@ -339,6 +339,7 @@
                     </tr>
                   </thead>
                   <tbody>
+                    @forelse($project->files() as $contract)
                     <tr>
                       <td>CTR20230000011</td>
                       <td>
@@ -474,14 +475,13 @@
                         </div>
                       </td>
                     </tr>
-
-                    {{-- ====== If empty: =======
+                    @empty
                     <tr>
                       <td colspan="7">
                         @include('portal.organization.master-lists.projects.empty-table')
                       </td>
                     </tr>
-                     ====== If empty end ==== --}}
+                    @endforelse
                   </tbody>
                 </table>
               </div>

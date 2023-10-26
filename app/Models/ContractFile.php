@@ -9,15 +9,15 @@ class ContractFile extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['code', 'is_active', 'type', 'remarks'];
+    protected $fillable = ['project_id', 'code', 'is_active', 'type', 'remarks'];
 
     public function attachments()
     {
         return $this->morphMany(MediaFile::class, 'mediable');
     }
 
-    public function contract()
+    public function project()
     {
-        return $this->belongsTo(ProjectContract::class);
+        return $this->belongsTo(Project::class);
     }
 }

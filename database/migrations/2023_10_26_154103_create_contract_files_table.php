@@ -15,8 +15,8 @@ return new class extends Migration
     {
         Schema::create('contract_files', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('project_contract_id')
-                ->constrained('project_contracts')
+            $table->foreignId('project_id')
+                ->constrained('projects')
                 ->onUpdate('cascade')
                 ->onDelete('cascade');
             $table->string('code')->unique()->index();
