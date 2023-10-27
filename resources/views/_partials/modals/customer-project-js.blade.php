@@ -136,20 +136,35 @@
     });
   }
 
-  function getServiceItems(projectId) {
+  function getServiceItems(projectId,something) {
     $.ajax({
       url: '/get-serviceItems/' + projectId,
       method: 'GET',
       dataType: 'json',
       success: function (data) {
-        var serviceElmt = $('.serviceselect');
-        serviceElmt.empty();
-        serviceElmt.append('<option value="" disabled selected>Select Item</option>');
-        data.forEach(function (item) {
-            serviceElmt.append($('<option>', {
-                value: item.id,
-                text: item.text
-            }));
+        // var serviceElmt = $('.serviceselect');
+        // serviceElmt.empty();
+        // serviceElmt.append('<option value="" disabled selected>Select Item</option>');
+        // data.forEach(function (item) {
+        //     serviceElmt.append($('<option>', {
+        //         value: item.id,
+        //         text: item.text
+        //     }));
+        // });
+        var serviceElmts = $('.serviceselect');
+        serviceElmts.each(function() {
+          if (!$(this).val()) { // Check if it doesn't have a selected value
+            var serviceElmt = $(this);
+            $(this).empty();
+            $(this).append('<option value="" disabled selected>Select Item</option>');
+            data.forEach(function (item){
+              serviceElmt.append($('<option>', {
+                    value: item.id,
+                    text: item.text,
+                    selected: something == item.id ? true : false
+                }));
+            });
+          }
         });
       },
       error: function (error) {
@@ -188,7 +203,7 @@
       success: function (data) {
         $closestDescription.val(data.description);
         $closestSvBreakdowns.empty();
-        data.breakdowns.forEach(function(item) {
+        $.each(data.breakdowns, function(index, item) {
           addBreakdownRow($closestSvBreakdowns, item.description, item.qty);
         });
       },

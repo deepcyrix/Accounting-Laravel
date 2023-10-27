@@ -130,8 +130,8 @@ class ProjectController extends Controller
         $project = new Project();
         $project->name = $request->name;
         $project->organization_id = auser()->active_organization_id;
-        $project->start = $request->start;
-        $project->due = $request->due;
+        // $project->start = $request->start;
+        // $project->due = $request->due;
         $project->amount = $request->amount ?? 0;
         $project->remarks = $request->remarks;
         $project->customer_id = $request->customer_id;
@@ -149,8 +149,8 @@ class ProjectController extends Controller
         $project->name = $request->name;
         $project->organization_id = auser()->active_organization_id;
         $project->customer_id = $request->customer_id;
-        $project->start = $request->start;
-        $project->due = $request->due;
+        // $project->start = $request->start;
+        // $project->due = $request->due;
         $project->amount = $request->amount ?? 0;
         $project->remarks = $request->remarks;
         $project->save();
