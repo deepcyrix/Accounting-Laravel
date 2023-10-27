@@ -87,7 +87,7 @@
                   <div class="pt-3 ps-3">
                     <h2 class="mb-0">{{ strtoupper($project->name) }}</h2>
                     <div class="badge badge-link bg-muted-lt text-capitalize label-secondary">
-                      #PR{{ $project->code }}
+                      #PRJ{{ $project->code }}
                     </div>
                   </div>
                   <div class="ms-auto text-end pt-1 pe-1">
@@ -125,7 +125,7 @@
                       <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Category">
                         <td><i class="ti ti-tag icon text-muted me-3"></i></td>
                         <td>
-                          {!! $project->category?? '<span class="text-muted"><i>Project Category</i></span>' !!}
+                          {!! ucwords($project->category)?? '<span class="text-muted"><i>Project Category</i></span>' !!}
                         </td>
                       </tr>
                     </tbody>
@@ -1027,36 +1027,41 @@
           <h5 class="modal-title">Edit Project Info</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body">
-          <div class="mb-3">
-            <label class="form-label">Name</label>
-            <input type="text" class="form-control" name="proj-name" placeholder="Project Name" value="PROJECT SNRG">
+          <form action="{{ route('portal.projects.update', $cipher) }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            @method('PATCH')
+            <input type="hidden" name="source" value="info">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Name</label>
+              <input type="text" class="form-control" name="name" placeholder="Project Name" value="{{ $project->name }}">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Lead</label>
+              <input type="text" class="form-control" name="lead" placeholder="Project Lead" value="{{ $project->lead }}">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Location</label>
+              <input type="text" class="form-control" name="location" placeholder="Project Location" value="{{ $project->location }}">
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Description <span class="form-label-description">56/250</span></label>
+              <textarea class="form-control" name="description" rows="2" placeholder="Project Description">{{ $project->description }}</textarea>
+            </div>
+            <div class="w-100 mb-3">
+              <label class="form-label">Categories</label>
+              <select id="proj-type-tag" class="tblr-input-round w-100" name="categories[]" multiple="multiple">
+                <option value="industrial" {{ \Str::contains($project->category, 'industrial')? 'selected':'' }}>Industrial</option>
+                <option value="commercial" {{ \Str::contains($project->category, 'commercial')? 'selected':'' }}>Commercial</option>
+                <option value="residential" {{ \Str::contains($project->category, 'residential')? 'selected':'' }}>Residential</option>
+              </select>
+            </div>
           </div>
-          <div class="mb-3">
-            <label class="form-label">Lead</label>
-            <input type="text" class="form-control" name="proj-lead" placeholder="Project Lead">
+          <div class="modal-footer">
+            <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary">Save changes</button>
           </div>
-          <div class="mb-3">
-            <label class="form-label">Location</label>
-            <input type="text" class="form-control" name="proj-loc" placeholder="Project Location">
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Description <span class="form-label-description">56/250</span></label>
-            <textarea class="form-control" name="example-textarea-input" rows="2" placeholder="Project Description"></textarea>
-          </div>
-          <div class="w-100 mb-3">
-            <label class="form-label">Categories</label>
-            <select id="proj-type-tag" class="tblr-input-round w-100" name="proj-type" multiple="multiple">
-              <option>Industrial</option>
-              <option>Commercial</option>
-              <option>Residential</option>
-            </select>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
-          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Save changes</button>
-        </div>
+        </form>
       </div>
     </div>
   </div>
@@ -1068,6 +1073,7 @@
           <h5 class="modal-title">Edit Contract Info</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
+        <input type="hidden" name="source" value="info">
         <div class="modal-body row">
           <div class="col-12">
             <div class="row">

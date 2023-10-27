@@ -37,6 +37,29 @@ class ProjectController extends Controller
         ));
     }
 
+    public function update(Request $request, $cipher)
+    {
+        $request->validate([
+            'source' => 'required|string|in:info,contract',
+            'name' => 'required_if:source,info|string',
+            'lead' => 'nullable|string',
+            'location' => 'nullable|string',
+            'description' => 'nullable|string',
+            'categories' => 'nullable|array|min:1',
+        ]);
+        $project = Project::whereCode(vaultout($cipher))->firstOrFail();
+        $project->name = $request->name;
+        $project->lead = $request->lead;
+        $project->location = $request->location;
+        $project->description = $request->description;
+        $project->category = implode(', ', $request->categories);
+        $project->save();
+
+        return redirect()
+            ->route('portal.projects.show', $cipher)
+            ->withSuccess("Project $request->source has been uploaded.");
+    }
+
     public function upload(Request $request, $cipher)
     {
         $request->validate([

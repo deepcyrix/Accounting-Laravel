@@ -23,7 +23,7 @@
           </td>
           <td>
             <a href="{{ route('portal.projects.show', vaultin($record->code)) }}">
-              {{ $record->code }}
+              PRJ{{ $record->code }}
             </a>
           </td>
           <td>{{ $record->name }}</td>
