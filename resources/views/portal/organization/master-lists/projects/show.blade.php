@@ -161,8 +161,8 @@
                     </div>
                     <div class="mb-2">
                       <div id="proj-id" class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Date">
-                        <i class="ti ti-calendar icon text-muted me-3"></i>{{ $project->contract_date?->format('d-M-y') ?? 'Contract Date' }}
-                        <span class="text-muted fs-5">(Amended on {{ $project->amended_date?->format('d-M-y') ?? 'Amended Date' }})</span>
+                        <i class="ti ti-calendar icon text-muted me-3"></i>{{ $project->contract_date ?? 'Contract Date' }}
+                        <span class="text-muted fs-5">(Amended on {{ $project->amended_date ?? 'Amended Date' }})</span>
                       </div>
                     </div>
                     <div class="mb-2">
@@ -174,13 +174,13 @@
                               <div class="col-auto me-1">
                                 <div class="fs-5 mb-1">Start Date</div>
                                 <div>
-                                  {!! $project->start_date?->format('d-M-y') ?? '<div class="text-center"><span class="text-muted"><i>-</i></span></div>' !!}
+                                  {!! $project->start_date ?? '<div class="text-center"><span class="text-muted"><i>-</i></span></div>' !!}
                                 </div>
                               </div>
                               <div class="col-auto me-3">
                                 <div class="fs-5 mb-1">Expected Completion Date</div>
                                 <div>
-                                  {!! $project->completion_date?->format('d-M-y') ?? '<div class="text-center"><span class="text-muted"><i>-</i></span></div>' !!}
+                                  {!! $project->completion_date ?? '<div class="text-center"><span class="text-muted"><i>-</i></span></div>' !!}
                                 </div>
                               </div>
                             </div>
@@ -1073,7 +1073,10 @@
           <h5 class="modal-title">Edit Contract Info</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <input type="hidden" name="source" value="info">
+        <form action="{{ route('portal.projects.update', $cipher) }}" method="POST" enctype="multipart/form-data">
+          @csrf
+          @method('PATCH')
+        <input type="hidden" name="source" value="contract">
         <div class="modal-body row">
           <div class="col-12">
             <div class="row">
@@ -1081,9 +1084,10 @@
                 <div class="mb-3">
                   <label class="form-label">Customer</label>
                   <div class="col-12 mb-3">
-                    <select class="customer-select" name="customer">
-                      <option>Citihomes Builder & Development Inc.</option>
-                      <option value="WY">DeepOffice, Inc.</option>
+                    <select class="customer-select" name="customer_id">
+                      @foreach($customers as $customer)
+                      <option value="{{ $customer->id }}" {{ $project->customer_id == $customer->id? 'selected':'' }}>{{ $customer->entry }}</option>
+                      @endforeach
                     </select>
                   </div>
                 </div>
@@ -1091,7 +1095,7 @@
               <div class="col-6">
                 <div class="mb-3">
                   <label class="form-label">Total Contract Price</label>
-                  <input type="number" class="form-control" name="proj-name" placeholder="0.00">
+                  <input type="number" class="form-control" name="amount" step="0.1" min="0" placeholder="0.00" value="{{ $project->amount }}">
                 </div>
               </div>
             </div>
@@ -1105,7 +1109,7 @@
                     <span class="input-icon-addon">
                       <i class="ti ti-calendar icon"></i>
                     </span>
-                    <input class="form-control" placeholder="Select a date" id="datepicker-icon-prepend" value="2020-06-20"/>
+                    <input class="form-control" name="start_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->start_date ?? date('Y-m-d') }}"/>
                   </div>
                 </div>
               </div>
@@ -1116,7 +1120,33 @@
                     <span class="input-icon-addon">
                       <i class="ti ti-calendar icon"></i>
                     </span>
-                    <input class="form-control" placeholder="Select a date" id="datepicker-icon-prepend" value="2020-06-20"/>
+                    <input class="form-control" name="completion_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->completion_date ?? date('Y-m-d') }}"/>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="row">
+              <div class="col-6">
+                <div class="mb-3">
+                  <label class="form-label">Contract Date</label>
+                  <div class="input-icon">
+                    <span class="input-icon-addon">
+                      <i class="ti ti-calendar icon"></i>
+                    </span>
+                    <input class="form-control" name="contract_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->contract_date ?? date('Y-m-d') }}"/>
+                  </div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="mb-3">
+                  <label class="form-label">Amended Date</label>
+                  <div class="input-icon">
+                    <span class="input-icon-addon">
+                      <i class="ti ti-calendar icon"></i>
+                    </span>
+                    <input class="form-control" name="amended_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->amended_date ?? date('Y-m-d') }}"/>
                   </div>
                 </div>
               </div>
@@ -1127,30 +1157,37 @@
             <div class="ps-3">
               <div class="mb-3">
                 <label class="form-label">Client</label>
-                <input type="text" class="form-control" name="proj-name" placeholder="Client Signatories">
+                <input type="text" class="form-control" name="sig_client" placeholder="Client Signatories" value="{{ $project->sig_client }}">
               </div>
               <div class="mb-3">
-                <label class="form-label">Contractor</label>
-                <input type="text" class="form-control" name="proj-name" placeholder="Contractor Signatories">
+                <label class="form-label">Contractors</label>
+                <select class="form-control" name="sig_contractors[]" id="sig-client-tag" placeholder="Contractor Signatories" multiple>
+                  @if($project->sig_contractors)
+                    @foreach(explode(',', $project->sig_contractors) as $contractor)
+                    <option value="{{ $contractor }}" selected>{{ $contractor }}</option>
+                    @endforeach
+                  @endif
+                </select>
               </div>
             </div>
           </div>
           <div class="col-6 mt-3">
             <div class="mb-3 ps-1">
               <label class="form-label">Tax Type</label>
-              <select class="form-select">
-                <option value="1">NON-VAT</option>
-                <option value="2">VAT-Sales</option>
-                <option value="3">VAT-Zero Rated</option>
-                <option value="4">VAT-Exempt</option>
+              <select class="form-select" name="tax_type">
+                <option value="non-vat">NON-VAT</option>
+                <option value="vat">VAT-Sales</option>
+                <option value="vatz">VAT-Zero Rated</option>
+                <option value="vatx">VAT-Exempt</option>
               </select>
             </div>
           </div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn me-auto" data-bs-dismiss="modal">Close</button>
-          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Save changes</button>
+          <button type="submit" class="btn btn-primary">Save changes</button>
         </div>
+        </form>
       </div>
     </div>
   </div>
@@ -1308,6 +1345,16 @@
   $('#proj-type-tag').select2({
     dropdownParent: $('#modal-edit-project'),
     width: '100%'
+  });
+  $('#sig-client-tag').select2({
+    dropdownParent: $('#modal-edit-contract'),
+    width: '100%',
+    tags: true,
+    language: {
+      noResults: function (params) {
+        return "Write contractors";
+      }
+    }
   });
 </script>
 <script>

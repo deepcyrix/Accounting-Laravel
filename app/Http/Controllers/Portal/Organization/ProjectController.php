@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
+use App\Models\Customer;
 use App\Models\Project;
 use App\Models\MediaFile;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class ProjectController extends Controller
             $invoices->setCollection($invoices->groupBy('project'));
         }
 
+        $customers = Customer::organizationWide()->get();
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
             ['name' => 'Master List'],
@@ -33,7 +35,8 @@ class ProjectController extends Controller
             'organization',
             'cipher',
             'project',
-            'invoices'
+            'invoices',
+            'customers'
         ));
     }
 
@@ -46,13 +49,35 @@ class ProjectController extends Controller
             'location' => 'nullable|string',
             'description' => 'nullable|string',
             'categories' => 'nullable|array|min:1',
+            'customer_id' => 'required_if:source,contract|numeric|exists:customers,id',
+            'amount' => 'required_if:source,contract|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'start_date' => 'nullable|date',
+            'completion_date' => 'nullable|date',
+            'contract_date' => 'nullable|date',
+            'amended_date' => 'nullable|date',
+            'tax_type' => 'nullable|string|in:non-vat,vat,vatz,vatx',
+            'sig_client' => 'nullable|string',
+            'sig_contractors' => 'nullable|array|min:1',
         ]);
+
         $project = Project::whereCode(vaultout($cipher))->firstOrFail();
-        $project->name = $request->name;
-        $project->lead = $request->lead;
-        $project->location = $request->location;
-        $project->description = $request->description;
-        $project->category = implode(', ', $request->categories);
+        if($request->source == 'info'){
+            $project->name = $request->name;
+            $project->lead = $request->lead;
+            $project->location = $request->location;
+            $project->description = $request->description;
+            $project->category = implode(', ', $request->categories);
+        } else {
+            $project->customer_id = $request->customer_id;
+            $project->amount = $request->amount;
+            $project->start_date = $request->start_date;
+            $project->completion_date = $request->completion_date;
+            $project->contract_date = $request->contract_date;
+            $project->amended_date = $request->amended_date;
+            $project->tax_type = $request->tax_type;
+            $project->sig_client = $request->sig_client;
+            $project->sig_contractors = implode(', ', $request->sig_contractors);
+        }
         $project->save();
 
         return redirect()

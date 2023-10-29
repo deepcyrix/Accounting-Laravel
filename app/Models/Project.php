@@ -40,21 +40,43 @@ class Project extends Model
     protected $searchableFields = ['*'];
 
     protected $casts = [
-        'start' => 'date',
-        'due' => 'date',
+        'start_date' => 'date',
+        'completion_date' => 'date',
+        'contract_date' => 'date',
+        'ammended_date' => 'date',
     ];
 
     protected $appends = ['formattedStart', 'formattedDue'];
 
     public function getFormattedStartAttribute()
     {
-        return date('Y-m-d', strtotime($this->start));
+        return date('Y-m-d', strtotime($this->start_date));
     }
 
     public function getFormattedDueAttribute()
     {
-        return date('Y-m-d', strtotime($this->due));
+        return date('Y-m-d', strtotime($this->completion_date));
     }
+
+    // public function getStartDateAttribute()
+    // {
+    //     return date('d-M-y', strtotime($this->start_date));
+    // }
+
+    // public function getCompletionDateAttribute()
+    // {
+    //     return date('d-M-y', strtotime($this->completion_date));
+    // }
+
+    // public function getAmendedDateAttribute()
+    // {
+    //     return date('d-M-y', strtotime($this->amended_date));
+    // }
+
+    // public function getContractDateAttribute()
+    // {
+    //     return date('d-M-y', strtotime($this->contract_date));
+    // }
 
     public function statusFlags()
     {
