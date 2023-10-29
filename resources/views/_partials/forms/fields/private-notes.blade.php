@@ -4,8 +4,7 @@
 	  	<div class="col-12">
         <div class="mb-2">
           <label for="private_notes" class="form-label fw-semibold">Private Notes:</label>
-          <textarea class="form-control" form="invoice-form" name="private_notes" rows="2" id="private-notes" placeholder="Invoice private notes..." >@if(isset($invoice)){{ $invoice->private_notes }}@endif
-          </textarea>
+          <textarea class="form-control" form="invoice-form" name="private_notes" rows="2" id="private-notes" placeholder="Invoice private notes..." >@if(isset($invoice)){{ $invoice->private_notes }}@endif</textarea>
         </div>
       </div>
     </div>

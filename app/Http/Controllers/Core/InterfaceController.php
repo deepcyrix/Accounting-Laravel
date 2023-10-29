@@ -108,6 +108,7 @@ class InterfaceController extends Controller
             $formattedOptions[] = [
                 'id' => $option->id,
                 'text' => $option->name,
+                'project_id' => $option->project_id
             ];
         }
 
