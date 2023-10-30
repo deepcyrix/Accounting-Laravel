@@ -99,6 +99,7 @@
                       <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
                         <option value="" selected disabled>Select Item</option>
                       </select>
+                      <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
                       <select name="vat_type" id="vat_type" class="select2-init form-control mt-1" data-bind="value: vat_type">
                         <option value="" selected disabled>Select VAT Type</option>
                         <option value="VATable">VAT Sales</option>
@@ -107,7 +108,7 @@
                       </select>
                     </td>
                     <td>
-                      <input type="text" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
+                      <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
                       @error('description')
                         <span class="invalid-feedback" role="alert">
                           <strong>{{ $message }}</strong>
@@ -359,6 +360,7 @@ var ItemLine = function() {
   self.item = ko.observable().extend({
     required: {message:'Item Name is required '} ,
   });
+  self.itemText = ko.observable();
   self.description = ko.observable().extend({
     required: {message:'Item Description is required '} ,
   });
@@ -434,8 +436,9 @@ var ItemTotal = function() {
           var brkdowns = $.map(line.breakdowns(), function(brkline) {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
           });
+          console.log(line.itemText());
           return {
-            item: line.item(),
+            item: line.itemText(),
             description: line.description(),
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),

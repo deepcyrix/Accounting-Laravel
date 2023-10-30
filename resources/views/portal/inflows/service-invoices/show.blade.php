@@ -40,15 +40,10 @@
                   <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
                 </div>
 
-            {{-- Added Project field in Sales Order --}}
                 <div class="mb-2">
                   <span class="me-1">Project:</span>
                   <span class="fw-semibold">{{ $invoice->project->name }}</span>
                 </div>
-                {{-- <div class="mb-2">
-                  <span class="me-1">Status:</span>
-                  <span class="fw-semibold">{{ $order->currentStatus()->name }}</span>
-                </div> --}}
 
               </div>
             </div>
@@ -293,9 +288,7 @@
             'model' => $invoice
           ])
 
-          {{-- @if($invoice->currentStatus()->name != 'Draft') --}}
-            @include('_particles.print-doc')
-          {{-- @endif --}}
+          @include('_particles.print-doc')
 
           @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
           @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Service Invoice'])

@@ -122,12 +122,14 @@ class InterfaceController extends Controller
             $breakdowns = $si->breakdowns;
             if($breakdowns->count() > 0) {
                 return response()->json([
+                    'itemText' => $si->name,
                     'description' => $si->description,
                     'breakdowns' => $breakdowns
                 ]);
             }
 
             return response()->json([
+                'itemText' => $si->name,
                 'description' => $si->description,
                 'breakdowns' => null
             ]);

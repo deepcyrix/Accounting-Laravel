@@ -136,21 +136,12 @@
     });
   }
 
-  function getServiceItems(projectId,something) {
+  function getServiceItems(projectId, itemId) {
     $.ajax({
       url: '/get-serviceItems/' + projectId,
       method: 'GET',
       dataType: 'json',
       success: function (data) {
-        // var serviceElmt = $('.serviceselect');
-        // serviceElmt.empty();
-        // serviceElmt.append('<option value="" disabled selected>Select Item</option>');
-        // data.forEach(function (item) {
-        //     serviceElmt.append($('<option>', {
-        //         value: item.id,
-        //         text: item.text
-        //     }));
-        // });
         var serviceElmts = $('.serviceselect');
         serviceElmts.each(function() {
           if (!$(this).val()) { // Check if it doesn't have a selected value
@@ -158,11 +149,12 @@
             $(this).empty();
             $(this).append('<option value="" disabled selected>Select Item</option>');
             data.forEach(function (item){
-              serviceElmt.append($('<option>', {
-                    value: item.id,
-                    text: item.text,
-                    selected: something == item.id ? true : false
-                }));
+              var option = $('<option>', {
+                value: item.id,
+                text: item.text,
+                selected: itemId == item.id ? true : false
+              });
+              serviceElmt.append(option);
             });
           }
         });
@@ -193,7 +185,10 @@
 
   $(document).on('change', '.serviceselect', function() {
     var selectedValue = $(this).val();
+
     var $closestServiceselect = $(this);
+    var $closestItemText = $(this).closest('tr').find('.itemText');
+
     var $closestDescription = $(this).closest('tr').find('.description');
     var $closestSvBreakdowns = $closestServiceselect.closest('tr').find('.sv-breakdowns');
     $.ajax({
@@ -201,7 +196,8 @@
       method: 'GET',
       dataType: 'json',
       success: function (data) {
-        $closestDescription.val(data.description);
+        $closestItemText.val(data.itemText).trigger('change');
+        $closestDescription.val(data.description).trigger('change');
         $closestSvBreakdowns.empty();
         $.each(data.breakdowns, function(index, item) {
           addBreakdownRow($closestSvBreakdowns, item.description, item.qty);
@@ -261,6 +257,7 @@
       if(customer_id != null || drop_customer_id != customer_id) {
         setDefaultCustomer(customer_id);
       }
+      console.log(response.project.id);
       getServiceItems(response.project.id);
       var element = document.getElementById('project_amt');
       if (element !== null) {
