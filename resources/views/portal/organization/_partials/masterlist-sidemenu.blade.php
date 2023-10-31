@@ -20,7 +20,7 @@
       'route' => 'portal.master-lists.service-items',
       'label' => 'Service Items',
       'description' => 'List of all the service items',
-      'icon' => 'checklist'
+      'icon' => 'mood-crazy-happy'
     ])
   </div>
 </div>

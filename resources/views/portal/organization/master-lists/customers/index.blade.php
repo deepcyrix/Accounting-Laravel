@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', $organization->name. ' MasterList Customers')
+@section('title', $organization->name. ' Customers')
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -23,7 +23,7 @@
       </div>
       <div class="col d-flex flex-column mb-4">
         <div class="card-body">
-          <h2 class="mt-1 mb-4">Customers</h2>
+          {{-- <h2 class="mt-1 mb-4">Customers</h2> --}}
           <div class="row mb-3">
             <div class="col-4">
               @include('_partials.forms.search')

@@ -5,7 +5,6 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all serviceItems"></th>
           <th class="dtheader">Code</th>
-          <th class="dtheader">Project</th>
           <th class="dtheader">Name</th>
           <th class="dtheader">Category</th>
           <th class="dtheader text-end">Amount</th>
@@ -29,7 +28,6 @@
               {{ $item->code }}
             </a>
           </td>
-          <td>{{ $item->project?->name }}</td>
           <td>{{ $item->name }}</td>
           <td>{{ $item->category }}</td>
           <td class="text-end">{{ monefy($item->amount) }}</td>
