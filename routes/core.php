@@ -87,7 +87,7 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::post('/permissions/batch-delete', [PermissionController::class, 'batchDelete'])->name('permissions.batchDelete');
     Route::post('/permissions/fetch', [PermissionController::class, 'fetch'])->name('permissions.fetch');
 
-    Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index','edit','update']);
+    Route::resource('/organization-roles', OrgRoleManagementController::class)->only(['index', 'edit', 'update']);
 
     //Timezone
     Route::resource('/timezones', TimezoneController::class)->except(['create', 'show', 'edit']);

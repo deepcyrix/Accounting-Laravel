@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
-use App\Models\Customer;
 use App\Models\Address;
-use App\Models\Project;
+use App\Models\Customer;
 use App\Models\Organization;
+use App\Models\Project;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
 
@@ -21,9 +21,7 @@ class MasterListController extends Controller
             ['name' => $organization->name],
         ];
 
-        //$customerIds = $organization->customers->pluck('id');
         $search = $request->get('search', '');
-
         $customers = Customer::organizationWide()
             ->search($search)
             ->paginate(10);
@@ -44,6 +42,37 @@ class MasterListController extends Controller
     }
 
     public function projects(Request $request)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Master List'],
+            ['name' => $organization->name],
+        ];
+
+        //$customerIds = $organization->customers->pluck('id');
+        $search = $request->get('search', '');
+
+        $projects = Project::organizationWide()
+            ->search($search)
+            ->paginate(10);
+
+        setPermissionsTeamId($organization->id);
+        if ($request->ajax()) {
+            return view('portal.organization.master-lists.projects.table', compact('projects'));
+        }
+
+        return view(
+            'portal.organization.master-lists.projects.index',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'projects'
+            )
+        );
+    }
+
+    public function serviceItems(Request $request)
     {
         $organization = auser()->organization;
         $breadcrumbs = [
@@ -162,7 +191,7 @@ class MasterListController extends Controller
 
         return redirect()
             ->route('portal.master-lists.customers')
-            ->withSuccess("Customer data has been imported! Existing entries were updated!");
+            ->withSuccess('Customer data has been imported! Existing entries were updated!');
     }
 
     public function generateCustomers()

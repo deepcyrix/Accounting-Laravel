@@ -4,8 +4,8 @@ namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
-use App\Models\Project;
 use App\Models\MediaFile;
+use App\Models\Project;
 use Illuminate\Http\Request;
 use Str;
 
@@ -17,7 +17,7 @@ class ProjectController extends Controller
         $decipher = vaultout($cipher);
         $project = Project::where('code', $decipher)->with('invoices')->first();
         $invoices = $project->invoices()->categoryWide('progress-billing')->paginate(10);
-        if($invoices) {
+        if ($invoices) {
             $invoices->setCollection($invoices->groupBy('project'));
         }
 
@@ -61,7 +61,7 @@ class ProjectController extends Controller
         ]);
 
         $project = Project::whereCode(vaultout($cipher))->firstOrFail();
-        if($request->source == 'info'){
+        if ($request->source == 'info') {
             $project->name = $request->name;
             $project->lead = $request->lead;
             $project->location = $request->location;
@@ -94,7 +94,7 @@ class ProjectController extends Controller
 
         return redirect()
             ->route('portal.projects.show', $cipher)
-            ->withSuccess("Project Contract file has been uploaded.");
+            ->withSuccess('Project Contract file has been uploaded.');
     }
 
     protected function uploadForm($cipher, $isForm = true, $remarks = null)

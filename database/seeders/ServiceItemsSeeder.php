@@ -3,8 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Inflows\ServiceItem;
-use App\Models\Inflows\ServiceItemBreakdown;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class ServiceItemsSeeder extends Seeder
@@ -29,7 +27,7 @@ class ServiceItemsSeeder extends Seeder
             'availability' => 'business hours',
             'description' => 'Installer Panel',
             'created_by' => 2,
-            'modified_by' => 2
+            'modified_by' => 2,
         ]);
 
         $s2 = ServiceItem::create([
@@ -45,21 +43,21 @@ class ServiceItemsSeeder extends Seeder
             'availability' => 'business hours',
             'description' => 'Installer Panel',
             'created_by' => 2,
-            'modified_by' => 2
+            'modified_by' => 2,
         ]);
 
         $s2->breakdowns()->create(
             [
                 'description' => 'Installer Panel',
-                'qty' => '1'
+                'qty' => '1',
             ],
             [
                 'description' => 'Secret Panel',
-                'qty' => 'LOT'
+                'qty' => 'LOT',
             ],
             [
                 'description' => 'HOUSE AND?',
-                'qty' => 'LOT!'
+                'qty' => 'LOT!',
             ]
         );
     }

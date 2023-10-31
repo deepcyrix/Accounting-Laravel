@@ -25,7 +25,7 @@ class ServiceItem extends Model
         'availability',
         'description',
         'created_by',
-        'modified_by'
+        'modified_by',
     ];
 
     public function creator()

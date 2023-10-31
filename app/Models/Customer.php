@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Project;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Scopes\Searchable;

@@ -281,9 +281,9 @@ class BaseInvoiceController extends Controller
         $invoice = $this->moduleClass::where('code', $decipher)->first();
         $project = $invoice->project;
         $for_unbilled = 0;
-        if($this->kbModulePlural == 'progress-billing-invoices') {
-            foreach($project->invoices as $invoicex){
-                $for_unbilled += $invoicex->invoiceItems->where('created_at','<=',$invoice->created_at)->sum('subtotal');
+        if ($this->kbModulePlural == 'progress-billing-invoices') {
+            foreach ($project->invoices as $invoicex) {
+                $for_unbilled += $invoicex->invoiceItems->where('created_at', '<=', $invoice->created_at)->sum('subtotal');
             }
         }
         $this->authorize('view', $invoice, $this->moduleClass);
@@ -311,7 +311,7 @@ class BaseInvoiceController extends Controller
 
             return view(
                 $this->getReturnPath('show', 1),
-                compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories','project','for_unbilled')
+                compact('breadcrumbs', 'organization', 'cipher', 'statuses', 'invoice', 'activities', 'signatories', 'project', 'for_unbilled')
             );
         } else {
             return redirect()
@@ -589,12 +589,12 @@ class BaseInvoiceController extends Controller
                     $projectTerm = Project::findOrFail($request->project_id);
                     $term = $projectTerm
                         ->terms()
-                        ->where('percentage',$invs->quantity)
-                        ->where('invoice_id','!=',$invoice->id)
-                        ->orWhere('invoice_id',null)
+                        ->where('percentage', $invs->quantity)
+                        ->where('invoice_id', '!=', $invoice->id)
+                        ->orWhere('invoice_id', null)
                         ->orderBy('created_at', 'asc')
                         ->first();
-                    if($term) {
+                    if ($term) {
                         $term->invoice_id = $invoice->id;
                         $term->save();
                     }
@@ -664,13 +664,13 @@ class BaseInvoiceController extends Controller
                     $projectTerm = Project::findOrFail($request->project_id);
                     $term = $projectTerm
                         ->terms()
-                        ->where('percentage',$invs->quantity)
-                        ->where('invoice_id',null)
+                        ->where('percentage', $invs->quantity)
+                        ->where('invoice_id', null)
                         ->orderBy('created_at', 'asc')
                         ->first();
                     $currentTerm = $projectTerm
                         ->terms()
-                        ->where('invoice_id',$invoice->id)
+                        ->where('invoice_id', $invoice->id)
                         ->first();
                     $currentTerm->invoice_id = null;
                     $currentTerm->save();
@@ -806,4 +806,3 @@ class BaseInvoiceController extends Controller
         );
     }
 }
-

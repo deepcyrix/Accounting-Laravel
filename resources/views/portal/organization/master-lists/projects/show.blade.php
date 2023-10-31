@@ -59,16 +59,6 @@
 @endsection
 
 @section('header-actions')
-{{-- <div class="col-auto ms-auto">
-  <div class="btn-list">
-    <a class="ms-1 store-record btn btn-primary" href="javascript:void(0);"
-      data-bs-toggle="offcanvas" data-bs-target="#entity-add"
-      role="button" aria-controls="offcanvasEnd">
-        <i class="ti ti-plus icon"></i> Add Contract Term
-    </a>
-  </div>
-</div>
---}}
 @endsection
 
 @section('content')

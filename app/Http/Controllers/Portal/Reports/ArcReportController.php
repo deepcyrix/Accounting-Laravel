@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers\Portal\Reports;
 
-use App\Models\Inflows\Invoice;
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Inflows\Invoice;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class ArcReportController extends Controller
 {

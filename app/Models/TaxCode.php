@@ -15,7 +15,7 @@ class TaxCode extends Model
     protected $fillable = ['rate', 'code', 'description'];
     protected $searchableFields = ['*'];
     protected $table = 'tax_codes';
-    protected $appends = ['atc_entry','atc_description'];
+    protected $appends = ['atc_entry', 'atc_description'];
 
     public function getAtcEntryAttribute()
     {
@@ -24,6 +24,6 @@ class TaxCode extends Model
 
     public function getAtcDescriptionAttribute()
     {
-        return $this->code . ': ' . $this->rate . ' - '. $this->description;
+        return $this->code . ': ' . $this->rate . ' - ' . $this->description;
     }
 }

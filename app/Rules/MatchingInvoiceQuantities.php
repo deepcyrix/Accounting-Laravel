@@ -2,11 +2,11 @@
 
 namespace App\Rules;
 
-use Illuminate\Contracts\Validation\Rule;
-use App\Models\Project;
 use App\Models\Inflows\Invoice;
+use App\Models\Project;
+use Illuminate\Contracts\Validation\Rule;
 
-class MatchingProjectTermBasedOnInvoices implements Rule
+class MatchingInvoiceQuantities implements Rule
 {
     public function passes($attribute, $value)
     {

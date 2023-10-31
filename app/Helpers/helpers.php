@@ -616,8 +616,9 @@ function activeSideMenu($route, $label = null)
     $currentRoute = Route::currentRouteName();
     if ($currentRoute == $route ||
         (Str::contains(request()->route()->getName(), $label))) {
-            return 'active';
+        return 'active';
     }
+
     return '';
 }
 

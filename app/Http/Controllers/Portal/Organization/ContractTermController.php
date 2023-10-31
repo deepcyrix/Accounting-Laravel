@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Portal\Organization;
 
 use App\Http\Controllers\Controller;
-use App\Models\Inflows\ContractTerm;
 use App\Http\Requests\ProjectTermStoreRequest;
 use App\Http\Requests\ProjectTermUpdateRequest;
+use App\Models\Inflows\ContractTerm;
 use App\Models\Project;
 use Illuminate\Http\Request;
 
@@ -13,7 +13,6 @@ class ContractTermController extends Controller
 {
     public function fetch()
     {
-
     }
 
     public function store(ProjectTermStoreRequest $request)

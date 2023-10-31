@@ -18,7 +18,7 @@
 <div class="container-fluid">
   <div class="card">
     <div class="row g-0">
-      <div class="col-3 d-md-block border-end">
+      <div class="col-2 d-md-block border-end">
         @include('portal.organization._partials.masterlist-sidemenu')
       </div>
       <div class="col d-flex flex-column mb-4">

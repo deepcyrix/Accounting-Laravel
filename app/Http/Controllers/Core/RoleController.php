@@ -6,13 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkActionsRequest;
 use App\Http\Requests\RoleStoreRequest;
 use App\Http\Requests\RoleUpdateRequest;
-use Illuminate\Http\Request;
-use Spatie\Permission\Models\Permission;
 use App\Models\Module;
 use App\Models\Organization;
 use App\Models\Role;
 use App\Models\Verb;
 use DB;
+use Illuminate\Http\Request;
+use Spatie\Permission\Models\Permission;
 
 class RoleController extends Controller
 {
@@ -119,9 +119,10 @@ class RoleController extends Controller
         $rolePermissions = DB::table('role_has_permissions')->where('role_has_permissions.role_id', $role->id)
             ->pluck('role_has_permissions.permission_id', 'role_has_permissions.permission_id')
             ->all();
+
         return view(
             'core.roles.edit',
-            compact('role', 'verbs', 'entities', 'permissions', 'rolePermissions','organizations')
+            compact('role', 'verbs', 'entities', 'permissions', 'rolePermissions', 'organizations')
         );
     }
 

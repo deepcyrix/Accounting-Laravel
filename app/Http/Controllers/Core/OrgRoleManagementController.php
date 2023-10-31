@@ -3,11 +3,10 @@
 namespace App\Http\Controllers\Core;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
-use App\Models\Module;
 use App\Models\Organization;
 use App\Models\Role;
 use App\Models\User;
+use Illuminate\Http\Request;
 
 class OrgRoleManagementController extends Controller
 {
@@ -59,15 +58,17 @@ class OrgRoleManagementController extends Controller
             return view('core.org-roles.table', compact('users'));
         }
 
-        return view('core.org-roles.index',
-        compact(
-            'roles',
-            'users',
-            'breadcrumbs',
-            'search',
-            'organizations',
-            'organizationRoles'
-        ));
+        return view(
+            'core.org-roles.index',
+            compact(
+                'roles',
+                'users',
+                'breadcrumbs',
+                'search',
+                'organizations',
+                'organizationRoles'
+            )
+        );
     }
 
     public function edit($id)
@@ -78,13 +79,14 @@ class OrgRoleManagementController extends Controller
             setPermissionsTeamId($org->id);
             $roles = $user->organizations->pluck('id')->flatMap(function ($orgId) use ($user) {
                 setPermissionsTeamId($orgId);
+
                 return $user->roles()->pluck('id');
             });
         }
         //$roles = $user->roles()->pluck('id');
         $organizations = $user->organizations->pluck('id');
         setPermissionsTeamId($user->active_organization_id);
-        if(count($user->roles()->whereNull('roles.active_organization_id')->get()) > 0){
+        if (count($user->roles()->whereNull('roles.active_organization_id')->get()) > 0) {
             $organizations->push(0);
         }
         if (empty($roles)) {
@@ -111,7 +113,7 @@ class OrgRoleManagementController extends Controller
             foreach ($request->roles as $role) {
                 $role = Role::find($role);
                 setPermissionsTeamId($role->active_organization_id);
-                if(empty($role->active_organization_id)){
+                if (empty($role->active_organization_id)) {
                     setPermissionsTeamId(1);
                 }
                 $user->assignRole($role->name);

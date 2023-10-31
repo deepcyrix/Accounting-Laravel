@@ -100,7 +100,7 @@
                         <option value="" selected disabled>Select Item</option>
                       </select>
                       <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
-                      <select name="vat_type" id="vat_type" class="select2-init form-control mt-1" data-bind="value: vat_type">
+                      <select name="vat_type" id="vat_type" class="select2-init vat_type form-control mt-1" data-bind="value: vat_type">
                         <option value="" selected disabled>Select VAT Type</option>
                         <option value="VATable">VAT Sales</option>
                         <option value="VAT Zero_Rated">Zero Rated</option>
@@ -286,6 +286,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
+  @include('_partials.service-items')
   @include('_partials.modals.customer-project-js')
 @endsection
 
@@ -303,6 +304,12 @@
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
+  });
+  $(document).ready(function () {
+    $('.vat_type').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
   });
   $(document).ready(function () {
     $('.serviceselect').select2({
@@ -389,7 +396,9 @@ var ItemLine = function() {
 
   self.errors = ko.validation.group(self);
 
-  self.vat_type = ko.observable();
+  self.vat_type = ko.observable().extend({
+    required: {message:'Vat Type is required'},
+  });
   self.vatableTotal = ko.computed(function() {
       var rtn = 0;
       if(self.vat_type() == 'VATable'){
@@ -436,7 +445,6 @@ var ItemTotal = function() {
           var brkdowns = $.map(line.breakdowns(), function(brkline) {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
           });
-          console.log(line.itemText());
           return {
             item: line.itemText(),
             description: line.description(),

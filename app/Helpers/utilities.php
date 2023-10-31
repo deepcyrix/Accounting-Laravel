@@ -217,8 +217,7 @@ function listStatuses($model, $entry)
             if ($entry->tax_code_id) {
                 array_push($statuses, 'Tax certificate receivable');
                 array_push($statuses, 'Tax certificate on-hand');
-            }
-            else{
+            } else {
                 array_push($statuses, 'Fully collected');
             }
             break;

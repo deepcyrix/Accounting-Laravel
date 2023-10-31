@@ -15,5 +15,12 @@
       'description' => 'List of all the organizations project',
       'icon' => 'checklist'
     ])
+
+    @include('_partials.sidemenu-item', [
+      'route' => 'portal.master-lists.service-items',
+      'label' => 'Service Items',
+      'description' => 'List of all the service items',
+      'icon' => 'checklist'
+    ])
   </div>
 </div>

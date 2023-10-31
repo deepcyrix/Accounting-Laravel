@@ -10,7 +10,6 @@ use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\ServiceItem;
-use App\Models\Inflows\ServiceItemBreakdown;
 use App\Models\Outflows\BudgetAllocation;
 use App\Models\Outflows\CashAdvance;
 use App\Models\Outflows\CashVoucher;
@@ -76,7 +75,7 @@ class InterfaceController extends Controller
 
     public function getProjects($customerId)
     {
-        if($customerId != "undefined") {
+        if ($customerId != 'undefined') {
             $options = Project::organizationWide()
                 ->customerWide($customerId)->get();
         } else {
@@ -96,7 +95,7 @@ class InterfaceController extends Controller
 
     public function getServiceItems($projectId = null)
     {
-        if($projectId != "undefined") {
+        if ($projectId != 'undefined') {
             $options = ServiceItem::organizationWide()
                 ->projectWide($projectId)->get();
         } else {
@@ -108,7 +107,7 @@ class InterfaceController extends Controller
             $formattedOptions[] = [
                 'id' => $option->id,
                 'text' => $option->name,
-                'project_id' => $option->project_id
+                'project_id' => $option->project_id,
             ];
         }
 
@@ -118,20 +117,20 @@ class InterfaceController extends Controller
     public function getServiceDetails($id)
     {
         $si = ServiceItem::find($id);
-        if($si) {
+        if ($si) {
             $breakdowns = $si->breakdowns;
-            if($breakdowns->count() > 0) {
+            if ($breakdowns->count() > 0) {
                 return response()->json([
                     'itemText' => $si->name,
                     'description' => $si->description,
-                    'breakdowns' => $breakdowns
+                    'breakdowns' => $breakdowns,
                 ]);
             }
 
             return response()->json([
                 'itemText' => $si->name,
                 'description' => $si->description,
-                'breakdowns' => null
+                'breakdowns' => null,
             ]);
         }
     }

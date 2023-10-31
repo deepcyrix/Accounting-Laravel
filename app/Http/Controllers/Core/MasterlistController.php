@@ -100,6 +100,7 @@ class MasterlistController extends Controller
     public function edit($id)
     {
         $si = $this->moduleClass::find($id);
+
         return response()->json($si);
     }
 
@@ -353,7 +354,7 @@ class MasterlistController extends Controller
                                 'region' => $line['Region'],
                                 'country' => $line['Country'],
                                 'is_active'=> $line['Default'] == 'yes' ? true : false,
-                                'zip' => !empty($line['Zip']) ? $line['Zip'] : null
+                                'zip' => !empty($line['Zip']) ? $line['Zip'] : null,
                             ]
                         );
                     }

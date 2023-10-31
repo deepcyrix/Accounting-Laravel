@@ -17,7 +17,7 @@ class ContractTerm extends Model
         'demands',
         'amount',
         'percentage',
-        'label'
+        'label',
     ];
 
     public function project()

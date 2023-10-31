@@ -8,8 +8,6 @@ use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
 use App\Models\Inflows\ServiceItem;
 use App\Models\Outflows\PaymentRequest;
-use App\Models\Customer;
-use App\Models\MediaFile;
 use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;

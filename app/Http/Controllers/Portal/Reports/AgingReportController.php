@@ -99,10 +99,10 @@ class AgingReportController extends Controller
                     $query->whereIn('collection_status', ['unpaid', 'partial']);
                 },
             ])
-            ->whereHas('invoices', function($query) use($reportDate){
-                    $query->organizationWide();
-                    $query->where('due_date', '<=', $reportDate);
-                    $query->whereIn('collection_status', ['unpaid', 'partial']);
+            ->whereHas('invoices', function ($query) use ($reportDate) {
+                $query->organizationWide();
+                $query->where('due_date', '<=', $reportDate);
+                $query->whereIn('collection_status', ['unpaid', 'partial']);
             })
             ->paginate(25)
             ->withQueryString();
