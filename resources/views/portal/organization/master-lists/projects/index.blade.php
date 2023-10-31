@@ -29,10 +29,15 @@
               @include('_partials.forms.search')
             </div>
             <div class="col-auto ms-auto">
-              <a class="store-project btn btn-primary store-record" id="project-create" data-bs-toggle="modal" data-bs-target="#project-create-modal">
-                  <i class="ti ti-tag icon"></i>
-                Add Project
-              </a>
+              <div class="d-flex align-items-center">
+                <a class="store-project btn btn-primary store-record me-2" id="project-create" data-bs-toggle="modal" data-bs-target="#project-create-modal">
+                    <i class="ti ti-plus icon"></i>
+                  Add Project
+                </a>
+                @include('_partials.drop-actions', [
+                  'xlxs' => route('portal.master-lists.customers-xlsx')
+                ])
+              </div>
             </div>
           </div>
           <div id="tag_container">

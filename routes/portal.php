@@ -5,6 +5,7 @@ use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ContractTermController;
 use App\Http\Controllers\Portal\Organization\CustomerController;
+use App\Http\Controllers\Portal\Organization\ServiceItemController;
 use App\Http\Controllers\Portal\Organization\DataController;
 use App\Http\Controllers\Portal\Organization\MasterListController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
@@ -100,14 +101,19 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         ->name('master-lists.')->group(function () {
             Route::get('/customers', 'customers')->name('customers');
             Route::get('/projects', 'projects')->name('projects');
-
             Route::get('/service-items', 'serviceItems')->name('service-items');
 
             Route::post('/import', 'import')->name('import');
             Route::get('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
         });
 
-    Route::controller(CustomerController::class)->prefix('customers')
+        Route::controller(ServiceItemController::class)->prefix('service-items')
+            ->name('service-items.')->group(function () {
+                Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+            });
+        Route::resource('service-items', ServiceItemController::class)->only(['destroy']);
+
+        Route::controller(CustomerController::class)->prefix('customers')
         ->name('customers.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });

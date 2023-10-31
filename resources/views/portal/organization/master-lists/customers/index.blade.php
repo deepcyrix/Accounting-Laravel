@@ -29,19 +29,19 @@
               @include('_partials.forms.search')
             </div>
             <div class="col-auto ms-auto">
-              <a class="store-customer btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#modal-create">
-                  <i class="ti ti-tag icon"></i>
-                Add Customer
-              </a>
-              <a data-bs-toggle="modal" data-bs-target="#entity-import"
-              class="btn btn-outline-primary">
-                Import
-              </a>
-            </div>
-            <div class="col-auto ms-auto">
-              @include('_partials.drop-actions', [
-                'xlxs' => route('portal.master-lists.customers-xlsx')
-              ])
+              <div class="d-flex align-items-center">
+                <a class="store-customer btn btn-primary store-record me-2" data-bs-toggle="modal" data-bs-target="#modal-create">
+                    <i class="ti ti-plus icon"></i>
+                  Add Customer
+                </a>
+                <a data-bs-toggle="modal" data-bs-target="#entity-import"
+                class="btn btn-outline-primary me-2">
+                  Import
+                </a>
+                @include('_partials.drop-actions', [
+                  'xlxs' => route('portal.master-lists.customers-xlsx')
+                ])
+              </div>
             </div>
           </div>
           <div id="tag_container">

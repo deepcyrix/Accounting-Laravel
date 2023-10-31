@@ -23,25 +23,21 @@
       </div>
       <div class="col d-flex flex-column mb-4">
         <div class="card-body">
-          <h2 class="mt-1 mb-4">Customers</h2>
+          <h2 class="mt-1 mb-4">Service Items</h2>
           <div class="row mb-3">
             <div class="col-4">
               @include('_partials.forms.search')
             </div>
             <div class="col-auto ms-auto">
-              <a class="store-customer btn btn-primary store-record" data-bs-toggle="modal" data-bs-target="#modal-create">
-                  <i class="ti ti-tag icon"></i>
-                Add Customer
-              </a>
-              <a data-bs-toggle="modal" data-bs-target="#entity-import"
-              class="btn btn-outline-primary">
-                Import
-              </a>
-            </div>
-            <div class="col-auto ms-auto">
-              @include('_partials.drop-actions', [
-                'xlxs' => route('portal.master-lists.customers-xlsx')
-              ])
+              <div class="d-flex align-items-center">
+                <a class="store-project btn btn-primary store-record me-2" id="project-create" data-bs-toggle="modal" data-bs-target="#project-create-modal">
+                  <i class="ti ti-plus icon"></i>
+                  Add
+                </a>
+                @include('_partials.drop-actions', [
+                  'xlxs' => route('portal.master-lists.customers-xlsx')
+                ])
+              </div>
             </div>
           </div>
           <div id="tag_container">

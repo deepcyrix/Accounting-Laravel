@@ -3,49 +3,55 @@
     <table class="table card-table table-vcenter text-nowrap datatable">
       <thead>
         <tr>
-          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
+          <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all serviceItems"></th>
           <th class="dtheader">Code</th>
+          <th class="dtheader">Project</th>
           <th class="dtheader">Name</th>
+          <th class="dtheader">Category</th>
           <th class="dtheader text-end">Amount</th>
-          <th class="dtheader">Start</th>
-          <th class="dtheader">Due</th>
-          <th class="dtheader">Organization</th>
-          <th class="dtheader">Status</th>
-          <th class="dtheader">Remarks</th>
+          <th class="dtheader">Unit</th>
+          <th class="dtheader">Duration</th>
+          <th class="dtheader">Kind</th>
+          <th class="dtheader">VAT Type</th>
+          <th class="dtheader">Availability</th>
+          <th class="dtheader">Description</th>
           <th class="dtheader text-center">Created At</th>
           <th class="dtheader text-center">Actions</th>
         </tr>
       </thead>
       <tbody id="entitybody">
-        @forelse ($projects as $record)
+        @forelse ($serviceItems as $item)
         <tr>
-          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $record->id }}">
+          <td><input class="form-check-input m-0 align-middle" type="checkbox" aria-label="Select row" value="{{ $item->id }}">
           </td>
           <td>
-            <a href="{{ route('portal.service-items.show', vaultin($record->code)) }}">
-              PRJ{{ $record->code }}
+            <a href="#">
+              {{ $item->code }}
             </a>
           </td>
-          <td>{{ $record->name }}</td>
-          <td class="text-end">{{ monefy($record->amount) }}</td>
-          <td>{{ date('d-M-y', strtotime($record->start)) ?? '' }}</td>
-          <td>{{ date('d-M-y', strtotime($record->due)) ?? '' }}</td>
-          <td>{{ $record->organization?->name }}</td>
-          <td>{{ $record->status }}</td>
-          <td>{{ $record->remarks }}</td>
-          <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
+          <td>{{ $item->project?->name }}</td>
+          <td>{{ $item->name }}</td>
+          <td>{{ $item->category }}</td>
+          <td class="text-end">{{ monefy($item->amount) }}</td>
+          <td>{{ $item->unit }}</td>
+          <td>{{ $item->duration }}</td>
+          <td>{{ $item->kind }}</td>
+          <td>{{ $item->vat_type }}</td>
+          <td>{{ $item->availability }}</td>
+          <td>{{ $item->description }}</td>
+          <td class="text-center">{{ $item->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              <a class="me-1 project-edit" id="project-edit" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#project-create-modal"><i class="ti ti-edit"></i>
+              <a class="me-1 project-edit" id="project-edit" data-id="{{ $item->id }}" data-bs-toggle="modal" data-bs-target="#project-create-modal"><i class="ti ti-edit"></i>
               </a>
-              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-items.destroy', $record->id) }}"><i class="ti ti-trash"></i>
+              <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.service-items.destroy', $item->id) }}"><i class="ti ti-trash"></i>
               </a>
             </span>
           </td>
         </tr>
         @empty
         <tr>
-          <td colspan="10" class="text-center">
+          <td colspan="14" class="text-center">
             @include('_partials.empty-table')
           </td>
         </tr>
@@ -54,7 +60,7 @@
     </table>
     </div>
     <div class="px-3">
-      {!! $projects->render() !!}
+      {!! $serviceItems->render() !!}
     </div>
 </div>
 

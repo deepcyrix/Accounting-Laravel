@@ -7,6 +7,7 @@ use App\Models\Address;
 use App\Models\Customer;
 use App\Models\Organization;
 use App\Models\Project;
+use App\Models\Inflows\ServiceItem;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
 
@@ -81,24 +82,22 @@ class MasterListController extends Controller
             ['name' => $organization->name],
         ];
 
-        //$customerIds = $organization->customers->pluck('id');
         $search = $request->get('search', '');
-
-        $projects = Project::organizationWide()
+        $serviceItems = ServiceItem::organizationWide()
             ->search($search)
             ->paginate(10);
 
         setPermissionsTeamId($organization->id);
         if ($request->ajax()) {
-            return view('portal.organization.master-lists.projects.table', compact('projects'));
+            return view('portal.organization.master-lists.service-items.table', compact('serviceItems'));
         }
 
         return view(
-            'portal.organization.master-lists.projects.index',
+            'portal.organization.master-lists.service-items.index',
             compact(
                 'breadcrumbs',
                 'organization',
-                'projects'
+                'serviceItems'
             )
         );
     }
