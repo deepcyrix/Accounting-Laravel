@@ -54,16 +54,16 @@
 @endsection
 
 @section('modals')
-@include('_partials.modals.batch-delete', ['url' => route('portal.customers.batchDelete')])
-@include('_partials.modals.delete', ['entity' => 'Customer'])
+@include('_partials.modals.batch-delete', ['url' => route('portal.service-items.batchDelete')])
+@include('_partials.modals.delete', ['entity' => 'Service Item'])
 <div class="modal modal-right fade" id="service-item-create-modal" tabindex="-1" role="dialog" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title">Add Service Item</h5>
+        <h5 class="modal-title" id="form-title">Add Service Item</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form action="" class="needs-validation" novalidate id="offcanvas-form" method="POST" enctype="multipart/form-data">
+      <form action="" class="needs-validation" novalidate id="modal-form" method="POST" enctype="multipart/form-data">
         @csrf
         @method('PATCH')
         <div class="modal-body">
@@ -85,18 +85,18 @@
           </div>
           <div class="mb-3">
             <div class="row">
-              <div class="col-4">
+              <div class="col-7">
                 <div class="d-flex py-1 align-items-center">
                   <div class="flex-fill">
-                    <div class="form-label required">Unit</div>
-                    <input type="text" id="service-unit" name="unit" placeholder="enter unit.." class="form-control" required/>
+                    <div class="form-label">Unit</div>
+                    <input type="text" id="service-unit" name="unit" placeholder="enter unit.." class="form-control"/>
                   </div>
                 </div>
               </div>
               <div class="col">
                 <div class="d-flex py-1 align-items-center">
                   <div class="flex-fill">
-                    <div class="form-label required">Duration</div>
+                    <div class="form-label">Duration</div>
                     <input type="text" id="service-duration" name="duration" placeholder="enter duration.." class="form-control" />
                   </div>
                 </div>
@@ -163,16 +163,16 @@
 
 <script>
   $(document).on('click', '.store-record', function () {
-    var url = route('core.banks.store');
-    var offcanvas = $('#offcanvas-form');
+    var url = route('portal.service-items.store');
+    var modal = $('#modal-form');
 
-    $('#form-title').text('Add Bank');
+    $('#form-title').text('Add Service Item');
 
-    offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('POST');``
+    modal.attr('action', url);
+    modal.find('input[name=_method]').val('POST');``
 
     //Clears out the whole inputs in the form
-    $(':input','#offcanvas-form')
+    $(':input', '#modal-form')
       .not(':button, :submit, :reset, :hidden')
       .val('')
       .prop('checked', false)
@@ -183,17 +183,22 @@
 <script>
   $(document).on('click', '.update-record', function () {
     var mod_id = $(this).data('id');
-    var offcanvas = $('#offcanvas-form');
-    var url = route('core.banks.update', mod_id);
+    var modal = $('#modal-form');
+    var url = route('portal.service-items.update', mod_id);
 
     $('#form-title').text('Edit Bank');
-    offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('PATCH');
+    modal.attr('action', url);
+    modal.find('input[name=_method]').val('PATCH');
 
-    $.get(route('core.banks.edit', mod_id), function (data) {
-      offcanvas.find('input[name="name"]').val(data.name);
-      offcanvas.find('input[name="alias"]').val(data.alias);
-      offcanvas.find('#form-submit-btn').text('UPDATE');
+    $.get(route('portal.service-items.edit', mod_id), function (data) {
+      modal.find('#service-name').val(data.name);
+      modal.find('#service-desc').val(data.description);
+      modal.find('#service-unit').val(data.unit);
+      modal.find('#service-duration').val(data.duration);
+      modal.find('#service-amount').val(data.amount);
+      modal.find('#service-kind').val(data.kind);
+      modal.find('#service-vat-type').val(data.vat_type);
+      modal.find('#form-submit-btn').text('UPDATE');
     });
   });
 </script>

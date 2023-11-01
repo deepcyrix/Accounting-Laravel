@@ -84,7 +84,7 @@ class MasterListController extends Controller
 
         $search = $request->get('search', '');
         $serviceItems = ServiceItem::organizationWide()
-            ->whereNull('organization_id')
+            ->whereNull('project_id')
             ->search($search)
             ->paginate(10);
 

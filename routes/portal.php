@@ -111,7 +111,8 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             ->name('service-items.')->group(function () {
                 Route::post('batch-delete', 'batchDelete')->name('batchDelete');
             });
-        Route::resource('service-items', ServiceItemController::class)->only(['destroy']);
+        Route::resource('service-items', ServiceItemController::class)
+            ->only(['store', 'edit', 'update', 'destroy']);
 
         Route::controller(CustomerController::class)->prefix('customers')
         ->name('customers.')->group(function () {

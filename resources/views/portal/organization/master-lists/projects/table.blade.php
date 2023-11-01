@@ -8,8 +8,8 @@
           <th class="dtheader">Name</th>
           <th class="dtheader text-end">Amount</th>
           <th class="dtheader">Start</th>
-          <th class="dtheader">Due</th>
-          <th class="dtheader">Organization</th>
+          <th class="dtheader">Completion</th>
+          <th class="dtheader">Customer</th>
           <th class="dtheader">Status</th>
           <th class="dtheader">Remarks</th>
           <th class="dtheader text-center">Created At</th>
@@ -28,9 +28,9 @@
           </td>
           <td>{{ $record->name }}</td>
           <td class="text-end">{{ monefy($record->amount) }}</td>
-          <td>{{ date('d-M-y', strtotime($record->start)) ?? '' }}</td>
-          <td>{{ date('d-M-y', strtotime($record->due)) ?? '' }}</td>
-          <td>{{ $record->organization?->name }}</td>
+          <td>{{ date('d-M-y', strtotime($record->start_date)) ?? '' }}</td>
+          <td>{{ date('d-M-y', strtotime($record->completion_date)) ?? '' }}</td>
+          <td>{{ $record->customer?->entry }}</td>
           <td>{{ $record->status }}</td>
           <td>{{ $record->remarks }}</td>
           <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
@@ -45,7 +45,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="10" class="text-center">
+          <td colspan="11" class="text-center">
             @include('_partials.empty-table')
           </td>
         </tr>

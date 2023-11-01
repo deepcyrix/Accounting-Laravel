@@ -5,10 +5,12 @@
         <tr>
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">Code</th>
-          <th class="dtheader">Company</th>
+          <th class="dtheader">Type</th>
+          <th class="dtheader">Entry</th>
+          {{-- <th class="dtheader">Company</th>
           <th class="dtheader">First Name</th>
           <th class="dtheader">Middle Name</th>
-          <th class="dtheader">Last Name</th>
+          <th class="dtheader">Last Name</th> --}}
           <th class="dtheader">Email</th>
           <th class="dtheader">TIN</th>
           <th class="dtheader">Contact</th>
@@ -27,10 +29,12 @@
               {{ $record->code }}
             </a>
           </td>
-          <td>{{ $record->company_name }}</td>
+          <td>{{ $record->company_name? 'Corporate': 'Individual' }}</td>
+          <td>{{ $record->entry }}</td>
+          {{-- <td>{{ $record->company_name }}</td>
           <td>{{ $record->first_name }}</td>
           <td>{{ $record->middle_name }}</td>
-          <td>{{ $record->last_name }}</td>
+          <td>{{ $record->last_name }}</td> --}}
           <td>{{ $record->email }}</td>
           <td>{{ $record->tin }}</td>
           <td>{{ $record->contact_num }}</td>
