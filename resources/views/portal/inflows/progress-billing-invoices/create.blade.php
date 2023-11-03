@@ -95,48 +95,37 @@
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
-                  <tbody id="body-lines" data-bind='foreach: lines'>
+                  <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
-                      <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
-                      @error('item')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                      @enderror
-                      {{-- <input type="hidden" data-bind="value: vat_type" name="vat_type" id="vat_type" value="VATable"> --}}
-                      <table>
-                        <tbody>
-                          <tr>
-                            <td>
-                              <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
-                                {{-- <option value="" selected disabled>Select VAT Type</option> --}}
-                                <option value="VATable" selected>VAT Sales</option>
-                                <option value="VAT Zero_Rated">Zero Rated</option>
-                                <option value="VAT Exempt">VAT Exempt</option>
-                                <option value="Non VAT">Non VAT</option>
-                              </select>
-                            </td>
-                          </tr>
-                        </tbody>
-                      </table>
+                      <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
+                        <option value="" selected disabled>Select Item</option>
+                      </select>
+                      <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
+                      <select name="vat_type" id="vat_type" class="select2-init vat_type form-control mt-1" data-bind="value: vat_type">
+                        <option value="" selected disabled>Select VAT Type</option>
+                        <option value="VATable">VAT Sales</option>
+                        <option value="VAT Zero_Rated">Zero Rated</option>
+                        <option value="VAT Exempt">VAT Exempt</option>
+                        <option value="Non VAT">Non VAT</option>
+                      </select>
                     </td>
                     <td>
-                      <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
+                      <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
                       @error('description')
                         <span class="invalid-feedback" role="alert">
                           <strong>{{ $message }}</strong>
                         </span>
                       @enderror
                       <table>
-                        <tbody data-bind="foreach: breakdowns">
+                        <tbody class="sv-breakdowns" data-bind="foreach: breakdowns">
                             <tr>
                               <td>
                                 <input placeholder="description" data-bind='value: brk_desc'
-                                class="form-control form-control-sm d-inline" style="width: 100%" />
+                                class="brkdescription form-control form-control-sm d-inline" style="width: 100%" />
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                class="form-control form-control-sm d-inline" style="width: 100%"
+                                class="brkqty form-control form-control-sm d-inline" style="width: 100%"
                                 onkeypress="validateInput(event)" />
                               </td>
                               <td class="text-center">
@@ -145,7 +134,7 @@
                             </tr>
                         </tbody>
                     </table>
-                    <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                    <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
                     </td>
                     <td>
                       <div class="input-icon">
@@ -154,45 +143,12 @@
                         </span>
                         <input type="number" data-bind='value: $root.projectAmt()' class="form-control money-format" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type='currency' placeholder="Project Amount" value="0.00" step="0.1" readonly>
                       </div>
-
-                      {{-- <input type="number" name="currency-field" id="currency-field" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" value="" data-type="currency" placeholder="$1,000,000.00" value="0.00" step="0.1"> --}}
-
-                      {{-- <div class="input-group">
-                        <div class="input-icon">
-                          <span class="input-icon-addon" style="width:10px">
-                            ₱
-                          </span>
-                          <input type="number" data-bind='value: $root.projectAmt()' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
-                          <span class="m-1">x</span>
-                          @error('unit_cost')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
-                        </div>
-                      </div> --}}
                     </td>
                     <td>
                       <select id="termSelect" class="form-control" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }'>
                         <!-- dynamic elements -->
                         <option value="" disabled selected>Select %</option>
                       </select>
-                      {{-- <div class="input-icon">
-                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }' value="1" class="form-control" placeholder="Quantity"  min="1" step="0.1">
-                        <span class="input-icon-addon">
-                          <!-- Download SVG icon from http://tabler-icons.io/i/percentage -->
-                          <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="17" cy="17" r="1" /><circle cx="7" cy="7" r="1" /><line x1="6" y1="18" x2="18" y2="6" /></svg>
-                        </span>
-                      </div> --}}
-                      {{-- <div class="input-group">
-                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
-                        <span class="m-1">%</span>
-                        @error('quantity')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
-                      </div> --}}
                     </td>
                     <td>
                       <div class="input-icon">
@@ -200,18 +156,10 @@
                           ₱
                         </span>
                         <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control money-format" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
-                        {{-- @error('unit_cost')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror --}}
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> ExVAT.</small></i>
                     </td>
-                    {{-- <td> --}}
                       <input type="hidden" data-bind='value: subtotal()'>
-                      {{-- <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
-                    </td> --}}
                     <td class="text-center">
                       <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
                     </td>
@@ -220,7 +168,10 @@
               </div>
               <div class="row">
                 <div class="col-12">
-                  <button type="button" class="btn btn-primary" data-bind='click: addLine'>Add Item</button>
+                  <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button>
+                  {{-- <a href="{{ route('portal.master-lists.service-items') }}" target="_blank">
+                    <i class="ti ti-external-link"></i> Manage Service Items
+                  </a> --}}
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
@@ -295,20 +246,6 @@
                       <span class="w-px-100"><strong>Total Amount Due For Withholding Tax Agent</strong></span>
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(amtDueTotal())'></span>
                     </div>
-
-                    {{-- <div data-bind="foreach: downlines">
-                      <div class="d-flex justify-content-end mb-2">
-                        <input placeholder="description" data-bind='value: dwn_desc' class="form-control form-control-sm d-inline" />
-                        <div class="input-group" style="width:30%">
-                          <input type="number" class="form-control form-control-sm d-inline" data-bind='value: dwn_percent, valueUpdate: "afterkeydown",event: { keyup: restrictToRange }' max="100" maxlength="3" placeholder="%" step="0.1" />
-                          <span class="me-1">%</span>
-                        </div>
-                        <input type="number" placeholder="amount" id="ewt_amt" data-bind='value: dwn_amt, valueUpdate: "afterkeydown"' class="form-control form-control-sm d-inline" style="width:50%" step="0.1" readonly/>
-                        <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeDownline'><i class="ti ti-trash text-danger"></i></a>
-                      </div>
-                    </div>
-                    <a href='#' data-bind='click: $root.addDownline'>Add Progress Billing Percentage</a> --}}
-
                     <hr class="mb-3 mt-3" />
                     <div class="d-flex justify-content-between">
                       <input type="hidden" name="totalDue" data-bind='value: grandTotal()' required>
@@ -359,6 +296,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
+  @include('_partials.service-items')
   @include('_partials.modals.customer-project-js')
 @endsection
 
@@ -386,6 +324,18 @@
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
+  });
+  $(document).ready(function () {
+    $('.vat_type').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
+  });
+  $(document).ready(function () {
+    $('.serviceselect').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
   });
 </script>
 <script type="text/javascript">
@@ -468,6 +418,7 @@ var ItemLine = function(rootViewModel) {
   self.item = ko.observable().extend({
     required: {message:'Item Name is required '} ,
   });
+  self.itemText = ko.observable();
   self.description = ko.observable().extend({
     required: {message:'Item Description is required '} ,
   });
@@ -587,7 +538,7 @@ var ItemTotal = function() {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
           });
           return {
-            item: line.item(),
+            item: line.itemText(),
             description: line.description(),
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),
@@ -672,14 +623,6 @@ var ItemTotal = function() {
       return 0;
     }
   });
-
-  // self.percentTotal = ko.pureComputed(function() {
-  //   var total = 0; //var chs = 0;
-  //   $.each(self.downlines(), function() {
-  //     total += parseFloat(this.dwn_percent());
-  //   });
-  //   return total;
-  // });
 
   self.percentTotal = ko.pureComputed(function() {
     var total = 0; //var chs = 0;
