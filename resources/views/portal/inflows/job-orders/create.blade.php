@@ -105,35 +105,30 @@
                         <th style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                       </tr>
                     </thead>
-                    <tbody data-bind='foreach: lines'>
+                  <tbody id="body-lines" data-bind="foreach: lines">
                       <td>
-                        {{-- <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required>
-                        @error('item')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror --}}
                         <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
                           <option value="" selected disabled>Select Item</option>
                         </select>
+                      <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
                       </td>
                       <td>
-                        <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" name="description" value="{{ old('item') }}" placeholder="Enter item description.." required>
+                      <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
                         @error('description')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
                           </span>
                         @enderror
                         <table>
-                          <tbody id="sv-breakdowns" data-bind="foreach: breakdowns">
+                        <tbody class="sv-breakdowns" data-bind="foreach: breakdowns">
                               <tr>
                                 <td>
                                   <input placeholder="description" data-bind='value: brk_desc'
-                                  class="form-control form-control-sm d-inline" style="width: 100%" />
+                                class="brkdescription form-control form-control-sm d-inline" style="width: 100%" />
                                 </td>
                                 <td>
                                   <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                  class="form-control form-control-sm d-inline" style="width: 100%"
+                                class="brkqty form-control form-control-sm d-inline" style="width: 100%"
                                   onkeypress="validateInput(event)" />
                                 </td>
                                 <td class="text-center">
@@ -142,10 +137,10 @@
                               </tr>
                           </tbody>
                         </table>
-                        <a href='#' id="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                    <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
                       </td>
                       <td>
-                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" value="0.00" step="0.1">
+                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" min="1" step="0.1">
                           @error('quantity')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -228,6 +223,7 @@
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
+  @include('_partials.service-items')
   @include('_partials.modals.customer-project-js')
 @endsection
 
@@ -239,6 +235,14 @@
 ])
 
 @include('_partials.jshelpers.currency-format-js')
+<script type="text/javascript">
+  $(document).ready(function () {
+    $('.serviceselect').select2({
+      dropdownAutoWidth: true,
+      width: '100%',
+    });
+  });
+</script>
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
@@ -281,6 +285,7 @@ var ItemLine = function() {
   self.item = ko.observable().extend({
     required: {message:'Item name is required '} ,
   });
+  self.itemText = ko.observable();
   self.description = ko.observable();
   self.quantity = ko.observable(1);
   self.unit_cost = ko.observable(1);
@@ -334,7 +339,7 @@ var ItemTotal = function() {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
         });
         return {
-          item: line.item(),
+          item: line.itemText(),
           description: line.description(),
           quantity: line.quantity(),
           unit_cost: line.unit_cost(),
@@ -346,7 +351,21 @@ var ItemTotal = function() {
       return total;
   });
 
-  self.addLine = function() { self.lines.push(new ItemLine()) };
+  self.addLine = function() {
+    self.lines.push(new ItemLine());
+    var projID = $('#project-select').val();
+    if (projID) {
+      getServiceItems(projID);
+    } else {
+      getServiceItems();
+    }
+    setTimeout(function () {
+      $('.serviceselect').select2({
+        dropdownAutoWidth: true,
+        width: '100%',
+      });
+    }, 100);
+  };
   self.removeLine = function(line) { self.lines.remove(line) };
 
   self.addBreakline = function(line) {

@@ -106,7 +106,7 @@
                         <th style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                       </tr>
                     </thead>
-                    <tbody data-bind='foreach: lines'>
+                  <tbody id="body-lines" data-bind="foreach: lines">
                       <td>
                         <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" name="item" value="{{ old('item') }}" placeholder="Enter item name.." required>
                         @error('item')
@@ -114,24 +114,25 @@
                             <strong>{{ $message }}</strong>
                           </span>
                         @enderror
+                        <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
                       </td>
                       <td>
-                        <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" name="description" value="{{ old('item') }}" placeholder="Enter item description.." required>
+                      <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
                         @error('description')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
                           </span>
                         @enderror
                         <table>
-                          <tbody data-bind="foreach: breakdowns">
+                        <tbody class="sv-breakdowns" data-bind="foreach: breakdowns">
                               <tr>
                                 <td>
                                   <input placeholder="description" data-bind='value: brk_desc'
-                                  class="form-control form-control-sm d-inline" style="width: 100%" />
+                                class="brkdescription form-control form-control-sm d-inline" style="width: 100%" />
                                 </td>
                                 <td>
                                   <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                  class="form-control form-control-sm d-inline" style="width: 100%"
+                                class="brkqty form-control form-control-sm d-inline" style="width: 100%"
                                   onkeypress="validateInput(event)" />
                                 </td>
                                 <td class="text-center">
@@ -140,7 +141,7 @@
                               </tr>
                           </tbody>
                         </table>
-                        <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                    <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
                       </td>
                       <td>
                         <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" value="0.00" step="0.1">

@@ -168,7 +168,10 @@
               </div>
               <div class="row">
                 <div class="col-12">
-                  <button type="button" class="btn btn-primary" data-bind='click: addLine'>Add Item</button>
+                  <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button>
+                  <a href="{{ route('portal.master-lists.service-items') }}" target="_blank">
+                    <i class="ti ti-external-link"></i> Manage Service Items
+                  </a>
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
@@ -396,9 +399,7 @@ var ItemLine = function() {
 
   self.errors = ko.validation.group(self);
 
-  self.vat_type = ko.observable().extend({
-    required: {message:'Vat Type is required'},
-  });
+  self.vat_type = ko.observable();
   self.vatableTotal = ko.computed(function() {
       var rtn = 0;
       if(self.vat_type() == 'VATable'){
