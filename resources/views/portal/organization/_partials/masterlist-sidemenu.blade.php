@@ -22,5 +22,12 @@
       'description' => 'List of all the service items',
       'icon' => 'mood-crazy-happy'
     ])
+
+  @include('_partials.sidemenu-item', [
+    'route' => 'portal.master-lists.vendors',
+    'label' => 'Vendors',
+    'description' => 'List of all the vendors',
+    'icon' => 'building-store'
+  ])
   </div>
 </div>

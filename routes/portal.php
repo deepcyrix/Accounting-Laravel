@@ -12,6 +12,7 @@ use App\Http\Controllers\Portal\Organization\MasterListController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
 use App\Http\Controllers\Portal\Organization\ProjectController;
 use App\Http\Controllers\Portal\Organization\SettingsController;
+use App\Http\Controllers\Portal\Organization\VendorController;
 use App\Http\Controllers\Portal\OrganizationController;
 use App\Http\Controllers\Portal\OrganizationLogController;
 use App\Http\Controllers\Portal\OrganizationUserController;
@@ -103,10 +104,17 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::get('/customers', 'customers')->name('customers');
             Route::get('/projects', 'projects')->name('projects');
             Route::get('/service-items', 'serviceItems')->name('service-items');
+            Route::get('/vendors', 'vendors')->name('vendors');
 
             Route::post('/import', 'import')->name('import');
             Route::get('/reports/customers-xlsx', 'generateCustomers')->name('customers-xlsx');
         });
+    Route::controller(VendorController::class)->prefix('vendors')
+        ->name('vendors.')->group(function () {
+            Route::delete('/vendors/delete/{id}','destroy')->name('destroy-vendor');
+            Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
+            Route::get('/vendors/{id}','show')->name('show');
+    });
 
         Route::controller(ServiceItemController::class)->prefix('service-items')
             ->name('service-items.')->group(function () {

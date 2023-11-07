@@ -216,8 +216,8 @@ class MasterlistController extends Controller
             $entry->save();
 
             if ($request->line) {
-                if ($entry->primaryAddress()) {
-                    $address = $entry->primaryAddress();
+                if ($entry->activeAddress()) {
+                    $address = $entry->activeAddress();
                 } else {
                     $address = new Address();
                     $address->type = 'primary';
@@ -229,7 +229,7 @@ class MasterlistController extends Controller
                 $address->zip = $request->zip;
                 $address->is_active = true;
                 $address->save();
-                if (!$entry->primaryAddress()) {
+                if (!$entry->activeAddress()) {
                     $entry->addresses()->save($address);
                 }
             }

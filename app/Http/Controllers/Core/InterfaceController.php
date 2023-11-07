@@ -66,7 +66,7 @@ class InterfaceController extends Controller
     public function getVendor($id)
     {
         $vendor = Vendor::find($id);
-        $address = $vendor->primaryAddress()?->entry_display;
+        $address = $vendor->activeAddress()?->entry_display;
 
         return response()->json([
             'vendor' => $vendor, 'address' => $address,

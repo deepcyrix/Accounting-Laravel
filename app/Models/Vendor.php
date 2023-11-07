@@ -59,27 +59,27 @@ class Vendor extends Model
 
     public function getLineAttribute()
     {
-        return optional($this->primaryAddress())->line;
+        return optional($this->activeAddress())->line;
     }
 
     public function getCityAttribute()
     {
-        return optional($this->primaryAddress())->city;
+        return optional($this->activeAddress())->city;
     }
 
     public function getRegionAttribute()
     {
-        return optional($this->primaryAddress())->region;
+        return optional($this->activeAddress())->region;
     }
 
     public function getCountryAttribute()
     {
-        return optional($this->primaryAddress())->country;
+        return optional($this->activeAddress())->country;
     }
 
     public function getZipAttribute()
     {
-        return optional($this->primaryAddress())->zip;
+        return optional($this->activeAddress())->zip;
     }
 
     public function addresses()
