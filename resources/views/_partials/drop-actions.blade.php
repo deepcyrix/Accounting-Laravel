@@ -9,9 +9,11 @@
     {{-- <a class="dropdown-item" data-bs-target="#batch-approve" data-bs-toggle="modal">
       <i class="ti ti-fingerprint me-2"></i> Approve Selected
     </a> --}}
-    <a class="dropdown-item" href="{{ $xlxs?? '#' }}">
-      <i class="ti ti-file-export me-2"></i> Export as xlxs
-    </a>
+    @if (isset($xlxs))
+      <a class="dropdown-item" href="{{ $xlxs?? '#' }}">
+        <i class="ti ti-file-export me-2"></i> Export as xlxs
+      </a>
+    @endif
     {{-- <a
         class="dropdown-item"
         data-bs-target="#bulk-export-to-pdf"

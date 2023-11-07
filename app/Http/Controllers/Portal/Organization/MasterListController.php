@@ -5,14 +5,29 @@ namespace App\Http\Controllers\Portal\Organization;
 use App\Http\Controllers\Controller;
 use App\Models\Address;
 use App\Models\Customer;
+use App\Models\Inflows\ServiceItem;
 use App\Models\Organization;
 use App\Models\Project;
-use App\Models\Inflows\ServiceItem;
+use App\Models\Vendor;
 use Illuminate\Http\Request;
 use Rap2hpoutre\FastExcel\FastExcel;
 
 class MasterListController extends Controller
 {
+    protected $moduleClass;
+    protected $kbModulePlural;
+    protected $ucModulePlural;
+    protected $ucModuleSingle;
+
+    protected function setModuleName($kbModulePlural)
+    {
+        $classPrefix = 'App\Models\\';
+        $this->kbModulePlural = $kbModulePlural;
+        $this->moduleClass = $classPrefix . kebabToPascal($this->kbModulePlural);
+        $this->ucModulePlural = ucwords(kebabToWords($this->kbModulePlural));
+        $this->ucModuleSingle = singularize($this->ucModulePlural);
+    }
+
     public function customers(Request $request)
     {
         $organization = auser()->organization;
@@ -101,6 +116,52 @@ class MasterListController extends Controller
                 'serviceItems'
             )
         );
+    }
+
+    public function vendors(Request $request)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Master List'],
+            ['name' => $organization->name],
+        ];
+
+        $search = $request->get('search', '');
+        $vendors = Vendor::organizationWide()
+            // ->whereNull('project_id')
+            ->search($search)
+            ->paginate(10);
+
+        setPermissionsTeamId($organization->id);
+        if ($request->ajax()) {
+            return view('portal.organization.master-lists.vendors.table', compact('vendors'));
+        }
+
+        return view(
+            'portal.organization.master-lists.vendors.index',
+            compact(
+                'breadcrumbs',
+                'organization',
+                'vendors'
+            )
+        );
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy($id)
+    {
+        $this->moduleClass::find($id)->delete();
+
+        return redirect()
+            // ->route($this->getReturnPath('index'))
+            ->route('portal.master-lists.vendors')
+            ->withSuccess("Successfully deleted $this->ucModuleSingle");
     }
 
     public function import(Request $request)

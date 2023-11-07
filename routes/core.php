@@ -93,7 +93,6 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/timezones', TimezoneController::class)->except(['create', 'show', 'edit']);
     Route::post('/timezones/batch-delete', [TimezoneController::class, 'batchDelete'])->name('timezones.batchDelete');
 
-    Route::resource('/addresses', AddressController::class)->except(['create', 'show']);
 
     Route::resource('/banks', BankController::class)->except(['create', 'show', 'edit']);
     Route::post('/banks/batch-delete', [BankController::class, 'batchDelete'])->name('banks.batchDelete');
@@ -156,6 +155,8 @@ Route::group(['prefix'=>'core', 'middleware'=> ['auth', 'verified', 'caffeinated
 
     Route::post('projects/ajaxStore', [ProjectController::class, 'ajaxStore'])->name('projects.ajaxStore');
     Route::post('projects/ajaxUpdate', [ProjectController::class, 'ajaxUpdate'])->name('projects.ajaxUpdate');
+
+    Route::resource('/addresses', AddressController::class)->except(['create', 'show']);
 
     Route::controller(AddressController::class)->prefix('addresses')
         ->name('addresses.')->group(function () {
