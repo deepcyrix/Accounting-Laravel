@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\ContractFile;
 use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;

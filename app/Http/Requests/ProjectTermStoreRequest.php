@@ -30,7 +30,7 @@ class ProjectTermStoreRequest extends FormRequest
             'amount' => 'nullable|numeric',
             'label' => 'nullable|string',
             'percentage' => 'required|numeric',
-            // 'invoice_id' => 'required|exists:invoices,id',
+            'target_date' => 'required|date',
         ];
     }
 }

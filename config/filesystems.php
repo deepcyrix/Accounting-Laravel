@@ -35,13 +35,6 @@ return [
             'root' => storage_path('app'),
         ],
 
-        // 'avatars' => [
-        //     'driver' => 'local',
-        //     'root' => storage_path('app/avatars'),
-        //     'url' => env('APP_URL').'/storage',
-        //     'visibility' => 'private',
-        // ],
-
         'logos' => [
             'driver' => 'local',
             'root' => storage_path('app/logos'),

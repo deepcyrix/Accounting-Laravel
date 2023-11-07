@@ -13,11 +13,11 @@ class ContractTerm extends Model
     protected $fillable = [
         'invoice_id',
         'project_id',
-        'description',
-        'demands',
+        'remarks',
         'amount',
         'percentage',
-        'label',
+        'term',
+        'target_date'
     ];
 
     public function project()

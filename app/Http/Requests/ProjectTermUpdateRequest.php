@@ -29,7 +29,7 @@ class ProjectTermUpdateRequest extends FormRequest
             'demands' => 'sometimes|nullable|string',
             'amount' => 'sometimes|nullable|numeric',
             'percentage' => 'sometimes|required|numeric',
-            // 'invoice_id' => 'sometimes|required|exists:invoices,id',
+            'target_date' => 'required|date',
         ];
     }
 }

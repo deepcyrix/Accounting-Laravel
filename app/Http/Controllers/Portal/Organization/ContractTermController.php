@@ -24,9 +24,6 @@ class ContractTermController extends Controller
                 ->withDanger('Invalid Project');
         }
 
-        $amount = floatval($request->percentage) / 100;
-        $amountGiven = floatval($amount) * floatval($project->amount);
-
         $terms = ContractTerm::where('project_id', $project->id)->get();
         $totalPercent = 0;
         if ($terms?->count() > 0) {
@@ -49,11 +46,11 @@ class ContractTermController extends Controller
 
         $term = ContractTerm::create([
             'project_id' => $project->id,
+            'target_date' => $request->target_date,
             'percentage' => $request->percentage,
-            'amount' => $amountGiven,
-            'description' => $request->description,
-            'demands' => $request->demands,
-            'label' => $request->label,
+            'amount' => $request->amount,
+            'remarks' => $request->remarks,
+            'term' => $request->term,
         ]);
 
         return redirect()
@@ -77,9 +74,6 @@ class ContractTermController extends Controller
                 ->withDanger('Invalid Project');
         }
 
-        $amount = floatval($request->percentage) / 100;
-        $amountGiven = floatval($amount) * floatval($project->amount);
-
         $terms = ContractTerm::where('project_id', $project->id)->get();
         $totalPercent = 0;
         if ($terms?->count() > 0) {
@@ -101,10 +95,11 @@ class ContractTermController extends Controller
         }
 
         $term = ContractTerm::find($id);
+        $term->target_date = $request->target_date;
         $term->percentage = $request->percentage;
-        $term->amount = $amountGiven;
-        $term->description = $request->description;
-        $term->demands = $request->demands;
+        $term->amount = $request->amount;
+        $term->remarks = $request->remarks;
+        $term->term = $request->term;
         $term->save();
 
         return redirect()

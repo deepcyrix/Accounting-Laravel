@@ -76,7 +76,9 @@ class ProjectController extends Controller
             $project->amended_date = $request->amended_date;
             $project->tax_type = $request->tax_type;
             $project->sig_client = $request->sig_client;
-            $project->sig_contractors = implode(', ', $request->sig_contractors);
+            if($request->sig_contractors) {
+                $project->sig_contractors = implode(', ', $request->sig_contractors);
+            }
         }
         $project->save();
 

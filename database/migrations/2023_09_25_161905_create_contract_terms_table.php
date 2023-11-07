@@ -16,10 +16,11 @@ return new class extends Migration {
             $table->id();
             $table->foreignId('project_id')->contrained('projects')
                 ->onUpdate('cascade')->onDelete('cascade');
-            $table->text('description')->nullable();
-            $table->text('demands')->nullable();
-            $table->string('label')->nullable();
+            $table->string('term')->nullable();
             $table->string('percentage');
+            $table->text('remarks')->nullable();
+            $table->date('target_date')->nullable();
+            $table->decimal('amount', 15, 2)->default(0);
             $table->unsignedInteger('invoice_id')->nullable();
             $table->timestamps();
         });

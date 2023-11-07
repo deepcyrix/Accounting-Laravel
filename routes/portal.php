@@ -3,6 +3,7 @@
 use App\Http\Controllers\Core\MediaController;
 use App\Http\Controllers\Portal\ExcelController;
 use App\Http\Controllers\Portal\HomeController;
+use App\Http\Controllers\Portal\Organization\ContractFileController;
 use App\Http\Controllers\Portal\Organization\ContractTermController;
 use App\Http\Controllers\Portal\Organization\CustomerController;
 use App\Http\Controllers\Portal\Organization\ServiceItemController;
@@ -125,6 +126,7 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });
     Route::resource('projects', ProjectController::class);
+    Route::resource('contract-files', ContractFileController::class)->except(['create', 'show']);
     Route::resource('contract-terms', ContractTermController::class);
     Route::post('project-contract-upload/{cipher}', [ProjectController::class, 'upload'])
         ->name('projects.upload');

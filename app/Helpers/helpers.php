@@ -384,7 +384,7 @@ function vatBadge($val)
     return $arr[$val];
 }
 
-//Data and File handling
+//Data and File` handling
 /**
  * @param string|mixed $file
  * @return \Illuminate\Contracts\Routing\UrlGenerator|string|void
@@ -482,6 +482,40 @@ function directAwsFile($url)
 function deleteAwsFile($url)
 {
     return Storage::disk('s3')->delete($url);
+}
+
+/**
+ * Converts a size in bytes to a human-readable format with appropriate units (GB, MB, KB, or Bytes).
+ *
+ * @param int $sizeInBytes The size in bytes to be formatted.
+ * @return string A formatted string representing the size in a human-readable manner.
+ */
+function formatFileSize($sizeInBytes) {
+    if ($sizeInBytes >= 1073741824) {
+        return round($sizeInBytes / 1073741824, 2) . ' GB';
+    } elseif ($sizeInBytes >= 1048576) {
+        return round($sizeInBytes / 1048576, 2) . ' MB';
+    } elseif ($sizeInBytes >= 1024) {
+        return round($sizeInBytes / 1024, 2) . ' KB';
+    } else {
+        return $sizeInBytes . ' Bytes';
+    }
+}
+
+/**
+ * Get the size of a file at the specified path in a human-readable format (with appropriate units).
+ *
+ * @param string $path The path to the file whose size is to be determined.
+ * @return string|mixed A formatted string representing the size in a human-readable manner, or 'File not found' if the file does not exist.
+ */
+function getFileSize($path)
+{
+    if (Storage::disk('local')->exists($path)) {
+        $fileSizeBytes = Storage::disk('local')->size($path);
+        return formatFileSize($fileSizeBytes);
+    } else {
+        return 'File not found';
+    }
 }
 
 /**

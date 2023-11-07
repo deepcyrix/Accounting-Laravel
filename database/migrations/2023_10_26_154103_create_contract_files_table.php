@@ -20,6 +20,7 @@ return new class extends Migration {
                 ->onDelete('cascade');
             $table->string('code')->unique()->index();
             $table->boolean('is_active')->default(1);
+            $table->date('contract_date');
             $table->string('type')->nullable(); //Addendum, Amendment, Agreement
             $table->text('remarks')->nullable();
             $table->timestamps();
