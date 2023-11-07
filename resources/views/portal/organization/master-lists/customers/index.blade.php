@@ -132,7 +132,7 @@
       .prop('selected', false);
   });
 
-  $(document).on('click', '.update-customer', function () {
+  $(document).on('click', '.update-customerx', function () {
     var url = route('core.customers.ajaxUpdate');
     var cust_id = $(this).data('id');
     var form = $('#create-customer-form');
