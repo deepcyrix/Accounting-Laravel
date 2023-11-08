@@ -101,7 +101,7 @@
                         <option value="" selected disabled>Select Item</option>
                       </select>
                       <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
-                      <select name="vat_type" id="vat_type" class="select2-init vat_type form-control mt-1" data-bind="value: vat_type">
+                      <select name="vat_type" id="vat_type" class="select2-init vat_type form-control mt-2" data-bind="value: vat_type">
                         <option value="" selected disabled>Select VAT Type</option>
                         <option value="VATable">VAT Sales</option>
                         <option value="VAT Zero_Rated">Zero Rated</option>
@@ -169,11 +169,9 @@
               <div class="row">
                 <div class="col-12">
                   <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button>
-                  {{-- <div id="service_div" > --}}
-                    <a id="service_anchor" class="d-none" href="{{ route('portal.master-lists.service-items') }}" target="_blank">
-                      <i class="ti ti-external-link"></i> Manage Service Items
-                    </a>
-                  {{-- </div> --}}
+                  <a id="service_anchor" class="d-none" href="{{ route('portal.master-lists.service-items') }}" target="_blank">
+                    <i class="ti ti-external-link"></i> Manage Service Items
+                  </a>
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
