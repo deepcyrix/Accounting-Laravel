@@ -2,14 +2,15 @@
 
 @section('title', $organization->name. ' Project Details')
 
+@section('vendor-styles')
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+@endsection
+
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/modals.css') }}">
-
-  <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-first-style.css')}}">
-<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/select2/select2-second-style.css')}}">
+<link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
 <style type="text/css">
   .dtheader {
     background: #f4f7fa !important;
@@ -56,9 +57,6 @@
     border-right: 2px solid #000;
 }
 </style>
-@endsection
-
-@section('header-actions')
 @endsection
 
 @section('content')
@@ -386,7 +384,7 @@
               </div>
             </div>
 
-            <div class="col-lg-7 mb-3">
+            <div class="col-lg-6 mb-3">
               <div class="card mb-3">
                 <div class="card-header d-flex py-2">
                   <h3 class="card-title">Contract Payment Terms</h3>
@@ -450,12 +448,15 @@
                 </table>
               </div>
             </div>
-            <div class="col-lg-5 mb-3">
+            <div class="col-lg-6 mb-3">
               <div class="card mb-3">
                 <div class="card-header d-flex py-2">
                   <h3 class="card-title">Contract Item/Service</h3>
-                  <button class="btn btn-sm-new-variation btn-outline-primary ms-auto store-service" type="button">
-                    <i class="ti ti-plus fs-3 me-1"></i> Add Line
+                  <button class="btn btn-sm-new-variation btn-outline-primary ms-auto store-service" type="button" data-bs-toggle="modal" data-bs-target="#modal-edit-service">
+                    <i class="ti ti-plus fs-3 me-1"></i> Line
+                  </button>
+                  <button class="btn btn-sm-new-variation btn-outline-primary ms-1 store-breakdown" type="button" data-bs-toggle="modal" data-bs-target="#modal-edit-breakdowns">
+                    <i class="ti ti-plus fs-3 me-1"></i> Breakdown
                   </button>
                 </div>
                 <table class="table card-table">
@@ -464,7 +465,7 @@
                         <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
                         <th class="dtheader">Item</th>
                         <th class="dtheader">Description</th>
-                        <th class="dtheader text-end">Quantity</th>
+                        <th class="dtheader text-end">Amt/Quantity</th>
                         <th class="dtheader text-center">Actions</th>
                       </tr>
                     </thead>
@@ -475,22 +476,26 @@
                         <td>{{ $serviceItem->name }}</td>
                         <td>
                           <div class="fw-bold">{{ $serviceItem->description }}</div>
-                          @foreach($serviceItem->breakdowns as $breakdown)
-                          <div>{{ $breakdown->description }}</div>
-                          @endforeach
+                          <ul>
+                            @foreach($serviceItem->breakdowns as $breakdown)
+                            <li>{{ $breakdown->description }}</li>
+                            @endforeach
+                          </ul>
                         </td>
-                        <td class="text-end">
-                          <div>1</div>
-                          @foreach($serviceItem->breakdowns as $breakdown)
-                          <div>{{ $breakdown->qty }}</div>
-                          @endforeach
+                        <td>
+                          <div class="text-end">{{ monefy($serviceItem->amount) }}</div>
+                          <ul>
+                            @foreach($serviceItem->breakdowns as $breakdown)
+                            <li>{{ $breakdown->qty }}</li>
+                            @endforeach
+                          </ul>
                         </td>
                         <td class="text-center">
                           <span class="text-nowrap">
-                            <a class="me-1 update-record" data-id="{{ $term->id }}"  href="javascript:void(0);" data-bs-toggle="offcanvas" data-bs-target="#entity-add" role="button" aria-controls="offcanvasEnd">
+                            <a class="me-1 update-service" data-id="{{ $serviceItem->id }}"  href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#modal-edit-service" role="button">
                               <i class="ti ti-edit"></i>
                             </a>
-                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{-- {{ route('portal.contract-terms.destroy', $term->id) }} --}}"><i class="ti ti-trash text-danger"></i>
+                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.contract-terms.destroy', $serviceItem->id) }}"><i class="ti ti-trash text-danger"></i>
                             </a>
                           </span>
                         </td>
@@ -640,7 +645,6 @@
 
 @section('modals')
 @include('_partials.modals.delete', ['entity' => 'Contract Term'])
-
 
   <div class="modal modal-blur fade" id="modal-edit-project" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
@@ -918,7 +922,7 @@
       </div>
     </div>
   </div>
-  <div class="modal modal-right fade" id="service-item-create-modal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal modal-right large fade" id="modal-edit-service" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
@@ -928,6 +932,7 @@
         <form action="" class="needs-validation" novalidate id="modal-form" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
+          <input type="hidden" name="project_cipher" value="{{ $cipher }}">
           <div class="modal-body">
             <div class="mb-3">
               <div class="d-flex py-1 align-items-center">
@@ -941,7 +946,7 @@
               <div class="d-flex py-1 align-items-center">
                 <div class="flex-fill">
                   <div class="form-label required">Description</div>
-                  <input type="text" id="service-desc" name="description" placeholder="write description.." class="form-control" required/>
+                  <textarea id="service-desc" class="form-control" name="description" rows="1" placeholder="Write description.." required></textarea>
                 </div>
               </div>
             </div>
@@ -1000,10 +1005,70 @@
       </div>
     </div>
   </div>
+  <div class="modal modal-right large fade" id="modal-edit-breakdowns" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="service_breakdown_title">Add Service Breakdown</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form action="#" class="needs-validation" novalidate id="service-breakdown-form" method="POST" enctype="multipart/form-data">
+          @csrf
+          @method('PATCH')
+          <div class="modal-body">
+            <input type="hidden" name="project_cipher" value="{{ $cipher }}">
+            <div class="mb-3">
+              <label class="form-label required">Service Item</label>
+              <select class="form-select" id="service_item_field" name="service_item_id" required>
+                <option value="" disabled selected>Select</option>
+                @foreach($project->serviceItems as $serviceItem)
+                <option value="{{ $serviceItem->id }}">{{ $serviceItem->name }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="serviceitem-repeater">
+              <div data-repeater-list="service_breakdown_group">
+                <button class="btn btn-sm-new-variation btn-outline-primary mb-1" type="button" data-repeater-create><i class="ti ti-plus"></i>Add Item</button>
+                <div class="row mb-1">
+                  <div class="col-7">
+                    <label class="form-label required">Description</label>
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label required">Quantity</label>
+                  </div>
+                  <div class="col-1">
+                    <label class="form-label"><br></label>
+                  </div>
+                </div>
+                <div class="row mb-1" data-repeater-item>
+                  <div class="col-7 mb-2">
+                    <textarea type="text" id="description_field" class="form-control" name="description" rows="1" placeholder="Write description.." required></textarea>
+                  </div>
+                  <div class="col-4 mb-2">
+                    <input type="text" class="form-control" name="qty" placeholder="enter quantity.." id="term_field" required>
+                  </div>
+                  <div class="col-1 mb-2">
+                    <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
+                      <i class="ti ti-trash icon"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary ms-auto" id="service_breakdown_submit">Save changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 @endsection
 
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
 @endsection
 
 @section('page-scripts')
@@ -1011,6 +1076,32 @@
 @include('_partials.modals.delete-js')
 <script src="{{ asset('libs/litepicker/dist/litepicker.js') }}"></script>
 <script src="{{ asset ('doi/js/scripts/forms/form-elements.js')}}"></script>
+<script type="text/javascript">
+  if ($(".serviceitem-repeater").length) {
+    $(".serviceitem-repeater").repeater({
+      isFirstItemUndeletable: false,
+      show: function () {
+        $(this).slideDown();
+      },
+      hide: function(deleteElement) {
+      Swal.fire({
+          title: "Are you sure to delete this item?",
+          text: "You will not able to revert this",
+          icon: "question",
+          showCancelButton: true,
+          confirmButtonText: "Yes, delete it!",
+          cancelButtonText: "No, revert it!",
+          reverseButtons: true,
+          }).then(function(result) {
+          if (result.value) {
+            deleteElement();
+          } else if (result.dismiss === "cancel") {
+          }
+      });
+      }
+    });
+  }
+</script>
 <script>
   $('.customer-select').select2({
     dropdownParent: $('#modal-edit-contract'),
@@ -1029,6 +1120,10 @@
         return "Write contractors";
       }
     }
+  });
+  $('#service_item_field').select2({
+    dropdownParent: $('#modal-edit-breakdowns'),
+    width: '100%'
   });
 </script>
 <script>
@@ -1146,7 +1241,6 @@
       .prop('selected', false);
   });
 </script>
-
 <script>
   $(document).on('click', '.update-service', function () {
     var mod_id = $(this).data('id');
@@ -1169,4 +1263,22 @@
     });
   });
 </script>
+<script>
+  $(document).on('click', '.store-breakdown', function () {
+    var url = route('portal.service-breakdowns.store');
+    var modal = $('#service-breakdown-form');
+
+    $('#service_breakdown_title').text('Add Service Breakdown');
+    modal.attr('action', url);
+    modal.find('input[name=_method]').val('POST');
+
+    //Clears out the whole inputs in the form
+    $(':input', '#service-breakdown-form')
+      .not(':button, :submit, :reset, :hidden')
+      .val('')
+      .prop('checked', false)
+      .prop('selected', false);
+  });
+</script>
+
 @endsection

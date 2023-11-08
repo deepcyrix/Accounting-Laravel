@@ -11,6 +11,7 @@ use App\Http\Controllers\Portal\Organization\DataController;
 use App\Http\Controllers\Portal\Organization\MasterListController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
 use App\Http\Controllers\Portal\Organization\ProjectController;
+use App\Http\Controllers\Portal\Organization\ServiceBreakdownController;
 use App\Http\Controllers\Portal\Organization\SettingsController;
 use App\Http\Controllers\Portal\Organization\VendorController;
 use App\Http\Controllers\Portal\OrganizationController;
@@ -134,8 +135,12 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });
     Route::resource('projects', ProjectController::class);
-    Route::resource('contract-files', ContractFileController::class)->except(['create', 'show']);
-    Route::resource('contract-terms', ContractTermController::class);
+    Route::resource('contract-files', ContractFileController::class)
+        ->except(['create', 'show']);
+    Route::resource('contract-terms', ContractTermController::class)
+        ->except(['create', 'show']);
+    Route::resource('service-breakdowns', ServiceBreakdownController::class)
+        ->except(['index', 'create', 'show']);
     Route::post('project-contract-upload/{cipher}', [ProjectController::class, 'upload'])
         ->name('projects.upload');
 });

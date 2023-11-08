@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ServiceItemStoreRequest;
 use App\Http\Requests\ServiceItemUpdateRequest;
 use App\Models\Inflows\ServiceItem;
+use App\Models\Project;
 use Illuminate\Http\Request;
 
 class ServiceItemController extends Controller
 {
     public function store(ServiceItemStoreRequest $request)
     {
+        // dd($request);
         // $this->authorize('create', serviceItem::class);
         $serviceItem = new ServiceItem();
         $serviceItem->organization_id = auser()->active_organization_id;
@@ -24,7 +26,17 @@ class ServiceItemController extends Controller
         $serviceItem->vat_type = $request->vat_type;
         $serviceItem->category = $request->project_id? 'project':'service';
         $serviceItem->created_by = auser()->id;
+        if($request->project_cipher){
+            $project = Project::whereCode(vaultout($request->project_cipher))->first();
+            $serviceItem->project_id = $project->id;
+        }
         $serviceItem->save();
+
+        if($request->project_cipher){
+            return redirect()
+            ->route('portal.projects.show', $request->project_cipher)
+            ->withSuccess('Service Item Breakdowns saved successfully!');
+        }
 
         return redirect()
             ->route('portal.master-lists.service-items')
