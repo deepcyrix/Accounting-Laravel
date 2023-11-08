@@ -20,7 +20,7 @@
       'route' => 'portal.master-lists.service-items',
       'label' => 'Service Items',
       'description' => 'List of all the service items',
-      'icon' => 'mood-crazy-happy'
+      'icon' => 'dice'
     ])
 
   @include('_partials.sidemenu-item', [

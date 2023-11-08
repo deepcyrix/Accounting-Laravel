@@ -107,7 +107,7 @@
             <div class="d-flex py-1 align-items-center">
               <div class="flex-fill">
                 <div class="form-label required">Amount</div>
-                <input type="number" id="service-amount" name="amount" step="0.1" min="0.00" id="amount" placeholder="Enter total amount.." class="form-control">
+                <input type="text" id="service-amount" name="amount" min="0.00" id="amount" placeholder="Enter total amount.." class="form-control">
               </div>
             </div>
           </div>
@@ -142,6 +142,7 @@
 
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ asset('doi/js/vendors/imask.js') }}"></script>
 @endsection
 
 @section('page-scripts')
@@ -151,6 +152,33 @@
 @include('_partials.forms.search-js')
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
+
+<script type="text/javascript">
+  var currencyMask = IMask(
+  document.getElementById('service-amount'),
+  {
+    mask: [
+        {
+          mask: 'num',
+          lazy: false,
+          blocks: {
+              num: {
+                mask: Number,
+                scale: 2,
+                thousandsSeparator: ',',
+                padFractionalZeros: true,
+                radix: '.',
+                mapToRadix: ['.'],
+              }
+          }
+        }
+    ]
+  });
+  $(document).on('click', '#form-submit-btn', function () {
+    var amount = currencyMask.unmaskedValue;
+    $('#service-amount').val(amount);
+  });
+</script>
 
 <script type="text/javascript">
   $('.projectselect').select2({
