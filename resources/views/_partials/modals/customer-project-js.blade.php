@@ -187,6 +187,10 @@
       getServiceItems(response.project.id);
       var element = document.getElementById('project_amt');
       if (element !== null) {
+        $('#service_anchor').removeClass('d-none');
+        var newHref = "https://www.newexample.com";
+        $("#service_anchor").attr("href", route('portal.projects.show', response.cipher));
+        console.log($("#service_anchor").attr("href"));
         $('#project_amt').val(response.project.amount);
         $('#project_amt').change();
         $("#term-add").attr("href", "/portal/projects/" + response.cipher);
