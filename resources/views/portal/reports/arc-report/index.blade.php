@@ -7,7 +7,17 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" />
+<link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/modals.css') }}">
 @include('portal.reports.aging-report.ar-layout')
+<style>
+.column-val-wrap {
+  white-space: nowrap;
+}
+/*.desc-wrap {
+  max-width: 500px !important;
+  white-space: normal;
+}*/
+</style>
 @endsection
 
 @section('header-actions')
@@ -40,6 +50,35 @@
 </div>
 @endsection
 
+@section('modals')
+
+  <div class="modal modal-right fade" id="modal-edit-arc" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Add Contract Payment Terms</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Expected Date of Collection</label>
+            <input type="text" class="form-control" name="arc-expDate" placeholder="Expected Date of Collection">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Remarks...</label>
+            <textarea class="form-control" name="arc-remarks" rows="3" placeholder="Remarks"></textarea>
+          </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary">Save changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+@endsection
+
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
@@ -53,5 +92,26 @@
     showDropdowns: true,
     locale: { format: 'MMM D, YYYY' }
   });
+</script>
+<script>
+ // JavaScript/jQuery code
+$(document).ready(function() {
+  // Iterate through each header cell with class "column-val-wrap"
+  $('.column-val-wrap').each(function() {
+    // Get the maximum width of the content in the column
+    var maxWidth = 0;
+
+    // Iterate through each cell in the column
+    $(this).parent().find('td').each(function() {
+      var cellWidth = $(this).text().length * 10; // You can adjust the multiplier for better estimation
+      if (cellWidth > maxWidth) {
+        maxWidth = cellWidth;
+      }
+    });
+    
+    // Set the width of the current header cell to the maximum width
+    $(this).width(maxWidth);
+  });
+});
 </script>
 @endsection
