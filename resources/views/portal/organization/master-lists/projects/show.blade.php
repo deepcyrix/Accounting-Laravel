@@ -94,9 +94,16 @@
                 <div class="mb-4 ps-3">
                   <table>
                     <tbody class="valign-top">
-                      <tr>
-                        <td></td>
-                        <td></td>
+                      <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Status">
+                        <td><i class="ti ti-activity icon text-muted me-3"></i></td>
+                        <td>
+                          <span class="badge bg-muted text-capitalize fw-normal fs-6">Not Started</span>
+                          <span class="badge bg-blue text-capitalize fw-normal fs-6">In Progress</span>
+                          <span class="badge bg-yellow text-capitalize fw-normal fs-6">On-hold</span>
+                          <span class="badge bg-green text-capitalize fw-normal fs-6">Completed</span>
+                          <span class="badge bg-pink text-capitalize fw-normal fs-6">Cancelled</span>
+                          {{-- {!! $project->lead?? '<span class="text-muted"><i>Project Status</i></span>' !!} --}}
+                        </td>
                       </tr>
                       <tr data-bs-toggle="tooltip" data-bs-placement="top" title="Project Lead">
                         <td><i class="ti ti-user-cog icon text-muted me-3"></i></td>
@@ -661,6 +668,16 @@
             <div class="mb-3">
               <label class="form-label">Name</label>
               <input type="text" class="form-control" name="name" placeholder="Project Name" value="{{ $project->name }}">
+            </div>
+            <div class="w-100 mb-3">
+              <label class="form-label">Status</label>
+              <select id="proj-stat" class="form-select w-100" name="status[]">
+                <option value="not_started">Not Started</option>
+                <option value="in_progress">In Progress</option>
+                <option value="on-hold">On-Hold</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
             </div>
             <div class="mb-3">
               <label class="form-label">Lead</label>
