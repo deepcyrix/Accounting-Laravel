@@ -43,6 +43,20 @@ function weekDay($date)
 }
 
 /**
+ * @param string $date
+ * @return string|false
+ */
+function displayDate($date, String $fallback = null)
+{
+    if($date) {
+        date('M d, Y', strtotime($date));
+    } else {
+        return $fallback ? $fallback : 'No data..';
+    }
+    return date('N', strtotime($date));
+}
+
+/**
  * @param string $dateString
  * @return bool
  */

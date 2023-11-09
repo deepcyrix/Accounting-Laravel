@@ -149,8 +149,8 @@
                     </div>
                     <div class="mb-2">
                       <div id="proj-id" class="mb-1" data-bs-toggle="tooltip" data-bs-placement="top" title="Contract Date">
-                        <i class="ti ti-calendar icon text-muted me-3"></i>{{ $project->contract_date ?? 'Contract Date' }}
-                        <span class="text-muted fs-5">(Amended on {{ $project->amended_date ?? 'Amended Date' }})</span>
+                        <i class="ti ti-calendar icon text-muted me-3"></i>{{ displayDate($project->contract_date, 'Contract Date') }}
+                        <span class="text-muted fs-5">(Amended on {{ displayDate($project->amended_date, 'Amended Date') }})</span>
                       </div>
                     </div>
                     <div class="mb-2">
@@ -735,7 +735,7 @@
                     <span class="input-icon-addon">
                       <i class="ti ti-calendar icon"></i>
                     </span>
-                    <input class="form-control" name="start_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->start_date ?? date('Y-m-d') }}"/>
+                    <input class="form-control" type="date" name="start_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->start_date ?? date('Y-m-d') }}"/>
                   </div>
                 </div>
               </div>
@@ -746,7 +746,7 @@
                     <span class="input-icon-addon">
                       <i class="ti ti-calendar icon"></i>
                     </span>
-                    <input class="form-control" name="completion_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->completion_date ?? date('Y-m-d') }}"/>
+                    <input class="form-control" type="date" name="completion_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->completion_date ?? date('Y-m-d') }}"/>
                   </div>
                 </div>
               </div>
@@ -761,7 +761,7 @@
                     <span class="input-icon-addon">
                       <i class="ti ti-calendar icon"></i>
                     </span>
-                    <input class="form-control" name="contract_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->contract_date ?? date('Y-m-d') }}"/>
+                    <input class="form-control" type="date" name="contract_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->contract_date ?? date('Y-m-d') }}"/>
                   </div>
                 </div>
               </div>
@@ -772,7 +772,7 @@
                     <span class="input-icon-addon">
                       <i class="ti ti-calendar icon"></i>
                     </span>
-                    <input class="form-control" name="amended_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->amended_date ?? date('Y-m-d') }}"/>
+                    <input class="form-control" type="date" name="amended_date" placeholder="Select a date" id="datepicker-icon-prepend" value="{{ $project->amended_date ?? date('Y-m-d') }}"/>
                   </div>
                 </div>
               </div>
