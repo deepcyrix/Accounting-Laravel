@@ -56,7 +56,7 @@
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">Add Contract Payment Terms</h5>
+          <h5 class="modal-title">Edit ARC</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
@@ -65,9 +65,8 @@
             <input type="text" class="form-control" name="arc-expDate" placeholder="Expected Date of Collection">
           </div>
           <div class="mb-3">
-            <label class="form-label">Remarks...</label>
+            <label class="form-label">Remarks</label>
             <textarea class="form-control" name="arc-remarks" rows="3" placeholder="Remarks"></textarea>
-          </div>
           </div>
         </div>
         <div class="modal-footer">
