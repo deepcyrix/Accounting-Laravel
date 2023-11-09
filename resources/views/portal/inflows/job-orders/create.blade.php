@@ -287,8 +287,8 @@ var ItemLine = function() {
   self.quantity = ko.observable(1);
   self.maskedNumber = ko.observable(1);
   self.unit_cost = ko.observable(1);
-  self.updateMaskedNumber = function () {
-      var inputElement = $('.display_cost')[0];
+  self.updateMaskedNumber = function (data, event) {
+      var inputElement = event.target; // Get the current input element
       var inputValue = inputElement.value.replace(/,/g, '');
       var formattedValue = self.formatNumber(inputValue);
 
