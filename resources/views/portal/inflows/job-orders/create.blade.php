@@ -152,13 +152,8 @@
                           <span class="input-icon-addon" style="width:10px">
                             ₱
                           </span>
-                          <input type="text" class="form-control display_cost" placeholder="Unit Cost" value="0.00" data-bind="value: displayCost, event: { input: updateUnitCost }">
-                          <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost" class="form-control unit_cost @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00">
-                          @error('unit_cost')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
+                          <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                         </div>
                       </td>
                       <td>
@@ -234,23 +229,8 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'job-orders'
 ])
-@include('_partials.jshelpers.currency-format-js')
 
-<script type="text/javascript">
-  $(document).ready(function () {
-    $('.display_cost').each(function() {
-      var mask = new IMask(this, {
-        mask: Number,
-        scale: 2,
-        thousandsSeparator: ',',
-        padFractionalZeros: true,
-        radix: '.',
-        mapToRadix: ['.'],
-      });
-      console.log(mask.unmaskedValue);
-    });
-  });
-</script>
+@include('_partials.jshelpers.currency-format-js')
 
 <script type="text/javascript">
   $(document).ready(function () {
@@ -305,14 +285,34 @@ var ItemLine = function() {
   self.itemText = ko.observable();
   self.description = ko.observable();
   self.quantity = ko.observable(1);
-  self.displayCost = ko.observable(1);
-  // self.unit_cost = ko.observable(1);
-  self.unit_cost = ko.computed(function () {
-    return self.displayCost().toFixed(2);
-  });
-  self.updateUnitCost = function () {
-    self.unit_cost(self.displayCost().toFixed(2));
+  self.maskedNumber = ko.observable(1);
+  self.unit_cost = ko.observable(1);
+  self.updateMaskedNumber = function () {
+      var inputElement = $('.display_cost')[0];
+      var inputValue = inputElement.value.replace(/,/g, '');
+      var formattedValue = self.formatNumber(inputValue);
+
+      self.maskedNumber(formattedValue);
+      self.unit_cost(inputValue);
   };
+
+  self.formatNumber = function (value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+  };
+
+  self.displayCost = ko.computed({
+      read: function () {
+          return self.formatNumber(self.maskedNumber());
+      },
+      write: function (value) {
+          var cleanedValue = value.replace(/[^\d.]/g, '');
+          self.maskedNumber(cleanedValue);
+          self.unit_cost(cleanedValue);
+      }
+  });
+
   self.subtotal = ko.pureComputed(function() {
     return self.quantity() * self.unit_cost();
   });
