@@ -556,42 +556,66 @@
                       </tr>
                     </thead>
                     <tbody id="entitybody">
-                      <tr>
-                        <td></td>
-                        <td class="text-end">DP: 5.59%</td>
-                        <td class="text-end">₱40,000,000.00</td>
-                        <td><a href="" target="_blank">231012000002</a></td>
-                        <td class="text-center">Nov 2020</td>
-                        <td class="text-center">Dec 2020</td>
-                        <td><span class="badge badge-outline text-success text-capitalize fw-normal fs-6">Fully Paid</span></td>
-                        <td class="text-end">₱40,000,000.00</td>
-                        <td class="text-end">₱0.00</td>
-                        <td class="text-center"><span class="badge badge-link bg-green-lt text-capitalize fw-normal fs-6">Fully Paid</span></td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td class="text-end">PB1: 3.94%</td>
-                        <td class="text-end">₱2,817,400.00</td>
-                        <td><a href="" target="_blank">231012000003</a></td>
-                        <td class="text-center">Feb 2021</td>
-                        <td class="text-center">Mar 2021</td>
-                        <td><span class="badge badge-outline text-cyan text-capitalize fw-normal fs-6">Sent to Client</span></td>
-                        <td class="text-end">₱817,400.00 </td>
-                        <td class="text-end">₱2,000,000.00 </td>
-                        <td class="text-center">33</td>
-                      </tr>
-                      <tr>
-                        <td></td>
-                        <td class="text-end">PB2: 3.94%</td>
-                        <td class="text-end">₱2,817,400.00</td>
-                        <td><a href="" target="_blank">231012000004</a></td>
-                        <td class="text-center">May 2021</td>
-                        <td class="text-center">Jun 2021</td>
-                        <td><span class="badge badge-outline text-cyan text-capitalize fw-normal fs-6">Sent to Client</span></td>
-                        <td class="text-end">₱0.00</td>
-                        <td class="text-end">₱2,817,400.00 </td>
-                        <td class="text-center">9</td>
-                      </tr>
+                      @php
+                        $totalPercent = 0;
+                        $totalAmount = 0;
+                        $totalPtd = 0;
+                        $totalOb = 0;
+                      @endphp
+                      @forelse ($termDrafts->where('status','!=','Draft') as $term)
+                        @php
+                          $totalPercent += $term['term']->percentage;
+                          $totalAmount += $term['term']->amount;
+                          $totalPtd += $term['invoice']?->ptd;
+                          $totalOb += $term['invoice']?->balance;
+                        @endphp
+                        <tr>
+                          <td></td>
+                          <td class="text-end">{{ "{$term['term']->term}: {$term['term']->percentage}" }}%</td>
+                          <td class="text-end">{{ $term['term']->amount }}</td>
+                          <td><a href="" target="_blank">{{ $term['invoice']?->code }}</a></td>
+                          <td class="text-center">{{ date('M d, Y', strtotime($term['invoice']?->inv_date)) }}</td>
+                          <td class="text-center">{{ date('M d, Y', strtotime($term['invoice']?->due_date)) }}</td>
+                          <td>
+                            @switch($term['status'])
+                              @case('Sent to client')
+                                <span class="badge badge-outline text-success text-capitalize fw-normal fs-6">Sent to client</span>
+                                @break
+                              @case('Partially collected')
+                                <span class="badge badge-outline text-primary text-capitalize fw-normal fs-6">Partially collected</span>
+                                @break
+                              @case('Fully collected')
+                                <span class="badge badge-outline text-warning text-capitalize fw-normal fs-6">{{ $term['invoice']->tax_code_id? 'Tax Certificate Receivable': 'Fully collected'}}</span>
+                                @break
+                              @case('Tax certificate on-hand')
+                                <span class="badge badge-outline text-warning text-capitalize fw-normal fs-6">Tax certificate on-hand</span>
+                                @break
+                              @default
+                                <span class="badge badge-outline text-info text-capitalize fw-normal fs-6">Draft</span>
+                            @endswitch
+                            {{-- <span class="badge badge-outline text-success text-capitalize fw-normal fs-6">
+                              {{ $term['status'] }}
+                            </span> --}}
+                          </td>
+                          <td class="text-end">
+                            {{ $term['invoice']?->ptd }}
+                          </td>
+                          <td class="text-end">{{ $term['invoice']?->balance }}</td>
+                          <td class="text-center">
+                            @if ($term['status'] == 'Fully collected' || $term['status'] == 'Tax certificate on-hand')
+                              <span class="badge badge-link bg-green-lt text-capitalize fw-normal fs-6">Fully Paid</span>
+                            @else
+                              {{ daysPastDue($term['invoice']?->due_date, date('Y-m-d')) ?? 0 }}
+                            @endif
+                          </td>
+                        </tr>
+                      @empty
+                        <tr>
+                          <td colspan="10">
+                            @include('portal.organization.master-lists.projects.empty-table')
+                          </td>
+                        </tr>
+                      @endforelse
 
                       {{-- ====== If empty: =======
                       <tr>
@@ -602,16 +626,27 @@
                        ====== If empty end ==== --}}
                     </tbody>
                     <tbody class="total-billed">
+                      @php
+                        $textClass = 'text-muted';
+                        if ($totalPercent == 0) {
+                            $textClass = 'text-muted';
+                        } elseif ($totalPercent > 0.01 && $totalPercent <= 99.99) {
+                            $textClass = 'text-yellow';
+                        }
+                        elseif ($totalPercent >= 100) {
+                            $textClass = 'text-green';
+                        }
+                      @endphp
                       <tr>
                         <th></th>
-                        <th class="text-yellow text-end">13.47%</th>
-                        <th class="text-yellow text-end">{{ monefy('45634800') }}</th>
+                        <th class="{{ $textClass }} text-end">{{ $totalPercent }}%</th>
+                        <th class="{{ $textClass }} text-end">{{ $totalAmount }}</th>
                         <th></th>
                         <th></th>
                         <th></th>
                         <th></th>
-                        <th class="text-muted text-end">{{ monefy('40817400') }}</th>
-                        <th class="text-muted text-end pe-2">₱4,817,400.00</th>
+                        <th class="text-muted text-end">{{ $totalPtd }}</th>
+                        <th class="text-muted text-end pe-2">{{ $totalOb }}</th>
                         <th></th>
                       </tr>
                     </tbody>
@@ -629,14 +664,15 @@
                         *
                       ====== NOTES end ==== --}}
                     <tbody class="draft-section">
+                      @foreach($termDrafts->where('status','Draft') as $term)
                       <tr>
                         <td></td>
-                        <td class="text-muted text-end">PB3: 1.34% </td>
-                        <td class="text-muted text-end">₱955,248.00 </td>
-                        <td><a href="" target="_blank">231012000005</a></td>
-                        <td class="text-muted text-center">Aug 2021</td>
-                        <td class="text-muted text-center">Sep 2021</td>
-                        <td><span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">Draft</span></td>
+                        <td class="text-muted text-end">{{ "{$term['term']->term}: {$term['term']->percentage}" }}% </td>
+                        <td class="text-muted text-end">{{ $term['term']->amount }} </td>
+                        <td><a href="" target="_blank">{{ $term['invoice']?->code }}</a></td>
+                        <td class="text-muted text-center">{{ date('M d, Y', strtotime($term['invoice']?->inv_date)) }}</td>
+                        <td class="text-muted text-center">{{ date('M d, Y', strtotime($term['invoice']?->due_date)) }}</td>
+                        <td><span class="badge badge-outline text-muted text-capitalize fw-normal fs-6">{{ $term['status'] }}</span></td>
                         <td class="text-end"><span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
                         </td>
                         <td class="text-end">
@@ -646,6 +682,7 @@
                           <span class="badge badge-link bg-pink-lt text-capitalize fw-normal fs-6">Unbilled</span>
                         </td>
                       </tr>
+                      @endforeach
                   </table>
                 </div>
               </div>

@@ -30,13 +30,27 @@ class ProjectController extends Controller
             ['name' => $project->name],
         ];
 
+        //Preloaded for Billing and Payment
+        $termDrafts = collect([]);
+        foreach($project->terms->where('invoice_id','!=', null) as $term){
+            $invoice = $term->invoice;
+            $status = $invoice?->currentStatus()->name;
+            $record = [
+                'invoice' => $invoice,
+                'term' => $term,
+                'status' => $status
+            ];
+            $termDrafts->push($record);
+        }
+
         return view('portal.organization.master-lists.projects.show', compact(
             'breadcrumbs',
             'organization',
             'cipher',
             'project',
             'invoices',
-            'customers'
+            'customers',
+            'termDrafts'
         ));
     }
 
