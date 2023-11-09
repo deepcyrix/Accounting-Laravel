@@ -16,7 +16,7 @@
           <th class="dtheader text-end">Invoice VAT</th>
           <th class="dtheader text-end">Invoice Amount</th>
           <th class="dtheader text-end">Collection</th>
-          <th class="dtheader text-end">EWT(2%)</th>
+          <th class="dtheader text-end">CWT(2%)</th>
           <th class="dtheader text-end">Amount Collected</th>
           <th class="dtheader text-end">AR per Invoice <br />(billed, not yet collected)</th>
           <th class="dtheader text-end">AR per Contract</th>
@@ -34,7 +34,7 @@
             <a class="show-record" href="">PRJ231027000001</a>
           </td>
           <td class="text-start">SOLEWIND BUILDERS PHIL INC</td>
-          <td class="text-start">C2016SBP0001</td>
+          <td class="text-start">CTR231027000012</td>
           <td>NON-VAT</td>
           <td>Mar 03, 2016</td>
           <td class="text-end">494,000</td>
@@ -58,16 +58,6 @@
               <a class="me-1 update-record" data-bs-toggle="modal" data-bs-target="#modal-edit-arc" role="button">
                 <i class="ti ti-edit"></i>
               </a>
-              <span class="dropdown">
-                <a href="#" class="btn btn-ghost-primary pt-1 px-0" data-bs-toggle="dropdown" aria-expanded="false">
-                  <i class="ti ti-dots-vertical fs-4"></i>
-                </a>
-                <div class="dropdown-menu dropdown-menu-end">
-                  <a href="#" class="dropdown-item">
-                    <span class="text-danger"><i class="ti ti-trash icon me-2"></i>Delete</span>
-                  </a>
-                </div>
-              </span>
             </span>
           </td>
         </tr>
@@ -76,7 +66,7 @@
             <a class="show-record" href="">PRJ231027000002</a>
           </td>
           <td class="text-start">HENRICUS ABRAHAM GEERS</td>
-          <td class="text-start">C2016SBP0001</td>
+          <td class="text-start">CTR231027000011</td>
           <td style="max-width: 300px;">NON-VAT</td>
           <td>Mar 29, 2022</td>
           <td class="text-end">765,000</td>
@@ -100,16 +90,6 @@
               <a class="me-1 update-record" data-bs-toggle="modal" data-bs-target="#modal-edit-arc" role="button">
                 <i class="ti ti-edit"></i>
               </a>
-              <span class="dropdown">
-                <a href="#" class="btn btn-ghost-primary pt-1 px-0" data-bs-toggle="dropdown" aria-expanded="false">
-                  <i class="ti ti-dots-vertical fs-4"></i>
-                </a>
-                <div class="dropdown-menu dropdown-menu-end">
-                  <a href="#" class="dropdown-item">
-                    <span class="text-danger"><i class="ti ti-trash icon me-2"></i>Delete</span>
-                  </a>
-                </div>
-              </span>
             </span>
           </td>
         </tr>
@@ -118,7 +98,7 @@
             <a class="show-record" href="">PRJ231027000003</a>
           </td>
           <td class="text-start">MANUEL VILLAROMAN</td>
-          <td class="text-start">C2016SBP0001</td>
+          <td class="text-start">CTR231027000017</td>
           <td style="max-width: 300px;">NON-VAT</td>
           <td>Apr 04, 2022</td>
           <td class="text-end">1,850,000</td>
@@ -142,16 +122,6 @@
               <a class="me-1 update-record" data-bs-toggle="modal" data-bs-target="#modal-edit-arc" role="button">
                 <i class="ti ti-edit"></i>
               </a>
-              <span class="dropdown">
-                <a href="#" class="btn btn-ghost-primary pt-1 px-0" data-bs-toggle="dropdown" aria-expanded="false">
-                  <i class="ti ti-dots-vertical fs-4"></i>
-                </a>
-                <div class="dropdown-menu dropdown-menu-end">
-                  <a href="#" class="dropdown-item">
-                    <span class="text-danger"><i class="ti ti-trash icon me-2"></i>Delete</span>
-                  </a>
-                </div>
-              </span>
             </span>
           </td>
         </tr>
@@ -184,16 +154,6 @@
               <a class="me-1 update-record" data-bs-toggle="modal" data-bs-target="#modal-edit-arc" role="button">
                 <i class="ti ti-edit"></i>
               </a>
-              <span class="dropdown">
-                <a href="#" class="btn btn-ghost-primary pt-1 px-0" data-bs-toggle="dropdown" aria-expanded="false">
-                  <i class="ti ti-dots-vertical fs-4"></i>
-                </a>
-                <div class="dropdown-menu dropdown-menu-end">
-                  <a href="#" class="dropdown-item">
-                    <span class="text-danger"><i class="ti ti-trash icon me-2"></i>Delete</span>
-                  </a>
-                </div>
-              </span>
             </span>
           </td>
         </tr>
