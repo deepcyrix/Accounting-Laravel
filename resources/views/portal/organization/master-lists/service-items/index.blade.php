@@ -142,7 +142,6 @@
 
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="{{ asset('doi/js/vendors/imask.js') }}"></script>
 @endsection
 
 @section('page-scripts')
@@ -154,26 +153,21 @@
 @include('_partials.modals.delete-js')
 
 <script type="text/javascript">
-  var currencyMask = IMask(
-  document.getElementById('service-amount'),
-  {
-    mask: [
+  var currencyMask = IMask(document.getElementById('service-amount'),
+    {
+      mask: [
         {
-          mask: 'num',
           lazy: false,
-          blocks: {
-              num: {
-                mask: Number,
-                scale: 2,
-                thousandsSeparator: ',',
-                padFractionalZeros: true,
-                radix: '.',
-                mapToRadix: ['.'],
-              }
-          }
+          mask: Number,
+          scale: 2,
+          thousandsSeparator: ',',
+          padFractionalZeros: true,
+          radix: '.',
+          mapToRadix: ['.'],
         }
-    ]
-  });
+      ]
+    }
+  );
   $(document).on('click', '#form-submit-btn', function () {
     var amount = currencyMask.unmaskedValue;
     $('#service-amount').val(amount);
