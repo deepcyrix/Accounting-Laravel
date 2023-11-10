@@ -383,10 +383,7 @@
       $('#project-id').remove()
       $('#project-create-form')[0].reset();
       $('#project-create-form').attr('action', route('core.projects.ajaxStore'));
-
-      //auto select customer from customer dropdown
-
-    })
+    });
 
     $('#project-edit').on('click', function () {
       var id = projElmt.find(':selected').val()

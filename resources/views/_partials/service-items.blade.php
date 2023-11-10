@@ -42,7 +42,6 @@
             </td>
         </tr>
     `;
-
     $closestSvBreakdowns.append(newRow);
   }
 

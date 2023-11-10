@@ -120,21 +120,21 @@
                           </span>
                         @enderror
                         <table>
-                        <tbody class="sv-breakdowns" data-bind="foreach: breakdowns">
-                              <tr>
-                                <td>
-                                  <input placeholder="description" data-bind='value: brk_desc'
-                                class="brkdescription form-control form-control-sm d-inline" style="width: 100%" />
-                                </td>
-                                <td>
-                                  <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                class="brkqty form-control form-control-sm d-inline" style="width: 100%"
-                                  onkeypress="validateInput(event)" />
-                                </td>
-                                <td class="text-center">
-                                  <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
-                                </td>
-                              </tr>
+                          <tbody class="sv-breakdowns" data-bind="foreach: breakdowns">
+                            <tr>
+                              <td>
+                                <input placeholder="description" data-bind='value: brk_desc'
+                              class="brkdescription form-control form-control-sm d-inline" style="width: 100%" />
+                              </td>
+                              <td>
+                                <input type="text" placeholder="quantity" data-bind='value: brk_qty'
+                              class="brkqty form-control form-control-sm d-inline" style="width: 100%"
+                                onkeypress="validateInput(event)" />
+                              </td>
+                              <td class="text-center">
+                                <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
+                              </td>
+                            </tr>
                           </tbody>
                         </table>
                     <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
@@ -219,7 +219,7 @@
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
-  @include('_partials.service-items')
+  @include('_partials.order-service-items')
   @include('_partials.modals.customer-project-js')
 @endsection
 

@@ -214,7 +214,7 @@
                     </div>
                   </div>
                   <div class="col ps-1 pt-3 pe-1">
-                    @php
+                    {{-- @php
                       $percentOfValue = ($project->invoices?->sum('ptd') / $project->amount ?? '0') * 100;
                       $progressClass = 'bg-muted';
                       if ($percentOfValue > 0 && $percentOfValue <= 30) {
@@ -226,7 +226,28 @@
                       } elseif ($percentOfValue >= 100) {
                           $progressClass = 'bg-green';
                       }
+                    @endphp --}}
+                    @php
+                      $percentOfValue = 0;
+                      $denominator = $project->amount ?? 1; // Set a default denominator if $project->amount is not set
+
+                      if ($project->invoices->isNotEmpty() && $denominator != 0) {
+                          $percentOfValue = ($project->invoices->sum('ptd') / $denominator) * 100;
+                      }
+
+                      $progressClass = 'bg-muted';
+
+                      if ($percentOfValue > 0 && $percentOfValue <= 30) {
+                          $progressClass = 'bg-orange';
+                      } elseif ($percentOfValue > 30 && $percentOfValue <= 60) {
+                          $progressClass = 'bg-yellow';
+                      } elseif ($percentOfValue > 60 && $percentOfValue < 100) {
+                          $progressClass = 'bg-cyan';
+                      } elseif ($percentOfValue >= 100) {
+                          $progressClass = 'bg-green';
+                      }
                     @endphp
+
                     <div class="row mb-4">
                       <div class="fs-5 mb-1">Payment Completion</div>
                       <div class="d-flex d-inline align-items-center">
