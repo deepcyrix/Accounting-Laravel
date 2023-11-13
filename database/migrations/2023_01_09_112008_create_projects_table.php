@@ -23,7 +23,8 @@ return new class extends Migration {
             $table->string('category')->nullable();
             $table->text('description')->nullable();
             $table->text('remarks')->nullable();
-            $table->enum('status', ['active', 'completed'])->default('active');
+            // $table->enum('status', ['active', 'completed'])->default('active');
+            $table->string('status')->default('not-started');
             $table->decimal('amount', 15, 2)->default(0);
             $table->date('contract_date')->nullable();
             $table->date('amended_date')->nullable();

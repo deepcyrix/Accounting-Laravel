@@ -59,6 +59,7 @@ class ProjectController extends Controller
         $request->validate([
             'source' => 'required|string|in:info,contract',
             'name' => 'required_if:source,info|string',
+            'status' => 'required|string|in:not-started,in-progress,on-hold,completed,cancelled',
             'lead' => 'nullable|string',
             'location' => 'nullable|string',
             'description' => 'nullable|string',
@@ -77,10 +78,11 @@ class ProjectController extends Controller
         $project = Project::whereCode(vaultout($cipher))->firstOrFail();
         if ($request->source == 'info') {
             $project->name = $request->name;
+            $project->status = $request->status;
             $project->lead = $request->lead;
             $project->location = $request->location;
             $project->description = $request->description;
-            $project->category = implode(', ', $request->categories);
+            $project->category = $request->categories? implode(', ', $request->categories) : null;
         } else {
             $project->customer_id = $request->customer_id;
             $project->amount = $request->amount;

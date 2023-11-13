@@ -373,6 +373,23 @@ function getDocModules()
  * @param string $val
  * @return string
  */
+function projectBadge($val)
+{
+    $arr = [
+        'not-started' => 'muted',
+        'in-progress' => 'blue',
+        'on-hold' => 'yellow',
+        'completed' => 'green',
+        'cancelled' => 'pink',
+    ];
+
+    return $arr[$val];
+}
+
+/**
+ * @param string $val
+ * @return string
+ */
 function vatBadge($val)
 {
     $arr = [
