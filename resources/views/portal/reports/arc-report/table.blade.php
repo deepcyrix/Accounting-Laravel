@@ -18,10 +18,9 @@
           <th class="dtheader text-end">Collection</th>
           <th class="dtheader text-end">CWT(2%)</th>
           <th class="dtheader text-end">Amount Collected</th>
-          <th class="dtheader text-end">AR per Invoice <br />(billed, not yet collected)</th>
-          <th class="dtheader text-end">AR per Contract</th>
-          <th class="dtheader text-end">Unbilled Amount Per Contract  <br />(for billing, not yet collected)</th>
           <th class="dtheader text-end">Tax Credit Receivable</th>
+          <th class="dtheader text-end">AR per Invoice <br />(billed, not yet collected)</th>
+          <th class="dtheader text-end">Unbilled Amount Per Contract  <br />(for billing, not yet collected)</th>
           <th class="dtheader text-wrap">Expected Date of Collection</th>
           <th class="dtheader text-end">Percentage of  <br /> Completion</th>
           <th class="dtheader">Remarks</th>
@@ -46,9 +45,8 @@
           <td class="text-end">60,000</td>
           <td class="text-end">0</td>
           <td class="text-end">60,000</td>
-          <td class="text-end">434,000</td>
-          <td class="text-end">434,000</td>
           <td class="text-end">0</td>
+          <td class="text-end">434,000</td>
           <td class="text-end">0</td>
           <td>June - Sept 2023</td>
           <td class="text-end">100%</td>
@@ -79,9 +77,8 @@
           <td class="text-end">0</td>
           <td class="text-end">382,500</td>
           <td class="text-end">0</td>
-          <td class="text-end">382,500</td>
-          <td class="text-end">382,500</td>
           <td class="text-end">0</td>
+          <td class="text-end">382,500</td>
           <td>June - Sept 2023</td>
           <td class="text-end">50%</td>
           <td class="text-wrap">There is a collection record dated 2/13/23 for 287,500 but no invoice.</td>
@@ -111,9 +108,8 @@
           <td class="text-end">0</td>
           <td class="text-end">1,665,000</td>
           <td class="text-end">0</td>
-          <td class="text-end">1,665,000</td>
-          <td class="text-end">185,000</td>
           <td class="text-end">0</td>
+          <td class="text-end">185,000</td>
           <td>June - Sept 2023</td>
           <td class="text-end">90%</td>
           <td class="desc-wrap">Collected as of july 11, 2023</td>
@@ -142,10 +138,9 @@
           <td class="text-end">5,059,999.00 </td>
           <td class="text-end">92,000.00  </td>
           <td class="text-end">5,151,999.00 </td>
-          <td class="text-end">1.00</td>
+          <td class="text-end">73,767.00  </td>
           <td class="text-end">1.00</td>
           <td class="text-end">0</td>
-          <td class="text-end">73,767.00  </td>
           <td>June - Sept 2023</td>
           <td class="text-end">0%</td>
           <td class="text-wrap"></td>
@@ -194,16 +189,13 @@
             <div class="ar-total-amt">{{ monefy('3001032') }}</div>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy('596,400') }}</div>
+            <div class="ar-total-amt">{{ monefy('73767') }}</div>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy('3001032') }}</div>
+            <div class="ar-total-amt">{{ monefy('434001') }}</div>
           </td>
           <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy('596,400') }}</div>
-          </td>
-          <td class="ar-total">
-            <div class="ar-total-amt">{{ monefy('0') }}</div>
+            <div class="ar-total-amt">{{ monefy('567500') }}</div>
           </td>
           <td></td>
           <td></td>
