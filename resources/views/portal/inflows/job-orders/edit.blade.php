@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -222,6 +223,7 @@
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
+  <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.modals.customer-create-js')
   @include('_partials.modals.project-create-js')
 @endsection
@@ -311,6 +313,7 @@ var ItemLine = function(soItem) {
   }, self);
 
   if(soItem){
+    console.log(soItem);
     var mappedBreak = $.map(soItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
     self.breakdowns = ko.observableArray(mappedBreak);
   }

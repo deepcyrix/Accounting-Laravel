@@ -336,11 +336,23 @@ ko.validation.init({
   insertMessages: false,
 })
 
-var ItemBreakdown = function(){
+// var ItemBreakdown = function(){
+//   var self = this;
+//   self.brk_desc = ko.observable().extend({ required: {message: 'Description Breakdown is required '} });
+//   self.brk_qty = ko.observable().extend({
+//     required: {message:'Quantity Breakdown is required '},
+//   });
+
+//   self.errors = ko.validation.group(self);
+// }
+
+var ItemBreakdown = function(item){
   var self = this;
-  self.brk_desc = ko.observable().extend({ required: {message: 'Description Breakdown is required '} });
-  self.brk_qty = ko.observable().extend({
-    required: {message:'Quantity Breakdown is required '},
+  //Extend and validation belong to validation extension
+  self.id = ko.observable(item ? item.id : '');
+  self.brk_desc = ko.observable(item ? item.description : '').extend({ required: {message: 'Description Breakdown is required '} });
+  self.brk_qty = ko.observable(item ? item.qty : '').extend({
+    required: {message:'Quantity Breakdown is required '} ,
   });
 
   self.errors = ko.validation.group(self);
@@ -368,7 +380,6 @@ var ItemLine = function(orderItem) {
   });
   // self.breakdowns = ko.observableArray();
   if(orderItem){
-    console.log(orderItem);
     var mappedBreak = $.map(orderItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
     self.breakdowns = ko.observableArray(mappedBreak);
   }
