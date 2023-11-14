@@ -135,7 +135,7 @@
             <div class="col-lg-9 mb-4 border-1">
               <div id="contract-info" class="card">
                 <div class="row">
-                  <div class="col-7 py-3 ps-3 pe-1">
+                  <div class="col py-3 ps-3 pe-1">
                     <h3>Contract Info</h3>
                     <div class="mb-2">
                       <table>
@@ -210,7 +210,7 @@
                       </div>
                     </div>
                   </div>
-                  <div class="col ps-1 pt-3 pe-1">
+                  <div class="col-7 ps-1 pt-1 pe-1">
                     {{-- @php
                       $percentOfValue = ($project->invoices?->sum('ptd') / $project->amount ?? '0') * 100;
                       $progressClass = 'bg-muted';
@@ -245,14 +245,16 @@
                       }
                     @endphp
 
-                    <div class="row mb-4">
-                      <div class="fs-5 mb-1">Payment Completion</div>
-                      <div class="d-flex d-inline align-items-center">
-                        <div class="progress progress-xs">
-                          <div class="progress-bar {{ $progressClass }}" style="width:{{ $percentOfValue }}%"></div>
+                    <div class="row mb-3">
+                      <div class="col pt-3">
+                        <div class="fs-5 mb-1">Payment Completion</div>
+                        <div class="d-flex d-inline align-items-center">
+                          <div class="progress progress-xs">
+                            <div class="progress-bar {{ $progressClass }}" style="width:{{ $percentOfValue }}%"></div>
+                          </div>
+                          {{-- <div class="ms-2">30%</div> --}}
+                          <div class="ms-2">{{ $percentOfValue }}%</div>
                         </div>
-                        {{-- <div class="ms-2">30%</div> --}}
-                        <div class="ms-2">{{ $percentOfValue }}%</div>
                       </div>
 
                       {{-- ====== !!! NOTES NOTES NOTES !!!
@@ -303,17 +305,28 @@
                               <div class="ms-2">100%</div>
                             </div>
 
-                          ====== NOTES end ==== --}}
+                      ====== NOTES end ==== --}}
+                      <div class="col-auto text-end pb-0 mb-0 pt-0 pe-2">
+                        <div class="dropdown">
+                          <a href="#" class="btn btn-ghost-primary px-1 mb-0" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="ti ti-dots-vertical fs-2"></i>
+                          </a>
+                          <div class="dropdown-menu dropdown-menu-end">  
+                            <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modal-edit-contract"><i class="ti ti-pencil icon me-2"></i>Edit</a>
+                          </div>
+                        </div>
+                      </div>
                     </div>
 
-                    <div class="contract-summary p-3">
-                      <div class="d-flex">
-                        <span class=" mb-1">Total Contract Price:</span>
+                    <div class="contract-summary pt-2 mb-3">
+                      <div class="d-flex px-3">
+                        <span class=" mb-1">Total Contract Price <span class=
+                          "text-muted fs-6"><i>(ex. VAT) </i></span>: </span>
                         <span class="fs-3 ms-auto text-end">{{ monefy($project->amount ?? '0') }}</span>
 
                         {{-- ====== If empty: Default to 0% =======--}}
                       </div>
-                      <div class="d-flex">
+                      <div class="d-flex px-3">
                         <span class="mb-1">Total Billed:</span>
                         <span class="fs-3 ms-auto text-end">{{ monefy($project->invoices?->sum('total')) }}</span>
 
@@ -321,7 +334,7 @@
                         * Default is 0%
                         * Based from Invoiced Item, to derive the amount: total the invoiced amounts =======--}}
                       </div>
-                      <div class="d-flex">
+                      <div class="d-flex px-3">
                         <span class="mb-1">Total Paid:</span>
                         <span class="fs-3 ms-auto text-end">{{ monefy($project->invoices?->sum('ptd')) }}</span>
 
@@ -329,18 +342,52 @@
                         * Default is 0%
                         * Total the paid amounts =======--}}
                       </div>
+                      
+                      <div class="table-responsive mt-1">
+                        <table class="table card-table table-vcenter text-nowrap border rounded">
+                          <thead>
+                            <tr>
+                              <th class="dtheader"></th>
+                              <th class="dtheader text-end py-1">Amount Ex. VAT</th>
+                              <th class="dtheader text-end py-1">VAT</th>
+                              <th class="dtheader text-end py-1">Total</th>
+                            </tr>
+                          </thead>
+                          <tbody class="fs-5">
+                            <tr>
+                              <td class="py-1">Contract Price</td>
+                              <td class="text-end py-1">245,400.00</td>
+                              <td class="text-end py-1">29,400.00</td>
+                              <td class="text-end py-1">274,400.00</td>
+                            </tr>
+                            <tr>
+                              <td class="py-1">Billed</td>
+                              <td class="text-end py-1">162,400.00</td>
+                              <td class="text-end py-1">19,488.00</td>
+                              <td class="text-end py-1">181,888.00</td>
+                            </tr>
+                            <tr>
+                              <td class="py-1">Paid</td>
+                              <td class="text-end py-1">110,000.00</td>
+                              <td class="text-end py-1">13,200.00</td>
+                              <td class="text-end py-1">123,200.00</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
                   </div>
                   <div class="col-auto ps-0">
-                    <div class="ms-auto text-end pb-0 mb-0 pt-1 pe-1">
+                    {{-- <div class="ms-auto text-end pb-0 mb-0 pt-1 pe-1">
                       <div class="dropdown">
                         <a href="#" class="btn btn-ghost-primary px-1 mb-0" data-bs-toggle="dropdown" aria-expanded="false">
                           <i class="ti ti-dots-vertical fs-2"></i>
                         </a>
-                        <div class="dropdown-menu dropdown-menu-end">                        <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modal-edit-contract"><i class="ti ti-pencil icon me-2"></i>Edit</a>
+                        <div class="dropdown-menu dropdown-menu-end">  
+                          <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modal-edit-contract"><i class="ti ti-pencil icon me-2"></i>Edit</a>
                         </div>
                       </div>
-                    </div>
+                    </div> --}}
                   </div>
                 </div>
               </div>
@@ -806,8 +853,30 @@
                 </div>
               </div>
               <div class="col-6">
+                <div class="mb-3 ps-1">
+                  <label class="form-label">Tax Type</label>
+                  <select class="form-select" name="tax_type">
+                    <option value="non-vat">NON-VAT</option>
+                    <option value="vat">VAT-Sales</option>
+                    <option value="vatz">VAT-Zero Rated</option>
+                    <option value="vatx">VAT-Exempt</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="row">
+              <div class="col-6">
                 <div class="mb-3">
-                  <label class="form-label">Total Contract Price</label>
+                  <label class="form-label">Total Contract Price <span class=
+                    "text-muted fs-5"><i>VAT-exclusive</i></span></label>
+                  <input type="number" class="form-control" name="amount" step="0.1" min="0" placeholder="0.00" value="{{ $project->amount }}">
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="mb-3">
+                  <label class="form-label">VAT Amount</label>
                   <input type="number" class="form-control" name="amount" step="0.1" min="0" placeholder="0.00" value="{{ $project->amount }}">
                 </div>
               </div>
@@ -882,17 +951,6 @@
                   @endif
                 </select>
               </div>
-            </div>
-          </div>
-          <div class="col-6 mt-3">
-            <div class="mb-3 ps-1">
-              <label class="form-label">Tax Type</label>
-              <select class="form-select" name="tax_type">
-                <option value="non-vat">NON-VAT</option>
-                <option value="vat">VAT-Sales</option>
-                <option value="vatz">VAT-Zero Rated</option>
-                <option value="vatx">VAT-Exempt</option>
-              </select>
             </div>
           </div>
         </div>
