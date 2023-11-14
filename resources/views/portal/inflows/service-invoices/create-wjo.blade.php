@@ -97,17 +97,14 @@
                   </thead>
                   <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
-                      <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
-                        <option value="" selected disabled>Select Item</option>
+                      <input type="text" name="item" data-bind="value: item" class="form-control" required>
+                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
+                        <option value="" selected disabled>Select VAT Type</option>
+                        <option value="VATable">VAT Sales</option>
+                        <option value="VAT Zero_Rated">Zero Rated</option>
+                        <option value="VAT Exempt">VAT Exempt</option>
                       </select>
-                      <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
-                      <select name="vat_type" id="vat_type" class="select2-init vat_type form-control mt-1" data-bind="value: vat_type">
-                                <option value="" selected disabled>Select VAT Type</option>
-                                <option value="VATable">VAT Sales</option>
-                                <option value="VAT Zero_Rated">Zero Rated</option>
-                                <option value="VAT Exempt">VAT Exempt</option>
-                              </select>
-                            </td>
+                    </td>
                     <td>
                       <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
                       @error('description')
@@ -170,9 +167,6 @@
               <div class="row">
                 <div class="col-12">
                   <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button>
-                  <a href="{{ route('portal.master-lists.service-items') }}" target="_blank">
-                    <i class="ti ti-external-link"></i> Manage Service Items
-                  </a>
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
@@ -290,7 +284,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
-  @include('_partials.service-items')
+  @include('_partials.order-service-items')
   @include('_partials.modals.customer-project-js')
 @endsection
 
@@ -301,25 +295,12 @@
   'module' => 'service-invoices'
 ])
 @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
-
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".atcselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
-  });
-  $(document).ready(function () {
-    $('.vat_type').select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-    });
-  });
-  $(document).ready(function () {
-    $('.serviceselect').select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-    });
   });
 </script>
 <script type="text/javascript">
@@ -349,11 +330,13 @@ ko.validation.init({
   insertMessages: false,
 })
 
-var ItemBreakdown = function(){
+var ItemBreakdown = function(item){
   var self = this;
-  self.brk_desc = ko.observable().extend({ required: {message: 'Description Breakdown is required '} });
-  self.brk_qty = ko.observable().extend({
-    required: {message:'Quantity Breakdown is required '},
+  //Extend and validation belong to validation extension
+  self.id = ko.observable(item ? item.id : '');
+  self.brk_desc = ko.observable(item ? item.description : '').extend({ required: {message: 'Description Breakdown is required '} });
+  self.brk_qty = ko.observable(item ? item.qty : '').extend({
+    required: {message:'Quantity Breakdown is required '} ,
   });
 
   self.errors = ko.validation.group(self);
@@ -379,7 +362,14 @@ var ItemLine = function(orderItem) {
   self.subtotal = ko.pureComputed(function() {
     return self.quantity() * self.unit_cost();
   });
-  self.breakdowns = ko.observableArray();
+  // self.breakdowns = ko.observableArray();
+  if(orderItem){
+    var mappedBreak = $.map(orderItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
+    self.breakdowns = ko.observableArray(mappedBreak);
+  }
+  else{
+    self.breakdowns = ko.observableArray([new ItemBreakdown()]);
+  }
   // Subscribe to changes in the quantity value and update the breakdowns
   self.total_breakdown = ko.pureComputed(function(){
     var vat = 0;
@@ -436,7 +426,10 @@ var ItemTotal = function() {
   var self = this;
 
   var order_items = @json($order->salesOrderItems);
-  var mappedLines = $.map(order_items, function(item) { return new ItemLine(item) });
+  var mappedLines = $.map(order_items, function(item) {
+    console.log(item);
+    return new ItemLine(item)
+  });
 
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
@@ -451,7 +444,7 @@ var ItemTotal = function() {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
           });
           return {
-            item: line.itemText(),
+            item: line.item(),
             description: line.description(),
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),
@@ -560,12 +553,6 @@ var ItemTotal = function() {
     } else {
       getServiceItems();
     }
-    setTimeout(function () {
-      $('.serviceselect').select2({
-        dropdownAutoWidth: true,
-        width: '100%',
-      });
-    }, 100);
   };
   self.removeLine = function(line) { self.lines.remove(line) };
 

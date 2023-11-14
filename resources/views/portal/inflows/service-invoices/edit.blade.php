@@ -99,11 +99,8 @@
                   </thead>
                   <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
-                      <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
-                        <option value="" selected disabled>Select Item</option>
-                      </select>
-                      <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
-                      <select name="vat_type" id="vat_type" class="select2-init vat_type form-control mt-1" data-bind="value: vat_type">
+                      <input type="text" name="item" data-bind="value: item" class="form-control" required>
+                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
                         <option value="" selected disabled>Select VAT Type</option>
                         <option value="VATable">VAT Sales</option>
                         <option value="VAT Zero_Rated">Zero Rated</option>
@@ -172,9 +169,6 @@
               <div class="row">
                 <div class="col-12">
                   <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button>
-                  <a href="{{ route('portal.master-lists.service-items') }}" target="_blank">
-                    <i class="ti ti-external-link"></i> Manage Service Items
-                  </a>
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
@@ -315,18 +309,6 @@
     width: '100%',
     placeholder: "Select ATC"
   });
-  $(document).ready(function () {
-    $('.vat_type').select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-    });
-  });
-  $(document).ready(function () {
-    $('.serviceselect').select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-    });
-  });
 </script>
 <script type="text/javascript">
 function validateInput(event) {
@@ -462,7 +444,6 @@ var ItemTotal = function() {
 
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
-  self.approver = ko.observable();
   self.atcPercent = ko.observable({{$invoice->tax_code_id}});
   self.downlines = ko.observableArray([new DownLine()]);
   self.lines = ko.observableArray(mappedLine);
@@ -475,7 +456,7 @@ var ItemTotal = function() {
           });
           return {
             id: line.id(),
-            item: line.itemText(),
+            item: line.item(),
             description: line.description(),
             quantity: line.quantity(),
             unit_cost: line.unit_cost(),
@@ -622,7 +603,6 @@ var ItemTotal = function() {
   };
 
   self.addLine = function() {
-    // self.lines.push(new ItemLine())
     self.lines.push(new ItemLine());
     var projID = $('#project-select').val();
     if (projID) {
@@ -630,12 +610,6 @@ var ItemTotal = function() {
     } else {
       getServiceItems();
     }
-    setTimeout(function () {
-      $('.serviceselect').select2({
-        dropdownAutoWidth: true,
-        width: '100%',
-      });
-    }, 100);
   };
   self.removeLine = function(line) {
     if(line.id()){

@@ -96,11 +96,11 @@
                   </thead>
                   <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
-                      <select name="item" class="serviceselect form-control mt-1" data-bind="value: item">
+                      <select name="item" class="serviceselect form-control mt-1" data-bind="value: item" required>
                         <option value="" selected disabled>Select Item</option>
                       </select>
                       <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
-                      <select name="vat_type" id="vat_type" class="select2-init vat_type form-control mt-1" data-bind="value: vat_type">
+                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
                         <option value="" selected disabled>Select VAT Type</option>
                         <option value="VATable">VAT Sales</option>
                         <option value="VAT Zero_Rated">Zero Rated</option>
@@ -307,12 +307,12 @@
     width: '100%',
     placeholder: "Select ATC"
   });
-  $(document).ready(function () {
-    $('.vat_type').select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-    });
-  });
+  // $(document).ready(function () {
+  //   $('.vat_type').select2({
+  //     dropdownAutoWidth: true,
+  //     width: '100%',
+  //   });
+  // });
   $(document).ready(function () {
     $('.serviceselect').select2({
       dropdownAutoWidth: true,

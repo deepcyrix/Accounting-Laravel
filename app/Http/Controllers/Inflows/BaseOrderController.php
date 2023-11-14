@@ -108,7 +108,6 @@ class BaseOrderController extends Controller
 
     public function store(SalesOrderStoreRequest $request)
     {
-        dd($request);
         $this->authorize('create', $this->moduleClass);
         $isValidJson = Str::isJson($request->so_lines);
 

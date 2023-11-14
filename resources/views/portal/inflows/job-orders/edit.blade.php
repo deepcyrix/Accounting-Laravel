@@ -140,10 +140,10 @@
                               </tr>
                           </tbody>
                         </table>
-                        <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                    <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
                       </td>
                       <td>
-                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" value="0.00" step="0.1">
+                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" min="1" step="0.1">
                           @error('quantity')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -155,12 +155,8 @@
                           <span class="input-icon-addon" style="width:10px">
                             ₱
                           </span>
-                          <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost" class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
-                          @error('unit_cost')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
+                          <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                         </div>
                       </td>
                       <td>
@@ -287,12 +283,37 @@ var ItemLine = function(soItem) {
   self.item = ko.observable(soItem? soItem.item:'');
   self.description = ko.observable(soItem? soItem.description:'');
   self.quantity = ko.observable(soItem? soItem.qty:1 );
+  self.maskedNumber = ko.observable(soItem? soItem.unit_cost:1);
   self.unit_cost = ko.observable(soItem? soItem.unit_cost:1);
+  self.updateMaskedNumber = function (data, event) {
+      var inputElement = event.target; // Get the current input element
+      var inputValue = inputElement.value.replace(/,/g, '');
+      var formattedValue = self.formatNumber(inputValue);
+
+      self.maskedNumber(formattedValue);
+      self.unit_cost(inputValue);
+  };
+  self.formatNumber = function (value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+  };
+  self.displayCost = ko.computed({
+      read: function () {
+          return self.formatNumber(self.maskedNumber());
+      },
+      write: function (value) {
+          var cleanedValue = value.replace(/[^\d.]/g, '');
+          self.maskedNumber(cleanedValue);
+          self.unit_cost(cleanedValue);
+      }
+  });
   self.subtotal = ko.pureComputed( function () {
     return self.quantity() * self.unit_cost();
   }, self);
 
   if(soItem){
+    console.log(soItem);
     var mappedBreak = $.map(soItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
     self.breakdowns = ko.observableArray(mappedBreak);
   }
