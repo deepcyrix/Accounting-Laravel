@@ -98,7 +98,7 @@
                   <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
                       <input type="text" name="item" data-bind="value: item" class="form-control" required>
-                      <select name="vat_type" id="vat_type" class="vattype form-control mt-1" data-bind="value: vat_type" required>
+                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
                         <option value="" selected disabled>Select VAT Type</option>
                         <option value="VATable">VAT Sales</option>
                         <option value="VAT Zero_Rated">Zero Rated</option>
@@ -302,12 +302,6 @@
     width: '100%',
     placeholder: "Select ATC"
   });
-  // $(document).ready(function () {
-  //   $('.vat_type').select2({
-  //     dropdownAutoWidth: true,
-  //     width: '100%',
-  //   });
-  // });
 </script>
 <script type="text/javascript">
 function validateInput(event) {
@@ -335,16 +329,6 @@ ko.validation.init({
   messagesOnModified: true,
   insertMessages: false,
 })
-
-// var ItemBreakdown = function(){
-//   var self = this;
-//   self.brk_desc = ko.observable().extend({ required: {message: 'Description Breakdown is required '} });
-//   self.brk_qty = ko.observable().extend({
-//     required: {message:'Quantity Breakdown is required '},
-//   });
-
-//   self.errors = ko.validation.group(self);
-// }
 
 var ItemBreakdown = function(item){
   var self = this;
