@@ -284,6 +284,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/editor/ckeditor4-full/ckeditor.js') }}"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
+  @include('_partials.order-service-items')
   @include('_partials.modals.customer-project-js')
 @endsection
 
@@ -301,12 +302,12 @@
     width: '100%',
     placeholder: "Select ATC"
   });
-  $(document).ready(function () {
-    $('.vattype').select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-    });
-  });
+  // $(document).ready(function () {
+  //   $('.vat_type').select2({
+  //     dropdownAutoWidth: true,
+  //     width: '100%',
+  //   });
+  // });
 </script>
 <script type="text/javascript">
 function validateInput(event) {
@@ -365,7 +366,15 @@ var ItemLine = function(orderItem) {
   self.subtotal = ko.pureComputed(function() {
     return self.quantity() * self.unit_cost();
   });
-  self.breakdowns = ko.observableArray();
+  // self.breakdowns = ko.observableArray();
+  if(orderItem){
+    console.log(orderItem);
+    var mappedBreak = $.map(orderItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
+    self.breakdowns = ko.observableArray(mappedBreak);
+  }
+  else{
+    self.breakdowns = ko.observableArray([new ItemBreakdown()]);
+  }
   // Subscribe to changes in the quantity value and update the breakdowns
   self.total_breakdown = ko.pureComputed(function(){
     var vat = 0;
@@ -422,7 +431,10 @@ var ItemTotal = function() {
   var self = this;
 
   var order_items = @json($order->salesOrderItems);
-  var mappedLines = $.map(order_items, function(item) { return new ItemLine(item) });
+  var mappedLines = $.map(order_items, function(item) {
+    console.log(item);
+    return new ItemLine(item)
+  });
 
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
@@ -546,12 +558,6 @@ var ItemTotal = function() {
     } else {
       getServiceItems();
     }
-    setTimeout(function () {
-      $('.vattype').select2({
-        dropdownAutoWidth: true,
-        width: '100%',
-      });
-    }, 100);
   };
   self.removeLine = function(line) { self.lines.remove(line) };
 
