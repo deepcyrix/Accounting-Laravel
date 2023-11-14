@@ -11,7 +11,6 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
-<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
 @endsection
 
@@ -218,7 +217,6 @@
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
-  <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.order-service-items')
   @include('_partials.modals.customer-project-js')
 @endsection
@@ -279,10 +277,35 @@ var ItemBreakdown = function(){
 }
 var ItemLine = function() {
   var self = this;
-  self.item = ko.observable().extend({
-    required: {message:'Item name is required '} ,
-  });
+  self.item = ko.observable();
   self.itemText = ko.observable();
+
+  self.item.subscribe(function (serviceItemId) {
+    if (serviceItemId) {
+      $.ajax({
+        url: '/get-service-details/' + serviceItemId,
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+          self.itemText(data.itemText);
+          self.description(data.description);
+          self.breakdowns.removeAll();
+          if (data.breakdowns && data.breakdowns.length > 0) {
+            data.breakdowns.forEach(function (breakdown) {
+              var newBreakdown = new ItemBreakdown();
+              newBreakdown.brk_desc(breakdown.description);
+              newBreakdown.brk_qty(breakdown.qty);
+              self.breakdowns.push(newBreakdown);
+            });
+          }
+        },
+        error: function (error) {
+          console.error(error);
+        }
+      });
+    }
+  });
+
   self.description = ko.observable();
   self.quantity = ko.observable(1);
   self.maskedNumber = ko.observable(1);
@@ -359,6 +382,7 @@ var ItemTotal = function() {
       var total = 0;
       $.each(self.lines(), function() { total += this.subtotal() });
       var dataToSave = $.map(self.lines(), function(line) {
+        console.log(line.item());
         var brkdowns = $.map(line.breakdowns(), function(brkline) {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
         });
@@ -372,6 +396,7 @@ var ItemTotal = function() {
         }
       });
       self.soItems(JSON.stringify(dataToSave));
+      console.log(self.soItems())
       return total;
   });
 
@@ -402,8 +427,8 @@ var ItemTotal = function() {
 
   self.draftForm = function() {
     var errorMessages = self.errors().map(function(error) {
-        return error['messages'];
-      });
+      return error['messages'];
+    });
     var uniqueMessages = [...new Set(errorMessages.flat())];
     if(self.grandTotal() > 0){
       if (self.errors().every(function(value) { return value['length'] === 0 })) {
