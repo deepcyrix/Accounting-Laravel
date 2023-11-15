@@ -934,9 +934,9 @@
               </div>
             </div>
           </div>
-          <div class="col-6 mt-3">
+          <div class="col-12 mt-3">
             <label class="form-label">Signatories</label>
-            <div class="ps-3">
+            <div class="px-3">
               <div class="mb-3">
                 <label class="form-label">Client</label>
                 <input type="text" class="form-control" name="sig_client" placeholder="Client Signatories" value="{{ $project->sig_client }}">
