@@ -109,7 +109,6 @@ class BaseInvoiceController extends Controller
 
         if ($request->has('soid')) {
             $soid_cipher = $request->soid;
-            // $order = SalesOrder::whereCode(vaultout($soid_cipher))->first();
             $order = SalesOrder::with('salesOrderItems.itemBreakdowns')
             ->whereCode(vaultout($soid_cipher))
             ->lockForUpdate()->first();

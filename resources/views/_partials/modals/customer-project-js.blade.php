@@ -7,7 +7,9 @@
     width: '100%',
     placeholder: "Select Project",
   });
-  getServiceItems();
+  if ($('.serviceselect').length > 0) {
+    getServiceItems();
+  }
   getProjects();
 
   var preloadedData;
@@ -184,7 +186,9 @@
       if(customer_id != null || drop_customer_id != customer_id) {
         setDefaultCustomer(customer_id);
       }
-      getServiceItems(response.project.id);
+      if ($('.serviceselect').length > 0) {
+        getServiceItems(response.project.id);
+      }
       var element = document.getElementById('project_amt');
       if (element !== null) {
         $('#service_anchor').removeClass('d-none');

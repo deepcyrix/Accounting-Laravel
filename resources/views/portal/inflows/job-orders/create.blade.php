@@ -11,11 +11,12 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
+<link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
 @endsection
 
 @section('content')
-  <div class="container-xl">
+  <div class="container-fluid px-4">
     <div class="row">
       <div class="col-lg-9 mb-3">
         <form id="so-form" class="needs-validation" novalidate action="{{ route('portal.job-orders.store') }}" method="POST" enctype="multipart/form-data">
@@ -23,15 +24,14 @@
         <div class="card card-lg">
           <div class="card-body p-3">
             @include('_partials.displays.org-info', ['organization' => $organization])
-            <div class="row mb-3">
-              <div class="col">
-              </div>
-              <div class="col-6 text-center">
-                <h1 style="font-weight:800">JOB ORDER FORM</h1>
-              </div>
-              <div class="col">
-              </div>
+            <section id="doc-title">
+              <h1 class="text-center">JOB ORDER FORM</h1>
+              <div id="doc-id" class="text-center mb-3">
+                <strong>JO No.
+                  <span class="text-muted fs-4"><<<span> Auto <span>>></span>
+                </strong>
             </div>
+            </section>
             <div class="row mb-3">
               <div class="col"></div>
               <div class="col-10">
@@ -217,6 +217,7 @@
   <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
+  <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.order-service-items')
   @include('_partials.modals.customer-project-js')
 @endsection
@@ -382,7 +383,6 @@ var ItemTotal = function() {
       var total = 0;
       $.each(self.lines(), function() { total += this.subtotal() });
       var dataToSave = $.map(self.lines(), function(line) {
-        console.log(line.item());
         var brkdowns = $.map(line.breakdowns(), function(brkline) {
             return { brk_desc: brkline.brk_desc(), brk_qty: brkline.brk_qty() }
         });
@@ -396,7 +396,6 @@ var ItemTotal = function() {
         }
       });
       self.soItems(JSON.stringify(dataToSave));
-      console.log(self.soItems())
       return total;
   });
 
