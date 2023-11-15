@@ -10,6 +10,7 @@ use App\Http\Requests\Masterlist\ContractFileStoreRequest;
 use App\Http\Requests\Masterlist\ContractFileUpdateRequest;
 use Illuminate\Http\Request;
 use DB;
+use Illuminate\Database\QueryException;
 use Str;
 use Storage;
 
@@ -108,6 +109,27 @@ class ContractFileController extends Controller
             DB::rollback();
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
+                ->withDanger($e . 'Something went wrong. Please try again.');
+        }
+    }
+
+    public function destroy($id)
+    {
+        DB::beginTransaction();
+        try {
+            $contractFile = ContractFile::findOrFail($id);
+            $projectCipher = vaultin($contractFile->project->code);
+            $contractFile->attachments()->delete();
+            $contractFile->delete();
+            DB::commit();
+
+            return redirect()
+                ->route('portal.projects.show', $projectCipher)
+                ->with('success', 'Contract File Deleted');
+        } catch(QueryException $e) {
+            DB::rollBack();
+            return redirect()
+                ->route('portal.projects.show', $projectCipher)
                 ->withDanger($e . 'Something went wrong. Please try again.');
         }
     }
