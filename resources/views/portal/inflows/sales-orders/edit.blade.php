@@ -155,12 +155,8 @@
                           <span class="input-icon-addon" style="width:10px">
                             ₱
                           </span>
-                          <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost" class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
-                          @error('unit_cost')
-                            <span class="invalid-feedback" role="alert">
-                              <strong>{{ $message }}</strong>
-                            </span>
-                          @enderror
+                          <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
+                          <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                         </div>
                       </td>
                       <td>
@@ -228,8 +224,7 @@
   <script src="//cdnjs.cloudflare.com/ajax/libs/numeral.js/2.0.6/numeral.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
-  @include('_partials.modals.customer-create-js')
-  @include('_partials.modals.project-create-js')
+  @include('_partials.modals.customer-project-js')
 @endsection
 
 @section('page-scripts')
@@ -287,10 +282,36 @@ var ItemLine = function(soItem) {
   self.item = ko.observable(soItem? soItem.item:'');
   self.description = ko.observable(soItem? soItem.description:'');
   self.quantity = ko.observable(soItem? soItem.qty:1 );
+  self.maskedNumber = ko.observable(soItem? soItem.unit_cost:1);
   self.unit_cost = ko.observable(soItem? soItem.unit_cost:1);
   self.subtotal = ko.pureComputed( function () {
     return self.quantity() * self.unit_cost();
   }, self);
+  self.updateMaskedNumber = function (data, event) {
+      var inputElement = event.target; // Get the current input element
+      var inputValue = inputElement.value.replace(/,/g, '');
+      var formattedValue = self.formatNumber(inputValue);
+
+      self.maskedNumber(formattedValue);
+      self.unit_cost(inputValue);
+  };
+
+  self.formatNumber = function (value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+  };
+
+  self.displayCost = ko.computed({
+      read: function () {
+          return self.formatNumber(self.maskedNumber());
+      },
+      write: function (value) {
+          var cleanedValue = value.replace(/[^\d.]/g, '');
+          self.maskedNumber(cleanedValue);
+          self.unit_cost(cleanedValue);
+      }
+  });
 
   if(soItem){
     var mappedBreak = $.map(soItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
