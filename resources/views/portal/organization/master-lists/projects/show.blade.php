@@ -1050,7 +1050,8 @@
             </div>
             <div class="mb-3">
               <label class="form-label required">Amount</label>
-              <input type="text" id="amount_field" class="form-control" name="amount" placeholder="Amount" max="100" step="0.01" min="0" required>
+              <input class="maskedInput form-control" id="amount_field" data-hidden-input="amount_fieldx" max="100" min="0" placeholder="Amount" required />
+              <input type="hidden" id="amount_fieldx" name="amount" />
             </div>
             <div class="mb-3">
               <label class="form-label">Target Billing Date</label>
@@ -1278,47 +1279,7 @@
     let percentage = $('#percentage_field').val();
   });
 </script>
-<script>
-  $(document).ready(function() {
-      function updateMaskedNumber($input) {
-          var inputValue = $input.val().replace(/,/g, '');
-          var formattedValue = formatNumber(inputValue);
-
-          $input.val(formattedValue);
-
-          var hiddenInputId = $input.data('hidden-input');
-          $('#' + hiddenInputId).val(inputValue);
-      }
-
-      function formatNumber(value) {
-          var parts = value.toString().split('.');
-          parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-          return parts.join('.');
-      }
-
-      function updateDisplayedCost() {
-          var $input = $(this);
-          var maskedNumberValue = $input.val();
-          $input.val(formatNumber(maskedNumberValue));
-
-          var hiddenInputId = $input.data('hidden-input');
-          $('#' + hiddenInputId).val(maskedNumberValue.replace(/,/g, ''));
-      }
-
-      $('.maskedInput').on('input', function(event) {
-          updateMaskedNumber($(this));
-      });
-
-      $('.maskedInput').on('change', updateDisplayedCost);
-
-      // Initial setup of displayed cost for each input
-      $('.maskedInput').each(function() {
-          var $input = $(this);
-          var maskedNumberValue = $input.val();
-          $input.val(formatNumber(maskedNumberValue));
-      });
-  });
-</script>
+@include('_partials.amount-masking-js')
 <script>
   function checkInput(input) {
       input.value = input.value.replace(/[^0-9.]/g, '');

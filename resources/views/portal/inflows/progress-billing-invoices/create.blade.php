@@ -141,7 +141,9 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input type="number" data-bind='value: $root.projectAmt()' class="form-control money-format" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type='currency' placeholder="Project Amount" value="0.00" step="0.1" readonly>
+                        {{-- <input type="number" data-bind='value: $root.projectAmt()' class="form-control money-format" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type='currency' placeholder="Project Amount" value="0.00" step="0.1" readonly> --}}
+                        <input class="maskedInput form-control" data-bind='value: $root.projectAmt()' data-hidden-input="projectAmt" value="0.00" readonly />
+                        <input type="hidden" id="projectAmt" name="amount" />
                       </div>
                     </td>
                     <td>
@@ -155,7 +157,9 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control money-format" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
+                        {{-- <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control money-format" placeholder="Unit Cost" value="0.00" step="0.1" readonly> --}}
+                        <input class="maskedInput form-control" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-hidden-input="unitCost" value="0.00" readonly />
+                        <input type="hidden" id="unitCost" name="amount" />
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> ExVAT.</small></i>
                     </td>
@@ -308,6 +312,7 @@
 ])
 @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
 @include('_partials.jshelpers.currency-format-js')
+@include('_partials.amount-masking-js')
 <script type="text/javascript">
   $('.money-format').on('blur', function() {
     const value = this.value.replace(/,/g, '');
