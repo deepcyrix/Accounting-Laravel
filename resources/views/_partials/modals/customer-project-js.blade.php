@@ -55,6 +55,13 @@
     setProjectFromModel();
   @endif
 
+  @if(request()->get('customer_id') && request()->get('project_id'))
+    setDefaultCustomer({{ request()->get('customer_id') }})
+    setDefaultProject({{ request()->get('project_id') }})
+  @endif
+
+
+
   function displayCustomerResponse(response) {
     toggleCustomerInfo('#span-tin', 'TIN', response.customer.tin);
     toggleCustomerInfo('#span-email', 'Email', response.customer.email);

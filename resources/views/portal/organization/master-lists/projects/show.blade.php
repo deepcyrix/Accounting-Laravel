@@ -451,7 +451,7 @@
                             <a href="javascript:void(0);" class="dropdown-item update-contract" data-bs-toggle="modal" data-id="{{ $contract->id }}" data-bs-target="#modal-edit-files">
                               <i class="ti ti-pencil icon me-2"></i>Edit
                             </a>
-                            <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#entity-delete">
+                            <a href="javascript:void(0);" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.contract-files.destroy', $contract->id) }}">
                               <span class="text-danger"><i class="ti ti-trash icon me-2"></i>Delete</span>
                             </a>
                           </div>
@@ -602,9 +602,9 @@
               <div class="card mb-3">
                 <div class="card-header d-flex py-2">
                   <h3 class="card-title">Billing and Payment Info</h3>
-                  <button class="btn btn-sm-new-variation btn-outline-primary ms-auto" type="button">
+                  <a class="btn btn-sm-new-variation btn-outline-primary ms-auto" type="button" href="{{ route('portal.progress-billing-invoices.create', ['customer_id' => $project->customer_id, 'project_id' => $project->id]) }}">
                     <i class="ti ti-plus fs-3 me-1"></i> Create Invoice
-                  </button>
+                  </a>
                 </div>
 
                 <div class="table-responsive">
