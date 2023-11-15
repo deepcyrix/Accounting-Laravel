@@ -1122,7 +1122,8 @@
               <div class="d-flex py-1 align-items-center">
                 <div class="flex-fill">
                   <div class="form-label required">Amount</div>
-                  <input type="number" id="service-amount" name="amount" step="0.1" min="0.00" id="amount" placeholder="Enter total amount.." class="form-control">
+                  <input class="maskedInput form-control" id="service-amount" data-hidden-input="service-amountx" max="100" min="0" placeholder="Amount" required />
+              <input type="hidden" id="service-amountx" name="amount" />
                 </div>
               </div>
             </div>

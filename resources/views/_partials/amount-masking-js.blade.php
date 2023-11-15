@@ -1,6 +1,6 @@
 <script>
   $(document).ready(function() {
-      function updateMaskedNumber($input) {
+      function updateMaskedInput($input) {
           var inputValue = $input.val().replace(/,/g, '');
           var formattedValue = formatNumber(inputValue);
 
@@ -16,26 +16,29 @@
           return parts.join('.');
       }
 
-      function updateDisplayedCost() {
-          var $input = $(this);
+      function updateDisplayedCost($input) {
           var maskedNumberValue = $input.val();
-          $input.val(formatNumber(maskedNumberValue));
 
-          var hiddenInputId = $input.data('hidden-input');
-          $('#' + hiddenInputId).val(maskedNumberValue.replace(/,/g, ''));
+          if (maskedNumberValue !== '') {
+              var inputValue = maskedNumberValue.replace(/,/g, '');
+              var formattedValue = formatNumber(inputValue);
+              $input.val(formattedValue);
+
+              var hiddenInputId = $input.data('hidden-input');
+              $('#' + hiddenInputId).val(inputValue);
+          }
       }
 
-      $('.maskedInput').on('input', function(event) {
-          updateMaskedNumber($(this));
+      $('.maskedInput').each(function() {
+          updateMaskedInput($(this));
       });
 
-      $('.maskedInput').on('change', updateDisplayedCost);
+      $('.maskedInput').on('input', function(event) {
+          updateDisplayedCost($(this));
+      });
 
-      // Initial setup of displayed cost for each input
-      $('.maskedInput').each(function() {
-          var $input = $(this);
-          var maskedNumberValue = $input.val();
-          $input.val(formatNumber(maskedNumberValue));
+      $('.maskedInput[readonly]').each(function() {
+          updateDisplayedCost($(this));
       });
   });
 </script>

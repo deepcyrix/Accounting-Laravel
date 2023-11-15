@@ -101,7 +101,7 @@
                         <option value="" selected disabled>Select Item</option>
                       </select>
                       <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
-                      <select name="vat_type" id="vat_type" class="select2-init vat_type form-control mt-2" data-bind="value: vat_type">
+                      <select name="vat_type" id="vat_type" class="form-control mt-2" data-bind="value: vat_type">
                         <option value="" selected disabled>Select VAT Type</option>
                         <option value="VATable">VAT Sales</option>
                         <option value="VAT Zero_Rated">Zero Rated</option>
@@ -141,7 +141,6 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        {{-- <input type="number" data-bind='value: $root.projectAmt()' class="form-control money-format" pattern="^\$\d{1,3}(,\d{3})*(\.\d+)?$" data-type='currency' placeholder="Project Amount" value="0.00" step="0.1" readonly> --}}
                         <input class="maskedInput form-control" data-bind='value: $root.projectAmt()' data-hidden-input="projectAmt" value="0.00" readonly />
                         <input type="hidden" id="projectAmt" name="amount" />
                       </div>
@@ -157,7 +156,6 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        {{-- <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control money-format" placeholder="Unit Cost" value="0.00" step="0.1" readonly> --}}
                         <input class="maskedInput form-control" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-hidden-input="unitCost" value="0.00" readonly />
                         <input type="hidden" id="unitCost" name="amount" />
                       </div>
@@ -314,26 +312,10 @@
 @include('_partials.jshelpers.currency-format-js')
 @include('_partials.amount-masking-js')
 <script type="text/javascript">
-  $('.money-format').on('blur', function() {
-    const value = this.value.replace(/,/g, '');
-    this.value = parseFloat(value).toLocaleString('en-US', {
-      style: 'decimal',
-      maximumFractionDigits: 2,
-      minimumFractionDigits: 2
-    });
-});
-</script>
-<script type="text/javascript">
   $(".atcselect").select2({
     dropdownAutoWidth: true,
     width: '100%',
     placeholder: "Select ATC"
-  });
-  $(document).ready(function () {
-    $('.vat_type').select2({
-      dropdownAutoWidth: true,
-      width: '100%',
-    });
   });
   $(document).ready(function () {
     $('.serviceselect').select2({
