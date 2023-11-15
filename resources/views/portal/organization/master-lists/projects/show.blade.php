@@ -870,7 +870,7 @@
               <div class="col-6">
                 <div class="mb-3">
                   <label class="form-label">Total Contract Price <span class=
-                    "text-muted fs-5"><i>VAT-exclusive</i></span></label>
+                    "text-muted fs-5"><i>(VAT-exclusive)</i></span></label>
                   <input type="number" class="form-control" name="amount" step="0.1" min="0" placeholder="0.00" value="{{ $project->amount }}">
                 </div>
               </div>
@@ -934,9 +934,9 @@
               </div>
             </div>
           </div>
-          <div class="col-6 mt-3">
+          <div class="col-12 mt-3">
             <label class="form-label">Signatories</label>
-            <div class="ps-3">
+            <div class="px-3">
               <div class="mb-3">
                 <label class="form-label">Client</label>
                 <input type="text" class="form-control" name="sig_client" placeholder="Client Signatories" value="{{ $project->sig_client }}">
