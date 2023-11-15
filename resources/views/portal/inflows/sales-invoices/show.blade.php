@@ -58,8 +58,8 @@
                     <th>Item</th>
                     <th>Description</th>
                     <th class="text-center">Qty</th>
-                    <th class="text-center">Unit Price</th>
-                    <th class="text-center">Amount</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -245,9 +245,7 @@
           'model' => $invoice
         ])
 
-        {{-- @if($invoice->currentStatus()->name != 'Draft') --}}
           @include('_particles.print-doc')
-        {{-- @endif --}}
 
         @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice'])
