@@ -426,10 +426,7 @@ var ItemTotal = function() {
   var self = this;
 
   var order_items = @json($order->salesOrderItems);
-  var mappedLines = $.map(order_items, function(item) {
-    console.log(item);
-    return new ItemLine(item)
-  });
+  var mappedLines = $.map(order_items, function(item) { return new ItemLine(item) });
 
   self.invItems = ko.observable();
   self.invStatus = ko.observable();

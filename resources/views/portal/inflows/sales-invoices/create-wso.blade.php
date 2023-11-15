@@ -33,7 +33,7 @@
       <div class="row invoice-add">
         <!-- Invoice Add-->
         <div class="card invoice-preview-card">
-          <form  class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.sales-invoices.store') }}" method="POST" enctype="multipart/form-data">
+          <form class="needs-validation source-item py-sm-1" novalidate id="invoice-form" action="{{ route('portal.sales-invoices.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <input type="hidden" name="sales_order_id" value="{{ $soid_cipher }}">
             <div class="card-body">
@@ -95,31 +95,18 @@
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
-                  <tbody id="body-lines" data-bind='foreach: lines'>
+                  <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
-                      <input type="text" data-bind='value: item' class="form-control @error('item') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item name.." required>
-                      @error('item')
-                        <span class="invalid-feedback" role="alert">
-                          <strong>{{ $message }}</strong>
-                        </span>
-                      @enderror
-                      <table>
-                        <tbody>
-                          <tr>
-                            <td>
-                              <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type">
+                      <input type="text" name="item" data-bind="value: item" class="form-control" required>
+                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
                                 <option value="" selected disabled>Select VAT Type</option>
                                 <option value="VATable">VAT Sales</option>
                                 <option value="VAT Zero_Rated">Zero Rated</option>
                                 <option value="VAT Exempt">VAT Exempt</option>
                               </select>
                             </td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </td>
                     <td>
-                      <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
+                      <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
                       @error('description')
                         <span class="invalid-feedback" role="alert">
                           <strong>{{ $message }}</strong>
@@ -158,12 +145,8 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
-                        @error('unit_cost')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
+                        <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
+                          <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
                     </td>
@@ -179,7 +162,7 @@
               </div>
               <div class="row">
                 <div class="col-12">
-                  <button type="button" class="btn btn-primary" data-bind='click: addLine'>Add Item</button>
+                  <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button>
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
@@ -307,7 +290,6 @@
   'module' => 'sales-invoices'
 ])
 @include('_partials.forms.fields.basic-ckeditor', ['field_id' => 'public-notes-editor'])
-
 @include('_partials.jshelpers.currency-format-js')
 <script type="text/javascript">
   $(".atcselect").select2({
@@ -316,6 +298,28 @@
     placeholder: "Select ATC"
   });
 </script>
+<script type="text/javascript">
+  $(document).ready(function() {
+    $('#invoice-form').submit(function(e) {
+      var isValid = true;
+
+      // Loop through each required input field
+      $(this).find('input[required]').each(function() {
+        if ($(this).val() === '') {
+          isValid = false;
+          console.log('heheh');
+          return false; // Exit the loop early if a required field is empty
+        }
+      });
+
+      if (!isValid) {
+        e.preventDefault(); // Prevent form submission if any required field is empty
+        alert('Please fill in all required fields.');
+      }
+    });
+  });
+</script>
+
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
@@ -343,11 +347,12 @@ ko.validation.init({
   insertMessages: false,
 })
 
-var ItemBreakdown = function(){
+var ItemBreakdown = function(item){
   var self = this;
-  self.brk_desc = ko.observable().extend({ required: {message: 'Description Breakdown is required '} });
-  self.brk_qty = ko.observable().extend({
-    required: {message:'Quantity Breakdown is required '},
+  self.id = ko.observable(item ? item.id : '');
+  self.brk_desc = ko.observable(item ? item.description : '').extend({ required: {message: 'Description Breakdown is required '} });
+  self.brk_qty = ko.observable(item ? item.qty : '').extend({
+    required: {message:'Quantity Breakdown is required '} ,
   });
 
   self.errors = ko.validation.group(self);
@@ -369,11 +374,44 @@ var ItemLine = function(orderItem) {
     required: {message:'Item Description is required '} ,
   });
   self.quantity = ko.observable(orderItem? orderItem.qty : 1);
+  self.maskedNumber = ko.observable(orderItem? orderItem.unit_cost : 1);
   self.unit_cost = ko.observable(orderItem? orderItem.unit_cost : 1.0);
+  self.updateMaskedNumber = function (data, event) {
+      var inputElement = event.target; // Get the current input element
+      var inputValue = inputElement.value.replace(/,/g, '');
+      var formattedValue = self.formatNumber(inputValue);
+
+      self.maskedNumber(formattedValue);
+      self.unit_cost(inputValue);
+  };
+
+  self.formatNumber = function (value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+  };
+
+  self.displayCost = ko.computed({
+      read: function () {
+          return self.formatNumber(self.maskedNumber());
+      },
+      write: function (value) {
+          var cleanedValue = value.replace(/[^\d.]/g, '');
+          self.maskedNumber(cleanedValue);
+          self.unit_cost(cleanedValue);
+      }
+  });
   self.subtotal = ko.pureComputed(function() {
     return self.quantity() * self.unit_cost();
   });
-  self.breakdowns = ko.observableArray();
+  // self.breakdowns = ko.observableArray();
+  if(orderItem){
+    var mappedBreak = $.map(orderItem.item_breakdowns, function(item){ return new ItemBreakdown(item)});
+    self.breakdowns = ko.observableArray(mappedBreak);
+  }
+  else{
+    self.breakdowns = ko.observableArray([new ItemBreakdown()]);
+  }
   // Subscribe to changes in the quantity value and update the breakdowns
   self.total_breakdown = ko.pureComputed(function(){
     var vat = 0;

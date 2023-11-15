@@ -40,6 +40,16 @@ function numerify($number)
     }
 }
 
+function remDec($number) {
+    if (strpos($number, '.') !== false) {
+        $decimalPart = explode('.', $number)[1];
+        if ($decimalPart === '00') {
+            return (int)$number;
+        }
+    }
+    return $number;
+}
+
 /**
  * @param int|float $val
  * @return string

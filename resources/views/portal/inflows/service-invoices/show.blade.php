@@ -75,19 +75,17 @@
                       @else
                         <td>{{ $invi->description }}</td>
                       @endif
-                      <td class="text-end">
-                        {{ $invi->qty }}
-                      </td>
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td class="text-center">
-                          <div class="main-item">{{ monefy($invi->unit_cost) }}</div>
+                          <div class="main-item">{{ remDec($invi->qty) }}</div>
                           @foreach($invi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->qty }}</div>
                           @endforeach
                         </td>
                       @else
-                        <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                        <td class="text-center">{{ remDec($invi->qty) }}</td>
                       @endif
+                      <td class="text-end">{{ monefy($invi->unit_cost) }}</td>
                       <td class="text-end">{{ monefy($invi->subtotal) }}</td>
                     </tr>
                   @endforeach
@@ -101,6 +99,7 @@
               <div id="doc-notes" class="mt-5 ps-3 pe-4">
                 <p>
                   @include('_partials.forms.fields.sanitized-tags', ['content' => $invoice->public_notes])
+                </p>
               </div>
 
               <div id="total-breakdown" class="ms-auto pt-4 px-2">
