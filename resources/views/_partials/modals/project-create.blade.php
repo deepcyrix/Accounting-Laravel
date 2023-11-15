@@ -58,7 +58,10 @@
             </div>
             <div class="col-12 mb-3">
               <label class="form-label">Contract Amount <span class="text-small">(Optional)</span></label>
-					    <input type="number" name="amount" id="amount" placeholder="Enter Total amount of the Project" class="form-control">
+					    {{-- <input type="number" name="amount" id="amount" placeholder="Enter Total amount of the Project" class="form-control"> --}}
+
+              <input id="maskedNumber" class="form-control display_cost" placeholder="Enter Total amount of the Project" />
+              <input type="hidden" id="projectAmt" name="amount" />
             </div>
             <div class="col-12 mb-3">
               <label class="form-label">Remarks <span class="text-small">(Optional)</span></label>
@@ -84,4 +87,45 @@
       dropdownParent: $('#project-create-modal')
     });
   </script>
+  <script>
+    $(document).ready(function() {
+        var maskedNumber = 1;
+        var projectAmt = 1.0;
+
+        function updateMaskedNumber(inputValue) {
+            var formattedValue = formatNumber(inputValue);
+
+            $('#maskedNumber').val(formattedValue);
+            projectAmt = inputValue;
+            $('#projectAmt').val(inputValue);
+        }
+
+        function formatNumber(value) {
+            var parts = value.toString().split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return parts.join('.');
+        }
+
+        $('#maskedNumber').on('input', function(event) {
+            var inputValue = $(this).val().replace(/,/g, '');
+            updateMaskedNumber(inputValue);
+        });
+
+        $('#maskedNumber').on('change', function() {
+            var maskedNumberValue = $(this).val().replace(/,/g, '');
+            $('#projectAmt').val(maskedNumberValue);
+        });
+
+        function updateDisplayedCost() {
+            var maskedNumberValue = $('#maskedNumber').val();
+            $('#maskedNumber').val(formatNumber(maskedNumberValue));
+        }
+
+        // Trigger update of displayed cost when maskedNumber changes
+        $('#maskedNumber').on('change', updateDisplayedCost);
+
+        // Initial setup of displayed cost
+        updateDisplayedCost();
+    });
+</script>
 @endpush
