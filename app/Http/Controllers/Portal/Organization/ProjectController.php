@@ -85,7 +85,9 @@ class ProjectController extends Controller
             $project->category = $request->categories? implode(', ', $request->categories) : null;
         } else {
             $project->customer_id = $request->customer_id;
-            $project->amount = $request->amount;
+            $project->exvat = $request->exvat;
+            $project->vat = $request->vat;
+            $project->amount = floatval($request->exvat) + floatval($request->vat);
             $project->start_date = $request->start_date;
             $project->completion_date = $request->completion_date;
             $project->contract_date = $request->contract_date;

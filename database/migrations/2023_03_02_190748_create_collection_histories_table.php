@@ -20,6 +20,7 @@ return new class extends Migration {
                 ->onDelete('cascade');
             $table->date('date');
             $table->decimal('amount', 15, 2)->default(0);
+            $table->string('type')->nullable(); //cash, others (cwt)
             $table->string('reference')->nullable();
             $table->string('remarks')->nullable();
             $table->timestamps();
