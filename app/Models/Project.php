@@ -13,12 +13,14 @@ use App\Models\Scopes\Searchable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Kyslik\ColumnSortable\Sortable;
 
 class Project extends Model
 {
     use HasFactory;
     use Searchable;
     use SoftDeletes;
+    use Sortable;
 
     protected $fillable = [
         'organization_id',
@@ -55,6 +57,11 @@ class Project extends Model
     public function getFormattedDueAttribute()
     {
         return date('Y-m-d', strtotime($this->completion_date));
+    }
+
+    public function collection()
+    {
+        return $this->hasOne(ProjectCollection::class);
     }
 
     public function statusFlags()

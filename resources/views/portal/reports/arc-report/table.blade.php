@@ -5,6 +5,7 @@
       <thead>
         <tr>
           <th class="dtheader">@sortablelink('code','ProjectID')<x-sorter/></th>
+          <th class="dtheader">@sortablelink('name','Name')<x-sorter/></th>
           <th class="dtheader">@sortablelink('customer_id','Customer')<x-sorter/></th>
           <th class="dtheader">Contract ID<x-sorter/></th>
           <th class="dtheader">Contract Tax Type<x-sorter/></th>
@@ -28,6 +29,22 @@
         </tr>
       </thead>
       <tbody>
+        @foreach($projects as $project)
+        <tr>
+          <td class="text-primary">
+            <a class="show-record" href="{{ route('portal.projects.show', vaultin($project->code)) }}">
+              PRJ{{ $project->code }}
+            </a>
+          </td>
+          <td class="text-start">{{ strtoupper($project->name) }}</td>
+          <td class="text-start">{{ strtoupper($project->customer?->entry) }}</td>
+          <td class="text-start">CTR{{ $project->customer?->code }}</td>
+          <td>{{ strtoupper($project->tax_type ?? 'No info') }}</td>
+          <td>
+            {{ $project->contract_date? date('M d, Y', strtotime($project->contract_date)):'-' }}
+          </td>
+        </tr>
+        @endforeach
         <tr>
           <td class="text-primary">
             <a class="show-record" href="">PRJ231027000001</a>
