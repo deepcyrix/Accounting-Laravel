@@ -311,7 +311,7 @@
                           <a href="#" class="btn btn-ghost-primary px-1 mb-0" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="ti ti-dots-vertical fs-2"></i>
                           </a>
-                          <div class="dropdown-menu dropdown-menu-end">  
+                          <div class="dropdown-menu dropdown-menu-end">
                             <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modal-edit-contract"><i class="ti ti-pencil icon me-2"></i>Edit</a>
                           </div>
                         </div>
@@ -342,7 +342,7 @@
                         * Default is 0%
                         * Total the paid amounts =======--}}
                       </div>
-                      
+
                       <div class="table-responsive mt-1">
                         <table class="table card-table table-vcenter text-nowrap border rounded">
                           <thead>
@@ -383,7 +383,7 @@
                         <a href="#" class="btn btn-ghost-primary px-1 mb-0" data-bs-toggle="dropdown" aria-expanded="false">
                           <i class="ti ti-dots-vertical fs-2"></i>
                         </a>
-                        <div class="dropdown-menu dropdown-menu-end">  
+                        <div class="dropdown-menu dropdown-menu-end">
                           <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modal-edit-contract"><i class="ti ti-pencil icon me-2"></i>Edit</a>
                         </div>
                       </div>
@@ -871,13 +871,15 @@
                 <div class="mb-3">
                   <label class="form-label">Total Contract Price <span class=
                     "text-muted fs-5"><i>VAT-exclusive</i></span></label>
-                  <input type="number" class="form-control" name="amount" step="0.1" min="0" placeholder="0.00" value="{{ $project->amount }}">
+                  <input class="maskedInput form-control" data-hidden-input="projectAmt" value="{{ $project->amount }}" />
+                  <input type="hidden" id="projectAmt" name="amount" />
                 </div>
               </div>
               <div class="col-6">
                 <div class="mb-3">
                   <label class="form-label">VAT Amount</label>
-                  <input type="number" class="form-control" name="amount" step="0.1" min="0" placeholder="0.00" value="{{ $project->amount }}">
+                  <input class="maskedInput form-control" data-hidden-input="vatAmt" value="0.00" placeholder="0.00" min="0" />
+                  <input type="hidden" id="vatAmt" name="vat" />
                 </div>
               </div>
             </div>
@@ -1048,7 +1050,8 @@
             </div>
             <div class="mb-3">
               <label class="form-label required">Amount</label>
-              <input type="text" id="amount_field" class="form-control" name="amount" placeholder="Amount" max="100" step="0.01" min="0" required>
+              <input class="maskedInput form-control" id="amount_field" data-hidden-input="amount_fieldx" max="100" min="0" placeholder="Amount" required />
+              <input type="hidden" id="amount_fieldx" name="amount" />
             </div>
             <div class="mb-3">
               <label class="form-label">Target Billing Date</label>
@@ -1119,7 +1122,8 @@
               <div class="d-flex py-1 align-items-center">
                 <div class="flex-fill">
                   <div class="form-label required">Amount</div>
-                  <input type="number" id="service-amount" name="amount" step="0.1" min="0.00" id="amount" placeholder="Enter total amount.." class="form-control">
+                  <input class="maskedInput form-control" id="service-amount" data-hidden-input="service-amountx" max="100" min="0" placeholder="Amount" required />
+              <input type="hidden" id="service-amountx" name="amount" />
                 </div>
               </div>
             </div>
@@ -1276,6 +1280,7 @@
     let percentage = $('#percentage_field').val();
   });
 </script>
+@include('_partials.amount-masking-js')
 <script>
   function checkInput(input) {
       input.value = input.value.replace(/[^0-9.]/g, '');

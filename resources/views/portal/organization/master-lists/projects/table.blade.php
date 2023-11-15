@@ -31,7 +31,7 @@
           <td>{{ date('d-M-y', strtotime($record->start_date)) ?? '' }}</td>
           <td>{{ date('d-M-y', strtotime($record->completion_date)) ?? '' }}</td>
           <td>{{ $record->customer?->entry }}</td>
-          <td>{{ $record->status }}</td>
+          <td>{{ kebabToWords($record->status) }}</td>
           <td>{{ $record->remarks }}</td>
           <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
           <td class="text-center">

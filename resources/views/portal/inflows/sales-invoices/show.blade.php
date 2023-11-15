@@ -58,8 +58,8 @@
                     <th>Item</th>
                     <th>Description</th>
                     <th class="text-center">Qty</th>
-                    <th class="text-center">Unit Price</th>
-                    <th class="text-center">Amount</th>
+                    <th class="text-end">Unit Price</th>
+                    <th class="text-end">Amount</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -76,20 +76,17 @@
                       @else
                         <td>{{ $invi->description }}</td>
                       @endif
-                      <td class="text-end">
-                        {{ $invi->qty }}
-                      </td>
                       @if($invi->itemBreakdowns()->count() > 0)
                         <td class="text-center">
-                          <div class="main-item">{{ monefy($invi->unit_cost) }}</div>
+                          <div class="main-item">{{ remDec($invi->qty) }}</div>
                           @foreach($invi->itemBreakdowns as $sb)
                           <div class="sub-item">{{ $sb->qty }}</div>
                           @endforeach
                         </td>
                       @else
-                        <td class="text-center">{{ monefy($invi->unit_cost) }}</td>
+                        <td class="text-center">{{ remDec($invi->qty) }}</td>
                       @endif
-                      {{-- <td class="text-center">{{ monefy($invi->unit_cost) }}</td> --}}
+                      <td class="text-end">{{ monefy($invi->unit_cost) }}</td>
                       <td class="text-end">{{ monefy($invi->subtotal) }}</td>
                     </tr>
                   @endforeach
@@ -248,9 +245,7 @@
           'model' => $invoice
         ])
 
-        {{-- @if($invoice->currentStatus()->name != 'Draft') --}}
           @include('_particles.print-doc')
-        {{-- @endif --}}
 
         @include('_partials.displays.collection-log', ['histories' => $invoice->histories])
         @include('_partials.displays.activity-log', ['activities' => $activities, 'entity' => 'Sales Invoice'])
