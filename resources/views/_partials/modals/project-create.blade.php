@@ -58,8 +58,6 @@
             </div>
             <div class="col-12 mb-3">
               <label class="form-label">Contract Amount <span class="text-small">(Optional)</span></label>
-					    {{-- <input type="number" name="amount" id="amount" placeholder="Enter Total amount of the Project" class="form-control"> --}}
-
               <input id="maskedNumber" class="form-control display_cost" placeholder="Enter Total amount of the Project" />
               <input type="hidden" id="projectAmt" name="amount" />
             </div>
@@ -124,7 +122,6 @@
         // Trigger update of displayed cost when maskedNumber changes
         $('#maskedNumber').on('change', updateDisplayedCost);
 
-        // Initial setup of displayed cost
         updateDisplayedCost();
     });
 </script>

@@ -311,7 +311,7 @@
                           <a href="#" class="btn btn-ghost-primary px-1 mb-0" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="ti ti-dots-vertical fs-2"></i>
                           </a>
-                          <div class="dropdown-menu dropdown-menu-end">  
+                          <div class="dropdown-menu dropdown-menu-end">
                             <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modal-edit-contract"><i class="ti ti-pencil icon me-2"></i>Edit</a>
                           </div>
                         </div>
@@ -342,7 +342,7 @@
                         * Default is 0%
                         * Total the paid amounts =======--}}
                       </div>
-                      
+
                       <div class="table-responsive mt-1">
                         <table class="table card-table table-vcenter text-nowrap border rounded">
                           <thead>
@@ -383,7 +383,7 @@
                         <a href="#" class="btn btn-ghost-primary px-1 mb-0" data-bs-toggle="dropdown" aria-expanded="false">
                           <i class="ti ti-dots-vertical fs-2"></i>
                         </a>
-                        <div class="dropdown-menu dropdown-menu-end">  
+                        <div class="dropdown-menu dropdown-menu-end">
                           <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modal-edit-contract"><i class="ti ti-pencil icon me-2"></i>Edit</a>
                         </div>
                       </div>
@@ -871,13 +871,15 @@
                 <div class="mb-3">
                   <label class="form-label">Total Contract Price <span class=
                     "text-muted fs-5"><i>VAT-exclusive</i></span></label>
-                  <input type="number" class="form-control" name="amount" step="0.1" min="0" placeholder="0.00" value="{{ $project->amount }}">
+                  <input class="maskedInput form-control" data-hidden-input="projectAmt" value="{{ $project->amount }}" />
+                  <input type="hidden" id="projectAmt" name="amount" />
                 </div>
               </div>
               <div class="col-6">
                 <div class="mb-3">
                   <label class="form-label">VAT Amount</label>
-                  <input type="number" class="form-control" name="amount" step="0.1" min="0" placeholder="0.00" value="{{ $project->amount }}">
+                  <input class="maskedInput form-control" data-hidden-input="vatAmt" value="0.00" placeholder="0.00" min="0" />
+                  <input type="hidden" id="vatAmt" name="vat" />
                 </div>
               </div>
             </div>
@@ -1274,6 +1276,47 @@
 <script>
   $(document).on('change', '#percentage_field', function () {
     let percentage = $('#percentage_field').val();
+  });
+</script>
+<script>
+  $(document).ready(function() {
+      function updateMaskedNumber($input) {
+          var inputValue = $input.val().replace(/,/g, '');
+          var formattedValue = formatNumber(inputValue);
+
+          $input.val(formattedValue);
+
+          var hiddenInputId = $input.data('hidden-input');
+          $('#' + hiddenInputId).val(inputValue);
+      }
+
+      function formatNumber(value) {
+          var parts = value.toString().split('.');
+          parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+          return parts.join('.');
+      }
+
+      function updateDisplayedCost() {
+          var $input = $(this);
+          var maskedNumberValue = $input.val();
+          $input.val(formatNumber(maskedNumberValue));
+
+          var hiddenInputId = $input.data('hidden-input');
+          $('#' + hiddenInputId).val(maskedNumberValue.replace(/,/g, ''));
+      }
+
+      $('.maskedInput').on('input', function(event) {
+          updateMaskedNumber($(this));
+      });
+
+      $('.maskedInput').on('change', updateDisplayedCost);
+
+      // Initial setup of displayed cost for each input
+      $('.maskedInput').each(function() {
+          var $input = $(this);
+          var maskedNumberValue = $input.val();
+          $input.val(formatNumber(maskedNumberValue));
+      });
   });
 </script>
 <script>
