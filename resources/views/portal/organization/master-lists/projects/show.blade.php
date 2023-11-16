@@ -368,9 +368,9 @@
                             </tr>
                             <tr>
                               <td class="py-1">Paid</td>
-                              <td class="text-end py-1">110,000.00</td>
-                              <td class="text-end py-1">13,200.00</td>
-                              <td class="text-end py-1">123,200.00</td>
+                              <td class="text-end py-1">{{ $project->invoices?->sum('ex_vat_value') }}</td>
+                              <td class="text-end py-1">{{ $project->invoices?->sum('vat_value') }}</td>
+                              <td class="text-end py-1">{{ $project->invoices?->sum('ptd') }}</td>
                             </tr>
                           </tbody>
                         </table>
