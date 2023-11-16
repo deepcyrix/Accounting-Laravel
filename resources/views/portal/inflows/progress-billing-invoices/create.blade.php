@@ -156,8 +156,10 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input class="maskedInput form-control" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-hidden-input="unitCost" value="0.00" readonly />
-                        <input type="hidden" id="unitCost" name="amount" />
+                        {{-- <input type="text" data-bind="value: something, valueUpdate: 'input'"> --}}
+                        <input class="unitcost form-control" data-bind='value: unit_cost' />
+                        <input type="hidden" class="unitcost" id="unitCost" name="amount" />
+                        {{-- <span data-bind="text: something()"></span> --}}
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> ExVAT.</small></i>
                     </td>
@@ -300,6 +302,7 @@
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.service-items')
   @include('_partials.modals.customer-project-js')
+  @include('_partials.modals.term-amount-js')
 @endsection
 
 @section('page-scripts')
@@ -425,18 +428,19 @@ var ItemLine = function(rootViewModel) {
           self.quantity(1);
       }
   };
-  self.unit_cost = ko.pureComputed(function (){
-    var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
-    var rtn = rootViewModel.amtDueTotal();
-    num = self.quantity();
-    if(projectAmt != 0){
-      less = projectAmt * num /100;
-    }
-    else{
-      less = 0;
-    }
-    return less.toFixed(2);
-  });
+  // self.unit_cost = ko.pureComputed(function (){
+  //   var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
+  //   var rtn = rootViewModel.amtDueTotal();
+  //   num = self.quantity();
+  //   if(projectAmt != 0){
+  //     less = projectAmt * num /100;
+  //   }
+  //   else{
+  //     less = 0;
+  //   }
+  //   return less.toFixed(2);
+  // });
+  self.unit_cost = ko.observable(0);
 
   // self.subtotal = ko.pureComputed(function() {
   //   return self.quantity() * self.unit_cost();
