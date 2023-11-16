@@ -229,7 +229,8 @@
               value: term.percentage,
               text: prefix + ": " + term.percentage + "%",
               selected: term.invoice_id !== null,
-              disabled: term.invoice_id !== null
+              disabled: term.invoice_id !== null,
+              'data-id': term.id
             }));
           });
           toastr.success('Project amount and billing progress percentage loaded..', 'Success!', { "progressBar": true });

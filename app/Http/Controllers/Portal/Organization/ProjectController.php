@@ -59,7 +59,7 @@ class ProjectController extends Controller
         $request->validate([
             'source' => 'required|string|in:info,contract',
             'name' => 'required_if:source,info|string',
-            'status' => 'required|string|in:not-started,in-progress,on-hold,completed,cancelled',
+            'status' => 'nullable|string|in:not-started,in-progress,on-hold,completed,cancelled',
             'lead' => 'nullable|string',
             'location' => 'nullable|string',
             'description' => 'nullable|string',

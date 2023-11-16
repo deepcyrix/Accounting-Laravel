@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Customer;
 use App\Models\DefaultSignatory;
 use App\Models\Inflows\AcknowledgementReceipt;
+use App\Models\Inflows\ContractTerm;
 use App\Models\Inflows\Invoice;
 use App\Models\Inflows\OtherInflow;
 use App\Models\Inflows\SalesOrder;
@@ -140,6 +141,13 @@ class InterfaceController extends Controller
         $project = Project::find($id);
 
         return response()->json($project);
+    }
+
+    public function getTermAmount($id)
+    {
+        $term = ContractTerm::find($id);
+
+        return response()->json($term);
     }
 
     public function getProjectTerms($id)
