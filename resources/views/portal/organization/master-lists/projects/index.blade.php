@@ -54,12 +54,53 @@
 @section('modals')
 @include('_partials.modals.batch-delete', ['url' => route('portal.projects.batchDelete')])
 @include('_partials.modals.delete', ['entity' => 'Project'])
-@include('_partials.modals.project-create')
+<div class="modal modal-right fade" id="project-create-modal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="project-title">Create Project</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="project-create-form" method="POST" enctype="multipart/form-data" action="{{ route('portal.projects.quickCreate') }}">
+        @csrf
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-12 mb-3">
+              <label for="customer_id" class="form-label required">For Customer</label>
+              <select name="customer_id" class="form-select customerselect" id="customer-id" required>
+                <option value=""></option>
+                @foreach(auser()->organization?->customers as $customer)
+                  <option value="{{ $customer->id }}">{{ $customer?->entry }}</option>
+                @endforeach
+              </select>
+            </div>
+            <div class="col-12 mb-3">
+              <label for="project-name" class="form-label required">Name</label>
+              <input type="text" name="name" id="project-name" class="form-control" placeholder="Name">
+              <div class="valid-feedback">
+                Looks good!
+              </div>
+              <div class="invalid-feedback">
+                Please enter name
+              </div>
+            </div>
+            <div class="col-12 mb-3">
+              <label class="form-label">Remarks <span class="text-small">(Optional)</span></label>
+					    <textarea id="remarks" class="form-control" name="remarks" rows="4" placeholder="Enter Remarks"></textarea>
+            </div>
+          </div>
+          <button type="submit" id="project-submit-btn" class="btn btn-primary ms-auto">
+            Create Project
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 @endsection
 
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-@include('_partials.modals.project-create-js')
 @endsection
 
 @section('page-scripts')
@@ -69,21 +110,28 @@
 @include('_partials.forms.search-js')
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
-
+<script type="text/javascript">
+  $('.customerselect').select2({
+    dropdownAutoWidth: true,
+    width: '100%',
+    placeholder: "Select Customer",
+    allowClear: true,
+    dropdownParent: $('#project-create-modal')
+  });
+</script>
 <script>
 
   $('.project-edit').on('click', function () {
       var id = $(this).data('id');
+      var cipher = $(this).data('cipher');
       $.get(`/get-project-details/${id}`, function (data) {
+        $('#customer-id').val(data.customer_id).trigger('change');
         $('#project-name').val(data.name)
-        $('#project-start-date').val(data.formattedStart)
-        $('#project-due-date').val(data.formattedDue)
-        $('#amount').val(data.amount)
         $('#remarks').val(data.remarks)
       })
       $('#project-submit-btn').html('Update Project')
       $('#project-title').html('Update Project')
-      $('#project-create-form').attr('action', route('core.projects.ajaxUpdate'));
+      $('#project-create-form').attr('action', route('portal.projects.quickUpdate', cipher));
 
       $('<input>').attr({
         type: 'hidden',

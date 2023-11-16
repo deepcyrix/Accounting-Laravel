@@ -11,6 +11,49 @@ use Str;
 
 class ProjectController extends Controller
 {
+    public function quickCreate(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string',
+            'customer_id' => 'required|exists:customers,id',
+            'remarks' => 'nullable|string'
+        ]);
+
+        $project = Project::create([
+            'name' => $request->name,
+            'customer_id' => $request->customer_id,
+            'remarks' => $request->remarks,
+        ]);
+
+        return redirect()
+            ->route('portal.master-lists.projects')
+            ->withSuccess("Project $request->name has been added.");
+    }
+
+    public function quickUpdate(Request $request, $cipher)
+    {
+        $request->validate([
+            'name' => 'required|string',
+            'customer_id' => 'required|exists:customers,id',
+            'remarks' => 'nullable|string'
+        ]);
+
+        $project = Project::whereCode(vaultout($cipher))->first();
+        if($project) {
+            $project->name = $request->name;
+            $project->remarks = $request->remarks;
+            $project->save();
+
+            return redirect()
+            ->route('portal.master-lists.projects')
+            ->withSuccess("Project $request->name has been updated.");
+        } else {
+            return redirect()
+            ->route('portal.master-lists.projects')
+            ->withDanger("Project $request->name has not been updated.");
+        }
+    }
+
     public function show(Request $request, $cipher)
     {
         $organization = auser()->organization;

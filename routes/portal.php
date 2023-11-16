@@ -132,6 +132,8 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
 
     Route::controller(ProjectController::class)->prefix('projects')
         ->name('projects.')->group(function () {
+            Route::post('quick-create', 'quickCreate')->name('quickCreate');
+            Route::post('quick-update/{cipher}', 'quickUpdate')->name('quickUpdate');
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });
     Route::resource('projects', ProjectController::class);

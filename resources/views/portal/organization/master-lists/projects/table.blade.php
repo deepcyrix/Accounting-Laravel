@@ -7,8 +7,6 @@
           <th class="dtheader">Code</th>
           <th class="dtheader">Name</th>
           <th class="dtheader text-end">Amount</th>
-          <th class="dtheader">Start</th>
-          <th class="dtheader">Completion</th>
           <th class="dtheader">Customer</th>
           <th class="dtheader">Status</th>
           <th class="dtheader">Remarks</th>
@@ -28,15 +26,13 @@
           </td>
           <td>{{ $record->name }}</td>
           <td class="text-end">{{ monefy($record->amount) }}</td>
-          <td>{{ date('d-M-y', strtotime($record->start_date)) ?? '' }}</td>
-          <td>{{ date('d-M-y', strtotime($record->completion_date)) ?? '' }}</td>
           <td>{{ $record->customer?->entry }}</td>
           <td>{{ kebabToWords($record->status) }}</td>
-          <td>{{ $record->remarks }}</td>
+          <td>{{ $record->remarks ?? '...' }}</td>
           <td class="text-center">{{ $record->created_at->diffForHumans() }}</td>
           <td class="text-center">
             <span class="text-nowrap">
-              <a class="me-1 project-edit" id="project-edit" data-id="{{ $record->id }}" data-bs-toggle="modal" data-bs-target="#project-create-modal"><i class="ti ti-edit"></i>
+              <a class="me-1 project-edit" id="project-edit" data-id="{{ $record->id }}" data-cipher="{{ vaultin($record->code) }}" data-bs-toggle="modal" data-bs-target="#project-create-modal"><i class="ti ti-edit"></i>
               </a>
               <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.projects.destroy', $record->id) }}"><i class="ti ti-trash"></i>
               </a>
