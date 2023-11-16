@@ -322,7 +322,7 @@
                       <div class="d-flex px-3">
                         <span class=" mb-1">Total Contract Price <span class=
                           "text-muted fs-6"><i>(ex. VAT) </i></span>: </span>
-                        <span class="fs-3 ms-auto text-end">{{ monefy($project->amount ?? '0') }}</span>
+                        <span class="fs-3 ms-auto text-end">{{ monefy($project->exvat ?? '0') }}</span>
 
                         {{-- ====== If empty: Default to 0% =======--}}
                       </div>
@@ -356,21 +356,21 @@
                           <tbody class="fs-5">
                             <tr>
                               <td class="py-1">Contract Price</td>
-                              <td class="text-end py-1">245,400.00</td>
-                              <td class="text-end py-1">29,400.00</td>
-                              <td class="text-end py-1">274,400.00</td>
+                              <td class="text-end py-1">{{ $project->exvat ?? '0' }}</td>
+                              <td class="text-end py-1">{{ $project->vat ?? '0' }}</td>
+                              <td class="text-end py-1">{{ $project->amount ?? '0' }}</td>
                             </tr>
                             <tr>
                               <td class="py-1">Billed</td>
-                              <td class="text-end py-1">162,400.00</td>
-                              <td class="text-end py-1">19,488.00</td>
-                              <td class="text-end py-1">181,888.00</td>
+                              <td class="text-end py-1">{{ $project->invoices?->sum('subtotal_sales') }}</td>
+                              <td class="text-end py-1">{{ $project->invoices?->sum('vat') }}</td>
+                              <td class="text-end py-1">{{ $project->invoices?->sum('total') }}</td>
                             </tr>
                             <tr>
                               <td class="py-1">Paid</td>
-                              <td class="text-end py-1">110,000.00</td>
-                              <td class="text-end py-1">13,200.00</td>
-                              <td class="text-end py-1">123,200.00</td>
+                              <td class="text-end py-1">{{ $project->invoices?->sum('ex_vat_value') }}</td>
+                              <td class="text-end py-1">{{ $project->invoices?->sum('vat_value') }}</td>
+                              <td class="text-end py-1">{{ $project->invoices?->sum('ptd') }}</td>
                             </tr>
                           </tbody>
                         </table>
@@ -871,14 +871,14 @@
                 <div class="mb-3">
                   <label class="form-label">Total Contract Price <span class=
                     "text-muted fs-5"><i>VAT-exclusive</i></span></label>
-                  <input class="maskedInput form-control" data-hidden-input="projectAmt" value="{{ $project->amount }}" />
-                  <input type="hidden" id="projectAmt" name="amount" />
+                  <input class="maskedInput form-control" data-hidden-input="projectAmt" value="{{ $project->exvat }}" />
+                  <input type="hidden" id="projectAmt" name="exvat" />
                 </div>
               </div>
               <div class="col-6">
                 <div class="mb-3">
                   <label class="form-label">VAT Amount</label>
-                  <input class="maskedInput form-control" data-hidden-input="vatAmt" value="0.00" placeholder="0.00" min="0" />
+                  <input class="maskedInput form-control" data-hidden-input="vatAmt" value="{{ $project->vat }}" placeholder="0.00" min="0" />
                   <input type="hidden" id="vatAmt" name="vat" />
                 </div>
               </div>

@@ -111,6 +111,21 @@ class Invoice extends Model
         return $this->customer?->entry;
     }
 
+    public function getExVatValueAttribute()
+    {
+        $amount = $this->histories?->sum('amount');
+        $vat = $amount * (12/112);
+        $result = $amount - $vat;
+        return round($result,2);
+    }
+
+    public function getVatValueAttribute()
+    {
+        $amount = $this->histories?->sum('amount');
+        $result = $amount * (12/112);
+        return round($result,2);
+    }
+
     public function hasFormFile()
     {
         return $this->attachments()->whereType('ff')->first() ? true : false;
