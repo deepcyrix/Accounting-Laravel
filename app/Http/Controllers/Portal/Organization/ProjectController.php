@@ -65,7 +65,7 @@ class ProjectController extends Controller
             'description' => 'nullable|string',
             'categories' => 'nullable|array|min:1',
             'customer_id' => 'required_if:source,contract|numeric|exists:customers,id',
-            'amount' => 'required_if:source,contract|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            // 'amount' => 'required_if:source,contract|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'start_date' => 'nullable|date',
             'completion_date' => 'nullable|date',
             'contract_date' => 'nullable|date',
