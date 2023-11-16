@@ -56,7 +56,6 @@ class ArcReportController extends Controller
             $invoicesWithoutHistory = $project->invoices()
                 ->whereDoesntHave('histories')
                 ->get();
-
             $projectBilled[$project->id] = $invoicesWithoutHistory->sum('total');
         }
 

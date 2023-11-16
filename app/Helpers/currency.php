@@ -56,7 +56,8 @@ function remDec($number) {
 
 function numReport($val)
 {
-    return numerify(decimy($val));
+    $rounded = round($val, 0, PHP_ROUND_HALF_UP);
+    return number_format($rounded);
 }
 
 /**
