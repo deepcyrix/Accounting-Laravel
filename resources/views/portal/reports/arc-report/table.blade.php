@@ -43,6 +43,15 @@
           <td>
             {{ $project->contract_date? date('M d, Y', strtotime($project->contract_date)):'-' }}
           </td>
+          <td class="text-end">{{ decimy($project->exvat) }}</td>
+          <td class="text-end">{{ decimy($project->vat) }}</td>
+          <td class="text-end">{{ decimy($project->amount) }}</td>
+          <td class="text-end">{{ decimy($project->invoices()->sum('exvat')) }}</td>
+          <td class="text-end">{{ decimy($project->invoices()->sum('vat')) }}</td>
+          <td class="text-end">{{ decimy($project->invoices()->sum('total')) }}</td>
+          <td class="text-end">
+            {{ decimy($project->invoices()->histories()->sum('total')) }}
+          </td>
         </tr>
         @endforeach
         <tr>
@@ -58,7 +67,7 @@
           <td class="text-end">494,000</td>
           <td class="text-end">494,000</td>
           <td class="text-end">0</td>
-          <td class="text-end">494,000 </td>
+          <td class="text-end">494,000</td>
           <td class="text-end">60,000</td>
           <td class="text-end">0</td>
           <td class="text-end">60,000</td>

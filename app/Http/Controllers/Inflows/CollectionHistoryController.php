@@ -18,6 +18,7 @@ class CollectionHistoryController extends Controller
             'cipher' => 'required|string',
             'date' => 'required|date',
             'amount' => 'required|numeric|regex:/^\d+(\.\d{1,2})?$/',
+            'type' => 'required|string|in:cash,others',
             'reference' => 'required|string',
             'remarks' => 'nullable|string',
             'inv_type' => 'string|in:sales-invoices,service-invoices,progress-billing-invoices',
@@ -28,6 +29,7 @@ class CollectionHistoryController extends Controller
             $ch = CollectionHistory::create([
                 'invoice_id' => $invoice->id,
                 'date' => $request->date,
+                'type' => $request->type,
                 'amount' => $request->amount,
                 'reference' => $request->reference,
                 'remarks' => $request->remarks,
