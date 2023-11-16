@@ -43,18 +43,42 @@
           <td>
             {{ $project->contract_date? date('M d, Y', strtotime($project->contract_date)):'-' }}
           </td>
-          <td class="text-end">{{ decimy($project->exvat) }}</td>
-          <td class="text-end">{{ decimy($project->vat) }}</td>
-          <td class="text-end">{{ decimy($project->amount) }}</td>
-          <td class="text-end">{{ decimy($project->invoices()->sum('exvat')) }}</td>
-          <td class="text-end">{{ decimy($project->invoices()->sum('vat')) }}</td>
-          <td class="text-end">{{ decimy($project->invoices()->sum('total')) }}</td>
+          <td class="text-end">{{ numReport($project->exvat) }}</td>
+          <td class="text-end">{{ numReport($project->vat) }}</td>
+          <td class="text-end">{{ numReport($project->amount) }}</td>
+          <td class="text-end">{{ numReport($project->invoices()->sum('exvat')) }}</td>
+          <td class="text-end">{{ numReport($project->invoices()->sum('vat')) }}</td>
+          <td class="text-end">{{ numReport($project->invoices()->sum('total')) }}</td>
           <td class="text-end">
-            {{ decimy($project->invoices()->histories()->sum('total')) }}
+            {{ numReport($projectCollection[$project->id]) }}
+          </td>
+          <td class="text-end">
+            {{ numReport($projectCwt[$project->id]) }}
+          </td>
+          <td class="text-end">
+            {{ numReport($projectCollected[$project->id]) }}
+          </td>
+          <td class="text-end">{{ numReport($project->invoices()->sum('ewt')) }}</td>
+          <td class="text-end">
+            {{-- {{ numReport($projectBilled[$project->id]) }} --}}
+            {{ numReport(floatval($project->invoices()->sum('total')) - floatval($project->invoices?->sum('ptd'))) }}
+          </td>
+          <td class="text-end">
+            {{ numReport($project->invoices?->sum('ptd')) }}
+          </td>
+          <td></td>
+          <td class="text-end">{{ numReport($projectPercent[$project->id]) }}%</td>
+          <td class="text-wrap"></td>
+          <td class="w-1 p-0 text-center">
+            <span class="text-nowrap">
+              <a class="me-1 update-record" data-bs-toggle="modal" data-bs-target="#modal-edit-arc" role="button">
+                <i class="ti ti-edit"></i>
+              </a>
+            </span>
           </td>
         </tr>
         @endforeach
-        <tr>
+        {{-- <tr>
           <td class="text-primary">
             <a class="show-record" href="">PRJ231027000001</a>
           </td>
@@ -177,7 +201,7 @@
               </a>
             </span>
           </td>
-        </tr>
+        </tr> --}}
         {{-- @empty --}}
         {{--  <tr>
             <td colspan="13" class="text-center">

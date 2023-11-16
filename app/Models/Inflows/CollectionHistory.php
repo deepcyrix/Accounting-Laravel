@@ -14,6 +14,11 @@ class CollectionHistory extends Model
         'invoice_id', 'date', 'type', 'amount', 'reference', 'remarks',
     ];
 
+    public function scopeTypeWide($query, $type)
+    {
+        return $query->where('type', $type);
+    }
+
     public function invoice()
     {
         return $this->belongsTo(Invoice::class);

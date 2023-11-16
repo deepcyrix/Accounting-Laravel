@@ -40,6 +40,10 @@ function numerify($number)
     }
 }
 
+/**
+ * @param int|float $number
+ * @return string|false
+ */
 function remDec($number) {
     if (strpos($number, '.') !== false) {
         $decimalPart = explode('.', $number)[1];
@@ -48,6 +52,11 @@ function remDec($number) {
         }
     }
     return $number;
+}
+
+function numReport($val)
+{
+    return numerify(decimy($val));
 }
 
 /**
