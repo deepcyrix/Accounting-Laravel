@@ -94,7 +94,6 @@ Route::group(['prefix'=>'core', 'middleware'=> ['type:deepend', 'auth', 'verifie
     Route::resource('/timezones', TimezoneController::class)->except(['create', 'show', 'edit']);
     Route::post('/timezones/batch-delete', [TimezoneController::class, 'batchDelete'])->name('timezones.batchDelete');
 
-
     Route::resource('/banks', BankController::class)->except(['create', 'show', 'edit']);
     Route::post('/banks/batch-delete', [BankController::class, 'batchDelete'])->name('banks.batchDelete');
 

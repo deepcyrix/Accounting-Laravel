@@ -48,11 +48,12 @@ function weekDay($date)
  */
 function displayDate($date, String $fallback = null)
 {
-    if($date) {
+    if ($date) {
         date('M d, Y', strtotime($date));
     } else {
         return $fallback ? $fallback : 'No data..';
     }
+
     return date('N', strtotime($date));
 }
 

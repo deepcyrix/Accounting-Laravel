@@ -6,12 +6,12 @@ use App\Http\Controllers\Portal\HomeController;
 use App\Http\Controllers\Portal\Organization\ContractFileController;
 use App\Http\Controllers\Portal\Organization\ContractTermController;
 use App\Http\Controllers\Portal\Organization\CustomerController;
-use App\Http\Controllers\Portal\Organization\ServiceItemController;
 use App\Http\Controllers\Portal\Organization\DataController;
 use App\Http\Controllers\Portal\Organization\MasterListController;
 use App\Http\Controllers\Portal\Organization\ProfileController;
 use App\Http\Controllers\Portal\Organization\ProjectController;
 use App\Http\Controllers\Portal\Organization\ServiceBreakdownController;
+use App\Http\Controllers\Portal\Organization\ServiceItemController;
 use App\Http\Controllers\Portal\Organization\SettingsController;
 use App\Http\Controllers\Portal\Organization\VendorController;
 use App\Http\Controllers\Portal\OrganizationController;
@@ -112,22 +112,22 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         });
     Route::controller(VendorController::class)->prefix('vendors')
         ->name('vendors.')->group(function () {
-            Route::delete('/vendors/delete/{id}','destroy')->name('destroy-vendor');
+            Route::delete('/vendors/delete/{id}', 'destroy')->name('destroy-vendor');
             Route::post('/batch-delete', 'batchDelete')->name('batchDelete');
-            Route::get('/vendors/{id}','show')->name('show');
-    });
+            Route::get('/vendors/{id}', 'show')->name('show');
+        });
 
-        Route::controller(ServiceItemController::class)->prefix('service-items')
-            ->name('service-items.')->group(function () {
-                Route::post('batch-delete', 'batchDelete')->name('batchDelete');
-            });
-        Route::resource('service-items', ServiceItemController::class)
-            ->only(['store', 'edit', 'update', 'destroy']);
-
-        Route::controller(CustomerController::class)->prefix('customers')
-        ->name('customers.')->group(function () {
+    Route::controller(ServiceItemController::class)->prefix('service-items')
+        ->name('service-items.')->group(function () {
             Route::post('batch-delete', 'batchDelete')->name('batchDelete');
         });
+    Route::resource('service-items', ServiceItemController::class)
+        ->only(['store', 'edit', 'update', 'destroy']);
+
+    Route::controller(CustomerController::class)->prefix('customers')
+    ->name('customers.')->group(function () {
+        Route::post('batch-delete', 'batchDelete')->name('batchDelete');
+    });
     Route::resource('customers', CustomerController::class)->only(['show', 'destroy']);
 
     Route::controller(ProjectController::class)->prefix('projects')

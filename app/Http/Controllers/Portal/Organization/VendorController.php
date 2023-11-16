@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
-use App\Models\Vendor;
 use App\Http\Requests\BulkActionsRequest;
+use App\Models\Vendor;
 use Illuminate\Http\Request;
 
 class VendorController extends MasterlistController

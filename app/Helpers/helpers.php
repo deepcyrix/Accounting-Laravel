@@ -507,7 +507,8 @@ function deleteAwsFile($url)
  * @param int $sizeInBytes The size in bytes to be formatted.
  * @return string A formatted string representing the size in a human-readable manner.
  */
-function formatFileSize($sizeInBytes) {
+function formatFileSize($sizeInBytes)
+{
     if ($sizeInBytes >= 1073741824) {
         return round($sizeInBytes / 1073741824, 2) . ' GB';
     } elseif ($sizeInBytes >= 1048576) {
@@ -529,6 +530,7 @@ function getFileSize($path)
 {
     if (Storage::disk('local')->exists($path)) {
         $fileSizeBytes = Storage::disk('local')->size($path);
+
         return formatFileSize($fileSizeBytes);
     } else {
         return 'File not found';

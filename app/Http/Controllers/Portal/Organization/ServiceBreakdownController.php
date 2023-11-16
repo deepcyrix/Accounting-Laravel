@@ -20,6 +20,7 @@ class ServiceBreakdownController extends Controller
             $serviceBreakdown->qty = $request->service_breakdown_group[$i]['qty'];
             $serviceBreakdown->save();
         }
+
         return redirect()
             ->route('portal.projects.show', $request->project_cipher)
             ->withSuccess('Service Item Breakdowns saved successfully!');
@@ -28,13 +29,14 @@ class ServiceBreakdownController extends Controller
     public function edit($id)
     {
         $serviceBreakdown = ServiceItemBreakdown::find($id);
+
         return response()->json($serviceBreakdown);
     }
 
     public function update(ServiceItemUpdateRequest $request, $id)
     {
         $serviceItem = ServiceItem::find($id);
-        if(!$serviceItem) {
+        if (!$serviceItem) {
             return redirect()
             ->route('portal.master-lists.service-items')
             ->withDanger('Service Item not found!');
@@ -49,7 +51,7 @@ class ServiceBreakdownController extends Controller
         $serviceItem->kind = $request->kind;
         $serviceItem->vat_type = $request->vat_type;
         $serviceItem->modified_by = auser()->id;
-        $serviceItem->category = $request->project_id? 'project':'service';
+        $serviceItem->category = $request->project_id ? 'project' : 'service';
         $serviceItem->save();
 
         return redirect()
@@ -60,6 +62,7 @@ class ServiceBreakdownController extends Controller
     public function destroy($id)
     {
         $si = serviceItem::find($id)->delete();
+
         return redirect()->route('portal.master-lists.service-items')
             ->with('success', 'Successfully deleted service item');
     }

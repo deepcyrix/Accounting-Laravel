@@ -44,19 +44,22 @@ function numerify($number)
  * @param int|float $number
  * @return string|false
  */
-function remDec($number) {
+function remDec($number)
+{
     if (strpos($number, '.') !== false) {
         $decimalPart = explode('.', $number)[1];
         if ($decimalPart === '00') {
-            return (int)$number;
+            return (int) $number;
         }
     }
+
     return $number;
 }
 
 function numReport($val)
 {
     $rounded = round($val, 0, PHP_ROUND_HALF_UP);
+
     return number_format($rounded);
 }
 

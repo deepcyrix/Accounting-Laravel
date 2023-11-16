@@ -3,9 +3,7 @@
 namespace App\Http\Controllers\Portal\Reports;
 
 use App\Http\Controllers\Controller;
-use App\Models\Inflows\Invoice;
 use App\Models\Project;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class ArcReportController extends Controller
@@ -60,9 +58,17 @@ class ArcReportController extends Controller
         }
 
         if ($request->ajax()) {
-            return view('portal.reports.arc-report.table',
-                compact('projects', 'projectCollection', 'projectCwt', 'projectCollected', 'projectPercent',
-                'projectBilled'));
+            return view(
+                'portal.reports.arc-report.table',
+                compact(
+                    'projects',
+                    'projectCollection',
+                    'projectCwt',
+                    'projectCollected',
+                    'projectPercent',
+                    'projectBilled'
+                )
+            );
         }
 
         return view('portal.reports.arc-report.index', compact(

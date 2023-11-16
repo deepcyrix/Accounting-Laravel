@@ -16,7 +16,7 @@ class ProjectController extends Controller
         $request->validate([
             'name' => 'required|string',
             'customer_id' => 'required|exists:customers,id',
-            'remarks' => 'nullable|string'
+            'remarks' => 'nullable|string',
         ]);
 
         $project = Project::create([
@@ -35,11 +35,11 @@ class ProjectController extends Controller
         $request->validate([
             'name' => 'required|string',
             'customer_id' => 'required|exists:customers,id',
-            'remarks' => 'nullable|string'
+            'remarks' => 'nullable|string',
         ]);
 
         $project = Project::whereCode(vaultout($cipher))->first();
-        if($project) {
+        if ($project) {
             $project->name = $request->name;
             $project->remarks = $request->remarks;
             $project->save();
@@ -75,13 +75,13 @@ class ProjectController extends Controller
 
         //Preloaded for Billing and Payment
         $termDrafts = collect([]);
-        foreach($project->terms->where('invoice_id','!=', null) as $term){
+        foreach ($project->terms->where('invoice_id', '!=', null) as $term) {
             $invoice = $term->invoice;
             $status = $invoice?->currentStatus()->name;
             $record = [
                 'invoice' => $invoice,
                 'term' => $term,
-                'status' => $status
+                'status' => $status,
             ];
             $termDrafts->push($record);
         }
@@ -125,7 +125,7 @@ class ProjectController extends Controller
             $project->lead = $request->lead;
             $project->location = $request->location;
             $project->description = $request->description;
-            $project->category = $request->categories? implode(', ', $request->categories) : null;
+            $project->category = $request->categories ? implode(', ', $request->categories) : null;
         } else {
             $project->customer_id = $request->customer_id;
             $project->exvat = $request->exvat;
@@ -137,7 +137,7 @@ class ProjectController extends Controller
             $project->amended_date = $request->amended_date;
             $project->tax_type = $request->tax_type;
             $project->sig_client = $request->sig_client;
-            if($request->sig_contractors) {
+            if ($request->sig_contractors) {
                 $project->sig_contractors = implode(', ', $request->sig_contractors);
             }
         }

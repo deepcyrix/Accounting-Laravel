@@ -2,17 +2,16 @@
 
 namespace App\Http\Controllers\Portal\Organization;
 
-use App\Models\Project;
-use App\Models\ContractFile;
-use App\Models\MediaFile;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Masterlist\ContractFileStoreRequest;
 use App\Http\Requests\Masterlist\ContractFileUpdateRequest;
-use Illuminate\Http\Request;
+use App\Models\ContractFile;
+use App\Models\MediaFile;
+use App\Models\Project;
 use DB;
 use Illuminate\Database\QueryException;
-use Str;
 use Storage;
+use Str;
 
 class ContractFileController extends Controller
 {
@@ -48,11 +47,13 @@ class ContractFileController extends Controller
             }
 
             DB::commit();
+
             return redirect()
             ->route('portal.projects.show', $request->project_cipher)
             ->withSuccess('Contract file added!');
         } catch (\Throwable $e) {
             DB::rollback();
+
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
                 ->withDanger($e . 'Something went wrong. Please try again.');
@@ -63,9 +64,10 @@ class ContractFileController extends Controller
     {
         $cf = ContractFile::find($id);
         $path = basename($cf->filepath());
+
         return response()->json([
             'cf' => $cf,
-            'path' => $path
+            'path' => $path,
         ]);
     }
 
@@ -102,11 +104,13 @@ class ContractFileController extends Controller
                 $cf->attachments()->save($media);
             }
             DB::commit();
+
             return redirect()
             ->route('portal.projects.show', $request->project_cipher)
             ->withSuccess('Contract file updated!');
         } catch (\Throwable $e) {
             DB::rollback();
+
             return redirect()
                 ->route('portal.projects.show', $request->project_cipher)
                 ->withDanger($e . 'Something went wrong. Please try again.');
@@ -128,6 +132,7 @@ class ContractFileController extends Controller
                 ->with('success', 'Contract File Deleted');
         } catch(QueryException $e) {
             DB::rollBack();
+
             return redirect()
                 ->route('portal.projects.show', $projectCipher)
                 ->withDanger($e . 'Something went wrong. Please try again.');

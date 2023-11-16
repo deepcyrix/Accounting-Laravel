@@ -29,7 +29,7 @@ class ContractFileStoreRequest extends FormRequest
             'contract_date' => 'required|date',
             'is_active' => 'required|boolean',
             'remarks'   => 'nullable|string',
-            'contract_file' => 'required|file|mimes:pdf,docx,doc'
+            'contract_file' => 'required|file|mimes:pdf,docx,doc',
         ];
     }
 }

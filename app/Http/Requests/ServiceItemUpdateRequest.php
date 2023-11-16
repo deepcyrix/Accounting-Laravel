@@ -30,7 +30,7 @@ class ServiceItemUpdateRequest extends FormRequest
             'duration' => ['nullable', 'max:255', 'string'],
             'amount' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'kind' => ['required', 'string', 'in:exvat,incvat'],
-            'vat_type' => ['required', 'string', 'in:VATable,VAT Zero_Rated,VAT Exempt,Non-VAT']
+            'vat_type' => ['required', 'string', 'in:VATable,VAT Zero_Rated,VAT Exempt,Non-VAT'],
         ];
     }
 }
