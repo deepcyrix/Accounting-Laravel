@@ -6,47 +6,68 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ServiceItemStoreRequest;
 use App\Http\Requests\ServiceItemUpdateRequest;
 use App\Models\Inflows\ServiceItem;
+use App\Models\Inflows\ServiceItemBreakdown;
 use App\Models\Project;
+use Exception;
+use Illuminate\Support\Facades\DB;
 
 class ServiceItemController extends Controller
 {
     public function store(ServiceItemStoreRequest $request)
     {
-        // dd($request);
-        // $this->authorize('create', serviceItem::class);
-        $serviceItem = new ServiceItem();
-        $serviceItem->organization_id = auser()->active_organization_id;
-        $serviceItem->name = $request->name;
-        $serviceItem->description = $request->description;
-        $serviceItem->unit = $request->unit;
-        $serviceItem->duration = $request->duration;
-        $serviceItem->amount = $request->amount;
-        $serviceItem->kind = $request->kind;
-        $serviceItem->vat_type = $request->vat_type;
-        $serviceItem->category = $request->project_id ? 'project' : 'service';
-        $serviceItem->created_by = auser()->id;
-        if ($request->project_cipher) {
-            $project = Project::whereCode(vaultout($request->project_cipher))->first();
-            $serviceItem->project_id = $project->id;
-        }
-        $serviceItem->save();
+        DB::beginTransaction();
+        try {
+            $serviceItem = new ServiceItem();
+            $serviceItem->organization_id = auser()->active_organization_id;
+            $serviceItem->name = $request->name;
+            $serviceItem->description = $request->description;
+            $serviceItem->unit = $request->unit;
+            $serviceItem->duration = $request->duration;
+            $serviceItem->amount = $request->amount;
+            $serviceItem->kind = $request->kind;
+            $serviceItem->vat_type = $request->vat_type;
+            $serviceItem->category = $request->project_id ? 'project' : 'service';
+            $serviceItem->created_by = auser()->id;
+            if ($request->project_cipher) {
+                $project = Project::whereCode(vaultout($request->project_cipher))->first();
+                $serviceItem->project_id = $project->id;
+            }
+            $serviceItem->save();
 
-        if ($request->project_cipher) {
+            $count = count($request->service_breakdown_group);
+            for ($i = 0; $i < $count; $i++) {
+                $serviceBreakdown = new ServiceItemBreakdown();
+                $serviceBreakdown->service_item_id = $serviceItem->id;
+                $serviceBreakdown->description = $request->service_breakdown_group[$i]['breakdown_description'];
+                $serviceBreakdown->qty = $request->service_breakdown_group[$i]['qty'];
+                $serviceBreakdown->save();
+            }
+
+            DB::commit();
+            if ($request->project_cipher) {
+                return redirect()
+                ->route('portal.projects.show', $request->project_cipher)
+                ->withSuccess('Service Item Breakdowns saved successfully!');
+            }
+
             return redirect()
-            ->route('portal.projects.show', $request->project_cipher)
-            ->withSuccess('Service Item Breakdowns saved successfully!');
+                ->route('portal.master-lists.service-items')
+                ->withSuccess('Service Item added successfully!');
+        } catch (Exception $e) {
+            DB::rollBack();
+
+            return redirect()
+                ->route('portal.master-lists.service-items')
+                ->withDanger($e.'Something went wrong please try again');
         }
 
-        return redirect()
-            ->route('portal.master-lists.service-items')
-            ->withSuccess('Service Item added successfully!');
     }
 
     public function edit($id)
     {
         $serviceItem = ServiceItem::find($id);
 
-        return response()->json($serviceItem);
+        return response()->json(['service_item' => $serviceItem, 'service_breakdown' => $serviceItem->breakdowns]);
     }
 
     public function update(ServiceItemUpdateRequest $request, $id)
@@ -58,26 +79,50 @@ class ServiceItemController extends Controller
             ->withDanger('Service Item not found!');
         }
 
-        $serviceItem->organization_id = auser()->active_organization_id;
-        $serviceItem->name = $request->name;
-        $serviceItem->description = $request->description;
-        $serviceItem->unit = $request->unit;
-        $serviceItem->duration = $request->duration;
-        $serviceItem->amount = $request->amount;
-        $serviceItem->kind = $request->kind;
-        $serviceItem->vat_type = $request->vat_type;
-        $serviceItem->modified_by = auser()->id;
-        $serviceItem->category = $request->project_id ? 'project' : 'service';
-        $serviceItem->save();
+        DB::beginTransaction();
+        try {
+            $serviceItem->organization_id = auser()->active_organization_id;
+            $serviceItem->name = $request->name;
+            $serviceItem->description = $request->description;
+            $serviceItem->unit = $request->unit;
+            $serviceItem->duration = $request->duration;
+            $serviceItem->amount = $request->amount;
+            $serviceItem->kind = $request->kind;
+            $serviceItem->vat_type = $request->vat_type;
+            $serviceItem->modified_by = auser()->id;
+            $serviceItem->category = $request->project_id ? 'project' : 'service';
+            $serviceItem->save();
 
-        return redirect()
-            ->route('portal.master-lists.service-items')
-            ->withSuccess('Service Item updated successfully!');
+            $serviceItem->breakdowns->each(fn ($breakdown) => $breakdown->delete());
+            $count = count($request->service_breakdown_group);
+            for ($i = 0; $i < $count; $i++) {
+                $serviceBreakdown = new ServiceItemBreakdown();
+                $serviceBreakdown->service_item_id = $serviceItem->id;
+                $serviceBreakdown->description = $request->service_breakdown_group[$i]['breakdown_description'];
+                $serviceBreakdown->qty = $request->service_breakdown_group[$i]['qty'];
+                $serviceBreakdown->save();
+            }
+
+            DB::commit();
+
+            return redirect()
+                ->route('portal.master-lists.service-items')
+                ->withSuccess('Service Item updated successfully!');
+        } catch (Exception $e) {
+            DB::rollBack();
+
+            return redirect()
+                ->route('portal.master-lists.service-items')
+                ->withDanger($e.'Something went wrong please try again');
+        }
+
+
+
     }
 
     public function destroy($id)
     {
-        $si = serviceItem::find($id)->delete();
+        $si = ServiceItem::find($id)->delete();
 
         return redirect()->route('portal.master-lists.service-items')
             ->with('success', 'Successfully deleted service item');
