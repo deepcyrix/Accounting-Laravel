@@ -36,7 +36,8 @@ class ArcReportController extends Controller
         $projectBilled = [];
         foreach ($projectsx as $project) {
             $totalCash = $project->invoices->flatMap(function ($invoice) {
-                return $invoice->histories->where('type', 'cash')->pluck('amount');
+                // return $invoice->histories->where('type', 'cash')->pluck('amount');
+                return $invoice->histories->pluck('amount');
             })->sum();
             $totalCwt = $project->invoices->filter(function ($invoice) {
                 return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
