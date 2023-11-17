@@ -856,10 +856,22 @@
                 <div class="mb-3 ps-1">
                   <label class="form-label">Tax Type</label>
                   <select class="form-select" name="tax_type">
-                    <option value="non-vat">NON-VAT</option>
-                    <option value="vat">VAT-Sales</option>
-                    <option value="vatz">VAT-Zero Rated</option>
-                    <option value="vatx">VAT-Exempt</option>
+                    <option value="non-vat"
+                    {{ $project->tax_type == "non-vat" ? 'selected' : ''}}>
+                      NON-VAT
+                    </option>
+                    <option value="vat"
+                    {{ $project->tax_type == "vat" ? 'selected' : ''}}>
+                      VAT-Sales
+                    </option>
+                    <option value="vatz"
+                    {{ $project->tax_type == "vatz" ? 'selected' : ''}}>
+                      VAT-Zero Rated
+                    </option>
+                    <option value="vatx"
+                    {{ $project->tax_type == "vatx" ? 'selected' : ''}}>
+                      VAT-Exempt
+                    </option>
                   </select>
                 </div>
               </div>

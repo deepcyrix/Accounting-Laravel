@@ -157,7 +157,7 @@
                           ₱
                         </span>
                         {{-- <input type="text" data-bind="value: something, valueUpdate: 'input'"> --}}
-                        <input class="unitcost form-control" data-bind='value: unit_cost' />
+                        <input class="unitcost form-control" data-bind='value: unit_cost, valueUpdate: "input"' />
                         <input type="hidden" class="unitcost" id="unitCost" name="amount" />
                         {{-- <span data-bind="text: something()"></span> --}}
                       </div>
