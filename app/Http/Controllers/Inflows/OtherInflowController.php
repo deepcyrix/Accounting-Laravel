@@ -188,6 +188,7 @@ class OtherInflowController extends Controller
                         ->withDanger('Expected date should be within the range date.');
                 }
             }
+
             switch($request->frequency) {
                 case 'onetime':
                     $this->storeInflows($request, $request->expected_date);
