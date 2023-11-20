@@ -46,9 +46,9 @@
           <td class="text-end">{{ numReport($project->exvat) }}</td>
           <td class="text-end">{{ numReport($project->vat) }}</td>
           <td class="text-end">{{ numReport($project->amount) }}</td>
-          <td class="text-end">{{ numReport($project->invoices()?->sum('exvat')) }}</td>
-          <td class="text-end">{{ numReport($project->invoices()?->sum('vat')) }}</td>
-          <td class="text-end">{{ numReport($project->invoices()?->sum('total')) }}</td>
+          <td class="text-end">{{ numReport($project->invoices?->sum('vatable')) }}</td>
+          <td class="text-end">{{ numReport($project->invoices?->sum('vat')) }}</td>
+          <td class="text-end">{{ numReport($project->invoices?->sum('total')) }}</td>
           <td class="text-end">
             {{ numReport($projectCollection[$project->id]) }}
           </td>
@@ -58,13 +58,14 @@
           <td class="text-end">
             {{ numReport($projectCollected[$project->id]) }}
           </td>
-          <td class="text-end">{{ numReport($project->invoices()?->sum('ewt')) }}</td>
+          <td class="text-end">{{ numReport($projectTcr[$project->id]) }}</td>
           <td class="text-end">
             {{-- {{ numReport($projectBilled[$project->id]) }} --}}
-            {{ numReport(floatval($project->invoices()?->sum('total')) - floatval($project->invoices?->sum('ptd'))) }}
+            {{ numReport(floatval($project->invoices?->sum('total')) - floatval($project->invoices?->sum('ptd'))) }}
           </td>
           <td class="text-end">
-            {{ numReport($project->invoices()?->sum('ptd')) }}
+            {{ numReport($project->amount - $project->invoices?->sum('total')) }}
+            {{-- {{ numReport($project->invoices?->sum('ptd')) }} --}}
           </td>
           <td></td>
           <td class="text-end">{{ numReport($projectPercent[$project->id]) }}%</td>
@@ -82,7 +83,8 @@
       @php
         $totalSum = $projects->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum();
         $totalPtd = $projects->flatMap(function ($project) { return $project->invoices->pluck('ptd'); })->sum();
-        $totalUnbilled = floatval($totalSum) - floatval($totalPtd);
+        $totalUnbilled = floatval($projects->sum('amount')) - floatval($projects->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum());
+        $totalBilled = floatval($totalSum) - floatval($totalPtd);
       @endphp
       <tfoot id="ar-detailed" class="ar-totals-footer text-end">
         <tr>
@@ -96,7 +98,7 @@
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($projects->flatMap(function ($project) { return $project->invoices->pluck('exvat'); })->sum()) }}
+              {{ numReport($projects->flatMap(function ($project) { return $project->invoices->pluck('vatable'); })->sum()) }}
             </div>
           </td>
           <td class="ar-total">
@@ -120,17 +122,17 @@
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($projects->flatMap(function ($project) { return $project->invoices->pluck('ewt'); })->sum()) }}
+              {{ numReport(array_sum($projectTcr)) }}
+            </div>
+          </td>
+          <td class="ar-total">
+            <div class="ar-total-amt">
+              {{ numReport($totalBilled) }}
             </div>
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
               {{ numReport($totalUnbilled) }}
-            </div>
-          </td>
-          <td class="ar-total">
-            <div class="ar-total-amt">
-              {{ numReport($totalPtd) }}
             </div>
           </td>
           <td></td>

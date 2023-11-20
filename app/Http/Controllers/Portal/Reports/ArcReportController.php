@@ -21,28 +21,41 @@ class ArcReportController extends Controller
             ->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         $search = $request->get('search', '');
         $projects = Project::organizationWide()
+            ->with('invoices')
             ->search($search)
             ->sortable()
             ->paginate(25)
             ->withQueryString();
 
-        $projectsx = Project::with('invoices.histories')->get();
+        $projectsx = Project::with('invoices.histories', 'invoices.statusFlags')->get();
         $projectCollection = [];
         $projectCwt = [];
+        $projecTcr = [];
         $projectCollected = [];
         $projectPercent = [];
         $projectBilled = [];
         foreach ($projectsx as $project) {
             $totalCash = $project->invoices->flatMap(function ($invoice) {
-                return $invoice->histories->where('type', 'cash')->pluck('amount');
+                // return $invoice->histories->where('type', 'cash')->pluck('amount');
+                return $invoice->histories->pluck('amount');
             })->sum();
+            $totalCwt = $project->invoices->filter(function ($invoice) {
+                return $invoice->statusFlags->contains('name', 'Tax certificate on-hand');
+            })->sum('ewt');
+            $totalCash -= $totalCwt;
             $projectCollection[$project->id] = $totalCash;
 
-            $totalCwt = $project->invoices->flatMap(function ($invoice) {
-                return $invoice->histories->where('type', 'others')->pluck('amount');
-            })->sum();
+            // $totalCwt = $project->invoices->flatMap(function ($invoice) {
+            //     return $invoice->histories->where('type', 'others')->pluck('amount');
+            // })->sum();
             $projectCwt[$project->id] = $totalCwt;
             $projectCollected[$project->id] = floatval($totalCash) + floatval($totalCwt);
+
+            $totalTcr = $project->invoices->filter(function ($invoice) {
+                return $invoice->tax_code_id !== null
+                    && !$invoice->statusFlags->contains('name', 'Tax certificate on-hand');
+            })->sum('ewt');
+            $projectTcr[$project->id] = $totalTcr;
 
             $percentOfValue = 0;
             $denominator = $project->amount ?? 1; // Set a default denominator if $project->amount is not set
@@ -66,7 +79,8 @@ class ArcReportController extends Controller
                     'projectCwt',
                     'projectCollected',
                     'projectPercent',
-                    'projectBilled'
+                    'projectBilled',
+                    'projectTcr'
                 )
             );
         }
@@ -79,7 +93,8 @@ class ArcReportController extends Controller
             'projectCwt',
             'projectCollected',
             'projectPercent',
-            'projectBilled'
+            'projectBilled',
+            'projectTcr'
         ));
     }
 }
