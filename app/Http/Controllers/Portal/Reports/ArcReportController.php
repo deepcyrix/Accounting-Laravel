@@ -24,6 +24,9 @@ class ArcReportController extends Controller
             ->with(['invoices' => function($query){
                 $query->where('category', 'progress-billing');
             }])
+            ->whereHas('invoices',function ($query){
+                $query->where('category','progress-billing');
+            })
             ->search($search)
             ->sortable()
             ->paginate(25)
