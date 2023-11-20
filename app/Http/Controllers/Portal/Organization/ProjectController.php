@@ -60,6 +60,7 @@ class ProjectController extends Controller
         $decipher = vaultout($cipher);
         $project = Project::where('code', $decipher)->with('invoices')->first();
         $invoices = $project->invoices()->categoryWide('progress-billing')->paginate(10);
+        $invoicesx = $project->invoices()->categoryWide('progress-billing')->get();
         if ($invoices) {
             $invoices->setCollection($invoices->groupBy('project'));
         }
@@ -93,7 +94,8 @@ class ProjectController extends Controller
             'project',
             'invoices',
             'customers',
-            'termDrafts'
+            'termDrafts',
+            'invoicesx'
         ));
     }
 

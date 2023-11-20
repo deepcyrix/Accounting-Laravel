@@ -229,7 +229,7 @@
                       $denominator = $project->amount ?? 1; // Set a default denominator if $project->amount is not set
 
                       if ($project->invoices->isNotEmpty() && $denominator != 0) {
-                          $percentOfValue = ($project->invoices->sum('ptd') / $denominator) * 100;
+                          $percentOfValue = ( $invoicesx->sum('ptd') / $denominator) * 100;
                       }
 
                       $progressClass = 'bg-muted';
@@ -328,7 +328,10 @@
                       </div>
                       <div class="d-flex px-3">
                         <span class="mb-1">Total Billed:</span>
-                        <span class="fs-3 ms-auto text-end">{{ monefy($project->invoices?->sum('total')) }}</span>
+                        <span class="fs-3 ms-auto text-end">
+                          {{-- {{ monefy($project->invoices?->sum('total')) }} --}}
+                          {{ monefy($invoicesx->sum('total')) }}
+                        </span>
 
                         {{-- ======
                         * Default is 0%
@@ -336,7 +339,10 @@
                       </div>
                       <div class="d-flex px-3">
                         <span class="mb-1">Total Paid:</span>
-                        <span class="fs-3 ms-auto text-end">{{ monefy($project->invoices?->sum('ptd')) }}</span>
+                        <span class="fs-3 ms-auto text-end">
+                          {{-- {{ monefy($project->invoices?->sum('ptd')) }} --}}
+                          {{ monefy($invoicesx->sum('ptd')) }}
+                        </span>
 
                         {{-- ======
                         * Default is 0%
@@ -362,15 +368,33 @@
                             </tr>
                             <tr>
                               <td class="py-1">Billed</td>
-                              <td class="text-end py-1">{{ $project->invoices?->sum('subtotal_sales') }}</td>
-                              <td class="text-end py-1">{{ $project->invoices?->sum('vat') }}</td>
-                              <td class="text-end py-1">{{ $project->invoices?->sum('total') }}</td>
+                              <td class="text-end py-1">
+                                {{-- {{ $project->invoices?->sum('subtotal_sales') }} --}}
+                                {{ $invoicesx->sum('subtotal_sales') }}
+                              </td>
+                              <td class="text-end py-1">
+                                {{-- {{ $project->invoices?->sum('vat') }} --}}
+                                {{ $invoicesx->sum('vat') }}
+                              </td>
+                              <td class="text-end py-1">
+                                {{-- {{ $project->invoices?->sum('total') }} --}}
+                                {{ $invoicesx->sum('total') }}
+                              </td>
                             </tr>
                             <tr>
                               <td class="py-1">Paid</td>
-                              <td class="text-end py-1">{{ $project->invoices?->sum('ex_vat_value') }}</td>
-                              <td class="text-end py-1">{{ $project->invoices?->sum('vat_value') }}</td>
-                              <td class="text-end py-1">{{ $project->invoices?->sum('ptd') }}</td>
+                              <td class="text-end py-1">
+                                {{-- {{ $project->invoices?->sum('ex_vat_value') }} --}}
+                                {{ $invoicesx->sum('ex_vat_value') }}
+                              </td>
+                              <td class="text-end py-1">
+                                {{-- {{ $project->invoices?->sum('vat_value') }} --}}
+                                {{ $invoicesx->sum('vat_value') }}
+                              </td>
+                              <td class="text-end py-1">
+                                {{-- {{ $project->invoices?->sum('ptd') }} --}}
+                                {{ $invoicesx->sum('ptd') }}
+                              </td>
                             </tr>
                           </tbody>
                         </table>
