@@ -541,9 +541,6 @@
                   <button class="btn btn-sm-new-variation btn-outline-primary ms-auto store-service" type="button" data-bs-toggle="modal" data-bs-target="#modal-edit-service">
                     <i class="ti ti-plus fs-3 me-1"></i> Line
                   </button>
-                  <button class="btn btn-sm-new-variation btn-outline-primary ms-1 store-breakdown" type="button" data-bs-toggle="modal" data-bs-target="#modal-edit-breakdowns">
-                    <i class="ti ti-plus fs-3 me-1"></i> Breakdown
-                  </button>
                 </div>
                 <table class="table card-table">
                   <thead>
@@ -1157,6 +1154,35 @@
                 <option value="Non-VAT">Non VAT</option>
               </select>
             </div>
+            <div class="serviceitem-repeater">
+              <div data-repeater-list="service_breakdown_group">
+                <button class="btn btn-sm-new-variation btn-outline-primary mb-1" type="button" data-repeater-create><i class="ti ti-plus"></i>Add Item</button>
+                <div class="row mb-1">
+                  <div class="col-7">
+                    <label class="form-label required">Description</label>
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label required">Quantity</label>
+                  </div>
+                  <div class="col-1">
+                    <label class="form-label"><br></label>
+                  </div>
+                </div>
+                <div class="row mb-1" data-repeater-item>
+                  <div class="col-7 mb-2">
+                    <textarea type="text" id="description_field" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
+                  </div>
+                  <div class="col-4 mb-2">
+                    <input type="text" class="form-control" name="qty" placeholder="enter quantity.." id="term_field" required>
+                  </div>
+                  <div class="col-1 mb-2">
+                    <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
+                      <i class="ti ti-trash icon"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -1166,7 +1192,7 @@
       </div>
     </div>
   </div>
-  <div class="modal modal-right large fade" id="modal-edit-breakdowns" tabindex="-1" role="dialog" aria-hidden="true">
+  {{-- <div class="modal modal-right large fade" id="modal-edit-breakdowns" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
@@ -1224,7 +1250,7 @@
         </form>
       </div>
     </div>
-  </div>
+  </div> --}}
 @endsection
 
 @section('vendor-scripts')
@@ -1414,13 +1440,13 @@
     modal.find('input[name=_method]').val('PATCH');
 
     $.get(route('portal.service-items.edit', mod_id), function (data) {
-      modal.find('#service-name').val(data.name);
-      modal.find('#service-desc').val(data.description);
-      modal.find('#service-unit').val(data.unit);
-      modal.find('#service-duration').val(data.duration);
-      modal.find('#service-amount').val(data.amount);
-      modal.find('#service-kind').val(data.kind);
-      modal.find('#service-vat-type').val(data.vat_type);
+      modal.find('#service-name').val(data.service_item.name);
+      modal.find('#service-desc').val(data.service_item.description);
+      modal.find('#service-unit').val(data.service_item.unit);
+      modal.find('#service-duration').val(data.service_item.duration);
+      modal.find('#service-amount').val(data.service_item.amount);
+      modal.find('#service-kind').val(data.service_item.kind);
+      modal.find('#service-vat-type').val(data.service_item.vat_type);
       modal.find('#form-submit-btn').text('UPDATE');
     });
   });
