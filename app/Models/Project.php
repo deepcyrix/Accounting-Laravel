@@ -46,7 +46,17 @@ class Project extends Model
     //     'ammended_date' => 'date',
     // ];
 
-    protected $appends = ['formattedStart', 'formattedDue'];
+    protected $appends = ['formattedStart', 'formattedDue', 'vaultId', 'vaultCode'];
+
+    public function getVaultIdAttribute()
+    {
+        return vaultin($this->id);
+    }
+
+    public function getVaultCodeAttribute()
+    {
+        return vaultin($this->code);
+    }
 
     public function getFormattedStartAttribute()
     {
@@ -81,6 +91,11 @@ class Project extends Model
     public function customer()
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    public function vendor()
+    {
+        return $this->belongsTo(Vendor::class);
     }
 
     public function salesOrders()

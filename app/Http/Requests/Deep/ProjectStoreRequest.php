@@ -24,11 +24,11 @@ class ProjectStoreRequest extends FormRequest
     public function rules()
     {
         $rules = [
-            'start' => 'required|date',
-            'due' => 'required|date',
+            // 'start' => 'required|date',
+            // 'due' => 'required|date',
             'name' => 'required|string',
             'customer_id' => 'required|exists:customers,id',
-            'amount' => 'nullable|integer',
+            // 'amount' => 'nullable|integer',
             'remarks'=> 'nullable|string',
         ];
 

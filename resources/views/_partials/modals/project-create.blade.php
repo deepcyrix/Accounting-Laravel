@@ -28,7 +28,7 @@
                 Please enter name
               </div>
             </div>
-            <div class="col mb-3">
+            {{-- <div class="col mb-3">
               <label class="form-label required" for="project-start-date">Start Date</label>
               <input type="date" class="form-control
                 @error('start') is-invalid @enderror"
@@ -55,12 +55,12 @@
               <div class="invalid-feedback">
                 Please enter due date
               </div>
-            </div>
-            <div class="col-12 mb-3">
+            </div> --}}
+            {{-- <div class="col-12 mb-3">
               <label class="form-label">Contract Amount <span class="text-small">(Optional)</span></label>
               <input id="maskedNumber" class="form-control display_cost" placeholder="Enter Total amount of the Project" />
               <input type="hidden" id="projectAmt" name="amount" />
-            </div>
+            </div> --}}
             <div class="col-12 mb-3">
               <label class="form-label">Remarks <span class="text-small">(Optional)</span></label>
 					    <textarea id="remarks" class="form-control" name="remarks" rows="4" placeholder="Enter Remarks"></textarea>
