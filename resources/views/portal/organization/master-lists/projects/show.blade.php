@@ -1062,7 +1062,7 @@
           <h5 class="modal-title" id="form-title">Add Service Item</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <form action="" class="needs-validation" novalidate id="modal-form" method="POST" enctype="multipart/form-data">
+        <form action="" class="needs-validation" novalidate id="service-form" method="POST" enctype="multipart/form-data">
           @csrf
           @method('PATCH')
           <input type="hidden" name="project_cipher" value="{{ $cipher }}">
@@ -1131,8 +1131,8 @@
               </select>
             </div>
             <div class="serviceitem-repeater">
+              <button class="btn btn-sm-new-variation btn-outline-primary mb-1" type="button" data-repeater-create><i class="ti ti-plus"></i>Add Item</button>
               <div data-repeater-list="service_breakdown_group">
-                <button class="btn btn-sm-new-variation btn-outline-primary mb-1" type="button" data-repeater-create><i class="ti ti-plus"></i>Add Item</button>
                 <div class="row mb-1" data-repeater-item>
                   <div class="col-7 mb-2">
                     <textarea type="text" id="description_field" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
@@ -1320,29 +1320,42 @@
 <script>
   $(document).on('click', '.store-service', function () {
     var url = route('portal.service-items.store');
-    var modal = $('#modal-form');
+    var modal = $('#service-form');
 
     $('#form-title').text('Add Service Item');
 
-    // Clear any existing repeater items
     var repeaterList = modal.find('[data-repeater-list="service_breakdown_group"]');
-    repeaterList.empty();
+    var existingItems = repeaterList.find('[data-repeater-item]').length;
+
+    // If no existing items, add an empty item
+    if (existingItems === 0) {
+      var emptyItem = `
+        <div class="row mb-1" data-repeater-item>
+          <div class="col-7 mb-2">
+            <textarea type="text" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
+          </div>
+          <div class="col-4 mb-2">
+            <input type="text" class="form-control" name="qty" placeholder="enter quantity.." required>
+          </div>
+          <div class="col-1 mb-2">
+            <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
+              <i class="ti ti-trash icon"></i>
+            </button>
+          </div>
+        </div>
+      `;
+      repeaterList.append(emptyItem);
+    }
 
     modal.attr('action', url);
-    modal.find('input[name=_method]').val('POST');``
-
-    //Clears out the whole inputs in the form
-    $(':input', '#modal-form')
-      .not(':button, :submit, :reset, :hidden')
-      .val('')
-      .prop('checked', false)
-      .prop('selected', false);
+    modal.find('input[name=_method]').val('POST');
+    $('#service-form')[0].reset();
   });
 </script>
 <script>
   $(document).on('click', '.update-service', function () {
     var mod_id = $(this).data('id');
-    var modal = $('#modal-form');
+    var modal = $('#service-form');
     var url = route('portal.service-items.update', mod_id);
 
     $('#form-title').text('Edit Bank');
@@ -1382,6 +1395,27 @@
         `;
         repeaterList.append(newItem);
       });
+
+      var existingItems = repeaterList.find('[data-repeater-item]').length;
+      // If no existing items, add an empty item
+      if (existingItems === 0) {
+        var emptyItem = `
+          <div class="row mb-1" data-repeater-item>
+            <div class="col-7 mb-2">
+              <textarea type="text" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
+            </div>
+            <div class="col-4 mb-2">
+              <input type="text" class="form-control" name="qty" placeholder="enter quantity.." required>
+            </div>
+            <div class="col-1 mb-2">
+              <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
+                <i class="ti ti-trash icon"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        repeaterList.append(emptyItem);
+      }
     });
   });
 </script>
