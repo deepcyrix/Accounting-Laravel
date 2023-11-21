@@ -385,11 +385,13 @@
                               <td class="py-1">Paid</td>
                               <td class="text-end py-1">
                                 {{-- {{ $project->invoices?->sum('ex_vat_value') }} --}}
-                                {{ $invoicesx->sum('ex_vat_value') }}
+                                {{ round($totalPaidEx,2) }}
+                                {{-- {{ $invoicesx->sum('ex_vat_value') }} --}}
                               </td>
                               <td class="text-end py-1">
                                 {{-- {{ $project->invoices?->sum('vat_value') }} --}}
-                                {{ $invoicesx->sum('vat_value') }}
+                                {{ round($totalPaidVat,2) }}
+                                {{-- {{ $invoicesx->sum('vat_value') }} --}}
                               </td>
                               <td class="text-end py-1">
                                 {{-- {{ $project->invoices?->sum('ptd') }} --}}

@@ -65,6 +65,29 @@ class ProjectController extends Controller
             $invoices->setCollection($invoices->groupBy('project'));
         }
 
+        $totalPaidEx = 0;
+        $totalPaidVat = 0;
+        foreach($invoicesx as $invoice){
+            if($invoice->vat != 0){
+                $amount = $invoice->histories?->sum('amount');
+                $result = $amount * (12 / 112);
+            }
+            else{
+                $result = $invoice->vat;
+            }
+            $totalPaidVat += $result;
+
+            if($invoice->vat != 0){
+                $amount = $invoice->histories?->sum('amount');
+                $vat = $amount * (12 / 112);
+                $result = $amount - $vat;
+            }
+            else{
+                $result = $invoice->ptd;
+            }
+            $totalPaidEx += $result;
+        }
+
         $customers = Customer::organizationWide()->get();
         $breadcrumbs = [
             ['link' => '/', 'name'=>'Home'],
@@ -95,7 +118,9 @@ class ProjectController extends Controller
             'invoices',
             'customers',
             'termDrafts',
-            'invoicesx'
+            'invoicesx',
+            'totalPaidVat',
+            'totalPaidEx'
         ));
     }
 
