@@ -226,6 +226,7 @@
   'modelClass' => get_class($advanceEntry)
 ])
 @include('_partials.jshelpers.currency-format-js')
+@include('_partials.amount-masking-js')
 
  <script type="text/javascript">
   if ($(".lqitem-repeater").length) {

@@ -1108,7 +1108,7 @@
                 <div class="flex-fill">
                   <div class="form-label required">Amount</div>
                   <input class="maskedInput form-control" id="service-amount" data-hidden-input="service-amountx" max="100" min="0" placeholder="Amount" required />
-              <input type="hidden" id="service-amountx" name="amount" />
+                  <input type="hidden" id="service-amountx" name="amount" />
                 </div>
               </div>
             </div>

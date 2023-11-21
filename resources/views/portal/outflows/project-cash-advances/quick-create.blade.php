@@ -88,19 +88,11 @@
                             <span class="input-icon-addon" style="width:10px">
                               ₱
                             </span>
-                            <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror" size="40" placeholder="Budget Amount" value="0.00" step="0.1">
-                            @error('budget_amt')
-                              <span class="invalid-feedback" role="alert">
-                                <strong>{{ $message }}</strong>
-                              </span>
-                            @enderror
+                            <input class="maskedInput form-control" id="budget-amount" data-hidden-input="budget_amt" min="0" size="40" placeholder="Amount" required />
+                            <input type="hidden" id="budget_amt" name="budget_amt" />
                           </div>
                         </td>
                       </tr>
-                      {{-- <tr>
-                        <td class="col-3"></td>
-                        <td class="col-9"></td>
-                      </tr> --}}
                       <input type="hidden" name="status" value="draft" id="ca_status">
                     </tbody>
                   </table>
@@ -135,6 +127,7 @@
 @include('_partials.signatories.create-page-js', [
   'module' => 'project-cash-advances'
 ])
+@include('_partials.amount-masking-js')
 <script>
   $("#project-select").select2({
     placeholder: "Select Projects..",
