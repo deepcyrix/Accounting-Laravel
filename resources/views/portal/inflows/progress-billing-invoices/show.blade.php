@@ -282,16 +282,15 @@
             @break
           @endswitch
         </div>
-
-        @foreach ($project->invoices as $invoice)
-          @foreach ($invoice->invoiceItems as $item)
+        @foreach ($project->invoices as $invoicex)
+          @foreach ($invoicex->invoiceItems as $item)
             @php
               $sum = $item->sum('qty');
             @endphp
           @endforeach
         @endforeach
         @if($sum != 100)
-          @if($invoice->currentStatus()->name != 'Draft')
+          @if($invoicex->currentStatus()->name != 'Draft')
           <div class="col-md-6 col-lg-12">
             <div class="card border-0 mb-3">
               <div class="card-body row m-1">
