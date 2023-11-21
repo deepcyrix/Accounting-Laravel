@@ -256,56 +256,6 @@
                           <div class="ms-2">{{ $percentOfValue }}%</div>
                         </div>
                       </div>
-
-                      {{-- ====== !!! NOTES NOTES NOTES !!!
-                            *
-                            * Payment Completion Percentage Color Coding:
-                            *
-                            * Default: 0% (bg-muted)
-                            <div class="d-flex d-inline align-items-center">
-                              <div class="progress progress-xs">
-                                <div class="progress-bar bg-muted" style="width:0%"></div>
-                              </div>
-                              <div class="ms-2">0%</div>
-                            </div>
-                            *
-                            *
-                            * 1-30% (bg-orange)
-                            <div class="d-flex d-inline align-items-center">
-                              <div class="progress progress-xs">
-                                <div class="progress-bar bg-orange" style="width:30%"></div>
-                              </div>
-                              <div class="ms-2">30%</div>
-                            </div>
-                            *
-                            *
-                            * 31-60% (bg-yellow)
-                            <div class="d-flex d-inline align-items-center">
-                              <div class="progress progress-xs">
-                                <div class="progress-bar bg-yellow" style="width:60%"></div>
-                              </div>
-                              <div class="ms-2">60%</div>
-                            </div>
-                            *
-                            *
-                            * 61-99% (bg-cyan)
-                            <div class="d-flex d-inline align-items-center">
-                              <div class="progress progress-xs">
-                                <div class="progress-bar bg-cyan" style="width:99%"></div>
-                              </div>
-                              <div class="ms-2">99%</div>
-                            </div>
-                            *
-                            *
-                            * 100% (bg-green)
-                            <div class="d-flex d-inline align-items-center">
-                              <div class="progress progress-xs">
-                                <div class="progress-bar bg-green" style="width:100%"></div>
-                              </div>
-                              <div class="ms-2">100%</div>
-                            </div>
-
-                      ====== NOTES end ==== --}}
                       <div class="col-auto text-end pb-0 mb-0 pt-0 pe-2">
                         <div class="dropdown">
                           <a href="#" class="btn btn-ghost-primary px-1 mb-0" data-bs-toggle="dropdown" aria-expanded="false">
@@ -1183,17 +1133,6 @@
             <div class="serviceitem-repeater">
               <div data-repeater-list="service_breakdown_group">
                 <button class="btn btn-sm-new-variation btn-outline-primary mb-1" type="button" data-repeater-create><i class="ti ti-plus"></i>Add Item</button>
-                <div class="row mb-1">
-                  <div class="col-7">
-                    <label class="form-label required">Description</label>
-                  </div>
-                  <div class="col-4">
-                    <label class="form-label required">Quantity</label>
-                  </div>
-                  <div class="col-1">
-                    <label class="form-label"><br></label>
-                  </div>
-                </div>
                 <div class="row mb-1" data-repeater-item>
                   <div class="col-7 mb-2">
                     <textarea type="text" id="description_field" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
@@ -1218,65 +1157,6 @@
       </div>
     </div>
   </div>
-  {{-- <div class="modal modal-right large fade" id="modal-edit-breakdowns" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="service_breakdown_title">Add Service Breakdown</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <form action="#" class="needs-validation" novalidate id="service-breakdown-form" method="POST" enctype="multipart/form-data">
-          @csrf
-          @method('PATCH')
-          <div class="modal-body">
-            <input type="hidden" name="project_cipher" value="{{ $cipher }}">
-            <div class="mb-3">
-              <label class="form-label required">Service Item</label>
-              <select class="form-select" id="service_item_field" name="service_item_id" required>
-                <option value="" disabled selected>Select</option>
-                @foreach($project->serviceItems as $serviceItem)
-                <option value="{{ $serviceItem->id }}">{{ $serviceItem->name }}</option>
-                @endforeach
-              </select>
-            </div>
-            <div class="serviceitem-repeater">
-              <div data-repeater-list="service_breakdown_group">
-                <button class="btn btn-sm-new-variation btn-outline-primary mb-1" type="button" data-repeater-create><i class="ti ti-plus"></i>Add Item</button>
-                <div class="row mb-1">
-                  <div class="col-7">
-                    <label class="form-label required">Description</label>
-                  </div>
-                  <div class="col-4">
-                    <label class="form-label required">Quantity</label>
-                  </div>
-                  <div class="col-1">
-                    <label class="form-label"><br></label>
-                  </div>
-                </div>
-                <div class="row mb-1" data-repeater-item>
-                  <div class="col-7 mb-2">
-                    <textarea type="text" id="description_field" class="form-control" name="description" rows="1" placeholder="Write description.." required></textarea>
-                  </div>
-                  <div class="col-4 mb-2">
-                    <input type="text" class="form-control" name="qty" placeholder="enter quantity.." id="term_field" required>
-                  </div>
-                  <div class="col-1 mb-2">
-                    <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
-                      <i class="ti ti-trash icon"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            <button type="submit" class="btn btn-primary ms-auto" id="service_breakdown_submit">Save changes</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </div> --}}
 @endsection
 
 @section('vendor-scripts')
@@ -1444,6 +1324,10 @@
 
     $('#form-title').text('Add Service Item');
 
+    // Clear any existing repeater items
+    var repeaterList = modal.find('[data-repeater-list="service_breakdown_group"]');
+    repeaterList.empty();
+
     modal.attr('action', url);
     modal.find('input[name=_method]').val('POST');``
 
@@ -1474,25 +1358,31 @@
       modal.find('#service-kind').val(data.service_item.kind);
       modal.find('#service-vat-type').val(data.service_item.vat_type);
       modal.find('#form-submit-btn').text('UPDATE');
+
+      var repeaterItems = data.service_breakdown;
+
+      var repeaterList = modal.find('[data-repeater-list="service_breakdown_group"]');
+      repeaterList.empty(); // Clear existing repeater items
+
+      repeaterItems.forEach(function (item) {
+        var newItem = `
+          <div class="row mb-1" data-repeater-item>
+            <div class="col-7 mb-2">
+              <textarea type="text" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required>${item.description}</textarea>
+            </div>
+            <div class="col-4 mb-2">
+              <input type="text" class="form-control" name="qty" placeholder="enter quantity.." value="${item.qty}" required>
+            </div>
+            <div class="col-1 mb-2">
+              <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
+                <i class="ti ti-trash icon"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        repeaterList.append(newItem);
+      });
     });
   });
 </script>
-<script>
-  $(document).on('click', '.store-breakdown', function () {
-    var url = route('portal.service-breakdowns.store');
-    var modal = $('#service-breakdown-form');
-
-    $('#service_breakdown_title').text('Add Service Breakdown');
-    modal.attr('action', url);
-    modal.find('input[name=_method]').val('POST');
-
-    //Clears out the whole inputs in the form
-    $(':input', '#service-breakdown-form')
-      .not(':button, :submit, :reset, :hidden')
-      .val('')
-      .prop('checked', false)
-      .prop('selected', false);
-  });
-</script>
-
 @endsection
