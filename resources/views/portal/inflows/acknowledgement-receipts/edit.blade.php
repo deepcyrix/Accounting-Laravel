@@ -90,16 +90,7 @@
       </div>
 
       <div class="col-lg-3">
-        <div class="card border-0 mb-3">
-          <div class="card-body row m-1">
-            <div class="col-12">
-              <div class="d-grid gap-2">
-                <button class="btn btn-outline-primary" data-bind='click: submitForm'><i class="ti ti-send icon"></i> <span data-bs-toggle="tooltip" title="Save Acknowledgement Receipt" data-bs-placement="top">Update</span></button>
-                <button data-bind='click: resetForm' class="btn btn-outline-pink"><i class="ti ti-refresh icon"></i> <span>Reset Form</span></button>
-              </div>
-            </div>
-          </div>
-        </div>
+        @include('_partials.form-group-buttons', ['hasKnockout' => true, 'removeDraft' => false, 'submitText' => 'Update'])
       </div>
     </div>
   </div>

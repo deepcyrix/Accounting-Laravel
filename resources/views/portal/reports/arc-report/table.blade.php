@@ -29,7 +29,7 @@
         </tr>
       </thead>
       <tbody>
-        @foreach($projects as $project)
+        @forelse($projects as $project)
         <tr>
           <td class="text-primary">
             <a class="show-record" href="{{ route('portal.projects.show', vaultin($project->code)) }}">
@@ -60,12 +60,10 @@
           </td>
           <td class="text-end">{{ numReport($projectTcr[$project->id]) }}</td>
           <td class="text-end">
-            {{-- {{ numReport($projectBilled[$project->id]) }} --}}
             {{ numReport(floatval($project->invoices?->sum('total')) - floatval($project->invoices?->sum('ptd'))) }}
           </td>
           <td class="text-end">
             {{ numReport($project->amount - $project->invoices?->sum('total')) }}
-            {{-- {{ numReport($project->invoices?->sum('ptd')) }} --}}
           </td>
           <td></td>
           <td class="text-end">{{ numReport($projectPercent[$project->id]) }}%</td>
@@ -78,7 +76,13 @@
             </span>
           </td>
         </tr>
-        @endforeach
+        @empty
+        <tr>
+          <td colspan="22" class="text-center">
+            @include('_partials.empty-table')
+          </td>
+        </tr>
+        @endforelse
       </tbody>
       @php
         $totalSum = $projects->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum();
@@ -92,7 +96,7 @@
           <td class="ar-total">
             <div class="ar-total-amt">{{ numReport($projects->sum('exvat')) }}</div>
           </td>
-          <td class="ar-total"><div class="ar-total-amt">{{ numReport($project->sum('vat')) }}</div></td>
+          <td class="ar-total"><div class="ar-total-amt">{{ numReport($projects->sum('vat')) }}</div></td>
           <td class="ar-total">
             <div class="ar-total-amt">{{ numReport($projects->sum('amount')) }}</div>
           </td>
