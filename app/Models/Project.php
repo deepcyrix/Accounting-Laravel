@@ -93,6 +93,11 @@ class Project extends Model
         return $this->belongsTo(Customer::class);
     }
 
+    public function vendor()
+    {
+        return $this->belongsTo(Vendor::class);
+    }
+
     public function salesOrders()
     {
         return $this->hasMany(SalesOrder::class);

@@ -107,6 +107,11 @@ class Vendor extends Model
         return $this->belongsTo(Organization::class);
     }
 
+    public function projects()
+    {
+        return $this->hasMany(Project::class);
+    }
+
     public static function boot()
     {
         parent::boot();
