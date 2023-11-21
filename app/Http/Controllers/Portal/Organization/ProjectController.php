@@ -79,8 +79,8 @@ class ProjectController extends Controller
 
             if($invoice->vat != 0){
                 $amount = $invoice->histories?->sum('amount');
-                // $vat = $amount * (12 / 112);
-                $result = $amount - $totalPaidVat;
+                $vat = $amount * (12 / 112);
+                $result = $amount - $vat;
             }
             else{
                 $result = $invoice->ptd;
