@@ -192,6 +192,7 @@
 
       <div class="col-lg-3">
       @include('_partials.form-group-buttons', [
+        'removeDraft' => false,
         'hasKnockout' => true,
         'submitText' => 'Save for Printing',
         'submitIcon' => 'printer'

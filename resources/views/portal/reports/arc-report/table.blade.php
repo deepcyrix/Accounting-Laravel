@@ -29,7 +29,7 @@
         </tr>
       </thead>
       <tbody>
-        @foreach($projects as $project)
+        @forelse($projects as $project)
         <tr>
           <td class="text-primary">
             <a class="show-record" href="{{ route('portal.projects.show', vaultin($project->code)) }}">
@@ -76,7 +76,13 @@
             </span>
           </td>
         </tr>
-        @endforeach
+        @empty
+        <tr>
+          <td colspan="22" class="text-center">
+            @include('_partials.empty-table')
+          </td>
+        </tr>
+        @endforelse
       </tbody>
       @php
         $totalSum = $projects->flatMap(function ($project) { return $project->invoices->pluck('total'); })->sum();
