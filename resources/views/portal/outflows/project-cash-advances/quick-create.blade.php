@@ -9,6 +9,7 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
 @endsection
@@ -40,7 +41,7 @@
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Project Name:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <select id="project-select" name="project" class="form-control">
+                          <select id="project-select" name="project_id" class="form-control">
                             @foreach($projects as $project)
                               <option value="{{ $project->id }}">{{ $project->name }}</option>
                             @endforeach
@@ -106,8 +107,8 @@
                 </div>
               </div>
               <div class="col-1"></div>
+              @include('_partials.signatories.create-page')
             </div>
-            @include('_partials.signatories-form', ['signatories' => $signatories])
           </div>
         </div>
         </form>
@@ -131,6 +132,9 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'project-cash-advances'
+])
 <script>
   $("#project-select").select2({
     placeholder: "Select Projects..",
@@ -159,8 +163,21 @@
   $('#draft-btn').click(function() {
     var budg_amt = parseFloat($('#budget_amt').val());
     if(budg_amt > 0){
+      Swal.fire({
+        title: "Are you sure to submit form?",
+        text: "Confirm to proceed..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes, submit!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+      }).then(function(result) {
+        if (result.value) {
       $('#ca_status').val('draft');
       $("#ca-form")[0].submit();
+        } else if (result.dismiss === "cancel") {
+        }
+      });
     } else {
       toastr.error('Budget amount should be greater than zero.', { "progressBar": true, positionClass: 'toast-top-center' });
     }

@@ -9,6 +9,7 @@
 @section('page-styles')
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/pages/doc-headers.css') }}">
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 @include('_partials.solarform-style')
 @endsection
@@ -96,8 +97,8 @@
                 </div>
               </div>
               <div class="col-1"></div>
+              @include('_partials.signatories.create-page')
             </div>
-            @include('_partials.signatories-form', ['signatories' => $signatories])
           </div>
         </div>
         </form>
@@ -121,6 +122,9 @@
 
 @section('page-scripts')
 @include('_partials.validation-js')
+@include('_partials.signatories.create-page-js', [
+  'module' => 'cash-advances'
+])
 <script type="text/javascript" defer>
   $('#reset-btn').click(function(event) {
     event.preventDefault();

@@ -151,8 +151,8 @@
                 </div>
               </div>
               <div class="col-1"></div>
+              @include('_partials.signatories.create-page')
             </div>
-            @include('_partials.signatories.create-page')
           </div>
         </div>
         </form>
