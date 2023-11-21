@@ -94,7 +94,7 @@
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
-                  <tbody id="body-lines" data-bind='foreach: lines'>
+                  <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
                       <input type="text" name="item" data-bind="value: item" class="form-control" placeholder="Enter item name.." required>
                       <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
