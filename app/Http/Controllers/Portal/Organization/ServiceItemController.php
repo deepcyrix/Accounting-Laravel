@@ -34,7 +34,7 @@ class ServiceItemController extends Controller
             }
             $serviceItem->save();
 
-            $count = count($request->service_breakdown_group);
+            $count = $request->service_breakdown_group ? count($request->service_breakdown_group) : 0;
             for ($i = 0; $i < $count; $i++) {
                 $serviceBreakdown = new ServiceItemBreakdown();
                 $serviceBreakdown->service_item_id = $serviceItem->id;

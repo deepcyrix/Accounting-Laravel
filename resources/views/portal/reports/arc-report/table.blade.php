@@ -46,7 +46,7 @@
           <td class="text-end">{{ numReport($project->exvat) }}</td>
           <td class="text-end">{{ numReport($project->vat) }}</td>
           <td class="text-end">{{ numReport($project->amount) }}</td>
-          <td class="text-end">{{ numReport($project->invoices?->sum('vatable')) }}</td>
+          <td class="text-end">{{ numReport($project->invoices?->sum('subtotal_sales')) }}</td>
           <td class="text-end">{{ numReport($project->invoices?->sum('vat')) }}</td>
           <td class="text-end">{{ numReport($project->invoices?->sum('total')) }}</td>
           <td class="text-end">
@@ -98,7 +98,7 @@
           </td>
           <td class="ar-total">
             <div class="ar-total-amt">
-              {{ numReport($projects->flatMap(function ($project) { return $project->invoices->pluck('vatable'); })->sum()) }}
+              {{ numReport($projects->flatMap(function ($project) { return $project->invoices->pluck('subtotal_sales'); })->sum()) }}
             </div>
           </td>
           <td class="ar-total">
