@@ -6,7 +6,7 @@
           <th class="w-1 dtheader"><input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all records"></th>
           <th class="dtheader">Code</th>
           <th class="dtheader">Name</th>
-          <th class="dtheader text-end">Amount</th>
+          <th class="dtheader text-end">Contract Price (PHP)</th>
           <th class="dtheader">Customer</th>
           <th class="dtheader">Status</th>
           <th class="dtheader">Remarks</th>
@@ -25,7 +25,7 @@
             </a>
           </td>
           <td>{{ $record->name }}</td>
-          <td class="text-end">{{ monefy($record->amount) }}</td>
+          <td class="text-end">{{ decimy($record->amount) }}</td>
           <td>{{ $record->customer?->entry }}</td>
           <td>{{ kebabToWords($record->status) }}</td>
           <td>{{ $record->remarks ?? '...' }}</td>
