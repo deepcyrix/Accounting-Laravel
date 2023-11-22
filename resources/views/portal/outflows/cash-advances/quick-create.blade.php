@@ -35,7 +35,7 @@
               <div class="col-1"></div>
               <div class="col-10">
                 <div class="card-table table-responsive">
-                  <table class="table">
+                  <table class="table table-bordered table-vcenter" style="border-color: black;">
                     <tbody>
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>

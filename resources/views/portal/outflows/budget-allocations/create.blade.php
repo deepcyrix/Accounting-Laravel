@@ -38,14 +38,14 @@
               <div class="col-1"></div>
               <div class="col-10">
                 <div class="card-table table-responsive">
-                  <table class="table table-vcenter">
+                  <table class="table table-bordered table-vcenter" style="border-color: black;">
                     <tbody>
                       <tr>
                         <td class="col-4 trlabel ps-2">Project/Client Name:</td>
                         <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
                           <span id="project_readonly_span"></span>
                         </td>
-                        <td class="col-8 p-1" id="ca_project_required">
+                        <td class="col-8 p-2" id="ca_project_required">
                           @include('_partials.forms.fields.projects-dropdown')
                         </td>
                       </tr>
@@ -196,8 +196,10 @@
                         <div class="mb-2">
                           <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" data-bind='value: grandTotal()' >
                           <input type="hidden" name="so_lines" data-bind='value: soItems'>
-                          <strong>Total:</strong>
-                          <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
+                          <div class="d-flex">
+                            <strong class="me-1">Total:</strong>
+                            <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
+                          </div>
                           <strong id="breakdown_cta"></strong>
                         </div>
                       </tr>

@@ -35,7 +35,7 @@
               <div class="col-1"></div>
               <div class="col-10">
                 <div class="card-table table-responsive">
-                  <table class="table">
+                  <table class="table table-bordered table-vcenter" style="border-color: black;">
                     <tbody>
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
@@ -70,10 +70,6 @@
                           @enderror
                         </td>
                       </tr>
-                      <tr>
-                        <td class="col-3"></td>
-                        <td class="col-9"></td>
-                      </tr>
                       @if(count($advanceEntry->liquidations) > 0)
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Budget Breakdown:<x-req /><br><i class="trnorm">(as estimated)</i></td>
@@ -89,7 +85,7 @@
                               <div class="col-md-11 col-11">
                                 <div class="row">
                                   <div class="col-4">
-                                    <div class="form-floating mb-3">
+                                    <div class="form-floating mb-1">
                                       <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item" autocomplete="off" value="{{ $lq->budget_item }}">
                                       <label for="lq_budget_item">Budget Item <x-req /></label>
                                       @error('lq_budget_item')
@@ -100,7 +96,7 @@
                                     </div>
                                   </div>
                                   <div class="col-4">
-                                    <div class="form-floating input-icon mb-3">
+                                    <div class="form-floating input-icon mb-1">
                                       <span class="input-icon-addon mt-3" style="width:10px;">
                                         ₱
                                         </span>
@@ -114,7 +110,7 @@
                                     </div>
                                   </div>
                                   <div class="col-4">
-                                    <div class="form-floating mb-3">
+                                    <div class="form-floating mb-1">
                                       <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" autocomplete="off" value="{{ $lq->purpose }}">
                                       <label for="lq_purpose">Purpose <x-req /></label>
                                       @error('lq_purpose')
@@ -134,7 +130,7 @@
                             </div>
                             @endforeach
                           </div>
-                          <div class="mt-2">
+                          <div class="mt-1 mb-1">
                             <input type="hidden" name="budget_amt" id="budget_amt" value="{{ $advanceEntry->budget_amt }}">
                               <strong>Total Budget Amount:</strong>
                               <strong id="total_amt_breakdown"><span class="text-success me-1">{{ monefy($advanceEntry->budget_amt) }}</span><i class="ti ti-checks text-success"></i></strong>

@@ -50,14 +50,14 @@
                 </div>
               </div>
               <div class="row cvitem-repeater">
-                <table data-repeater-list="cv_item_group" class="table table-bordered table-hover">
+                <table data-repeater-list="cv_item_group" class="table table-hover">
                   <div class="text-end mb-1">
                     <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Item</button>
                   </div>
                   <thead>
                     <tr>
                       <th class="col-md-6">Particulars(Describe nature of transaction):</th>
-                      <th class="col-md-3">Amount:</th>
+                      <th class="col-md-3 text-end">Amount:</th>
                       <th class="col-md-3">File:</th>
                       <th class="col"></th>
                     </tr>
@@ -66,17 +66,17 @@
                     @foreach($voucher->pettyCashItems as $item)
                     <tr data-repeater-item>
                       <input type="hidden" aria-label="Particular Item" name="particular_id" value="{{ $item->id }}">
-                      <td>
+                      <td class="p-2">
                         <input type="text" aria-label="Particular Item" name="particular_item" class="form-control"
                         placeholder="Particular Item" value="{{ $item->name }}">
                       </td>
-                      <td>
+                      <td class="py-2 ps-2">
                         <div class="input-icon">
                           <span class="input-icon-addon" style="width:10px">
                             &#x20B1;
                           </span>
                           <input type="number" name="particular_amt" class="form-control particular_amt
-                          @error('particular_amt') is-invalid @enderror" placeholder="Amount" value="{{ $item->amt }}" step="0.1">
+                          @error('particular_amt') is-invalid @enderror text-end" placeholder="Amount" value="{{ $item->amt }}" step="0.1" style="padding-right:1.5em;">
                           @error('particular_amt')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -84,13 +84,13 @@
                           @enderror
                         </div>
                       </td>
-                      <td>
+                      <td class="py-2 ps-2">
                         <div class="input-group custom-file-button">
                           <label class="input-group-text upload-btn" for="inputGroupFile4"><i class="ti ti-upload"></i></label>
                           <input type="file" class="form-control" id="inputGroupFile4" name="attachment">
                         </div>
                       </td>
-                      <td>
+                      <td class="py-2">
                         <button class="btn btn-icon btn-ghost-danger cv-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#cv-item-delete-modal" data-repeater-delete>
                           <i class="ti ti-trash icon"></i>
                         </button>
@@ -101,14 +101,14 @@
                   <tfoot>
                     <tr>
                       <td class="text-end fw-bold">
-                        TOTAL:
+                        <span class="me-2" style="font-size: 12.5px;">TOTAL:</span>
                       </td>
-                      <td>
+                      <td class="text-end" style="font-size: 15px;">
                         @if($pr)
                           <input type="hidden" name="prid" value="{{ $prid }}">
                         @endif
                         <input type="hidden" name="total_amt" id="total_amt" value="{{ $voucher->total_amt }}">
-                        <span id="total_amt_breakdown">&#x20B1;<strong class="text-success"> {{ $voucher->total_amt }} </strong></span>
+                        <span id="total_amt_breakdown" class="me-2">&#x20B1;{{ $voucher->total_amt }}</span>
                         <input type="hidden" name="status" value="draft" id="cv_status">
                       </td>
                       <th class="col"></th>

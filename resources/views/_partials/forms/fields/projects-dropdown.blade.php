@@ -8,7 +8,7 @@
     {{-- <a href="#" id="project-edit" class="d-none"  data-bs-toggle="modal" data-bs-target="#project-create-modal"><i class="ti ti-pencil"></i> Edit</a> --}}
     <a href="#" id="project-edit" class="d-none" ><i class="ti ti-pencil"></i> Edit</a>
   </div>
-  <p class="text-muted form-text">
+  <p class="text-muted form-text mb-0">
     Can't find the project? <a href="#" data-bs-toggle="modal" data-bs-target="#project-create-modal" id="project-create">Click Here</a> to create.
   </p>
 </div>

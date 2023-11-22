@@ -84,7 +84,7 @@
               <thead>
                 <tr>
                   <th class="col-md-8" style="background: #fff; color: #206bc4;">Particulars:</th>
-                  <th class="col-md-4" style="background: #fff; color: #206bc4;">Amount:</th>
+                  <th class="col-md-4 text-end" style="background: #fff; color: #206bc4;">Amount:</th>
                 </tr>
               </thead>
                 @foreach($voucher->pettyCashItems as $cashItem)

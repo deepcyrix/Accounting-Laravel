@@ -7,11 +7,11 @@
       <div class="spinner-border" role="status"></div>
     </div>
   </div>
-  <div class="col-auto d-flex align-items-center">
+  <!-- <div class="col-auto d-flex align-items-center">
     <a href="#" id="edit-link" class="update-vendor" style="display: none;" data-bs-toggle="modal" data-bs-target="#modal-vendor-create"><i class="ti ti-pencil"></i> Edit</a>
-  </div>
+  </div> -->
 </div>
-<p class="text-muted form-text">
+<p class="text-muted form-text mb-0">
   Can't find the vendor? <a href="#" class="store-vendor" data-bs-toggle="modal" data-bs-target="#modal-vendor-create">Click Here</a> to create.
 </p>
 

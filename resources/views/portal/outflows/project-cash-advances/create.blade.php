@@ -35,7 +35,7 @@
               <div class="col-1"></div>
               <div class="col-10">
                 <div class="card-table table-responsive">
-                  <table class="table">
+                  <table class="table table-bordered table-vcenter" style="border-color: black;">
                     <tbody>
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Project Name:<x-req /></td>
@@ -75,10 +75,6 @@
                             </span>
                           @enderror
                         </td>
-                      </tr>
-                      <tr>
-                        <td class="col-3"></td>
-                        <td class="col-9"></td>
                       </tr>
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Budget Breakdown:<x-req /><br><i class="trnorm">(as estimated)</i></td>

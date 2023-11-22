@@ -30,7 +30,7 @@
           @include('_partials.displays.org-info', ['organization' => $organization])
 
           <section id="doc-title">
-            <h1 class="text-center">PAYMENT REQUEST FORM</h1>
+            <h1 class="text-center">PAYMENT REQUEST FORMM</h1>
             <div id="doc-id" class="text-center mb-3"><strong>PRF No. <u>{{ $pr->code }}</u></strong></div>
           </section>
 
