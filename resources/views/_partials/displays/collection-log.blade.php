@@ -20,7 +20,10 @@
             <div class="h-100">
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
-                  <a href="#" class="heading stretched-link">{{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}</a>
+                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ vaultin($history->id) }}"
+                  href="#" class="heading stretched-link edit-record" id="collection-edit">
+                    {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
+                  </a>
                   <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
                   <div class="text-muted mt-1">
                     <small>Recorded {{ $history->created_at->diffForHumans() }}</small>

@@ -66,4 +66,12 @@ class CollectionHistoryController extends Controller
                 ->withSuccess("Collection history for invoice #$invoice->code was added successfully!");
         }
     }
+
+    public function edit($cipher)
+    {
+        $decipher = vaultout($cipher);
+        $history = CollectionHistory::find($decipher);
+
+        return response()->json($history);
+    }
 }
