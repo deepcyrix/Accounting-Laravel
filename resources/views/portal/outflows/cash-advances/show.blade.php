@@ -36,7 +36,7 @@
 
           <section id="calf-body" class="outflow-body px-5 mb-3">
             <div class="table-responsive px-2">
-              <table id="tbl-info" class="table-vcenter">
+              <table id="tbl-info" class="table table-vcenter">
                 <tbody>
                   <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Requested By:</label></td>

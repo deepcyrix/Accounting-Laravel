@@ -259,12 +259,50 @@
 								       	<td>({{ decimy($rollingCash5[3]) }})</td>
 								      </tr>
 								    </tbody>
-
 								    <tbody class="summary">
 								      <tr class="grand-total">
 								        <th>
 								        	Rolling Cash Flow Forecast <span class="text-green">Surplus </span>/<span class="text-pink"> (Deficit)</span>
 								        </th>
+								        <td>
+								        	<span class="text-{{ $rollingCash1[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash1[2]) }}
+								        	</span>
+								        </td>
+								        <td>
+								        	<span class="text-{{ $rollingCash2[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash2[2]) }}
+								        	</span>
+								        </td>
+								        <td>
+								        	<span class="text-{{ $rollingCash3[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash3[2]) }}
+								        	</span>
+								        </td>
+								        <td>
+								        	<span class="text-{{ $rollingCash4[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash4[2]) }}
+								        	</span>
+								        </td>
+								        <td>
+								        	<span class="text-{{ $rollingCash5[2] > 0? 'green':'red' }}">
+								        		{{ decimy($rollingCash5[2]) }}
+								        	</span>
+								        </td>
+								      </tr>
+								    </tbody>
+								    <tbody><td class="pt-3 pb-1 bg-white"></td></tr></tbody>
+								    <tbody class="summary pt-3 mt-3">
+								      <tr>
+								       	<th>VAT Collection Reserves</th>
+								       	<td>({{ decimy($rollingCash1[3]) }})</td>
+								       	<td>({{ decimy($rollingCash2[3]) }})</td>
+								       	<td>({{ decimy($rollingCash3[3]) }})</td>
+								       	<td>({{ decimy($rollingCash4[3]) }})</td>
+								       	<td>({{ decimy($rollingCash5[3]) }})</td>
+								      </tr>
+								      <tr class="grand-total">
+								        <th>Funds Available for Working Capital</th>
 								        <td>
 								        	<span class="text-{{ $rollingCash1[2] > 0? 'green':'red' }}">
 								        		{{ decimy($rollingCash1[2]) }}
