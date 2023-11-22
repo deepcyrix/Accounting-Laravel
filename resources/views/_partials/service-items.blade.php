@@ -52,6 +52,7 @@
     var $closestItemText = $(this).closest('tr').find('.itemText');
 
     var $closestDescription = $(this).closest('tr').find('.description');
+    var $closestVatType = $(this).closest('tr').find('.vat_type');
     var $closestSvBreakdowns = $closestServiceselect.closest('tr').find('.sv-breakdowns');
     $.ajax({
       url: '/get-service-details/' + selectedValue,
@@ -59,6 +60,7 @@
       dataType: 'json',
       success: function (data) {
         $closestItemText.val(data.itemText).trigger('change');
+        $closestVatType.val(data.vat_type).trigger('change');
         $closestDescription.val(data.description).trigger('change');
         $closestSvBreakdowns.empty();
         $.each(data.breakdowns, function(index, item) {

@@ -55,7 +55,7 @@ Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
         ->name('aging-reports.')->group(function () {
             Route::get('detailed-report', 'detailedReport')->name('detailedReport');
             Route::get('per-customer', 'perCustomer')->name('perCustomer');
-            Route::get('statment', 'statement')->name('statement');
+            Route::get('statement', 'statement')->name('statement');
         });
     Route::resource('/aging-reports', AgingReportController::class)->only(['index']);
 
