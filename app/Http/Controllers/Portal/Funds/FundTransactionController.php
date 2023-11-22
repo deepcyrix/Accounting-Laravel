@@ -36,7 +36,7 @@ class FundTransactionController extends Controller
 
             if(! $latestAcct) {
                 return redirect()->route('portal.fund-accounts.index')
-                    ->with('info', 'Please create Fund Account first..');
+                ->with('info', 'Please create Fund Account first..');
             } else {
                 return redirect()->route('portal.fund-transactions.index', ['id' => vaultin($latestAcct->id)]);
             }
