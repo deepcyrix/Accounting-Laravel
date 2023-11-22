@@ -82,7 +82,7 @@
                       </tr>
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Budget Breakdown:<x-req /><br><i class="trnorm">(as estimated)</i></td>
-                        <td class="col-9 lqitem-repeater m-0 pb-0 pt-1 no-bb">
+                        <td class="col-9 repeater m-0 pb-0 pt-1 no-bb">
                           <div data-repeater-list="lq_item_group">
                             <div class="row">
                               <div class="col-12 mb-1">
@@ -107,14 +107,10 @@
                                     <div class="form-floating input-icon mb-3">
                                       <span class="input-icon-addon mt-3" style="width:10px;">
                                         ₱
-                                        </span>
-                                      <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" value="0.00" autocomplete="off">
+                                      </span>
+                                      <input type="text" class="maskedInput form-control lq_budget_amtx" data-hidden-input="lq_budget_amt1" value="0.00" autocomplete="off" />
+                                      <input type="hidden" id="lq_budget_amt1" name="lq_budget_amt" class="lq_budget_amt" />
                                       <label for="lq_budget_amt">Budget Amount <x-req /></label>
-                                      @error('lq_budget_amt')
-                                          <span class="invalid-feedback" role="alert">
-                                            <strong>{{ $message }}</strong>
-                                          </span>
-                                        @enderror
                                     </div>
                                   </div>
                                   <div class="col-4">
@@ -202,9 +198,10 @@
   'module' => 'project-cash-advances'
 ])
 @include('_partials.jshelpers.currency-format-js')
+@include('_partials.amount-masking-repeater-js')
 <script type="text/javascript">
-  if ($(".lqitem-repeater").length) {
-    $(".lqitem-repeater").repeater({
+  if ($(".repeater").length) {
+    $(".repeater").repeater({
       isFirstItemUndeletable: true,
       show: function () {
         $(this).slideDown();
@@ -232,9 +229,9 @@
 <script type="text/javascript">
   var totalText = $('#total_amt_breakdown');
   var totalinp = $('#budget_amt');
-  var repeater = $(".lqitem-repeater");
+  var repeater = $(".repeater");
   //Iterate through each repeater Textbox and add change event handler
-  repeater.on("change", ".lq_budget_amt", function () {
+  repeater.on("change", ".lq_budget_amtx", function () {
     var total = 0;
     var formatter = new Intl.NumberFormat('en-US', {
       style: 'currency',
