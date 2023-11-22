@@ -1,0 +1,127 @@
+<div class="table-responsive ">
+  <table id="dt-fund-trans" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
+    <thead>
+      <tr>
+        <th id="checksort-rem" class="w-1" style="background: #fff; color: #206bc4;">
+          <input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record">
+        </th>
+        <th style="background: #fff; color: #206bc4;">Fund Code</th>
+        <th style="background: #fff; color: #206bc4;">Trans Date</th>
+        <th style="background: #fff; color: #206bc4;">Description</th>
+        <th style="background: #fff; color: #206bc4;">Withdrawal</th>
+        <th style="background: #fff; color: #206bc4;">Deposit</th>
+        <th style="background: #fff; color: #206bc4;">Balance</th>
+        <th style="background: #fff; color: #206bc4;">Remarks</th>
+        <th style="background: #fff; color: #206bc4;">Reference ID</th>
+        <th style="background: #fff; color: #206bc4;">Source <br/ >Docs</th>
+        <th style="background: #fff; color: #206bc4;">VAT Input</th>
+        <th style="background: #fff; color: #206bc4;">VAT Output</th>
+        {{-- <th style="background: #fff; color: #206bc4;">Tags</th> --}}
+        <th style="background: #fff; color: #206bc4;">Created At</th>
+        <th style="background: #fff; color: #206bc4;"></th>
+      </tr>
+    </thead>
+    <tbody id="entitybody">
+      @forelse ($fundTransactions as $date => $items)
+      <tr>
+        <td colspan="14" style="background-color:#d9e7f3">
+          <div class="d-flex">
+            <div class="font-weight-bold ">{{ $date }}</div>
+            @if($items->first()->hasFundStatement())
+            <a href="{{ route('portal.media-files.retrieve', $items->first()->hasFundStatementFile()->uuid) }}" id="view-bs" target="_blank" class="ms-auto">
+              <i class="ti ti-file-invoice"></i>  View fund Statement
+            </a>
+            @else
+            <label id="upload-bs" class="ms-auto">
+              <input id="input-upload-bs" type="file" style="display:none" />
+              <a data-id="{{ $items->first()->fund_account_id }}" data-group="{{ $date }}" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadfund">
+                <i class="ti ti-upload"></i>  Upload Fund Statement
+              </a>
+            </label>
+            @endif
+
+            @if($items->first()->confirmedBeb())
+            <div class="mx-3">
+              <a href="#" data-beb_date="{{ $items->first()->formattedDate }}" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">
+                <i class="ti ti-circle-check"></i>  Confirmed BEB
+              </a>
+            </div>
+            @else
+            <div class="mx-3">
+              <a data-beb_date="{{ $items->first()->formattedDate }}" id="confirm-beb" class="text-yellow" data-bs-toggle="modal" data-bs-target="#modal-confirm-beb">
+                <i class="ti ti-circle-dashed"></i>  Confirm BEB
+              </a>
+            </div>
+            @endif
+          </div>
+        </td>
+        @foreach ($items as $item)
+          <tr>
+            <td>
+              <input type="checkbox" class="dt-checkboxes form-check-input" value="{{ $item->id }}">
+            </td>
+            <td>
+              <a href="#">{{ $item->code }}</a>
+            </td>
+            <td>{{ date('Y-m-d', strtotime($item->date)) }}</td>
+            <td>{{ $item->desc }}</td>
+            <td>{{ $item->withdrawal }}</td>
+            <td>{{ $item->deposit }}</td>
+            <td >{{ $item->balance }}</td>
+            <td>{{ $item->remarks }}</td>
+            <td>{{ $item->reference }}</td>
+            @if($item->attachments()->first())
+            <td class="text-center">
+              <a href="{{ route('portal.media-files.retrieve', $item->attachments()->first()->uuid) }}" class="file-attach text-center " target="_blank">
+                <i class="ti ti-file" data-bs-toggle="tooltip" data-bs-placement="top" title="Download File"></i>
+              </a>
+            </td>
+            @else
+            <td>-</td>
+            @endif
+            <td>{{ $item->vat_input }}</td>
+            <td>{{ $item->vat_output }}</td>
+            <td>{{ $item->created_at->diffForHumans() }}</td>
+            <td>
+              @can('update fundtransactions')
+                <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addfundTrans"
+                data-id="{{ vaultin($item->code) }}"><i class="ti ti-edit"></i></a>
+                </span>
+                @endcan
+                @can('delete fundtransactions')
+                <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="{{ route('portal.fund-transactions.destroy', $item->id) }}">
+                  <i class="ti ti-trash"></i>
+                </a>
+                @endcan
+                <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover">
+                  <i class="ti ti-dots-vertical"></i>
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href=""><i class="ti ti-eye me-1"></i>View Details</a></li>
+                  <li class="mt-0 mb-0">
+                    <hr class="dropdown-divider">
+                  </li>
+                  <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-symlink me-1"></i>View PRF</a></li>
+                  <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-report me-1"></i>View Liquidation</a></li>
+                  <li>
+                    <hr class="dropdown-divider">
+                  </li>
+                  <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
+                </ul>
+            </td>
+          </tr>
+        @endforeach
+      </tr>
+      @empty
+      <tr>
+        <td colspan="13" class="text-center">
+          @include('_partials.empty-table')
+        </td>
+      </tr>
+      @endforelse
+    </tbody>
+  </table>
+  <div class="px-3">
+    {!! $fundTransactions->render() !!}
+  </div>
+</div>

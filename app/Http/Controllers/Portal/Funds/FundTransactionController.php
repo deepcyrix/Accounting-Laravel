@@ -31,14 +31,22 @@ class FundTransactionController extends Controller
             ['name' => 'Fund Transactions'],
         ];
 
-        $latestAcct = FundAccount::organizationWide()->latest()->first();
-        if (!$latestAcct) {
-            return redirect()->route('portal.fund-accounts.index')
-            ->with('info', 'Please create Fund Account first..');
+        if($request->get('id') == null) {
+            $latestAcct = FundAccount::organizationWide()->latest()->first();
+
+            if(! $latestAcct) {
+                return redirect()->route('portal.fund-accounts.index')
+                    ->with('info', 'Please create Fund Account first..');
+            } else {
+                return redirect()->route('portal.fund-transactions.index', ['id' => vaultin($latestAcct->id)]);
+            }
         }
 
-        if ($request->has('fund_account_id')) {
-            $latestAcct = FundAccount::find(vaultout($request->fund_account_id));
+        $latestAcct = FundAccount::find(vaultout($request->get('id')));
+
+        if(! $latestAcct) {
+            return redirect()->route('portal.fund-accounts.index')
+                ->with('info', 'Error fund id is not found..');
         }
 
         if ($latestAcct->balances()->count() > 1) {
@@ -50,13 +58,29 @@ class FundTransactionController extends Controller
         }
 
         $fundAcctId = $latestAcct->id;
-        $year = date('Y');
-
         $fundAccounts = FundAccount::organizationWide()->get();
+
+        $year = $request->get('year', date('Y'));
+        $search = $request->get('search', '');
+        $perPage = $request->get('perPage', 20);
+        $fundTransactions = FundTransaction::query()
+            ->organizationWide()
+            ->whereFundAccountId($fundAcctId)
+            ->whereYear('date', $year)
+            ->search($search)
+            ->orderBy('date', 'desc')
+            ->paginate($perPage)
+            ->withQueryString();
+
+        $fundTransactions->setCollection($fundTransactions->groupBy('viewDate'));
+
+        if($request->ajax()) {
+            return view('portal.funds.fund-transactions.table', ['fundTransactions' => $fundTransactions]);
+        }
 
         return view(
             'portal.funds.fund-transactions.index',
-            compact('breadcrumbs', 'organization', 'fundAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year')
+            compact('breadcrumbs', 'organization', 'fundAccounts', 'latestAcct', 'acctDate', 'acctBalance', 'year', 'fundTransactions')
         );
     }
 
