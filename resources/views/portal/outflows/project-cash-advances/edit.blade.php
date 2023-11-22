@@ -109,7 +109,8 @@
                                     <div class="form-floating input-icon mb-3">
                                       <span class="input-icon-addon mt-3" style="width:10px;">
                                         ₱
-                                        </span>
+                                      </span>
+
                                       <input type="number" class="form-control lq_budget_amt @error('lq_budget_amt') is-invalid @enderror" name="lq_budget_amt" autocomplete="off" value="{{ $lq->budget_amt }}">
                                       <label for="lq_budget_amt">Budget Amount <x-req /></label>
                                       @error('lq_budget_amt')
@@ -226,7 +227,6 @@
   'modelClass' => get_class($advanceEntry)
 ])
 @include('_partials.jshelpers.currency-format-js')
-
  <script type="text/javascript">
   if ($(".lqitem-repeater").length) {
     $(".lqitem-repeater").repeater({

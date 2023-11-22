@@ -85,44 +85,4 @@
       dropdownParent: $('#project-create-modal')
     });
   </script>
-  <script>
-    $(document).ready(function() {
-        var maskedNumber = 1;
-        var projectAmt = 1.0;
-
-        function updateMaskedNumber(inputValue) {
-            var formattedValue = formatNumber(inputValue);
-
-            $('#maskedNumber').val(formattedValue);
-            projectAmt = inputValue;
-            $('#projectAmt').val(inputValue);
-        }
-
-        function formatNumber(value) {
-            var parts = value.toString().split('.');
-            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-            return parts.join('.');
-        }
-
-        $('#maskedNumber').on('input', function(event) {
-            var inputValue = $(this).val().replace(/,/g, '');
-            updateMaskedNumber(inputValue);
-        });
-
-        $('#maskedNumber').on('change', function() {
-            var maskedNumberValue = $(this).val().replace(/,/g, '');
-            $('#projectAmt').val(maskedNumberValue);
-        });
-
-        function updateDisplayedCost() {
-            var maskedNumberValue = $('#maskedNumber').val();
-            $('#maskedNumber').val(formatNumber(maskedNumberValue));
-        }
-
-        // Trigger update of displayed cost when maskedNumber changes
-        $('#maskedNumber').on('change', updateDisplayedCost);
-
-        updateDisplayedCost();
-    });
-</script>
 @endpush

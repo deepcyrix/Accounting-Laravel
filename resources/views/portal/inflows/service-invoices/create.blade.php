@@ -115,15 +115,15 @@
                         </span>
                       @enderror
                       <table>
-                        <tbody class="sv-breakdowns" data-bind="foreach: breakdowns">
+                        <tbody data-bind="foreach: breakdowns">
                             <tr>
                               <td>
                                 <input placeholder="description" data-bind='value: brk_desc'
-                                class="brkdescription form-control form-control-sm d-inline" style="width: 100%" />
+                                class="form-control form-control-sm d-inline" style="width: 100%" />
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                class="brkqty form-control form-control-sm d-inline" style="width: 100%"
+                                class="form-control form-control-sm d-inline" style="width: 100%"
                                 onkeypress="validateInput(event)" />
                               </td>
                               <td class="text-center">
@@ -147,12 +147,8 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input type="number" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' class="form-control @error('unit_cost') is-invalid @enderror" placeholder="Unit Cost" value="0.00" step="0.1">
-                        @error('unit_cost')
-                          <span class="invalid-feedback" role="alert">
-                            <strong>{{ $message }}</strong>
-                          </span>
-                        @enderror
+                        <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
+                          <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
                     </td>
@@ -307,12 +303,6 @@
     width: '100%',
     placeholder: "Select ATC"
   });
-  // $(document).ready(function () {
-  //   $('.vat_type').select2({
-  //     dropdownAutoWidth: true,
-  //     width: '100%',
-  //   });
-  // });
   $(document).ready(function () {
     $('.serviceselect').select2({
       dropdownAutoWidth: true,
@@ -374,7 +364,33 @@ var ItemLine = function() {
     required: {message:'Item Description is required '} ,
   });
   self.quantity = ko.observable(1);
+  self.maskedNumber = ko.observable(1.0);
   self.unit_cost = ko.observable(1.0);
+  self.updateMaskedNumber = function (data, event) {
+      var inputElement = event.target; // Get the current input element
+      var inputValue = inputElement.value.replace(/,/g, '');
+      var formattedValue = self.formatNumber(inputValue);
+
+      self.maskedNumber(formattedValue);
+      self.unit_cost(inputValue);
+  };
+
+  self.formatNumber = function (value) {
+      var parts = value.toString().split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+  };
+
+  self.displayCost = ko.computed({
+      read: function () {
+          return self.formatNumber(self.maskedNumber());
+      },
+      write: function (value) {
+          var cleanedValue = value.replace(/[^\d.]/g, '');
+          self.maskedNumber(cleanedValue);
+          self.unit_cost(cleanedValue);
+      }
+  });
   self.subtotal = ko.pureComputed(function() {
     return self.quantity() * self.unit_cost();
   });

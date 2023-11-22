@@ -97,7 +97,7 @@
                         <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                       </tr>
                     </thead>
-                    <tbody id="body-lines" data-bind='foreach: lines'>
+                  <tbody id="body-lines" data-bind="foreach: lines">
                       <td>
                       <input type="text" name="item" data-bind="value: item" class="form-control" placeholder="Enter item name.." required>
                       <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
@@ -108,7 +108,7 @@
                                 </select>
                               </td>
                       <td>
-                        <input type="text" data-bind='value: description' class="form-control @error('description') is-invalid @enderror" value="{{ old('item') }}" placeholder="Enter item description.." required>
+                      <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
                         @error('description')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
@@ -481,7 +481,6 @@ var ItemTotal = function() {
 
   self.invItems = ko.observable();
   self.invStatus = ko.observable();
-  self.approver = ko.observable();
   self.atcPercent = ko.observable({{$invoice->tax_code_id}});
   self.downlines = ko.observableArray([new DownLine()]);
   self.lines = ko.observableArray(mappedLine);
@@ -506,7 +505,6 @@ var ItemTotal = function() {
         self.invItems(JSON.stringify(dataToSave));
         return total;
     });
-
     self.vaTable = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatableTotal()});
