@@ -11,24 +11,63 @@
 
 @section('page-styles')
   @include('_partials.tables.styles.header-dark')
+  <style>
+  .border-dashed{
+    border: 2px dashed #206bc4;
+  }
+  .dropzone .dz-preview.dz-image-preview{
+    background-color: transparent;
+  }
+  .dz-progress{
+    display:none;
+  }
+  .dz-error-mark{
+    display:none;
+  }
+  .dz-success-mark{
+    display:none;
+  }
+  .dz-remove{
+    background: transparent;
+    color: #d63939 ;
+    border-color: transparent;;
+  }
+  </style>
 @endsection
 
 @section('content')
-<div class="container-fluid">
-  {{-- <a href="{{ route(userSide().'.'.underscoreToDash(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', vaultin($modelClass->code)) }}" class="btn btn-primary">
-    Go Back
-  </a> --}}
-  <form action="">
-    <label>Attachment Files </label>
-      <div class="dropzone" id="myDropzone"></div>
-    <div id="added-form">
+<div class="d-flex justify-content-center">
+  <div class="card p-3 m-5 mt-4 mb-4" style="width:70%">
+    <div class="container-fluid">
+      {{-- <a href="{{ route(userSide().'.'.underscoreToDash(method_exists($modelClass,'getTableName') ? $modelClass->getTableName() : $modelClass->getTable()).'.show', vaultin($modelClass->code)) }}" class="btn btn-primary">
+        Go Back
+      </a> --}}
+      <form action="">
+        <label class="form-label fs-3">Attachment Files </label>
+          <div class="dropzone dropzone-area border-dashed bg-info-lt" id="myDropzone">
+              <div class="dz-message">
+              <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-upload" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path stroke="none" d="M0 0h24v24H0z" fill="none"></path>
+                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"></path>
+                <polyline points="7 9 12 4 17 9"></polyline>
+                <line x1="12" y1="4" x2="12" y2="16"></line>
+              </svg>
+              Drop Files Here To Upload
+              </div>
+              
+          </div>
+        <div id="added-form">
+        </div>
+        <button type="submit" id="submit-all" class="btn btn-block btn-primary mt-2">
+          <i class="bx bx-check d-block d-sm-none"></i>
+          <span class="d-none d-sm-block"><i class="bx bx-cloud-upload"></i> Upload</span>
+        </button>
+      </form>
     </div>
-    <button type="submit" id="submit-all" class="btn btn-block btn-primary mt-2">
-      <i class="bx bx-check d-block d-sm-none"></i>
-      <span class="d-none d-sm-block"><i class="bx bx-cloud-upload"></i> Upload</span>
-    </button>
-  </form>
+  </div>
 </div>
+
+
 @endsection
 
 @section('vendor-scripts')
@@ -43,7 +82,8 @@
   var myDropzone = new Dropzone("div#myDropzone", {
     url:'{{ route("core.media-files.multipleStore", ["folder"=> $folder,"model"=> class_basename($modelClass),"id" => vaultin($modelClass->code)]) }}', // This will be the url where the action attribute
     autoProcessQueue: false, // false for autoprocessQueue since it will be use along with the other data
-    addRemoveLinks: true, // This include the remove button
+    addRemoveLinks: true,
+    dictRemoveFile: "Remove", // This include the remove button
     parallelUploads: 10,
     maxFiles: 10,
     maxFilesize: 10, // MB
@@ -66,22 +106,19 @@
           this.removeFile(file);
         }
         $('#added-form').append(`<div class="row" id="`+file.upload.uuid+`">
-              <div class="col-12">
-                <label for="">`+file.name+`</label>
-              </div>
-              <div class="col-6">
+              <div class="col-6 mt-2">
                 <div class="form-group">
-                  <label for="name">File Name
+                  <label for="name" class="form-label fs-4">File Name
                     <strong>
                       <sup class="text-danger">*</sup>
                     </strong>
                   </label>
-                  <input type="text" name="name" id="name`+file.upload.uuid+`" class="form-control" required>
+                  <input type="text" name="name" id="name`+file.upload.uuid+`" value="`+file.name+`" class="form-control" required>
                 </div>
               </div>
-              <div class="col-5">
+              <div class="col-5 mt-2">
                 <div class="form-group">
-                  <label for="remarks">Remarks</label>
+                  <label for="remarks" class="form-label fs-4">Remarks</label>
                   <textarea type="text" name="remarks" id="remarks`+file.upload.uuid+`" class="form-control"  rows="3" maxchar="250"></textarea>
                 </div>
               </div>
