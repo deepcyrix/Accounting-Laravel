@@ -146,7 +146,7 @@
                       </div>
                     </td>
                     <td>
-                      <select id="termSelect" class="form-control" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }'>
+                      <select id="termSelect" class="form-control termSelect" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }'>
                         <!-- dynamic elements -->
                         <option value="" disabled selected>Select %</option>
                       </select>
@@ -548,12 +548,12 @@ var ItemTotal = function() {
   self.zeroRated = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.zeroRated()});
-      return vat;
+      return vat.toFixed(2);
   });
   self.vatExempt = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatExempt()});
-      return vat;
+      return vat.toFixed(2);
   });
 
   self.grandVatTotal = ko.pureComputed(function() {

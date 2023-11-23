@@ -9,7 +9,7 @@ $(document).ready(function() {
         type: 'GET',
         url: '/get-term-amount/' + id,
     }).then(function (response) {
-      unit_cost.change().val(response.amount);
+      unit_cost.val(response.amount).trigger('change');
     });
   });
 });
