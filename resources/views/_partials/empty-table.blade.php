@@ -1,3 +1,8 @@
+<style>
+  .empty{
+    justify-content: right;
+  }
+</style>
 <div class="empty">
   <div class="mb-4">
     <img src="{{ asset('doi/assets/illustrations/No data-amico.svg') }}" height="128" alt="">

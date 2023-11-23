@@ -32,7 +32,7 @@
   .trlabel {
     text-align: left;
     font-weight: 500;
-    font-size: 0.8rem;
+    font-size: 12.8px;
   }
   .trstrong {
     text-align: left;

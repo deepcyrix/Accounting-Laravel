@@ -166,8 +166,10 @@
                         <div class="mb-2">
                           <input type="hidden" name="total_amt_breakdown_inp" id="total_amt_breakdown_inp" data-bind='value: grandTotal()' >
                           <input type="hidden" name="brk_lines" data-bind='value: soItems'>
-                          <strong>Total:</strong>
-                          <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
+                          <div class="d-flex">
+                            <strong class="me-2">Total:</strong>
+                            <strong id="total_amt_breakdown" style="border-bottom-style: double;"><h4 data-bind='text: formatCurrency(grandTotal())'></h4></strong>
+                          </div>
                           <strong id="breakdown_cta"></strong>
                         </div>
                       </tr>
