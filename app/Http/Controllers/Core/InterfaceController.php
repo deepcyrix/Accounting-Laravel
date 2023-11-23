@@ -124,6 +124,7 @@ class InterfaceController extends Controller
                 return response()->json([
                     'itemText' => $si->name,
                     'description' => $si->description,
+                    'vat_type' => $si->vat_type,
                     'breakdowns' => $breakdowns,
                 ]);
             }
@@ -131,6 +132,7 @@ class InterfaceController extends Controller
             return response()->json([
                 'itemText' => $si->name,
                 'description' => $si->description,
+                'vat_type' => $si->vat_type,
                 'breakdowns' => null,
             ]);
         }

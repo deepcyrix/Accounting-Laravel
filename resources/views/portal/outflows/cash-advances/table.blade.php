@@ -13,7 +13,7 @@
           <th class="dtheader">(over)/under budget</th>
           <th class="dtheader">@sortablelink('payment_request_id', 'PRFID')<x-sorter/></th>
           <th class="dtheader">@sortablelink('request_date', 'Request Date')<x-sorter/></th>
-          <th class="dtheader">Project</th>
+          {{-- <th class="dtheader">Project</th> --}}
           <th class="dtheader text-center">@sortablelink('created_at', 'Created At')<x-sorter/></th>
           <th class="dtheader text-center">@sortablelink('creator_id', 'Created By')<x-sorter/></th>
           <th class="dtheader text-center">Actions</th>
@@ -82,9 +82,9 @@
           <td>
             {{ date('M d, Y', strtotime($advanceEntry->request_date)) }}
           </td>
-          <td>
+          {{-- <td>
             {{ $advanceEntry->paymentRequest? $advanceEntry->paymentRequest->project->name:'-' }}
-          </td>
+          </td> --}}
           <td class="text-center">{{ $advanceEntry->created_at->diffForHumans() }}</td>
           <td class="text-center">{{ $advanceEntry->creator_id == auser()->id? 'You': $advanceEntry->creator->full_name }}</td>
           <td class="text-end">

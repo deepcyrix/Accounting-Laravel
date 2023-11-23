@@ -40,15 +40,10 @@
                   <span class="fw-semibold">{{ date('M d, Y', strtotime($invoice->due_date)) }}</span>
                 </div>
 
-            {{-- Added Project field in Sales Order --}}
                 <div class="mb-2">
                   <span class="me-1">Project:</span>
                   <span class="fw-semibold">{{ $invoice->project->name }}</span>
                 </div>
-                {{-- <div class="mb-2">
-                  <span class="me-1">Status:</span>
-                  <span class="fw-semibold">{{ $order->currentStatus()->name }}</span>
-                </div> --}}
 
               </div>
             </div>
@@ -94,7 +89,6 @@
                       @else
                         <td class="text-center">{{ $invi->qty }}%</td>
                       @endif
-                      {{-- <td class="text-center">{{ monefy($invi->unit_cost) }}</td> --}}
                       <td class="text-end">{{ monefy($invi->subtotal) }}</td>
                     </tr>
                   @endforeach
@@ -108,6 +102,7 @@
               <div id="doc-notes" class="mt-5 ps-3 pe-4">
                 <p>
                   @include('_partials.forms.fields.sanitized-tags', ['content' => $invoice->public_notes])
+                </p>
               </div>
 
               <div id="total-breakdown" class="ms-auto pt-4 px-2">

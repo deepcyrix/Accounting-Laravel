@@ -101,7 +101,7 @@
                         <option value="" selected disabled>Select Item</option>
                       </select>
                       <input type="hidden" name="itemText" class="itemText" data-bind="value: itemText">
-                      <select name="vat_type" id="vat_type" class="form-control mt-2" data-bind="value: vat_type">
+                      <select name="vat_type" id="vat_type" class="form-control mt-2 vat_type" data-bind="value: vat_type">
                         <option value="" selected disabled>Select VAT Type</option>
                         <option value="VATable">VAT Sales</option>
                         <option value="VAT Zero_Rated">Zero Rated</option>
@@ -133,8 +133,8 @@
                               </td>
                             </tr>
                         </tbody>
-                    </table>
-                    <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                      </table>
+                      <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
                     </td>
                     <td>
                       <div class="input-icon">
@@ -146,7 +146,7 @@
                       </div>
                     </td>
                     <td>
-                      <select id="termSelect" class="form-control" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }'>
+                      <select id="termSelect" class="form-control termSelect" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }'>
                         <!-- dynamic elements -->
                         <option value="" disabled selected>Select %</option>
                       </select>
@@ -404,10 +404,36 @@ var DownLine = function(rootViewModel){
 
 var ItemLine = function(rootViewModel) {
   var self = this;
-  self.item = ko.observable().extend({
-    required: {message:'Item Name is required '} ,
-  });
+  self.item = ko.observable();
   self.itemText = ko.observable();
+
+  self.item.subscribe(function (serviceItemId) {
+    if (serviceItemId) {
+      $.ajax({
+        url: '/get-service-details/' + serviceItemId,
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+          self.itemText(data.itemText);
+          self.description(data.description);
+          self.vat_type(data.vat_type);
+          self.breakdowns.removeAll();
+          if (data.breakdowns && data.breakdowns.length > 0) {
+            data.breakdowns.forEach(function (breakdown) {
+              var newBreakdown = new ItemBreakdown();
+              newBreakdown.brk_desc(breakdown.description);
+              newBreakdown.brk_qty(breakdown.qty);
+              self.breakdowns.push(newBreakdown);
+            });
+          }
+        },
+        error: function (error) {
+          console.error(error);
+        }
+      });
+    }
+  });
+
   self.description = ko.observable().extend({
     required: {message:'Item Description is required '} ,
   });
@@ -548,12 +574,12 @@ var ItemTotal = function() {
   self.zeroRated = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.zeroRated()});
-      return vat;
+      return vat.toFixed(2);
   });
   self.vatExempt = ko.pureComputed(function() {
       var vat = 0;
       $.each(self.lines(), function() { vat += this.vatExempt()});
-      return vat;
+      return vat.toFixed(2);
   });
 
   self.grandVatTotal = ko.pureComputed(function() {
