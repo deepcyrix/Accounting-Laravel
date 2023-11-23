@@ -133,8 +133,8 @@
                               </td>
                             </tr>
                         </tbody>
-                    </table>
-                    <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                      </table>
+                      <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
                     </td>
                     <td>
                       <div class="input-icon">
@@ -404,10 +404,36 @@ var DownLine = function(rootViewModel){
 
 var ItemLine = function(rootViewModel) {
   var self = this;
-  self.item = ko.observable().extend({
-    required: {message:'Item Name is required '} ,
-  });
+  self.item = ko.observable();
   self.itemText = ko.observable();
+
+  self.item.subscribe(function (serviceItemId) {
+    if (serviceItemId) {
+      $.ajax({
+        url: '/get-service-details/' + serviceItemId,
+        method: 'GET',
+        dataType: 'json',
+        success: function (data) {
+          self.itemText(data.itemText);
+          self.description(data.description);
+          self.vat_type(data.vat_type);
+          self.breakdowns.removeAll();
+          if (data.breakdowns && data.breakdowns.length > 0) {
+            data.breakdowns.forEach(function (breakdown) {
+              var newBreakdown = new ItemBreakdown();
+              newBreakdown.brk_desc(breakdown.description);
+              newBreakdown.brk_qty(breakdown.qty);
+              self.breakdowns.push(newBreakdown);
+            });
+          }
+        },
+        error: function (error) {
+          console.error(error);
+        }
+      });
+    }
+  });
+
   self.description = ko.observable().extend({
     required: {message:'Item Description is required '} ,
   });

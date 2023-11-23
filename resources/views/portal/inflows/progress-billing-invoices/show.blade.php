@@ -70,7 +70,6 @@
                         <td>
                           <div class="main-item fw-bold">{{ $invi->description }}</div>
                           @foreach($invi->itemBreakdowns as $sb)
-                          {{ dd($invi->itemBreakdowns) }}
                           <div class="sub-item">{{ $sb->description }}</div>
                           @endforeach
                         </td>
