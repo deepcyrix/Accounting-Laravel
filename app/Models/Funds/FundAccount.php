@@ -69,6 +69,11 @@ class FundAccount extends Model
         return $this->belongsTo(Currency::class);
     }
 
+    public function transactions()
+    {
+        return $this->hasMany(FundTransaction::class);
+    }
+
     public function scopeDateBalance($query, $date)
     {
         return $query->where('date', $date)->latest();
