@@ -15,7 +15,16 @@
   </div> --}}
 </a>
 <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-  <a href="{{ route('account.profile') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-settings me-1"></i>My Account</a>
+    <div class="dropdown-item d-flex">
+      <span class="avatar avatar-sm rounded-circle me-2"
+        id="attachment-span-tag" style="height:40px;width:40px;">{{ auser()->initialName() }}
+      </span>
+      <div class="d-flex flex-column">
+        {{ auser()->full_name }}
+        <span class="text-muted">Admin</span>
+      </div>
+    </div>
+    <a href="{{ route('account.profile') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-settings me-1"></i>My Account</a>
     @auth
       <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
         <i class="ti ti-door-exit me-1"></i>Logout
