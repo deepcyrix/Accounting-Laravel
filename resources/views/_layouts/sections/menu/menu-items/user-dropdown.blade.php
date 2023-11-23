@@ -24,9 +24,9 @@
         <span class="text-muted">Admin</span>
       </div>
     </div>
-    <a href="{{ route('account.profile') }}" class="dropdown-item {{ activeMenu('account.profile') }}"><i class="ti ti-settings me-1"></i>My Account</a>
+    <a href="{{ route('account.profile') }}" class="dropdown-item {{ activeMenu('account.profile') }} ps-3"><i class="ti ti-settings me-1"></i>My Account</a>
     @auth
-      <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+      <a class="dropdown-item ps-3" href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
         <i class="ti ti-door-exit me-1"></i>Logout
       </a>
       <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
