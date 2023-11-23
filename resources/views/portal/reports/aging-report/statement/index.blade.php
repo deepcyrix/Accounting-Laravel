@@ -79,7 +79,144 @@
         <div id="salesinvoice-doc" class="doc-preview card border-1 mb-3">
           <div id="form-printable" class="card-body">
             @include('_partials.displays.org-info', ['organization' => $organization])
-            <section id="doc-header">
+
+            <section id="invoice-header">
+              <div class="d-flex justify-content-between">
+                <div class="invoice-to px-4">
+                  <p class="fw-bold fs-3 mb-1 subtitle">Customer:</p>
+                  <p id="customer-name" class="fw-bold mb-1">Thomas Shelby</p>
+                  <div class="mb-1">
+                    <span class="me-1">Address:</span>
+                    <span id="customer-address1"  class="fw-semibold">Shelby Company Limited</span>
+                    <div id="customer-address2" class="fw-semibold" style="">Small Heath, B10 0HF, UK</div>
+                  </div>
+                  <div class="mb-1">
+                     <span class="me-1">TIN:</span>
+                     <span id="customer-tin">718-986-606</span>
+                  </div>
+                  <div class="mb-1">
+                     <span class="me-1">Email:</span>
+                     <span id="customer-email">peakyFBlinders@gmail.com</span>
+                  </div>
+                  <div class="mb-1">
+                     <span class="me-1">Contact:</span>
+                     <span id="customer-contact">0929-123-3456</span>
+                  </div>
+                </div>
+                <div class="invoice-info px-4" style="margin-top:-6px;">                  <p id="form-control-no" class="subtitle mb-2">SOA#221005000001</p>
+                  <div class="mb-2">
+                    <span class="me-1">Date Issued:</span>
+                    <span class="fw-semibold">Aug 25, 2021</span>
+                  </div>
+                  <div class="mb-2">
+                    <span class="me-1">Billing Period:</span>
+                    <span class="fw-semibold">Jul 01, 2021 - Aug 30, 2021</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section id="doc-items">
+              <h1 class="text-center fw-bold mt-3 mb-0">STATEMENT OF ACCOUNT</h1>
+              <hr class="mt-1" />
+              <div class="table-responsive px-2">
+                <table id="doc-items-list" class="table border-top">
+                  <thead>
+                    <tr>
+                      <th>INV ID</th>
+                      <th>Invoice Date</th>
+                      <th>Due Date</th>
+                      <th class="text-end">Invoice Amount</th>
+                      <th class="text-end">Payment Received</th>
+                      <th class="text-end">Outstanding</th>
+                      <th class="text-center">Days Overdue</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>231122000001</td>
+                      <td>Jan 18,2021</td>
+                      <td>Jan 25,2021</td>
+                      <td class="text-end">600,000</td>
+                      <td class="text-end">0</td>
+                      <td class="text-end">600,000</td>
+                      <td class="text-center">98</td>
+                    </tr>
+                    <tr>
+                      <td>231122000014</td>
+                      <td>Jan 18,2021</td>
+                      <td>Jan 25,2021</td>
+                      <td class="text-end">600,000</td>
+                      <td class="text-end">0</td>
+                      <td class="text-end">600,000</td>
+                      <td class="text-center">98</td>
+                    </tr>
+                    <tr>
+                      <td>231122000022</td>
+                      <td>Jan 18,2021</td>
+                      <td>Jan 25,2021</td>
+                      <td class="text-end">600,000</td>
+                      <td class="text-end">0</td>
+                      <td class="text-end">600,000</td>
+                      <td class="text-center">98</td>
+                    </tr>
+                    <tr>
+                      <td>231122000101</td>
+                      <td>Jan 18,2021</td>
+                      <td>Jan 25,2021</td>
+                      <td class="text-end">600,000</td>
+                      <td class="text-end">0</td>
+                      <td class="text-end">600,000</td>
+                      <td class="text-center">98</td>
+                    </tr>
+                  </tbody>
+                  <tfooter>
+                    <tr id="total-1">
+                      <td class="text-end py-2" colspan="3">TOTAL</td>
+                      <td class="text-end py-2">₱ 2,400,000</td>
+                      <td class="text-end py-2">₱ 0</td>
+                      <td class="text-end py-2">₱ 2,400,000</td>
+                      <td></td>
+                    </tr>
+                  </tfooter>
+                </table>
+              </div>
+            </section>
+
+            <section id="payment-info" class="pt-4">
+              <div class="row py-sm-3 px-3">
+                <div class="col-md-7 col-print-7 mb-md-0 mb-1">
+                  <div class="mb-3 pe-4">
+                    <p>
+                      <strong>Payment Options:</strong>
+                      <p>*Cash : deposit to Asian United Bank (AUB): SolarNRG Philippines Inc. - 059-01-000063-1 <br>
+                      **Check : please make checks payable to SOLARNRG PHILIPPINES INC.</p>
+                    </p>
+                  </div>
+                </div>
+                <div class="col-md-5 col-print-5 d-flex justify-content-end">
+                  <table id="breakdowns" class="table text-end ps-5 mb-5">
+                    <tbody>
+                      <tr class="bg-muted-lt"><td class="text-center subheader fs-5" colspan="2">Billing Summary:</td></tr>
+                      <tr>
+                        <td>Invoice Amount:</td> 
+                        <td>₱2,400,000</td>
+                      </tr>
+                      <tr>
+                        <td>Payment Received:</td> 
+                        <td>₱0</td>
+                      </tr>
+                      <tr id="total-1">
+                        <td>Outstanding:</td> 
+                        <td>₱2,400,000</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+
+            {{-- <section id="doc-header">
               <div class="d-flex justify-content-between">
                 <div class="invoice-info px-4" style="margin-top:-6px;">
                   <span class="fw-bold form-title">STATEMENT OF ACCOUNT</span>
@@ -100,7 +237,6 @@
                 </div>
               </div>
             </section>
-
             <section id="doc-items" class="pt-4">
               <div class="table-responsive px-2">
                 <table id="doc-items-list" class="table border-top">
@@ -150,7 +286,7 @@
                   </tbody>
                 </table>
               </div>
-            </section>
+            </section> --}}
           </div>
         </div>
       @endif
