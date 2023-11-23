@@ -36,7 +36,7 @@
 
           <section id="calf-body" class="outflow-body px-5 mb-3">
             <div class="table-responsive px-2">
-              <table id="tbl-info" class="table-vcenter">
+              <table id="tbl-info" class="table-vcenter w-100">
                     <tbody>
                    <tr class="row">
                     <td class="col-3"><label class="form-label mb-0">Project Name:</label></td>
@@ -93,7 +93,7 @@
                         <tr>
                     <th class="p-2">ID</th>
                     <th class="p-2">Budget Item</th>
-                    <th class="p-2">Budget Amount</th>
+                    <th class="p-2 text-center">Budget Amount</th>
                     <th class="p-2">Purpose</th>
                         </tr>
                       </thead>
@@ -102,7 +102,7 @@
                         <tr>
                     <td class="p-2">SD{{ $lq->code }}</td>
                     <td class="p-2">{{ $lq->budget_item }}</td>
-                    <td class="p-2 text-end">{{ monefy($lq->budget_amt) }}</td>
+                    <td class="p-2 text-center">{{ monefy($lq->budget_amt) }}</td>
                     <td class="p-2">{{ $lq->purpose }}</td>
                         </tr>
                   @empty

@@ -38,8 +38,8 @@
                   <table class="table table-bordered table-vcenter" style="border-color:black;">
                     <tbody>
                       <tr id="ca-widget" style="display:none;">
-                        <td class="col-4 trlabel ps-2">Related Cash Advance:</td>
-                        <td class="col-8 p-1">
+                        <td class="col-3 trlabel ps-2">Related Cash Advance:</td>
+                        <td class="col-9 p-1">
                           <select class="form-control calfselect" name="cash_advance_id" id="ca-select">
                             <option selected disabled>Select</option>
                             @foreach($cashAdvances as $ca)
@@ -49,8 +49,8 @@
                         </td>
                       </tr>
                       <tr id="pca-widget" style="display:none;">
-                        <td class="col-4 trlabel ps-2">Related Project Cash Advance:</td>
-                        <td class="col-8 p-1">
+                        <td class="col-3 trlabel ps-2">Related Project Cash Advance:</td>
+                        <td class="col-9 p-1">
                           <select class="form-control calfselect" name="project_cash_advance_id" id="pca-select">
                             <option selected disabled>Select</option>
                             @foreach($projectCashAdvances as $pca)
@@ -60,8 +60,8 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Requested By:</td>
-                        <td class="col-8 ps-2" id="ca_requestor_readonly" style="display:none;">
+                        <td class="col-3 trlabel ps-2">Requested By:</td>
+                        <td class="col-9 ps-2" id="ca_requestor_readonly" style="display:none;">
                           <span id="requestor_readonly_span"></span>
                         </td>
                         <td class="col-8 p-1" id="ca_requestor_required">
@@ -74,8 +74,8 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Request Date:</td>
-                        <td class="col-8 p-1">
+                        <td class="col-3 trlabel ps-2">Request Date:</td>
+                        <td class="col-9 p-1">
                           <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" required value="{{ date('Y-m-d') }}">
                           @error('request_date')
                             <span class="invalid-feedback" role="alert">
@@ -85,8 +85,8 @@
                         </td>
                       </tr>
                       <tr>
-                        <td class="col-4 trlabel ps-2">Type of Request:<br><i>(Check the box)</i></td>
-                        <td class="col-8 trstrong p-1" id="rtype_conf">
+                        <td class="col-3 trlabel ps-2">Type of Request:<br><i>(Check the box)</i></td>
+                        <td class="col-9 trstrong p-1" id="rtype_conf">
                           <table>
                             <tbody>
                               <tr>
@@ -287,7 +287,7 @@
                         <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
                           <span id="project_readonly_span"></span>
                         </td>
-                        <td class="col-8 p-1" id="ca_project_required">
+                        <td class="col-8 p-2" id="ca_project_required">
                           @include('_partials.forms.fields.projects-dropdown')
                         </td>
                       </tr>

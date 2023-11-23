@@ -73,21 +73,21 @@
                 </div>
               </div>
               <div class="row cvitem-repeater">
-                <table data-repeater-list="cv_item_group" class="table {{-- table-bordered  --}}table-hover">
+                <table data-repeater-list="cv_item_group" class="table table-hover">
                   <div class="text-end mb-1">
                     <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-repeater-create><i class="ti ti-code-plus"></i>Add Item</button>
                   </div>
                   <thead>
                     <tr>
-                      <th class="col-md-9">Particulars(Describe nature of transaction):</th>
-                      <th class="col-md-3">Amount:</th>
+                      <th class="col-md-8">Particulars(Describe nature of transaction):</th>
+                      <th class="col-md-4 text-end">Amount:</th>
                       <th class="col"></th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr data-repeater-item>
                       <td class="p-2">
-                        <input type="text" aria-label="Particular Item" name="particular_item" class="form-control @error('particular_item') is-invalid @enderror " placeholder="Particular Item">
+                        <input type="text" aria-label="Particular Item" name="particular_item" class="form-control @error('particular_item') is-invalid @enderror" placeholder="Particular Item">
                         @error('particular_item')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
@@ -99,7 +99,7 @@
                           <span class="input-icon-addon" style="width:10px">
                             &#x20B1;
                           </span>
-                          <input type="number" name="particular_amt" class="form-control particular_amt @error('particular_amt') is-invalid @enderror" placeholder="Amount" value="0.00" step="0.1">
+                          <input type="number" name="particular_amt" class="form-control particular_amt @error('particular_amt') is-invalid @enderror text-end" placeholder="Amount" value="0.00" step="0.1" style="padding-right:1.5em">
                           @error('particular_amt')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -117,14 +117,14 @@
                   <tfoot>
                     <tr>
                       <td class="text-end fw-bold">
-                        TOTAL:
+                        <span class="me-2">TOTAL:</span>
                       </td>
-                      <td>
+                      <td class="text-end" style="font-size: 15px;">
                         @if($pr)
                           <input type="hidden" name="prid" value="{{ $prid }}">
                         @endif
                         <input type="hidden" name="total_amt" id="total_amt" value="0.00">
-                        <span id="total_amt_breakdown">&#x20B1; 0.00</span>
+                        <span id="total_amt_breakdown" class="me-2">&#x20B1; 0.00</span>
                         <input type="hidden" name="status" value="draft" id="cv_status">
                       </td>
                       <th class="col"></th>

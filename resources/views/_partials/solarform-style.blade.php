@@ -31,18 +31,17 @@
   }
   .trlabel {
     text-align: left;
-    font-weight: 800;
-    font-size: 16px;
+    font-weight: 500;
+    font-size: 0.8rem;
   }
   .trstrong {
     text-align: left;
-    font-weight: 500;
-    font-size: 15px;
+    font-weight: 500;zwww
   }
   .trline {
     text-align: left;
     font-weight: 500;
-    font-size: 16px;
+    /* font-size: 16px; */
   }
   .trnorm {
     line-height: -10px;
@@ -59,7 +58,7 @@
     background-size: 18px !important;
     border-width: 4px !important;
     border-radius: 0px !important;
-  }
+  }z
   .no-bb{
     border-bottom-width:0px !important;;
   }
