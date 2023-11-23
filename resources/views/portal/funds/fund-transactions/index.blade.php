@@ -108,10 +108,11 @@
               <div class="col-5 me-0">
                 <div class="form-floating">
                   <input type="hidden" name="rec_fund_account" id="rec_fund_account" value="{{ $latestAcct->id }}">
+                  <input type="hidden" name="vault_rec_fund_account" id="vault_rec_fund_account" value="{{ vaultin($latestAcct->id) }}">
                   <select class="form-select filter-select" name="fund_account_id" id="sel_fund_account" aria-label="Select Fund Account">
                     <option value="" selected disabled>--</option>
                     @foreach($fundAccounts as $fundAcct)
-                    <option data-filter="{{$fundAcct->label}}" value="{{ $fundAcct->id }}" {{ $latestAcct->id == $fundAcct->id? 'selected':'' }}>{{ $fundAcct->label }}</option>
+                    <option data-filter="{{$fundAcct->label}}" value="{{ $fundAcct->id }}" {{ $latestAcct->id == $fundAcct->id? 'selected':'' }} data-vault={{ vaultin($fundAcct->id) }}>{{ $fundAcct->label }}</option>
                     @endforeach
                   </select>
                   <label for="sel_fund_account">Fund Account</label>
@@ -227,31 +228,94 @@
     <div class="col-sm-12 mb-3">
       <div class="card">
         <div class="card-body">
-          <table id="dt-fund-trans" class="table table-responsive card-table table-vcenter text-nowrap datatable zero-configuration hover" style="width:100%">
-            <thead>
-              <tr>
-                <th id="checksort-rem" class="w-1" style="background: #fff; color: #206bc4;">
-                  <input class="form-check-input m-0 align-middle checkAll" type="checkbox" aria-label="Select all record">
-                </th>
-                <th style="background: #fff; color: #206bc4;">Fund Code</th>
-                <th style="background: #fff; color: #206bc4;">Trans Date</th>
-                <th style="background: #fff; color: #206bc4;">Description</th>
-                <th style="background: #fff; color: #206bc4;">Withdrawal</th>
-                <th style="background: #fff; color: #206bc4;">Deposit</th>
-                <th style="background: #fff; color: #206bc4;">Balance</th>
-                <th style="background: #fff; color: #206bc4;">Remarks</th>
-                <th style="background: #fff; color: #206bc4;">Reference ID</th>
-                <th style="background: #fff; color: #206bc4;">Source <br/ >Docs</th>
-                <th style="background: #fff; color: #206bc4;">VAT Input</th>
-                <th style="background: #fff; color: #206bc4;">VAT Output</th>
-                {{-- <th style="background: #fff; color: #206bc4;">Tags</th> --}}
-                <th style="background: #fff; color: #206bc4;">Created At</th>
-                <th style="background: #fff; color: #206bc4;"></th>
-              </tr>
-            </thead>
-            <tbody id="entitybody">
-            </tbody>
-          </table>
+          <div class="row">
+            <div class="col-lg-6">
+              <div class="d-flex mb-1">
+                <div class="dropdown me-1">
+                  <a name="perPage" href="#" class="btn dropdown-toggle" data-bs-toggle="dropdown">Per page {{ request('perPage', '20') }}</a>
+                  <div class="dropdown-menu">
+                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => vaultin($latestAcct->id), 'perPage' => 10]) }}">10</a>
+                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => vaultin($latestAcct->id), 'perPage' => 20]) }}">20</a>
+                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => vaultin($latestAcct->id), 'perPage' => 50]) }}">50</a>
+                    <a class="dropdown-item" href="{{ route('portal.fund-transactions.index', ['id' => vaultin($latestAcct->id), 'perPage' => 100]) }}">100</a>
+                  </div>
+                </div>
+                <button type="button" class="btn btn-outline-primary mx-1" id="filter-btn">
+                  <i class="ti ti-filter icon me-0"></i>
+                </button>
+                @can('export fundtransactions')
+                  <a class="btn btn-outline-primary" href="{{ route('portal.reports.fund-transactions-xlsx')}}">
+                    <i class="ti ti-database-export me-1"></i> Export
+                  </a>
+                @endcan
+                @can('import fundtransactions')
+                  <a data-bs-toggle="modal" data-bs-target="#entity-import" class="btn btn-outline-primary">
+                    <i class="ti ti-database-import me-1"></i> Import
+                  </a>
+                @endcan
+              </div>
+            </div>
+            <div class="col">
+              <div class="d-flex justify-content-lg-end mb-1">
+                <div class="mx-1">
+                  @include('_partials.forms.search')
+                </div>
+                @can('create fundtransactions')
+                  <div class="dropdown">
+                    <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+                      <i class="ti ti-plus me-1"></i> Create Entry
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                      <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addfundTrans" onclick="toggleDeposit()" role="button" aria-controls="#addfundTrans">
+                        <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
+                      </a>
+                      <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addfundTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addfundTrans" id="withdrawal-link">
+                        <i class="ti ti-chart-arrows me-2"></i> Withdrawal
+                      </a>
+                    </div>
+                  </div>
+                @endcan
+                @canany(['import fundtransactions', 'export fundtransactions', 'batch-delete fundtransactions'])
+                    <div class="dropdown">
+                      <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
+                        <i class="ti ti-command me-1"></i> Bulk Actions
+                      </button>
+                      <div class="dropdown-menu dropdown-menu-end">
+                        <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
+                          <i class="ti ti-trash me-2"></i> Delete Selected
+                        </a>
+                        <a
+                          class="dropdown-item"
+                          data-bs-target="#datePeriod"
+                          data-bs-toggle="modal"
+                          data-id="`+ fundAcctId +`"
+                          id="datePeriod_btn"
+                          >
+                          <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
+                        </a>
+                        <a
+                          class="dropdown-item"
+                          data-bs-target="#bulk-export"
+                          data-bs-toggle="modal"
+                          id="export_btn"
+                          >
+                          <i class="ti ti-file-export me-2"></i> Export as xlxs
+                        </a>
+                        <a
+                          class="dropdown-item"
+                          data-bs-target="#bulk-export-to-pdf"
+                          data-bs-toggle="modal"
+                          id="export_to_pdf_btn"
+                          >
+                          <i class="ti ti-file-export me-2"></i> Export as PDF
+                        </a>
+                      </div>
+                    </div>
+                  @endcan
+              </div>
+            </div>
+          </div>
+          @include('portal.funds.fund-transactions.table')
         </div>
       </div>
     </div>
@@ -701,6 +765,8 @@
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
 @include('_partials.jshelpers.currency-format-js')
+@include('_partials.forms.search-js')
+
 <script>
   $(".fundsel").select2({
     placeholder: "Select fund",
@@ -718,337 +784,23 @@
 </script>
 <script>
 $(document).ready(function(){
-  xfund_account_id = $('#rec_fund_account').val();
-  xyear = $('#sel_year').val();
-  $('#dt-fund-trans').DataTable().destroy();
-  load_table(xfund_account_id, xyear);
-});
+  $('#sel_year').on('change', function (data) {
+    var xfund_account_id = $('#vault_rec_fund_account').val();
+    var year = $('#sel_year').find(":selected").val();
+    var actionUrl = route('portal.fund-transactions.index', {id: xfund_account_id, year: year});
 
-function formatDate(dateString) {
-  const dateParts = dateString.split('-');
-  const year = dateParts[0].slice(-2);
-  const month = getMonthName(parseInt(dateParts[1]));
-  const day = dateParts[2];
-  return `${day}-${month}-${year}`;
-}
-
-function getMonthName(month) {
-  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-  return monthNames[month - 1];
-}
-
-function load_table(xfund_account_id, xyear) {
-  // $('[data-toggle="tooltip"]').tooltip();
-  var table = $('#dt-fund-trans').removeAttr('width').DataTable( {
-    ajax: {
-      url:"{{ route('portal.fund-transactions.fetch') }}",
-      type:"POST",
-      data:{
-        _token:"{{ csrf_token() }}",
-        xfund_account_id: xfund_account_id,
-        xyear: xyear,
-      },
-      dataType: "json",
-      },
-      order: [[2, 'asc'], [12, 'desc']],
-      columns: [
-        { "data": "id" },
-        { "data": "code" },
-        { "data": "date" },
-        { "data": "desc" },
-        { "data": "withdrawal" },
-        { "data": "deposit" },
-        { "data": "balance" },
-        { "data": "remarks" },
-        { "data": "reference" },
-        { "data": "source_doc" },
-        { "data": "vat_input" },
-        { "data": "vat_output" },
-        { "data": "created_at" },
-        { "data": "id" },
-      ],
-      scrollX: true,
-      fixedColumns: {
-        left: 4
-      },
-      // autoWidth: false,
-      rowGroup: {
-        startRender: function (rows, group) {
-          var fundStatementAttached = false;
-          var confirmedBEB = false;
-          var fundAcctId = $('#sel_fund_account').val();
-          var that_data = null;
-          rows.every(function () {
-            var data = this.data();
-            that_data = data;
-            if(data.with_fund_statement){
-              fundStatementAttached = true;
-            }
-
-            if (data.confirmed_beb) {
-              confirmedBEB = true;
-            }
-            return true;
-          });
-
-          var beforeConfirm = '<div class="mx-3">' +
-                          '<a data-beb_date="' + group + '" id="confirm-beb" class="text-yellow" data-bs-toggle="modal" data-bs-target="#modal-confirm-beb">' +
-                            '<i class="ti ti-circle-dashed"></i>  Confirm BEB' +
-                          '</a>' +
-                        '</div>';
-
-          var afterConfirm = '<div class="mx-3">' +
-                        '<a href="#" data-beb_date="' + group + '" id="unconfirmed-beb" target="_blank" class="text-green" data-bs-toggle="modal" data-bs-target="#modal-unconfirm-beb">' +
-                          '<i class="ti ti-circle-check"></i>  Confirmed BEB' +
-                        '</a>' +
-                      '</div>';
-          var formattedDate = formatDate(group);
-          var html = '<tr><td colspan="14" style="background-color:#d9e7f3">' +
-                      '<div class="d-flex">' +
-                        '<div>' + formattedDate + '</div>';
-
-          if (fundStatementAttached) {
-            html += '<div class="ms-auto">' +
-                  '<a href="'+ route('portal.media-files.retrieve', that_data.fund_statement_file.uuid) +'" id="view-bs" target="_blank">' +
-                    '<i class="ti ti-file-invoice"></i>  View fund Statement' +
-                  '</a>' +
-                '</div>';
-
-            if (confirmedBEB) {
-              html += afterConfirm;
-            } else {
-              html += beforeConfirm;
-            }
-          } else {
-            html += '<label id="upload-bs" class="ms-auto">' +
-                      '<input id="input-upload-bs" type="file" style="display:none" />' +
-                      '<a data-id="'+ fundAcctId +'" data-group="' + group + '" data-bs-toggle="modal" href="#uploadFile" role="button" class="text-muted" id="uploadfund">' +
-                        '<i class="ti ti-upload"></i>  Upload Fund Statement' +
-                      '</a></label>';
-              if (confirmedBEB) {
-                html += afterConfirm;
-              } else {
-                html += beforeConfirm;
-              }
-          }
-          html += '</div>';
-          html += '</td></tr>';
-          return $(html).get(0);
-        },
-        dataSrc: 'date',
-        sort: true,
-        endRender: false,
-      },
-      dom: '<"row"<"col-12 col-md-4 d-flex justify-content-start"l<"ms-1 filtre">><"col-12 col-md-2"><"col-12 col-md-6 d-flex justify-content-end"<"me-1"f><"toolbar">>>t<"row"<"col-12 col-md-6"i><"col-12 col-md-6"p>>',
-      pageLength: 50,
-      columnDefs: [
-        // { width: 100, targets: 3 },
-        {
-          targets: 0,
-          orderable: false,
-          searchable: false,
-          checkboxes: true,
-          render: function (data, type, full, meta) {
-            return '<input type="checkbox" class="dt-checkboxes form-check-input" value="'+ data +'">';
-          },
-          checkboxes: {
-            selectAllRender: '<input type="checkbox" class="form-check-input">'
-          }
-        },
-        {
-          targets: 1,
-          render: function (data, type, full, meta) {
-            return '<a href="#">' + data + '</a>';
-          }
-        },
-        {
-          targets: 6,
-          render: function(data, type, full, meta) {
-            // if(ending_bal != null) {
-              return '<td style="background-color:#a5d2f8;">' + data + '</td>';
-            // }
-          }
-        },
-        {
-          targets: 9,
-          render: function(data, type, full, meta) {
-            if(data == 'None'){
-              return '-';
-            }
-              return `<td class="text-center">
-                <a href="`+ route('portal.media-files.retrieve', data.uuid) +`" class="file-attach" target="_blank">
-                  <i class="ti ti-file" data-bs-toggle="tooltip" data-bs-placement="top" title="`  + data + `"></i>
-                </a>
-              </td>`;
-          }
-        },
-        // {
-        //   targets: 9,
-        //   render: function(data, type, full, meta) {
-        //       return '<a href="#">' + data + '</a>';
-        //   }
-        // },
-        { orderable: false, targets: [3,4,5,6,7,8] },
-        { className: 'dt-body-right bordered', targets: [4,5,6,10,11] },
-        { className: 'bordered text-wrap', targets: [3] },
-        { className: 'text-center', targets: [9] },
-        // { visible: false, targets: [8,9] },
-        {
-          // Actions
-          targets: -1,
-          searchable: false,
-          title: 'Actions',
-          orderable: false,
-          render: function (data, type, full, meta) {
-            return (
-              `
-              @can('update fundtransactions')
-              <span class="text-nowrap"><a class="me-1 edit-record" data-bs-toggle="offcanvas" href="#addfundTrans"
-               data-id="` + full['vaultInCode'] + `"><i class="ti ti-edit"></i></a>
-              @endcan
-              @can('delete fundtransactions')
-              <a class="delete-record me-1" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#entity-delete" data-url="`+ route('portal.fund-transactions.destroy', full['id']) + `"><i class="ti ti-trash"></i></a></span>
-              @endcan
-              <a style="cursor:pointer;" class="px-0 py-2" data-bs-toggle="dropdown" aria-expanded="false" data-trigger="hover"><i class="ti ti-dots-vertical"></i></a>
-                  <ul class="dropdown-menu dropdown-menu-end">
-                    <li><a class="dropdown-item" href=""><i class="ti ti-eye me-1"></i>View Details</a></li>
-                    <li class="mt-0 mb-0">
-                      <hr class="dropdown-divider">
-                    </li>
-                    <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-symlink me-1"></i>View PRF</a></li>
-                    <li><a class="dropdown-item" href="javascript:void(0);"><i class="ti ti-file-report me-1"></i>View Liquidation</a></li>
-                    <li>
-                      <hr class="dropdown-divider">
-                    </li>
-                    <li><a class="dropdown-item" href="javascript:void(0);">Separated link</a></li>
-                  </ul>`
-            );
-          }
-        }
-      ],
-      language: {
-        sLengthMenu: '_MENU_',
-        search: '',
-        searchPlaceholder: 'Search..',
-        emptyTable:
-          `<div class="empty">
-              <div class="mb-4">
-                <img src="{{ asset('assets/illustrations/undraw_quitting_time_dm8t.svg') }}" height="128" alt="">
-              </div>
-              <p class="empty-title">No data found</p>
-              <p class="empty-subtitle text-muted">
-                Click on <span class="text-primary"><i class="ti ti-plus"></i> Create Entry</span> button to add Fund Transactions.
-              </p>
-            </div>`,
-      },
-      lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]]
+    window.location.href = route('portal.fund-transactions.index', {id: xfund_account_id, year: year});
   });
-
-
-    var filtre = `
-    <ul class="list-inline mb-0">
-      <li class="list-inline-item mx-0">
-          <button type="button" class="btn btn-outline-primary" id="filter-btn">
-            <i class="ti ti-filter icon me-0"></i>
-          </button>
-      </li>
-      @can('export fundtransactions')
-      <li class="list-inline-item mx-0">
-        <a class="btn btn-outline-primary" href="`+ route('portal.reports.fund-transactions-xlsx') +`">
-          <i class="ti ti-database-export me-1"></i> Export
-        </a>
-      </li>
-      @endcan
-      @can('import fundtransactions')
-      <li class="list-inline-item mx-0">
-        <a data-bs-toggle="modal" data-bs-target="#entity-import" class="btn btn-outline-primary">
-          <i class="ti ti-database-import me-1"></i> Import
-        </a>
-      </li>
-      @endcan
-    </ul>
-    `;
-    var fundAcctId = $('#sel_fund_account').val();
-    var currentBalance = $('#current_bal').text();
-    var tool = `
-    <ul class="list-inline mb-0">
-      @can('create fundtransactions')
-        <li class="list-inline-item mx-0">
-          <div class="dropdown">
-            <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-              <i class="ti ti-plus me-1"></i> Create Entry
-            </button>
-            <div class="dropdown-menu dropdown-menu-end">
-              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addfundTrans" onclick="toggleDeposit()" role="button" aria-controls="#addfundTrans">
-                <i class="ti ti-chart-arrows-vertical me-2"></i> Deposit
-              </a>
-              <a class="dropdown-item store-record" data-bs-toggle="offcanvas" href="#addfundTrans" onclick="toggleWithdrawal()" role="button" aria-controls="#addfundTrans" id="withdrawal-link">
-                <i class="ti ti-chart-arrows me-2"></i> Withdrawal
-              </a>
-            </div>
-          </div>
-        </li>
-      @endcan
-      @canany(['import fundtransactions', 'export fundtransactions', 'batch-delete fundtransactions'])
-        <li class="list-inline-item mx-0">
-          <div class="dropdown">
-            <button class="btn btn-outline-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-              <i class="ti ti-command me-1"></i> Bulk Actions
-            </button>
-            <div class="dropdown-menu dropdown-menu-end">
-              <a class="dropdown-item" data-bs-target="#batch-delete" data-bs-toggle="modal">
-                <i class="ti ti-trash me-2"></i> Delete Selected
-              </a>
-              <a
-                class="dropdown-item"
-                data-bs-target="#datePeriod"
-                data-bs-toggle="modal"
-                data-id="`+ fundAcctId +`"
-                id="datePeriod_btn"
-                >
-                <i class="ti ti-calendar-plus me-2"></i> Upload by Date Period
-              </a>
-              <a
-                class="dropdown-item"
-                data-bs-target="#bulk-export"
-                data-bs-toggle="modal"
-                id="export_btn"
-                >
-                <i class="ti ti-file-export me-2"></i> Export as xlxs
-              </a>
-              <a
-                class="dropdown-item"
-                data-bs-target="#bulk-export-to-pdf"
-                data-bs-toggle="modal"
-                id="export_to_pdf_btn"
-                >
-                <i class="ti ti-file-export me-2"></i> Export as PDF
-              </a>
-            </div>
-          </div>
-        </li>
-        @endcan
-      </ul>`;
-      // Check if the current balance is 0.00
-      if (currentBalance == 0.00) {
-        // Disable the withdrawal link
-        $('#withdrawal-link').prop('disabled');
-      }
-      $("div.toolbar").html(tool);
-      $("div.filtre").html(filtre);
-      $('div.dataTables_filter input').removeClass('form-control-sm');
-      $('div.dataTables_length select').removeClass('form-control-sm form-select-sm');
-      $('div.dataTables_filter').addClass('dtables-length');
-};
+});
 </script>
 <script type="text/javascript">
 $(document).on('change', '#sel_fund_account', function() {
     $('#rec_fund_account').val($('#sel_fund_account').val());
+    $('#vault_rec_fund_account').val($('#sel_fund_account').data('vault-id'));
     xfund_account_id = $('#rec_fund_account').val();
+    vault_id = $('#sel_fund_account').find(':selected').data('vault')
     xyear = $('#sel_year').val();
 
-    $('#dt-fund-trans').DataTable().destroy();
-    load_table(xfund_account_id, xyear);
     $('input[name=fund_account_id]').val($('#sel_fund_account').val());
 
     //Change fund Filter in create
@@ -1058,14 +810,14 @@ $(document).on('change', '#sel_fund_account', function() {
     $('.fund_filter').html(customAttributeValue);
 
     fetchActiveBalance(xfund_account_id);
+    window.location.href = route('portal.fund-transactions.index', {id : vault_id, year: xyear})
 });
 $(document).on('change', '#sel_year', function() {
     $('#rec_fund_account').val($('#sel_fund_account').val());
     xfund_account_id = $('#rec_fund_account').val();
     xyear = $('#sel_year').val();
 
-    $('#dt-fund-trans').DataTable().destroy();
-    load_table(xfund_account_id, xyear);
+    // load_table(xfund_account_id, xyear);
 
     // hidden input in form
     $('input[name=fund_account_id]').val($('#sel_fund_account').val());
@@ -1150,7 +902,7 @@ $(document).on('change', '#sel_year', function() {
         if(response.type == 'success') {
           toastr.success(response.msg, 'Success!', { "progressBar": true });
           $('#dt-fund-trans').DataTable().destroy();
-          load_table($('#rec_fund_account').val(), $('#sel_year').val());
+          // load_table($('#rec_fund_account').val(), $('#sel_year').val());
         } else {
           toastr.error(response.msg, 'Error!', { "progressBar": false });
         }
@@ -1176,7 +928,7 @@ $(document).on('change', '#sel_year', function() {
         $('#modal-unconfirm-beb').modal('hide');
         toastr.success(response.msg, 'Success!', { "progressBar": true });
         $('#dt-fund-trans').DataTable().destroy();
-        load_table($('#rec_fund_account').val(), $('#sel_year').val());
+        // load_table($('#rec_fund_account').val(), $('#sel_year').val());
       },
       error: function(jqXHR, textStatus, errorThrown) {
         toastr.error('Error with removing fund ending balance..', 'Error!', { "progressBar": true });
@@ -1188,6 +940,7 @@ $(document).on('change', '#sel_year', function() {
 <script>
   $(document).on('click', '.edit-record', function () {
     var id = $(this).data('id');
+    console.log(id)
     var url = route('portal.fund-transactions.update',id);
     $('#update-form').attr('action',url);
     $('#update-form').find('input[name=_method]').val('PATCH');
@@ -1340,7 +1093,7 @@ $(document).on('change', '#sel_year', function() {
         xyear = $('#sel_year').val();
 
         $('#dt-fund-trans').DataTable().destroy();
-        load_table(xfund_account_id, xyear);
+        // load_table(xfund_account_id, xyear);
       });
     }
   };
@@ -1412,7 +1165,7 @@ $(document).on('change', '#sel_year', function() {
     fund_account_id = $('#rec_fund_account').val();
     var htmlList ='';
     $.ajax({
-      url: route('portal.fund-transactions.fetchfundStatement'),
+      url: route('portal.fund-transactions.fetchFundStatement'),
       type: "POST",
       data:{
         fund_account_id: fund_account_id,

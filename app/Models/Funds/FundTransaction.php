@@ -52,11 +52,16 @@ class FundTransaction extends Model
         'date' => 'date',
     ];
 
-    protected $appends = ['formattedDate'];
+    protected $appends = ['formattedDate', 'viewDate'];
 
     public function getFormattedDateAttribute()
     {
         return date('Y-m-d', strtotime($this->date));
+    }
+
+    public function getViewDateAttribute()
+    {
+        return date('d-M-Y', strtotime($this->date));
     }
 
     public function hasFundStatement()

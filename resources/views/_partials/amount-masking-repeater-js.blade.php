@@ -1,0 +1,70 @@
+<script type="text/javascript">
+  $(document).ready(function() {
+    function updateMaskedInput($input) {
+        var inputValue = $input.val().replace(/,/g, '');
+        var formattedValue = formatNumber(inputValue);
+
+        $input.val(formattedValue);
+
+        var hiddenInputId = $input.data('hidden-input');
+        $('#' + hiddenInputId).val(inputValue);
+    }
+
+    function formatNumber(value) {
+        var parts = value.toString().split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return parts.join('.');
+    }
+
+    function updateDisplayedCost($input) {
+        var maskedNumberValue = $input.val();
+
+        if (maskedNumberValue !== '') {
+            var inputValue = maskedNumberValue.replace(/,/g, '');
+            var formattedValue = formatNumber(inputValue);
+            $input.val(formattedValue);
+
+            var hiddenInputId = $input.data('hidden-input');
+            $('#' + hiddenInputId).val(inputValue);
+        }
+    }
+
+    function initializeRepeaterInputs($repeaterContainer) {
+        $repeaterContainer.find('.maskedInput').each(function(index) {
+            var uniqueId = 'input_' + index + '_' + Date.now(); // Generating a unique ID
+            var $input = $(this);
+
+            $input.attr('id', uniqueId);
+
+            // Update data attribute for hidden input
+            var hiddenInputId = $input.data('hidden-input');
+            $('#' + hiddenInputId).attr('id', 'hidden_' + uniqueId);
+            $input.data('hidden-input', 'hidden_' + uniqueId);
+
+            updateMaskedInput($input);
+        });
+    }
+
+    // Initialize existing repeater inputs
+    initializeRepeaterInputs($('.repeater'));
+
+    // Event listener for input changes within the repeater
+    $('.repeater').on('input', '.maskedInput', function(event) {
+        updateDisplayedCost($(this));
+    });
+
+    // Event listener for newly added repeater items
+    $('.repeater').on('click', '[data-repeater-create]', function(event) {
+        var $repeaterContainer = $(this).closest('.repeater');
+        // Add a new repeater item
+
+        // Reinitialize inputs for the updated repeater
+        initializeRepeaterInputs($repeaterContainer);
+    });
+
+    // Apply formatting to readonly inputs within the repeater
+    $('.repeater .maskedInput[readonly]').each(function() {
+        updateDisplayedCost($(this));
+    });
+  });
+</script>
