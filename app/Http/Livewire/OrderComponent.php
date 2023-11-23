@@ -3,14 +3,10 @@
 namespace App\Http\Livewire;
 
 use Livewire\Component;
+use App\Models\Inflows\SalesOrder;
 
 class OrderComponent extends Component
 {
-    //Item Rows
-    // public $items = [
-    //     ['quantity' => 0, 'unit_cost' => 0],
-    //     // Add more initial items if needed
-    // ];
     public array $itemArray = [];
     public array $breakArray = [];
 
@@ -39,8 +35,8 @@ class OrderComponent extends Component
 
     public function addBreakRow($index){
         $this->itemArray[$index]['breakdowns'][] = [
-            "description" => "",
-            "quantity" => ""
+            "brk_desc" => "",
+            "brk_qty" => ""
         ];
     }
 
@@ -70,6 +66,35 @@ class OrderComponent extends Component
     {
         unset($this->itemArray[$index]['breakdowns'][$break]);
         // $this->itemArray[$index]['breakdowns'][] = array_values($this->itemArray[$index]['breakdowns'][]);
+    }
+
+    public function mount($orderId)
+    {
+        if ($orderId) {
+            $order = SalesOrder::with('salesOrderItems','salesOrderItems.breakdowns')->findOrFail($orderId);
+            $items = $order->salesOrderItems;
+            foreach($items as $item)
+            {
+                $newArray = [
+                    "item" => $item->item,
+                    "description" => $item->description,
+                    "quantity" => $item->qty,
+                    "unit_cost" => $item->unit_cost,
+                    "subtotal" => $item->amount,
+                    "breakdowns" => [],
+                ];
+                foreach($item->breakdowns as $break){
+                    $newArray['breakdowns'] = [[
+                        "brk_desc" => $break->description,
+                        "brk_qty" => $break->qty
+                    ]];
+                }
+                array_push($this->itemArray, $newArray);
+            }
+            // $this->itemArray = $items; // Assuming a relationship 'items' in the Order model
+            $this->calculateTotals();
+            // dd($this->itemArray,$items);
+        }
     }
 
     public function render()

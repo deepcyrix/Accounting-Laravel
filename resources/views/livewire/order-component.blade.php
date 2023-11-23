@@ -14,43 +14,6 @@
               <th style="text-align: right; padding-right:5em;">Subtotal</th>
             </thead>
             <tbody wire:sortable="updateOrder">
-              <!-- Just for Sorting -->
-              {{-- @foreach ($items as $item)
-                <tr class="default-pos" wire:sortable.handle wire:sortable.item="{{ $item->id }}" wire:key="{{ $item->id }}" valign="top">
-                  <td>
-                    <div style="display: flex; flex-direction: column; justify-content: center;">
-                        <button class="btn-delete">
-                        <i class="ti ti-trash icon"></i>
-                        </button>
-                        <button class="btn-drag">
-                        <i class="ti ti-menu-2 icon"></i>
-                        </button>
-                    </div>
-                  </td>
-                  <td>
-                    <div class="grow-wrap">
-                        <textarea class="description">{{ $item->description }}</textarea>
-                    </div>
-                  </td>
-                  <td>
-                    @if($item->type == "time")
-                      <input type="text" class="form-control" value="{{ $item->hours }}">
-                      <input type="text" class="form-control" value="{{ $item->mins }}">
-                    @elseif($item->type == "item")
-                      <input type="text" class="form-control" value="{{ $item->quantity }}">
-                    @endif
-                  </td>
-                  <td>
-                    <input type="text" class="form-control" value="{{ $item->unit }}">
-                  </td>
-                  <td>
-                    <input type="text" class="form-control" value="{{ $item->rate }}">
-                  </td>
-                  <td>
-                    <input type="text" class="input-total" readonly>
-                  </td>
-                </tr>
-              @endforeach --}}
               @foreach($itemArray as $itemIndex => $item)
                 <tr class="default-pos" wire:key="{{ $itemIndex }}" valign="top">
                   <td>
@@ -65,23 +28,26 @@
                   </td>
                   <td>
                     <div class="grow-wrap">
-                      <input class="description form-control" value="{{ $item['item'] }}">
+                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}">
                     </div>
                   </td>
                   <td>
                     <div class="grow-wrap">
-                      <input class="description form-control" value="{{ $item['description'] }}">
+                      <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.description" value="{{ $item['description'] }}">
                       <table>
                         <tbody>
                           @foreach ($item['breakdowns'] as $breakIndex => $break)
                             <tr>
                               <td>
                                 <input placeholder="description"
-                                class="form-control form-control-sm d-inline" style="width: 100%" />
+                                class="form-control form-control-sm d-inline" style="width: 100%"
+                                wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_desc" value="{{ $break['brk_desc'] }}"/>
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity"
                                 class="form-control form-control-sm d-inline" style="width: 100%"
+                                wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_qty"
+                                value="{{ $break['brk_qty'] }}"
                                 />
                               </td>
                               <td class="text-center">
@@ -108,11 +74,13 @@
               <tr>
                 <td colspan="12" style="text-align: right; padding-right:5em;">
                   <span style="color: rgb(32,107,196); font-size: 20px;">Total: <span>{{ $total }}</span></span>
+                  <input type="hidden" name="total_amount" id="total_amount" value="{{ $total }}">
                 </td>
               </tr>
             </tbody>
           </table>
         </div>
+        <input type="hidden" name="so_lines" value="{{ json_encode($itemArray) }}">
         <div class="d-flex variants-option">
           <a href="#" class="btn btn-sm-new-variation btn-outline-primary" wire:click.prevent="addrowDefault">
             <!-- Download SVG icon from http://tabler-icons.io/i/brand-facebook -->

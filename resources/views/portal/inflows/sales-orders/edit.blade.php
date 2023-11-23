@@ -13,6 +13,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
+@livewireStyles
 @endsection
 
 @section('content')
@@ -183,6 +184,11 @@
               </div>
               <div class="col"></div>
             </div>
+            <div class="row">
+              <div class="col">
+                @livewire('order-component' ,['orderId' => $order->id])
+              </div>
+            </div>
           </div>
           <div class="row d-flex justify-content-center text-center px-5">
           @include('_partials.signatories.create-page')
@@ -225,6 +231,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.modals.customer-project-js')
+  @livewireScripts
 @endsection
 
 @section('page-scripts')
