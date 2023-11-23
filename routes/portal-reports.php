@@ -60,4 +60,5 @@ Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
     Route::resource('/aging-reports', AgingReportController::class)->only(['index']);
 
     Route::view('/ar-index', 'portal.reports.aging-report.index')->name('ar.index');
+    Route::view('/overpayments', 'portal.reports.overpayments.customer')->name('overpayments.customer');
 });
