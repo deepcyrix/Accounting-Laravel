@@ -89,7 +89,7 @@
                               <div class="col-md-11 col-11">
                                 <div class="row">
                                   <div class="col-4">
-                                    <div class="form-floating mb-3">
+                                    <div class="form-floating mb-1">
                                       <input type="text" class="form-control lq_budget_item @error('lq_budget_item') is-invalid @enderror" name="lq_budget_item" autocomplete="off">
                                       <label for="lq_budget_item">Budget Item <x-req /></label>
                                       @error('lq_budget_item')
@@ -100,7 +100,7 @@
                                     </div>
                                   </div>
                                   <div class="col-4">
-                                    <div class="form-floating input-icon mb-3">
+                                    <div class="form-floating input-icon mb-1">
                                       <span class="input-icon-addon mt-3" style="width:10px;">
                                         ₱
                                         </span>
@@ -114,7 +114,7 @@
                                     </div>
                                   </div>
                                   <div class="col-4">
-                                    <div class="form-floating mb-3">
+                                    <div class="form-floating mb-1">
                                       <input type="text" class="form-control lq_purpose @error('lq_purpose') is-invalid @enderror" name="lq_purpose" autocomplete="off">
                                       <label for="lq_purpose">Purpose <x-req /></label>
                                       @error('lq_purpose')
@@ -126,14 +126,14 @@
                                   </div>
                                 </div>
                               </div>
-                              <div class="col-md-1 col-1">
+                              <div class="py-2 ps-2 col-md-1 col-1">
                                 <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-bs-toggle="modal" data-bs-target="#pr-item-delete-modal" data-repeater-delete>
                                   <i class="ti ti-trash icon"></i>
                                 </button>
                               </div>
                             </div>
                           </div>
-                          <div class="mt-2">
+                          <div class="mt-1 mb-1">
                             <input type="hidden" name="budget_amt" id="budget_amt" value="0.00">
                               <strong>Total Budget Amount:</strong>
                               <strong id="total_amt_breakdown">0.00</strong>

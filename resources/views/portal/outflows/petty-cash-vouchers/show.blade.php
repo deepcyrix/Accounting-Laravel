@@ -57,8 +57,8 @@
             <div class="row d-flex justify-content-between">
               @include('_partials.displays.org-info', ['organization' => $organization])
               <div class="col-lg-6 col-md-4 col order-2 my-auto">
-                <div class="form-group row">
-                  <label class="form-label col-3 ms-2">To:</label>
+                <div class="d-flex">
+                  <label class="form-label ms-2 me-3">To:</label>
                   <div class="col">
                     <strong>{{ strtoupper(optional($voucher->payee)->entry) }}</strong>
                   </div>
@@ -67,13 +67,13 @@
               <div class="col-lg-4 col-md-4 col order-last my-auto">
                 <h1 class="text-center">PETTY CASH VOUCHER</h1>
                 <div class="form-group row">
-                  <label class="form-label col-3 ms-2">No.</label>
+                  <label class="form-label col-2 ms-2">No.</label>
                   <div class="col">
                     <b>PCV{{ $voucher->code }}</b>
                   </div>
                 </div>
                 <div class="form-group row">
-                  <label class="form-label col-3 ms-2">Date: </label>
+                  <label class="form-label col-2 ms-2">Date: </label>
                   <div class="col">
                     <strong>{{ date('M d, Y', strtotime($voucher->date)) }}</strong>
                   </div>
@@ -83,8 +83,8 @@
             <table class="table table-bordered table-hover">
               <thead>
                 <tr>
-                  <th class="col-md-8" style="background: #fff; color: #206bc4;">Particulars:</th>
-                  <th class="col-md-4 text-end" style="background: #fff; color: #206bc4;">Amount:</th>
+                  <th class="col-md-8">Particulars:</th>
+                  <th class="col-md-4 text-end">Amount:</th>
                 </tr>
               </thead>
                 @foreach($voucher->pettyCashItems as $cashItem)
@@ -125,11 +125,10 @@
                 </td>
                 <td class="block p-2">
                   <table>
-
                     <tr>
-                      <td>
+                      <td class="text-end">
                         <label class="form-label">Received Payment: </label>
-                        <strong class="text-right">{{ monefy($voucher->total_amt) }}</strong>
+                        <strong >{{ monefy($voucher->total_amt) }}</strong>
                       </td>
                     </tr>
                   </table>

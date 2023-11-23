@@ -49,33 +49,27 @@
           <div class="card-body scroll  p-3" id="form-printable">
             @include('_partials.displays.org-info', ['organization' => $organization])
             <div class="row d-flex justify-content-between">
-              <div class="col-lg-4 col-md-4 col-sm-12 col-4 ">
-                <div class="form-group row">
-                  <label class="form-label col-2">R.C No.:</label>
+              <div class="col-lg-4 col-md-4 col-sm-12 col-4 d-flex flex-row">
+                <div class="d-flex flex-column">
+                  <label class="form-label">R.C No.:</label>
+                  <label class="form-label">Date: </label>
+                  <label class="form-label">Place:</label>
+                  <label class="form-label">Paid to:</label>
+                  <label class="form-label">Address:</label>
+                </div>
+                <div class="d-flex flex-column ms-3">
                   <div class="col">
                     {{-- <input type="text" class="form-control form-control-sm"> --}}
                   </div>
-                </div>
-                <div class="form-group row">
-                  <label class="form-label col-2">Date: </label>
                   <div class="col">
                     {{-- <input class="form-control form-control-sm" id="datepicker-1" value=""/> --}}
                   </div>
-                </div>
-                <div class="form-group  row">
-                  <label class="form-label col-2">Place:</label>
                   <div class="col">
                     {{-- <input type="text" class="form-control form-control-sm"> --}}
                   </div>
-                </div>
-                <div class="form-group row">
-                  <label class="form-label col-2">Paid to:</label>
                   <div class="col">
                     <strong>{{ strtoupper($voucher->payee->entry) }}</strong>
                   </div>
-                </div>
-                <div class="form-group row">
-                  <label class="form-label col-3">Address:</label>
                   <div class="col">
                     <strong>{{ $voucher->address }}</strong>
                   </div>

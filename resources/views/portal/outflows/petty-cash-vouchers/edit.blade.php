@@ -25,10 +25,12 @@
             <div class="card-body">
               <div class="row d-flex justify-content-between">
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1 mt-4">
-                  <div class="form-group row">
-                    <label class="form-label col-3">TO</label>
-                    <div class="col">
-                      @include('_partials.forms.fields.vendors-dropdown')
+                  <div class="form-group my-auto">
+                    <div class="mb-2 row">
+                      <label class="form-label col-2">TO</label>
+                      <div class="col">
+                        @include('_partials.forms.fields.vendors-dropdown')
+                      </div>
                     </div>
                   </div>
                 </div>

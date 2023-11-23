@@ -26,7 +26,7 @@
                 @include('_partials.displays.org-info', ['organization' => $organization])
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1 mt-4">
                   <div class="form-group row">
-                    <label class="form-label col-3">TO</label>
+                    <label class="form-label col-2">TO</label>
                     <div class="col">
                       @include('_partials.forms.fields.vendors-dropdown')
                     </div>

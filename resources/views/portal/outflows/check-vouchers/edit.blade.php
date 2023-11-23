@@ -28,7 +28,7 @@
                 <div class="col-lg-6 col-sm-12 order-2 order-md-1">
                   <div class="form-group my-auto">
                     <div class="row mb-2">
-                      <label class="form-label col-3 my-auto text-uppercase">Payee</label>
+                      <label class="form-label col-2 my-auto text-uppercase">Payee</label>
                       <div class="col">
                         @include('_partials.forms.fields.vendors-dropdown')
                       </div>
