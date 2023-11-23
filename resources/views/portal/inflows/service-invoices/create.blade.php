@@ -90,7 +90,7 @@
                       <th style="background: #fff; color: #206bc4;">Description</th>
                       <th style="background: #fff; color: #206bc4;">Quantity</th>
                       <th style="background: #fff; color: #206bc4;">Amount</th>
-                      <th style="background: #fff; color: #206bc4;">Subtotal</th>
+                      <th style="background: #fff; color: #206bc4;" class="text-end">Subtotal</th>
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
