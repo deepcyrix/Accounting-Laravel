@@ -7,6 +7,7 @@ use App\Models\Inflows\SalesOrder;
 
 class OrderComponent extends Component
 {
+
     public array $itemArray = [];
     public array $breakArray = [];
 
@@ -14,11 +15,6 @@ class OrderComponent extends Component
 
     public function updatedItemArray($index)
     {
-        // $total = 0;
-        // foreach ($this->items as $key => $item) {
-        //     $total += intval($item['quantity']) * floatval($item['unit_cost']);
-        // }
-        // $this->total = $total;
         $this->calculateTotals();
     }
 
@@ -98,7 +94,17 @@ class OrderComponent extends Component
             }
             // $this->itemArray = $items; // Assuming a relationship 'items' in the Order model
             $this->calculateTotals();
-            // dd($this->itemArray,$items);
+        }
+        else{
+            $newArray = [
+                "item" => "",
+                "description" => "",
+                "quantity" => null,
+                "unit_cost" => null,
+                "subtotal" => null,
+                "breakdowns" => [],
+            ];
+            array_push($this->itemArray, $newArray);
         }
     }
 

@@ -34,7 +34,7 @@
                                 wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_desc" value="{{ $break['brk_desc'] }}"/>
                               </td>
                               <td>
-                                <input type="text" placeholder="quantity"
+                                <input type="number" placeholder="quantity"
                                 class="form-control form-control-sm d-inline" style="width: 100%"
                                 wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_qty"
                                 value="{{ $break['brk_qty'] }}"
@@ -51,7 +51,7 @@
                     </div>
                   </td>
                   <td>
-                    <input type="text" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}">
+                    <input type="number" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}">
                   </td>
                   <td>
                     <input class="maskedInput form-control"
