@@ -817,8 +817,6 @@ $(document).on('change', '#sel_year', function() {
     xfund_account_id = $('#rec_fund_account').val();
     xyear = $('#sel_year').val();
 
-    // load_table(xfund_account_id, xyear);
-
     // hidden input in form
     $('input[name=fund_account_id]').val($('#sel_fund_account').val());
 
@@ -902,7 +900,6 @@ $(document).on('change', '#sel_year', function() {
         if(response.type == 'success') {
           toastr.success(response.msg, 'Success!', { "progressBar": true });
           $('#dt-fund-trans').DataTable().destroy();
-          // load_table($('#rec_fund_account').val(), $('#sel_year').val());
         } else {
           toastr.error(response.msg, 'Error!', { "progressBar": false });
         }
@@ -928,7 +925,6 @@ $(document).on('change', '#sel_year', function() {
         $('#modal-unconfirm-beb').modal('hide');
         toastr.success(response.msg, 'Success!', { "progressBar": true });
         $('#dt-fund-trans').DataTable().destroy();
-        // load_table($('#rec_fund_account').val(), $('#sel_year').val());
       },
       error: function(jqXHR, textStatus, errorThrown) {
         toastr.error('Error with removing fund ending balance..', 'Error!', { "progressBar": true });
@@ -1093,7 +1089,6 @@ $(document).on('change', '#sel_year', function() {
         xyear = $('#sel_year').val();
 
         $('#dt-fund-trans').DataTable().destroy();
-        // load_table(xfund_account_id, xyear);
       });
     }
   };
@@ -1162,12 +1157,14 @@ $(document).on('change', '#sel_year', function() {
 <script>
   $(document).on('click','#view-bs-files', function(e){
     e.preventDefault();
+    xyear = $('#sel_year').find(":selected").val()
     fund_account_id = $('#rec_fund_account').val();
     var htmlList ='';
     $.ajax({
       url: route('portal.fund-transactions.fetchFundStatement'),
       type: "POST",
       data:{
+        xyear: xyear,
         fund_account_id: fund_account_id,
       },
       dataType:"json",

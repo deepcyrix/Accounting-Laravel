@@ -267,80 +267,6 @@ class FundTransactionController extends Controller
             ->with('success', 'Selected entries have been deleted!');
     }
 
-    public function fetch(Request $request)
-    {
-        $limit = $request->input('length');
-        $start = $request->input('start');
-        $search = $request->input('search.value');
-        $recordTotal = FundTransaction::all()->count();
-        $totalFiltered = $recordTotal;
-        $fund_account_id = $request->input('xfund_account_id');
-        $xyear = $request->input('xyear');
-
-        $fundTrans = FundTransaction::query();
-        if (empty($search)) {
-            $fundTrans->limit($limit);
-        } else {
-            $fundTrans->search($search)
-                      ->offset($start)
-                      ->limit($limit);
-        }
-
-        $fundAccount = FundAccount::find($fund_account_id);
-        if ($fund_account_id) {
-            $fundTrans->where('fund_account_id', $fund_account_id);
-            $request->session()->put('fund_account_id', $fund_account_id);
-        }
-        if ($xyear) {
-            $fundTrans->whereYear('date', $xyear);
-            $request->session()->put('xyear', $xyear);
-        }
-        $fundTrans = $fundTrans->get();
-
-        $data = [];
-        if (!empty($fundTrans)) {
-            foreach ($fundTrans as $fundTran) {
-                $dataItem['id'] = $fundTran->id;
-                $dataItem['code'] = $fundTran->code;
-                $dataItem['date'] = date('Y-m-d', strtotime($fundTran->date));
-                $dataItem['desc'] = $fundTran->desc;
-                $dataItem['withdrawal'] = emptyFlag($fundTran->withdrawal) ? null : format2Dec($fundTran->withdrawal);
-                $dataItem['deposit'] = emptyFlag($fundTran->deposit) ? null : format2Dec($fundTran->deposit);
-                $dataItem['balance'] = format2Dec($fundTran->balance);
-                $dataItem['remarks'] = $fundTran->remarks;
-                $dataItem['reference'] = $fundTran->reference;
-                $dataItem['fund_account_id'] = $fundTran->fund_account_id;
-                $dataItem['source_doc'] = $fundTran->attachments()->first() ?? 'None';
-                $dataItem['vat_input'] = format2Dec($fundTran->vat_input);
-                $dataItem['vat_output'] = format2Dec($fundTran->vat_output);
-                $dataItem['confirmed_beb'] = $fundTran->confirmedBeb();
-                $dataItem['with_fund_statement'] = $fundTran->hasFundStatement();
-                $dataItem['fund_statement_file'] = $fundTran->hasFundStatementFile();
-                $dataItem['created_at'] = $fundTran->created_at->diffForHumans();
-                $dataItem['vaultInCode'] = $fundTran->vaultInCode;
-                $data[] = $dataItem;
-            }
-        }
-
-        if ($data) {
-            return response()->json([
-            'draw' => intval($request->input('draw')),
-            'recordsTotal' => intval($recordTotal),
-            'recordsFiltered' => intval($totalFiltered),
-            'code' => 200,
-            'data' => $data,
-            ]);
-        } else {
-            return response()->json([
-            'message' => 'Empty records received..',
-            'recordsTotal' => intval(0),
-            'recordsFiltered' => intval(0),
-            'code' => 500,
-            'data' => [],
-            ]);
-        }
-    }
-
     public function uploadStatement(Request $request, $id)
     {
         $this->authorize('update', FundTransaction::class);
@@ -476,7 +402,7 @@ class FundTransactionController extends Controller
 
     public function fetchFundStatement(Request $request)
     {
-        $xyear = $request->input('xyear');
+        $xyear = $request->input('xyear', date('Y'));
         $statements = FundStatement::where('fund_account_id', $request->fund_account_id)
             ->whereHas('attachments')
             ->whereYear('date', $xyear)
