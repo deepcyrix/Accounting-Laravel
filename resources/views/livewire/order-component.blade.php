@@ -6,26 +6,16 @@
         <div class="con">
           <table class="table">
             <thead>
-              <th></th>
-              <th>Item</th>
-              <th>Description</th>
-              <th>Quantity</th>
-              <th>Unit Cost</th>
-              <th style="text-align: right; padding-right:5em;">Subtotal</th>
+              <th style="background: #fff; color: #206bc4;">Item</th>
+              <th style="background: #fff; color: #206bc4;">Description</th>
+              <th style="background: #fff; color: #206bc4;">Quantity</th>
+              <th style="background: #fff; color: #206bc4;">Unit Cost</th>
+              <th style="background: #fff; color: #206bc4;">Subtotal</th>
+              <th style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
             </thead>
-            <tbody wire:sortable="updateOrder">
+            <tbody wire:sortable="updateOrder" class="repeater">
               @foreach($itemArray as $itemIndex => $item)
                 <tr class="default-pos" wire:key="{{ $itemIndex }}" valign="top">
-                  <td>
-                    <div style="display: flex; flex-direction: column; justify-content: center;">
-                        <button class="btn btn-icon btn-ghost-danger" type="button" wire:click.prevent="removeItem({{ $itemIndex }})">
-                          <i class="ti ti-trash icon"></i>
-                        </button>
-                        {{-- <button class="btn-drag">
-                        <i class="ti ti-menu-2 icon"></i>
-                        </button> --}}
-                    </div>
-                  </td>
                   <td>
                     <div class="grow-wrap">
                       <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}">
@@ -64,20 +54,43 @@
                     <input type="text" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}">
                   </td>
                   <td>
-                    <input type="text" class="form-control" wire:model="itemArray.{{ $itemIndex }}.unit_cost" value="{{ $item['unit_cost'] }}">
+                    <input class="maskedInput form-control"
+                    data-hidden-input="unit_cost" placeholder="Amount" required
+                    wire:model="itemArray.{{ $itemIndex }}.unit_cost" value="{{ $item['unit_cost'] }}"/>
+
+                    <input type="hidden" id="unit_cost" name="unit_cost"
+                    value="{{ $item['unit_cost'] }}" />
+                    {{-- <input type="text" class="form-control" wire:model="itemArray.{{ $itemIndex }}.unit_cost" value="{{ $item['unit_cost'] }}"> --}}
                   </td>
                   <td>
-                    <input type="text" class="form-control" value="{{ $item['subtotal'] }}" readonly>
+                    <input type="hidden" value="{{ $item['subtotal'] }}">
+                    <h4 class="mt-2 text-end">{{ number_format($item['subtotal'],2,'.',',') ?? 0 }} </h4>
+                    {{-- <input type="text" class="form-control" value="{{ $item['subtotal'] }}" readonly> --}}
+                  </td>
+                  <td>
+                    <button wire:click.prevent="removeItem({{ $itemIndex }})" class="btn btn-icon btn-ghost-danger" type="button">
+                      <i class="ti ti-trash icon"></i>
+                    </button>
+                    {{-- <button class="btn-drag">
+                    <i class="ti ti-menu-2 icon"></i>
+                    </button> --}}
                   </td>
                 </tr>
               @endforeach
-              <tr>
-                <td colspan="12" style="text-align: right; padding-right:5em;">
-                  <span style="color: rgb(32,107,196); font-size: 20px;">Total: <span>{{ $total }}</span></span>
-                  <input type="hidden" name="total_amount" id="total_amount" value="{{ $total }}">
+              {{-- <tr>
+                <td colspan="4" style="text-align: right; padding-right:5em;">
+                  <span style="color: rgb(42, 91, 152); font-size: 20px;">Total: <span>{{ $total }}</span></span>
                 </td>
-              </tr>
+              </tr> --}}
             </tbody>
+            <tfoot>
+              <td colspan="4" class="text-end">Total Amount:</td>
+              <td class="text-end">
+                <h4 style="border-bottom-style: double;">{{ number_format($total, 2, '.', ',') }}</h4>
+                <input type="hidden" name="total_amount" id="total_amount" value="{{ $total }}">
+              </td>
+              <td></td>
+            </tfoot>
           </table>
         </div>
         <input type="hidden" name="so_lines" value="{{ json_encode($itemArray) }}">

@@ -26,7 +26,9 @@ class OrderComponent extends Component
     {
         $total = 0;
         foreach ($this->itemArray as $key => $item) {
-            $this->itemArray[$key]['subtotal'] = intval($item['quantity']) * floatval($item['unit_cost']);
+            // Remove commas from 'unit_cost' string and convert it to float
+            $unitCost = floatval(str_replace(',', '', $item['unit_cost']));
+            $this->itemArray[$key]['subtotal'] = intval($item['quantity']) * $unitCost;
             $total += $this->itemArray[$key]['subtotal'];
         }
         $this->total = $total;
