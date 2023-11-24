@@ -13,6 +13,7 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
 @include('_partials.solarform-style')
+@livewireStyles
 @endsection
 
 @section('content')
@@ -90,7 +91,7 @@
               <div class="col-10 text-center"><h3>Particulars</h3></div>
               <div class="col"></div>
             </div>
-            <div class="row">
+            {{-- <div class="row">
               <div class="col"></div>
               <div class="col-10">
                 <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'><i class="ti ti-code-plus"></i>Add Sales Order Item</button>
@@ -182,6 +183,11 @@
                 </div>
               </div>
               <div class="col"></div>
+            </div> --}}
+            <div class="row">
+              <div class="col">
+                @livewire('order-component' ,['orderId' => $order->id])
+              </div>
             </div>
           </div>
           <div class="row d-flex justify-content-center text-center px-5">
@@ -192,7 +198,7 @@
       </div>
 
       <div class="col-lg-3">
-        @include('_partials.form-group-buttons', ['hasKnockout' => true])
+        @include('_partials.form-group-buttons', ['hasKnockout' => false])
       </div>
     </div>
   </div>
@@ -225,6 +231,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/knockout-validation/2.0.4/knockout.validation.js"></script>
   <script src="{{ asset('doi/js/vendors/jquery.repeater.min.js') }}"></script>
   @include('_partials.modals.customer-project-js')
+  @livewireScripts
+  @include('_partials.amount-masking-repeater-js')
 @endsection
 
 @section('page-scripts')
@@ -237,6 +245,43 @@
 ])
 
 @include('_partials.jshelpers.currency-format-js')
+
+<script>
+  $('#draft-btn').click(function() {
+    Swal.fire({
+      title: "Are you sure to submit form?",
+      text: "Confirm to proceed..",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Yes, submit!",
+      cancelButtonText: "No, cancel!",
+      reverseButtons: true,
+      }).then(function(result) {
+      if (result.value) {
+        $('#so-status').val('draft');
+        $("#so-form")[0].submit();
+      } else if (result.dismiss === "cancel") {
+      }
+    });
+  });
+  $('#submit-btn').click(function() {
+      Swal.fire({
+        title: "Are you sure to submit form?",
+        text: "Confirm to proceed..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes, submit!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+        }).then(function(result) {
+        if (result.value) {
+          $('#so-status').val('sent');
+          $("#so-form")[0].submit();
+        } else if (result.dismiss === "cancel") {
+        }
+      });
+  });
+</script>
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;

@@ -36,4 +36,10 @@ class SalesOrderItem extends Model
     {
         return $this->hasMany(OrderItemBreakdown::class);
     }
+
+    //For Livewire component used
+    public function breakdowns()
+    {
+        return $this->hasMany(OrderItemBreakdown::class);
+    }
 }

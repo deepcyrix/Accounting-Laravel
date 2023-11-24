@@ -586,7 +586,7 @@ class BaseOrderController extends Controller
     protected function updateOrder($order, $request)
     {
         $request->validate([
-            'item' => 'required|string',
+            'so_lines.*.item' => 'required|string',
         ]);
         $order->date = $request->date;
         $order->amount = $request->total_amount;
@@ -613,6 +613,7 @@ class BaseOrderController extends Controller
         $orderItems = json_decode($request->so_lines);
         $count = count($orderItems);
         if ($count > 0) {
+            $existingIds = [];
             foreach ($orderItems as $si) {
                 $soi = SalesOrderItem::updateOrCreate(
                     ['id'=> $si->id ?? ''], //Where clause conditions here
@@ -625,7 +626,8 @@ class BaseOrderController extends Controller
                         'amount'=> $si->subtotal,
                     ] // Columns that will be updated/created here
                 );
-                $existingIds = [];
+                $existingIds[] = $soi->id;
+                $existingIdsBreak = [];
                 foreach ($si->breakdowns as $brk) {
                     $bri = OrderItemBreakdown::updateOrCreate(
                         ['id' => $brk->id ?? ''],
@@ -635,12 +637,14 @@ class BaseOrderController extends Controller
                             'qty' => $brk->brk_qty,
                         ]
                     );
-                    $existingIds[] = $bri->id;
+                    $existingIdsBreak[] = $bri->id;
                 }
                 OrderItemBreakdown::where('sales_order_item_id', $soi->id)
-                    ->whereNotIn('id', $existingIds)
+                    ->whereNotIn('id', $existingIdsBreak)
                     ->delete();
             }
+            SalesOrderItem::whereNotIn('id', $existingIds)
+                    ->delete();
         }
     }
 
