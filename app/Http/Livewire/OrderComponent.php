@@ -76,6 +76,7 @@ class OrderComponent extends Component
             foreach($items as $item)
             {
                 $newArray = [
+                    "id" => $item->id,
                     "item" => $item->item,
                     "description" => $item->description,
                     "quantity" => $item->qty,
@@ -84,10 +85,12 @@ class OrderComponent extends Component
                     "breakdowns" => [],
                 ];
                 foreach($item->breakdowns as $break){
-                    $newArray['breakdowns'] = [[
+                    $breaking = [
+                        "id" => $break->id,
                         "brk_desc" => $break->description,
                         "brk_qty" => $break->qty
-                    ]];
+                    ];
+                    array_push($newArray['breakdowns'], $breaking);
                 }
                 array_push($this->itemArray, $newArray);
             }

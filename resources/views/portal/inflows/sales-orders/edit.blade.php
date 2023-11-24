@@ -91,7 +91,7 @@
               <div class="col-10 text-center"><h3>Particulars</h3></div>
               <div class="col"></div>
             </div>
-            <div class="row">
+            {{-- <div class="row">
               <div class="col"></div>
               <div class="col-10">
                 <button class="btn btn-sm-new-variation btn-outline-primary" type="button" data-bind='click: addLine'><i class="ti ti-code-plus"></i>Add Sales Order Item</button>
@@ -183,7 +183,7 @@
                 </div>
               </div>
               <div class="col"></div>
-            </div>
+            </div> --}}
             <div class="row">
               <div class="col">
                 @livewire('order-component' ,['orderId' => $order->id])
@@ -198,7 +198,7 @@
       </div>
 
       <div class="col-lg-3">
-        @include('_partials.form-group-buttons', ['hasKnockout' => true])
+        @include('_partials.form-group-buttons', ['hasKnockout' => false])
       </div>
     </div>
   </div>
@@ -244,6 +244,43 @@
 ])
 
 @include('_partials.jshelpers.currency-format-js')
+
+<script>
+  $('#draft-btn').click(function() {
+    Swal.fire({
+      title: "Are you sure to submit form?",
+      text: "Confirm to proceed..",
+      icon: "question",
+      showCancelButton: true,
+      confirmButtonText: "Yes, submit!",
+      cancelButtonText: "No, cancel!",
+      reverseButtons: true,
+      }).then(function(result) {
+      if (result.value) {
+        $('#so-status').val('draft');
+        $("#so-form")[0].submit();
+      } else if (result.dismiss === "cancel") {
+      }
+    });
+  });
+  $('#submit-btn').click(function() {
+      Swal.fire({
+        title: "Are you sure to submit form?",
+        text: "Confirm to proceed..",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonText: "Yes, submit!",
+        cancelButtonText: "No, cancel!",
+        reverseButtons: true,
+        }).then(function(result) {
+        if (result.value) {
+          $('#so-status').val('sent');
+          $("#so-form")[0].submit();
+        } else if (result.dismiss === "cancel") {
+        }
+      });
+  });
+</script>
 <script type="text/javascript">
 function validateInput(event) {
   const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
