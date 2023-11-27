@@ -74,7 +74,7 @@ class ContractTermController extends Controller
                 ->withDanger('Invalid Project');
         }
 
-        $terms = ContractTerm::where('project_id', $project->id)->get();
+        $terms = ContractTerm::where('project_id', $project->id)->where('id','!=',$id)->get();
         $totalPercent = 0;
         if ($terms?->count() > 0) {
             foreach ($terms as $term) {
