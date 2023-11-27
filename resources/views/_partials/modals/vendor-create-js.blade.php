@@ -82,6 +82,7 @@
   }
 
   function toggleVendorInfo(elementId, type, value, color) {
+    const $vendorDetails = $('#vendor-details')
     const $spanEl = $(elementId);
     color = color ?? 'pink';
     if (value) {
@@ -92,6 +93,10 @@
       if (!$spanEl.hasClass('badge badge-outline text-' + color)) {
         $spanEl.addClass('badge badge-outline text-' + color);
       }
+    }
+
+    if($vendorDetails.hasClass('d-none')) {
+      $vendorDetails.removeClass('d-none')
     }
   }
   // End Page loading related

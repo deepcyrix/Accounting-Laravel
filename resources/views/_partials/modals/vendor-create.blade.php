@@ -5,7 +5,7 @@
         <h5 class="modal-title">Create Payee with Address</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <form id="create-vendor-form" method="POST" enctype="multipart/form-data">
+      <form id="create-vendor-form" method="POST" enctype="multipart/form-data" action="{{ route('core.vendors.ajaxStore') }}">
         @csrf
         <div class="modal-body">
           <div class="col-12 row">

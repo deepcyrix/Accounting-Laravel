@@ -261,8 +261,8 @@
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
   <script type="text/javascript" src="{{ asset('doi/js/scripts/forms/date-range-picker.js') }}"></script>
   @include('_partials.modals.project-create-js')
-
-  @endsection
+  @include('_partials.modals.vendor-create-js')
+@endsection
 
 @section('page-scripts')
 @include('_partials.jshelpers.strings')
