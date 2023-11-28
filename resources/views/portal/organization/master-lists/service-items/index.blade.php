@@ -151,7 +151,7 @@
 @include('_partials.forms.search-js')
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
-@include('_partials.regex-inputs-js')
+
 
 <script type="text/javascript">
   var currencyMask = IMask(document.getElementById('service-amount'),
