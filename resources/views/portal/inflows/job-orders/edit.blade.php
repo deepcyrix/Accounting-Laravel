@@ -143,7 +143,7 @@
                     <a href='#' class="addBreakdown" data-bind='click: $root.addBreakline'>Add Breakdown</a>
                       </td>
                       <td>
-                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" min="1" step="0.1">
+                        <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' name="quantity" class="regexInput form-control @error('quantity') is-invalid @enderror" placeholder="Quantity" min="1" step="0.1">
                           @error('quantity')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -155,7 +155,7 @@
                           <span class="input-icon-addon" style="width:10px">
                             ₱
                           </span>
-                          <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
+                          <input class="regexInput form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
                           <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                         </div>
                       </td>
