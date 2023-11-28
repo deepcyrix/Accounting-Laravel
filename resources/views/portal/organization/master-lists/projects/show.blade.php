@@ -1031,7 +1031,7 @@
             </div>
             <div class="mb-3">
               <label class="form-label required">Percentage</label>
-              <input type="text" id="percentage_field" class="form-control" name="percentage" placeholder="Percentage" required>
+              <input type="text" id="percentage_field" class="regexInput form-control" name="percentage" placeholder="Percentage" required>
             </div>
             <div class="mb-3">
               <label class="form-label required">Amount</label>
@@ -1089,7 +1089,7 @@
                   <div class="d-flex py-1 align-items-center">
                     <div class="flex-fill">
                       <div class="form-label">Unit</div>
-                      <input type="text" id="service-unit" name="unit" placeholder="enter unit.." class="form-control"/>
+                      <input type="text" id="service-unit" name="unit" placeholder="enter unit.." class="regexInput form-control"/>
                     </div>
                   </div>
                 </div>
@@ -1097,7 +1097,7 @@
                   <div class="d-flex py-1 align-items-center">
                     <div class="flex-fill">
                       <div class="form-label">Duration</div>
-                      <input type="text" id="service-duration" name="duration" placeholder="enter duration.." class="form-control" />
+                      <input type="text" id="service-duration" name="duration" placeholder="enter duration.." class="regexInput form-control" />
                     </div>
                   </div>
                 </div>
@@ -1138,7 +1138,7 @@
                     <textarea type="text" id="description_field" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
                   </div>
                   <div class="col-4 mb-2">
-                    <input type="text" class="form-control" name="qty" placeholder="enter quantity.." id="term_field" required>
+                    <input type="text" class="regexInput form-control" oninput="onlyDigits(event)" name="qty" placeholder="enter quantity.." id="term_field" required>
                   </div>
                   <div class="col-1 mb-2">
                     <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
@@ -1225,6 +1225,7 @@
   });
 </script>
 @include('_partials.amount-masking-js')
+
 <script>
   function checkInput(input) {
       input.value = input.value.replace(/[^0-9.]/g, '');

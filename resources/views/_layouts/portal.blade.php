@@ -21,6 +21,8 @@
     <link rel="stylesheet" href="{{asset('doi/css/styles/layouts/combined.css')}}">
     <link rel="stylesheet" href="{{asset('doi/css/styles/layouts/prime.css')}}">
     <link href="{{ asset('doi/css/themes/theme-dark-custom.css') }}" rel="stylesheet"/>
+    <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/input-imask.css') }}">
+
     @include('_layouts.structure.styles')
     <link rel="stylesheet" href="{{ asset('assets/icons/tabler-icons-2.20.0/webfont/tabler-icons.min.css') }}">
     @yield('vendor-styles')
@@ -56,6 +58,6 @@
     @yield('vendor-scripts')
     @stack('scripts')
     @yield('page-scripts')
-
+    <script src="{{asset('doi/js/vendors/regex.js')}}"></script>
   </body>
 </html>

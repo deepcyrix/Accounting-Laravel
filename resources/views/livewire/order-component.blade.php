@@ -51,7 +51,7 @@
                     </div>
                   </td>
                   <td>
-                    <input type="number" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}">
+                    <input type="number" class="regexInput form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}" placeholder="Quantity">
                   </td>
                   <td>
                     <input class="maskedInput form-control"
@@ -106,6 +106,17 @@
     </div>
   </div>
 </div>
+
+@push('scripts')
+<!-- <script>
+    function onlyDigits(e) {  
+    e = e || window.event;
+    // Replace regex '/[^0-9]/g'
+    var value = $(e.target).val().replace(/[^0-9]/g, '');
+    $(e.target).val(value);
+    }
+</script> -->
+@endpush
 
 
 

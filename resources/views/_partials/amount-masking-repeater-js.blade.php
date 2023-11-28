@@ -20,7 +20,7 @@
         var maskedNumberValue = $input.val();
 
         if (maskedNumberValue !== '') {
-            var inputValue = maskedNumberValue.replace(/,/g, '');
+            var inputValue = maskedNumberValue.replace(/[^0-9,.]/g, '');
             var formattedValue = formatNumber(inputValue);
             $input.val(formattedValue);
 

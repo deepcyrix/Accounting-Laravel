@@ -277,14 +277,14 @@ $('#submit-btn').click(function() {
 });
 </script>
 <script type="text/javascript">
-function validateInput(event) {
-  const specialChars = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]+/;
-  const input = event.key;
+// function validateInput(event) {
+//   const specialChars = /[^0-9]/g, '';
+//   const input = event.key;
 
-  if (specialChars.test(input)) {
-    event.preventDefault();
-  }
-}
+//   if (specialChars.test(input)) {
+//     event.preventDefault();
+//   }
+// }
 //Register Custom Validation
 ko.validation.rules['notGreater'] = {
     validator: function (val, params) {

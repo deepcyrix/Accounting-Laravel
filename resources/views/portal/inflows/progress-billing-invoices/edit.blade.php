@@ -133,7 +133,7 @@
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                class="form-control form-control-sm d-inline" style="width: 100%"
+                                class="regexInput form-control form-control-sm d-inline" style="width: 100%"
                                 onkeypress="validateInput(event)" />
                               </td>
                               <td class="text-center">
@@ -196,7 +196,7 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="form-control money-format" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
+                        <input type="text" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' data-type='currency' class="regexInput form-control money-format" placeholder="Unit Cost" value="0.00" step="0.1" readonly>
                         {{-- @error('unit_cost')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>

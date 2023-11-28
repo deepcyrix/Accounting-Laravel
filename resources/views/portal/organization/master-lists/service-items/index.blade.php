@@ -89,7 +89,7 @@
                 <div class="d-flex py-1 align-items-center">
                   <div class="flex-fill">
                     <div class="form-label">Unit</div>
-                    <input type="text" id="service-unit" name="unit" placeholder="enter unit.." class="form-control"/>
+                    <input type="text" id="service-unit" oninput="onlyDigits(event)" name="unit" placeholder="enter unit.." class="regexInput form-control"/>
                   </div>
                 </div>
               </div>
@@ -97,7 +97,7 @@
                 <div class="d-flex py-1 align-items-center">
                   <div class="flex-fill">
                     <div class="form-label">Duration</div>
-                    <input type="text" id="service-duration" name="duration" placeholder="enter duration.." class="form-control" />
+                    <input type="text" id="service-duration" oninput="onlyDigits(event)" name="duration" placeholder="enter duration.." class="regexInput form-control" />
                   </div>
                 </div>
               </div>
@@ -151,6 +151,7 @@
 @include('_partials.forms.search-js')
 @include('_partials.modals.batch-delete-js')
 @include('_partials.modals.delete-js')
+@include('_partials.regex-inputs-js')
 
 <script type="text/javascript">
   var currencyMask = IMask(document.getElementById('service-amount'),
