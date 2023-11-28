@@ -358,25 +358,4 @@
   });
 </script>
 
-<script>
-  $(document).on('click', '.edit-record', function () {
-    var id = $(this).data('id');
-    var url = route('portal.collection-histories.update',id);
-    var offcanvas = $('#offcanvas-form');
-
-    $('#form-title').text('Edit Collection History');
-
-    offcanvas.attr('action', url);
-    offcanvas.find('input[name=_method]').val('PATCH');
-
-    $.get(route('portal.collection-histories.edit', id), function (data) {
-      console.log(data);
-      $('input[name="date"]').val(data.date);
-      $('.maskedInput').val(data.amount);
-      $('select[name="type"]').val(data.type);
-      $('input[name="reference"]').val(data.reference);
-      $('textarea[name="remarks"]').val(data.remarks);
-    });
-  });
-</script>
 @endsection
