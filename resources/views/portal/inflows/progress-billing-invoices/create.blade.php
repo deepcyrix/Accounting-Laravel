@@ -125,7 +125,7 @@
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity" data-bind='value: brk_qty'
-                                class="brkqty regexInput form-control form-control-sm d-inline" style="width: 100%"
+                                class="brkqty form-control form-control-sm d-inline" style="width: 100%"
                                 onkeypress="validateInput(event)" />
                               </td>
                               <td class="text-center">
@@ -157,7 +157,7 @@
                           ₱
                         </span>
                         {{-- <input type="text" data-bind="value: something, valueUpdate: 'input'"> --}}
-                        <input class="unitcost regexInput form-control" data-bind='value: unit_cost, valueUpdate: "input"' />
+                        <input class="unitcost form-control" data-bind='value: unit_cost, valueUpdate: "input"' />
                         <input type="hidden" class="unitcost" id="unitCost" name="amount" />
                         {{-- <span data-bind="text: something()"></span> --}}
                       </div>
