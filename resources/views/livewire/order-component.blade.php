@@ -54,7 +54,7 @@
                     <input type="number" class="form-control" wire:model="itemArray.{{ $itemIndex }}.quantity" value="{{ $item['quantity']}}">
                   </td>
                   <td>
-                    <input class="maskedInput regexInput form-control"
+                    <input class="maskedInput form-control"
                     data-hidden-input="unit_cost" placeholder="Amount" required
                     wire:model="itemArray.{{ $itemIndex }}.unit_cost" value="{{ $item['unit_cost'] }}"/>
 
@@ -106,7 +106,4 @@
     </div>
   </div>
 </div>
-
-
-
 
