@@ -31,20 +31,51 @@ class ContractFileController extends Controller
 
             $uuid = Str::uuid();
             if (request()->hasFile('contract_file')) {
-                $cfff = $cf->attachments()->whereType('ff')->first();
                 $file = request()->file('contract_file');
                 $filename = $organization->code . '/contract-files/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-                $path = $filename;
-                $path = $file->storeAs('attachments', $path);
-                $media = new MediaFile([
-                    'name' => $filename,
-                    'uuid' => $uuid,
-                    'attachment' => $path,
-                    'type' => 'ff',
-                    'creator_id' => auser()->id,
-                ]);
-                $cf->attachments()->save($media);
+
+                // if($request->hasFile('profile_image')) {
+                //     $filenamewithextension = $request->file('profile_image')->getClientOriginalName();
+                //     $filename = pathinfo($filenamewithextension, PATHINFO_FILENAME);
+                //     $extension = $request->file('profile_image')->getClientOriginalExtension();
+                //     $filenametostore = $filename.'_'.uniqid().'.'.$extension;
+                //     Storage::disk('ftp')->put($filenametostore, fopen($request->file('profile_image'), 'r+'));
+                // }
+
+                try {
+                    Storage::disk('ftp')->put($filenametostore, fopen($file, 'r+'));
+                    // Storage::disk('sftp')->put($filename, file_get_contents($file));
+                    $media = new MediaFile([
+                        'name' => $filename,
+                        'uuid' => $uuid,
+                        'attachment' => $filename, // Modify this if needed
+                        'type' => 'ff',
+                        'creator_id' => auser()->id,
+                    ]);
+
+                    $cf->attachments()->save($media);
+                } catch (\Exception $e) {
+                    return response()->json(['error' => $e->getMessage()], 500);
+                }
             }
+
+            // $uuid = Str::uuid();
+            // if (request()->hasFile('contract_file')) {
+            //     $cfff = $cf->attachments()->whereType('ff')->first();
+            //     $file = request()->file('contract_file');
+            //     $filename = $organization->code . '/contract-files/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+            //     $path = $filename;
+            //     $path = $file->storeAs('attachments', $path);
+
+            //     $media = new MediaFile([
+            //         'name' => $filename,
+            //         'uuid' => $uuid,
+            //         'attachment' => $path,
+            //         'type' => 'ff',
+            //         'creator_id' => auser()->id,
+            //     ]);
+            //     $cf->attachments()->save($media);
+            // }
 
             DB::commit();
 
