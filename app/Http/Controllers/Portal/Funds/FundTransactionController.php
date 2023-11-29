@@ -165,15 +165,16 @@ class FundTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $ft->attachments()->whereType('ff')->first();
-                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
-                    Storage::disk('attachments')->delete($btsd->attachment);
+                if($btsd && sftpFileExists($btsd->attachment)) {
+                    deleteSftpFile($btsd->attachment);
                 }
-
-                $filename = $organization->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/source-docs/ff/' . $basicName;
                 $path = $filename;
-                $path = $file->storeAs('attachments', $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
@@ -210,14 +211,16 @@ class FundTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $ft->attachments()->whereType('ff')->first();
-                if ($btsd && Storage::disk('attachments')->exists($btsd->attachment)) {
-                    Storage::disk('attachments')->delete($btsd->attachment);
+                if($btsd && sftpFileExists($btsd->attachment)) {
+                    deleteSftpFile($btsd->attachment);
                 }
-                $filename = $organization->code . '/source-docs/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/source-docs/ff/' . $basicName;
                 $path = $filename;
-                $path = $file->storeAs('attachments', $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
@@ -368,11 +371,13 @@ class FundTransactionController extends Controller
 
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $filename = $bt->organization->code . '/fund-transaction/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $filename = $bt->organization->code . '/fund-transactions/ff/' . $basicName;
                     $path = $filename;
-                    $path = $file->storeAs('attachments', $path);
+                    storeSftpFile($path, $file);
+
                     $media = new MediaFile([
-                        'name' => $filename,
+                        'name' => $basicName,
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',
@@ -428,11 +433,13 @@ class FundTransactionController extends Controller
                 $bs->save();
                 if (request()->hasFile('entity_upload_file')) {
                     $file = request()->file('entity_upload_file');
-                    $filename = $bt->organization->code . '/fund-statements/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $filename = $bt->organization->code . '/source-docs/ff/' . $basicName;
                     $path = $filename;
-                    $path = $file->storeAs('attachments', $path);
+                    storeSftpFile($path, $file);
+
                     $media = new MediaFile([
-                        'name' => $filename,
+                        'name' => $basicName,
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',

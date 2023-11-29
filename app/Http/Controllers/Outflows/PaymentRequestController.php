@@ -855,16 +855,17 @@ class PaymentRequestController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $prff = $pr->getEwtFile();
-                    if ($prff && Storage::disk('attachments')->exists($prff->attachment)) {
-                        Storage::disk('attachments')->delete($prff->attachment);
+                    if($prff && sftpFileExists($prff->attachment)) {
+                        deleteSftpFile($prff->attachment);
                     }
-
                     $file = request()->file('entity_upload_file');
-                    $filename = $pr->organization->code . '/payment-requests/sf/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $filename = $pr->organization->code . '/payment-requests/sf/' . $basicName;
                     $path = $filename;
-                    $path = $file->storeAs('attachments', $path);
+                    storeSftpFile($path, $file);
+
                     $media = new MediaFile([
-                        'name' => $filename,
+                        'name' => $basicName,
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'sf',

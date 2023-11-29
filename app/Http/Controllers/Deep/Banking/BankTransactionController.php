@@ -31,8 +31,9 @@ class BankTransactionController extends Controller
 
         $latestAcct = BankAccount::organizationWide()->active()->latest()->first();
         if (!$latestAcct) {
-            return redirect()->route('deep.bank-accounts.index')
-            ->with('info', 'Please create Bank Account first..');
+            return redirect()
+                ->route('deep.bank-accounts.index')
+                ->withInfo('Please create Bank Account first..');
         }
 
         if ($request->has('bank_account_id')) {
@@ -181,7 +182,6 @@ class BankTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $bt->attachments()->whereType('ff')->first();
-
                 if ($btsd && sftpFileExists($btsd->attachment)) {
                     deleteSftpFile($btsd->attachment);
                 }
@@ -557,7 +557,7 @@ class BankTransactionController extends Controller
             });
 
             return redirect()
-                ->route('portal.bank-transactions.index', $request->bank_account_id)
+                ->route('deep.bank-transactions.index', $request->bank_account_id)
                 ->withSuccess('Bank Transaction data has been imported! Existing entries were updated!');
         }
     }

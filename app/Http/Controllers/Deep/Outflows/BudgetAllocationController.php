@@ -304,13 +304,14 @@ class BudgetAllocationController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $baff = $ba->attachments()->whereType('ff')->first();
-                    if ($baff && Storage::disk('attachments')->exists($baff->attachment)) {
-                        Storage::disk('attachments')->delete($baff->attachment);
+                    if($baff && sftpFileExists($baff->attachment)) {
+                        deleteSftpFile($baff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
-                    $filename = $ba->organization->code . '/budget-allocations/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $filename = $organization->code . '/budget-allocations/ff/' . $basicName;
                     $path = $filename;
-                    $path = $file->storeAs('attachments', $path);
+                    storeSftpFile($path, $file);
                     $media = new MediaFile([
                         'name' => $filename,
                         'uuid' => $uuid,
@@ -385,8 +386,9 @@ class BudgetAllocationController extends Controller
         $this->authorize('force-delete', $allocation, BudgetAllocation::class);
         $allocation->forceDelete();
 
-        return redirect()->route('deep.budget-allocations.archives')
-                ->with('success', 'Budget Allocation entry deleted!');
+        return redirect()
+            ->route('deep.budget-allocations.archives')
+            ->withSuccess('Budget Allocation entry deleted!');
     }
 
     public function batchForceDelete(Request $request)
@@ -466,8 +468,9 @@ class BudgetAllocationController extends Controller
     {
         $isValidJson = Str::isJson($request->item_group);
         if (!$isValidJson) {
-            return redirect()->back()
-                ->with('danger', 'Budget allocations items contain invalid format.');
+            return redirect()
+                ->back()
+                ->withDanger('Budget allocations items contain invalid format.');
         }
 
         $organization = auser()->organization;
@@ -477,7 +480,8 @@ class BudgetAllocationController extends Controller
             if (is_numeric($request->project)) {
                 $project = Project::find($request->project);
                 if (!$project) {
-                    return redirect()->route('deep.budget-allocations.index')
+                    return redirect()
+                        ->route('deep.budget-allocations.index')
                         ->withDanger('Invalid Project ID received');
                 }
             } else {
@@ -544,7 +548,9 @@ class BudgetAllocationController extends Controller
                 'submitted' => 'Budget Allocation form saved for printing!',
             ];
 
-            return redirect()->route('deep.budget-allocations.index')->withSuccess($status_msg[$request->status]);
+            return redirect()
+                ->route('deep.budget-allocations.index')
+                ->withSuccess($status_msg[$request->status]);
         } catch (\Exception $e) {
             DB::rollback();
 
