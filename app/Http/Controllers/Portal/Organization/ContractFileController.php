@@ -33,11 +33,10 @@ class ContractFileController extends Controller
             if (request()->hasFile('contract_file')) {
                 $cfff = $cf->attachments()->whereType('ff')->first();
                 $file = request()->file('contract_file');
-                $basicName = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
                 $filename = $organization->code . '/contract-files/ff/' . $basicName;
                 $path = $filename;
-                // $path = $file->storeAs('attachments', $path, 'sftp');
-                Storage::put($path, file_get_contents($file), 'public');
+                storeSftpFile($path, $file);
 
                 $media = new MediaFile([
                     'name' => $basicName,
@@ -89,14 +88,16 @@ class ContractFileController extends Controller
             $uuid = Str::uuid();
             if (request()->hasFile('contract_file')) {
                 $cfff = $cf->attachments()->whereType('ff')->first();
-                if ($cfff && Storage::disk('attachments')->exists($cfff->attachment)) {
-                    Storage::disk('attachments')->delete($cfff->attachment);
+                if ($cfff && sftpFileExists($cfff->attachment)) {
+                    deleteSftpFile($cfff->attachment);
                 }
 
                 $file = request()->file('contract_file');
-                $filename = $organization->code . '/contract-files/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/contract-files/ff/' . $basicName;
                 $path = $filename;
-                $path = $file->storeAs('attachments', $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
                     'name' => $filename,
                     'uuid' => $uuid,
@@ -128,11 +129,12 @@ class ContractFileController extends Controller
             $projectCipher = vaultin($contractFile->project->code);
             $contractFile->attachments()->delete();
             $contractFile->delete();
+
             DB::commit();
 
             return redirect()
                 ->route('portal.projects.show', $projectCipher)
-                ->with('success', 'Contract File Deleted');
+                ->withSuccess('Contract File Deleted');
         } catch(QueryException $e) {
             DB::rollBack();
 

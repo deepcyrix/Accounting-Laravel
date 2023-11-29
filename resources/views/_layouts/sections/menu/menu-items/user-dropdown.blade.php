@@ -4,7 +4,6 @@
     src="{{ getSftpFile(auser()->avatar) }}"
     height="40" width="40"/>
   @else
-  asdasdsd
     <span class="avatar avatar-sm rounded-circle"
     id="attachment-span-tag" style="height:40px;width:40px;">{{ auser()->initialName() }}</span>
   @endif

@@ -51,7 +51,6 @@ class ProfileController extends Controller
         }
         if (request()->hasFile('avatar')) {
             if ($user->avatar) {
-                // deleteLocalFile($user->avatar);
                 deleteSftpFile($user->avatar);
             }
             $file = request()->file('avatar');
