@@ -55,8 +55,6 @@
 
 @section('content')
 	<div id="rcff-report" class="container-fluid">
-		{{-- {{ implode(', ', $rangeBefore) }}<br/>
-  	{{ implode(', ', $rangeFromNow) }} --}}
 	  <div class="row mt-2 px-2">
 	  	<div id="form-printable" class="col-lg-12">
 			  <div class="card pb-0 mb-3">
@@ -66,7 +64,7 @@
 			    <div class="card-body my-4 mx-3">
 
 				    <div class="report-header-details mt-5">
-				    	<img class="print-logo" id="client_logo" src="{{ getDynamicFile($organization->logo) }}" height="60px" />
+				    	<img class="print-logo" id="client_logo" src="{{ getSftpFile($organization->logo) }}" height="60px" />
 				    	<h3 class="report-title">Cash Position Report &<br /> Rolling Cash Flow Forecast ({{ request()->rcf_type? ucfirst(request()->rcf_type):'Daily' }})</h3>
 				    	<span class="report-date-title mb-3">
 							As of {{ request()->rcf_type ? date('M d, Y', strtotime(reset($rangeBefore))) : date('M d, Y', strtotime(end($rangeBefore))) }} -

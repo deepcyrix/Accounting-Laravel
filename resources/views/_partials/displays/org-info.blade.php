@@ -2,7 +2,7 @@
   <div class="row mb-0">
     <div id="company-identity" class="col-xs-6 d-flex align-items-center my-2 pe-5">
       @if($organization->logo)
-        <img id="print-logo" class="client-logo" src="{{ getDynamicFile($organization->logo) }}">
+        <img id="print-logo" class="client-logo" src="{{ getSftpFile($organization->logo) }}">
       @else
         <span id="company-name">{{ $organization->name }}</span>
       @endif

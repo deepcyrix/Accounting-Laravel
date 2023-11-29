@@ -63,31 +63,26 @@ class OrganizationController extends Controller
         $uuid = Str::uuid();
         $organization->uuid = $uuid;
         if (request()->hasFile('logo')) {
-            $file = request()->file('logo');
-            $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
-            $path = $filename;
-
-            $destination = config('solarflow.primecc_url') . '/organizations/' . $uuid . '/uploadLogo';
-            $response = Http::attach(
-                'logo',
-                file_get_contents($file),
-                $path
-            )->post($destination);
-
-            if ($response->successful()) {
-                $filename = $response->json()['filename'];
-                $organization->logo = $filename;
-            } else {
-                // Handle the case where the upload failed
+            if ($organization->logo) {
+                deleteSftpFile($organization->logo);
             }
-            // $organization->logo = $path;
+            $file = request()->file('logo');
+            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+            $filename = $organization->code . '/logos' . '/'. $basicName;
+            $path = $filename;
+            storeSftpFile($path, $file);
+            $organization->logo = $path;
         }
 
         if (request()->hasFile('icon_logo')) {
+            if ($organization->icon_logo) {
+                deleteSftpFile($organization->icon_logo);
+            }
             $file = request()->file('icon_logo');
-            $filename = str_replace(' ', '_', $uuid) . '_icon_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+            $filename = $organization->code . '/iconlogos' . '/'. $basicName;
             $path = $filename;
-            $path = $file->storeAs('logos', $path, 's3');
+            storeSftpFile($path, $file);
             $organization->icon_logo = $path;
         }
         $organization->save();
@@ -153,37 +148,27 @@ class OrganizationController extends Controller
         ]);
 
         if (request()->hasFile('logo')) {
+            if ($organization->logo) {
+                deleteSftpFile($organization->logo);
+            }
             $file = request()->file('logo');
-            $destination = '/organizations/' . $uuid . '/uploadLogo';
-            $response = $client->request('POST', $destination, [
-                'headers' => [
-                    'X-CSRF-TOKEN' => csrf_token(),
-                ],
-                'multipart' => [
-                    [
-                        'name' => 'logo',
-                        'contents' => file_get_contents($file),
-                        'filename' => $file->getClientOriginalName(),
-                    ],
-                ],
-            ]);
+            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+            $filename = $organization->code . '/logos' . '/'. $basicName;
+            $path = $filename;
+            storeSftpFile($path, $file);
+            $organization->logo = $path;
         }
 
         if (request()->hasFile('icon_logo')) {
+            if ($organization->icon_logo) {
+                deleteSftpFile($organization->icon_logo);
+            }
             $file = request()->file('icon_logo');
-            $destination = '/organizations/' . $uuid . '/uploadIcon';
-            $response = $client->request('POST', $destination, [
-                'headers' => [
-                    'X-CSRF-TOKEN' => csrf_token(),
-                ],
-                'multipart' => [
-                    [
-                        'name' => 'icon_logo',
-                        'contents' => file_get_contents($file),
-                        'filename' => $file->getClientOriginalName(),
-                    ],
-                ],
-            ]);
+            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+            $filename = $organization->code . '/iconlogos' . '/'. $basicName;
+            $path = $filename;
+            storeSftpFile($path, $file);
+            $organization->icon_logo = $path;
         }
 
         $organization->platforms()->detach();

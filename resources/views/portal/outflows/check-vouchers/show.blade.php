@@ -60,9 +60,6 @@
                 </div>
               </div>
               <div class="col-4">
-                {{-- <div class="text-center">
-                  <img id="client_logo" src="{{ getDynamicFile($organization->logo) }}" height="30px">
-                </div> --}}
                 <h2 class="text-center text-uppercase">Check Voucher</h2>
                 <div class="form-group row">
                   <label class="form-label col-2">No.:</label>
@@ -133,7 +130,7 @@
                         </table> --}}
 
                 </td>
-                
+
                   <!-- <div class="form-group row">
                     <label class="form-label col-auto">PESOS:</label>
                     <div class="col">
@@ -141,7 +138,7 @@
                     </div>
                   </div>
                   <div class="d-flex">
-                    
+
                   </div>
                   <div class="form-group row">
                     <label class="form-label col-auto">Bank:</label>
@@ -173,8 +170,8 @@
                       <strong class="text-start mb-2">{{ strtoupper($voucher->receiver) }}</strong>
                     </div>
                   </div>
-                  
-                
+
+
               </tr>
             </table>
 

@@ -21,12 +21,13 @@ class ProfileController extends Controller
         }
         if (request()->hasFile('logo')) {
             if ($organization->logo) {
-                deleteLocalFile($organization->logo);
+                deleteSftpFile($organization->logo);
             }
             $file = request()->file('logo');
-            $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+            $filename = $organization->code . '/logos' . '/'. $basicName;
             $path = $filename;
-            $path = $file->storeAs('logos', $path, 'public');
+            storeSftpFile($path, $file);
             $organization->logo = $path;
         }
         $organization->save();
@@ -47,12 +48,13 @@ class ProfileController extends Controller
         }
         if (request()->hasFile('icon')) {
             if ($organization->icon_logo) {
-                deleteLocalFile($organization->icon_logo);
+                deleteSftpFile($organization->icon_logo);
             }
             $file = request()->file('icon');
-            $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+            $filename = $organization->code . '/iconlogos' . '/'. $basicName;
             $path = $filename;
-            $path = $file->storeAs('logos', $path, 'public');
+            storeSftpFile($path, $file);
             $organization->icon_logo = $path;
         }
         $organization->save();

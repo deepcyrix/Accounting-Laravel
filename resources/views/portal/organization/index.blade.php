@@ -35,7 +35,7 @@
               </form>
 
               @if($organization->logo)
-              <img class="avatar avatar-xl" id="attachment-img-tag" src="{{ getDynamicFile($organization->logo) }}"
+              <img class="avatar avatar-xl" id="attachment-img-tag" src="{{ getSftpFile($organization->logo) }}"
                 height="40">
               @else
               <a href="javascript::void(0);"><img
@@ -53,7 +53,7 @@
                 </div>
               </form>
               @if($organization->icon_logo)
-              <img class="avatar avatar-xl" id="attachment-img-tag" src="{{ getDynamicFile($organization->icon_logo) }}"
+              <img class="avatar avatar-xl" id="attachment-img-tag" src="{{ getSftpFile($organization->icon_logo) }}"
                 height="40">
               @else
               <a href="javascript::void(0);"><img
