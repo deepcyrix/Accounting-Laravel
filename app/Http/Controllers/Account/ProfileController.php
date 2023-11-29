@@ -57,7 +57,6 @@ class ProfileController extends Controller
             $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
             $filename = 'avatars/' . $basicName;
             $path = $filename;
-            // $path = $file->storeAs('avatars', $path, 'public');
             storeSftpFile($path, $file);
             $user->avatar = $path;
         }
