@@ -34,7 +34,7 @@ class CollectionHistoryController extends Controller
                 'amount' => $request->amount,
                 'reference' => $request->reference,
                 'remarks' => $request->remarks,
-                'credit' => $request->credit
+                'credit' => $request->credit,
             ]);
             $invoice->histories()->save($ch);
             $balanceLeft = floatval($invoice->balance) - floatval($ch->amount);
@@ -114,13 +114,12 @@ class CollectionHistoryController extends Controller
             $invoice->balance = $balanceLeft;
             $invoice->save();
 
-            if($invoice->ptd > $balanceLeft){
+            if ($invoice->ptd > $balanceLeft) {
                 $invoice->ptd = floatval($invoice->ptd) - floatval($ch->credit);
                 $invoice->save();
             }
 
-            if($balanceLeft != 0 && $invoice->currentStatus()->name == "Fully collected")
-            {
+            if ($balanceLeft != 0 && $invoice->currentStatus()->name == 'Fully collected') {
                 // $current = $invoice->currentStatus();
                 // $invoice->statusFlags()->where('id',$current->id)->dissociate();
                 $status = new StatusFlag([
@@ -145,9 +144,9 @@ class CollectionHistoryController extends Controller
                 // Notification::send($invoice->creator, new StatusChangedNotification($invoice));
             }
 
-        return redirect()
-            ->route(userSide() . '.' . $request->inv_type . '.show', $request->cipher)
-            ->withSuccess("Collection history for invoice #$invoice->code was updated successfully!");
+            return redirect()
+                ->route(userSide() . '.' . $request->inv_type . '.show', $request->cipher)
+                ->withSuccess("Collection history for invoice #$invoice->code was updated successfully!");
         }
     }
 }

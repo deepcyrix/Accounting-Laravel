@@ -189,7 +189,8 @@ class Invoice extends Model
     // {
     //     return $this->hasMany(CollectionHistory::class);
     // }
-    public function histories(){
+    public function histories()
+    {
         return $this->belongsToMany(CollectionHistory::class);
     }
 

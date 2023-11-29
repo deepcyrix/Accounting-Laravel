@@ -58,9 +58,8 @@ class ServiceItemController extends Controller
 
             return redirect()
                 ->route('portal.master-lists.service-items')
-                ->withDanger($e.'Something went wrong please try again');
+                ->withDanger($e . 'Something went wrong please try again');
         }
-
     }
 
     public function edit($id)
@@ -113,11 +112,8 @@ class ServiceItemController extends Controller
 
             return redirect()
                 ->route('portal.master-lists.service-items')
-                ->withDanger($e.'Something went wrong please try again');
+                ->withDanger($e . 'Something went wrong please try again');
         }
-
-
-
     }
 
     public function destroy($id)

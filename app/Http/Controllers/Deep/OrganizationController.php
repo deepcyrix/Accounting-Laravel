@@ -68,7 +68,7 @@ class OrganizationController extends Controller
             }
             $file = request()->file('logo');
             $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-            $filename = $organization->code . '/logos' . '/'. $basicName;
+            $filename = $organization->code . '/logos' . '/' . $basicName;
             $path = $filename;
             storeSftpFile($path, $file);
             $organization->logo = $path;
@@ -80,7 +80,7 @@ class OrganizationController extends Controller
             }
             $file = request()->file('icon_logo');
             $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-            $filename = $organization->code . '/iconlogos' . '/'. $basicName;
+            $filename = $organization->code . '/iconlogos' . '/' . $basicName;
             $path = $filename;
             storeSftpFile($path, $file);
             $organization->icon_logo = $path;
@@ -153,7 +153,7 @@ class OrganizationController extends Controller
             }
             $file = request()->file('logo');
             $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-            $filename = $organization->code . '/logos' . '/'. $basicName;
+            $filename = $organization->code . '/logos' . '/' . $basicName;
             $path = $filename;
             storeSftpFile($path, $file);
             $organization->logo = $path;
@@ -165,7 +165,7 @@ class OrganizationController extends Controller
             }
             $file = request()->file('icon_logo');
             $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-            $filename = $organization->code . '/iconlogos' . '/'. $basicName;
+            $filename = $organization->code . '/iconlogos' . '/' . $basicName;
             $path = $filename;
             storeSftpFile($path, $file);
             $organization->icon_logo = $path;

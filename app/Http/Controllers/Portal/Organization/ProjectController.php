@@ -67,22 +67,20 @@ class ProjectController extends Controller
 
         $totalPaidEx = 0;
         $totalPaidVat = 0;
-        foreach($invoicesx as $invoice){
-            if($invoice->vat != 0){
+        foreach ($invoicesx as $invoice) {
+            if ($invoice->vat != 0) {
                 $amount = $invoice->histories?->sum('amount');
                 $result = $amount * (12 / 112);
-            }
-            else{
+            } else {
                 $result = $invoice->vat;
             }
             $totalPaidVat += $result;
 
-            if($invoice->vat != 0){
+            if ($invoice->vat != 0) {
                 $amount = $invoice->histories?->sum('amount');
                 $vat = $amount * (12 / 112);
                 $result = $amount - $vat;
-            }
-            else{
+            } else {
                 $result = $invoice->ptd;
             }
             $totalPaidEx += $result;

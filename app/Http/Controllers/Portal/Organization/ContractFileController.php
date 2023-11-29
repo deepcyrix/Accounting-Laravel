@@ -17,7 +17,6 @@ class ContractFileController extends Controller
 {
     public function store(ContractFileStoreRequest $request)
     {
-
         // $files = Storage::disk('sftp')->allFiles('/');
         // dd($files);
 

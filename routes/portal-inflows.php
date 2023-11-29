@@ -53,7 +53,7 @@ Route::group(['prefix'=>'portal/inflows', 'middleware'=> ['web', 'type:clientend
         });
     Route::resource('job-orders', JobOrderController::class);
 
-    Route::resource('collection-histories', CollectionHistoryController::class)->only(['store','update','edit']);
+    Route::resource('collection-histories', CollectionHistoryController::class)->only(['store', 'update', 'edit']);
 
     Route::controller(SalesInvoiceController::class)->prefix('sales-invoices')
         ->name('sales-invoices.')->group(function () {

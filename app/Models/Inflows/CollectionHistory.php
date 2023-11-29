@@ -2,8 +2,8 @@
 
 namespace App\Models\Inflows;
 
-use App\Models\MediaFile;
 use App\Models\Customer;
+use App\Models\MediaFile;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -15,7 +15,7 @@ class CollectionHistory extends Model
         // 'invoice_id',
         'date', 'type', 'amount', 'reference', 'remarks',
         'collectible_type', 'collectible_id',
-        'customer_id','credit',
+        'customer_id', 'credit',
     ];
 
     public function scopeTypeWide($query, $type)

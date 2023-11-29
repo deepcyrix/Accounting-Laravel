@@ -31,10 +31,10 @@ class FundTransactionController extends Controller
             ['name' => 'Fund Transactions'],
         ];
 
-        if($request->get('id') == null) {
+        if ($request->get('id') == null) {
             $latestAcct = FundAccount::organizationWide()->latest()->first();
 
-            if(! $latestAcct) {
+            if (!$latestAcct) {
                 return redirect()->route('portal.fund-accounts.index')
                 ->with('info', 'Please create Fund Account first..');
             } else {
@@ -44,7 +44,7 @@ class FundTransactionController extends Controller
 
         $latestAcct = FundAccount::find(vaultout($request->get('id')));
 
-        if(! $latestAcct) {
+        if (!$latestAcct) {
             return redirect()->route('portal.fund-accounts.index')
                 ->with('info', 'Error fund id is not found..');
         }
@@ -74,7 +74,7 @@ class FundTransactionController extends Controller
 
         $fundTransactions->setCollection($fundTransactions->groupBy('viewDate'));
 
-        if($request->ajax()) {
+        if ($request->ajax()) {
             return view('portal.funds.fund-transactions.table', ['fundTransactions' => $fundTransactions]);
         }
 

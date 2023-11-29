@@ -298,7 +298,8 @@ function pascalToKebab($str)
 {
     $pattern = '/(?<!^)([A-Z])/';
     $kebabCase = strtolower(preg_replace($pattern, '-$1', $str));
-    $trimmed =  ltrim($kebabCase, '-');
+    $trimmed = ltrim($kebabCase, '-');
+
     return Str::plural($trimmed);
 }
 

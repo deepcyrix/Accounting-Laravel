@@ -58,6 +58,7 @@ class MediaController extends Controller
                     $imageSize = getimagesize($file->path());
                 } catch (\Exception $e) {
                     Storage::delete($file->path());
+
                     return response()->json(['error' => 'Invalid image file.'], 400);
                 }
             }
@@ -91,9 +92,11 @@ class MediaController extends Controller
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
         if ($file->attachment != null && sftpFileExists($file->attachment)) {
             $pathToFile = getSftpFile($file->attachment);
+
             return redirect()->away($pathToFile);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+
             return response()->download($pathToFile, null, [], null);
         }
     }
@@ -103,11 +106,13 @@ class MediaController extends Controller
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
         if ($file->attachment != null) {
             $pathToFile = getSftpFile($file->attachment);
+
             return redirect()->away($pathToFile);
-            // $pathToFile = storage_path('app/' . $file->attachment);
-            // return response()->download($pathToFile, null, [], null);
+        // $pathToFile = storage_path('app/' . $file->attachment);
+        // return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
+
             return response()->download($pathToFile, null, [], null);
         }
     }
@@ -118,6 +123,7 @@ class MediaController extends Controller
             $image = Image::make($path);
             $width = $image->width();
             $height = $image->height();
+
             return true;
         } catch (\Exception $e) {
             return false;

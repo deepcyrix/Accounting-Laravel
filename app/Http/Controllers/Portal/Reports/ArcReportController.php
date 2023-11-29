@@ -21,22 +21,22 @@ class ArcReportController extends Controller
             ->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         $search = $request->get('search', '');
         $projects = Project::organizationWide()
-            ->with(['invoices' => function($query){
+            ->with(['invoices' => function ($query) {
                 $query->where('category', 'progress-billing');
             }])
-            ->whereHas('invoices',function ($query){
-                $query->where('category','progress-billing');
+            ->whereHas('invoices', function ($query) {
+                $query->where('category', 'progress-billing');
             })
             ->search($search)
             ->sortable()
             ->paginate(25)
             ->withQueryString();
 
-        $projectsx = Project::with(['invoices' => function($query){
-                $query->where('category', 'progress-billing');
-            },
+        $projectsx = Project::with(['invoices' => function ($query) {
+            $query->where('category', 'progress-billing');
+        },
             'invoices.histories',
-            'invoices.statusFlags'])
+            'invoices.statusFlags', ])
             ->get();
         $projectCollection = [];
         $projectCwt = [];
