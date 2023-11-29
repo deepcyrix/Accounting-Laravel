@@ -49,10 +49,17 @@ return [
             'username' => env('SFTP_USERNAME'),
             'password' => env('SFTP_PASSWORD'),
             'root' => env('SFTP_ROOT'),
-            'permPublic' => 0755,
-            'directoryPerm' => 0755,
             'visibility' => 'public',
-            'timeout' => 30,
+            'permissions' => [
+                'file' => [
+                    'public' => 0664,
+                    'private' => 0664,
+                ],
+                'dir' => [
+                    'public' => 0775,
+                    'private' => 0775,
+                ],
+            ],
         ],
 
         'attachments' => [

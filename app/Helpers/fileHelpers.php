@@ -21,9 +21,10 @@ function storeSftpFile($path, $file)
  */
 function getSftpFile($url)
 {
-    $path = Storage::disk('sftp')->url($url);
     $sftpServer = env('SFTP_URL');
-    return $sftpServer .'/storage/maxima/'. $path;
+    $path = Storage::disk('sftp')->url($url);
+    $directoryPath = $sftpServer . '/maxima';
+    return $directoryPath .'/'. $path;
 }
 
 /**

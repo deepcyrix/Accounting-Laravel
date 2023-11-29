@@ -94,8 +94,8 @@ class ContractFileController extends Controller
 
                 $file = request()->file('contract_file');
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . '/contract-files/ff/' . $basicName;
-                $path = $filename;
+                $directoryPath = $organization->code . '/contract-files/ff/';
+                $path = $directoryPath . '/' . $basicName;
                 storeSftpFile($path, $file);
 
                 $media = new MediaFile([
