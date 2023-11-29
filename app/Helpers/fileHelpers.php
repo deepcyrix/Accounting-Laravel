@@ -1,0 +1,45 @@
+<?php
+
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * Store a file on an SFTP disk.
+ *
+ * @param string $path The path where the file should be stored.
+ * @param mixed $file The file to be stored. This can be a file path or an uploaded file object.
+ *
+ * @return bool|string Returns the stored file path on success, or false on failure.
+ */
+function storeSftpFile($path, $file)
+{
+    return Storage::put($path, file_get_contents($file), 'public');
+}
+
+/**
+ * @param string $url
+ * @return string
+ */
+function getSftpFile($url)
+{
+    $path = Storage::disk('sftp')->url($url);
+    $sftpServer = env('SFTP_URL');
+    return $sftpServer .'/storage/maxima/'. $path;
+}
+
+/**
+ * @param string $uuid
+ * @return string
+ */
+function filePrefix($uuid)
+{
+    return str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.';
+}
+
+/**
+ * @param string $url
+ * @return bool
+ */
+function deleteSftpFile($url)
+{
+    return Storage::disk('sftp')->delete($url);
+}

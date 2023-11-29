@@ -39,6 +39,7 @@
         "laravel/sanctum": "^2.15",
         "laravel/tinker": "^2.5",
         "league/flysystem-aws-s3-v3": "^3.10",
+        "league/flysystem-sftp-v3": "^3.0",
         "livewire/livewire": "^2.12",
         "monarobase/country-list": "^3.3",
         "orangehill/iseed": "3.0.2",
@@ -72,6 +73,7 @@
         },
         "files": [
             "app/Helpers/helpers.php",
+            "app/Helpers/fileHelpers.php",
             "app/Helpers/dtFormatUsers.php",
             "app/Helpers/currency.php",
             "app/Helpers/kairos.php",

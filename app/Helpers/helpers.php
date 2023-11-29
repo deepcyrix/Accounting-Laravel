@@ -528,8 +528,8 @@ function formatFileSize($sizeInBytes)
  */
 function getFileSize($path)
 {
-    if (Storage::disk('local')->exists($path)) {
-        $fileSizeBytes = Storage::disk('local')->size($path);
+    if (Storage::disk('sftp')->exists($path)) {
+        $fileSizeBytes = Storage::disk('sftp')->size($path);
 
         return formatFileSize($fileSizeBytes);
     } else {

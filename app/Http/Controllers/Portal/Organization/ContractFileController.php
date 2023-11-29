@@ -33,11 +33,14 @@ class ContractFileController extends Controller
             if (request()->hasFile('contract_file')) {
                 $cfff = $cf->attachments()->whereType('ff')->first();
                 $file = request()->file('contract_file');
-                $filename = $organization->code . '/contract-files/ff/' . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $filename = $organization->code . '/contract-files/ff/' . $basicName;
                 $path = $filename;
-                $path = $file->storeAs('attachments', $path);
+                // $path = $file->storeAs('attachments', $path, 'sftp');
+                Storage::put($path, file_get_contents($file), 'public');
+
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
