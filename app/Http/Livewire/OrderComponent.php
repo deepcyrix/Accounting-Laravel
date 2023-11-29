@@ -15,7 +15,17 @@ class OrderComponent extends Component
 
     public function updatedItemArray($index)
     {
+        $this->formatUnitCost();
         $this->calculateTotals();
+    }
+
+    public function formatUnitCost()
+    {
+        foreach ($this->itemArray as $key => $item) {
+            // Remove commas from 'unit_cost' string and convert it to float
+            $unitCost = floatval(str_replace(',', '', $item['unit_cost_display']));
+            $this->itemArray[$key]['unit_cost'] = $unitCost;
+        }
     }
 
     public function calculateTotals()
@@ -44,6 +54,7 @@ class OrderComponent extends Component
             "description" => "",
             "quantity" => null,
             "unit_cost" => null,
+            "unit_cost_display" => null,
             "subtotal" => null,
             "breakdowns" => [],
         ];
@@ -79,6 +90,7 @@ class OrderComponent extends Component
                     "description" => $item->description,
                     "quantity" => $item->qty,
                     "unit_cost" => $item->unit_cost,
+                    "unit_cost_display" => $item->unit_cost,
                     "subtotal" => $item->amount,
                     "breakdowns" => [],
                 ];
@@ -101,6 +113,7 @@ class OrderComponent extends Component
                 "description" => "",
                 "quantity" => null,
                 "unit_cost" => null,
+                "unit_cost_display" => null,
                 "subtotal" => null,
                 "breakdowns" => [],
             ];

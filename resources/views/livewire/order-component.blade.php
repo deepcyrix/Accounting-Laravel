@@ -56,9 +56,10 @@
                   <td>
                     <input class="maskedInput form-control"
                     data-hidden-input="unit_cost" placeholder="Amount" required
-                    wire:model="itemArray.{{ $itemIndex }}.unit_cost" value="{{ $item['unit_cost'] }}"/>
+                    wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"/>
 
                     <input type="hidden" id="unit_cost" name="unit_cost"
+                    wire:model="itemArray.{{ $itemIndex }}.unit_cost"
                     value="{{ $item['unit_cost'] }}" />
                     {{-- <input type="text" class="form-control" wire:model="itemArray.{{ $itemIndex }}.unit_cost" value="{{ $item['unit_cost'] }}"> --}}
                   </td>
