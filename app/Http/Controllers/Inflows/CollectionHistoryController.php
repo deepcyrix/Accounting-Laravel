@@ -34,6 +34,7 @@ class CollectionHistoryController extends Controller
                 'amount' => $request->amount,
                 'reference' => $request->reference,
                 'remarks' => $request->remarks,
+                'credit' => $request->credit
             ]);
             $invoice->histories()->save($ch);
             $balanceLeft = floatval($invoice->balance) - floatval($ch->amount);
@@ -50,6 +51,7 @@ class CollectionHistoryController extends Controller
             tracelog($invoice, 'set to partially collected');
 
             if ($balanceLeft <= 0) {
+                $invoice->ptd = floatval($invoice->ptd) - floatval($ch->credit);
                 $invoice->collection_status = 'paid';
                 $invoice->balance = 0;
                 $invoice->save();
@@ -101,6 +103,7 @@ class CollectionHistoryController extends Controller
             $ch->amount = $request->amount;
             $ch->reference = $request->reference;
             $ch->remarks = $request->remarks;
+            $ch->credit = $request->credit;
             $ch->save();
 
             $invoice->histories()->save($ch);
@@ -110,6 +113,11 @@ class CollectionHistoryController extends Controller
             $invoice->ptd = $invoice->histories->sum('amount');
             $invoice->balance = $balanceLeft;
             $invoice->save();
+
+            if($invoice->ptd > $balanceLeft){
+                $invoice->ptd = floatval($invoice->ptd) - floatval($ch->credit);
+                $invoice->save();
+            }
 
             if($balanceLeft != 0 && $invoice->currentStatus()->name == "Fully collected")
             {

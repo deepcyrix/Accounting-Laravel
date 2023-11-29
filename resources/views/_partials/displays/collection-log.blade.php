@@ -4,7 +4,11 @@
     @if($histories->count() < 1)
       No histories found..
     @endif
+    {{-- {{ dd($histories) }} --}}
     @foreach($histories as $history)
+      @php
+        $ptd = $invoice->histories->where('id','!=',$history->id)->sum('amount');
+      @endphp
       @if($loop->first)
         <div class="row g-0">
           <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-3">
@@ -21,7 +25,8 @@
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
                   <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ vaultin($history->id) }}"
-                  href="#" class="heading edit-record" id="collection-edit">
+                  href="#" class="heading edit-record" id="collection-edit"
+                  data-ptd="{{ $ptd }}">
                     {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
                   </a>
                   <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
@@ -30,6 +35,12 @@
                     <p class="text-muted mt-1">
                       {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
+                    @if ($history->credit != 0)
+                      <p class="text-muted">
+                        <b>Overpayment:</b>
+                        {{ monefy($history->credit) }}
+                      </p>
+                    @endif
                   </div>
                 </div>
               </div>
@@ -53,7 +64,8 @@
                 <div class="d-flex flex-column">
                   {{-- <a href="#" class="heading stretched-link pt-0">{{ $history->reference }}</a> --}}
                   <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ vaultin($history->id) }}"
-                    href="#" class="heading edit-record" id="collection-edit">
+                    href="#" class="heading edit-record" id="collection-edit"
+                    data-ptd="{{ $ptd }}">
                       {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
                   </a>
                   <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
@@ -62,6 +74,12 @@
                     <p class="text-muted mt-1">
                       {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
+                    @if ($history->credit != 0)
+                      <p class="text-muted">
+                        <b>Overpayment:</b>
+                        {{ monefy($history->credit) }}
+                      </p>
+                    @endif
                   </div>
                 </div>
               </div>
@@ -87,7 +105,8 @@
                 <div class="d-flex flex-column">
                   {{-- <a href="#" class="heading stretched-link">{{ $history->reference }}</a> --}}
                   <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ vaultin($history->id) }}"
-                    href="#" class="heading edit-record" id="collection-edit">
+                    href="#" class="heading edit-record" id="collection-edit"
+                    data-ptd="{{ $ptd }}">
                       {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
                   </a>
                   <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
@@ -96,6 +115,12 @@
                     <p class="text-muted mt-1">
                       {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
+                    @if ($history->credit != 0)
+                      <p class="text-muted">
+                        <b>Overpayment:</b>
+                        {{ monefy($history->credit) }}
+                      </p>
+                    @endif
                   </div>
                 </div>
               </div>
@@ -117,6 +142,7 @@
     $('#form-title').text('Edit Collection History');
 
     offcanvas.attr('action', url);
+    offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
     offcanvas.find('input[name=_method]').val('PATCH');
 
     $.get(route('portal.collection-histories.edit', id), function (data) {

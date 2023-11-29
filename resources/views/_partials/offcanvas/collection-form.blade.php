@@ -10,7 +10,8 @@
       <div class="row">
         <input type="hidden" name="cipher" value="{{ $cipher }}">
         <input type="hidden" name="inv_type" value="{{ $module }}">
-        <input type="hidden" id="balance" value="{{ $invoice->balance ?? 0 }}">
+        <input type="hidden" id="balance" value="{{ $invoice->total ?? 0 }}">
+        <input type="hidden" id="ptd" value="0.00">
         <div class="mb-3">
           <label for="form-label required">Date</label>
           <input type="date" class="form-control
@@ -21,8 +22,8 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Amount</label>
-          <input class="maskedInput form-control" id="amount-entered" data-hidden-input="collectionAmt" placeholder="0.00" />
-          <input type="hidden" id="collectionAmt" required />
+          <input class="maskedInput form-control" id="amount-entered"data-hidden-input="collectionAmt" placeholder="0.00" />
+          <input type="hidden" id="collectionAmt"  required />
           @include('_partials.validation', [
             'invalid' => 'enter amount'
           ])
@@ -60,7 +61,8 @@
         <input type="text" name="amount" class="form-control" id="amount-inp" readonly>
       </p>
       <p>
-        <b>Amount to Credit:</b>
+        {{-- <b>Amount to Credit:</b> --}}
+        <b>Overpayment:</b>
         <input type="text" name="credit" id="credit-inp" class="form-control" readonly>
       </p>
       <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
@@ -73,15 +75,32 @@
 
 @push('scripts')
 <script>
+  function convertToFloat(value) {
+    // Replace commas with an empty string and parse as a float
+    return parseFloat(value.replace(/,/g, ''));
+  }
   $(document).ready(function() {
     $('#amount-entered').on('input', function() {
-      var enteredValue = parseFloat($(this).val());
+      var enteredValue = convertToFloat($(this).val());
+      // var enteredValue = $('#collectionAmt').val();
       var balanceLeft = parseFloat($('#balance').val());
+      var ptd = parseFloat($('#ptd').val());
+      var overall = enteredValue + ptd;
+      // console.log(overall,ptd);
 
       var amount = enteredValue;
-      var credit = balanceLeft - enteredValue;
+      var credit = 0; // Initialize credit to zero
 
-      $('#amount-inp').val(amount.toFixed(2));
+        // Check if enteredValue exceeds balanceLeft
+        if (overall > balanceLeft) {
+            credit = overall - balanceLeft; // Calculate credit if the entered value exceeds the balance
+        }
+
+      if(isNaN(amount)){
+        amount = 0.00;
+      }
+
+      $('#amount-inp').val(amount);
       $('#credit-inp').val(credit.toFixed(2));
     });
   });
