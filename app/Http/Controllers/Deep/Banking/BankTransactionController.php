@@ -138,10 +138,9 @@ class BankTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $bt->attachments()->whereType('ff')->first();
-                if ($btsd && Storage::disk('sftp')->exists($btsd->attachment)) {
-                    Storage::disk('sftp')->delete($btsd->attachment);
+                if ($btsd && sftpFileExists($btsd->attachment)) {
+                    deleteSftpFile($btsd->attachment);
                 }
-
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
                 $filename = $organization->code . '/source-docs/ff/' . $basicName;
                 $path = $filename;
@@ -182,8 +181,9 @@ class BankTransactionController extends Controller
             foreach ($request->file('source_doc') as $file) {
                 $uuid = Str::uuid();
                 $btsd = $bt->attachments()->whereType('ff')->first();
-                if ($btsd && Storage::disk('sftp')->exists($btsd->attachment)) {
-                    Storage::disk('sftp')->delete($btsd->attachment);
+
+                if ($btsd && sftpFileExists($btsd->attachment)) {
+                    deleteSftpFile($btsd->attachment);
                 }
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
                 $filename = $organization->code . '/source-docs/ff/' . $basicName;
