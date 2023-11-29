@@ -17,6 +17,7 @@
       }
 
       function updateDisplayedCost($input) {
+        console.log("luh")
           var maskedNumberValue = $input.val();
 
           if (maskedNumberValue !== '') {
