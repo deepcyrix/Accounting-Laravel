@@ -52,12 +52,12 @@ return [
             'visibility' => 'public',
             'permissions' => [
                 'file' => [
-                    'public' => 0664,
-                    'private' => 0664,
+                    'public' => 0777, //0664
+                    'private' => 0777,
                 ],
                 'dir' => [
-                    'public' => 0775,
-                    'private' => 0775,
+                    'public' => 0777,
+                    'private' => 0777,
                 ],
             ],
         ],
