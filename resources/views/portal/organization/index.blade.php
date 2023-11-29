@@ -35,8 +35,9 @@
               </form>
 
               @if($organization->logo)
-              <img class="avatar avatar-xl" id="attachment-img-tag" src="{{ getSftpFile($organization->logo) }}"
-                height="40">
+              {{-- avatar avatar-xl --}}
+              <img class="" id="attachment-img-tag" src="{{ getSftpFile($organization->logo) }}"
+                height="40" width="auto">
               @else
               <a href="javascript::void(0);"><img
                   src="https://via.placeholder.com/300x112/cfd2d5/fff?text=No+Image+Uploaded"></a>
@@ -53,7 +54,7 @@
                 </div>
               </form>
               @if($organization->icon_logo)
-              <img class="avatar avatar-xl" id="attachment-img-tag" src="{{ getSftpFile($organization->icon_logo) }}"
+              <img class="avatar avatar-lg" id="attachment-img-tag" src="{{ getSftpFile($organization->icon_logo) }}"
                 height="40">
               @else
               <a href="javascript::void(0);"><img

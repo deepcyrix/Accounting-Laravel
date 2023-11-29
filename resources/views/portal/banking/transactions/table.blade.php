@@ -66,7 +66,9 @@
         <td>{{ $item->remarks }}</td>
         <td>{{ $item->reference }} </td>
         @if($item->hasSourceDoc())
-        <td><a href="{{ route('core.media-files.retrieve', $item->getUuidAttribute()) }}" target="_blank">View</a></td>
+        <td>
+          <a href="{{ route('portal.media-files.retrieve', $item->getUuidAttribute()) }}" target="_blank">View</a>
+        </td>
         @else
         <td> None </td>
         @endif
