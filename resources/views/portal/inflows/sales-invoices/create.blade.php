@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+@include('_partials.solarform-style')
 <style type="text/css">
   /* Chrome, Safari, Edge, Opera */
   input::-webkit-outer-spin-button,
@@ -144,7 +145,7 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
+                        <input class="maskedInput form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
                           <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
@@ -376,7 +377,7 @@ var ItemLine = function() {
   self.unit_cost = ko.observable(1.0);
   self.updateMaskedNumber = function (data, event) {
       var inputElement = event.target; // Get the current input element
-      var inputValue = inputElement.value.replace(/,/g, '');
+      var inputValue = inputElement.value.replace(/[^\d.]/g, '');
       var formattedValue = self.formatNumber(inputValue);
 
       self.maskedNumber(formattedValue);

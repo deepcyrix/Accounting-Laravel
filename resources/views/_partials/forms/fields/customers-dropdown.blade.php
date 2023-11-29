@@ -1,5 +1,6 @@
+
 <div class="row">
-  <div class="col">
+  <div class="col-12">
     <select id="customer-select" class="customerselect" name="customer_id" required>
       <option value="" disabled selected>--Select Customer--</option>
     </select>
@@ -7,7 +8,7 @@
       <div class="spinner-border" role="status"></div>
     </div>
   </div>
-  <div class="col-auto d-flex align-items-center">
+  <div class="col d-flex align-items-center">
     <a href="#" id="edit-link" class="update-customer" style="display: none;" data-bs-toggle="modal" data-bs-target="#modal-create"><i class="ti ti-pencil"></i> Edit</a>
   </div>
 </div>

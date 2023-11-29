@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/forms/ckeditor4.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" href="{{asset('doi/css/styles/forms/repeater.css')}}">
+@include('_partials.solarform-style')
 <style type="text/css">
   input::-webkit-outer-spin-button,
   input::-webkit-inner-spin-button {

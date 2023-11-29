@@ -40,7 +40,7 @@
                       <tr>
                         <td class="col-3 trlabel no-bb ps-2">Requested By:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ $advanceEntry->requestor ?? old('requestor') }}" size="40" placeholder="Enter requestor name.." required>
+                          <input type="text" class="form-control @error('requestor') is-invalid @enderror" name="requestor" value="{{ $advanceEntry->requestor ?? old('requestor') }}"  placeholder="Enter requestor name.." required>
                           @error('requestor')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -51,7 +51,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Request Date:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date" size="40" required value="{{ $advanceEntry->request_date ?? date('Y-m-d') }}">
+                          <input type="date" class="form-control @error('request_date') is-invalid @enderror" name="request_date"  required value="{{ $advanceEntry->request_date ?? date('Y-m-d') }}">
                           @error('applied_date')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -62,7 +62,7 @@
                       <tr>
                         <td class="col-3 trlabel ps-2 no-bb">Purpose:<x-req /></td>
                         <td class="col-9 p-1 no-bb">
-                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ $advanceEntry->purpose ?? old('purpose') }}" size="40" placeholder="Enter purpose..">
+                          <input type="text" class="form-control @error('purpose') is-invalid @enderror" name="purpose" value="{{ $advanceEntry->purpose ?? old('purpose') }}"  placeholder="Enter purpose..">
                           @error('purpose')
                             <span class="invalid-feedback" role="alert">
                               <strong>{{ $message }}</strong>
@@ -145,7 +145,7 @@
                             <span class="input-icon-addon" style="width:10px">
                               ₱
                             </span>
-                            <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror" size="40" placeholder="Budget Amount"
+                            <input type="number" name="budget_amt" id="budget_amt" class="form-control @error('unit_budget_amtcost') is-invalid @enderror"  placeholder="Budget Amount"
                             value="{{ $advanceEntry->budget_amt }}" step="0.1">
                             @error('budget_amt')
                               <span class="invalid-feedback" role="alert">

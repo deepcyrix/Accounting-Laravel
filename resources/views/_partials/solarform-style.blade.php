@@ -12,7 +12,7 @@
   }
   /*input{}*/
   input {
-    height:40px;
+    height:36px;
     /*padding: 0;*/
     margin-bottom: 2px;
     /*outline: 0;*/
@@ -29,6 +29,12 @@
     width: 314px;
     height: 100px;
   }
+
+  .select2-container--classic .select2-selection--single, .select2-container--default .select2-selection--single{
+    min-height: 36px;
+    height: 36px;
+  }
+
   .trlabel {
     text-align: left;
     font-weight: 500;

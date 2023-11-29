@@ -45,13 +45,13 @@
                         <td class="col-8 ps-2" id="ca_project_readonly" style="display:none;">
                           <span id="project_readonly_span"></span>
                         </td>
-                        <td class="col-8 p-2" id="ca_project_required">
+                        <td class="col-8 p-1" id="ca_project_required">
                           @include('_partials.forms.fields.projects-dropdown')
                         </td>
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Payee Name:<br><i class="trnorm"><small>(Who will receive the payment? i.e., Name on Check)</small></i></td>
-                        <td class="col-8 p-2">
+                        <td class="col-8 p-1">
                           <div class="position-relative">
                             @include('_partials.forms.fields.vendors-dropdown')
                             <div class="position-absolute top-50 start-50 translate-middle d-none" id="select-loader">
@@ -87,7 +87,7 @@
                       </tr>
                       <tr>
                         <td class="col-4 trlabel ps-2">Frequency:</td>
-                        <td class="col-8 p-2">
+                        <td class="col-8 p-1">
                           <select class="basic tblr-input-round" name="frequency" id="freq-type">
                             <option></option>
                             <option value="onetime" selected>Onetime</option>
