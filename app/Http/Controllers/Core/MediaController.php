@@ -36,6 +36,7 @@ class MediaController extends Controller
 
     public function multipleStore(Request $request, $folder, $model, $cipher)
     {
+        $organization = auser()->organization;
         $request->validate([
             'attachment' => 'required|mimes:jpg,jpeg,png,pdf,doc,docx,txt',
         ]);
@@ -56,17 +57,16 @@ class MediaController extends Controller
                 try {
                     $imageSize = getimagesize($file->path());
                 } catch (\Exception $e) {
-                    // Error occurred while checking image size
                     Storage::delete($file->path());
-
                     return response()->json(['error' => 'Invalid image file.'], 400);
                 }
             }
 
-            $filename = str_replace(' ', '_', $uuid) . '.' . $file->getClientOriginalExtension();
-
+            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+            $filename = $organization->code. '/' . $model . '/' .$modelClass->code . '/' . $basicName;
             $path = $filename;
-            $path = $file->storeAs($model . '/' . $modelClass->code, $path);
+            storeSftpFile($path, $file);
+            // $path = $file->storeAs($model . '/' . $modelClass->code, $path);
 
             $media = new MediaFile([
                 'name' => $request->name,
@@ -90,28 +90,11 @@ class MediaController extends Controller
     public function retrieve($uuid)
     {
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
-        if ($file->attachment != null) {
+        if ($file->attachment != null && sftpFileExists($file->attachment)) {
             $pathToFile = getSftpFile($file->attachment);
-
-            $extension = pathinfo($pathToFile, PATHINFO_EXTENSION);
             return redirect()->away($pathToFile);
-
-            // $pathToFile = storage_path('app/' . $file->attachment);
-            // $pathToFile = directSftpFile($file->attachment);
-            // $extension = pathinfo($pathToFile, PATHINFO_EXTENSION);
-            // if ($extension === 'pdf') {
-            //     return response()->file($pathToFile, [
-            //         'Content-Type' => 'application/pdf',
-            //     ]);
-            // } else {
-            //     return response()->download($pathToFile, null, [], null);
-            //     return response()->file($pathToFile, [
-            //         'Content-Type' => 'image/' . $extension,
-            //     ]);
-            // }
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
-
             return response()->download($pathToFile, null, [], null);
         }
     }
@@ -120,12 +103,12 @@ class MediaController extends Controller
     {
         $file = MediaFile::whereUuid($uuid)->firstOrFail();
         if ($file->attachment != null) {
-            $pathToFile = storage_path('app/' . $file->attachment);
-
-            return response()->download($pathToFile, null, [], null);
+            $pathToFile = getSftpFile($file->attachment);
+            return redirect()->away($pathToFile);
+            // $pathToFile = storage_path('app/' . $file->attachment);
+            // return response()->download($pathToFile, null, [], null);
         } else {
             $pathToFile = public_path() . '/doi/assets/branding/fw-logo-icon.png';
-
             return response()->download($pathToFile, null, [], null);
         }
     }
@@ -133,18 +116,11 @@ class MediaController extends Controller
     private function isImageValid($path)
     {
         try {
-            // Open the image using Intervention Image
             $image = Image::make($path);
-
-            // Perform an operation to check image integrity
-            // For example, accessing width and height to trigger any potential errors
             $width = $image->width();
             $height = $image->height();
-
-            // If the code execution reaches here without any exception, the image is valid
             return true;
         } catch (\Exception $e) {
-            // An exception occurred, indicating the image is corrupted or invalid
             return false;
         }
     }

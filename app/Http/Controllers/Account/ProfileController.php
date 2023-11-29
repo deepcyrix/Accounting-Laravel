@@ -51,14 +51,12 @@ class ProfileController extends Controller
         }
         if (request()->hasFile('avatar')) {
             if ($user->avatar) {
-                // deleteLocalFile($user->avatar);
                 deleteSftpFile($user->avatar);
             }
             $file = request()->file('avatar');
             $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
             $filename = 'avatars/' . $basicName;
             $path = $filename;
-            // $path = $file->storeAs('avatars', $path, 'public');
             storeSftpFile($path, $file);
             $user->avatar = $path;
         }

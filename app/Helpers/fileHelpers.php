@@ -39,6 +39,15 @@ function filePrefix($uuid)
  * @param string $url
  * @return bool
  */
+function sftpFileExists($url)
+{
+    return Storage::disk('sftp')->exists($url);
+}
+
+/**
+ * @param string $url
+ * @return bool
+ */
 function deleteSftpFile($url)
 {
     return Storage::disk('sftp')->delete($url);
