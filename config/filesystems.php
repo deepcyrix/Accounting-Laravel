@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'default' => env('FILESYSTEM_DRIVER', 'local'),
+    'default' => env('FILESYSTEM_DRIVER', 'sftp'),
 
     /*
     |--------------------------------------------------------------------------
@@ -31,12 +31,12 @@ return [
     'disks' => [
 
         'local' => [
-            'driver' => 'local',
+            'driver' => 'sftp',
             'root' => storage_path('app'),
         ],
 
         'logos' => [
-            'driver' => 'local',
+            'driver' => 'sftp',
             'root' => storage_path('app/logos'),
             'url' => env('APP_URL') . '/storage',
             'visibility' => 'private',
@@ -56,14 +56,14 @@ return [
         ],
 
         'attachments' => [
-            'driver' => 'local',
+            'driver' => 'sftp',
             'root' => storage_path('app/attachments'),
             'url' => env('APP_URL') . '/storage',
             'visibility' => 'private',
         ],
 
         'public' => [
-            'driver' => 'local',
+            'driver' => 'sftp',
             'root' => storage_path('app/public'),
             'url' => env('APP_URL') . '/storage',
             'visibility' => 'public',
