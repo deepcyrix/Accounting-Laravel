@@ -4,7 +4,11 @@
     @if($histories->count() < 1)
       No histories found..
     @endif
+    {{-- {{ dd($histories) }} --}}
     @foreach($histories as $history)
+      @php
+        $ptd = $invoice->histories->where('id','!=',$history->id)->sum('amount');
+      @endphp
       @if($loop->first)
         <div class="row g-0">
           <div class="col-auto sw-1 d-flex flex-column justify-content-center align-items-center position-relative me-3">
@@ -20,13 +24,23 @@
             <div class="h-100">
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
-                  <a href="#" class="heading stretched-link">{{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}</a>
+                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ vaultin($history->id) }}"
+                  href="#" class="heading edit-record" id="collection-edit"
+                  data-ptd="{{ $ptd }}">
+                    {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
+                  </a>
                   <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
                   <div class="text-muted mt-1">
                     <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
                     <p class="text-muted mt-1">
                       {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
+                    @if ($history->credit != 0)
+                      <p class="text-muted">
+                        <b>Overpayment:</b>
+                        {{ monefy($history->credit) }}
+                      </p>
+                    @endif
                   </div>
                 </div>
               </div>
@@ -48,13 +62,24 @@
             <div class="h-100">
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
-                  <a href="#" class="heading stretched-link pt-0">{{ $history->reference }}</a>
+                  {{-- <a href="#" class="heading stretched-link pt-0">{{ $history->reference }}</a> --}}
+                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ vaultin($history->id) }}"
+                    href="#" class="heading edit-record" id="collection-edit"
+                    data-ptd="{{ $ptd }}">
+                      {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
+                  </a>
                   <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
                   <div class="text-muted mt-1">
                     <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
                     <p class="text-muted mt-1">
                       {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
+                    @if ($history->credit != 0)
+                      <p class="text-muted">
+                        <b>Overpayment:</b>
+                        {{ monefy($history->credit) }}
+                      </p>
+                    @endif
                   </div>
                 </div>
               </div>
@@ -78,13 +103,24 @@
             <div class="h-100">
               <div class="d-flex flex-column justify-content-start">
                 <div class="d-flex flex-column">
-                  <a href="#" class="heading stretched-link">{{ $history->reference }}</a>
+                  {{-- <a href="#" class="heading stretched-link">{{ $history->reference }}</a> --}}
+                  <a data-bs-toggle="offcanvas" href="#history-add" role="button" aria-controls="offcanvasEnd" data-id="{{ vaultin($history->id) }}"
+                    href="#" class="heading edit-record" id="collection-edit"
+                    data-ptd="{{ $ptd }}">
+                      {{ $history->reference }} {{ $history->type ? '(' . $history->type .')' : ''}}
+                  </a>
                   <div class="text-alternate">{{ date('M j, Y', strtotime($history->date)) }}</div>
                   <div class="text-muted mt-1">
                     <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
                     <p class="text-muted mt-1">
                       {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
+                    @if ($history->credit != 0)
+                      <p class="text-muted">
+                        <b>Overpayment:</b>
+                        {{ monefy($history->credit) }}
+                      </p>
+                    @endif
                   </div>
                 </div>
               </div>
@@ -95,3 +131,27 @@
     @endforeach
   </div>
 </div>
+
+@push('scripts')
+<script>
+  $(document).on('click', '.edit-record', function () {
+    var id = $(this).data('id');
+    var url = route('portal.collection-histories.update',id);
+    var offcanvas = $('#offcanvas-form');
+
+    $('#form-title').text('Edit Collection History');
+
+    offcanvas.attr('action', url);
+    offcanvas.find('input[id=ptd]').val($(this).data('ptd'));
+    offcanvas.find('input[name=_method]').val('PATCH');
+
+    $.get(route('portal.collection-histories.edit', id), function (data) {
+      $('input[name="date"]').val(data.date);
+      $('.maskedInput').val(data.amount).trigger('input');
+      $('select[name="type"]').val(data.type);
+      $('input[name="reference"]').val(data.reference);
+      $('textarea[name="remarks"]').val(data.remarks);
+    });
+  });
+</script>
+@endpush

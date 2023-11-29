@@ -3,6 +3,7 @@
 namespace App\Models\Inflows;
 
 use App\Models\MediaFile;
+use App\Models\Customer;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -11,7 +12,10 @@ class CollectionHistory extends Model
     use HasFactory;
 
     protected $fillable = [
-        'invoice_id', 'date', 'type', 'amount', 'reference', 'remarks',
+        // 'invoice_id',
+        'date', 'type', 'amount', 'reference', 'remarks',
+        'collectible_type', 'collectible_id',
+        'customer_id','credit',
     ];
 
     public function scopeTypeWide($query, $type)
@@ -21,7 +25,17 @@ class CollectionHistory extends Model
 
     public function invoice()
     {
-        return $this->belongsTo(Invoice::class);
+        return $this->belongsToMany(Invoice::class);
+    }
+
+    // public function invoice()
+    // {
+    //     return $this->belongsTo(Invoice::class);
+    // }
+
+    public function customer()
+    {
+        return $this->belongsTo(Customer::class);
     }
 
     public function attachments()

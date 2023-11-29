@@ -280,7 +280,7 @@ class BaseInvoiceController extends Controller
     {
         $organization = $this->getOrganization();
         $decipher = vaultout($cipher);
-        $invoice = $this->moduleClass::where('code', $decipher)->first();
+        $invoice = $this->moduleClass::where('code', $decipher)->with('histories')->first();
         $project = $invoice->project;
         $for_unbilled = 0;
         if ($this->kbModulePlural == 'progress-billing-invoices') {
