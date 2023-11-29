@@ -27,13 +27,15 @@ class CollectionHistoryController extends Controller
         $invoice = Invoice::whereCode(vaultout($request->cipher))->firstOrFail();
         if ($invoice) {
             $ch = CollectionHistory::create([
-                'invoice_id' => $invoice->id,
+                // 'invoice_id' => $invoice->id,
+                'customer_id' => $invoice->customer->id ?? null,
                 'date' => $request->date,
                 'type' => $request->type,
                 'amount' => $request->amount,
                 'reference' => $request->reference,
                 'remarks' => $request->remarks,
             ]);
+            $invoice->histories()->save($ch);
             $balanceLeft = floatval($invoice->balance) - floatval($ch->amount);
             $invoice->collection_status = 'partial';
             $invoice->ptd = floatval($invoice->ptd) + floatval($ch->amount);
@@ -91,7 +93,9 @@ class CollectionHistoryController extends Controller
         if ($invoice) {
             $decipher = vaultout($cipher);
             $ch = CollectionHistory::find($decipher);
-            $ch->invoice_id = $invoice->id;
+            $invoice->histories()->detach($ch);
+            // $ch->invoice_id = $invoice->id;
+            $ch->customer_id = $invoice->customer->id ?? null;
             $ch->date = $request->date;
             $ch->type = $request->type;
             $ch->amount = $request->amount;
@@ -99,6 +103,7 @@ class CollectionHistoryController extends Controller
             $ch->remarks = $request->remarks;
             $ch->save();
 
+            $invoice->histories()->save($ch);
             $balanceLeft = floatval($invoice->total) - floatval($invoice->histories->sum('amount'));
             $invoice->collection_status = 'partial';
             // $invoice->ptd = floatval($invoice->ptd) + floatval($ch->amount);

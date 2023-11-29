@@ -10,6 +10,7 @@
       <div class="row">
         <input type="hidden" name="cipher" value="{{ $cipher }}">
         <input type="hidden" name="inv_type" value="{{ $module }}">
+        <input type="hidden" id="balance" value="{{ $invoice->balance ?? 0 }}">
         <div class="mb-3">
           <label for="form-label required">Date</label>
           <input type="date" class="form-control
@@ -20,8 +21,8 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Amount</label>
-          <input class="maskedInput form-control" data-hidden-input="collectionAmt" placeholder="0.00" />
-          <input type="hidden" id="collectionAmt" name="amount" required />
+          <input class="maskedInput form-control" id="amount-entered" data-hidden-input="collectionAmt" placeholder="0.00" />
+          <input type="hidden" id="collectionAmt" required />
           @include('_partials.validation', [
             'invalid' => 'enter amount'
           ])
@@ -54,9 +55,35 @@
       </div>
     </div>
     <div class="offcanvas-footer">
+      <p>
+        <b>Amount to Apply:</b>
+        <input type="text" name="amount" class="form-control" id="amount-inp" readonly>
+      </p>
+      <p>
+        <b>Amount to Credit:</b>
+        <input type="text" name="credit" id="credit-inp" class="form-control" readonly>
+      </p>
       <button id="form-submit-btn" class="btn btn-primary float-end" type="submit">
         SAVE
       </button>
     </div>
   </form>
 </div>
+
+
+@push('scripts')
+<script>
+  $(document).ready(function() {
+    $('#amount-entered').on('input', function() {
+      var enteredValue = parseFloat($(this).val());
+      var balanceLeft = parseFloat($('#balance').val());
+
+      var amount = enteredValue;
+      var credit = balanceLeft - enteredValue;
+
+      $('#amount-inp').val(amount.toFixed(2));
+      $('#credit-inp').val(credit.toFixed(2));
+    });
+  });
+</script>
+@endpush
