@@ -294,6 +294,14 @@ function kebabToPascal($kebab)
     return singularize(str_replace('-', '', ucwords($kebab, '-')));
 }
 
+function pascalToKebab($str)
+{
+    $pattern = '/(?<!^)([A-Z])/';
+    $kebabCase = strtolower(preg_replace($pattern, '-$1', $str));
+    $trimmed =  ltrim($kebabCase, '-');
+    return Str::plural($trimmed);
+}
+
 function kebabToSubModule($kebab)
 {
     $kebab = str_replace('-vouchers', '', $kebab);

@@ -63,7 +63,7 @@ class MediaController extends Controller
             }
 
             $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-            $filename = $organization->code. '/' . $model . '/' .$modelClass->code . '/' . $basicName;
+            $filename = $organization->code. '/' . pascalToKebab($model) . '/' .$modelClass->code . '/' . $basicName;
             $path = $filename;
             storeSftpFile($path, $file);
             // $path = $file->storeAs($model . '/' . $modelClass->code, $path);
