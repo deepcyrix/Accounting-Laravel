@@ -60,16 +60,25 @@
             'invalid' => 'enter custodian position'
           ])
         </div>
-        <div class="col-md-6 mb-3">
+        <div class="col-md-12 mb-3">
           <label class="form-label required">Email</label>
           <input type="email" class="form-control" name="email" placeholder="Email" id="custodian_email" required>
           @include('_partials.validation', [
             'invalid' => 'enter valid email'
           ])
         </div>
-        <div class="col-md-6 mb-3">
+        <div class="col-md-12 mb-3">
           <label class="form-label">Contact Number</label>
-          <input type="text" class="form-control" name="contact_num" placeholder="Contact number" id="custodian_contact">
+          <div class="d-flex mt-3 mb-3">
+            <button class="btn btn-outline-primary me-2" id="selectMobile" type="button">
+              Mobile
+            </button>
+            <button class="btn btn-outline-primary" id="selectTelephone" type="button">
+              Telephone
+            </button>
+          </div>
+          <input type="text" class="form-control mobile " name="contact_num" placeholder="Contact number(Mobile)" id="custodian_contactm" disabled>
+          <input type="text" class="form-control telephone" name="contact_num" placeholder="Contact number(Telephone)" id="custodian_contactt" disabled>
           @include('_partials.validation', [
             'invalid' => 'enter valid contact number'
           ])
@@ -135,9 +144,42 @@
       offcanvas.find('#custodian_name').val(data.name);
       offcanvas.find('#custodian_position').val(data.position);
       offcanvas.find('#custodian_email').val(data.email);
-      offcanvas.find('#custodian_contact').val(data.contact_num);
+      offcanvas.find('#custodian_contactm').val(data.contact_num);
+      offcanvas.find('#custodian_contactt').val(data.contact_num);
       offcanvas.find('#form-submit-btn').text('UPDATE');
     });
   });
+</script>
+<script>
+  IMask(
+    document.getElementById('custodian_contactm'), {
+      mask: '+{63}(000)000-00-00'
+  });
+  IMask(document.querySelector('#custodian_contactt'), {
+      mask: '(000) 000-00-00',
+  
+  });
+  $('.mobile').hide();
+  $('.telephone').hide();
+  $('#selectMobile').on('click', function(){
+    $('#selectTelephone').removeClass("btn-primary")
+    $('#selectTelephone').addClass("btn-outline-primary")
+    $('#selectMobile').removeClass("btn-outline-primary")
+    $('#selectMobile').addClass("btn-primary")
+    $('.telephone').hide();
+    $('.mobile').show();
+    $('.telephone').attr('disabled','disabled');
+    $('.mobile').removeAttr('disabled')
+  })
+  $('#selectTelephone').on('click', function(){
+    $('#selectMobile').removeClass("btn-primary")
+    $('#selectMobile').addClass("btn-outline-primary")
+    $('#selectTelephone').removeClass("btn-outline-primary")
+    $('#selectTelephone').addClass("btn-primary")
+    $('.mobile').hide();
+    $('.telephone').show();
+    $('.mobile').attr('disabled','disabled');
+    $('.telephone').removeAttr('disabled')
+  })
 </script>
 @endsection

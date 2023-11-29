@@ -20,9 +20,13 @@
     border: none;
   }
   table td input {
-    height: 100%;
+    height: 36px;
     width: 100%;
     border: none;
+  }
+  .select2-container--classic .select2-selection--single, .select2-container--default .select2-selection--single{
+    min-height: 36px;
+    height: 36px;
   }
   .table-hover>tbody>tr:hover>*{
     --tblr-table-accent-bg: none;
