@@ -34,7 +34,7 @@ class ContractFileController extends Controller
                 $cfff = $cf->attachments()->whereType('ff')->first();
                 $file = request()->file('contract_file');
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $organization->code . '/contract-files/ff/' . $basicName;
+                $filename = $organization->code . "/contract-files/$project->code/ff/" . $basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
@@ -47,7 +47,6 @@ class ContractFileController extends Controller
                 ]);
                 $cf->attachments()->save($media);
             }
-
             DB::commit();
 
             return redirect()
@@ -76,6 +75,7 @@ class ContractFileController extends Controller
     public function update(ContractFileUpdateRequest $request, $id)
     {
         $organization = auser()->organization;
+        $project = Project::where('code', vaultout($request->project_cipher))->first();
         DB::beginTransaction();
         try {
             $cf = ContractFile::find($id);
@@ -94,8 +94,8 @@ class ContractFileController extends Controller
 
                 $file = request()->file('contract_file');
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $directoryPath = $organization->code . '/contract-files/ff/';
-                $path = $directoryPath . '/' . $basicName;
+                $filename = $organization->code . "/contract-files/$project->code/ff/" . $basicName;
+                $path = $filename;
                 storeSftpFile($path, $file);
 
                 $media = new MediaFile([

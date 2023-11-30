@@ -331,10 +331,9 @@ class BaseOrderController extends Controller
 
     public function upload(Request $request, $cipher)
     {
-        // $request->validate([
-        //     'entity_upload_file' => 'required|file|max:15120|mimes:pdf',
-        // ]);
-        // dd($request);
+        $request->validate([
+            'entity_upload_file' => 'required|file|max:10240|mimes:pdf',
+        ]);
         $this->uploadForm($cipher);
 
         return redirect()
