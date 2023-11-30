@@ -6,14 +6,14 @@
 @endsection
 
 @section('content')
-<div class="container-xl">
+<div class="container-fluid">
   <div class="card">
     <div class="row g-0">
       <div class="col-3 d-md-block border-end">
         @include('account.partials.settings-sidemenu')
       </div>
       <div class="col d-flex flex-column">
-        <form method="POST" action="{{ route('user-password.update') }}"> 
+        <form method="POST" action="{{ route('user-password.update') }}">
           @csrf
           @method('PUT')
           <div class="card-body">
@@ -36,7 +36,7 @@
                   <label class="form-label required">New Password: </label>
                   <div class="input-group">
                     <input id="password" type="password" class="form-control  @error('password','updatePassword') is-invalid @enderror" name="password" required placeholder="Password">
-                    
+
                     <button id="show_password" class="btn" type="button" style="padding:9px;">
                       <span class="eye-icon-password ti ti-eye"></span>
                     </button>
@@ -101,5 +101,5 @@
     $('.eye-icon').removeClass('ti-eye-off').addClass('ti-eye');
   });
 </script>
-  
+
 @endsection

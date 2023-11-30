@@ -71,13 +71,6 @@ Route::group(['prefix'=>'portal', 'middleware'=> ['type:clientend',
         Route::view('users', 'portal.settings.org-settings.users')->name('org-settings.users');
         Route::view('feedback', 'portal.settings.org-settings.feedback')->name('org-settings.feedback');
     });
-    Route::prefix('user-settings')->group(function () {
-        Route::view('account-setting', 'portal.settings.user-settings.account-setting')->name('user-settings.account-setting');
-        Route::view('security-setting', 'portal.settings.user-settings.security-setting')->name('user-settings.security-setting');
-        Route::view('change-password-setting', 'portal.settings.user-settings.change-password')->name('user-settings.change-password-setting');
-        Route::view('two-factor-auth', 'portal.settings.user-settings.two-factor-auth')->name('user-settings.two-factor-auth');
-        Route::view('feedback', 'portal.settings.user-settings.feedback')->name('user-settings.feedback');
-    });
 
     //Multiple Upload
     Route::get('/media-files/{folder}/{model}/{id}', [MediaController::class, 'index'])->name('media-files.index');

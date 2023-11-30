@@ -38,6 +38,11 @@ class ProfileController extends Controller
         return view('auth.two-factor-auth.recovery-code');
     }
 
+    public function feedback()
+    {
+        return view('account.feedback');
+    }
+
     public function uploadAvatar(Request $request)
     {
         $validatedData = $request->validate([
@@ -62,6 +67,11 @@ class ProfileController extends Controller
         }
         $user->save();
 
-        return response()->json(['success' => true, 'message' => 'File uploaded successfully']);
+        return response()
+            ->json([
+                'success' => true,
+                'path' => getSftpFile($path),
+                'message' => 'File uploaded successfully'
+            ]);
     }
 }
