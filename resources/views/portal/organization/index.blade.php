@@ -34,32 +34,34 @@
                 </div>
               </form>
 
-              @if($organization->logo)
-              {{-- avatar avatar-xl --}}
-              <img class="" id="attachment-img-tag" src="{{ getSftpFile($organization->logo) }}"
-                height="40" width="auto">
-              @else
-              <a href="javascript::void(0);"><img
-                  src="https://via.placeholder.com/300x112/cfd2d5/fff?text=No+Image+Uploaded"></a>
-              @endif
-
+              <div class="logo-preview">
+                @if($organization->logo)
+                  {{-- avatar avatar-xl --}}
+                  <img class="" id="attachment-img-tag" src="{{ getSftpFile($organization->logo) }}" height="40" width="auto">
+                @else
+                  <a href="javascript::void(0);"><img src="https://via.placeholder.com/300x112/cfd2d5/fff?text=No+Image+Uploaded"></a>
+                @endif
+              </div>
             </div>
+
             <div class="d-flex py-1 align-items-center mb-3">
               <form id="upload-icon-form" action="{{ route('portal.uploadIcon') }}" method="post"
                 enctype="multipart/form-data">
+                @csrf
                 <div class="me-3">
                   <label class="form-label">Upload Business Icon</label>
                   <input type="file" class="form-control" name="icon" id="icon" accept="image/*" required>
                   <small class="text-muted">Kindly upload a PNG file with no background for your icon</small>
                 </div>
               </form>
-              @if($organization->icon_logo)
-              <img class="avatar avatar-lg" id="attachment-img-tag" src="{{ getSftpFile($organization->icon_logo) }}"
-                height="40">
-              @else
-              <a href="javascript::void(0);"><img
-                  src="https://via.placeholder.com/112/cfd2d5/fff?text=No+Image+Uploaded"></a>
-              @endif
+
+              <div class="icon-preview">
+                @if($organization->icon_logo)
+                  <img class="avatar avatar-lg" id="icon-attachment-img-tag" src="{{ getSftpFile($organization->icon_logo) }}" height="40">
+                @else
+                  <a href="javascript::void(0);"><img src="https://via.placeholder.com/112/cfd2d5/fff?text=No+Image+Uploaded"></a>
+                @endif
+              </div>
             </div>
             <h3 class="card-title mt-4 text-primary">Billing Information</h3>
             <form class="row g-3 mb-3" action="{{ route('portal.organization.update', vaultin($organization->id)) }}" method="POST">
@@ -163,6 +165,12 @@
 @endsection
 
 @section('page-scripts')
+{{-- <script type="text/javascript">
+  $(".form-select").select2({
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
+</script> --}}
 <script>
   $('#country').change(function () {
     var name = this.value
@@ -203,12 +211,15 @@
           $('<option></option').attr('id', 'city-option').val(element.name).html(element.name)
         )
       });
-    })
-  })
-
+    });
+  });
+</script>
+<script>
   $(document).ready(function() {
+    // AJAX for logo upload
     $('#logo').change(function() {
       var formData = new FormData($('#upload-logo-form')[0]);
+
       $.ajax({
         url: $('#upload-logo-form').attr('action'),
         type: 'POST',
@@ -216,47 +227,70 @@
         processData: false,
         contentType: false,
         success: function(response) {
-          Swal.fire({
-            icon: response.success? 'success' : 'error',
-            title: response.success? 'Upload Successful' : 'Upload Failed',
-            text: response.success? 'The logo was uploaded successfully.' : 'Logo file not uploaded',
-          });
+          console.log(response);
+          if (response.success) {
+            // Update logo preview on successful upload
+            $('.logo-preview img').attr('src', response.file_url);
+            Swal.fire({
+              icon: 'success',
+              title: 'Upload Successful',
+              text: 'The logo was uploaded successfully.'
+            });
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Upload Failed',
+              text: 'Logo file not uploaded'
+            });
+          }
         },
         error: function(xhr, status, error) {
           Swal.fire({
             icon: 'error',
             title: 'Upload Failed',
-            text: 'An error occurred while uploading the logo.',
+            text: 'An error occurred while uploading the logo.'
           });
         }
       });
     });
 
+    // AJAX for icon upload
     $('#icon').change(function() {
       var formData = new FormData($('#upload-icon-form')[0]);
 
       $.ajax({
-        url: '/portal/upload-icon',
+        url: $('#upload-icon-form').attr('action'),
         type: 'POST',
         data: formData,
         processData: false,
         contentType: false,
         success: function(response) {
-          Swal.fire({
-            icon: response.success? 'success' : 'error',
-            title: response.success? 'Upload Successful' : 'Upload Failed',
-            text: response.success? 'The logo was uploaded successfully.' : 'Logo file not uploaded',
-          });
+          if (response.success) {
+            // Update icon preview on successful upload
+            $('.icon-preview img').attr('src', response.file_url);
+            Swal.fire({
+              icon: 'success',
+              title: 'Upload Successful',
+              text: 'The icon was uploaded successfully.'
+            });
+          } else {
+            Swal.fire({
+              icon: 'error',
+              title: 'Upload Failed',
+              text: 'Icon file not uploaded'
+            });
+          }
         },
         error: function(xhr, status, error) {
           Swal.fire({
             icon: 'error',
             title: 'Upload Failed',
-            text: 'An error occurred while uploading the icon logo.',
+            text: 'An error occurred while uploading the icon.'
           });
         }
       });
     });
   });
 </script>
+
 @endsection

@@ -324,15 +324,17 @@ class BudgetAllocationController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $baff = $ba->attachments()->whereType('ff')->first();
-                    if ($baff && Storage::disk('attachments')->exists($baff->attachment)) {
-                        Storage::disk('attachments')->delete($baff->attachment);
+                    if($baff && sftpFileExists($baff->attachment)) {
+                        deleteSftpFile($baff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
-                    $filename = $ba->organization->code . "/$this->kbModulePlural/ff/" . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $filename = $ba->organization->code . "/$this->kbModulePlural/ff/" . $basicName;
                     $path = $filename;
-                    $path = $file->storeAs('attachments', $path);
+                    storeSftpFile($path, $file);
+
                     $media = new MediaFile([
-                        'name' => $filename,
+                        'name' => $basicName,
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'ff',
