@@ -384,15 +384,18 @@ class BaseInvoiceController extends Controller
         if ($invoice) {
             $uuid = Str::uuid();
             if (request()->hasFile('entity_upload_file')) {
+                $ftype = $isForm ? 'ff' : 'sf';
                 $file = request()->file('entity_upload_file');
-                $filename = str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $invoice->organization->code . "/$this->kbModulePlural/$ftype/" . $basicName;
                 $path = $filename;
-                $path = $file->storeAs($this->kbModulePlural . '/' . $invoice->organization->code, $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
-                    'type' => $isForm ? 'ff' : 'sf',
+                    'type' => $ftype,
                     'remarks' => $remarks,
                     'creator_id' => auser()->id,
                 ]);
