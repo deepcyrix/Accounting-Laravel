@@ -226,7 +226,8 @@
             }
 
             $select.append($('<option>', {
-              value: term.percentage,
+              // value: term.percentage,
+              value: term.id,
               text: prefix + ": " + term.percentage + "%",
               selected: term.invoice_id !== null,
               disabled: term.invoice_id !== null,
