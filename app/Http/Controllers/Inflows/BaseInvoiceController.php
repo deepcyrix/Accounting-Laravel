@@ -388,7 +388,7 @@ class BaseInvoiceController extends Controller
                 $ftype = $isForm ? 'ff' : 'sf';
                 $file = request()->file('entity_upload_file');
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $invoice->organization->code . "/$this->kbModulePlural/$ftype/" . $basicName;
+                $filename = $invoice->organization->code . "/$this->kbModulePlural/$invoice->code/$ftype/" . $basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 

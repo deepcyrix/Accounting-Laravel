@@ -239,7 +239,7 @@ class AcknowledgementReceiptController extends Controller
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $receipt->organization->code . "/$this->kbModulePlural/ff/" . $basicName;
+                $filename = $receipt->organization->code . "/$this->kbModulePlural/$receipt->code/ff/" . $basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 

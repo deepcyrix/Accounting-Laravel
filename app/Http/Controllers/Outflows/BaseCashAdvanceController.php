@@ -443,7 +443,7 @@ class BaseCashAdvanceController extends Controller
                     }
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $advanceEntry->organization->code . "/$this->kbModulePlural/ff/" . $basicName;
+                    $filename = $advanceEntry->organization->code . "/$this->kbModulePlural/$advanceEntry->code/ff/" . $basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 

@@ -294,7 +294,7 @@ class PaymentRequestController extends Controller
                         if (request()->hasFile($strFile)) {
                             $file = request()->file($strFile);
                             $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                            $filename = $pr->organization->code . '/payment-request-items/sf/' . $basicName;
+                            $filename = $pr->organization->code . "/payment-request-items/$pr->code/sf/" . $basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
@@ -549,12 +549,12 @@ class PaymentRequestController extends Controller
                         if ($request->has($strFile)) {
                             $file = request()->file($strFile);
                             $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                            $filename = $pr->organization->code . '/payment-request-items/sf/' . $basicName;
+                            $filename = $pr->organization->code . "/payment-request-items/$pr->code/sf/" . $basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
                             $media = new MediaFile([
-                                'name' => $filename,
+                                'name' => $basicName,
                                 'uuid' => $uuid,
                                 'attachment' => $path,
                                 'type' => 'ff',
@@ -693,12 +693,12 @@ class PaymentRequestController extends Controller
                         if ($request->has($strFile)) {
                             $file = request()->file($strFile);
                             $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                            $filename = $pr->organization->code . '/payment-request-items/sf/' . $basicName;
+                            $filename = $pr->organization->code . "/payment-request-items/$pr->code/sf/" . $basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
                             $media = new MediaFile([
-                                'name' => $filename,
+                                'name' => $basicName,
                                 'uuid' => $uuid,
                                 'attachment' => $path,
                                 'type' => 'ff',
@@ -760,7 +760,7 @@ class PaymentRequestController extends Controller
                     }
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $pr->organization->code . '/payment-requests/ff/' . $basicName;
+                    $filename = $pr->organization->code . "/payment-requests/$pr->code/ff/" . $basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -814,7 +814,7 @@ class PaymentRequestController extends Controller
                     }
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $pr->organization->code . '/payment-requests/sf/' . $basicName;
+                    $filename = $pr->organization->code . "/payment-requests/$pr->code/sf/" . $basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
@@ -868,7 +868,7 @@ class PaymentRequestController extends Controller
                     }
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $pr->organization->code . '/payment-requests/sf/' . $basicName;
+                    $filename = $pr->organization->code . "/payment-requests/$pr->code/sf/" . $basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 

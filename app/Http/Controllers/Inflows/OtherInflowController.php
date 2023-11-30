@@ -446,7 +446,7 @@ class OtherInflowController extends Controller
             if (request()->hasFile('entity_upload_file')) {
                 $file = request()->file('entity_upload_file');
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $ot->organization->code . "/other-inflows/ff/" . $basicName;
+                $filename = $ot->organization->code . "/other-inflows/$ot->code/ff/" . $basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 
