@@ -107,7 +107,7 @@ $(document).ready(function() {
         maxWidth = cellWidth;
       }
     });
-    
+
     // Set the width of the current header cell to the maximum width
     $(this).width(maxWidth);
   });
