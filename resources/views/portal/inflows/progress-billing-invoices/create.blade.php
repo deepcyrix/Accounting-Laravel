@@ -147,7 +147,7 @@
                       </div>
                     </td>
                     <td>
-                      <select id="termSelect" class="form-control termSelect" data-bind='value: quantity, valueUpdate: "afterkeydown" ,event: { keyup: restrictToRange }'>
+                      <select id="termSelect" class="form-control termSelect" data-bind='value: percentage, valueUpdate: "afterkeydown"' readonly>
                         <!-- dynamic elements -->
                         <option value="" disabled selected>Select %</option>
                       </select>
@@ -439,22 +439,8 @@ var ItemLine = function(rootViewModel) {
     required: {message:'Item Description is required '} ,
   });
   self.quantity = ko.observable(1);
+  self.percentage = ko.observable();
   // self.unit_cost = ko.observable(1.0);
-  self.restrictToRange = function (data, event) {
-      var value = parseFloat(self.quantity());
-      if(rootViewModel.percentTotal() > 100){
-        toastr.warning('Total percent should not be greater than 100%', { "progressBar": true, positionClass: 'toast-top-center' });
-        self.quantity(1);
-      }
-      // Check if the value is less than 1, set it to 1
-      if (value < 1) {
-          self.quantity(1);
-      }
-      // Check if the value is greater than 100, set it to 100
-      else if (value > 100) {
-          self.quantity(1);
-      }
-  };
   // self.unit_cost = ko.pureComputed(function (){
   //   var projectAmt = rootViewModel.projectAmt(); // This should fetch the updated value
   //   var rtn = rootViewModel.amtDueTotal();
@@ -558,6 +544,7 @@ var ItemTotal = function() {
             item: line.itemText(),
             description: line.description(),
             quantity: line.quantity(),
+            percentage: line.percentage(),
             unit_cost: line.unit_cost(),
             subtotal: line.subtotal(),
             vat_type: line.vat_type(),
