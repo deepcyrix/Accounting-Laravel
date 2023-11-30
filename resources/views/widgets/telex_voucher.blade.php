@@ -3,9 +3,12 @@
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
-          <div class="col text-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm fs-3"><i class="ti ti-files me-1"></i></span>
+          </div>
+          <div class="col">
             <div class="subheader">Total Entries</div>
-            <div class="fw-bold fs-2"><i class="ti ti-files me-1"></i>{{ $total }}</div>
+            <div class="fw-bold fs-2">{{ $total }}</div>
           </div>
         </div>
       </div>
@@ -15,9 +18,12 @@
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
-          <div class="col text-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm fs-3"><i class="ti ti-vocabulary me-1"></i></span>
+          </div>
+          <div class="col">
             <div class="subheader">Drafts</div>
-            <div class="fw-bold fs-2"><i class="ti ti-vocabulary me-1"></i>{{ $drafts }}</div>
+            <div class="fw-bold fs-2">{{ $drafts }}</div>
           </div>
         </div>
       </div>
@@ -27,9 +33,12 @@
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
-          <div class="col text-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm fs-3"><i class="ti ti-printer me-1"></i></span>
+          </div>
+          <div class="col">
             <div class="subheader">Ready For Printing</div>
-            <div class="fw-bold fs-2"><i class="ti ti-printer me-1"></i>{{ $submitted }}</div>
+            <div class="fw-bold fs-2">{{ $submitted }}</div>
           </div>
         </div>
       </div>
@@ -39,9 +48,12 @@
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
-          <div class="col text-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm fs-3"><i class="ti ti-file-check me-1"></i></span>
+          </div>
+          <div class="col">
             <div class="subheader">With Uploaded PDF</div>
-            <div class="fw-bold fs-2"><i class="ti ti-file-check me-1"></i>{{ $uploaded }}</div>
+            <div class="fw-bold fs-2">{{ $uploaded }}</div>
           </div>
         </div>
       </div>
@@ -51,9 +63,12 @@
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
-          <div class="col text-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm fs-3"><i class="ti ti-file-like me-1"></i></span>
+          </div>
+          <div class="col">
             <div class="subheader">Approved/Closed</div>
-            <div class="fw-bold fs-2"><i class="ti ti-file-like me-1"></i>{{ $approved }}</div>
+            <div class="fw-bold fs-2">{{ $approved }}</div>
           </div>
         </div>
       </div>

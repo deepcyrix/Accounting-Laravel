@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/buttons.css') }}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/modals.css') }}">
 <link href="{{asset('doi/css/styles/forms/form-elements.css')}}" rel="stylesheet"/>
+
 <style type="text/css">
   .dtheader {
     background: #f4f7fa !important;
@@ -1031,7 +1032,7 @@
             </div>
             <div class="mb-3">
               <label class="form-label required">Percentage</label>
-              <input type="text" id="percentage_field" class="form-control" name="percentage" placeholder="Percentage" required>
+              <input type="text" id="percentage_field" class="regexInput form-control" name="percentage" placeholder="Percentage" required>
             </div>
             <div class="mb-3">
               <label class="form-label required">Amount</label>
@@ -1138,7 +1139,7 @@
                     <textarea type="text" id="description_field" class="form-control" name="breakdown_description" rows="1" placeholder="Write description.." required></textarea>
                   </div>
                   <div class="col-4 mb-2">
-                    <input type="text" class="form-control" name="qty" placeholder="enter quantity.." id="term_field" required>
+                    <input type="text" class="regexInput form-control" name="qty" placeholder="enter quantity.." id="term_field" required>
                   </div>
                   <div class="col-1 mb-2">
                     <button class="btn btn-icon btn-ghost-danger pr-item-delete" type="button" data-repeater-delete>
@@ -1162,6 +1163,7 @@
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+<script src="{{ asset ('doi/js/vendors/regex.js') }}"></script>
 @endsection
 
 @section('page-scripts')

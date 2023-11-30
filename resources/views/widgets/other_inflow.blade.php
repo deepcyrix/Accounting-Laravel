@@ -3,9 +3,12 @@
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
-          <div class="col text-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm fs-3"><i class="ti ti-files me-1"></i></span>
+          </div>
+          <div class="col">
             <div class="subheader">Total Entries</div>
-            <div class="fw-bold fs-2"><i class="ti ti-files me-1"></i>{{ $total }}</div>
+            <div class="fw-bold fs-2">{{ $total }}</div>
           </div>
         </div>
       </div>
@@ -15,9 +18,12 @@
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
-          <div class="col text-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm fs-3"><i class="ti ti-activity me-1"></i></span>
+          </div>
+          <div class="col">
             <div class="subheader">Active</div>
-            <div class="fw-bold fs-2"><i class="ti ti-activity me-1"></i>{{ $activeCount }}</div>
+            <div class="fw-bold fs-2">{{ $activeCount }}</div>
           </div>
         </div>
       </div>
@@ -27,9 +33,12 @@
     <a href="#" class="card card-sm border-0 p-0">
       <div class="card-body p-2">
         <div class="row align-items-center">
-          <div class="col text-center">
+          <div class="col-auto ps-3">
+            <span class="avatar avatar-sm fs-3"><i class="ti ti-inbox me-1"></i></span>
+          </div>
+          <div class="col">
             <div class="subheader">Received</div>
-            <div class="fw-bold fs-2"><i class="ti ti-inbox me-1"></i>{{ $receivedCount }}</div>
+            <div class="fw-bold fs-2">{{ $receivedCount }}</div>
           </div>
         </div>
       </div>

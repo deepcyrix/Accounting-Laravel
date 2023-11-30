@@ -63,7 +63,7 @@
         </tr>
         @empty
         <tr>
-          <td colspan="9" class="text-center">
+          <td colspan="11" class="text-center">
             @include('_partials.empty-table')
           </td>
         </tr>
