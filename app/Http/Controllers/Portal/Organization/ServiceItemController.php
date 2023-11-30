@@ -9,6 +9,7 @@ use App\Models\Inflows\ServiceItem;
 use App\Models\Inflows\ServiceItemBreakdown;
 use App\Models\Project;
 use Exception;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class ServiceItemController extends Controller
@@ -22,7 +23,7 @@ class ServiceItemController extends Controller
             $serviceItem->name = $request->name;
             $serviceItem->description = $request->description;
             $serviceItem->unit = $request->unit;
-            $serviceItem->duration = $request->duration;
+            $serviceItem->duration = Carbon::parse($request->duration)->timestamp / 1000000;
             $serviceItem->amount = $request->amount;
             $serviceItem->kind = $request->kind;
             $serviceItem->vat_type = $request->vat_type;
@@ -43,23 +44,26 @@ class ServiceItemController extends Controller
                 $serviceBreakdown->save();
             }
 
+
             DB::commit();
             if ($request->project_cipher) {
                 return redirect()
-                ->route('portal.projects.show', $request->project_cipher)
-                ->withSuccess('Service Item Breakdowns saved successfully!');
+                    ->route('portal.projects.show', $request->project_cipher)
+                    ->withSuccess('Service Item Breakdowns saved successfully!');
+            } else {
+                return redirect()
+                    ->route('portal.projects.show', vaultin($project->code))
+                    ->withSuccess('Service Item Breakdowns saved successfully!');
             }
 
-            return redirect()
-                ->route('portal.master-lists.service-items')
-                ->withSuccess('Service Item added successfully!');
         } catch (Exception $e) {
             DB::rollBack();
 
             return redirect()
-                ->route('portal.master-lists.service-items')
-                ->withDanger($e . 'Something went wrong please try again');
+                ->route('portal.projects.show', vaultin($project->code))
+                ->withSuccess('Service Item Breakdowns saved successfully!');
         }
+
     }
 
     public function edit($id)
@@ -77,6 +81,8 @@ class ServiceItemController extends Controller
             ->route('portal.master-lists.service-items')
             ->withDanger('Service Item not found!');
         }
+        dd($request->service_breakdown_group);
+
 
         DB::beginTransaction();
         try {
@@ -84,7 +90,7 @@ class ServiceItemController extends Controller
             $serviceItem->name = $request->name;
             $serviceItem->description = $request->description;
             $serviceItem->unit = $request->unit;
-            $serviceItem->duration = $request->duration;
+            $serviceItem->duration = Carbon::parse($request->duration)->timestamp / 1000000;
             $serviceItem->amount = $request->amount;
             $serviceItem->kind = $request->kind;
             $serviceItem->vat_type = $request->vat_type;
@@ -92,8 +98,9 @@ class ServiceItemController extends Controller
             $serviceItem->category = $request->project_id ? 'project' : 'service';
             $serviceItem->save();
 
+
             $serviceItem->breakdowns->each(fn ($breakdown) => $breakdown->delete());
-            $count = count($request->service_breakdown_group);
+            $count = count($request->service_breakdown_group) ?? 0;
             for ($i = 0; $i < $count; $i++) {
                 $serviceBreakdown = new ServiceItemBreakdown();
                 $serviceBreakdown->service_item_id = $serviceItem->id;
@@ -105,15 +112,18 @@ class ServiceItemController extends Controller
             DB::commit();
 
             return redirect()
-                ->route('portal.master-lists.service-items')
+                ->route('portal.projects.show', vaultin($serviceItem->project->code))
                 ->withSuccess('Service Item updated successfully!');
         } catch (Exception $e) {
             DB::rollBack();
 
             return redirect()
-                ->route('portal.master-lists.service-items')
-                ->withDanger($e . 'Something went wrong please try again');
+                ->route('portal.projects.show', vaultin($serviceItem->project->code))
+                ->withDanger($e->getMessage().'Something went wrong please try again');
         }
+
+
+
     }
 
     public function destroy($id)

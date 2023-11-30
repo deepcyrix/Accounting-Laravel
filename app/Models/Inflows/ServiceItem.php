@@ -5,6 +5,7 @@ namespace App\Models\Inflows;
 use App\Models\Project;
 use App\Models\Scopes\Searchable;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -29,6 +30,13 @@ class ServiceItem extends Model
         'created_by',
         'modified_by',
     ];
+
+    protected $appends = ['durationDate'];
+
+    public function getDurationDateAttribute()
+    {
+        return Carbon::parse($this->duration * 1000000)->toDateString();
+    }
 
     public function creator()
     {
