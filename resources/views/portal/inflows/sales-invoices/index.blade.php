@@ -20,7 +20,7 @@
     <div class="btn-list">
       @include('_partials.forms.search')
       @can('create invoices')
-      <a id="create-btn" href="{{ route('portal.sales-invoices.create') }}" class="btn btn-primary store-record">
+      <a id="create-btn" href="{{ route('portal.sales-invoices.create') }}" class="btn btn-primary store-record" data-cy="sales-invoice-create">
         <i class="ti ti-plus icon"></i>
         New Sales Invoice
       </a>

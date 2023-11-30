@@ -15,5 +15,6 @@ class VendorSeeder extends Seeder
     public function run()
     {
         Vendor::factory(5)->create();
+        Vendor::factory()->create(['first_name' => 'Test', 'last_name' => 'Vendor']);
     }
 }

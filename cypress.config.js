@@ -12,6 +12,5 @@ module.exports = defineConfig({
 
     },
     baseUrl: 'https://solarflow.test',
-    supportFile: 'cypress/support/index.js'
   },
 });

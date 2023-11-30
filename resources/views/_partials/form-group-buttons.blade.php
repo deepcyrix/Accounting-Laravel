@@ -10,6 +10,7 @@
               data-bind='click: draftForm'
             @endif
             @disabled($disabledDraft ?? false)
+            data-cy="draft-btn"
           >
             <i class="ti ti-vocabulary icon"></i>
             {{ $draftText ?? 'Save as Draft' }}
@@ -23,6 +24,7 @@
               data-bind='click: submitForm'
             @endif
             @disabled($disabledSubmit ?? false)
+            data-cy="submit-btn"
           >
             <i class="ti ti-{{ $submitIcon ?? 'send' }} icon"></i>
             {{ $submitText ??  'Mark as Sent to Client' }}
@@ -36,6 +38,7 @@
               data-bind='click: resetForm'
             @endif
             @disabled($disabledReset ?? false)
+            data-cy="reset-btn"
           >
             <i class="ti ti-refresh icon"></i>
             <span>{{ $resetText ?? 'Reset Form' }}</span>

@@ -17,7 +17,7 @@
   input::-webkit-outer-spin-button,
   input::-webkit-inner-spin-button {
     -webkit-appearance: none;
-    margin: 0; 
+    margin: 0;
   }
   /* Firefox */
   input[type=number] {
@@ -88,7 +88,7 @@
                     <tr>
                       <th style="background: #fff; color: #206bc4;">Item</th>
                       <th style="background: #fff; color: #206bc4;">Description</th>
-                      <th style="background: #fff; color: #206bc4;">Quantity</th> 
+                      <th style="background: #fff; color: #206bc4;">Quantity</th>
                       <th style="background: #fff; color: #206bc4;">Amount</th>
                       <th style="background: #fff; color: #206bc4;" class="text-end">Subtotal</th>
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
@@ -96,8 +96,8 @@
                   </thead>
                   <tbody id="body-lines" data-bind="foreach: lines">
                     <td>
-                      <input type="text" name="item" data-bind="value: item" class="form-control" placeholder="Enter item name.." required>
-                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required>
+                      <input type="text" name="item" data-bind="value: item" class="form-control" placeholder="Enter item name.." required data-cy="item">
+                      <select name="vat_type" id="vat_type" class="form-control mt-1" data-bind="value: vat_type" required data-cy="vat_type">
                                 <option value="" selected disabled>Select VAT Type</option>
                                 <option value="VATable">VAT Sales</option>
                                 <option value="VAT Zero_Rated">Zero Rated</option>
@@ -105,7 +105,7 @@
                               </select>
                             </td>
                     <td>
-                      <input type="text" name="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
+                      <input type="text" name="description" data-cy="description" data-bind='value: description' class="description form-control @error('description') is-invalid @enderror" value="{{ old('description') }}" placeholder="Enter item description.." required>
                       @error('description')
                         <span class="invalid-feedback" role="alert">
                           <strong>{{ $message }}</strong>
@@ -116,12 +116,12 @@
                             <tr>
                               <td>
                                 <input placeholder="description" data-bind='value: brk_desc'
-                                class="form-control form-control-sm d-inline" style="width: 100%" />
+                                class="form-control form-control-sm d-inline" style="width: 100%" data-cy="brk_desc" />
                               </td>
                               <td>
                                 <input type="text" placeholder="quantity" data-bind='value: brk_qty'
                                 class="form-control form-control-sm d-inline" style="width: 100%"
-                                onkeypress="validateInput(event)" />
+                                onkeypress="validateInput(event)" data-cy="brk_qty" />
                               </td>
                               <td class="text-center">
                                 <a class="icon" href="javascript:void(0);" data-bind='click: $root.removeBreakline'><i class="ti ti-trash text-danger"></i></a>
@@ -129,10 +129,10 @@
                             </tr>
                         </tbody>
                     </table>
-                    <a href='#' data-bind='click: $root.addBreakline'>Add Breakdown</a>
+                    <a href='#' data-bind='click: $root.addBreakline' data-cy="add-breakdown-btn">Add Breakdown</a>
                     </td>
                     <td>
-                      <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
+                      <input type="number" data-bind='value: quantity, valueUpdate: "afterkeydown"' data-cy="quantity" class="form-control @error('quantity') is-invalid @enderror" style="width:60px;" placeholder="Quantity" min="1" step="0.1">
                         @error('quantity')
                           <span class="invalid-feedback" role="alert">
                             <strong>{{ $message }}</strong>
@@ -144,24 +144,24 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" />
+                        <input class="form-control display_cost" data-bind="value: displayCost, event: { input: updateMaskedNumber }" data-cy="amount" />
                           <input type="hidden" data-bind='value: unit_cost, valueUpdate: "afterkeydown"' name="unit_cost">
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> If VAT type is VAT Sales, include tax on amount.</small></i>
                     </td>
                     <td>
                       <input type="hidden" data-bind='value: subtotal()'>
-                      <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' > </h4>
+                      <h4 class="mt-2 text-end" data-bind='text: formatCurrency(subtotal())' data-cy="sub_total" > </h4>
                     </td>
                     <td class="text-center">
-                      <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
+                      <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine' data-cy="item-remove-btn"><i class="ti ti-trash text-danger" ></i></a>
                     </td>
                   </tbody>
                 </table>
               </div>
               <div class="row">
                 <div class="col-12">
-                  <button type="button" class="btn btn-primary me-1" data-bind='click: addLine'>Add Item</button>
+                  <button type="button" class="btn btn-primary me-1" data-bind='click: addLine' data-cy="add-item-btn">Add Item</button>
                 </div>
               </div>
               <hr class="my-2 mx-n4" />
@@ -169,7 +169,7 @@
                 <div class="col-md-6 mb-md-0 mb-1">
                   <div class="mb-3">
                     <label class="form-label fw-semibold">Public Notes:</label>
-                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice public notes.."></textarea>
+                    <textarea class="editor form-control border-0" name="public_notes" id="public-notes-editor" placeholder="Invoice public notes.." data-cy="public_notes"></textarea>
                   </div>
                 </div>
                 <div class="col-md-6 d-flex justify-content-end">
@@ -197,9 +197,9 @@
                       <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(vatExempt())'></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
-                      <input type="hidden" name="subtotalSales" id="subtotalSales" data-bind='value: subtotalSales()'>
+                      <input type="hidden" name="subtotalSales" id="subtotalSales" data-bind='value: subtotalSales()' data-cy="subtotal">
                       <span class="w-px-100">Subtotal Sales</span>
-                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(subtotalSales())'></span>
+                      <span class="fw-semibold ms-5 text-end" data-bind='text: formatCurrency(subtotalSales())' ></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
                         <input type="hidden" name="vat" data-bind='value: grandVatTotal()'>
@@ -216,6 +216,7 @@
                     <div class="d-flex justify-content-start mb-2">
                       <div class="d-inline">Select ATC</div>
                       <select name="tax_code_id" class="atcselect form-control"
+                      data-cy="atc-select"
                       data-bind="options:taxcodes,
                       optionsText: 'atc_entry',
                       optionsCaption: 'Select..',

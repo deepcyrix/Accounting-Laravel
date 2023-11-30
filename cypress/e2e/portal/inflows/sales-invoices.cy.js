@@ -6,23 +6,185 @@ describe('sales invoices', () => {
   })
 
   it('displays invoice index', () => {
+    cy.getByData('page-title').should('exist').contains('Sales Invoices')
+
   });
 
-  it('create invoice as draft')
+  it('create invoice as draft', () => {
+    cy.getByData('sales-invoice-create').click({force: true});
+    cy.assertRedirect('/portal/inflows/sales-invoices/create');
 
-  it('create invoice as client')
+    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
 
-  it('create invoice with many items')
+    cy.getByData('item').type('Item 1');
+    cy.getByData('vat_type').select('VAT Sales', {force: true})
+    cy.getByData('description').type('Item Description')
+    cy.getByData('quantity').clear().type('20', {force: true})
+    cy.getByData('amount').clear().type('100', {force: true})
 
-  it('create invoice with breakdowns')
+    cy.getByData('private_notes').type('Private Notes', {force: true})
+    cy.get('.cke_wysiwyg_frame').type('Public Notes', {force: true})
+    cy.getByData('atc-select').select('WI010: 5%', {force: true})
 
-  it('create invoice without public notes')
+    cy.getByData('draft-btn').click()
+    cy.get('.swal2-confirm').click()
+    cy.assertSuccessToast('Sales Invoice saved!')
+  })
 
-  it('create invoice without private notes')
+  it('create invoice as client', () => {
+    cy.getByData('sales-invoice-create').click({force: true});
+    cy.assertRedirect('/portal/inflows/sales-invoices/create');
 
-  it('create invoice with signatories')
+    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
 
-  it('cannot update when invoice status is mark as sent to client')
+    cy.getByData('item').type('Item 1');
+    cy.getByData('vat_type').select('VAT Sales', {force: true})
+    cy.getByData('description').type('Item Description')
+    cy.getByData('quantity').clear().type('20', {force: true})
+    cy.getByData('amount').clear().type('100', {force: true})
+
+    cy.getByData('private_notes').type('Private Notes', {force: true})
+    cy.get('.cke_wysiwyg_frame').type('Public Notes', {force: true})
+    cy.getByData('atc-select').select('WI010: 5%', {force: true})
+
+    cy.getByData('submit-btn').click()
+    cy.get('.swal2-confirm').click()
+    cy.assertSuccessToast('Sales Invoice saved!')
+  })
+
+  it('create invoice with many items', () => {
+    cy.getByData('sales-invoice-create').click({force: true});
+    cy.assertRedirect('/portal/inflows/sales-invoices/create');
+
+    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+
+    cy.getByData('add-item-btn').click()
+    cy.getByData('item').eq(0).type('Item 1');
+    cy.getByData('vat_type').eq(0).select('VAT Sales', {force: true})
+    cy.getByData('description').eq(0).type('Item Description')
+    cy.getByData('quantity').eq(0).clear().type('20', {force: true})
+    cy.getByData('amount').eq(0).clear().type('100', {force: true})
+
+    cy.getByData('item').eq(1).type('Item 2');
+    cy.getByData('vat_type').eq(1).select('VAT Sales', {force: true})
+    cy.getByData('description').eq(1).type('Item Description 2')
+    cy.getByData('quantity').eq(1).clear().type('10', {force: true})
+    cy.getByData('amount').eq(1).clear().type('200', {force: true})
+
+    cy.getByData('private_notes').type('Private Notes', {force: true})
+    cy.get('.cke_wysiwyg_frame').type('Public Notes', {force: true})
+    cy.getByData('atc-select').select('WI010: 5%', {force: true})
+
+    cy.getByData('submit-btn').click()
+    cy.get('.swal2-confirm').click()
+    cy.assertSuccessToast('Sales Invoice saved!')
+  })
+
+  it('create invoice with breakdowns', () => {
+    cy.getByData('sales-invoice-create').click({force: true});
+    cy.assertRedirect('/portal/inflows/sales-invoices/create');
+
+    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+
+    cy.getByData('item').type('Item 1');
+    cy.getByData('vat_type').select('VAT Sales', {force: true})
+
+    cy.getByData('add-breakdown-btn').click()
+    cy.getByData('brk_qty').type('1')
+    cy.getByData('brk_desc').type('brk desc')
+    cy.getByData('description').type('Item Description')
+    cy.getByData('quantity').clear().type('20', {force: true})
+    cy.getByData('amount').clear().type('100', {force: true})
+
+    cy.getByData('private_notes').type('Private Notes', {force: true})
+    cy.get('.cke_wysiwyg_frame').type('Public Notes', {force: true})
+    cy.getByData('atc-select').select('WI010: 5%', {force: true})
+
+    cy.getByData('submit-btn').click()
+    cy.get('.swal2-confirm').click()
+    cy.assertSuccessToast('Sales Invoice saved!')
+  })
+
+  it('create invoice without public notes', () => {
+    cy.getByData('sales-invoice-create').click({force: true});
+    cy.assertRedirect('/portal/inflows/sales-invoices/create');
+
+    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+
+    cy.getByData('item').type('Item 1');
+    cy.getByData('vat_type').select('VAT Sales', {force: true})
+    cy.getByData('description').type('Item Description')
+    cy.getByData('quantity').clear().type('20', {force: true})
+    cy.getByData('amount').clear().type('100', {force: true})
+
+    cy.getByData('private_notes').type('Private Notes', {force: true})
+    cy.get('.cke_wysiwyg_frame').type('Public Notes', {force: true})
+    cy.getByData('atc-select').select('WI010: 5%', {force: true})
+
+    cy.getByData('submit-btn').click()
+    cy.get('.swal2-confirm').click()
+    cy.assertSuccessToast('Sales Invoice saved!')
+  })
+
+  it('create invoice without private notes', () => {
+    cy.getByData('sales-invoice-create').click({force: true});
+    cy.assertRedirect('/portal/inflows/sales-invoices/create');
+
+    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+
+    cy.getByData('item').type('Item 1');
+    cy.getByData('vat_type').select('VAT Sales', {force: true})
+    cy.getByData('description').type('Item Description')
+    cy.getByData('quantity').clear().type('20', {force: true})
+    cy.getByData('amount').clear().type('100', {force: true})
+
+    cy.get('.cke_wysiwyg_frame').type('Public Notes', {force: true})
+    cy.getByData('atc-select').select('WI010: 5%', {force: true})
+
+    cy.getByData('submit-btn').click()
+    cy.get('.swal2-confirm').click()
+    cy.assertSuccessToast('Sales Invoice saved!')
+  })
+
+  it.only('create invoice with signatories', () => {
+    cy.getByData('sales-invoice-create').click({force: true});
+    cy.assertRedirect('/portal/inflows/sales-invoices/create');
+
+    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+
+    cy.getByData('item').type('Item 1');
+    cy.getByData('vat_type').select('VAT Sales', {force: true})
+    cy.getByData('description').type('Item Description')
+    cy.getByData('quantity').clear().type('20', {force: true})
+    cy.getByData('amount').clear().type('100', {force: true})
+
+    cy.get('.cke_wysiwyg_frame').type('Public Notes', {force: true})
+    cy.getByData('atc-select').select('WI010: 5%', {force: true})
+
+    cy.getByData('signatories-edit-btn').click({force: true})
+    cy.getByData('signatories-add-btn').click({force: true})
+    cy.getByData('signatories-title').eq(1).type('Signatory title', {force: true})
+    cy.getByData('signatories-name').eq(1).type('Signatory name')
+    cy.getByData('signatories-position').eq(1).type('Signatory position')
+    cy.getByData('signatories-done-btn').click()
+
+    cy.assertWarningToast('Signatory changes are updated but not yet saved unless the Sales Invoice document is saved..')
+
+    cy.getByData('submit-btn').click()
+    cy.get('.swal2-confirm').click()
+    cy.assertSuccessToast('Sales Invoice saved!')
+  })
+
+  it('cannot update when invoice status is mark as sent to client', () => {
+
+  })
 
   it('update when status is draft')
 

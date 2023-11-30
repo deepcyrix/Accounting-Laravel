@@ -33,3 +33,17 @@ Cypress.Commands.add('typeRandomText', { prevSubject: true }, (subject, length) 
     const randomText = Cypress._.random(0, Math.pow(36, length) - 1).toString(36);
     cy.wrap(subject).type(randomText);
   });
+
+Cypress.Commands.add('getByData', (selector, ...args) => {
+    return cy.get(`[data-cy='${selector}']`, ...args);
+})
+
+Cypress.Commands.add('typeCkeditor', {
+    prevSubject: true,
+  }, (prevSubject, html) => {
+   cy.get(prevSubject).invoke('attr', 'id').as('ckeditorInstance');
+
+   cy.get('@ckeditorInstance').then((id) => {
+     cy.state('window').CKEDITOR.instances[id].setData(html);
+   });
+  });

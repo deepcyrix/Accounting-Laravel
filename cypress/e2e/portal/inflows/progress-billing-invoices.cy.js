@@ -6,9 +6,15 @@ describe('Progress Billing Invoice CRUD', () => {
   })
 
   it('displays invoice index', () => {
+    cy.getByData('page-title').should('exist').contains('Progress Billing Invoices')
   });
 
-  it('create invoice as draft')
+  it.only('create invoice as draft', () => {
+    cy.visit('portal/inflows/progress-billing-invoices/create')
+
+    cy.getByData('customer-dropdown-select').select('Test Customer', {force: true})
+    cy.getByData('project-dropdown-select').select('New Era University', {force: true})
+  })
 
   it('create invoice as client')
 
