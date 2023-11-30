@@ -438,15 +438,17 @@ class BaseCashAdvanceController extends Controller
                 $uuid = Str::uuid();
                 if (request()->hasFile('entity_upload_file')) {
                     $caff = $advanceEntry->attachments()->whereType('ff')->first();
-                    if ($caff && Storage::disk('attachments')->exists($caff->attachment)) {
-                        Storage::disk('attachments')->delete($caff->attachment);
+                    if($caff && sftpFileExists($caff->attachment)) {
+                        deleteSftpFile($caff->attachment);
                     }
                     $file = request()->file('entity_upload_file');
-                    $filename = $advanceEntry->organization->code . "/$this->kbModulePlural/ff/" . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                    $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                    $filename = $advanceEntry->organization->code . "/$this->kbModulePlural/ff/" . $basicName;
                     $path = $filename;
-                    $path = $file->storeAs('attachments', $path);
+                    storeSftpFile($path, $file);
+
                     $media = new MediaFile([
-                        'name' => $filename,
+                        'name' => $basicName,
                         'uuid' => $uuid,
                         'attachment' => $path,
                         'type' => 'ff',

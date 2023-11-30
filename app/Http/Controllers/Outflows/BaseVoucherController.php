@@ -168,19 +168,18 @@ class BaseVoucherController extends Controller
                         $uuid = Str::uuid();
                         if ($request->hasFile($strFile)) {
                             foreach ($ci->attachments()->whereType('sf') as $cisf) {
-                                if (Storage::disk('attachments')->exists($cisf->attachment)) {
-                                    Storage::disk('attachments')->delete($cisf->attachment);
+                                if($cisf && sftpFileExists($cisf->attachment)) {
+                                    deleteSftpFile($cisf->attachment);
                                 }
                             }
-
                             $file = $request->file($strFile);
-                            $filename = $organization->code . "/$this->kbModulePlural/sf/" .
-                                str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' .
-                                $file->getClientOriginalExtension();
+                            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                            $filename = $organization->code . "/$this->kbModulePlural/sf/" . $basicName;
                             $path = $filename;
-                            $path = $file->storeAs('attachments', $path);
+                            storeSftpFile($path, $file);
+
                             $media = new MediaFile([
-                                'name' => $filename,
+                                'name' => $basicName,
                                 'uuid' => $uuid,
                                 'attachment' => $path,
                                 'type' => 'sf',
@@ -325,15 +324,16 @@ class BaseVoucherController extends Controller
                         $uuid = Str::uuid();
                         if ($request->hasFile($strFile)) {
                             foreach ($ci->attachments()->whereType('sf') as $cisf) {
-                                if (Storage::disk('attachments')->exists($cisf->attachment)) {
-                                    Storage::disk('attachments')->delete($cisf->attachment);
+                                if($cisf && sftpFileExists($cisf->attachment)) {
+                                    deleteSftpFile($cisf->attachment);
                                 }
                             }
-
                             $file = $request->file($strFile);
-                            $filename = $voucher->organization->code . "/$this->kbModulePlural/sf/" . str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' . $file->getClientOriginalExtension();
+                            $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                            $filename = $organization->code . "/$this->kbModulePlural/sf/" . $basicName;
                             $path = $filename;
-                            $path = $file->storeAs('attachments', $path);
+                            storeSftpFile($path, $file);
+
                             $media = new MediaFile([
                                 'name' => $filename,
                                 'uuid' => $uuid,
@@ -453,22 +453,19 @@ class BaseVoucherController extends Controller
 
             $uuid = Str::uuid();
             $voucher->save();
-            // $voucher->uuid = $uuid;
             if (request()->hasFile('entity_upload_file')) {
                 $cvff = $voucher->attachments()->whereType('ff')->first();
-                if ($cvff && Storage::disk('attachments')->exists($cvff->attachment)) {
-                    Storage::disk('attachments')->delete($cvff->attachment);
+                if($cvff && sftpFileExists($cvff->attachment)) {
+                    deleteSftpFile($cvff->attachment);
                 }
-
                 $file = request()->file('entity_upload_file');
-                $filename = $voucher->organization->code . '/' .
-                    $this->kbModulePlural . '/ff/' .
-                    str_replace(' ', '_', $uuid) . '_' . rand(10, 1000) . '.' .
-                    $file->getClientOriginalExtension();
+                $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
+                $filename = $voucher->organization->code . "/$this->kbModulePlural/ff/" . $basicName;
                 $path = $filename;
-                $path = $file->storeAs('attachments', $path);
+                storeSftpFile($path, $file);
+
                 $media = new MediaFile([
-                    'name' => $filename,
+                    'name' => $basicName,
                     'uuid' => $uuid,
                     'attachment' => $path,
                     'type' => 'ff',
