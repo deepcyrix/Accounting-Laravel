@@ -227,10 +227,8 @@
         processData: false,
         contentType: false,
         success: function(response) {
-          console.log(response);
-          if (response.success) {
-            // Update logo preview on successful upload
-            $('.logo-preview img').attr('src', response.file_url);
+          if(response.success) {
+            $('.logo-preview img').attr('src', response.path);
             Swal.fire({
               icon: 'success',
               title: 'Upload Successful',
@@ -266,8 +264,7 @@
         contentType: false,
         success: function(response) {
           if (response.success) {
-            // Update icon preview on successful upload
-            $('.icon-preview img').attr('src', response.file_url);
+            $('.icon-preview img').attr('src', response.path);
             Swal.fire({
               icon: 'success',
               title: 'Upload Successful',

@@ -153,6 +153,7 @@
         $('#upload-avatar-form').hide();
       },
       success: function(response) {
+        $('#attachment-img-tag').attr('src', response.path);
         Swal.fire({
           icon: response.success? 'success' : 'error',
           title: response.success? 'Upload Successful' : 'Upload Failed',
