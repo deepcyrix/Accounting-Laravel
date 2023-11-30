@@ -1,7 +1,7 @@
 <div class="card-body">
   <h4 class="subheader d-none d-md-block">Settings</h4>
   <div class="list-group list-group-transparent">
-    <a href="{{ route('account.profile') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.us.account-setting') }}">
+    <a href="{{ route('account.profile') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('account.profile') }}">
       <div class="row">
         <div class="col-auto">
           <div class="sw-9 sh-10 d-inline-block d-flex">
@@ -17,8 +17,8 @@
           </div>
         </div>
       </div>
-    </a>    
-    <a href="{{ route('account.devices.index') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.user-settings.security-setting')}}">
+    </a>
+    <a href="{{ route('account.devices.index') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('account.devices.index')}}">
       <div class="row">
         <div class="col-auto">
             <div class="sw-9 sh-10 d-inline-block d-flex justify-content-center align-items-center">
@@ -35,7 +35,7 @@
         </div>
       </div>
     </a>
-    <a href="{{ route('account.activityLogs') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.user-settings.security-setting')}}">
+    <a href="{{ route('account.activityLogs') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('account.activityLogs')}}">
       <div class="row">
         <div class="col-auto">
             <div class="sw-9 sh-10 d-inline-block d-flex justify-content-center align-items-center">
@@ -56,7 +56,7 @@
   <hr>
   <h4 class="subheader d-none d-md-block mt-4">Experience</h4>
   <div class="list-group list-group-transparent">
-    <a href="{{ route('portal.user-settings.feedback') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('portal.user-settings.feedback') }}">
+    <a href="{{ route('account.feedback') }}" class="list-group-item list-group-item-action d-flex align-items-center {{ activeMenu('account.feedback') }}">
       <div class="row">
         <div class="col-auto">
             <div class="sw-9 sh-10 d-inline-block d-flex justify-content-center align-items-center">

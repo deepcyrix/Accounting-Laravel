@@ -1,13 +1,17 @@
-@extends('_layouts.portal')
+@extends('_layouts.' . userSide())
 
-@section('title', 'Account Settings')
+@section('title', 'Account Profile')
+
+@section('page-styles')
+@endsection
 
 @section('content')
-  <div class="container-xl">
+{{-- <div class="page-body"> --}}
+  <div class="container-fluid">
     <div class="card">
       <div class="row g-0">
         <div class="col-3 d-md-block border-end">
-          @include('portal.settings.user-settings.account-settings-sidemenu')
+          @include('account.partials.settings-sidemenu')
         </div>
         <div class="col d-flex flex-column">
           <div class="card-body">
@@ -49,8 +53,8 @@
                   <div>Angry</div>
                 </span>
               </label>
-      
-              
+
+
             </div>
             <div class="my-3">
               <label class="form-label required">What are the main reason for your rating?</label>
@@ -68,5 +72,5 @@
       </div>
     </div>
   </div>
-
 @endsection
+
