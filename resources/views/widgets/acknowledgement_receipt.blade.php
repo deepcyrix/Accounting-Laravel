@@ -7,7 +7,7 @@
             <span class="avatar avatar-sm bg-blue-lt fs-3">AR</span>
           </div>
           <div class="col">
-            <div class="subheader">Total Entries</div>
+            <div class="subheader">Total Entriesccc</div>
             <div class="fw-bold fs-2">{{ $total }}</div>
           </div>
         </div>
