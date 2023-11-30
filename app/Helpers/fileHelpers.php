@@ -14,6 +14,26 @@ function storeSftpFile($path, $file)
 {
     return Storage::put($path, file_get_contents($file), 'public');
 }
+// function storeSftpFile($path, $file)
+// {
+//     // Get an instance of the SFTP disk
+//     $sftpDisk = Storage::disk('sftp');
+
+//     // Open a stream for the local file
+//     $localStream = fopen($file, 'r');
+
+//     if ($localStream === false) {
+//         return false; // Return false if unable to open local file
+//     }
+
+//     // Write the contents of the local file to the remote file on SFTP
+//     $result = $sftpDisk->put($path, $localStream);
+
+//     // Close the local file stream
+//     fclose($localStream);
+
+//     return $result;
+// }
 
 /**
  * @param string $url

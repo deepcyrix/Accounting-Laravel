@@ -174,7 +174,7 @@ class BaseVoucherController extends Controller
                             }
                             $file = $request->file($strFile);
                             $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                            $filename = $organization->code . "/$this->kbModulePlural/sf/" . $basicName;
+                            $filename = $organization->code . "/$this->kbModulePlural/$voucher->code/sf/" . $basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
@@ -330,7 +330,7 @@ class BaseVoucherController extends Controller
                             }
                             $file = $request->file($strFile);
                             $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                            $filename = $organization->code . "/$this->kbModulePlural/sf/" . $basicName;
+                            $filename = $organization->code . "/$this->kbModulePlural/$voucher->code/sf/" . $basicName;
                             $path = $filename;
                             storeSftpFile($path, $file);
 
@@ -460,7 +460,7 @@ class BaseVoucherController extends Controller
                 }
                 $file = request()->file('entity_upload_file');
                 $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                $filename = $voucher->organization->code . "/$this->kbModulePlural/ff/" . $basicName;
+                $filename = $voucher->organization->code . "/$this->kbModulePlural/$voucher->code/ff/" . $basicName;
                 $path = $filename;
                 storeSftpFile($path, $file);
 

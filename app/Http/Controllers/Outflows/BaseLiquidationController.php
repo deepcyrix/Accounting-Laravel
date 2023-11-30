@@ -114,7 +114,7 @@ class BaseLiquidationController extends Controller
 
                     $file = request()->file($strFile);
                     $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $advanceEntry->organization->code . "/$this->kbModulePlural/sf/" . $basicName;
+                    $filename = $advanceEntry->organization->code . "/$this->kbModulePlural/$advanceEntry->code/sf/" . $basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 

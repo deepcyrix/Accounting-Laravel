@@ -329,7 +329,7 @@ class BudgetAllocationController extends Controller
                     }
                     $file = request()->file('entity_upload_file');
                     $basicName = filePrefix($uuid) . $file->getClientOriginalExtension();
-                    $filename = $ba->organization->code . "/$this->kbModulePlural/ff/" . $basicName;
+                    $filename = $ba->organization->code . "/$this->kbModulePlural/$ba->code/ff/" . $basicName;
                     $path = $filename;
                     storeSftpFile($path, $file);
 
