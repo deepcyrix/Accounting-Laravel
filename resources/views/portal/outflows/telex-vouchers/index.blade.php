@@ -17,7 +17,7 @@
       @can('create telexvouchers')
       <a href="{{ route('portal.telex-vouchers.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Telex Voucher
+        Add New
       </a>
       @endcan
       @canany(['delete telexvouchers','restore telexvouchers','permanent-delete telexvouchers'])

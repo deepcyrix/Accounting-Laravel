@@ -17,7 +17,7 @@
         <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
         <i class="ti ti-building-bank icon"></i>
-          Add Bank Account
+          Add New
         </a>
       @endcan
       @canAny(['batch-delete bankaccounts', 'export bankaccounts'])

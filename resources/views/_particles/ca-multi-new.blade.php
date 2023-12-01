@@ -1,6 +1,6 @@
 <div class="dropdown">
   <button id="create-dropdown" class="btn btn-primary dropdown-toggle" data-bs-boundary="viewport" data-bs-toggle="dropdown">
-    <i class="ti ti-plus me-1 icon"></i>New
+    <i class="ti ti-plus me-1 icon"></i>Add New
   </button>
   <div class="dropdown-menu dropdown-menu-end">
     <a class="dropdown-item" id="quick-create-dropdown" href="{{ route($side .'.cash-advances.quickcreate') }}">

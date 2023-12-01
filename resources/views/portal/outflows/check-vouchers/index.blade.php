@@ -17,7 +17,7 @@
       @can('create checkvouchers')
       <a href="{{ route('portal.check-vouchers.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Check Voucher
+        Add New
       </a>
       @endcan
       @canany(['delete checkvouchers','restore checkvouchers','permanent-delete checkvouchers'])
