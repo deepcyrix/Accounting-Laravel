@@ -3,6 +3,7 @@
 @section('title', 'New Progress Billing Invoice')
 
 @section('vendor-styles')
+@livewireStyles()
 @endsection
 
 @section('page-styles')
@@ -84,7 +85,7 @@
               <div class="row p-sm-3 p-0">
               </div>
               <div class="mb-3 mt-1">
-                <table class="table">
+                {{-- <table class="table">
                   <thead>
                     <tr>
                       <th style="background: #fff; color: #206bc4;">Item</th>
@@ -92,7 +93,6 @@
                       <th style="background: #fff; color: #206bc4;">Project Contract Amount</th>
                       <th style="background: #fff; color: #206bc4;">Percentage</th>
                       <th style="background: #fff; color: #206bc4;" class="text-end">Subtotal</th>
-                      {{-- <th style="background: #fff; color: #206bc4;">Subtotal</th> --}}
                       <th class="text-center" style="background: #fff; color: #206bc4;" width='10%'>Actions</th>
                     </tr>
                   </thead>
@@ -157,10 +157,8 @@
                         <span class="input-icon-addon" style="width:10px">
                           ₱
                         </span>
-                        {{-- <input type="text" data-bind="value: something, valueUpdate: 'input'"> --}}
                         <input class="unitcost form-control" data-bind='value: unit_cost, valueUpdate: "input"' />
                         <input type="hidden" class="unitcost" id="unitCost" name="amount" />
-                        {{-- <span data-bind="text: something()"></span> --}}
                       </div>
                       <i id="vat-sales-info"><small><i class="ti ti-info-circle"></i> ExVAT.</small></i>
                     </td>
@@ -169,7 +167,7 @@
                       <a class="me-1 icon" href="javascript:void(0);" data-bind='click: $parent.removeLine'><i class="ti ti-trash text-danger"></i></a>
                     </td>
                   </tbody>
-                </table>
+                </table> --}}
               </div>
               <div class="row">
                 <div class="col-12">
@@ -178,6 +176,9 @@
                     <i class="ti ti-external-link"></i> Manage Service Items
                   </a>
                 </div>
+              </div>
+              <div class="mb-3 mt-1">
+                {{-- @livewire('p-b-i-repeater') --}}
               </div>
               <hr class="my-2 mx-n4" />
               <div class="row py-sm-3">
@@ -304,6 +305,7 @@
   @include('_partials.service-items')
   @include('_partials.modals.customer-project-js')
   @include('_partials.modals.term-amount-js')
+  @livewireScripts()
 @endsection
 
 @section('page-scripts')
