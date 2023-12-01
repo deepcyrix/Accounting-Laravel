@@ -44,24 +44,28 @@ class ServiceItemController extends Controller
                 $serviceBreakdown->save();
             }
 
-
             DB::commit();
             if ($request->project_cipher) {
                 return redirect()
                     ->route('portal.projects.show', $request->project_cipher)
-                    ->withSuccess('Service Item Breakdowns saved successfully!');
+                    ->withSuccess('Service Item and Breakdowns saved successfully!');
             } else {
                 return redirect()
-                    ->route('portal.projects.show', vaultin($project->code))
-                    ->withSuccess('Service Item Breakdowns saved successfully!');
+                    ->route('portal.master-lists.service-items')
+                    ->withSuccess('Service Item and Breakdowns saved successfully!');
             }
 
         } catch (Exception $e) {
             DB::rollBack();
-
-            return redirect()
-                ->route('portal.projects.show', vaultin($project->code))
-                ->withSuccess('Service Item Breakdowns saved successfully!');
+            if ($request->project_cipher) {
+                return redirect()
+                    ->route('portal.projects.show', $request->project_cipher)
+                    ->withDanger('Service Item not saved..');
+            } else {
+                return redirect()
+                    ->route('portal.master-lists.service-items')
+                    ->withDanger('Service Item not saved..');
+            }
         }
 
     }
