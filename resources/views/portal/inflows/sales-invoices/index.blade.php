@@ -22,7 +22,7 @@
       @can('create invoices')
       <a id="create-btn" href="{{ route('portal.sales-invoices.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Sales Invoice
+        Add New
       </a>
       @endcan
       @canany(['delete invoices','restore invoices','permanent-delete invoices'])

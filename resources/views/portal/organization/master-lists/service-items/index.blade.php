@@ -36,7 +36,7 @@
               <div class="d-flex align-items-center">
                 <a class="store-service-item btn btn-primary store-service me-2" id="service-item-create" data-bs-toggle="modal" data-bs-target="#modal-edit-service">
                   <i class="ti ti-plus icon"></i>
-                  Add
+                  Add New
                 </a>
                 @include('_partials.drop-actions', [
                   'xlxs' => route('portal.master-lists.customers-xlsx')

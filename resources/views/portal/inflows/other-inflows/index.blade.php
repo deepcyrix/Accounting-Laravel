@@ -18,7 +18,7 @@
       @can('create otherinflows')
       <a href="{{ route('portal.other-inflows.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Other Inflow
+        Add New
       </a>
       @endcan
       @canany(['delete otherinflows','restore otherinflows','permanent-delete otherinflows'])

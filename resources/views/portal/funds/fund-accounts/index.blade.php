@@ -17,7 +17,7 @@
       <a data-bs-toggle="offcanvas" href="#entity-add" role="button" aria-controls="offcanvasEnd"
         href="#" class="btn btn-primary store-record">
           <i class="ti ti-flag icon"></i>
-        Add Fund Account
+        Add New
       </a>
       @endcan
       @canany(['batch-delete fundaccounts', 'export fundaccounts'])

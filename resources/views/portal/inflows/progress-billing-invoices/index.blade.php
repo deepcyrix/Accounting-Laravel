@@ -17,7 +17,7 @@
       @can('create invoices')
       <a href="{{ route('portal.progress-billing-invoices.create') }}" id="create-btn" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Progress Billing Invoice
+        Add New
       </a>
       @endcan
       @canany(['delete invoices','restore invoices','permanent-delete invoices'])

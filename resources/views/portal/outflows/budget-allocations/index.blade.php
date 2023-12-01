@@ -17,7 +17,7 @@
       @can('create budgetallocations')
       <a href="{{ route('portal.budget-allocations.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Budget Allocation
+        Add New
       </a>
       @endcan
       @canany(['delete budgetallocations','restore budgetallocations','permanent-delete budgetallocations'])

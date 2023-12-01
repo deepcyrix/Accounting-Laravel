@@ -17,7 +17,7 @@
       @can('create salesorders')
       <a id="create-btn" href="{{ route('portal.sales-orders.create') }}" class="btn btn-primary store-record">
         <i class="ti ti-plus icon"></i>
-        New Sales Order
+        Add New
       </a>
       @endcan
       @canany(['delete salesorders','restore salesorders','permanent-delete salesorders'])
