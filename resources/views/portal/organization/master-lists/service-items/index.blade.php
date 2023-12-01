@@ -180,7 +180,7 @@
                 <div class="d-flex py-1 align-items-center">
                   <div class="flex-fill">
                     <div class="form-label">Duration</div>
-                    <input type="date" id="service-duration" name="duration" placeholder="enter duration.." class="form-control" value="{{ date('Y-m-d') }}" />
+                    <input type="text" id="service-duration" name="duration" placeholder="enter duration.." class="form-control" />
                   </div>
                 </div>
               </div>
@@ -402,7 +402,7 @@
       modal.find('#service-name').val(data.service_item.name);
       modal.find('#service-desc').val(data.service_item.description);
       modal.find('#service-unit').val(data.service_item.unit);
-      modal.find('#service-duration').val(data.service_item.durationDate);
+      modal.find('#service-duration').val(data.service_item.duration);
       modal.find('#service-amount').val(data.service_item.amount);
       modal.find('#service-kind').val(data.service_item.kind);
       modal.find('#service-vat-type').val(data.service_item.vat_type);

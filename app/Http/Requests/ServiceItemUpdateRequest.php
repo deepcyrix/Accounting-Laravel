@@ -27,7 +27,7 @@ class ServiceItemUpdateRequest extends FormRequest
             'name' => ['required', 'max:255', 'string'],
             'description' => ['required', 'max:255', 'string'],
             'unit' => ['nullable', 'max:255', 'string'],
-            'duration' => ['nullable', 'max:255', 'string'],
+            'duration' => ['nullable', 'max:255', 'numeric'],
             'amount' => 'nullable|numeric|regex:/^\d+(\.\d{1,2})?$/',
             'kind' => ['required', 'string', 'in:exvat,incvat'],
             'vat_type' => ['required', 'string', 'in:VATable,VAT Zero_Rated,VAT Exempt,Non-VAT'],
