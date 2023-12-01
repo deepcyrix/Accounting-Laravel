@@ -21,10 +21,15 @@
                     {{-- <div class="grow-wrap">
                       <input class="description form-control" wire:model="itemArray.{{ $itemIndex }}.item" value="{{ $item['item'] }}">
                     </div> --}}
-                    <select name="item" class="serviceselect form-control mt-1" wire:model="itemArray.{{ $itemIndex }}.item">
-                      <option value="" selected disabled>Select Item</option>
-                    </select>
-                    {{-- <input type="text" name="itemText" class="itemText"> --}}
+                    <div wire:ignore>
+                      <select name="item" class="serviceselect form-control mt-1"
+                      wire:model="itemArray.{{ $itemIndex }}.itemText"
+                      wire:change="autoFill({{ $itemIndex }})">
+                        <option value="" selected disabled>Select Item</option>
+                      </select>
+                    </div>
+                    <input type="hidden" name="itemText" class="itemText"
+                    wire:model="itemArray.{{ $itemIndex }}.item">
                     <select name="vat_type" id="vat_type" class="form-control mt-2 vat_type"
                     wire:model="itemArray.{{ $itemIndex }}.vat_type">
                       <option value="" selected disabled>Select VAT Type</option>
@@ -47,7 +52,7 @@
                                 wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_desc" value="{{ $break['brk_desc'] }}"/>
                               </td>
                               <td>
-                                <input type="number" placeholder="quantity"
+                                <input type="text" placeholder="quantity"
                                 class="form-control form-control-sm d-inline" style="width: 100%"
                                 wire:model="itemArray.{{ $itemIndex }}.breakdowns.{{ $breakIndex }}.brk_qty"
                                 value="{{ $break['brk_qty'] }}"
@@ -68,20 +73,20 @@
                       <span class="input-icon-addon" style="width:10px">
                         ₱
                       </span>
-                      <input class="maskedInput form-control" id="project_amt" wire:model="itemArray.{{ $itemIndex }}.amount" value="{{ $item['amount']}}" readonly />
+                      <input class="maskedInput form-control" id="project_amt"
+                      wire:model="itemArray.{{ $itemIndex }}.amount" value="{{ $item['amount']}}"
+                      readonly />
                       {{-- <input type="hidden" id="project_amt" name="amount" /> --}}
                     </div>
                     {{-- <input type="number" class="form-control" wire:model="itemArray.{{ $itemIndex }}.amount" value="{{ $item['amount']}}" readonly> --}}
                   </td>
                   <td>
-                    <input class="maskedInput form-control"
-                    data-hidden-input="unit_cost" placeholder="Amount" required
-                    wire:model="itemArray.{{ $itemIndex }}.unit_cost_display" value="{{ $item['unit_cost'] }}"/>
-
-                    <input type="hidden" id="unit_cost" name="unit_cost"
-                    wire:model="itemArray.{{ $itemIndex }}.unit_cost"
-                    value="{{ $item['unit_cost'] }}" />
-                    {{-- <input type="text" class="form-control" wire:model="itemArray.{{ $itemIndex }}.unit_cost" value="{{ $item['unit_cost'] }}"> --}}
+                    <select id="termSelect" class="form-control termSelect"
+                    wire:model="itemArray.{{ $itemIndex }}.percentage"
+                    readonly>
+                      <!-- dynamic elements -->
+                      <option value="" disabled selected>Select %</option>
+                    </select>
                   </td>
                   <td>
                     <input type="hidden" value="{{ $item['subtotal'] }}">
@@ -114,7 +119,7 @@
             </tfoot>
           </table>
         </div>
-        <input type="hidden" name="so_lines" value="{{ json_encode($itemArray) }}">
+        <input type="text" name="so_lines" value="{{ json_encode($itemArray) }}">
         <div class="d-flex variants-option">
           <a href="#" class="btn btn-sm-new-variation btn-outline-primary" wire:click.prevent="addrowDefault">
             <!-- Download SVG icon from http://tabler-icons.io/i/brand-facebook -->
@@ -128,3 +133,17 @@
   </div>
 </div>
 
+
+@push('scripts')
+<script>
+  document.addEventListener('livewire:load', function () {
+    $('.serviceselect').select2().on('change.serviceselect', function (e) {
+        let index = $(this).closest('tr').index();
+        let value = $(this).val();
+        @this.set("itemArray." + index + ".itemText", value);
+        @this.call('autoFill', index);
+    });
+  });
+</script>
+
+@endpush

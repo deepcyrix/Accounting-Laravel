@@ -178,7 +178,7 @@
                 </div>
               </div>
               <div class="mb-3 mt-1">
-                {{-- @livewire('p-b-i-repeater') --}}
+                @livewire('p-b-i-repeater')
               </div>
               <hr class="my-2 mx-n4" />
               <div class="row py-sm-3">

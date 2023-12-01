@@ -7,7 +7,8 @@
       success: function (data) {
         var serviceElmts = $('.serviceselect');
         serviceElmts.each(function() {
-          if (!$(this).val()) { // Check if it doesn't have a selected value
+          // console.log($(this).val(),!$(this).val());
+          // if (!$(this).val()) { // Check if it doesn't have a selected value
             var serviceElmt = $(this);
             $(this).empty();
             $(this).append('<option value="" disabled selected>Select Item</option>');
@@ -19,7 +20,7 @@
               });
               serviceElmt.append(option);
             });
-          }
+          // }
         });
       },
       error: function (error) {
