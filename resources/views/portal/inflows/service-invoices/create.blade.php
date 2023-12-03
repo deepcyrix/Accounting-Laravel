@@ -595,12 +595,12 @@ var ItemTotal = function() {
 
   self.addLine = function() {
     self.lines.push(new ItemLine());
-    var projID = $('#project-select').val();
-    if (projID) {
-      getServiceItems(projID);
-    } else {
-      getServiceItems();
-    }
+    // var projID = $('#project-select').val();
+    // if (projID) {
+    //   getServiceItems(projID);
+    // } else {
+    //   getServiceItems();
+    // }
     setTimeout(function () {
       $('.serviceselect').select2({
         dropdownAutoWidth: true,

@@ -407,12 +407,12 @@ var ItemTotal = function() {
     // } else {
     //   getServiceItems();
     // }
-    // setTimeout(function () {
-    //   $('.serviceselect').select2({
-    //     dropdownAutoWidth: true,
-    //     width: '100%',
-    //   });
-    // }, 100);
+    setTimeout(function () {
+      $('.serviceselect').select2({
+        dropdownAutoWidth: true,
+        width: '100%',
+      });
+    }, 100);
   };
   self.removeLine = function(line) { self.lines.remove(line) };
 

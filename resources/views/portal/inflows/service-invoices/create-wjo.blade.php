@@ -548,12 +548,12 @@ var ItemTotal = function() {
 
   self.addLine = function() {
     self.lines.push(new ItemLine());
-    var projID = $('#project-select').val();
-    if (projID) {
-      getServiceItems(projID);
-    } else {
-      getServiceItems();
-    }
+    // var projID = $('#project-select').val();
+    // if (projID) {
+    //   getServiceItems(projID);
+    // } else {
+    //   getServiceItems();
+    // }
   };
   self.removeLine = function(line) { self.lines.remove(line) };
 
