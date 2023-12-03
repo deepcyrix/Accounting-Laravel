@@ -23,15 +23,15 @@
       @foreach($balancesPerYear->pluck('year')->unique() as $year)
       <td data-column="bank-ending">
         @if($balances->where('year', $year)->count() > 0)
-          
+
           @if ($balances->where('year',$year)->first()->status != 'confirmed')
             <span class="text-yellow">
-              {{ decimy($balances->where('year', $year)->first()->balance) }}
+              {{ numReport($balances->where('year', $year)->first()->balance) }}
             </span>
           @else
-            {{ decimy($balances->where('year', $year)->first()->balance) }}
+            {{ numReport($balances->where('year', $year)->first()->balance) }}
           @endif
-        
+
         @endif
       </td>
       @endforeach
@@ -54,8 +54,8 @@
                                   ?->balance;
           }
         @endphp
-        {{-- {{ decimy($balancesPerYear->where('year', $year)->sum('balance')) }} --}}
-        {{-- {{ decimy($balanceSum) }}
+        {{-- {{ numReport($balancesPerYear->where('year', $year)->sum('balance')) }} --}}
+        {{-- {{ numReport($balanceSum) }}
       </td>
       @endforeach
     </tr>
@@ -81,7 +81,7 @@
               <span class="text-yellow">*</span>
             @endif
           </th>
-          
+
           {{-- @foreach ($dateRange as $year)
             <td data-column="bank-ending">
               @php
@@ -89,7 +89,7 @@
                 $latestBalance = $ba->balances->where('date', '<=', $formattedYearEnd)->first();
                 $yearlyBalance = $latestBalance ? $latestBalance->balance : 0;
               @endphp
-              {{ decimy($yearlyBalance) ?? '-' }}
+              {{ numReport($yearlyBalance) ?? '-' }}
             </td>
           @endforeach --}}
 
@@ -100,11 +100,11 @@
             @endphp
             <td data-column="bank-ending">
               <span class="{{ ($status === 'confirmed' || $status === 'beginning' || $status === null) ? '' : 'text-yellow'}}">
-                {{ decimy($yearBalances[$formattedYearEnd][$ba->id]['balance']) }}
+                {{ numReport($yearBalances[$formattedYearEnd][$ba->id]['balance']) }}
               </span>
             </td>
           @endforeach
-          
+
         </tr>
       @endif
     @endforeach
@@ -117,7 +117,7 @@
           @php
             $formattedYearEnd = $year->copy()->endOfYear()->format('Y-m-d');
           @endphp
-          {{ decimy($totalBalances[$formattedYearEnd]) ?? '-' }}
+          {{ numReport($totalBalances[$formattedYearEnd]) ?? '-' }}
         </td>
       @endforeach
     </tr>
