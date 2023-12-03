@@ -212,7 +212,7 @@
               <a class="dropdown-item {{ activeMenu('portal.arc-reports.index') }}" href="{{ route('portal.arc-reports.index') }}">
                 <span class="nav-link-title">ARC Report</span>
               </a>
-              <a class="dropdown-item {{ activeMenu('portal.overpayments.customer') }}" href="{{ route('portal.overpayments.customer') }}">
+              <a class="dropdown-item {{ activeMenu('portal.overpayments.customer') }}" href="{{ route('portal.overpayments.index') }}">
                 <span class="nav-link-title">Overpayments</span>
               </a>
             </div>
