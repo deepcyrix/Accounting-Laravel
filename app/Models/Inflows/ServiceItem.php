@@ -31,13 +31,6 @@ class ServiceItem extends Model
         'modified_by',
     ];
 
-    protected $appends = ['durationDate'];
-
-    public function getDurationDateAttribute()
-    {
-        return Carbon::parse($this->duration * 1000000)->toDateString();
-    }
-
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
