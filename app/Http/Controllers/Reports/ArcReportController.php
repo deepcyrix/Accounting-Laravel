@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Portal\Reports;
+namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\Project;
@@ -82,7 +82,7 @@ class ArcReportController extends Controller
 
         if ($request->ajax()) {
             return view(
-                'portal.reports.arc-report.table',
+                userside(). '.reports.arc-report.table',
                 compact(
                     'projects',
                     'projectCollection',
@@ -95,7 +95,7 @@ class ArcReportController extends Controller
             );
         }
 
-        return view('portal.reports.arc-report.index', compact(
+        return view(userside(). '.reports.arc-report.index', compact(
             'organization',
             'breadcrumbs',
             'projects',

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Portal\Reports;
+namespace App\Http\Controllers\Reports;
 
 use App\Http\Controllers\Controller;
 use App\Models\Customer;
@@ -24,9 +24,9 @@ class OverpaymentController extends Controller
         })->get();
 
         if ($request->ajax()) {
-            return view('portal.reports.overpayments.table', compact('invoices'));
+            return view(userside(). '.reports.overpayments.table', compact('invoices'));
         }
 
-        return view('portal.reports.overpayments.index', compact('organization', 'breadcrumbs', 'invoices'));
+        return view(userside(). '.reports.overpayments.index', compact('organization', 'breadcrumbs', 'invoices'));
     }
 }
