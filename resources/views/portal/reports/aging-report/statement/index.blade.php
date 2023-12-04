@@ -10,6 +10,8 @@
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/inflows/forms.css') }}">
 <link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/pages/outflows.css')}}">
 <link rel="stylesheet" href="{{ asset ('doi/css/styles/interface/components/tabs.css') }}">
+{{-- <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" type="text/css" href="{{ asset('doi/css/styles/forms/date-range-picker.css') }}" /> --}}
 @endsection
 
 @section('header-actions')
@@ -26,6 +28,9 @@
             @endforeach
           </select>
         </div>
+        {{-- <div class="col">
+          <input id="report-date" type="text" name="reportDate" class="form-control pull-right" value="{{ request()->reportDate?? date('M d, Y') }}" />
+        </div> --}}
         <div class="col-auto px-0 m-0">
           <button type="submit" class="btn btn-outline-info">
             <i class="ti ti-report icon"></i> Generate
@@ -84,29 +89,34 @@
               <div class="d-flex justify-content-between">
                 <div class="invoice-to px-4">
                   <p class="fw-bold fs-3 mb-1 subtitle">Customer:</p>
-                  <p id="customer-name" class="fw-bold mb-1">Thomas Shelby</p>
+                  <p id="customer-name" class="fw-bold mb-1">{{ $person->entry }}</p>
                   <div class="mb-1">
                     <span class="me-1">Address:</span>
-                    <span id="customer-address1"  class="fw-semibold">Shelby Company Limited</span>
-                    <div id="customer-address2" class="fw-semibold" style="">Small Heath, B10 0HF, UK</div>
+                    <span id="customer-address1"  class="fw-semibold">
+                      {!! $person->activeAddress()->entry !!}
+                    </span>
+                    {{-- <div id="customer-address2" class="fw-semibold" style="">Small Heath, B10 0HF, UK</div> --}}
                   </div>
                   <div class="mb-1">
                      <span class="me-1">TIN:</span>
-                     <span id="customer-tin">718-986-606</span>
+                     <span id="customer-tin">{{ $person->tin }}</span>
                   </div>
                   <div class="mb-1">
                      <span class="me-1">Email:</span>
-                     <span id="customer-email">peakyFBlinders@gmail.com</span>
+                     <span id="customer-email">{{ $person->email }}</span>
                   </div>
                   <div class="mb-1">
                      <span class="me-1">Contact:</span>
-                     <span id="customer-contact">0929-123-3456</span>
+                     <span id="customer-contact">{{ $person->contact_num }}</span>
                   </div>
                 </div>
                 <div class="invoice-info px-4" style="margin-top:-6px;">                  <p id="form-control-no" class="subtitle mb-2">SOA#221005000001</p>
                   <div class="mb-2">
                     <span class="me-1">Date Issued:</span>
-                    <span class="fw-semibold">Aug 25, 2021</span>
+                    <span class="fw-semibold">
+                      {{-- Aug 25, 2021 --}}
+                      {{ \Carbon\Carbon::now()->format('M d, Y') }}
+                    </span>
                   </div>
                   <div class="mb-2">
                     <span class="me-1">Billing Period:</span>
@@ -133,49 +143,38 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr>
-                      <td>231122000001</td>
-                      <td>Jan 18,2021</td>
-                      <td>Jan 25,2021</td>
-                      <td class="text-end">600,000</td>
-                      <td class="text-end">0</td>
-                      <td class="text-end">600,000</td>
-                      <td class="text-center">98</td>
-                    </tr>
-                    <tr>
-                      <td>231122000014</td>
-                      <td>Jan 18,2021</td>
-                      <td>Jan 25,2021</td>
-                      <td class="text-end">600,000</td>
-                      <td class="text-end">0</td>
-                      <td class="text-end">600,000</td>
-                      <td class="text-center">98</td>
-                    </tr>
-                    <tr>
-                      <td>231122000022</td>
-                      <td>Jan 18,2021</td>
-                      <td>Jan 25,2021</td>
-                      <td class="text-end">600,000</td>
-                      <td class="text-end">0</td>
-                      <td class="text-end">600,000</td>
-                      <td class="text-center">98</td>
-                    </tr>
-                    <tr>
-                      <td>231122000101</td>
-                      <td>Jan 18,2021</td>
-                      <td>Jan 25,2021</td>
-                      <td class="text-end">600,000</td>
-                      <td class="text-end">0</td>
-                      <td class="text-end">600,000</td>
-                      <td class="text-center">98</td>
-                    </tr>
+                    @foreach($person->invoices as $invoice)
+                      @foreach ($invoice->invoiceItems as $item)
+                      <tr>
+                        <td>{{ $invoice->code }}</td>
+                        <td>{{ date('M d, Y', strtotime($invoice->inv_date)) }}</td>
+                        <td>{{ date('M d, Y', strtotime($invoice->due_date)) }}</td>
+                        <td class="text-end">
+                          {{-- {{ numerify($item->qty) }} {{ $invoice->category == 'progress-billing' ? '%':'Qty' }} --}}
+                          {{ numReport($invoice->total) }}
+                        </td>
+                        <td class="text-end">{{ numReport($invoice->ptd) }}</td>
+                        <td class="text-end">{{ numReport($invoice->balance) }}</td>
+                        <td class="text-center">
+                          {{ isPastDue($invoice->due_date, request()->reportDate?? date('Y-m-d')) ? daysPastDue($invoice->due_date, request()->reportDate?? date('Y-m-d')) : 0 }}
+                        </td>
+                      </tr>
+                      @endforeach
+                    @endforeach
                   </tbody>
                   <tfooter>
                     <tr id="total-1">
                       <td class="text-end py-2" colspan="3">TOTAL</td>
-                      <td class="text-end py-2">₱ 2,400,000</td>
-                      <td class="text-end py-2">₱ 0</td>
-                      <td class="text-end py-2">₱ 2,400,000</td>
+                      <td class="text-end py-2">
+                        {{-- ₱ 2,400,000 --}}
+                        {{ numReport($person->invoices->sum('total')) }}
+                      </td>
+                      <td class="text-end py-2">
+                        {{ numReport($person->invoices->sum('ptd')) }}
+                      </td>
+                      <td class="text-end py-2">
+                        {{ numReport($person->invoices->sum('balance')) }}
+                      </td>
                       <td></td>
                     </tr>
                   </tfooter>
@@ -187,11 +186,11 @@
               <div class="row py-sm-3 px-3">
                 <div class="col-md-7 col-print-7 mb-md-0 mb-1">
                   <div class="mb-3 pe-4">
-                    <p>
+                    {{-- <p>
                       <strong>Payment Options:</strong>
                       <p>*Cash : deposit to Asian United Bank (AUB): SolarNRG Philippines Inc. - 059-01-000063-1 <br>
                       **Check : please make checks payable to SOLARNRG PHILIPPINES INC.</p>
-                    </p>
+                    </p> --}}
                   </div>
                 </div>
                 <div class="col-md-5 col-print-5 d-flex justify-content-end">
@@ -199,16 +198,16 @@
                     <tbody>
                       <tr class="bg-muted-lt"><td class="text-center subheader fs-5" colspan="2">Billing Summary:</td></tr>
                       <tr>
-                        <td>Invoice Amount:</td> 
-                        <td>₱2,400,000</td>
+                        <td>Invoice Amount:</td>
+                        <td>{{ numReport($person->invoices->sum('total')) }}</td>
                       </tr>
                       <tr>
-                        <td>Payment Received:</td> 
-                        <td>₱0</td>
+                        <td>Payment Received:</td>
+                        <td>{{ numReport($person->invoices->sum('ptd')) }}</td>
                       </tr>
                       <tr id="total-1">
-                        <td>Outstanding:</td> 
-                        <td>₱2,400,000</td>
+                        <td>Outstanding:</td>
+                        <td>{{ numReport($person->invoices->sum('balance')) }}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -308,6 +307,7 @@
 <script src="{{asset('doi/js/vendors/select2.full.min.js')}}"></script>
 <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="{{asset('doi/js/vendors/jquery.repeater.min.js')}}"></script>
+{{-- <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script> --}}
 @endsection
 
 @section('page-scripts')
@@ -317,4 +317,11 @@
     width: '100%'
   });
 </script>
+{{-- <script>
+  $('input[name="reportDate"]').daterangepicker({
+    singleDatePicker: true,
+    showDropdowns: true,
+    locale: { format: 'MMM D, YYYY' }
+  });
+</script> --}}
 @endsection

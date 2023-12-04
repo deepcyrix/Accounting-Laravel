@@ -154,19 +154,33 @@ class AgingReportController extends Controller
         ];
 
         $search = $request->get('search', '');
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
         $customers = Customer::organizationWide()
             ->search($search)
             ->with([
-                'invoices' => function ($query) {
-                    $query->where('due_date', '<=', Carbon::now());
+                'invoices' => function ($query) use($reportDate){
+                    $query->where('due_date', '<=', $reportDate);
+                    // $query->where('due_date', '<=', Carbon::now());
                     $query->whereIn('collection_status', ['unpaid', 'partial']);
                 },
             ])
             ->get();
         $person = null;
-
+        $request->session()->forget('customer');
         if ($request->has('customer')) {
-            $person = Customer::find($request->customer);
+            $person = Customer::where('id',$request->customer)
+                ->with([
+                    'invoices' => function ($query) use($reportDate){
+                        $query->where('due_date', '<=', $reportDate);
+                        $query->whereIn('collection_status', ['unpaid', 'partial']);
+                    },
+                ])
+                // ->whereHas('invoices', function ($query) use ($reportDate) {
+                //     $query->organizationWide();
+                //     $query->where('due_date', '<=', $reportDate);
+                //     $query->whereIn('collection_status', ['unpaid', 'partial']);
+                // })
+                ->first();
             $request->session()->put('customer', $person->id);
         }
 
