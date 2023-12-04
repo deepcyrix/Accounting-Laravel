@@ -170,7 +170,7 @@
       <div class="row">
         <div class="col-md-6 col-lg-12">
           @php
-            $ptd_new = $invoice->histories->sum('amount');
+            $ptd_new = $invoice->histories->sum('pivot.amount');
           @endphp
           @switch($invoice->currentStatus()->name)
             @case('Draft')

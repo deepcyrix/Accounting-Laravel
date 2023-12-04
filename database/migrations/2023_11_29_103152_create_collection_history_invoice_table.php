@@ -16,6 +16,7 @@ return new class extends Migration {
             $table->id();
             $table->unsignedBigInteger('collection_history_id');
             $table->unsignedBigInteger('invoice_id');
+            $table->decimal('amount', 15, 2)->default(0);
             $table->timestamps();
         });
     }

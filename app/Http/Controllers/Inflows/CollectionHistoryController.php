@@ -36,10 +36,10 @@ class CollectionHistoryController extends Controller
                 'remarks' => $request->remarks,
                 'credit' => $request->credit,
             ]);
-            $invoice->histories()->save($ch);
-            $balanceLeft = floatval($invoice->balance) - floatval($ch->amount);
+            $invoice->histories()->attach($ch->id, ['amount' => $request->amount_paid]);
+            $balanceLeft = floatval($invoice->balance) - floatval($request->amount_paid);
             $invoice->collection_status = 'partial';
-            $invoice->ptd = floatval($invoice->ptd) + floatval($ch->amount);
+            $invoice->ptd = floatval($invoice->ptd) + floatval($request->amount_paid);
             $invoice->balance = $balanceLeft;
             $invoice->save();
 
@@ -106,11 +106,12 @@ class CollectionHistoryController extends Controller
             $ch->credit = $request->credit;
             $ch->save();
 
-            $invoice->histories()->save($ch);
-            $balanceLeft = floatval($invoice->total) - floatval($invoice->histories->sum('amount'));
+            // $invoice->histories()->save($ch);
+            $invoice->histories()->attach($ch->id, ['amount' => $request->amount_paid]);
+            $balanceLeft = floatval($invoice->total) - floatval($invoice->histories->sum('pivot.amount'));
             $invoice->collection_status = 'partial';
             // $invoice->ptd = floatval($invoice->ptd) + floatval($ch->amount);
-            $invoice->ptd = $invoice->histories->sum('amount');
+            $invoice->ptd = $invoice->histories->sum('pivot.amount');
             $invoice->balance = $balanceLeft;
             $invoice->save();
 

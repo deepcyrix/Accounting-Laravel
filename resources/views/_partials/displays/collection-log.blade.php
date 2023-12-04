@@ -33,7 +33,7 @@
                   <div class="text-muted mt-1">
                     <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
                     <p class="text-muted mt-1">
-                      {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
+                      {{ monefy($history->pivot->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
                     @if ($history->credit != 0)
                       <p class="text-muted">
@@ -72,7 +72,7 @@
                   <div class="text-muted mt-1">
                     <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
                     <p class="text-muted mt-1">
-                      {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
+                      {{ monefy($history->pivot->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
                     @if ($history->credit != 0)
                       <p class="text-muted">
@@ -113,7 +113,7 @@
                   <div class="text-muted mt-1">
                     <small>Recorded {{ $history->created_at->diffForHumans() }}</small>
                     <p class="text-muted mt-1">
-                      {{ monefy($history->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
+                      {{ monefy($history->pivot->amount) }} : {{ $history->remarks ?? 'No remarks..' }}
                     </p>
                     @if ($history->credit != 0)
                       <p class="text-muted">

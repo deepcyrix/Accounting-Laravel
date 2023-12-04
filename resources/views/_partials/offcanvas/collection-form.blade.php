@@ -22,8 +22,8 @@
         </div>
         <div class="mb-3">
           <label class="form-label required">Amount</label>
-          <input class="maskedInput form-control" id="amount-entered"data-hidden-input="collectionAmt" placeholder="0.00" />
-          <input type="hidden" id="collectionAmt"  required />
+          <input class="maskedInput form-control" id="amount-entered" data-hidden-input="collectionAmt" placeholder="0.00" />
+          <input type="hidden" id="collectionAmt" name="amount" required />
           @include('_partials.validation', [
             'invalid' => 'enter amount'
           ])
@@ -58,7 +58,7 @@
     <div class="offcanvas-footer">
       <p>
         <b>Amount to Apply:</b>
-        <input type="text" name="amount" class="form-control" id="amount-inp" readonly>
+        <input type="text" name="amount_paid" class="form-control" id="amount-inp" readonly>
       </p>
       <p>
         {{-- <b>Amount to Credit:</b> --}}

@@ -191,7 +191,7 @@ class Invoice extends Model
     // }
     public function histories()
     {
-        return $this->belongsToMany(CollectionHistory::class);
+        return $this->belongsToMany(CollectionHistory::class)->withPivot('amount');
     }
 
     public function invoiceItems()
