@@ -28,9 +28,9 @@
             @endforeach
           </select>
         </div>
-        {{-- <div class="col">
-          <input type="text" name="datefilterx" class="form-control pull-right" value="" />
-        </div> --}}
+        <div class="col">
+          <input type="text" name="datesx" class="form-control pull-right" value="" />
+        </div>
         <div class="col-auto px-0 m-0">
           <button type="submit" class="btn btn-outline-info">
             <i class="ti ti-report icon"></i> Generate
@@ -122,7 +122,10 @@
                   </div>
                   <div class="mb-2">
                     <span class="me-1">Billing Period:</span>
-                    <span class="fw-semibold">Jul 01, 2021 - Aug 30, 2021</span>
+                    <span class="fw-semibold">
+                      {{-- Jul 01, 2021 - Aug 30, 2021 --}}
+                      {{ $startdate->format('M d, Y') }} - {{ $enddate->format('M d, Y') }}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -322,18 +325,12 @@
   });
 </script>
 <script>
-  $('input[name="datefilterx"]').daterangepicker({
-    autoUpdateInput: false,
-    locale: {
-        cancelLabel: 'Clear'
-    }
-  });
-  $('input[name="datefilterx"]').on('apply.daterangepicker', function(ev, picker) {
-      $(this).val(picker.startDate.format('MM/DD/YYYY') + ' - ' + picker.endDate.format('MM/DD/YYYY'));
-  });
-
-  $('input[name="datefilterx"]').on('cancel.daterangepicker', function(ev, picker) {
-      $(this).val('');
+  momentStart = moment('{{ $startdate }}').format('MM/DD/YYYY hh:mm:ss');
+  momentEnd = moment('{{ $enddate }}').format('MM/DD/YYYY hh:mm:ss');
+  $('input[name="datesx"]').daterangepicker({
+    startDate: moment(momentStart, "MM/DD/YYYY hh:mm:ss"),
+    endDate: moment(momentEnd, "MM/DD/YYYY hh:mm:ss")
   });
 </script>
 @endsection
+
