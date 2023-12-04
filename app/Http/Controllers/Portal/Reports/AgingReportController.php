@@ -167,19 +167,21 @@ class AgingReportController extends Controller
             ->get();
         $person = null;
         $request->session()->forget('customer');
+        $ranges = explode(' - ', $request->datefilterx);
+        if($request->has('datefilterx')){
+            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+        }
+
         if ($request->has('customer')) {
             $person = Customer::where('id',$request->customer)
                 ->with([
                     'invoices' => function ($query) use($reportDate){
                         $query->where('due_date', '<=', $reportDate);
                         $query->whereIn('collection_status', ['unpaid', 'partial']);
+                        // $query->whereBetween('due_date', [$startdate->startOfDay(), $enddate->endOfDay()]);
                     },
                 ])
-                // ->whereHas('invoices', function ($query) use ($reportDate) {
-                //     $query->organizationWide();
-                //     $query->where('due_date', '<=', $reportDate);
-                //     $query->whereIn('collection_status', ['unpaid', 'partial']);
-                // })
                 ->first();
             $request->session()->put('customer', $person->id);
         }
