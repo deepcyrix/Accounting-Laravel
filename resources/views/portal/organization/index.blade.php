@@ -120,7 +120,7 @@
                     <option disabled @selected(! $hasAddress)> --SELECT REGION-- </option>
                     @if ($hasAddress)
                     @foreach ($regions as $region)
-                    <option value="{{ $region['name'] }}" id="region-option" @selected($hasAddress && $primaryAddress?->
+                    <option value="{{ $region['name'] }}" @selected($hasAddress && $primaryAddress?->
                       region == $region['name'])> {{ $region['name'] }} </option>
                     @endforeach
                     @endif
@@ -165,12 +165,20 @@
 @endsection
 
 @section('page-scripts')
-{{-- <script type="text/javascript">
-  $(".form-select").select2({
+<script type="text/javascript">
+  $("#country").select2({
     dropdownAutoWidth: true,
     width: '100%'
   });
-</script> --}}
+  $("#region").select2({
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
+  $("#city").select2({
+    dropdownAutoWidth: true,
+    width: '100%'
+  });
+</script>
 <script>
   $('#country').change(function () {
     var name = this.value
@@ -189,10 +197,13 @@
         .append('<option disabled selected> --SELECT CITY-- </option>')
       data.forEach(element => {
         region.append(
-          $('<option></option').attr('id', 'region-option').val(element.name).html(element.name)
+          $('<option></option>').val(element.name).html(element.name)
         )
       });
     })
+    // Update Select2 after changing options
+    region.trigger('change');
+    city.trigger('change');
   })
 
   $('#region').change(function () {
@@ -208,12 +219,19 @@
         .append('<option disabled selected> --SELECT CITY-- </option>')
       data.forEach(element => {
         city.append(
-          $('<option></option').attr('id', 'city-option').val(element.name).html(element.name)
+          $('<option></option>').val(element.name).html(element.name)
         )
       });
     });
+
+    // Update Select2 after changing options
+    city.trigger('change');
   });
+
+  ;
 </script>
+
+
 <script>
   $(document).ready(function() {
     // AJAX for logo upload
