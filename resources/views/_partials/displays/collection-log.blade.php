@@ -7,7 +7,7 @@
     {{-- {{ dd($histories) }} --}}
     @foreach($histories as $history)
       @php
-        $ptd = $invoice->histories->where('id','!=',$history->id)->sum('amount');
+        $ptd = $invoice->histories->where('id','!=',$history->id)->sum('pivot.amount');
       @endphp
       @if($loop->first)
         <div class="row g-0">

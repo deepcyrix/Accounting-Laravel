@@ -116,7 +116,7 @@ class CollectionHistoryController extends Controller
             $invoice->save();
 
             if ($invoice->ptd > $balanceLeft) {
-                $invoice->ptd = floatval($invoice->ptd) - floatval($ch->credit);
+                $invoice->ptd = floatval($invoice->histories->sum('amount')) - floatval($invoice->histories->sum('credit'));
                 $invoice->save();
             }
 
