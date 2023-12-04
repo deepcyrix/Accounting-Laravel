@@ -17,7 +17,7 @@
 @section('content')
 <div class="container-fluid">
   <h3 class="fw-normal mb-2">Customer Overpayments</h3>
-  sss
+
   <div id="tag_container">
     @include('portal.reports.overpayments.table')
   </div>

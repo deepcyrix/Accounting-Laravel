@@ -93,6 +93,7 @@
 
         // Check if enteredValue exceeds balanceLeft
         if (overall > balanceLeft) {
+            amount = balanceLeft - ptd;
             credit = overall - balanceLeft; // Calculate credit if the entered value exceeds the balance
         }
 
