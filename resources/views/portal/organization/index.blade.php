@@ -132,7 +132,7 @@
                     <option disabled @selected(! $hasAddress)> --SELECT CITY-- </option>
                     @if ($hasAddress)
                     @foreach ($cities as $city)
-                    <option value="{{ $city['name'] }}" id="city-option" @selected($hasAddress && $primaryAddress?->city
+                    <option value="{{ $city['name'] }}" @selected($hasAddress && $primaryAddress?->city
                       == $city['name'])> {{ $city['name'] }} </option>
                     @endforeach
                     @endif

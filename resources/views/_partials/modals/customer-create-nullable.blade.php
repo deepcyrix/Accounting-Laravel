@@ -46,7 +46,7 @@
               <div class="col-lg-6" id="tin-div">
                 <div class="mb-3">
                   <label class="form-label">TIN</label>
-                  <input type="number" class="form-control" name="tin" placeholder="Please Enter TIN" id="tin" maxlength="12" minlength="9">
+                  <input type="text" class="regexInput form-control" name="tin" placeholder="Please Enter TIN" id="tin" maxlength="12" minlength="9">
                 </div>
               </div>
               <div class="col-lg-12">
@@ -58,7 +58,7 @@
               <div class="col-lg-12">
                 <div class="mb-3">
                   <label class="form-label">Contact</label>
-                  <input type="text" class="form-control" maxlength="12" minlength="7" name="contact_num" placeholder="Please enter contact number" id="contact_num">
+                  <input type="text" class="regexInput form-control" maxlength="12" minlength="7" name="contact_num" placeholder="Please enter contact number" id="contact_num">
                 </div>
               </div>
             </div>
