@@ -1,12 +1,12 @@
 <?php
 
-use App\Http\Controllers\Portal\Reports\AgingReportController;
-use App\Http\Controllers\Portal\Reports\ArcReportController;
-use App\Http\Controllers\Portal\Reports\CashPositionController;
-use App\Http\Controllers\Portal\Reports\ConsolidatedCashController;
-use App\Http\Controllers\Portal\Reports\PerBankCashController;
-use App\Http\Controllers\Portal\Reports\RollingCashController;
-use App\Http\Controllers\Portal\Reports\OverpaymentController;
+use App\Http\Controllers\Reports\AgingReportController;
+use App\Http\Controllers\Reports\ArcReportController;
+use App\Http\Controllers\Reports\CashPositionController;
+use App\Http\Controllers\Reports\ConsolidatedCashController;
+use App\Http\Controllers\Reports\PerBankCashController;
+use App\Http\Controllers\Reports\RollingCashController;
+use App\Http\Controllers\Reports\OverpaymentController;
 use Illuminate\Support\Facades\Route;
 
 Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',

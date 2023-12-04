@@ -1,0 +1,202 @@
+<?php
+
+namespace App\Http\Controllers\Portal\Reports;
+
+use App\Http\Controllers\Controller;
+use App\Models\Customer;
+use App\Models\Inflows\Invoice;
+use Carbon\Carbon;
+use Illuminate\Http\Request;
+
+class AgingReportController extends Controller
+{
+    public function index()
+    {
+        return redirect()->route('portal.aging-reports.detailedReport');
+    }
+
+    public function detailedReport(Request $request)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Detailed Aging Report for ' . $organization->name],
+        ];
+
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+
+        $search = $request->get('search', '');
+        $invoices = Invoice::organizationWide()
+            ->search($search)
+            ->sortable()
+            ->where('due_date', '<=', $reportDate)
+            ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->orderBy('due_date')
+            ->paginate(25)
+            ->withQueryString();
+
+        $invoiceRep = Invoice::organizationWide()
+            ->where('due_date', '<=', $reportDate)
+            ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->get();
+
+        $reportDate = Carbon::parse($reportDate);
+        $gross_amount = $invoiceRep->sum('total');
+        $unpaid_amount = $invoiceRep->sum('total') - $invoiceRep->sum('ptd');
+
+        // Clone the $reportDate to ensure it is not modified for each calculation
+        $thirtyDaysAgo = $reportDate->copy()->subDays(30);
+        $sixtyDaysAgo = $reportDate->copy()->subDays(60);
+        $ninetyDaysAgo = $reportDate->copy()->subDays(90);
+
+        $less_thirty = $invoiceRep->where('due_date', '>=', $thirtyDaysAgo)->sum('total');
+        $thirty_sixty = $invoiceRep
+            ->where('due_date', '<', $thirtyDaysAgo)
+            ->where('due_date', '>=', $sixtyDaysAgo)
+            ->sum('total');
+        $sixty_ninety = $invoiceRep
+            ->where('due_date', '<', $sixtyDaysAgo)
+            ->where('due_date', '>=', $ninetyDaysAgo)
+            ->sum('total');
+        $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo)->sum('total');
+
+        if ($request->ajax()) {
+            return view('portal.reports.aging-report.detailed.table', compact('invoices'));
+        }
+
+        return view('portal.reports.aging-report.detailed.index', compact(
+            'organization',
+            'breadcrumbs',
+            'invoices',
+            'gross_amount',
+            'unpaid_amount',
+            'less_thirty',
+            'thirty_sixty',
+            'sixty_ninety',
+            'more_ninety'
+        ));
+    }
+
+    public function perCustomer(Request $request)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Detailed Aging Report for ' . $organization->name],
+        ];
+
+        $search = $request->get('search', '');
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+
+        $customers = Customer::organizationWide()
+            ->search($search)
+            ->with([
+                'invoices' => function ($query) use ($reportDate) {
+                    $query->organizationWide();
+                    $query->where('due_date', '<=', $reportDate);
+                    $query->whereIn('collection_status', ['unpaid', 'partial']);
+                },
+            ])
+            ->whereHas('invoices', function ($query) use ($reportDate) {
+                $query->organizationWide();
+                $query->where('due_date', '<=', $reportDate);
+                $query->whereIn('collection_status', ['unpaid', 'partial']);
+            })
+            ->paginate(25)
+            ->withQueryString();
+        $reportDate = Carbon::parse($reportDate);
+        $invoiceRep = Invoice::organizationWide()
+            ->where('due_date', '<=', $reportDate)
+            ->whereIn('collection_status', ['unpaid', 'partial'])
+            ->get();
+        // Clone the $reportDate to ensure it is not modified for each calculation
+        $thirtyDaysAgo = $reportDate->copy()->subDays(30);
+        $sixtyDaysAgo = $reportDate->copy()->subDays(60);
+        $ninetyDaysAgo = $reportDate->copy()->subDays(90);
+
+        $less_thirty = $invoiceRep->where('due_date', '>=', $thirtyDaysAgo)->sum('total');
+        $thirty_sixty = $invoiceRep
+            ->where('due_date', '<', $thirtyDaysAgo)
+            ->where('due_date', '>=', $sixtyDaysAgo)
+            ->sum('total');
+        $sixty_ninety = $invoiceRep
+            ->where('due_date', '<', $sixtyDaysAgo)
+            ->where('due_date', '>=', $ninetyDaysAgo)
+            ->sum('total');
+        $more_ninety = $invoiceRep->where('due_date', '<', $ninetyDaysAgo)->sum('total');
+        $grand_total = $invoiceRep->sum('total');
+
+        if ($request->ajax()) {
+            return view('portal.reports.aging-report.per-customer.table', compact('customers'));
+        }
+
+        return view('portal.reports.aging-report.per-customer.index', compact(
+            'organization',
+            'breadcrumbs',
+            'customers',
+            'less_thirty',
+            'thirty_sixty',
+            'sixty_ninety',
+            'more_ninety',
+            'grand_total'
+        ));
+    }
+
+    public function statement(Request $request)
+    {
+        $organization = auser()->organization;
+        $breadcrumbs = [
+            ['link' => '/', 'name'=>'Home'],
+            ['name' => 'Reports'],
+            ['name' => 'Detailed Aging Report for ' . $organization->name],
+        ];
+
+        $search = $request->get('search', '');
+        $reportDate = request()->reportDate ? date('Y-m-d', strtotime(request()->reportDate)) : date('Y-m-d');
+        $customers = Customer::organizationWide()
+            ->search($search)
+            ->with([
+                'invoices' => function ($query) use($reportDate){
+                    $query->where('due_date', '<=', $reportDate);
+                    // $query->where('due_date', '<=', Carbon::now());
+                    $query->whereIn('collection_status', ['unpaid', 'partial']);
+                },
+            ])
+            ->get();
+        $person = null;
+        $request->session()->forget('customer');
+
+        $startdate = Carbon::now()->subMonths(2);
+        $enddate = Carbon::now();
+
+        if($request->has('datesx')){
+            $ranges = explode(' - ', $request->datesx);
+            $startdate = Carbon::createFromFormat('m/d/Y', $ranges[0]);
+            $enddate = Carbon::createFromFormat('m/d/Y', $ranges[1]);
+
+            if ($request->has('customer')) {
+                $person = Customer::where('id',$request->customer)
+                    ->with([
+                        'invoices' => function ($query) use($reportDate,$startdate,$enddate){
+                            $query->where('due_date', '<=', $reportDate);
+                            $query->whereIn('collection_status', ['unpaid', 'partial']);
+                            $query->whereBetween('due_date', [$startdate->startOfDay(), $enddate->endOfDay()]);
+                        },
+                    ])
+                    ->first();
+                $request->session()->put('customer', $person->id);
+            }
+        }
+
+        return view('portal.reports.aging-report.statement.index', compact(
+            'organization',
+            'breadcrumbs',
+            'customers',
+            'person',
+            'startdate',
+            'enddate'
+        ));
+    }
+}

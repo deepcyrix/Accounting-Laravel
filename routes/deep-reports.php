@@ -1,13 +1,16 @@
 <?php
 
-use App\Http\Controllers\Deep\Reports\CashPositionController;
-use App\Http\Controllers\Deep\Reports\ConsolidatedCashController;
-use App\Http\Controllers\Deep\Reports\PerBankCashController;
-use App\Http\Controllers\Deep\Reports\RollingCashController;
+use App\Http\Controllers\Reports\AgingReportController;
+use App\Http\Controllers\Reports\ArcReportController;
+use App\Http\Controllers\Reports\CashPositionController;
+use App\Http\Controllers\Reports\ConsolidatedCashController;
+use App\Http\Controllers\Reports\PerBankCashController;
+use App\Http\Controllers\Reports\RollingCashController;
+use App\Http\Controllers\Reports\OverpaymentController;
 use Illuminate\Support\Facades\Route;
 
-Route::group(['prefix'=>'deep/reports', 'middleware'=> ['type:deepend',
-'auth', 'verified', 'caffeinated', ], 'as'=>'deep.'], function () {
+Route::group(['prefix'=>'portal/reports', 'middleware'=> ['type:clientend',
+'auth', 'verified', 'caffeinated', ], 'as'=>'portal.'], function () {
     Route::get('cash-positions-daily', [CashPositionController::class, 'daily'])->name('cash-positions.daily');
     Route::get('cash-positions-weekly', [CashPositionController::class, 'weekly'])->name('cash-positions.weekly');
     Route::get('cash-positions-monthly', [CashPositionController::class, 'monthly'])->name('cash-positions.monthly');
@@ -45,4 +48,18 @@ Route::group(['prefix'=>'deep/reports', 'middleware'=> ['type:deepend',
     Route::get('cash-positions-usdbank', [CashPositionController::class, 'usdbank'])->name('cash-positions.usdbank');
 
     Route::get('/rolling-cashflow-forecast', [RollingCashController::class, 'index'])->name('reports.rolling-forecast');
+
+    Route::get('/arc-reports', [ArcReportController::class, 'index'])
+        ->name('arc-reports.index');
+
+    Route::controller(AgingReportController::class)->prefix('aging-reports')
+        ->name('aging-reports.')->group(function () {
+            Route::get('detailed-report', 'detailedReport')->name('detailedReport');
+            Route::get('per-customer', 'perCustomer')->name('perCustomer');
+            Route::get('statement', 'statement')->name('statement');
+        });
+    Route::resource('/aging-reports', AgingReportController::class)->only(['index']);
+    Route::view('/ar-index', 'portal.reports.aging-report.index')->name('ar.index');
+
+    Route::get('/overpayments', [OverpaymentController::class, 'index'])->name('overpayments.index');
 });
