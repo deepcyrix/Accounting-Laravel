@@ -93,7 +93,9 @@
                   <div class="mb-1">
                     <span class="me-1">Address:</span>
                     <span id="customer-address1"  class="fw-semibold">
-                      {!! $person->activeAddress()->entry !!}
+                      @if($person->activeAddress())
+                        {!! $person->activeAddress()->entry !!}
+                      @endif
                     </span>
                     {{-- <div id="customer-address2" class="fw-semibold" style="">Small Heath, B10 0HF, UK</div> --}}
                   </div>
