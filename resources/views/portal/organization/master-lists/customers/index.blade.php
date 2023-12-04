@@ -1,6 +1,6 @@
 @extends('_layouts.portal')
 
-@section('title', $organization->name. ' Customers')
+@section('title',' Customers')
 
 @section('page-styles')
 <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -103,6 +103,7 @@
 
 @section('vendor-scripts')
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ asset('doi/js/vendors/regex.js') }}"></script>
 @include('_partials.modals.customer-create-js')
 @endsection
 

@@ -40,7 +40,7 @@
 </div>
 <div class="mb-3">
   <label class="form-label">Zip/Postal Code</label>
-  <input type="number" maxlength="7" class="form-control" name="zip" placeholder="Enter zip code" id="zip">
+  <input type="text" maxlength="7" class="regexInput form-control" name="zip" placeholder="Enter zip code" id="zip">
   <div class="valid-feedback">
     Looks good!
   </div>
